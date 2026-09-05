@@ -102,11 +102,17 @@ runbook says WHY, which is the part that stops the mistake recurring.
   production upload; the marketing **version** (e.g. 1.0) only changes when you edit `app.json`.
 - US-only interstitial floor ladder is gated `region === 'US' && !__DEV__` — won't run on a
   non-US/dev device.
-- **R2 buckets** — two, on purpose. `herbible-plans-7languages` → `covers.everlandapps.com`
-  (plan covers, badge art, prayer audio, legal pages). `herbible-quiz` → `quiz.everlandapps.com`
-  (quiz banks at `/v1/quiz-<lang>.json`). Both are path-versioned: a custom domain puts
-  Cloudflare's cache in front, so re-cut content under the same key can serve stale for a long
-  time — bump the `/v1/` segment instead of purging. Never per-file SHAs.
+- **R2 buckets** — four. `herbible-plans-7languages` → `covers.everlandapps.com`
+  (plan covers, badge art, bg music under `backgrounds/audio/<slot>/`, legal pages).
+  `herbible-quiz` → `quiz.everlandapps.com` (quiz banks at `/v1/quiz-<lang>.json`).
+  `herbible-verses-7languages` → `verses.everlandapps.com` (daily verses at `/v4/`,
+  corpus mirror at `/corpus/<commit>/`). `herbible-audio-7languages` →
+  `audio.everlandapps.com` (audio-Bible `bible_audio_7languages/` + legacy `audio/`
+  — zh still serves from legacy; narration folders deleted 2026-09-05). All are
+  path-versioned: a custom domain puts Cloudflare's cache in front, so re-cut content
+  under the same key can serve stale for a long time — bump the version segment
+  instead of purging. Never per-file SHAs. **Announce any new upload (bucket + path +
+  size) to the owner BEFORE writing** — he tracks total storage (owner rule 2026-09-05).
 - **Cloudflare Access service token** — Zero Trust → Access controls → Service
   credentials → Service Tokens, named `herbible-app`, created 2026-06-06,
   **Non-expiring** and deliberately so: the pair is inlined into the shipped

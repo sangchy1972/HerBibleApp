@@ -136,7 +136,15 @@ const ONBOARDING_INTERSTITIAL_UNIT_ID: string = __DEV__
 // ad requests made before the SDK finishes initializing are queued by the native
 // SDK, and if one really does fail, the ERROR handler already reloads.
 const INIT_TIMEOUT_MS = 8000;      // SDK + adapter initialization
-const CONSENT_TIMEOUT_MS = 6000;   // UMP info update / form
+const CONSENT_TIMEOUT_MS = 6000;   // UMP info update (a network call, no human)
+// The UMP FORM wait is a human reading a full-screen consent sheet, not a
+// network op — and on iOS the ATT prompt is sequenced BEHIND it (Guideline
+// 5.1.1(iv), 2026-08-26): if this bound fired at network scale, ATT would pop
+// OVER the form the moment a slow reader passed the timeout, recreating the
+// exact "asked to track after declining" overlap Apple rejected. 90s = read
+// time with a wide margin; the timeout only exists so a UMP hang can't strand
+// ATT + ad init forever (which would re-break 5.1.2(i)).
+const UMP_FORM_TIMEOUT_MS = 90000;
 const ATT_TIMEOUT_MS = 30000;      // waits on a human tapping the iOS prompt
 
 /** Resolves to `fallback` if `p` hasn't settled within `ms`. Never rejects. */
@@ -154,6 +162,30 @@ function bounded<T>(p: Promise<T>, ms: number, fallback: T, label: string): Prom
       () => { if (!done) { done = true; clearTimeout(timer); resolve(fallback); } },
     );
   });
+}
+
+// UMP (GDPR) consent gathering as a shared ONE-SHOT, so App.tsx can sequence it
+// at app root and initAds can await the same promise without a second
+// requestInfoUpdate. Ordering is the whole point (App Review 5.1.1(iv),
+// 2026-08-26, reviewed 1.4.2(28)): the GDPR form must appear BEFORE the ATT
+// prompt — Apple: "If the app shows the GDPR prompt before showing the App
+// Tracking Transparency permission request, there is no need to modify the
+// wording." The reverse order (what 1.4.2 shipped after ATT was hoisted to app
+// root for 5.1.2(i)) reads as "asking permission to track after the user chose
+// Ask App Not to Track". Never rejects; outside consent regions the form call
+// resolves without showing anything.
+let umpGathered: Promise<void> | null = null;
+export function ensureUmpConsentGathered(): Promise<void> {
+  if (!AdsConsentObj) return Promise.resolve();
+  if (!umpGathered) {
+    umpGathered = (async () => {
+      try {
+        await bounded(AdsConsentObj.requestInfoUpdate(), CONSENT_TIMEOUT_MS, null, 'ump_info');
+        await bounded(AdsConsentObj.loadAndShowConsentFormIfRequired(), UMP_FORM_TIMEOUT_MS, null, 'ump_form');
+      } catch { /* consent failure → SDK serves per-region defaults */ }
+    })();
+  }
+  return umpGathered;
 }
 
 /** Per-adapter init result, flattened for a Firebase event (params are limited
@@ -271,30 +303,22 @@ export async function initAds(): Promise<void> {
     //    never blocks any request. A request that goes out before the TCF
     //    signal lands simply serves non-personalized; once the form is done the
     //    SDK carries the signal automatically. Owner-confirmed trade-off.
-    //  • iOS (untouched until its own unit set arrives): serial, bounded —
-    //    consent gathered before the SDK reads the IDFA, as before.
-    if (AdsConsentObj) {
-      const umpFlow = async () => {
-        try {
-          // Bounded: a UMP call that never settles must strand nothing.
-          await bounded(AdsConsentObj.requestInfoUpdate(), CONSENT_TIMEOUT_MS, null, 'ump_info');
-          await bounded(AdsConsentObj.loadAndShowConsentFormIfRequired(), CONSENT_TIMEOUT_MS, null, 'ump_form');
-        } catch { /* consent failure → SDK serves per-region defaults */ }
-      };
-      if (Platform.OS === 'android') void umpFlow();
-      else await umpFlow();
-    }
-    // iOS App Tracking Transparency — prompt for tracking BEFORE the GMA SDK
-    // reads the IDFA. On "granted" AdMob serves personalized ads + the real
-    // IDFA; on denied/restricted it serves non-personalized (the app still works
-    // fully). REQUIRED by Apple because App Privacy declares tracking (IDFA).
-    // Runs after UMP so EEA users see the GDPR form then the ATT prompt. No-op on
-    // Android. Awaited so the SDK inits with the resolved authorization status.
-    // ATT was already fired at app root (App.tsx → ensureAttRequested). Await the
-    // SAME one-shot so the GMA SDK initializes AFTER the user's tracking choice
-    // is resolved — on "authorized" it reads the real IDFA and serves
-    // personalized; otherwise non-personalized. Bounded so a prompt the user
-    // never answers (app backgrounded mid-prompt) can't strand ad init.
+    //  • iOS: serial — GDPR form, THEN the ATT prompt, THEN SDK init. App.tsx
+    //    already ran this exact sequence at app root (5.1.1(iv), 2026-08-26:
+    //    GDPR must precede ATT); both awaits below are the SAME one-shots, so
+    //    they resolve instantly there and only matter if a future caller
+    //    reaches initAds first.
+    if (Platform.OS === 'android') void ensureUmpConsentGathered();
+    else await ensureUmpConsentGathered();
+    // iOS App Tracking Transparency — prompt AFTER the GDPR form (Apple,
+    // 5.1.1(iv): a user who tapped "Ask App Not to Track" must not then face a
+    // consent sheet that reads as asking to track again; GDPR-first needs no
+    // wording change) and BEFORE the GMA SDK reads the IDFA. On "granted" AdMob
+    // serves personalized ads + the real IDFA; on denied/restricted it serves
+    // non-personalized (the app still works fully). REQUIRED because App
+    // Privacy declares tracking (IDFA). No-op on Android. Awaited so the SDK
+    // inits with the resolved authorization status; bounded so a prompt the
+    // user never answers (app backgrounded mid-prompt) can't strand ad init.
     if (Platform.OS === 'ios') {
       try { await bounded(ensureAttRequested(), ATT_TIMEOUT_MS, 'unknown', 'att'); }
       catch { /* never block ads/app on ATT */ }

@@ -473,8 +473,22 @@ floor, no-floor last.
 - iOS is untouched by this engine.
 
 ### Order of operations
-`ensureAttRequested().finally(initAds)` in `App.tsx`. ATT before ads init — keep it.
-UMP runs in parallel. The US floor ladder is gated `region === 'US' && !__DEV__`.
+Per-platform in `App.tsx`, and the iOS order is load-bearing — TWO App Review
+rejections define it:
+
+- **iOS: UMP (GDPR form) → ATT → initAds**, all at app root.
+  5.1.1(iv) (2026-08-26, reviewed 1.4.2(28)) rejected the previous
+  ATT-then-GDPR order — a user who tapped "Ask App Not to Track" then saw the
+  UMP sheet as "asking to track again"; Apple: GDPR-before-ATT needs no wording
+  change. And 5.1.2(i) (2026-07-17) rejected ATT being buried inside initAds'
+  lazy path — so ATT stays at root, sequenced behind ONLY the bounded UMP
+  one-shot (`ensureUmpConsentGathered`, form bound 90s — human-scale, because a
+  network-scale bound would pop ATT OVER a slow reader's GDPR form and recreate
+  the violation). Do not reorder either way.
+- **Android: `ensureAttRequested()` no-ops** → the cold-start/day-0 stagger
+  timers → initAds; UMP runs in parallel inside initAds (ad-request spec v1.0).
+
+The US floor ladder is gated `region === 'US' && !__DEV__`.
 
 ### Nothing heavy and native runs during the cold start
 Play ANR on 1.2.0 (realme Note 70 / Android 15, *Input dispatching timed out — no
@@ -869,6 +883,14 @@ Two players run at once and always have: background music at volume 0.8 and the
 narration on top. The audio session DEFAULTS app-wide to MIX, not duck — the
 one exception is the Bible chapter-listening session (doNotMix; see "Bible
 narration goes places" below), which restores MIX when it ends.
+
+**`UIBackgroundModes: audio` (app.json) is legitimate — never remove it.** App
+Review 2.5.4 (2026-08-26, reviewed 1.4.2(28)) flagged it as unused because the
+reviewer didn't find the feature; the feature is chapter listening surviving
+Home/lock (`shouldPlayInBackground: true` in audioSession.ts). The correct
+response is Apple's own offered path: a physical-device screen recording of
+chapter audio continuing on the Home Screen, linked in App Review Information →
+Notes. Removing the key would mute the audio Bible at screen-lock.
 
 ### Background music
 - CDN: `https://covers.everlandapps.com/backgrounds/manifest.json`, files at

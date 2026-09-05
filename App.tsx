@@ -93,7 +93,7 @@ import LoadingOverlay from './src/components/LoadingOverlay';
 import { applyMixAudioMode } from './src/services/audioSession';
 import { initFirebase, logScreenView, setCrashScreen } from './src/services/firebase';
 import { setAppRemountHandler, initCloudBackup } from './src/services/cloudBackup';
-import { initAds } from './src/services/ads';
+import { initAds, ensureUmpConsentGathered } from './src/services/ads';
 import { ensureAttRequested } from './src/services/att';
 import { initAdFrequency, isInstallDay, isFirstOpenUser, noteNavigation } from './src/services/adFrequency';
 import { setPromptRoute, setLaunchOverlayUp } from './src/state/promptSurface';
@@ -135,13 +135,11 @@ export default function App() {
     const DAY0_ADS_INIT_STAGGER_MS = 2500;
     let adsTimer: ReturnType<typeof setTimeout> | null = null;
     const task = InteractionManager.runAfterInteractions(() => {
-      // ATT FIRST, on its own — Apple requires the tracking prompt to appear
-      // before tracking begins, and burying it inside initAds got the app
-      // rejected (5.1.2(i)). initAds awaits the same one-shot internally, so the
-      // GMA SDK still initializes with the resolved status; this only guarantees
-      // the human is asked early and unconditionally.
-      ensureAttRequested().finally(() => {
-        if (Platform.OS === 'android') {
+      if (Platform.OS === 'android') {
+        // Android has no ATT (the call resolves 'unavailable' instantly) and
+        // UMP runs in parallel inside initAds per the ad-request spec — only
+        // the stagger below matters here.
+        ensureAttRequested().finally(() => {
           // The callback MUST null the handle: the day-0 check below keys on
           // it, and a stale handle after firing would run initAds a second
           // time concurrently — initialized only latches after its awaits, so
@@ -156,12 +154,24 @@ export default function App() {
               adsTimer = setTimeout(() => { adsTimer = null; initAds(); }, DAY0_ADS_INIT_STAGGER_MS);
             }
           }).catch(() => { /* keep the deferral */ });
-        } else {
-          // iOS: untouched — its convoy isn't implicated, and the ATT→init
-          // ordering guarantees stay exactly as reviewed by Apple.
-          initAds();
-        }
-      });
+        });
+      } else {
+        // iOS consent order is load-bearing, per TWO App Review rejections:
+        //  1. GDPR (UMP) form FIRST — 5.1.1(iv), 2026-08-26, reviewed
+        //     1.4.2(28): showing the form after the user tapped "Ask App Not
+        //     to Track" reads as asking permission to track again. Apple:
+        //     GDPR-before-ATT needs no wording change.
+        //  2. ATT prompt SECOND, still fired here at app root, unconditionally
+        //     — burying it inside initAds' lazy/short-circuited path got the
+        //     app rejected before (5.1.2(i), 2026-07-17). Sequencing it behind
+        //     the bounded UMP one-shot keeps it early and guaranteed; both
+        //     promises never reject.
+        //  3. initAds LAST — it awaits the same two one-shots internally, so
+        //     the GMA SDK still initializes with the resolved ATT status.
+        ensureUmpConsentGathered()
+          .then(() => ensureAttRequested())
+          .finally(() => { initAds(); });
+      }
       initAdFrequency();
       // initIap() is NOT here any more — see the deferred effect below.
     });

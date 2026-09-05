@@ -10,11 +10,18 @@
 // the prompt to appear BEFORE tracking; burying it behind the consent flow is a
 // rejection.
 //
-// So the request is now hoisted to app root and fired as soon as the UI is
-// interactive, gated on nothing but the platform and one-shot-ness. AdMob still
-// reads the resolved status afterwards (initAds awaits ensureAttRequested), so
-// personalized vs non-personalized serving is unchanged — we've only moved WHEN
-// the human is asked, not what happens with the answer.
+// So the request is hoisted to app root and fired as soon as the UI is
+// interactive. Since 5.1.1(iv) (2026-08-26, reviewed 1.4.2(28)) it is sequenced
+// behind exactly ONE thing there: the UMP/GDPR form (ads.ts →
+// ensureUmpConsentGathered) — Apple rejected the reverse order because a user
+// who tapped "Ask App Not to Track" then saw a consent sheet that reads as
+// asking to track again, and GDPR-before-ATT is Apple's explicitly blessed
+// arrangement. The UMP one-shot is bounded and never rejects, so ATT stays
+// early and unconditional (the 5.1.2(i) guarantee) — do NOT add any further
+// gating in front of it. AdMob still reads the resolved status afterwards
+// (initAds awaits ensureAttRequested), so personalized vs non-personalized
+// serving is unchanged — we've only moved WHEN the human is asked, not what
+// happens with the answer.
 //
 // Android has no ATT; this is a no-op there.
 

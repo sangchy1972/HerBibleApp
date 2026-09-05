@@ -883,6 +883,19 @@ narration goes places" below), which restores MIX when it ends.
   slot, then the other slot's, then the bundled asset. Silence is not an option;
   the prefetch pulls today's and tomorrow's pick in the background.
 - Any new `.m4a` must be `ffmpeg -movflags +faststart` or expo-audio fails silently.
+- **Pool since 2026-09-05: 7 morning + 7 evening** (owner-licensed batch of eight added
+  to the original six). The client prefetches the WHOLE slot list, so every added track
+  costs each user one ~450KB download — grow the list deliberately, not casually.
+- **Standard recipe for a new track** (what the 2026-09-05 batch used — keep it):
+  `ffmpeg -t 90 -i in.mp3 -vn -af "afade=t=out:st=80:d=10" -c:a aac_at -profile:a 4
+  -b:a 40k -movflags +faststart -map_metadata -1 out.m4a` → 90s cut, last 10s fade to
+  silence, HE-AAC 40kbps ≈ 449KB. Three traps baked into those flags: `-vn` because
+  embedded MP3 cover art is a "video" stream the ipod muxer rejects; `-profile:a 4`
+  because the `aac_he` constant isn't registered for `aac_at` (numeric works); and
+  plain `-b:a 36k` without the HE profile gets silently clamped to 64k LC. Verify the
+  fade with volumedetect (tail segment ~10dB+ under the mid segment), then byte-verify
+  the CDN copy with a full `curl` + `cmp` — a 206 on a range probe only proves the
+  object exists, not that it's yours.
 
 ### Narration ("Listen")
 - **It does not auto-play** (owner 2026-08-09). Entering a prayer gives her music

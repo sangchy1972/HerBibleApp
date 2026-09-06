@@ -17,27 +17,29 @@
 const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif";
 
+// TWO sizes in the whole mail (owner 2026-09-06): BIG for the title, the
+// opening quote and stat numbers; BASE for every other line — body, labels,
+// button, hint, cards, footer. Voice changes by family/colour, never by size.
+// The masthead's 25px is the one exception he asked for himself.
 const T = {
-  display: `600 30px/1.3 ${SERIF}`,      // the title
-  stat: `600 30px/1 ${SERIF}`,           // stat tile numbers
-  lead: `500 26px/1.45 ${SERIF}`,        // the opening quote — the devotional's headline now that the body has no title
-  quote: `500 20px/1.55 ${SERIF}`,       // verse, aside, closing line
-  body: `400 17px/1.65 ${SANS}`,         // paragraphs, greeting, invitation, signature, links
+  display: `600 26px/1.35 ${SERIF}`,     // the title (emails that have one)
+  lead: `500 26px/1.45 ${SERIF}`,        // the opening quote — the devotional's headline
+  stat: `600 26px/1 ${SERIF}`,           // stat tile numbers
+  verse: `500 17px/1.7 ${SERIF}`,        // scripture text
+  body: `400 17px/1.65 ${SANS}`,         // paragraphs, greeting, aside, closing line, invitation, signature, links
   bodyStrong: `600 17px/1.45 ${SANS}`,   // list / card titles
-  label: `600 13px/1.5 ${SANS}`,         // eyebrows, verse reference, stat labels (tracked caps)
-  meta: `400 14px/1.55 ${SANS}`,         // supporting lines, card meta, fine print, button hint
-  button: `600 16px/1 ${SANS}`,
-  small: `400 13px/1.6 ${SANS}`,         // footer
+  label: `600 17px/1.4 ${SANS}`,         // eyebrows, verse reference, stat labels (tracked caps)
+  meta: `400 17px/1.65 ${SANS}`,         // supporting lines, card meta, fine print, button hint, footer
+  button: `600 17px/1 ${SANS}`,
   masthead: `700 25px/1 ${SANS}`,        // "HER BIBLE" — doubled from 12.5 (owner 2026-09-06)
 };
-const TRACK = 'letter-spacing:.12em; text-transform:uppercase;';
+const TRACK = 'letter-spacing:.06em; text-transform:uppercase;';
 const GAP_TEXT = 22;
 const GAP_PANEL = 28;
 
 const INK = '#16172A';
 const BODY = '#3D3E52';
 const MUTED = '#8A8794';
-const ASIDE = '#6B6A7B';
 const ROSE = '#DE2A5C';
 
 export interface Block { html: string; text: string }
@@ -67,7 +69,6 @@ export function shell(opts: {
   @media screen and (max-width:600px) {
     .wrap { width:100% !important; }
     .px { padding-left:24px !important; padding-right:24px !important; }
-    .h1 { font-size:27px !important; line-height:1.3 !important; }
     .stack { display:block !important; width:100% !important; }
     .btn a { display:block !important; width:auto !important; }
   }
@@ -168,11 +169,11 @@ export function greetingLine(t: string): Block {
   return paragraph(t);
 }
 
-// The author's aside — the quote face, muted: her own voice stepping out of
-// the argument for one sentence.
+// The author's aside — body size, muted grey: her own voice stepping out of
+// the argument for one sentence (owner: same size as the body, colour may differ).
 export function authorNote(t: string): Block {
   return {
-    html: `          <p class="t-muted" style="margin:0 0 ${GAP_TEXT}px 0; font:${T.quote}; color:${ASIDE};">${t}</p>`,
+    html: `          <p class="t-muted" style="margin:0 0 ${GAP_TEXT}px 0; font:${T.body}; color:${MUTED};">${t}</p>`,
     text: t,
   };
 }
@@ -197,11 +198,11 @@ export function signature(signOff: string, name: string): Block {
   };
 }
 
-// The quiet last line (closing / signoff): the quote face, no border — a
+// The quiet last line (closing / signoff): body size in ink, no border — a
 // breath, not a second pull-quote.
 export function closingLine(t: string): Block {
   return {
-    html: `          <p class="t-ink" style="margin:0 0 ${GAP_TEXT}px 0; font:${T.quote}; color:${INK};">${t}</p>`,
+    html: `          <p class="t-ink" style="margin:0 0 ${GAP_TEXT}px 0; font:${T.body}; color:${INK};">${t}</p>`,
     text: t,
   };
 }
@@ -221,7 +222,7 @@ export function verse(text: string, ref: string, sparkleUrl: string): Block {
     html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 ${GAP_PANEL}px 0;">
             <tr><td class="bg-soft" style="background-color:#F1E6EF; border-radius:16px; padding:24px 26px;">
               <img src="${sparkleUrl}" width="13" height="13" alt="" style="float:right; opacity:.7;">
-              <p class="t-ink" style="margin:0 0 12px 0; font:${T.quote}; color:${INK};">${text}</p>
+              <p class="t-ink" style="margin:0 0 12px 0; font:${T.verse}; color:${INK};">${text}</p>
               <p class="t-muted" style="margin:0; font:${T.label}; ${TRACK} color:${ROSE};">${ref}</p>
             </td></tr>
           </table>`,
@@ -239,7 +240,7 @@ export function ctaPrimary(label: string, url: string, hint?: string): Block {
   return {
     html: `          <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="btn" style="margin:4px 0 ${hint ? 0 : GAP_PANEL}px 0;">
             <tr><td align="center" bgcolor="${ROSE}" style="border-radius:999px;">
-              <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${url}" style="height:50px;v-text-anchor:middle;width:280px;" arcsize="50%" fillcolor="${ROSE}" stroke="f"><w:anchorlock/><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;"><![endif]-->
+              <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${url}" style="height:50px;v-text-anchor:middle;width:280px;" arcsize="50%" fillcolor="${ROSE}" stroke="f"><w:anchorlock/><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:17px;font-weight:bold;"><![endif]-->
               <a href="${url}" style="display:inline-block; padding:16px 34px; font:${T.button}; color:#FFFFFF; text-decoration:none; border-radius:999px;">${label}</a>
               <!--[if mso]></center></v:roundrect><![endif]-->
             </td></tr>
@@ -348,7 +349,7 @@ export function footer(opts: {
   reason: string; easyOut?: string; company: string; links: FooterLinks;
   labels: { prefs: string; pause: string; unsubscribe: string };
 }): Block {
-  const line = (t: string, color = MUTED) => `      <p class="t-muted" style="margin:0 0 12px 0; font:${T.small}; color:${color};">${t}</p>`;
+  const line = (t: string, color = MUTED) => `      <p class="t-muted" style="margin:0 0 12px 0; font:${T.meta}; color:${color};">${t}</p>`;
   const easyOut = opts.easyOut ? `${line(opts.easyOut)}\n` : '';
   const linkParts: string[] = [];
   if (opts.links.prefs) linkParts.push(`<a href="${opts.links.prefs}" style="color:${MUTED};">${opts.labels.prefs}</a>`);
@@ -364,7 +365,7 @@ export function footer(opts: {
     html: `    <tr><td class="px" style="padding:26px 44px 0 44px;">
 ${line(opts.reason)}
 ${easyOut}${links}
-      <p class="t-muted" style="margin:0; font:${T.small}; color:#A39FAC;">${opts.company}</p>
+      <p class="t-muted" style="margin:0; font:${T.meta}; color:#A39FAC;">${opts.company}</p>
     </td></tr>`,
     text: [opts.reason, opts.easyOut ?? '', ...textLinks, opts.company].filter(Boolean).join('\n'),
   };

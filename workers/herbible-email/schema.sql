@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS user_email_profile (
   consent_marketing  TEXT NOT NULL DEFAULT 'pending', -- granted / denied / pending
   consent_habit      TEXT NOT NULL DEFAULT 'pending', -- true / false / pending
   consent_badge      TEXT NOT NULL DEFAULT 'pending',
+  consent_updated_at INTEGER,                    -- newest of: app consent record, preference centre, unsubscribe
   paused_until       INTEGER,
   sunset_state       TEXT NOT NULL DEFAULT 'active', -- active / throttled / suspended
   last_engaged_at    INTEGER,
@@ -23,6 +24,7 @@ CREATE TABLE IF NOT EXISTS user_email_profile (
   signed_up_at       INTEGER,                    -- first time the backup doc was seen
   last_backup_at     INTEGER,                    -- Firestore updatedAt of the last snapshot we read
   last_app_open_at   INTEGER,                    -- derived from the backup's activity dates
+  plan_started       INTEGER NOT NULL DEFAULT 0, -- any plan day ever completed (welcome #2 suppression)
   created_at         INTEGER NOT NULL,
   updated_at         INTEGER NOT NULL
 );

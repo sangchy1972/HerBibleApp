@@ -1,0 +1,157 @@
+// HTTP surface (HANDOFF §6 minus /events — data path C reads the backup doc):
+//   GET  /health
+//   GET  /go?to=&l=                      deep-link bounce page
+//   GET  /email/prefs?token=             preference centre (no login)
+//   POST /email/prefs                    save toggles / pause
+//   GET  /email/unsubscribe?token=&c=    one click, effective immediately
+//   POST /email/unsubscribe?token=&c=    Gmail / Yahoo One-Click (RFC 8058)
+//   POST /webhooks/brevo?k=              delivery / open / click / bounce / spam
+import { parseWebhookEvent } from './brevo';
+import { normalizeLocale } from './copy';
+import { COPY } from './copy';
+import { goPage, invalidLinkPage, prefsPage, unsubscribedPage } from './pages';
+import { newId, type ConsentRow, type ProfileRow, type Store } from './store';
+import type { Env, Locale } from './types';
+
+const DAY = 86_400_000;
+type Channel = 'habit' | 'badge' | 'marketing';
+
+function html(body: string, status = 200): Response {
+  return new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
+function localeOf(profile: ProfileRow | null, url: URL): Locale {
+  return normalizeLocale(url.searchParams.get('l') ?? profile?.locale);
+}
+
+async function recordConsent(store: Store, profile: ProfileRow, channel: Channel, action: 'granted' | 'revoked', source: string, request: Request, now: number, textShown: string | null): Promise<void> {
+  const row: ConsentRow = {
+    id: newId(), user_id: profile.user_id, created_at: now, channel, action, source,
+    consent_text_shown: textShown, consent_text_version: COPY[normalizeLocale(profile.locale)]._meta.version,
+    ip: request.headers.get('cf-connecting-ip'), user_agent: request.headers.get('user-agent'),
+  };
+  await store.appendConsent(row);
+}
+
+async function applyUnsubscribe(store: Store, profile: ProfileRow, c: string, request: Request, now: number, source: string): Promise<void> {
+  const channels: Channel[] = c === 'habit' || c === 'badge' || c === 'marketing' ? [c] : ['habit', 'badge', 'marketing'];
+  const patch: Partial<ProfileRow> = { consent_updated_at: now };
+  for (const ch of channels) {
+    if (ch === 'habit') patch.consent_habit = 'false';
+    if (ch === 'badge') patch.consent_badge = 'false';
+    if (ch === 'marketing') patch.consent_marketing = 'denied';
+    await recordConsent(store, profile, ch, 'revoked', source, request, now, null);
+  }
+  await store.upsertProfile({ user_id: profile.user_id, ...patch }, now);
+}
+
+export async function handleRequest(request: Request, env: Env, store: Store, now = Date.now()): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+
+  if (path === '/health') return new Response('ok', { status: 200 });
+
+  if (path === '/go' && request.method === 'GET') {
+    const to = (url.searchParams.get('to') ?? 'home').slice(0, 80);
+    const locale = normalizeLocale(url.searchParams.get('l'));
+    return html(goPage(locale, to, { ios: env.IOS_STORE_URL, android: env.ANDROID_STORE_URL }));
+  }
+
+  if (path === '/email/unsubscribe' && (request.method === 'GET' || request.method === 'POST')) {
+    const token = url.searchParams.get('token') ?? '';
+    const profile = token ? await store.getProfileByToken(token) : null;
+    const locale = localeOf(profile, url);
+    if (!profile) return request.method === 'POST' ? new Response('not found', { status: 404 }) : html(invalidLinkPage(locale), 404);
+    const c = url.searchParams.get('c') ?? 'all';
+    await applyUnsubscribe(store, profile, c, request, now, request.method === 'POST' ? 'one_click' : 'unsubscribe_link');
+    if (request.method === 'POST') return new Response('unsubscribed', { status: 200 });
+    return html(unsubscribedPage(locale, token));
+  }
+
+  if (path === '/email/prefs' && request.method === 'GET') {
+    const token = url.searchParams.get('token') ?? '';
+    const profile = token ? await store.getProfileByToken(token) : null;
+    const locale = localeOf(profile, url);
+    if (!profile) return html(invalidLinkPage(locale), 404);
+    let pausedNow = false;
+    if (url.searchParams.get('pause') === '30') {
+      await store.upsertProfile({ user_id: profile.user_id, paused_until: now + 30 * DAY }, now);
+      profile.paused_until = now + 30 * DAY;
+      pausedNow = true;
+    }
+    return html(prefsPage(locale, token, {
+      habit: profile.consent_habit === 'true', badge: profile.consent_badge === 'true',
+      marketing: profile.consent_marketing === 'granted', pausedUntil: profile.paused_until,
+    }, { saved: pausedNow, pausedNow }));
+  }
+
+  if (path === '/email/prefs' && request.method === 'POST') {
+    // urlencoded only (our own form + RFC 8058 One-Click); parsed by hand so
+    // the Worker never depends on a FormData implementation.
+    const form = new URLSearchParams(await request.text());
+    const token = String(form.get('token') ?? '');
+    const profile = token ? await store.getProfileByToken(token) : null;
+    const locale = localeOf(profile, url);
+    if (!profile) return html(invalidLinkPage(locale), 404);
+    const p = COPY[locale].prefs;
+    const want = { habit: form.get('habit') === '1', badge: form.get('badge') === '1', marketing: form.get('marketing') === '1' };
+    const had = { habit: profile.consent_habit === 'true', badge: profile.consent_badge === 'true', marketing: profile.consent_marketing === 'granted' };
+    const labels: Record<Channel, string> = { habit: p.habit_label, badge: p.badge_label, marketing: p.marketing_label };
+    for (const ch of ['habit', 'badge', 'marketing'] as Channel[]) {
+      if (want[ch] !== had[ch]) await recordConsent(store, profile, ch, want[ch] ? 'granted' : 'revoked', 'preference_center', request, now, labels[ch]);
+    }
+    const pause = form.get('pause') === '30';
+    await store.upsertProfile({
+      user_id: profile.user_id,
+      consent_habit: want.habit ? 'true' : 'false',
+      consent_badge: want.badge ? 'true' : 'false',
+      consent_marketing: want.marketing ? 'granted' : 'denied',
+      consent_updated_at: now,
+      paused_until: pause ? now + 30 * DAY : null,
+    }, now);
+    return html(prefsPage(locale, token, { ...want, pausedUntil: pause ? now + 30 * DAY : null }, { saved: true }));
+  }
+
+  if (path === '/webhooks/brevo' && request.method === 'POST') {
+    if (!env.WEBHOOK_SECRET || url.searchParams.get('k') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });
+    let body: unknown;
+    try { body = await request.json(); } catch { return new Response('bad json', { status: 400 }); }
+    const events = Array.isArray(body) ? body : [body];
+    for (const raw of events) {
+      const ev = parseWebhookEvent(raw);
+      if (!ev) continue;
+      const send = ev.messageId ? await store.updateSendByEspId(ev.messageId, {}) : null;
+      const profile = send ? await store.getProfile(send.user_id) : ev.email ? await store.getProfileByEmail(ev.email) : null;
+      switch (ev.kind) {
+        case 'delivered':
+          if (ev.messageId) await store.updateSendByEspId(ev.messageId, { status: 'delivered' });
+          break;
+        case 'opened':
+        case 'clicked':
+          if (ev.messageId) await store.updateSendByEspId(ev.messageId, ev.kind === 'opened' ? { status: 'delivered' } : {});
+          if (profile) await store.upsertProfile({ user_id: profile.user_id, last_engaged_at: ev.at, sunset_state: 'active' }, now);
+          break;
+        case 'hard_bounce':
+        case 'blocked':
+          if (ev.messageId) await store.updateSendByEspId(ev.messageId, { status: 'bounced' });
+          // Apple relay bounces are NOT permanent (she may re-enable forwarding).
+          if (profile && !profile.is_apple_relay) await store.upsertProfile({ user_id: profile.user_id, hard_bounced: 1 }, now);
+          break;
+        case 'complaint':
+          if (profile) {
+            await store.upsertProfile({ user_id: profile.user_id, complained: 1, consent_habit: 'false', consent_badge: 'false', consent_marketing: 'denied', consent_updated_at: now }, now);
+            for (const ch of ['habit', 'badge', 'marketing'] as Channel[]) await recordConsent(store, profile, ch, 'revoked', 'spam_complaint', request, now, null);
+          }
+          break;
+        case 'unsubscribed':
+          if (profile) await applyUnsubscribe(store, profile, 'all', request, now, 'esp_unsubscribe');
+          break;
+        default:
+          break;
+      }
+    }
+    return new Response('ok', { status: 200 });
+  }
+
+  return new Response('Not found', { status: 404 });
+}

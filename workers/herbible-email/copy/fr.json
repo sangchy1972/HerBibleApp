@@ -39,6 +39,27 @@
     "alt_badge": "Le badge {{badge_name}}",
     "alt_plan_cover": "Image de couverture du plan {{plan_title}}"
   },
+  "prefs": {
+    "title": "Préférences e-mail",
+    "intro": "Choisissez les e-mails que vous souhaitez recevoir de {{brand_name}}.",
+    "habit_label": "Rappels de lecture",
+    "habit_desc": "La lecture quotidienne de votre plan et de petits rappels pour votre série.",
+    "badge_label": "Notifications de badges",
+    "badge_desc": "Quand vous obtenez un badge important, plus un court résumé hebdomadaire.",
+    "marketing_label": "Méditation hebdomadaire et actualités",
+    "marketing_desc": "Une courte réflexion par semaine, des notes de saison et une annonce de temps en temps.",
+    "pause_label": "Suspendre tous les e-mails pendant 30 jours",
+    "save": "Enregistrer les préférences",
+    "saved": "Enregistré. Vos préférences sont à jour.",
+    "unsubscribe_all": "Se désabonner de tout",
+    "unsubscribed_title": "Vous êtes désabonnée.",
+    "unsubscribed_body": "Vous ne recevrez plus ces e-mails. Des e-mails de service concernant votre compte peuvent encore vous être envoyés.",
+    "resubscribe": "Vous avez changé d'avis ? Réactiver les e-mails",
+    "invalid_title": "Ce lien n'est pas valide",
+    "invalid_body": "Il a peut-être expiré. Ouvrez l'application et allez dans Réglages → Préférences e-mail pour gérer vos e-mails.",
+    "go_title": "Ouverture de {{brand_name}}…",
+    "go_body": "Si l'application ne s'ouvre pas d'elle-même, téléchargez-la ici :"
+  },
   "emails": {
     "tx_verify_email": {
       "_category": "transactional",

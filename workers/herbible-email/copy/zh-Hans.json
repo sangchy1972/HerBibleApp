@@ -39,6 +39,27 @@
     "alt_badge": "“{{badge_name}}”徽章",
     "alt_plan_cover": "计划《{{plan_title}}》的封面图"
   },
+  "prefs": {
+    "title": "邮件偏好",
+    "intro": "选择你想收到 {{brand_name}} 的哪些邮件。",
+    "habit_label": "读经提醒",
+    "habit_desc": "你每天的计划读经，以及温和的连续打卡提醒。",
+    "badge_label": "徽章通知",
+    "badge_desc": "获得里程碑徽章时通知你，另附一份简短的每周小结。",
+    "marketing_label": "每周灵修与动态",
+    "marketing_desc": "每周一篇简短的灵修反思、节期小记，以及偶尔的产品动态。",
+    "pause_label": "暂停所有邮件 30 天",
+    "save": "保存偏好",
+    "saved": "已保存，你的偏好已更新。",
+    "unsubscribe_all": "退订全部邮件",
+    "unsubscribed_title": "已退订。",
+    "unsubscribed_body": "你不会再收到这类邮件。与账户相关的服务邮件仍可能发送。",
+    "resubscribe": "改变主意了？重新开启邮件",
+    "invalid_title": "此链接无效",
+    "invalid_body": "链接可能已过期。请打开 App，在「设置 → 邮件偏好」中管理你的邮件。",
+    "go_title": "正在打开 {{brand_name}}…",
+    "go_body": "如果 App 没有自动打开，可以在这里获取："
+  },
   "emails": {
     "tx_verify_email": {
       "_category": "transactional",

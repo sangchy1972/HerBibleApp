@@ -39,6 +39,27 @@
     "alt_badge": "{{badge_name}} 徽章",
     "alt_plan_cover": "{{plan_title}} 計畫的封面圖"
   },
+  "prefs": {
+    "title": "郵件偏好",
+    "intro": "選擇你想收到 {{brand_name}} 的哪些郵件。",
+    "habit_label": "讀經提醒",
+    "habit_desc": "你每天的計畫讀經，以及溫和的連續打卡提醒。",
+    "badge_label": "徽章通知",
+    "badge_desc": "獲得里程碑徽章時通知你，另附一份簡短的每週小結。",
+    "marketing_label": "每週靈修與動態",
+    "marketing_desc": "每週一篇簡短的靈修反思、節期小記，以及偶爾的產品動態。",
+    "pause_label": "暫停所有郵件 30 天",
+    "save": "儲存偏好",
+    "saved": "已儲存，你的偏好已更新。",
+    "unsubscribe_all": "退訂全部郵件",
+    "unsubscribed_title": "已退訂。",
+    "unsubscribed_body": "你不會再收到這類郵件。與帳戶相關的服務郵件仍可能寄送。",
+    "resubscribe": "改變主意了？重新開啟郵件",
+    "invalid_title": "此連結無效",
+    "invalid_body": "連結可能已過期。請打開 App，在「設定 → 郵件偏好」中管理你的郵件。",
+    "go_title": "正在開啟 {{brand_name}}…",
+    "go_body": "如果 App 沒有自動開啟，可以在這裡取得："
+  },
   "emails": {
     "tx_verify_email": {
       "_category": "transactional",

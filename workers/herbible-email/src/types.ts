@@ -35,6 +35,7 @@ export interface CopyPack {
   _meta: { locale: string; version: string; updated: string };
   brand: CopyBrand;
   common: Record<string, string>;
+  prefs: Record<string, string>;      // preference centre / unsubscribe / go pages
   emails: Record<string, CopyEmail>;
 }
 
@@ -56,6 +57,7 @@ export interface Env {
   // Secrets (wrangler secret put) — never in wrangler.toml, never in git.
   BREVO_API_KEY: string;
   FIREBASE_SERVICE_ACCOUNT_JSON: string;
+  WEBHOOK_SECRET: string;
   // Plain vars (wrangler.toml [vars]).
   PUBLIC_BASE_URL: string;
   FROM_ADDRESS: string;
@@ -64,4 +66,9 @@ export interface Env {
   DAILY_SEND_BUDGET: string;
   WEEKLY_CAP: string;
   FIREBASE_PROJECT_ID: string;
+  WELCOME_PLAN_SLUG?: string;
+  IOS_STORE_URL: string;
+  ANDROID_STORE_URL: string;
+  SCAN_LIMIT?: string;
+  MAX_SENDS_PER_RUN?: string;
 }

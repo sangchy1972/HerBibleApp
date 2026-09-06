@@ -1,0 +1,1802 @@
+[
+ {
+  "id": "prayer.first",
+  "category": "prayer",
+  "rarity": "common",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/prayer-first.png",
+  "name": {
+   "en": "First Light",
+   "zh-Hans": "初次祷告",
+   "zh-Hant": "初次禱告",
+   "es": "Primera Luz",
+   "pt": "Primeira Luz",
+   "de": "Erstes Licht",
+   "fr": "Première Lumière"
+  },
+  "rule": {
+   "en": "Complete your very first prayer check-in",
+   "zh-Hans": "完成第一次祈祷打卡",
+   "zh-Hant": "完成第一次祈禱打卡",
+   "es": "Completa tu primer registro de oración",
+   "pt": "Complete seu primeiro registro",
+   "de": "Ersten Gebets-Check-in abschließen",
+   "fr": "Premier enregistrement de prière"
+  }
+ },
+ {
+  "id": "prayer.streak3",
+  "category": "prayer",
+  "rarity": "common",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/prayer-streak3.png",
+  "name": {
+   "en": "Three-Day Glow",
+   "zh-Hans": "三日晨星",
+   "zh-Hant": "三日晨星",
+   "es": "Tres Días",
+   "pt": "Três Dias",
+   "de": "Drei Tage",
+   "fr": "Trois Jours"
+  },
+  "rule": {
+   "en": "Pray morning + evening 3 days in a row",
+   "zh-Hans": "连续 3 天完成早晚祷",
+   "zh-Hant": "連續 3 天完成早晚禱",
+   "es": "Ora mañana + noche 3 días seguidos",
+   "pt": "Ore manhã + noite 3 dias seguidos",
+   "de": "3 Tage in Folge morgens und abends",
+   "fr": "Prier matin + soir 3 jours de suite"
+  }
+ },
+ {
+  "id": "prayer.streak7",
+  "category": "prayer",
+  "rarity": "rare",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/prayer-streak7.png",
+  "name": {
+   "en": "Seven-Day Radiance",
+   "zh-Hans": "七日灵光",
+   "zh-Hant": "七日靈光",
+   "es": "Siete Días",
+   "pt": "Sete Dias",
+   "de": "Sieben Tage",
+   "fr": "Sept Jours"
+  },
+  "rule": {
+   "en": "Pray morning + evening 7 days in a row",
+   "zh-Hans": "连续 7 天完成早晚祷",
+   "zh-Hant": "連續 7 天完成早晚禱",
+   "es": "Ora mañana + noche 7 días seguidos",
+   "pt": "Ore manhã + noite 7 dias seguidos",
+   "de": "7 Tage in Folge morgens und abends",
+   "fr": "Prier matin + soir 7 jours de suite"
+  }
+ },
+ {
+  "id": "prayer.streak14",
+  "category": "prayer",
+  "rarity": "rare",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/prayer-streak14.png",
+  "name": {
+   "en": "Fortnight Faithful",
+   "zh-Hans": "半月守望",
+   "zh-Hant": "半月守望",
+   "es": "Quincena Fiel",
+   "pt": "Quinzena Fiel",
+   "de": "Vierzehn Tage",
+   "fr": "Quinzaine Fidèle"
+  },
+  "rule": {
+   "en": "Pray morning + evening 14 days in a row",
+   "zh-Hans": "连续 14 天完成早晚祷",
+   "zh-Hant": "連續 14 天完成早晚禱",
+   "es": "Ora 14 días seguidos",
+   "pt": "Ore 14 dias seguidos",
+   "de": "14 Tage in Folge",
+   "fr": "Prier 14 jours de suite"
+  }
+ },
+ {
+  "id": "prayer.streak30",
+  "category": "prayer",
+  "rarity": "epic",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/prayer-streak30.png",
+  "name": {
+   "en": "A Month of Grace",
+   "zh-Hans": "月月同行",
+   "zh-Hant": "月月同行",
+   "es": "Un Mes de Gracia",
+   "pt": "Um Mês de Graça",
+   "de": "Ein Monat Gnade",
+   "fr": "Un Mois de Grâce"
+  },
+  "rule": {
+   "en": "Pray morning + evening 30 consecutive days",
+   "zh-Hans": "连续 30 天完成早晚祷",
+   "zh-Hant": "連續 30 天完成早晚禱",
+   "es": "Ora 30 días consecutivos",
+   "pt": "Ore 30 dias consecutivos",
+   "de": "30 Tage in Folge",
+   "fr": "Prier 30 jours consécutifs"
+  }
+ },
+ {
+  "id": "prayer.streak90",
+  "category": "prayer",
+  "rarity": "epic",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/prayer-streak90.png",
+  "name": {
+   "en": "Three-Month Covenant",
+   "zh-Hans": "三月圣约",
+   "zh-Hant": "三月聖約",
+   "es": "Pacto Trimestral",
+   "pt": "Aliança Trimestral",
+   "de": "Drei-Monats-Bund",
+   "fr": "Pacte de Trois Mois"
+  },
+  "rule": {
+   "en": "Pray morning + evening 90 consecutive days",
+   "zh-Hans": "连续 90 天完成早晚祷",
+   "zh-Hant": "連續 90 天完成早晚禱",
+   "es": "Ora 90 días consecutivos",
+   "pt": "Ore 90 dias consecutivos",
+   "de": "90 Tage in Folge",
+   "fr": "Prier 90 jours consécutifs"
+  }
+ },
+ {
+  "id": "prayer.streak100",
+  "category": "prayer",
+  "rarity": "legendary",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/prayer-streak100.png",
+  "name": {
+   "en": "Hundred Days of Prayer",
+   "zh-Hans": "百日祷告者",
+   "zh-Hant": "百日禱告者",
+   "es": "Cien Días de Oración",
+   "pt": "Cem Dias de Oração",
+   "de": "Hundert Tage des Gebets",
+   "fr": "Cent Jours de Prière"
+  },
+  "rule": {
+   "en": "Pray morning + evening 100 consecutive days",
+   "zh-Hans": "连续 100 天完成早晚祷",
+   "zh-Hant": "連續 100 天完成早晚禱",
+   "es": "Ora 100 días consecutivos",
+   "pt": "Ore 100 dias consecutivos",
+   "de": "100 Tage in Folge",
+   "fr": "Prier 100 jours consécutifs"
+  }
+ },
+ {
+  "id": "prayer.streak365",
+  "category": "prayer",
+  "rarity": "legendary",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/prayer-streak365.png",
+  "name": {
+   "en": "A Year of Devotion",
+   "zh-Hans": "整年敬虔",
+   "zh-Hant": "整年敬虔",
+   "es": "Un Año de Devoción",
+   "pt": "Um Ano de Devoção",
+   "de": "Ein Jahr Hingabe",
+   "fr": "Une Année de Dévotion"
+  },
+  "rule": {
+   "en": "Pray morning + evening every day for a full year",
+   "zh-Hans": "连续 365 天完成早晚祷",
+   "zh-Hant": "連續 365 天完成早晚禱",
+   "es": "Ora todos los días un año entero",
+   "pt": "Ore todos os dias por um ano inteiro",
+   "de": "Ein ganzes Jahr täglich",
+   "fr": "Prier chaque jour pendant une année"
+  }
+ },
+ {
+  "id": "scripture.first",
+  "category": "scripture",
+  "rarity": "common",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-first.png",
+  "name": {
+   "en": "First Page",
+   "zh-Hans": "开卷有益",
+   "zh-Hant": "開卷有益",
+   "es": "Primera Página",
+   "pt": "Primeira Página",
+   "de": "Erste Seite",
+   "fr": "Première Page"
+  },
+  "rule": {
+   "en": "Read your very first chapter of the Bible",
+   "zh-Hans": "完成第一章圣经阅读",
+   "zh-Hant": "完成第一章聖經閱讀",
+   "es": "Lee tu primer capítulo",
+   "pt": "Leia seu primeiro capítulo",
+   "de": "Erstes Kapitel lesen",
+   "fr": "Lis ton premier chapitre"
+  }
+ },
+ {
+  "id": "scripture.read5",
+  "category": "scripture",
+  "rarity": "common",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-read5.png",
+  "name": {
+   "en": "Seedling Faith",
+   "zh-Hans": "幼苗初发",
+   "zh-Hant": "幼苗初發",
+   "es": "Fe Naciente",
+   "pt": "Fé Nascente",
+   "de": "Keimender Glaube",
+   "fr": "Foi Naissante"
+  },
+  "rule": {
+   "en": "Read 5% of the Bible (≈60 chapters)",
+   "zh-Hans": "累计阅读 5%（约 60 章）",
+   "zh-Hant": "累積閱讀 5%（約 60 章）",
+   "es": "Lee el 5% de la Biblia",
+   "pt": "Leia 5% da Bíblia",
+   "de": "5% der Bibel lesen",
+   "fr": "Lire 5% de la Bible"
+  }
+ },
+ {
+  "id": "scripture.read10",
+  "category": "scripture",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-read10.png",
+  "name": {
+   "en": "One in Ten",
+   "zh-Hans": "十分之一",
+   "zh-Hant": "十分之一",
+   "es": "Diez Por Ciento",
+   "pt": "Dez Por Cento",
+   "de": "Zehn Prozent",
+   "fr": "Dix Pour Cent"
+  },
+  "rule": {
+   "en": "Read 10% of the Bible (≈119 chapters)",
+   "zh-Hans": "累计阅读 10%（约 119 章）",
+   "zh-Hant": "累積閱讀 10%（約 119 章）",
+   "es": "Lee el 10%",
+   "pt": "Leia 10%",
+   "de": "10% der Bibel",
+   "fr": "Lire 10%"
+  }
+ },
+ {
+  "id": "scripture.read25",
+  "category": "scripture",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-read25.png",
+  "name": {
+   "en": "A Quarter Through",
+   "zh-Hans": "四分之一",
+   "zh-Hant": "四分之一",
+   "es": "Un Cuarto",
+   "pt": "Um Quarto",
+   "de": "Ein Viertel",
+   "fr": "Un Quart"
+  },
+  "rule": {
+   "en": "Read 25% of the Bible (≈298 chapters)",
+   "zh-Hans": "累计阅读 25%（约 298 章）",
+   "zh-Hant": "累積閱讀 25%（約 298 章）",
+   "es": "Lee el 25%",
+   "pt": "Leia 25%",
+   "de": "25% der Bibel",
+   "fr": "Lire 25%"
+  }
+ },
+ {
+  "id": "scripture.read50",
+  "category": "scripture",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-read50.png",
+  "name": {
+   "en": "Halfway Home",
+   "zh-Hans": "半部圣典",
+   "zh-Hant": "半部聖典",
+   "es": "La Mitad",
+   "pt": "Metade",
+   "de": "Auf Halbem Weg",
+   "fr": "À Mi-Chemin"
+  },
+  "rule": {
+   "en": "Read 50% of the Bible (≈595 chapters)",
+   "zh-Hans": "累计阅读 50%（约 595 章）",
+   "zh-Hant": "累積閱讀 50%（約 595 章）",
+   "es": "Lee el 50%",
+   "pt": "Leia 50%",
+   "de": "50% der Bibel",
+   "fr": "Lire 50%"
+  }
+ },
+ {
+  "id": "scripture.read75",
+  "category": "scripture",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-read75.png",
+  "name": {
+   "en": "Three Quarters",
+   "zh-Hans": "四分之三",
+   "zh-Hant": "四分之三",
+   "es": "Tres Cuartos",
+   "pt": "Três Quartos",
+   "de": "Drei Viertel",
+   "fr": "Trois Quarts"
+  },
+  "rule": {
+   "en": "Read 75% of the Bible (≈892 chapters)",
+   "zh-Hans": "累计阅读 75%（约 892 章）",
+   "zh-Hant": "累積閱讀 75%（約 892 章）",
+   "es": "Lee el 75%",
+   "pt": "Leia 75%",
+   "de": "75% der Bibel",
+   "fr": "Lire 75%"
+  }
+ },
+ {
+  "id": "scripture.read100",
+  "category": "scripture",
+  "rarity": "legendary",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-read100.png",
+  "name": {
+   "en": "The Whole Word",
+   "zh-Hans": "全书见证",
+   "zh-Hant": "全書見證",
+   "es": "La Palabra Completa",
+   "pt": "A Palavra Toda",
+   "de": "Das ganze Wort",
+   "fr": "La Parole Entière"
+  },
+  "rule": {
+   "en": "Read the entire Bible — all 1,189 chapters",
+   "zh-Hans": "通读完整部圣经（全 1,189 章）",
+   "zh-Hant": "通讀完整部聖經（全 1,189 章）",
+   "es": "Lee toda la Biblia",
+   "pt": "Leia toda a Bíblia",
+   "de": "Die gesamte Bibel lesen",
+   "fr": "Lire toute la Bible"
+  }
+ },
+ {
+  "id": "scripture.streak3",
+  "category": "scripture",
+  "rarity": "common",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-streak3.png",
+  "name": {
+   "en": "Three Reading Days",
+   "zh-Hans": "三日书香",
+   "zh-Hant": "三日書香",
+   "es": "Tres Días de Lectura",
+   "pt": "Três Dias de Leitura",
+   "de": "Drei Lese-Tage",
+   "fr": "Trois Jours de Lecture"
+  },
+  "rule": {
+   "en": "Complete daily reading 3 days in a row",
+   "zh-Hans": "连续 3 天每天完成阅读",
+   "zh-Hant": "連續 3 天每天完成閱讀",
+   "es": "Lee 3 días seguidos",
+   "pt": "Leia 3 dias seguidos",
+   "de": "3 Tage in Folge lesen",
+   "fr": "3 jours de suite de lecture"
+  }
+ },
+ {
+  "id": "scripture.streak7",
+  "category": "scripture",
+  "rarity": "rare",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-streak7.png",
+  "name": {
+   "en": "Seven Scripture Days",
+   "zh-Hans": "七日书卷",
+   "zh-Hant": "七日書卷",
+   "es": "Siete Días de Lectura",
+   "pt": "Sete Dias de Leitura",
+   "de": "Sieben Lese-Tage",
+   "fr": "Sept Jours de Lecture"
+  },
+  "rule": {
+   "en": "Complete daily reading 7 days in a row",
+   "zh-Hans": "连续 7 天每天完成阅读",
+   "zh-Hant": "連續 7 天每天完成閱讀",
+   "es": "Lee 7 días seguidos",
+   "pt": "Leia 7 dias seguidos",
+   "de": "7 Tage in Folge lesen",
+   "fr": "7 jours de suite"
+  }
+ },
+ {
+  "id": "scripture.streak30",
+  "category": "scripture",
+  "rarity": "epic",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-streak30.png",
+  "name": {
+   "en": "Month of the Word",
+   "zh-Hans": "月读不辍",
+   "zh-Hant": "月讀不輟",
+   "es": "Mes de la Palabra",
+   "pt": "Mês da Palavra",
+   "de": "Monat des Wortes",
+   "fr": "Mois de la Parole"
+  },
+  "rule": {
+   "en": "Complete daily reading 30 days in a row",
+   "zh-Hans": "连续 30 天每天完成阅读",
+   "zh-Hant": "連續 30 天每天完成閱讀",
+   "es": "Lee 30 días seguidos",
+   "pt": "Leia 30 dias seguidos",
+   "de": "30 Tage in Folge",
+   "fr": "30 jours de suite"
+  }
+ },
+ {
+  "id": "plan.first",
+  "category": "plan",
+  "rarity": "common",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-first.png",
+  "name": {
+   "en": "First Step",
+   "zh-Hans": "破冰启程",
+   "zh-Hant": "破冰啟程",
+   "es": "Primer Paso",
+   "pt": "Primeiro Passo",
+   "de": "Erster Schritt",
+   "fr": "Premier Pas"
+  },
+  "rule": {
+   "en": "Complete your very first study plan",
+   "zh-Hans": "第一次完成一个学习计划",
+   "zh-Hant": "第一次完成一個學習計劃",
+   "es": "Completa tu primer plan",
+   "pt": "Complete seu primeiro plano",
+   "de": "Ersten Plan abschließen",
+   "fr": "Terminer ton premier plan"
+  }
+ },
+ {
+  "id": "plan.count2",
+  "category": "plan",
+  "rarity": "common",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-count2.png",
+  "name": {
+   "en": "Second Journey",
+   "zh-Hans": "再启征程",
+   "zh-Hant": "再啟征程",
+   "es": "Segunda Jornada",
+   "pt": "Segunda Jornada",
+   "de": "Zweite Reise",
+   "fr": "Deuxième Voyage"
+  },
+  "rule": {
+   "en": "Complete 2 study plans in total",
+   "zh-Hans": "累计完成 2 个学习计划",
+   "zh-Hant": "累積完成 2 個學習計劃",
+   "es": "Completa 2 planes",
+   "pt": "Complete 2 planos",
+   "de": "Insgesamt 2 Pläne",
+   "fr": "2 plans au total"
+  }
+ },
+ {
+  "id": "plan.count3",
+  "category": "plan",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-count3.png",
+  "name": {
+   "en": "Three Journeys",
+   "zh-Hans": "三计并进",
+   "zh-Hant": "三計並進",
+   "es": "Tres Jornadas",
+   "pt": "Três Jornadas",
+   "de": "Drei Reisen",
+   "fr": "Trois Voyages"
+  },
+  "rule": {
+   "en": "Complete 3 study plans in total",
+   "zh-Hans": "累计完成 3 个学习计划",
+   "zh-Hant": "累積完成 3 個學習計劃",
+   "es": "Completa 3 planes",
+   "pt": "Complete 3 planos",
+   "de": "Insgesamt 3 Pläne",
+   "fr": "3 plans au total"
+  }
+ },
+ {
+  "id": "plan.count7",
+  "category": "plan",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-count7.png",
+  "name": {
+   "en": "Seven Summits",
+   "zh-Hans": "七步登峰",
+   "zh-Hant": "七步登峰",
+   "es": "Siete Cumbres",
+   "pt": "Sete Cumes",
+   "de": "Sieben Gipfel",
+   "fr": "Sept Sommets"
+  },
+  "rule": {
+   "en": "Complete 7 study plans in total",
+   "zh-Hans": "累计完成 7 个学习计划",
+   "zh-Hant": "累積完成 7 個學習計劃",
+   "es": "Completa 7 planes",
+   "pt": "Complete 7 planos",
+   "de": "Insgesamt 7 Pläne",
+   "fr": "7 plans au total"
+  }
+ },
+ {
+  "id": "plan.count10",
+  "category": "plan",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-count10.png",
+  "name": {
+   "en": "Ten Plans",
+   "zh-Hans": "十计学者",
+   "zh-Hant": "十計學者",
+   "es": "Diez Planes",
+   "pt": "Dez Planos",
+   "de": "Zehn Pläne",
+   "fr": "Dix Plans"
+  },
+  "rule": {
+   "en": "Complete 10 study plans in total",
+   "zh-Hans": "累计完成 10 个学习计划",
+   "zh-Hant": "累積完成 10 個學習計劃",
+   "es": "Completa 10 planes",
+   "pt": "Complete 10 planos",
+   "de": "Insgesamt 10 Pläne",
+   "fr": "10 plans au total"
+  }
+ },
+ {
+  "id": "plan.count12",
+  "category": "plan",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-count12.png",
+  "name": {
+   "en": "Twelve Paths",
+   "zh-Hans": "十二条路",
+   "zh-Hant": "十二條路",
+   "es": "Doce Caminos",
+   "pt": "Doze Caminhos",
+   "de": "Zwölf Pfade",
+   "fr": "Douze Chemins"
+  },
+  "rule": {
+   "en": "Complete 12 study plans in total",
+   "zh-Hans": "累计完成 12 个学习计划",
+   "zh-Hant": "累積完成 12 個學習計劃",
+   "es": "Completa 12 planes",
+   "pt": "Complete 12 planos",
+   "de": "Insgesamt 12 Pläne",
+   "fr": "12 plans au total"
+  }
+ },
+ {
+  "id": "plan.count15",
+  "category": "plan",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-count15.png",
+  "name": {
+   "en": "Fifteen Chapters",
+   "zh-Hans": "十五书学者",
+   "zh-Hant": "十五書學者",
+   "es": "Quince Capítulos",
+   "pt": "Quinze Capítulos",
+   "de": "Fünfzehn Kapitel",
+   "fr": "Quinze Chapitres"
+  },
+  "rule": {
+   "en": "Complete 15 study plans in total",
+   "zh-Hans": "累计完成 15 个学习计划",
+   "zh-Hant": "累積完成 15 個學習計劃",
+   "es": "Completa 15 planes",
+   "pt": "Complete 15 planos",
+   "de": "Insgesamt 15 Pläne",
+   "fr": "15 plans au total"
+  }
+ },
+ {
+  "id": "plan.count20",
+  "category": "plan",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-count20.png",
+  "name": {
+   "en": "Twenty Plans",
+   "zh-Hans": "二十计大成",
+   "zh-Hant": "二十計大成",
+   "es": "Veinte Planes",
+   "pt": "Vinte Planos",
+   "de": "Zwanzig Pläne",
+   "fr": "Vingt Plans"
+  },
+  "rule": {
+   "en": "Complete 20 study plans in total",
+   "zh-Hans": "累计完成 20 个学习计划",
+   "zh-Hant": "累積完成 20 個學習計劃",
+   "es": "Completa 20 planes",
+   "pt": "Complete 20 planos",
+   "de": "Insgesamt 20 Pläne",
+   "fr": "20 plans au total"
+  }
+ },
+ {
+  "id": "plan.count25",
+  "category": "plan",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-count25.png",
+  "name": {
+   "en": "Twenty-Five Steps",
+   "zh-Hans": "二十五步",
+   "zh-Hant": "二十五步",
+   "es": "Veinticinco Pasos",
+   "pt": "Vinte e Cinco Passos",
+   "de": "Fünfundzwanzig Schritte",
+   "fr": "Vingt-Cinq Pas"
+  },
+  "rule": {
+   "en": "Complete 25 study plans in total",
+   "zh-Hans": "累计完成 25 个学习计划",
+   "zh-Hant": "累積完成 25 個學習計劃",
+   "es": "Completa 25 planes",
+   "pt": "Complete 25 planos",
+   "de": "Insgesamt 25 Pläne",
+   "fr": "25 plans au total"
+  }
+ },
+ {
+  "id": "plan.count30",
+  "category": "plan",
+  "rarity": "legendary",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-count30.png",
+  "name": {
+   "en": "Plan Master",
+   "zh-Hans": "计划大师",
+   "zh-Hant": "計劃大師",
+   "es": "Maestra de Planes",
+   "pt": "Mestre em Planos",
+   "de": "Plan-Meisterin",
+   "fr": "Maîtresse des Plans"
+  },
+  "rule": {
+   "en": "Complete 30 study plans in total",
+   "zh-Hans": "累计完成 30 个学习计划",
+   "zh-Hant": "累積完成 30 個學習計劃",
+   "es": "Completa 30 planes",
+   "pt": "Complete 30 planos",
+   "de": "Insgesamt 30 Pläne",
+   "fr": "30 plans au total"
+  }
+ },
+ {
+  "id": "plan.speed3in7",
+  "category": "plan",
+  "rarity": "rare",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-speed3in7.png",
+  "name": {
+   "en": "Three in a Week",
+   "zh-Hans": "一周三计",
+   "zh-Hant": "一週三計",
+   "es": "Tres en una Semana",
+   "pt": "Três em uma Semana",
+   "de": "Drei in einer Woche",
+   "fr": "Trois en une Semaine"
+  },
+  "rule": {
+   "en": "Complete 3 study plans within 7 days",
+   "zh-Hans": "7 天内完成 3 个学习计划",
+   "zh-Hant": "7 天內完成 3 個學習計劃",
+   "es": "Completa 3 planes en 7 días",
+   "pt": "Complete 3 planos em 7 dias",
+   "de": "3 Pläne in 7 Tagen",
+   "fr": "3 plans en 7 jours"
+  }
+ },
+ {
+  "id": "plan.speed5in30",
+  "category": "plan",
+  "rarity": "epic",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-speed5in30.png",
+  "name": {
+   "en": "Month in Full Bloom",
+   "zh-Hans": "月内无休",
+   "zh-Hant": "月內無休",
+   "es": "Mes en Flor",
+   "pt": "Mês em Flor",
+   "de": "Monat in voller Blüte",
+   "fr": "Mois en Floraison"
+  },
+  "rule": {
+   "en": "Complete 5 study plans within 30 days",
+   "zh-Hans": "30 天内完成 5 个学习计划",
+   "zh-Hant": "30 天內完成 5 個學習計劃",
+   "es": "Completa 5 planes en 30 días",
+   "pt": "Complete 5 planos em 30 dias",
+   "de": "5 Pläne in 30 Tagen",
+   "fr": "5 plans en 30 jours"
+  }
+ },
+ {
+  "id": "plan.speed10in30",
+  "category": "plan",
+  "rarity": "legendary",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/milestone-fullYear.png",
+  "name": {
+   "en": "Devoted Learner",
+   "zh-Hans": "计划狂人",
+   "zh-Hant": "計劃狂人",
+   "es": "Estudiante Devota",
+   "pt": "Estudiosa Devota",
+   "de": "Eifrige Lernerin",
+   "fr": "Apprenante Dévouée"
+  },
+  "rule": {
+   "en": "Complete 10 study plans within 30 days",
+   "zh-Hans": "30 天内完成 10 个学习计划",
+   "zh-Hant": "30 天內完成 10 個學習計劃",
+   "es": "Completa 10 planes en 30 días",
+   "pt": "Complete 10 planos em 30 dias",
+   "de": "10 Pläne in 30 Tagen",
+   "fr": "10 plans en 30 jours"
+  }
+ },
+ {
+  "id": "plan.deepRoots",
+  "category": "plan",
+  "rarity": "rare",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-deepRoots.png",
+  "name": {
+   "en": "Deep Roots",
+   "zh-Hans": "二刷精研",
+   "zh-Hant": "二刷精研",
+   "es": "Raíces Profundas",
+   "pt": "Raízes Profundas",
+   "de": "Tiefe Wurzeln",
+   "fr": "Racines Profondes"
+  },
+  "rule": {
+   "en": "Complete the same study plan a second time",
+   "zh-Hans": "重复完成同一个学习计划（2 遍）",
+   "zh-Hant": "重複完成同一個學習計劃（2 遍）",
+   "es": "Completa el mismo plan dos veces",
+   "pt": "Complete o mesmo plano duas vezes",
+   "de": "Denselben Plan ein zweites Mal",
+   "fr": "Même plan deux fois"
+  }
+ },
+ {
+  "id": "note.first",
+  "category": "note",
+  "rarity": "common",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-first.png",
+  "name": {
+   "en": "First Reflection",
+   "zh-Hans": "初写灵感",
+   "zh-Hant": "初寫靈感",
+   "es": "Primera Reflexión",
+   "pt": "Primeira Reflexão",
+   "de": "Erste Reflexion",
+   "fr": "Première Réflexion"
+  },
+  "rule": {
+   "en": "Write your very first note",
+   "zh-Hans": "创建第一条笔记",
+   "zh-Hant": "創建第一條筆記",
+   "es": "Escribe tu primera nota",
+   "pt": "Escreva sua primeira nota",
+   "de": "Erste Notiz schreiben",
+   "fr": "Écrire ta première note"
+  }
+ },
+ {
+  "id": "highlight.first",
+  "category": "note",
+  "rarity": "common",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-first.png",
+  "name": {
+   "en": "First Highlight",
+   "zh-Hans": "高亮初心",
+   "zh-Hant": "高亮初心",
+   "es": "Primer Subrayado",
+   "pt": "Primeiro Destaque",
+   "de": "Erste Markierung",
+   "fr": "Premier Surlignage"
+  },
+  "rule": {
+   "en": "Highlight a verse for the first time",
+   "zh-Hans": "第一次高亮一段经文",
+   "zh-Hant": "第一次高亮一段經文",
+   "es": "Subraya un versículo por primera vez",
+   "pt": "Destaque um versículo pela primeira vez",
+   "de": "Vers zum ersten Mal markieren",
+   "fr": "Surligner un verset"
+  }
+ },
+ {
+  "id": "note.count10",
+  "category": "note",
+  "rarity": "common",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count10.png",
+  "name": {
+   "en": "First Ten",
+   "zh-Hans": "十条笔记",
+   "zh-Hant": "十條筆記",
+   "es": "Diez Notas",
+   "pt": "Dez Notas",
+   "de": "Zehn Notizen",
+   "fr": "Dix Notes"
+  },
+  "rule": {
+   "en": "Reach a multiple of 10 notes (up to 100)",
+   "zh-Hans": "每达 10 条笔记触发（≤100）",
+   "zh-Hant": "每達 10 條筆記觸發（≤100）",
+   "es": "Cada 10 notas (hasta 100)",
+   "pt": "A cada 10 notas (até 100)",
+   "de": "Alle 10 Notizen (bis 100)",
+   "fr": "Toutes les 10 notes (jusqu'à 100)"
+  }
+ },
+ {
+  "id": "highlight.count10",
+  "category": "note",
+  "rarity": "common",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count10.png",
+  "name": {
+   "en": "Ten Lights",
+   "zh-Hans": "十处高亮",
+   "zh-Hant": "十處高亮",
+   "es": "Diez Luces",
+   "pt": "Dez Luzes",
+   "de": "Zehn Lichter",
+   "fr": "Dix Lumières"
+  },
+  "rule": {
+   "en": "Reach a multiple of 10 highlights (up to 100)",
+   "zh-Hans": "每达 10 处高亮触发（≤100）",
+   "zh-Hant": "每達 10 處高亮觸發（≤100）",
+   "es": "Cada 10 destacados (hasta 100)",
+   "pt": "A cada 10 destaques (até 100)",
+   "de": "Alle 10 Markierungen (bis 100)",
+   "fr": "Toutes les 10 surlignages (jusqu'à 100)"
+  }
+ },
+ {
+  "id": "note.count15",
+  "category": "note",
+  "rarity": "common",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count15.png",
+  "name": {
+   "en": "Two Weeks of Words",
+   "zh-Hans": "两周随想",
+   "zh-Hant": "兩週隨想",
+   "es": "Dos Semanas",
+   "pt": "Duas Semanas",
+   "de": "Zwei Wochen Worte",
+   "fr": "Deux Semaines de Mots"
+  },
+  "rule": {
+   "en": "Reach 15 notes total",
+   "zh-Hans": "累计 15 条笔记",
+   "zh-Hant": "累積 15 條筆記",
+   "es": "Alcanza 15 notas",
+   "pt": "Alcance 15 notas",
+   "de": "15 Notizen erreichen",
+   "fr": "Atteindre 15 notes"
+  }
+ },
+ {
+  "id": "highlight.count15",
+  "category": "note",
+  "rarity": "common",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count15.png",
+  "name": {
+   "en": "Illuminated",
+   "zh-Hans": "十五光芒",
+   "zh-Hant": "十五光芒",
+   "es": "Iluminada",
+   "pt": "Iluminada",
+   "de": "Erleuchtet",
+   "fr": "Illuminée"
+  },
+  "rule": {
+   "en": "Reach 15 highlights total",
+   "zh-Hans": "累计 15 处高亮",
+   "zh-Hant": "累積 15 處高亮",
+   "es": "Alcanza 15 destacados",
+   "pt": "Alcance 15 destaques",
+   "de": "15 Markierungen",
+   "fr": "Atteindre 15 surlignages"
+  }
+ },
+ {
+  "id": "note.count20",
+  "category": "note",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count20.png",
+  "name": {
+   "en": "Twenty Notes",
+   "zh-Hans": "二十条笔记",
+   "zh-Hant": "二十條筆記",
+   "es": "Veinte Notas",
+   "pt": "Vinte Notas",
+   "de": "Zwanzig Notizen",
+   "fr": "Vingt Notes"
+  },
+  "rule": {
+   "en": "Reach 20 notes total",
+   "zh-Hans": "累计 20 条笔记",
+   "zh-Hant": "累積 20 條筆記",
+   "es": "Alcanza 20 notas",
+   "pt": "Alcance 20 notas",
+   "de": "20 Notizen",
+   "fr": "Atteindre 20 notes"
+  }
+ },
+ {
+  "id": "highlight.count20",
+  "category": "note",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count20.png",
+  "name": {
+   "en": "Twenty Highlights",
+   "zh-Hans": "二十处高亮",
+   "zh-Hant": "二十處高亮",
+   "es": "Veinte Destacados",
+   "pt": "Vinte Destaques",
+   "de": "Zwanzig Markierungen",
+   "fr": "Vingt Surlignages"
+  },
+  "rule": {
+   "en": "Reach 20 highlights total",
+   "zh-Hans": "累计 20 处高亮",
+   "zh-Hant": "累積 20 處高亮",
+   "es": "Alcanza 20 destacados",
+   "pt": "Alcance 20 destaques",
+   "de": "20 Markierungen",
+   "fr": "Atteindre 20 surlignages"
+  }
+ },
+ {
+  "id": "note.count25",
+  "category": "note",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count25.png",
+  "name": {
+   "en": "A Month of Words",
+   "zh-Hans": "一月箴言",
+   "zh-Hant": "一月箴言",
+   "es": "Un Mes de Palabras",
+   "pt": "Um Mês de Palavras",
+   "de": "Ein Monat der Worte",
+   "fr": "Un Mois de Mots"
+  },
+  "rule": {
+   "en": "Reach 25 notes total",
+   "zh-Hans": "累计 25 条笔记",
+   "zh-Hant": "累積 25 條筆記",
+   "es": "Alcanza 25 notas",
+   "pt": "Alcance 25 notas",
+   "de": "25 Notizen",
+   "fr": "Atteindre 25 notes"
+  }
+ },
+ {
+  "id": "highlight.count25",
+  "category": "note",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count25.png",
+  "name": {
+   "en": "Shining Verses",
+   "zh-Hans": "二十五光芒",
+   "zh-Hant": "二十五光芒",
+   "es": "Versos Brillantes",
+   "pt": "Versos Brilhantes",
+   "de": "Strahlende Verse",
+   "fr": "Versets Brillants"
+  },
+  "rule": {
+   "en": "Reach 25 highlights total",
+   "zh-Hans": "累计 25 处高亮",
+   "zh-Hant": "累積 25 處高亮",
+   "es": "Alcanza 25 destacados",
+   "pt": "Alcance 25 destaques",
+   "de": "25 Markierungen",
+   "fr": "Atteindre 25 surlignages"
+  }
+ },
+ {
+  "id": "note.count30",
+  "category": "note",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count30.png",
+  "name": {
+   "en": "Thirty Reflections",
+   "zh-Hans": "三十随想",
+   "zh-Hant": "三十隨想",
+   "es": "Treinta Reflexiones",
+   "pt": "Trinta Reflexões",
+   "de": "Dreißig Reflexionen",
+   "fr": "Trente Réflexions"
+  },
+  "rule": {
+   "en": "Reach 30 notes total",
+   "zh-Hans": "累计 30 条笔记",
+   "zh-Hant": "累積 30 條筆記",
+   "es": "Alcanza 30 notas",
+   "pt": "Alcance 30 notas",
+   "de": "30 Notizen",
+   "fr": "Atteindre 30 notes"
+  }
+ },
+ {
+  "id": "highlight.count30",
+  "category": "note",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count30.png",
+  "name": {
+   "en": "Thirty Rays",
+   "zh-Hans": "三十光芒",
+   "zh-Hant": "三十光芒",
+   "es": "Treinta Rayos",
+   "pt": "Trinta Raios",
+   "de": "Dreißig Strahlen",
+   "fr": "Trente Rayons"
+  },
+  "rule": {
+   "en": "Reach 30 highlights total",
+   "zh-Hans": "累计 30 处高亮",
+   "zh-Hant": "累積 30 處高亮",
+   "es": "Alcanza 30 destacados",
+   "pt": "Alcance 30 destaques",
+   "de": "30 Markierungen",
+   "fr": "Atteindre 30 surlignages"
+  }
+ },
+ {
+  "id": "note.count40",
+  "category": "note",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count40.png",
+  "name": {
+   "en": "Forty Thoughts",
+   "zh-Hans": "四十随笔",
+   "zh-Hant": "四十隨筆",
+   "es": "Cuarenta Pensamientos",
+   "pt": "Quarenta Pensamentos",
+   "de": "Vierzig Gedanken",
+   "fr": "Quarante Pensées"
+  },
+  "rule": {
+   "en": "Reach 40 notes total",
+   "zh-Hans": "累计 40 条笔记",
+   "zh-Hant": "累積 40 條筆記",
+   "es": "Alcanza 40 notas",
+   "pt": "Alcance 40 notas",
+   "de": "40 Notizen",
+   "fr": "Atteindre 40 notes"
+  }
+ },
+ {
+  "id": "highlight.count40",
+  "category": "note",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count40.png",
+  "name": {
+   "en": "Forty Beams",
+   "zh-Hans": "四十光束",
+   "zh-Hant": "四十光束",
+   "es": "Cuarenta Rayos",
+   "pt": "Quarenta Feixes",
+   "de": "Vierzig Strahlen",
+   "fr": "Quarante Faisceaux"
+  },
+  "rule": {
+   "en": "Reach 40 highlights total",
+   "zh-Hans": "累计 40 处高亮",
+   "zh-Hant": "累積 40 處高亮",
+   "es": "Alcanza 40 destacados",
+   "pt": "Alcance 40 destaques",
+   "de": "40 Markierungen",
+   "fr": "Atteindre 40 surlignages"
+  }
+ },
+ {
+  "id": "note.count50",
+  "category": "note",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count50.png",
+  "name": {
+   "en": "Fifty Reflections",
+   "zh-Hans": "五十随想",
+   "zh-Hant": "五十隨想",
+   "es": "Cincuenta Reflexiones",
+   "pt": "Cinquenta Reflexões",
+   "de": "Fünfzig Reflexionen",
+   "fr": "Cinquante Réflexions"
+  },
+  "rule": {
+   "en": "Reach 50 notes total",
+   "zh-Hans": "累计 50 条笔记",
+   "zh-Hant": "累積 50 條筆記",
+   "es": "Alcanza 50 notas",
+   "pt": "Alcance 50 notas",
+   "de": "50 Notizen",
+   "fr": "Atteindre 50 notes"
+  }
+ },
+ {
+  "id": "highlight.count50",
+  "category": "note",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count50.png",
+  "name": {
+   "en": "Fifty Lights",
+   "zh-Hans": "五十光芒",
+   "zh-Hant": "五十光芒",
+   "es": "Cincuenta Luces",
+   "pt": "Cinquenta Luzes",
+   "de": "Fünfzig Lichter",
+   "fr": "Cinquante Lumières"
+  },
+  "rule": {
+   "en": "Reach 50 highlights total",
+   "zh-Hans": "累计 50 处高亮",
+   "zh-Hant": "累積 50 處高亮",
+   "es": "Alcanza 50 destacados",
+   "pt": "Alcance 50 destaques",
+   "de": "50 Markierungen",
+   "fr": "Atteindre 50 surlignages"
+  }
+ },
+ {
+  "id": "note.count75",
+  "category": "note",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count75.png",
+  "name": {
+   "en": "Faithful Pen",
+   "zh-Hans": "忠实之笔",
+   "zh-Hant": "忠實之筆",
+   "es": "Pluma Fiel",
+   "pt": "Caneta Fiel",
+   "de": "Treuer Stift",
+   "fr": "Plume Fidèle"
+  },
+  "rule": {
+   "en": "Reach 75 notes total",
+   "zh-Hans": "累计 75 条笔记",
+   "zh-Hant": "累積 75 條筆記",
+   "es": "Alcanza 75 notas",
+   "pt": "Alcance 75 notas",
+   "de": "75 Notizen",
+   "fr": "Atteindre 75 notes"
+  }
+ },
+ {
+  "id": "note.count100",
+  "category": "note",
+  "rarity": "epic",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count100.png",
+  "name": {
+   "en": "A Hundred Words",
+   "zh-Hans": "百则随想",
+   "zh-Hant": "百則隨想",
+   "es": "Cien Palabras",
+   "pt": "Cem Palavras",
+   "de": "Hundert Worte",
+   "fr": "Cent Mots"
+  },
+  "rule": {
+   "en": "Reach a multiple of 100 notes",
+   "zh-Hans": "每达 100 条笔记触发",
+   "zh-Hant": "每達 100 條筆記觸發",
+   "es": "Cada 100 notas",
+   "pt": "A cada 100 notas",
+   "de": "Alle 100 Notizen",
+   "fr": "Toutes les 100 notes"
+  }
+ },
+ {
+  "id": "highlight.count100",
+  "category": "note",
+  "rarity": "epic",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count100.png",
+  "name": {
+   "en": "Hundred Highlights",
+   "zh-Hans": "百处高亮",
+   "zh-Hant": "百處高亮",
+   "es": "Cien Destacados",
+   "pt": "Cem Destaques",
+   "de": "Hundert Markierungen",
+   "fr": "Cent Surlignages"
+  },
+  "rule": {
+   "en": "Reach a multiple of 100 highlights",
+   "zh-Hans": "每达 100 处高亮触发",
+   "zh-Hant": "每達 100 處高亮觸發",
+   "es": "Cada 100 destacados",
+   "pt": "A cada 100 destaques",
+   "de": "Alle 100 Markierungen",
+   "fr": "Toutes les 100 surlignages"
+  }
+ },
+ {
+  "id": "note.count150",
+  "category": "note",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count150.png",
+  "name": {
+   "en": "Living Word",
+   "zh-Hans": "灵活之言",
+   "zh-Hant": "靈活之言",
+   "es": "Palabra Viva",
+   "pt": "Palavra Viva",
+   "de": "Lebendiges Wort",
+   "fr": "Parole Vivante"
+  },
+  "rule": {
+   "en": "Reach 150 notes total",
+   "zh-Hans": "累计 150 条笔记",
+   "zh-Hant": "累積 150 條筆記",
+   "es": "Alcanza 150 notas",
+   "pt": "Alcance 150 notas",
+   "de": "150 Notizen",
+   "fr": "Atteindre 150 notes"
+  }
+ },
+ {
+  "id": "highlight.count150",
+  "category": "note",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count150.png",
+  "name": {
+   "en": "Radiant",
+   "zh-Hans": "光芒四射",
+   "zh-Hant": "光芒四射",
+   "es": "Radiante",
+   "pt": "Radiante",
+   "de": "Strahlend",
+   "fr": "Rayonnante"
+  },
+  "rule": {
+   "en": "Reach 150 highlights total",
+   "zh-Hans": "累计 150 处高亮",
+   "zh-Hant": "累積 150 處高亮",
+   "es": "Alcanza 150 destacados",
+   "pt": "Alcance 150 destaques",
+   "de": "150 Markierungen",
+   "fr": "Atteindre 150 surlignages"
+  }
+ },
+ {
+  "id": "note.count200",
+  "category": "note",
+  "rarity": "legendary",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count200.png",
+  "name": {
+   "en": "Two Hundred Notes",
+   "zh-Hans": "两百随想",
+   "zh-Hant": "兩百隨想",
+   "es": "Doscientas Notas",
+   "pt": "Duzentas Notas",
+   "de": "Zweihundert Notizen",
+   "fr": "Deux Cents Notes"
+  },
+  "rule": {
+   "en": "Reach 200 notes total",
+   "zh-Hans": "累计 200 条笔记",
+   "zh-Hant": "累積 200 條筆記",
+   "es": "Alcanza 200 notas",
+   "pt": "Alcance 200 notas",
+   "de": "200 Notizen",
+   "fr": "Atteindre 200 notes"
+  }
+ },
+ {
+  "id": "highlight.count200",
+  "category": "note",
+  "rarity": "legendary",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count200.png",
+  "name": {
+   "en": "Two Hundred Stars",
+   "zh-Hans": "两百星光",
+   "zh-Hant": "兩百星光",
+   "es": "Doscientas Estrellas",
+   "pt": "Duzentas Estrelas",
+   "de": "Zweihundert Sterne",
+   "fr": "Deux Cents Étoiles"
+  },
+  "rule": {
+   "en": "Reach 200 highlights total",
+   "zh-Hans": "累计 200 处高亮",
+   "zh-Hant": "累積 200 處高亮",
+   "es": "Alcanza 200 destacados",
+   "pt": "Alcance 200 destaques",
+   "de": "200 Markierungen",
+   "fr": "Atteindre 200 surlignages"
+  }
+ },
+ {
+  "id": "note.count250",
+  "category": "note",
+  "rarity": "legendary",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count250.png",
+  "name": {
+   "en": "Growing Library",
+   "zh-Hans": "成长文库",
+   "zh-Hant": "成長文庫",
+   "es": "Biblioteca en Crecimiento",
+   "pt": "Biblioteca em Crescimento",
+   "de": "Wachsende Bibliothek",
+   "fr": "Bibliothèque Grandissante"
+  },
+  "rule": {
+   "en": "Reach 250 notes total",
+   "zh-Hans": "累计 250 条笔记",
+   "zh-Hant": "累積 250 條筆記",
+   "es": "Alcanza 250 notas",
+   "pt": "Alcance 250 notas",
+   "de": "250 Notizen",
+   "fr": "Atteindre 250 notes"
+  }
+ },
+ {
+  "id": "highlight.count250",
+  "category": "note",
+  "rarity": "legendary",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count250.png",
+  "name": {
+   "en": "Star-filled",
+   "zh-Hans": "满天繁星",
+   "zh-Hant": "滿天繁星",
+   "es": "Llena de Estrellas",
+   "pt": "Cheia de Estrelas",
+   "de": "Sternenvoll",
+   "fr": "Étoilée"
+  },
+  "rule": {
+   "en": "Reach 250 highlights total",
+   "zh-Hans": "累计 250 处高亮",
+   "zh-Hant": "累積 250 處高亮",
+   "es": "Alcanza 250 destacados",
+   "pt": "Alcance 250 destaques",
+   "de": "250 Markierungen",
+   "fr": "Atteindre 250 surlignages"
+  }
+ },
+ {
+  "id": "note.count300",
+  "category": "note",
+  "rarity": "legendary",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/note-count300.png",
+  "name": {
+   "en": "Three Hundred Notes",
+   "zh-Hans": "三百篇章",
+   "zh-Hant": "三百篇章",
+   "es": "Trescientas Notas",
+   "pt": "Trezentas Notas",
+   "de": "Dreihundert Notizen",
+   "fr": "Trois Cents Notes"
+  },
+  "rule": {
+   "en": "Reach 300 notes total",
+   "zh-Hans": "累计 300 条笔记",
+   "zh-Hant": "累積 300 條筆記",
+   "es": "Alcanza 300 notas",
+   "pt": "Alcance 300 notas",
+   "de": "300 Notizen",
+   "fr": "Atteindre 300 notes"
+  }
+ },
+ {
+  "id": "highlight.count300",
+  "category": "note",
+  "rarity": "legendary",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/highlight-count300.png",
+  "name": {
+   "en": "Three Hundred Stars",
+   "zh-Hans": "三百高亮",
+   "zh-Hant": "三百高亮",
+   "es": "Trescientas Estrellas",
+   "pt": "Trezentas Estrelas",
+   "de": "Dreihundert Sterne",
+   "fr": "Trois Cents Étoiles"
+  },
+  "rule": {
+   "en": "Reach 300 highlights total",
+   "zh-Hans": "累计 300 处高亮",
+   "zh-Hant": "累積 300 處高亮",
+   "es": "Alcanza 300 destacados",
+   "pt": "Alcance 300 destaques",
+   "de": "300 Markierungen",
+   "fr": "Atteindre 300 surlignages"
+  }
+ },
+ {
+  "id": "scripture.books10",
+  "category": "note",
+  "rarity": "common",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-books10.png",
+  "name": {
+   "en": "Ten Books",
+   "zh-Hans": "十卷之旅",
+   "zh-Hant": "十卷之旅",
+   "es": "Diez Libros",
+   "pt": "Dez Livros",
+   "de": "Zehn Bücher",
+   "fr": "Dix Livres"
+  },
+  "rule": {
+   "en": "Read every chapter of 10 different books",
+   "zh-Hans": "完整读完 10 个书卷",
+   "zh-Hant": "完整讀完 10 個書卷",
+   "es": "Lee 10 libros completos",
+   "pt": "Leia 10 livros completos",
+   "de": "10 vollständige Bücher",
+   "fr": "10 livres lus en entier"
+  }
+ },
+ {
+  "id": "scripture.books20",
+  "category": "note",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-books20.png",
+  "name": {
+   "en": "Twenty Books",
+   "zh-Hans": "二十卷学者",
+   "zh-Hant": "二十卷學者",
+   "es": "Veinte Libros",
+   "pt": "Vinte Livros",
+   "de": "Zwanzig Bücher",
+   "fr": "Vingt Livres"
+  },
+  "rule": {
+   "en": "Read every chapter of 20 different books",
+   "zh-Hans": "完整读完 20 个书卷",
+   "zh-Hant": "完整讀完 20 個書卷",
+   "es": "Lee 20 libros completos",
+   "pt": "Leia 20 livros completos",
+   "de": "20 vollständige Bücher",
+   "fr": "20 livres lus en entier"
+  }
+ },
+ {
+  "id": "scripture.books30",
+  "category": "note",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-books30.png",
+  "name": {
+   "en": "Thirty Books",
+   "zh-Hans": "三十卷深耕",
+   "zh-Hant": "三十卷深耕",
+   "es": "Treinta Libros",
+   "pt": "Trinta Livros",
+   "de": "Dreißig Bücher",
+   "fr": "Trente Livres"
+  },
+  "rule": {
+   "en": "Read every chapter of 30 different books",
+   "zh-Hans": "完整读完 30 个书卷",
+   "zh-Hant": "完整讀完 30 個書卷",
+   "es": "Lee 30 libros completos",
+   "pt": "Leia 30 livros completos",
+   "de": "30 vollständige Bücher",
+   "fr": "30 livres lus en entier"
+  }
+ },
+ {
+  "id": "scripture.books50",
+  "category": "note",
+  "rarity": "legendary",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/scripture-books50.png",
+  "name": {
+   "en": "Fifty Books",
+   "zh-Hans": "五十卷完读",
+   "zh-Hant": "五十卷完讀",
+   "es": "Cincuenta Libros",
+   "pt": "Cinquenta Livros",
+   "de": "Fünfzig Bücher",
+   "fr": "Cinquante Livres"
+  },
+  "rule": {
+   "en": "Read every chapter of 50 different books (≈76% of 66)",
+   "zh-Hans": "完整读完 50 个书卷（66 卷的约 76%）",
+   "zh-Hant": "完整讀完 50 個書卷（66 卷的約 76%）",
+   "es": "Lee 50 libros completos",
+   "pt": "Leia 50 livros completos",
+   "de": "50 vollständige Bücher",
+   "fr": "50 livres lus en entier"
+  }
+ },
+ {
+  "id": "milestone.dawn7",
+  "category": "milestone",
+  "rarity": "rare",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/milestone-dawn7.png",
+  "name": {
+   "en": "Dawn Devotion",
+   "zh-Hans": "晨曦敬拜",
+   "zh-Hant": "晨曦敬拜",
+   "es": "Devoción al Amanecer",
+   "pt": "Devoção ao Amanhecer",
+   "de": "Morgenandacht",
+   "fr": "Dévotion à l’Aube"
+  },
+  "rule": {
+   "en": "Complete prayer before 9 PM, 7 days in a row",
+   "zh-Hans": "连续 7 天在晚上 9 点前完成祈祷",
+   "zh-Hant": "連續 7 天在晚上 9 點前完成祈禱",
+   "es": "Ora antes de las 9 PM durante 7 días",
+   "pt": "Complete a oração antes das 21h por 7 dias",
+   "de": "7 Tage vor 21 Uhr beten",
+   "fr": "Prière avant 21h, 7 jours de suite"
+  }
+ },
+ {
+  "id": "milestone.triple",
+  "category": "milestone",
+  "rarity": "epic",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/milestone-triple.png",
+  "name": {
+   "en": "Body, Soul & Spirit",
+   "zh-Hans": "身心灵合一",
+   "zh-Hant": "身心靈合一",
+   "es": "Cuerpo, Alma y Espíritu",
+   "pt": "Corpo, Alma e Espírito",
+   "de": "Körper, Seele & Geist",
+   "fr": "Corps, Âme & Esprit"
+  },
+  "rule": {
+   "en": "Complete Prayer + Reading + Note/Highlight in one day",
+   "zh-Hans": "同一天完成祈祷 + 阅读 + 笔记/高亮",
+   "zh-Hant": "同一天完成祈禱 + 閱讀 + 筆記/高亮",
+   "es": "Oración + Lectura + Nota mismo día",
+   "pt": "Oração + Leitura + Nota no mesmo dia",
+   "de": "Gebet + Lesen + Notiz an einem Tag",
+   "fr": "Prière + Lecture + Note même jour"
+  }
+ },
+ {
+  "id": "milestone.share1",
+  "category": "milestone",
+  "rarity": "common",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/milestone-share1.png",
+  "name": {
+   "en": "Share the Word",
+   "zh-Hans": "以爱传道",
+   "zh-Hant": "以愛傳道",
+   "es": "Comparte la Palabra",
+   "pt": "Compartilhe a Palavra",
+   "de": "Teile das Wort",
+   "fr": "Partager la Parole"
+  },
+  "rule": {
+   "en": "Share a Bible verse for the first time",
+   "zh-Hans": "第一次分享一段经文",
+   "zh-Hant": "第一次分享一段經文",
+   "es": "Comparte un versículo por primera vez",
+   "pt": "Compartilhe um versículo pela primeira vez",
+   "de": "Vers erstmals teilen",
+   "fr": "Partager un verset"
+  }
+ },
+ {
+  "id": "milestone.share3",
+  "category": "milestone",
+  "rarity": "rare",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/milestone-share3.png",
+  "name": {
+   "en": "Faithful Sower",
+   "zh-Hans": "播种者",
+   "zh-Hant": "播種者",
+   "es": "Sembradora Fiel",
+   "pt": "Semeadora Fiel",
+   "de": "Treue Säerin",
+   "fr": "Semeuse Fidèle"
+  },
+  "rule": {
+   "en": "Share verses or plans 3 times in total",
+   "zh-Hans": "累计分享 3 次",
+   "zh-Hant": "累積分享 3 次",
+   "es": "Comparte 3 veces",
+   "pt": "Compartilhe 3 vezes",
+   "de": "Insgesamt 3 Mal teilen",
+   "fr": "Partager 3 fois"
+  }
+ },
+ {
+  "id": "milestone.share5",
+  "category": "milestone",
+  "rarity": "epic",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/milestone-share5.png",
+  "name": {
+   "en": "Light to the World",
+   "zh-Hans": "世界之光",
+   "zh-Hant": "世界之光",
+   "es": "Luz del Mundo",
+   "pt": "Luz do Mundo",
+   "de": "Licht der Welt",
+   "fr": "Lumière du Monde"
+  },
+  "rule": {
+   "en": "Share verses or plans 5 times in total",
+   "zh-Hans": "累计分享 5 次",
+   "zh-Hant": "累積分享 5 次",
+   "es": "Comparte 5 veces",
+   "pt": "Compartilhe 5 vezes",
+   "de": "Insgesamt 5 Mal teilen",
+   "fr": "Partager 5 fois"
+  }
+ },
+ {
+  "id": "milestone.anniversary",
+  "category": "milestone",
+  "rarity": "epic",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/milestone-anniversary.png",
+  "name": {
+   "en": "Anniversary Blessing",
+   "zh-Hans": "周年纪念",
+   "zh-Hant": "週年紀念",
+   "es": "Bendición de Aniversario",
+   "pt": "Bênção de Aniversário",
+   "de": "Jahrestags-Segen",
+   "fr": "Bénédiction d'Anniversaire"
+  },
+  "rule": {
+   "en": "Log in on the anniversary of joining Her Bible",
+   "zh-Hans": "在账号注册一周年当天登录并打卡",
+   "zh-Hant": "在帳號註冊一週年當天登錄並打卡",
+   "es": "Inicia sesión el aniversario de tu registro",
+   "pt": "Entre no app no aniversário do seu cadastro",
+   "de": "Am Jahrestag einloggen",
+   "fr": "Se connecter le jour de l'anniversaire"
+  }
+ },
+ {
+  "id": "milestone.river30",
+  "category": "milestone",
+  "rarity": "legendary",
+  "repeatable": true,
+  "image": "https://covers.everlandapps.com/v1/badges/milestone-river30.png",
+  "name": {
+   "en": "River of Life",
+   "zh-Hans": "三流并进",
+   "zh-Hant": "三流並進",
+   "es": "Río de Vida",
+   "pt": "Rio da Vida",
+   "de": "Strom des Lebens",
+   "fr": "Fleuve de Vie"
+  },
+  "rule": {
+   "en": "Prayer streak 30 + Reading streak 30 + 3 plans in last 30 days",
+   "zh-Hans": "祈祷连续 30 天 + 阅读连续 30 天 + 30 天内完成 3 个学习计划",
+   "zh-Hant": "祈禱連續 30 天 + 閱讀連續 30 天 + 30 天內完成 3 個學習計劃",
+   "es": "30 días oración + 30 días lectura + 3 planes en 30 días",
+   "pt": "30 dias oração + 30 dias leitura + 3 planos em 30 dias",
+   "de": "30 Tage Gebet + 30 Tage Lesen + 3 Pläne in 30 Tagen",
+   "fr": "30 jours prière + 30 jours lecture + 3 plans en 30 jours"
+  }
+ },
+ {
+  "id": "milestone.fullYear",
+  "category": "milestone",
+  "rarity": "legendary",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/plan-speed10in30.png",
+  "name": {
+   "en": "A Full Year",
+   "zh-Hans": "整整一年",
+   "zh-Hant": "整整一年",
+   "es": "Un Año Completo",
+   "pt": "Um Ano Completo",
+   "de": "Ein volles Jahr",
+   "fr": "Une Année Entière"
+  },
+  "rule": {
+   "en": "365 days since signup with at least 300 active days",
+   "zh-Hans": "注册满 365 天且累计活跃 300 天以上",
+   "zh-Hant": "註冊滿 365 天且累計活躍 300 天以上",
+   "es": "365 días desde registro + 300 días activos",
+   "pt": "365 dias desde cadastro + 300 dias ativos",
+   "de": "365 Tage seit Registrierung + 300 aktive Tage",
+   "fr": "365 jours depuis inscription + 300 jours actifs"
+  }
+ },
+ {
+  "id": "milestone.crown",
+  "category": "milestone",
+  "rarity": "legendary",
+  "repeatable": false,
+  "image": "https://covers.everlandapps.com/v1/badges/milestone-crown.png",
+  "name": {
+   "en": "Crown of Grace",
+   "zh-Hans": "至高荣耀",
+   "zh-Hant": "至高榮耀",
+   "es": "Corona de Gracia",
+   "pt": "Coroa de Graça",
+   "de": "Krone der Gnade",
+   "fr": "Couronne de Grâce"
+  },
+  "rule": {
+   "en": "Hold The Whole Word + A Year of Devotion + Plan Master simultaneously",
+   "zh-Hans": "同时持有「全书见证」「整年敬虔」「计划大师」",
+   "zh-Hant": "同時持有「全書見證」「整年敬虔」「計劃大師」",
+   "es": "Posee las tres leyendas simultáneamente",
+   "pt": "Tenha as três legendárias simultaneamente",
+   "de": "Die drei Legendären gleichzeitig",
+   "fr": "Détenir les trois légendaires"
+  }
+ }
+]

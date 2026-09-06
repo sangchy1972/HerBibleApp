@@ -39,6 +39,27 @@
     "alt_badge": "Medalha {{badge_name}}",
     "alt_plan_cover": "Imagem de capa do plano {{plan_title}}"
   },
+  "prefs": {
+    "title": "Preferências de e-mail",
+    "intro": "Escolha quais e-mails você quer receber de {{brand_name}}.",
+    "habit_label": "Lembretes de leitura",
+    "habit_desc": "A leitura diária do seu plano e lembretes suaves da sua sequência.",
+    "badge_label": "Avisos de medalhas",
+    "badge_desc": "Quando você ganhar uma medalha importante, mais um breve resumo semanal.",
+    "marketing_label": "Devocional semanal e novidades",
+    "marketing_desc": "Uma reflexão curta por semana, notas de época e algum anúncio ocasional.",
+    "pause_label": "Pausar todos os e-mails por 30 dias",
+    "save": "Salvar preferências",
+    "saved": "Salvo. Suas preferências estão atualizadas.",
+    "unsubscribe_all": "Cancelar tudo",
+    "unsubscribed_title": "Inscrição cancelada.",
+    "unsubscribed_body": "Você não receberá mais esses e-mails. E-mails de serviço sobre a sua conta ainda podem ser enviados.",
+    "resubscribe": "Mudou de ideia? Reativar os e-mails",
+    "invalid_title": "Este link não é válido",
+    "invalid_body": "Ele pode ter expirado. Abra o app e use Configurações → Preferências de e-mail para gerenciar seus e-mails.",
+    "go_title": "Abrindo {{brand_name}}…",
+    "go_body": "Se o app não abrir sozinho, baixe aqui:"
+  },
   "emails": {
     "tx_verify_email": {
       "_category": "transactional",

@@ -39,6 +39,27 @@
     "alt_badge": "La insignia {{badge_name}}",
     "alt_plan_cover": "Imagen de portada del plan {{plan_title}}"
   },
+  "prefs": {
+    "title": "Preferencias de correo",
+    "intro": "Elige qué correos quieres recibir de {{brand_name}}.",
+    "habit_label": "Recordatorios de lectura",
+    "habit_desc": "La lectura diaria de tu plan y pequeños recordatorios de tu racha.",
+    "badge_label": "Avisos de insignias",
+    "badge_desc": "Cuando ganes una insignia importante, más un breve resumen semanal.",
+    "marketing_label": "Devocional semanal y novedades",
+    "marketing_desc": "Una reflexión breve a la semana, notas de temporada y algún anuncio ocasional.",
+    "pause_label": "Pausar todos los correos 30 días",
+    "save": "Guardar preferencias",
+    "saved": "Guardado. Tus preferencias están al día.",
+    "unsubscribe_all": "Darme de baja de todo",
+    "unsubscribed_title": "Te has dado de baja.",
+    "unsubscribed_body": "No recibirás más correos de este tipo. Aún podríamos enviarte correos de servicio sobre tu cuenta.",
+    "resubscribe": "¿Cambiaste de idea? Volver a activar los correos",
+    "invalid_title": "Este enlace no es válido",
+    "invalid_body": "Puede que haya caducado. Abre la app y ve a Ajustes → Preferencias de correo para gestionar tus correos.",
+    "go_title": "Abriendo {{brand_name}}…",
+    "go_body": "Si la app no se abre sola, consíguela aquí:"
+  },
   "emails": {
     "tx_verify_email": {
       "_category": "transactional",

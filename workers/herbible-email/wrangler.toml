@@ -6,6 +6,9 @@
 #   npx wrangler d1 execute herbible-email --remote --file=schema.sql
 #   npx wrangler secret put BREVO_API_KEY
 #   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON
+#   npx wrangler secret put WEBHOOK_SECRET          (any long random string; paste the same
+#                                                    value into Brevo → Transactional → Webhooks
+#                                                    as ?k=… on the webhook URL)
 #   npx wrangler deploy
 #
 # Everything here sits inside the Workers FREE plan: cron triggers, D1 (5M
@@ -40,3 +43,11 @@ FIREBASE_PROJECT_ID = "herbible-d1cc7"
 DAILY_SEND_BUDGET = "300"
 # Owner 2026-09-05: start conservative on a fresh sending domain; spec default is 3.
 WEEKLY_CAP = "2"
+# Per-invocation work caps (Workers free plan: 10 ms CPU per run).
+SCAN_LIMIT = "10"
+MAX_SENDS_PER_RUN = "10"
+# The welcome mail's recommended five-day plan (must exist in all 7 locales).
+WELCOME_PLAN_SLUG = "overcoming-anxiety"
+# /go fallback when the app is not installed.
+IOS_STORE_URL = "https://apps.apple.com/app/id6782902148"
+ANDROID_STORE_URL = "https://play.google.com/store/apps/details?id=com.holy.bible.kjv.audio.prayer"

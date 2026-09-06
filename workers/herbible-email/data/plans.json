@@ -1,0 +1,4762 @@
+{
+ "en": {
+  "hurt-cannot-swallow": {
+   "title": "The Hurt I Still Cannot Swallow",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hurt-cannot-swallow.webp"
+  },
+  "unspoken-hurt-hardens-heart": {
+   "title": "When Unspoken Hurt Begins to Harden the Heart",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unspoken-hurt-hardens-heart.webp"
+  },
+  "do-not-let-hurt-stay": {
+   "title": "Do Not Let What Hurt You Keep Living in Your Heart",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/do-not-let-hurt-stay.webp"
+  },
+  "overcoming-anxiety": {
+   "title": "A Path of Peace in Anxiety",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/overcoming-anxiety.webp"
+  },
+  "letting-go-of-control": {
+   "title": "From Control to Surrender",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/letting-go-of-control.webp"
+  },
+  "anxiety-closing-in": {
+   "title": "When Anxiety Is Closing In",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anxiety-closing-in.webp"
+  },
+  "thoughts-keep-me-up": {
+   "title": "The Thoughts That Keep Me Up at Night",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/thoughts-keep-me-up.webp"
+  },
+  "reclaiming-heart-from-fear": {
+   "title": "Reclaiming Your Heart from Fear",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/reclaiming-heart-from-fear.webp"
+  },
+  "the-comparison-cage": {
+   "title": "Freedom from the Bondage of Comparison",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-comparison-cage.webp"
+  },
+  "sitting-with-fear": {
+   "title": "Learning Trust in the Midst of Fear",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sitting-with-fear.webp"
+  },
+  "freedom-of-forgiveness": {
+   "title": "Entering the Freedom of Forgiveness",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/freedom-of-forgiveness.webp"
+  },
+  "tears-are-also-a-prayer": {
+   "title": "When Tears Become Prayer",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-are-also-a-prayer.webp"
+  },
+  "permission-to-lament": {
+   "title": "Coming to God in Lament",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/permission-to-lament.webp"
+  },
+  "tears-become-prayer": {
+   "title": "Let Your Tears Become Prayer",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-become-prayer.webp"
+  },
+  "life-not-turn-out": {
+   "title": "When Life Did Not Turn Out the Way You Hoped",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-not-turn-out.webp"
+  },
+  "hope-feels-delayed": {
+   "title": "When Hope Feels Delayed",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-feels-delayed.webp"
+  },
+  "daily-breath-of-gratitude": {
+   "title": "Renewed Joy through Gratitude",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daily-breath-of-gratitude.webp"
+  },
+  "discovering-everyday-miracles": {
+   "title": "Discovering Everyday Miracles",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discovering-everyday-miracles.webp"
+  },
+  "return-heart-to-gratitude": {
+   "title": "Returning the Heart to Gratitude",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/return-heart-to-gratitude.webp"
+  },
+  "joy-gratitude-daily-life": {
+   "title": "Let Joy and Gratitude Dwell in Daily Life",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/joy-gratitude-daily-life.webp"
+  },
+  "through-the-valley-of-loneliness": {
+   "title": "Encountering God's Presence in Loneliness",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/through-the-valley-of-loneliness.webp"
+  },
+  "no-one-understands": {
+   "title": "When No One Really Understands",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-one-understands.webp"
+  },
+  "heart-empty-after": {
+   "title": "Why Does My Heart Still Feel Empty After Everything Ends",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/heart-empty-after.webp"
+  },
+  "empty-places-back-to-god": {
+   "title": "Bringing the Empty Places of My Heart Back to God",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/empty-places-back-to-god.webp"
+  },
+  "unbinding-shame": {
+   "title": "Set Free from Shame",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unbinding-shame.webp"
+  },
+  "after-a-painful-season": {
+   "title": "Caring for the Soul after a Painful Season",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/after-a-painful-season.webp"
+  },
+  "courage-to-be-still": {
+   "title": "Learning the Courage of Stillness",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/courage-to-be-still.webp"
+  },
+  "restored-from-burnout": {
+   "title": "Renewed Strength in Burnout",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/restored-from-burnout.webp"
+  },
+  "right-to-disconnect": {
+   "title": "The Right to Disconnect",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/right-to-disconnect.webp"
+  },
+  "set-down-heavy-wings": {
+   "title": "Setting Down Heavy Wings",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/set-down-heavy-wings.webp"
+  },
+  "slow-to-hear-god": {
+   "title": "Slowing Down Enough to Hear God",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/slow-to-hear-god.webp"
+  },
+  "her-cross-cultural-journey": {
+   "title": "Her Cross-Cultural Journey",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/her-cross-cultural-journey.webp"
+  },
+  "the-gift-of-retirement": {
+   "title": "The Gift of Retirement",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-gift-of-retirement.webp"
+  },
+  "longing-for-a-child": {
+   "title": "Longing for a Child",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/longing-for-a-child.webp"
+  },
+  "walking-through-loss": {
+   "title": "Walking Through Loss",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-loss.webp"
+  },
+  "first-job-spiritual-guide": {
+   "title": "A Spiritual Guide to Your First Job",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-job-spiritual-guide.webp"
+  },
+  "hearing-his-voice": {
+   "title": "Hearing His Voice in a Noisy World",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hearing-his-voice.webp"
+  },
+  "different-kind-of-twenties": {
+   "title": "A Different Kind of Twenties",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/different-kind-of-twenties.webp"
+  },
+  "new-chapter-empty-nest": {
+   "title": "New Chapter After Empty Nest",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/new-chapter-empty-nest.webp"
+  },
+  "growing-older-with-grace": {
+   "title": "Growing Older in a World Obsessed with Youth",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/growing-older-with-grace.webp"
+  },
+  "still-becoming-later-years": {
+   "title": "Still Becoming in the Later Years",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/still-becoming-later-years.webp"
+  },
+  "life-ripened-by-grace": {
+   "title": "A Life Ripened by Grace",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-ripened-by-grace.webp"
+  },
+  "wisdom-for-everyday-life": {
+   "title": "Wisdom for Money, Home, and Everyday Life",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-for-everyday-life.webp"
+  },
+  "grace-on-balance-beam": {
+   "title": "Grace on the Balance Beam",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/grace-on-balance-beam.webp"
+  },
+  "blooming-under-pressure": {
+   "title": "Blooming Under Pressure",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/blooming-under-pressure.webp"
+  },
+  "what-took-time-still-beautiful": {
+   "title": "What Took Time Is Still Beautiful",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/what-took-time-still-beautiful.webp"
+  },
+  "body-changes-life-changes": {
+   "title": "When Your Body Changes and So Does Life",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-changes-life-changes.webp"
+  },
+  "midlife-reset": {
+   "title": "The Midlife Reset",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/midlife-reset.webp"
+  },
+  "hope-in-waiting": {
+   "title": "Hope in Waiting",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-in-waiting.webp"
+  },
+  "golden-depths": {
+   "title": "Golden Depths",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/golden-depths.webp"
+  },
+  "summer-choices": {
+   "title": "Summer Choices",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/summer-choices.webp"
+  },
+  "starting-over-not-from-zero": {
+   "title": "Starting Over Without Starting from Zero",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/starting-over-not-from-zero.webp"
+  },
+  "old-life-no-longer-fits": {
+   "title": "When Your Old Life No Longer Fits",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/old-life-no-longer-fits.webp"
+  },
+  "holy-work-of-beginning-again": {
+   "title": "The Holy Work of Beginning Again",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holy-work-of-beginning-again.webp"
+  },
+  "evening-wisdom": {
+   "title": "Evening Wisdom",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/evening-wisdom.webp"
+  },
+  "spring-of-youth": {
+   "title": "Spring of Youth",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spring-of-youth.webp"
+  },
+  "body-as-temple": {
+   "title": "Body as Temple",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-as-temple.webp"
+  },
+  "healthy-boundaries": {
+   "title": "Boundaries in Love",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healthy-boundaries.webp"
+  },
+  "finding-your-calling": {
+   "title": "Seeking the Path of Calling",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-your-calling.webp"
+  },
+  "learning-to-receive": {
+   "title": "Learning to Receive Grace",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/learning-to-receive.webp"
+  },
+  "shaped-by-the-spirit": {
+   "title": "Shaped by the Spirit",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/shaped-by-the-spirit.webp"
+  },
+  "meeting-a-better-self": {
+   "title": "Becoming New in Christ",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/meeting-a-better-self.webp"
+  },
+  "living-on-mission": {
+   "title": "Living Mission in Ordinary Days",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/living-on-mission.webp"
+  },
+  "true-beauty": {
+   "title": "True Beauty",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/true-beauty.webp"
+  },
+  "resting-place-for-the-soul": {
+   "title": "A Resting Place for the Soul",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/resting-place-for-the-soul.webp"
+  },
+  "from-victim-to-steward": {
+   "title": "Rebuilding Life After Hurt",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/from-victim-to-steward.webp"
+  },
+  "the-power-of-words": {
+   "title": "The Power of Words",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-power-of-words.webp"
+  },
+  "a-wise-steward-of-finances": {
+   "title": "Faithful Stewardship in Finances",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-wise-steward-of-finances.webp"
+  },
+  "daughter-and-mother": {
+   "title": "Daughter and Mother: Meeting Again in Grace",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daughter-and-mother.webp"
+  },
+  "she-leads": {
+   "title": "She Leads: Strength for the Woman Who Carries Responsibility",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/she-leads.webp"
+  },
+  "stepmothers-courage": {
+   "title": "Stepmother's Courage: Growing Roots in a Blended Family",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/stepmothers-courage.webp"
+  },
+  "first-time-mother": {
+   "title": "First-Time Mother: Gently Held in Your Exhaustion",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-time-mother.webp"
+  },
+  "beloved-daughter-of-god": {
+   "title": "In God's Eyes, You Are His Beloved Daughter",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/beloved-daughter-of-god.webp"
+  },
+  "peeling-off-the-labels": {
+   "title": "Peeling Off the Labels",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/peeling-off-the-labels.webp"
+  },
+  "no-more-comparison": {
+   "title": "No More Living in Comparison",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-more-comparison.webp"
+  },
+  "becoming-who-god-says": {
+   "title": "Becoming Who God Says You Are",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/becoming-who-god-says.webp"
+  },
+  "wisdom-in-dating": {
+   "title": "Wisdom in Dating: Letting the Lord Lead Your Heart",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-in-dating.webp"
+  },
+  "anchor-for-your-heart": {
+   "title": "An Anchor for Your Heart",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anchor-for-your-heart.webp"
+  },
+  "dont-settle-for-less-than-love": {
+   "title": "Don’t Settle for Less Than Love",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/dont-settle-for-less-than-love.webp"
+  },
+  "building-love-on-solid-ground": {
+   "title": "Building Love on Solid Ground",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/building-love-on-solid-ground.webp"
+  },
+  "gentle-words-strong-love": {
+   "title": "Gentle Words, Strong Love",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gentle-words-strong-love.webp"
+  },
+  "finding-each-other-again": {
+   "title": "Finding Each Other Again",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-each-other-again.webp"
+  },
+  "holding-on-to-yourself-in-marriage": {
+   "title": "Holding On to Yourself in Marriage",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holding-on-to-yourself-in-marriage.webp"
+  },
+  "mothers-heart": {
+   "title": "A Mother's Heart: Mothering in Grace",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/mothers-heart.webp"
+  },
+  "perfect-mom-trap": {
+   "title": "Breaking Free from the Perfect Mom Trap",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/perfect-mom-trap.webp"
+  },
+  "not-perfect-still-good-mom": {
+   "title": "Not Perfect, Still a Good Mom",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/not-perfect-still-good-mom.webp"
+  },
+  "motherhood-begins-with-trust": {
+   "title": "Motherhood Begins with Trust",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/motherhood-begins-with-trust.webp"
+  },
+  "newlywed-spring": {
+   "title": "Newlywed Spring: For the Woman Learning to Be a Wife",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/newlywed-spring.webp"
+  },
+  "gift-of-solitude": {
+   "title": "The Gift of Solitude",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-solitude.webp"
+  },
+  "whole-while-you-wait": {
+   "title": "Whole While You Wait",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-while-you-wait.webp"
+  },
+  "sacred-adventure-singleness": {
+   "title": "The Sacred Adventure of Singleness",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sacred-adventure-singleness.webp"
+  },
+  "whole-in-singleness": {
+   "title": "Still Whole in Singleness",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-in-singleness.webp"
+  },
+  "a-covenant-of-sisters": {
+   "title": "A Covenant of Sisters: Finding True Friendship in Christ",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-covenant-of-sisters.webp"
+  },
+  "spiritual-companions": {
+   "title": "Spiritual Companions",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spiritual-companions.webp"
+  },
+  "healing-jealousy-friendship": {
+   "title": "Healing Jealousy in Friendship",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healing-jealousy-friendship.webp"
+  },
+  "friendship-sharpens-strengthens": {
+   "title": "Friendship That Sharpens and Strengthens",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/friendship-sharpens-strengthens.webp"
+  },
+  "caring-for-aging-parents": {
+   "title": "Caring for Aging Parents: Between Love and Exhaustion",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/caring-for-aging-parents.webp"
+  },
+  "journey-of-loves-rebirth": {
+   "title": "Let Love Grow Again: For the Wife in a Tired Marriage",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/journey-of-loves-rebirth.webp"
+  },
+  "faith-in-the-room": {
+   "title": "Faith in the Room",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/faith-in-the-room.webp"
+  },
+  "free-from-people-pleasing": {
+   "title": "Breaking Free from People-Pleasing",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/free-from-people-pleasing.webp"
+  },
+  "redefining-success": {
+   "title": "Redefining Success",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/redefining-success.webp"
+  },
+  "calling-at-work": {
+   "title": "Her Calling at Work: Walking with the Lord in Your Work",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/calling-at-work.webp"
+  },
+  "fasting-women-who-fasted": {
+   "title": "Women Who Fasted: 7 Days to Rediscover Hunger for God",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/fasting-women-who-fasted.webp"
+  },
+  "rhythms-of-prayer": {
+   "title": "Learning to Pray Again: 7 Days to Rebuild a Life of Prayer",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/rhythms-of-prayer.webp"
+  },
+  "gift-of-sabbath": {
+   "title": "Learning to Rest Again: 7 Days to Receive God's Rest",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-sabbath.webp"
+  },
+  "scripture-memory-14-days": {
+   "title": "Keep It Close: 14 Days to Begin Memorizing Scripture",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/scripture-memory-14-days.webp"
+  },
+  "walking-with-the-spirit": {
+   "title": "Walking with the Holy Spirit: 7 Days to Know, Hear, and Follow Him",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-the-spirit.webp"
+  },
+  "his-presence-in-lament": {
+   "title": "Meeting God in Lament: 7 Days of Prayer in Pain",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/his-presence-in-lament.webp"
+  },
+  "walking-through-psalms": {
+   "title": "Walking with God Through the Psalms",
+   "days": 30,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-psalms.webp"
+  },
+  "walking-with-jesus-in-luke": {
+   "title": "Walking with Jesus in Luke",
+   "days": 21,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-jesus-in-luke.webp"
+  },
+  "women-of-scripture-90-days": {
+   "title": "The Women of Scripture, and the Women We Are Today",
+   "days": 90,
+   "minutes": 8,
+   "cover": "https://covers.everlandapps.com/v1/covers/women-of-scripture-90-days.webp"
+  },
+  "discover-your-gifts": {
+   "title": "Discover Your Gifts and Serve Faithfully",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discover-your-gifts.webp"
+  },
+  "proverbs-31-days": {
+   "title": "31 Days in Proverbs: Walking with God in Real Life",
+   "days": 31,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/proverbs-31-days.webp"
+  }
+ },
+ "es": {
+  "hurt-cannot-swallow": {
+   "title": "El dolor que aún no puedo tragar",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hurt-cannot-swallow.webp"
+  },
+  "unspoken-hurt-hardens-heart": {
+   "title": "Cuando la Herida No Expresada Comienza a Endurecer el Corazón",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unspoken-hurt-hardens-heart.webp"
+  },
+  "do-not-let-hurt-stay": {
+   "title": "No Dejes Que Lo Que Te Hirió Siga Viviendo en Tu Corazón",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/do-not-let-hurt-stay.webp"
+  },
+  "overcoming-anxiety": {
+   "title": "Un Camino de Paz en la Ansiedad",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/overcoming-anxiety.webp"
+  },
+  "letting-go-of-control": {
+   "title": "Del control a la entrega",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/letting-go-of-control.webp"
+  },
+  "anxiety-closing-in": {
+   "title": "Cuando la Ansiedad Me Cierra",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anxiety-closing-in.webp"
+  },
+  "thoughts-keep-me-up": {
+   "title": "Los Pensamientos Que Me Mantienen Despierta",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/thoughts-keep-me-up.webp"
+  },
+  "reclaiming-heart-from-fear": {
+   "title": "Recuperando Tu Corazón del Miedo",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/reclaiming-heart-from-fear.webp"
+  },
+  "the-comparison-cage": {
+   "title": "Libertad de la Esclavitud de la Comparación",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-comparison-cage.webp"
+  },
+  "sitting-with-fear": {
+   "title": "Aprendiendo a confiar en medio del temor",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sitting-with-fear.webp"
+  },
+  "freedom-of-forgiveness": {
+   "title": "Entrando en la libertad del perdón",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/freedom-of-forgiveness.webp"
+  },
+  "tears-are-also-a-prayer": {
+   "title": "Cuando las lágrimas se vuelven oración",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-are-also-a-prayer.webp"
+  },
+  "permission-to-lament": {
+   "title": "Acudir a Dios en Lamento",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/permission-to-lament.webp"
+  },
+  "tears-become-prayer": {
+   "title": "Que Tus Lágrimas Se Conviertan en Oración",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-become-prayer.webp"
+  },
+  "life-not-turn-out": {
+   "title": "Cuando la vida no resultó como esperabas",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-not-turn-out.webp"
+  },
+  "hope-feels-delayed": {
+   "title": "Cuando la Esperanza Parece Demorarse",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-feels-delayed.webp"
+  },
+  "daily-breath-of-gratitude": {
+   "title": "Gozo renovado por la gratitud",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daily-breath-of-gratitude.webp"
+  },
+  "discovering-everyday-miracles": {
+   "title": "Descubriendo Milagros Cotidianos",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discovering-everyday-miracles.webp"
+  },
+  "return-heart-to-gratitude": {
+   "title": "Volviendo el Corazón a la Gratitud",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/return-heart-to-gratitude.webp"
+  },
+  "joy-gratitude-daily-life": {
+   "title": "Deja que la Alegría y la Gratitud Habiten en Tu Vida Diaria",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/joy-gratitude-daily-life.webp"
+  },
+  "through-the-valley-of-loneliness": {
+   "title": "Encontrando la presencia de Dios en la soledad",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/through-the-valley-of-loneliness.webp"
+  },
+  "no-one-understands": {
+   "title": "Cuando Nadie Realmente Entiende",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-one-understands.webp"
+  },
+  "heart-empty-after": {
+   "title": "¿Por Qué Mi Corazón Aún Se Siente Vacío Después de Que Todo Termina?",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/heart-empty-after.webp"
+  },
+  "empty-places-back-to-god": {
+   "title": "Llevando los Lugares Vacíos de Mi Corazón de Vuelta a Dios",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/empty-places-back-to-god.webp"
+  },
+  "unbinding-shame": {
+   "title": "Libres de la Vergüenza",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unbinding-shame.webp"
+  },
+  "after-a-painful-season": {
+   "title": "Cuidando el alma despues de una temporada dolorosa",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/after-a-painful-season.webp"
+  },
+  "courage-to-be-still": {
+   "title": "Aprendiendo el valor de la quietud",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/courage-to-be-still.webp"
+  },
+  "restored-from-burnout": {
+   "title": "Fuerzas Renovadas en el Agotamiento",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/restored-from-burnout.webp"
+  },
+  "right-to-disconnect": {
+   "title": "El Derecho a Desconectarse",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/right-to-disconnect.webp"
+  },
+  "set-down-heavy-wings": {
+   "title": "Bajando Alas Pesadas",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/set-down-heavy-wings.webp"
+  },
+  "slow-to-hear-god": {
+   "title": "Disminuir lo Suficiente para Oír a Dios",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/slow-to-hear-god.webp"
+  },
+  "her-cross-cultural-journey": {
+   "title": "Su Viaje Transcultural",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/her-cross-cultural-journey.webp"
+  },
+  "the-gift-of-retirement": {
+   "title": "El Don de la Jubilación",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-gift-of-retirement.webp"
+  },
+  "longing-for-a-child": {
+   "title": "Anhelando un Hijo",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/longing-for-a-child.webp"
+  },
+  "walking-through-loss": {
+   "title": "Caminando a través de la pérdida",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-loss.webp"
+  },
+  "first-job-spiritual-guide": {
+   "title": "Una Guía Espiritual para Tu Primer Trabajo",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-job-spiritual-guide.webp"
+  },
+  "hearing-his-voice": {
+   "title": "Escuchando Su Voz en un Mundo Ruidoso",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hearing-his-voice.webp"
+  },
+  "different-kind-of-twenties": {
+   "title": "Una Clase Diferente de Veinte",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/different-kind-of-twenties.webp"
+  },
+  "new-chapter-empty-nest": {
+   "title": "Nuevo Capítulo Después del Nido Vacío",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/new-chapter-empty-nest.webp"
+  },
+  "growing-older-with-grace": {
+   "title": "Envejeciendo en un Mundo Obsesionado con la Juventud",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/growing-older-with-grace.webp"
+  },
+  "still-becoming-later-years": {
+   "title": "Todavía Convirtiéndose en los Años Posteriores",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/still-becoming-later-years.webp"
+  },
+  "life-ripened-by-grace": {
+   "title": "Una Vida Madurada por la Gracia",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-ripened-by-grace.webp"
+  },
+  "wisdom-for-everyday-life": {
+   "title": "Sabiduría para el Dinero, el Hogar y la Vida Cotidiana",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-for-everyday-life.webp"
+  },
+  "grace-on-balance-beam": {
+   "title": "Gracia en la Cuerda Floja",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/grace-on-balance-beam.webp"
+  },
+  "blooming-under-pressure": {
+   "title": "Floreciendo Bajo Presión",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/blooming-under-pressure.webp"
+  },
+  "what-took-time-still-beautiful": {
+   "title": "Lo que tardó tiempo en crecer sigue siendo hermoso",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/what-took-time-still-beautiful.webp"
+  },
+  "body-changes-life-changes": {
+   "title": "Cuando Tu Cuerpo Cambia y También Tu Vida",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-changes-life-changes.webp"
+  },
+  "midlife-reset": {
+   "title": "El Nuevo Comienzo de la Mitad de la Vida",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/midlife-reset.webp"
+  },
+  "hope-in-waiting": {
+   "title": "Esperanza en la Espera",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-in-waiting.webp"
+  },
+  "golden-depths": {
+   "title": "Profundidades Doradas",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/golden-depths.webp"
+  },
+  "summer-choices": {
+   "title": "Decisiones del Verano",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/summer-choices.webp"
+  },
+  "starting-over-not-from-zero": {
+   "title": "Comenzando de Nuevo Sin Partir de Cero",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/starting-over-not-from-zero.webp"
+  },
+  "old-life-no-longer-fits": {
+   "title": "Cuando tu vieja vida ya no te sienta bien",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/old-life-no-longer-fits.webp"
+  },
+  "holy-work-of-beginning-again": {
+   "title": "La Obra Santa de Comenzar de Nuevo",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holy-work-of-beginning-again.webp"
+  },
+  "evening-wisdom": {
+   "title": "Sabiduría al Atardecer",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/evening-wisdom.webp"
+  },
+  "spring-of-youth": {
+   "title": "Primavera de la Juventud",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spring-of-youth.webp"
+  },
+  "body-as-temple": {
+   "title": "El cuerpo como templo",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-as-temple.webp"
+  },
+  "healthy-boundaries": {
+   "title": "Limites en el Amor",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healthy-boundaries.webp"
+  },
+  "finding-your-calling": {
+   "title": "En Busca del Camino del Llamado",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-your-calling.webp"
+  },
+  "learning-to-receive": {
+   "title": "Aprender a Recibir la Gracia",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/learning-to-receive.webp"
+  },
+  "shaped-by-the-spirit": {
+   "title": "Formados por el Espíritu",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/shaped-by-the-spirit.webp"
+  },
+  "meeting-a-better-self": {
+   "title": "Llegar a Ser Nuevo en Cristo",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/meeting-a-better-self.webp"
+  },
+  "living-on-mission": {
+   "title": "Vivir la Misión en los Días Ordinarios",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/living-on-mission.webp"
+  },
+  "true-beauty": {
+   "title": "La Verdadera Belleza",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/true-beauty.webp"
+  },
+  "resting-place-for-the-soul": {
+   "title": "Un Lugar de Reposo para el Alma",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/resting-place-for-the-soul.webp"
+  },
+  "from-victim-to-steward": {
+   "title": "Reconstruyendo la vida después del dolor",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/from-victim-to-steward.webp"
+  },
+  "the-power-of-words": {
+   "title": "El Poder de las Palabras",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-power-of-words.webp"
+  },
+  "a-wise-steward-of-finances": {
+   "title": "Mayordomía Fiel en las Finanzas",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-wise-steward-of-finances.webp"
+  },
+  "daughter-and-mother": {
+   "title": "Hija y Madre: Reencontrarse en la Gracia",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daughter-and-mother.webp"
+  },
+  "she-leads": {
+   "title": "Ella Guía: Fortaleza para la Mujer que Lleva Responsabilidad",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/she-leads.webp"
+  },
+  "stepmothers-courage": {
+   "title": "El valor de una madrastra: Echando raíces en una familia combinada",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/stepmothers-courage.webp"
+  },
+  "first-time-mother": {
+   "title": "Madre Primeriza: Sostenida con Ternura en tu Cansancio",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-time-mother.webp"
+  },
+  "beloved-daughter-of-god": {
+   "title": "A los ojos de Dios, eres su hija amada",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/beloved-daughter-of-god.webp"
+  },
+  "peeling-off-the-labels": {
+   "title": "Desprendiéndose de las Etiquetas",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/peeling-off-the-labels.webp"
+  },
+  "no-more-comparison": {
+   "title": "No Vivas Más en Comparación",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-more-comparison.webp"
+  },
+  "becoming-who-god-says": {
+   "title": "Convirtiéndote en Quién Dios Dice Que Eres",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/becoming-who-god-says.webp"
+  },
+  "wisdom-in-dating": {
+   "title": "Sabiduría en el Noviazgo: Dejando que el Señor Guíe tu Corazón",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-in-dating.webp"
+  },
+  "anchor-for-your-heart": {
+   "title": "Un Ancla para Tu Corazón",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anchor-for-your-heart.webp"
+  },
+  "dont-settle-for-less-than-love": {
+   "title": "No Te Conformes con Menos Que Amor",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/dont-settle-for-less-than-love.webp"
+  },
+  "building-love-on-solid-ground": {
+   "title": "Construyendo Amor sobre Fundamento Sólido",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/building-love-on-solid-ground.webp"
+  },
+  "gentle-words-strong-love": {
+   "title": "Palabras Tiernas, Amor Fuerte",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gentle-words-strong-love.webp"
+  },
+  "finding-each-other-again": {
+   "title": "Encontrándonos de Nuevo",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-each-other-again.webp"
+  },
+  "holding-on-to-yourself-in-marriage": {
+   "title": "Aferrándose a ti misma en el matrimonio",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holding-on-to-yourself-in-marriage.webp"
+  },
+  "mothers-heart": {
+   "title": "El Corazón de una Madre: Maternar en la Gracia",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/mothers-heart.webp"
+  },
+  "perfect-mom-trap": {
+   "title": "Liberarse de la trampa de la madre perfecta",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/perfect-mom-trap.webp"
+  },
+  "not-perfect-still-good-mom": {
+   "title": "No Perfecta, Todavía Una Buena Madre",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/not-perfect-still-good-mom.webp"
+  },
+  "motherhood-begins-with-trust": {
+   "title": "La Maternidad Comienza con Confianza",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/motherhood-begins-with-trust.webp"
+  },
+  "newlywed-spring": {
+   "title": "Primavera de recién casados: Para la mujer que aprende a ser esposa",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/newlywed-spring.webp"
+  },
+  "gift-of-solitude": {
+   "title": "El Don de la Soledad",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-solitude.webp"
+  },
+  "whole-while-you-wait": {
+   "title": "Completa mientras esperas",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-while-you-wait.webp"
+  },
+  "sacred-adventure-singleness": {
+   "title": "La Aventura Sagrada de la Soltería",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sacred-adventure-singleness.webp"
+  },
+  "whole-in-singleness": {
+   "title": "Plena aun en la Soltería",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-in-singleness.webp"
+  },
+  "a-covenant-of-sisters": {
+   "title": "Un Pacto de Hermanas: Hallando la Verdadera Amistad en Cristo",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-covenant-of-sisters.webp"
+  },
+  "spiritual-companions": {
+   "title": "Compañeras Espirituales",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spiritual-companions.webp"
+  },
+  "healing-jealousy-friendship": {
+   "title": "Sanar los Celos en la Amistad",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healing-jealousy-friendship.webp"
+  },
+  "friendship-sharpens-strengthens": {
+   "title": "La Amistad Que Aguza y Fortalece",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/friendship-sharpens-strengthens.webp"
+  },
+  "caring-for-aging-parents": {
+   "title": "Cuidando a los padres ancianos: entre el amor y el agotamiento",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/caring-for-aging-parents.webp"
+  },
+  "journey-of-loves-rebirth": {
+   "title": "Que el amor vuelva a crecer: Para la esposa en un matrimonio cansado",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/journey-of-loves-rebirth.webp"
+  },
+  "faith-in-the-room": {
+   "title": "Fe en la Sala",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/faith-in-the-room.webp"
+  },
+  "free-from-people-pleasing": {
+   "title": "Liberarse de Complacer a las Personas",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/free-from-people-pleasing.webp"
+  },
+  "redefining-success": {
+   "title": "Redefiniendo el Éxito",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/redefining-success.webp"
+  },
+  "calling-at-work": {
+   "title": "Su llamado en el trabajo: Caminando con el Señor en tu labor",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/calling-at-work.webp"
+  },
+  "fasting-women-who-fasted": {
+   "title": "Mujeres Que Ayunaron: 7 Días para Redescubrir el Hambre de Dios",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/fasting-women-who-fasted.webp"
+  },
+  "rhythms-of-prayer": {
+   "title": "Aprender a Orar de Nuevo: 7 Días para Reconstruir una Vida de Oración",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/rhythms-of-prayer.webp"
+  },
+  "gift-of-sabbath": {
+   "title": "Aprendiendo a Descansar de Nuevo: 7 Días para Recibir el Descanso de Dios",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-sabbath.webp"
+  },
+  "scripture-memory-14-days": {
+   "title": "Guárdalo Cerca: 14 Días para Comenzar a Memorizar la Escritura",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/scripture-memory-14-days.webp"
+  },
+  "walking-with-the-spirit": {
+   "title": "Andando con el Espíritu Santo: 7 Días para Conocer, Oír y Seguir",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-the-spirit.webp"
+  },
+  "his-presence-in-lament": {
+   "title": "Encuentro con Dios en la Lamentación: 7 Días de Oración en el Dolor",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/his-presence-in-lament.webp"
+  },
+  "walking-through-psalms": {
+   "title": "Caminando con Dios a través de los Salmos",
+   "days": 30,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-psalms.webp"
+  },
+  "walking-with-jesus-in-luke": {
+   "title": "Caminando con Jesús en Lucas",
+   "days": 21,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-jesus-in-luke.webp"
+  },
+  "women-of-scripture-90-days": {
+   "title": "Las mujeres de la Escritura, y las mujeres que somos hoy",
+   "days": 90,
+   "minutes": 8,
+   "cover": "https://covers.everlandapps.com/v1/covers/women-of-scripture-90-days.webp"
+  },
+  "discover-your-gifts": {
+   "title": "Descubre Tus Dones y Sirve Fielmente",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discover-your-gifts.webp"
+  },
+  "proverbs-31-days": {
+   "title": "31 Días en Proverbios: Caminando con Dios en la Vida Real",
+   "days": 31,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/proverbs-31-days.webp"
+  }
+ },
+ "pt": {
+  "hurt-cannot-swallow": {
+   "title": "O Magoar que Ainda Não Consigo Engolir",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hurt-cannot-swallow.webp"
+  },
+  "unspoken-hurt-hardens-heart": {
+   "title": "Quando a Mágoa Não Dita Começa a Endurecer o Coração",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unspoken-hurt-hardens-heart.webp"
+  },
+  "do-not-let-hurt-stay": {
+   "title": "Não Deixe o que Machuca Viver Continuando em Seu Coração",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/do-not-let-hurt-stay.webp"
+  },
+  "overcoming-anxiety": {
+   "title": "Um Caminho de Paz na Ansiedade",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/overcoming-anxiety.webp"
+  },
+  "letting-go-of-control": {
+   "title": "Do Controle à Entrega",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/letting-go-of-control.webp"
+  },
+  "anxiety-closing-in": {
+   "title": "Quando a Ansiedade Está Me Fechando",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anxiety-closing-in.webp"
+  },
+  "thoughts-keep-me-up": {
+   "title": "Os Pensamentos que Me Mantêm Acordada à Noite",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/thoughts-keep-me-up.webp"
+  },
+  "reclaiming-heart-from-fear": {
+   "title": "Recuperando Seu Coração do Medo",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/reclaiming-heart-from-fear.webp"
+  },
+  "the-comparison-cage": {
+   "title": "Liberdade da Escravidão da Comparação",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-comparison-cage.webp"
+  },
+  "sitting-with-fear": {
+   "title": "Aprendendo a Confiar em Meio ao Medo",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sitting-with-fear.webp"
+  },
+  "freedom-of-forgiveness": {
+   "title": "Entrando na Liberdade do Perdão",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/freedom-of-forgiveness.webp"
+  },
+  "tears-are-also-a-prayer": {
+   "title": "Quando as Lágrimas Se Tornam Oração",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-are-also-a-prayer.webp"
+  },
+  "permission-to-lament": {
+   "title": "Vindo a Deus em Lamento",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/permission-to-lament.webp"
+  },
+  "tears-become-prayer": {
+   "title": "Deixe Suas Lágrimas se Tornarem Oração",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-become-prayer.webp"
+  },
+  "life-not-turn-out": {
+   "title": "Quando a vida não tomou o rumo que você esperava",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-not-turn-out.webp"
+  },
+  "hope-feels-delayed": {
+   "title": "Quando a Esperança Parece Tardia",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-feels-delayed.webp"
+  },
+  "daily-breath-of-gratitude": {
+   "title": "Alegria Renovada pela Gratidão",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daily-breath-of-gratitude.webp"
+  },
+  "discovering-everyday-miracles": {
+   "title": "Descobrindo Milagres do Dia a Dia",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discovering-everyday-miracles.webp"
+  },
+  "return-heart-to-gratitude": {
+   "title": "Devolvendo o Coração à Gratidão",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/return-heart-to-gratitude.webp"
+  },
+  "joy-gratitude-daily-life": {
+   "title": "Que a Alegria e a Gratidão Habitem a Vida Diária",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/joy-gratitude-daily-life.webp"
+  },
+  "through-the-valley-of-loneliness": {
+   "title": "Encontrando a Presença de Deus na Solidão",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/through-the-valley-of-loneliness.webp"
+  },
+  "no-one-understands": {
+   "title": "Quando Ninguém Realmente Me Entende",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-one-understands.webp"
+  },
+  "heart-empty-after": {
+   "title": "Por Que Meu Coração Ainda Se Sente Vazio Depois que Tudo Termina",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/heart-empty-after.webp"
+  },
+  "empty-places-back-to-god": {
+   "title": "Trazendo os Lugares Vazios do Meu Coração de Volta a Deus",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/empty-places-back-to-god.webp"
+  },
+  "unbinding-shame": {
+   "title": "Livre da Vergonha",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unbinding-shame.webp"
+  },
+  "after-a-painful-season": {
+   "title": "Cuidando da Alma após uma Estação Dolorosa",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/after-a-painful-season.webp"
+  },
+  "courage-to-be-still": {
+   "title": "Aprendendo a Coragem do Silêncio",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/courage-to-be-still.webp"
+  },
+  "restored-from-burnout": {
+   "title": "Forcas Renovadas no Esgotamento",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/restored-from-burnout.webp"
+  },
+  "right-to-disconnect": {
+   "title": "O Direito de se Desconectar",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/right-to-disconnect.webp"
+  },
+  "set-down-heavy-wings": {
+   "title": "Colocando para Baixo Asas Pesadas",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/set-down-heavy-wings.webp"
+  },
+  "slow-to-hear-god": {
+   "title": "Desacelerando para Ouvir a Deus",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/slow-to-hear-god.webp"
+  },
+  "her-cross-cultural-journey": {
+   "title": "Sua Jornada Transcultural",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/her-cross-cultural-journey.webp"
+  },
+  "the-gift-of-retirement": {
+   "title": "O Presente da Aposentadoria",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-gift-of-retirement.webp"
+  },
+  "longing-for-a-child": {
+   "title": "Anseio por um Filho",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/longing-for-a-child.webp"
+  },
+  "walking-through-loss": {
+   "title": "Caminhando Através da Perda",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-loss.webp"
+  },
+  "first-job-spiritual-guide": {
+   "title": "Um Guia Espiritual para seu Primeiro Trabalho",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-job-spiritual-guide.webp"
+  },
+  "hearing-his-voice": {
+   "title": "Ouvindo Sua Voz num Mundo Barulhento",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hearing-his-voice.webp"
+  },
+  "different-kind-of-twenties": {
+   "title": "Um Tipo Diferente de Vinte Anos",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/different-kind-of-twenties.webp"
+  },
+  "new-chapter-empty-nest": {
+   "title": "Novo Capítulo Após o Ninho Vazio",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/new-chapter-empty-nest.webp"
+  },
+  "growing-older-with-grace": {
+   "title": "Envelhecendo num Mundo Obcecado com a Juventude",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/growing-older-with-grace.webp"
+  },
+  "still-becoming-later-years": {
+   "title": "Ainda Nos Tornando Nos Anos Posteriores",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/still-becoming-later-years.webp"
+  },
+  "life-ripened-by-grace": {
+   "title": "Uma Vida Amadurecida pela Graça",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-ripened-by-grace.webp"
+  },
+  "wisdom-for-everyday-life": {
+   "title": "Sabedoria para o Dinheiro, Lar e Vida Cotidiana",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-for-everyday-life.webp"
+  },
+  "grace-on-balance-beam": {
+   "title": "Graça na Corda Bamba",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/grace-on-balance-beam.webp"
+  },
+  "blooming-under-pressure": {
+   "title": "Florescendo Sob Pressão",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/blooming-under-pressure.webp"
+  },
+  "what-took-time-still-beautiful": {
+   "title": "O Que Levou Tempo Ainda É Lindo",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/what-took-time-still-beautiful.webp"
+  },
+  "body-changes-life-changes": {
+   "title": "Quando Seu Corpo Muda e Também Muda a Vida",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-changes-life-changes.webp"
+  },
+  "midlife-reset": {
+   "title": "A Reinvenção da Meia-Idade",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/midlife-reset.webp"
+  },
+  "hope-in-waiting": {
+   "title": "Esperança na Espera",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-in-waiting.webp"
+  },
+  "golden-depths": {
+   "title": "Profundezas Douradas",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/golden-depths.webp"
+  },
+  "summer-choices": {
+   "title": "Escolhas do Verão",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/summer-choices.webp"
+  },
+  "starting-over-not-from-zero": {
+   "title": "Recomeçar Sem Começar do Zero",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/starting-over-not-from-zero.webp"
+  },
+  "old-life-no-longer-fits": {
+   "title": "Quando Sua Vida Antiga Já Não Se Encaixa",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/old-life-no-longer-fits.webp"
+  },
+  "holy-work-of-beginning-again": {
+   "title": "O Trabalho Sagrado de Começar de Novo",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holy-work-of-beginning-again.webp"
+  },
+  "evening-wisdom": {
+   "title": "Sabedoria do Entardecer",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/evening-wisdom.webp"
+  },
+  "spring-of-youth": {
+   "title": "Primavera da Juventude",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spring-of-youth.webp"
+  },
+  "body-as-temple": {
+   "title": "O Corpo como Templo",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-as-temple.webp"
+  },
+  "healthy-boundaries": {
+   "title": "Limites no Amor",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healthy-boundaries.webp"
+  },
+  "finding-your-calling": {
+   "title": "Buscando o Caminho do Chamado",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-your-calling.webp"
+  },
+  "learning-to-receive": {
+   "title": "Aprendendo a Receber a Graça",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/learning-to-receive.webp"
+  },
+  "shaped-by-the-spirit": {
+   "title": "Moldados pelo Espírito",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/shaped-by-the-spirit.webp"
+  },
+  "meeting-a-better-self": {
+   "title": "Tornando-se Nova em Cristo",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/meeting-a-better-self.webp"
+  },
+  "living-on-mission": {
+   "title": "Vivendo a Missao em Dias Comuns",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/living-on-mission.webp"
+  },
+  "true-beauty": {
+   "title": "Verdadeira Beleza",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/true-beauty.webp"
+  },
+  "resting-place-for-the-soul": {
+   "title": "Um Lugar de Descanso para a Alma",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/resting-place-for-the-soul.webp"
+  },
+  "from-victim-to-steward": {
+   "title": "Reconstruindo a Vida Após a Dor",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/from-victim-to-steward.webp"
+  },
+  "the-power-of-words": {
+   "title": "O Poder das Palavras",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-power-of-words.webp"
+  },
+  "a-wise-steward-of-finances": {
+   "title": "Mordomia Fiel nas Finanças",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-wise-steward-of-finances.webp"
+  },
+  "daughter-and-mother": {
+   "title": "Filha e Mãe: Reencontrando-se na Graça",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daughter-and-mother.webp"
+  },
+  "she-leads": {
+   "title": "Ela Lidera: Força para a Mulher que Carrega Responsabilidade",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/she-leads.webp"
+  },
+  "stepmothers-courage": {
+   "title": "A Coragem da Madrasta: Criando Raízes numa Família Reconstituída",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/stepmothers-courage.webp"
+  },
+  "first-time-mother": {
+   "title": "Mãe de Primeira Viagem: Acolhida com Ternura em Seu Cansaço",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-time-mother.webp"
+  },
+  "beloved-daughter-of-god": {
+   "title": "Aos Olhos de Deus, Tu És Sua Filha Amada",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/beloved-daughter-of-god.webp"
+  },
+  "peeling-off-the-labels": {
+   "title": "Despindo os Rótulos",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/peeling-off-the-labels.webp"
+  },
+  "no-more-comparison": {
+   "title": "Não Mais Vivendo em Comparação",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-more-comparison.webp"
+  },
+  "becoming-who-god-says": {
+   "title": "Tornando-se Quem Deus Diz que Você É",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/becoming-who-god-says.webp"
+  },
+  "wisdom-in-dating": {
+   "title": "Sabedoria no Namoro: Deixando o Senhor Guiar o Seu Coração",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-in-dating.webp"
+  },
+  "anchor-for-your-heart": {
+   "title": "Uma Âncora para seu Coração",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anchor-for-your-heart.webp"
+  },
+  "dont-settle-for-less-than-love": {
+   "title": "Não Se Contente com Menos Que o Verdadeiro Amor",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/dont-settle-for-less-than-love.webp"
+  },
+  "building-love-on-solid-ground": {
+   "title": "Construindo Amor em Rocha Sólida",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/building-love-on-solid-ground.webp"
+  },
+  "gentle-words-strong-love": {
+   "title": "Palavras Gentis, Amor Forte",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gentle-words-strong-love.webp"
+  },
+  "finding-each-other-again": {
+   "title": "Encontrando um ao Outro Novamente",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-each-other-again.webp"
+  },
+  "holding-on-to-yourself-in-marriage": {
+   "title": "Mantendo-se Firme em Si Mesma no Casamento",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holding-on-to-yourself-in-marriage.webp"
+  },
+  "mothers-heart": {
+   "title": "O Coração de uma Mãe: Maternidade na Graça",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/mothers-heart.webp"
+  },
+  "perfect-mom-trap": {
+   "title": "Libertando-se da Armadilha da Mãe Perfeita",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/perfect-mom-trap.webp"
+  },
+  "not-perfect-still-good-mom": {
+   "title": "Não Perfeita, Mas Uma Boa Mãe",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/not-perfect-still-good-mom.webp"
+  },
+  "motherhood-begins-with-trust": {
+   "title": "A Maternidade Começa com Confiança",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/motherhood-begins-with-trust.webp"
+  },
+  "newlywed-spring": {
+   "title": "Primavera de Recém-Casados: Para a Mulher que Aprende a Ser Esposa",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/newlywed-spring.webp"
+  },
+  "gift-of-solitude": {
+   "title": "O Dom da Solidão",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-solitude.webp"
+  },
+  "whole-while-you-wait": {
+   "title": "Inteira Enquanto Espera",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-while-you-wait.webp"
+  },
+  "sacred-adventure-singleness": {
+   "title": "A Aventura Sagrada da Solteria",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sacred-adventure-singleness.webp"
+  },
+  "whole-in-singleness": {
+   "title": "Inteira na Solteirice",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-in-singleness.webp"
+  },
+  "a-covenant-of-sisters": {
+   "title": "Um Pacto de Irmãs: Encontrando a Verdadeira Amizade em Cristo",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-covenant-of-sisters.webp"
+  },
+  "spiritual-companions": {
+   "title": "Companheiras Espirituais",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spiritual-companions.webp"
+  },
+  "healing-jealousy-friendship": {
+   "title": "Curando Ciúmes na Amizade",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healing-jealousy-friendship.webp"
+  },
+  "friendship-sharpens-strengthens": {
+   "title": "Amizade que Aguça e Fortalece",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/friendship-sharpens-strengthens.webp"
+  },
+  "caring-for-aging-parents": {
+   "title": "Cuidando dos Pais Idosos: Entre o Amor e o Esgotamento",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/caring-for-aging-parents.webp"
+  },
+  "journey-of-loves-rebirth": {
+   "title": "Deixe o Amor Florescer de Novo: Para a Esposa num Casamento Cansado",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/journey-of-loves-rebirth.webp"
+  },
+  "faith-in-the-room": {
+   "title": "Fé no Ambiente de Trabalho",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/faith-in-the-room.webp"
+  },
+  "free-from-people-pleasing": {
+   "title": "Libertando-se da Necessidade de Agradar",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/free-from-people-pleasing.webp"
+  },
+  "redefining-success": {
+   "title": "Redefinindo o Sucesso",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/redefining-success.webp"
+  },
+  "calling-at-work": {
+   "title": "O Seu Chamado no Trabalho: Caminhando com o Senhor no Seu Trabalho",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/calling-at-work.webp"
+  },
+  "fasting-women-who-fasted": {
+   "title": "Mulheres que Jejuaram: 7 Dias para Redescobrir a Fome de Deus",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/fasting-women-who-fasted.webp"
+  },
+  "rhythms-of-prayer": {
+   "title": "Aprendendo a Orar de Novo: 7 Dias para Reconstruir uma Vida de Oração",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/rhythms-of-prayer.webp"
+  },
+  "gift-of-sabbath": {
+   "title": "Aprendendo a Descansar de Novo: 7 Dias para Receber o Repouso de Deus",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-sabbath.webp"
+  },
+  "scripture-memory-14-days": {
+   "title": "Mantenha Perto: 14 Dias para Começar a Memorizar a Escritura",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/scripture-memory-14-days.webp"
+  },
+  "walking-with-the-spirit": {
+   "title": "Caminhando com o Espírito Santo: 7 Dias para Conhecer, Ouvir e Seguir",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-the-spirit.webp"
+  },
+  "his-presence-in-lament": {
+   "title": "Meeting God in Lament: 7 Days of Prayer in Pain",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/his-presence-in-lament.webp"
+  },
+  "walking-through-psalms": {
+   "title": "Caminhando com Deus Através dos Salmos",
+   "days": 30,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-psalms.webp"
+  },
+  "walking-with-jesus-in-luke": {
+   "title": "Caminhando com Jesus em Lucas",
+   "days": 21,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-jesus-in-luke.webp"
+  },
+  "women-of-scripture-90-days": {
+   "title": "As mulheres das Escrituras, e as mulheres que somos hoje",
+   "days": 90,
+   "minutes": 8,
+   "cover": "https://covers.everlandapps.com/v1/covers/women-of-scripture-90-days.webp"
+  },
+  "discover-your-gifts": {
+   "title": "Descubra Seus Dons e Sirva com Fidelidade",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discover-your-gifts.webp"
+  },
+  "proverbs-31-days": {
+   "title": "31 Dias em Provérbios: Caminhando com Deus na Vida Real",
+   "days": 31,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/proverbs-31-days.webp"
+  }
+ },
+ "fr": {
+  "hurt-cannot-swallow": {
+   "title": "La Douleur Que Je N'Arrive Toujours Pas à Avaler",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hurt-cannot-swallow.webp"
+  },
+  "unspoken-hurt-hardens-heart": {
+   "title": "Quand la blessure silencieuse commence à durcir le cœur",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unspoken-hurt-hardens-heart.webp"
+  },
+  "do-not-let-hurt-stay": {
+   "title": "Ne laisse pas ce qui t'a blessée continuer à vivre dans ton cœur",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/do-not-let-hurt-stay.webp"
+  },
+  "overcoming-anxiety": {
+   "title": "Un chemin de paix dans l'anxiété",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/overcoming-anxiety.webp"
+  },
+  "letting-go-of-control": {
+   "title": "Du contrôle à l'abandon",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/letting-go-of-control.webp"
+  },
+  "anxiety-closing-in": {
+   "title": "Quand l'anxiété me submerge",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anxiety-closing-in.webp"
+  },
+  "thoughts-keep-me-up": {
+   "title": "Les pensées qui m'empêchent de dormir",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/thoughts-keep-me-up.webp"
+  },
+  "reclaiming-heart-from-fear": {
+   "title": "Réclaimer Votre Cœur de la Peur",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/reclaiming-heart-from-fear.webp"
+  },
+  "the-comparison-cage": {
+   "title": "Libérée du joug de la comparaison",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-comparison-cage.webp"
+  },
+  "sitting-with-fear": {
+   "title": "Apprendre la confiance au milieu de la peur",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sitting-with-fear.webp"
+  },
+  "freedom-of-forgiveness": {
+   "title": "Entrer dans la liberté du pardon",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/freedom-of-forgiveness.webp"
+  },
+  "tears-are-also-a-prayer": {
+   "title": "Quand les larmes deviennent priere",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-are-also-a-prayer.webp"
+  },
+  "permission-to-lament": {
+   "title": "Venir à Dieu dans la lamentation",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/permission-to-lament.webp"
+  },
+  "tears-become-prayer": {
+   "title": "Que Tes Larmes Deviennent Une Prière",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-become-prayer.webp"
+  },
+  "life-not-turn-out": {
+   "title": "Quand la vie n'a pas suivi le chemin espéré",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-not-turn-out.webp"
+  },
+  "hope-feels-delayed": {
+   "title": "Quand l'Espérance Semble Tardive",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-feels-delayed.webp"
+  },
+  "daily-breath-of-gratitude": {
+   "title": "Une joie renouvelée par la gratitude",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daily-breath-of-gratitude.webp"
+  },
+  "discovering-everyday-miracles": {
+   "title": "Découvrir les Miracles du Quotidien",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discovering-everyday-miracles.webp"
+  },
+  "return-heart-to-gratitude": {
+   "title": "Remettre le Cœur à la Gratitude",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/return-heart-to-gratitude.webp"
+  },
+  "joy-gratitude-daily-life": {
+   "title": "Que la Joie et la Gratitude Habitent la Vie Quotidienne",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/joy-gratitude-daily-life.webp"
+  },
+  "through-the-valley-of-loneliness": {
+   "title": "Rencontrer la présence de Dieu dans la solitude",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/through-the-valley-of-loneliness.webp"
+  },
+  "no-one-understands": {
+   "title": "Quand Personne ne Vous Comprend Vraiment",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-one-understands.webp"
+  },
+  "heart-empty-after": {
+   "title": "Pourquoi mon cœur se sent-il encore vide après la fin de tout ?",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/heart-empty-after.webp"
+  },
+  "empty-places-back-to-god": {
+   "title": "Ramener les Places Vides de Mon Cœur à Dieu",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/empty-places-back-to-god.webp"
+  },
+  "unbinding-shame": {
+   "title": "Libéré de la honte",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unbinding-shame.webp"
+  },
+  "after-a-painful-season": {
+   "title": "Prendre soin de l'âme après une saison douloureuse",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/after-a-painful-season.webp"
+  },
+  "courage-to-be-still": {
+   "title": "Apprendre le courage du silence",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/courage-to-be-still.webp"
+  },
+  "restored-from-burnout": {
+   "title": "Force renouvelee dans l'epuisement",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/restored-from-burnout.webp"
+  },
+  "right-to-disconnect": {
+   "title": "Le Droit de se déconnecter",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/right-to-disconnect.webp"
+  },
+  "set-down-heavy-wings": {
+   "title": "Laisser Tomber les Ailes Lourdes",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/set-down-heavy-wings.webp"
+  },
+  "slow-to-hear-god": {
+   "title": "Ralentir assez pour entendre Dieu",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/slow-to-hear-god.webp"
+  },
+  "her-cross-cultural-journey": {
+   "title": "Son voyage interculturel",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/her-cross-cultural-journey.webp"
+  },
+  "the-gift-of-retirement": {
+   "title": "Le don de la retraite",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-gift-of-retirement.webp"
+  },
+  "longing-for-a-child": {
+   "title": "Soupir d'un cœur de femme en attente d'un enfant",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/longing-for-a-child.webp"
+  },
+  "walking-through-loss": {
+   "title": "Traverser le deuil",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-loss.webp"
+  },
+  "first-job-spiritual-guide": {
+   "title": "Un guide spirituel pour votre premier emploi",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-job-spiritual-guide.webp"
+  },
+  "hearing-his-voice": {
+   "title": "Entendre Sa Voix dans un Monde Bruyant",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hearing-his-voice.webp"
+  },
+  "different-kind-of-twenties": {
+   "title": "Une autre façon de vivre ses vingt ans",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/different-kind-of-twenties.webp"
+  },
+  "new-chapter-empty-nest": {
+   "title": "Un Nouveau Chapitre Après le Nid Vide",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/new-chapter-empty-nest.webp"
+  },
+  "growing-older-with-grace": {
+   "title": "Vieillir dans un monde obsédé par la jeunesse",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/growing-older-with-grace.webp"
+  },
+  "still-becoming-later-years": {
+   "title": "Toujours en devenir dans les années de maturité",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/still-becoming-later-years.webp"
+  },
+  "life-ripened-by-grace": {
+   "title": "Une Vie Mûre par la Grâce",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-ripened-by-grace.webp"
+  },
+  "wisdom-for-everyday-life": {
+   "title": "Sagesse pour l'argent, la maison et la vie quotidienne",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-for-everyday-life.webp"
+  },
+  "grace-on-balance-beam": {
+   "title": "Grâce sur la Poutre d'Équilibre",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/grace-on-balance-beam.webp"
+  },
+  "blooming-under-pressure": {
+   "title": "Florissant sous la Pression",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/blooming-under-pressure.webp"
+  },
+  "what-took-time-still-beautiful": {
+   "title": "Ce Qui a Demandé du Temps Est Toujours Beau",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/what-took-time-still-beautiful.webp"
+  },
+  "body-changes-life-changes": {
+   "title": "Quand le corps change et la vie aussi",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-changes-life-changes.webp"
+  },
+  "midlife-reset": {
+   "title": "La Grande Réorganisation de la Vie",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/midlife-reset.webp"
+  },
+  "hope-in-waiting": {
+   "title": "L'espérance dans l'attente",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-in-waiting.webp"
+  },
+  "golden-depths": {
+   "title": "Profondeurs dorees",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/golden-depths.webp"
+  },
+  "summer-choices": {
+   "title": "Choix d'été",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/summer-choices.webp"
+  },
+  "starting-over-not-from-zero": {
+   "title": "Recommencer sans repartir de zéro",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/starting-over-not-from-zero.webp"
+  },
+  "old-life-no-longer-fits": {
+   "title": "Quand votre ancienne vie ne vous va plus",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/old-life-no-longer-fits.webp"
+  },
+  "holy-work-of-beginning-again": {
+   "title": "Le Travail Sacré de Recommencer",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holy-work-of-beginning-again.webp"
+  },
+  "evening-wisdom": {
+   "title": "Sagesse du soir",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/evening-wisdom.webp"
+  },
+  "spring-of-youth": {
+   "title": "Le printemps de la jeunesse",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spring-of-youth.webp"
+  },
+  "body-as-temple": {
+   "title": "Le corps comme temple",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-as-temple.webp"
+  },
+  "healthy-boundaries": {
+   "title": "Les limites dans l'amour",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healthy-boundaries.webp"
+  },
+  "finding-your-calling": {
+   "title": "À la recherche du chemin de l'appel",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-your-calling.webp"
+  },
+  "learning-to-receive": {
+   "title": "Apprendre à recevoir la grâce",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/learning-to-receive.webp"
+  },
+  "shaped-by-the-spirit": {
+   "title": "Façonnés par l'Esprit",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/shaped-by-the-spirit.webp"
+  },
+  "meeting-a-better-self": {
+   "title": "Devenir nouveau en Christ",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/meeting-a-better-self.webp"
+  },
+  "living-on-mission": {
+   "title": "Vivre la mission dans les jours ordinaires",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/living-on-mission.webp"
+  },
+  "true-beauty": {
+   "title": "La vraie beauté",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/true-beauty.webp"
+  },
+  "resting-place-for-the-soul": {
+   "title": "Un lieu de repos pour l'âme",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/resting-place-for-the-soul.webp"
+  },
+  "from-victim-to-steward": {
+   "title": "Reconstruire sa vie après la blessure",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/from-victim-to-steward.webp"
+  },
+  "the-power-of-words": {
+   "title": "Le pouvoir des paroles",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-power-of-words.webp"
+  },
+  "a-wise-steward-of-finances": {
+   "title": "Une intendance fidèle dans les finances",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-wise-steward-of-finances.webp"
+  },
+  "daughter-and-mother": {
+   "title": "Fille et mère : se retrouver dans la grâce",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daughter-and-mother.webp"
+  },
+  "she-leads": {
+   "title": "Elle conduit : la force pour la femme qui porte la responsabilité",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/she-leads.webp"
+  },
+  "stepmothers-courage": {
+   "title": "Le courage d'une belle-mère : prendre racine dans une famille recomposée",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/stepmothers-courage.webp"
+  },
+  "first-time-mother": {
+   "title": "Jeune maman : tendrement portée dans ton épuisement",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-time-mother.webp"
+  },
+  "beloved-daughter-of-god": {
+   "title": "Aux yeux de Dieu, tu es sa fille bien-aimée",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/beloved-daughter-of-god.webp"
+  },
+  "peeling-off-the-labels": {
+   "title": "Enlever ces étiquettes",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/peeling-off-the-labels.webp"
+  },
+  "no-more-comparison": {
+   "title": "Ne Plus Vivre dans la Comparaison",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-more-comparison.webp"
+  },
+  "becoming-who-god-says": {
+   "title": "Devenir celle que Dieu dit que tu es",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/becoming-who-god-says.webp"
+  },
+  "wisdom-in-dating": {
+   "title": "Sagesse dans les fréquentations : Laisser le Seigneur conduire ton cœur",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-in-dating.webp"
+  },
+  "anchor-for-your-heart": {
+   "title": "Un Ancre pour Votre Cœur",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anchor-for-your-heart.webp"
+  },
+  "dont-settle-for-less-than-love": {
+   "title": "N'acceptez pas moins que le vrai amour",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/dont-settle-for-less-than-love.webp"
+  },
+  "building-love-on-solid-ground": {
+   "title": "Construire l'amour sur une base solide",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/building-love-on-solid-ground.webp"
+  },
+  "gentle-words-strong-love": {
+   "title": "Paroles douces, amour fort",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gentle-words-strong-love.webp"
+  },
+  "finding-each-other-again": {
+   "title": "Se trouver à nouveau",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-each-other-again.webp"
+  },
+  "holding-on-to-yourself-in-marriage": {
+   "title": "Tenez bon à vous-même dans le mariage",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holding-on-to-yourself-in-marriage.webp"
+  },
+  "mothers-heart": {
+   "title": "Un cœur de mère : être mère dans la grâce",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/mothers-heart.webp"
+  },
+  "perfect-mom-trap": {
+   "title": "Se libérer du piège de la mère parfaite",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/perfect-mom-trap.webp"
+  },
+  "not-perfect-still-good-mom": {
+   "title": "Pas Parfaite, Toujours une Bonne Maman",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/not-perfect-still-good-mom.webp"
+  },
+  "motherhood-begins-with-trust": {
+   "title": "La maternité commence par la confiance",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/motherhood-begins-with-trust.webp"
+  },
+  "newlywed-spring": {
+   "title": "Printemps des jeunes mariés : pour la femme qui apprend à être épouse",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/newlywed-spring.webp"
+  },
+  "gift-of-solitude": {
+   "title": "Le Don de la Solitude",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-solitude.webp"
+  },
+  "whole-while-you-wait": {
+   "title": "Complète tandis que tu attends",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-while-you-wait.webp"
+  },
+  "sacred-adventure-singleness": {
+   "title": "L'aventure sacrée de la célibat",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sacred-adventure-singleness.webp"
+  },
+  "whole-in-singleness": {
+   "title": "Entière dans le célibat",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-in-singleness.webp"
+  },
+  "a-covenant-of-sisters": {
+   "title": "Une alliance de sœurs : trouver la vraie amitié en Christ",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-covenant-of-sisters.webp"
+  },
+  "spiritual-companions": {
+   "title": "Compagnes spirituelles",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spiritual-companions.webp"
+  },
+  "healing-jealousy-friendship": {
+   "title": "Guérir la Jalousie dans l'Amitié",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healing-jealousy-friendship.webp"
+  },
+  "friendship-sharpens-strengthens": {
+   "title": "L'amitié qui affûte et fortifie",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/friendship-sharpens-strengthens.webp"
+  },
+  "caring-for-aging-parents": {
+   "title": "Prendre soin de parents vieillissants : entre amour et épuisement",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/caring-for-aging-parents.webp"
+  },
+  "journey-of-loves-rebirth": {
+   "title": "Laisse l'amour grandir de nouveau : Pour l'épouse dans un mariage fatigué",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/journey-of-loves-rebirth.webp"
+  },
+  "faith-in-the-room": {
+   "title": "La Foi dans la Chambre",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/faith-in-the-room.webp"
+  },
+  "free-from-people-pleasing": {
+   "title": "Se libérer du besoin de plaire",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/free-from-people-pleasing.webp"
+  },
+  "redefining-success": {
+   "title": "Redéfinir le succès",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/redefining-success.webp"
+  },
+  "calling-at-work": {
+   "title": "Son appel au travail : Marcher avec le Seigneur dans ton travail",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/calling-at-work.webp"
+  },
+  "fasting-women-who-fasted": {
+   "title": "Femmes Qui Ont Jeûné: 7 Jours Pour Redécouvrir la Faim de Dieu",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/fasting-women-who-fasted.webp"
+  },
+  "rhythms-of-prayer": {
+   "title": "Prier avec Authenticité",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/rhythms-of-prayer.webp"
+  },
+  "gift-of-sabbath": {
+   "title": "Réapprendre à Se Reposer : 7 Jours pour Recevoir le Repos de Dieu",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-sabbath.webp"
+  },
+  "scripture-memory-14-days": {
+   "title": "Gardez-le près: 14 jours pour commencer à mémoriser l'Écriture",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/scripture-memory-14-days.webp"
+  },
+  "walking-with-the-spirit": {
+   "title": "Marcher avec le Saint-Esprit: 7 jours pour connaître, entendre et le suivre",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-the-spirit.webp"
+  },
+  "his-presence-in-lament": {
+   "title": "Rencontrer Dieu dans la Lamentation: Sept Jours de Prière dans la Souffrance",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/his-presence-in-lament.webp"
+  },
+  "walking-through-psalms": {
+   "title": "En marchant avec Dieu à travers les Psaumes",
+   "days": 30,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-psalms.webp"
+  },
+  "walking-with-jesus-in-luke": {
+   "title": "Marcher avec Jésus dans Luc",
+   "days": 21,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-jesus-in-luke.webp"
+  },
+  "women-of-scripture-90-days": {
+   "title": "Les femmes des Écritures, et les femmes que nous sommes aujourd'hui",
+   "days": 90,
+   "minutes": 8,
+   "cover": "https://covers.everlandapps.com/v1/covers/women-of-scripture-90-days.webp"
+  },
+  "discover-your-gifts": {
+   "title": "Découvrez vos dons et servez fidèlement",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discover-your-gifts.webp"
+  },
+  "proverbs-31-days": {
+   "title": "31 Jours dans les Proverbes: Marcher avec Dieu dans la Vie Réelle",
+   "days": 31,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/proverbs-31-days.webp"
+  }
+ },
+ "de": {
+  "hurt-cannot-swallow": {
+   "title": "Der Schmerz, den ich immer noch nicht hinunterschlucken kann",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hurt-cannot-swallow.webp"
+  },
+  "unspoken-hurt-hardens-heart": {
+   "title": "Wenn unausgesprochene Verletzung das Herz langsam verhärtet",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unspoken-hurt-hardens-heart.webp"
+  },
+  "do-not-let-hurt-stay": {
+   "title": "Laß das, was dich verletzt hat, nicht in deinem Herzen wohnen",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/do-not-let-hurt-stay.webp"
+  },
+  "overcoming-anxiety": {
+   "title": "Ein Weg des Friedens in der Angst",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/overcoming-anxiety.webp"
+  },
+  "letting-go-of-control": {
+   "title": "Von der Kontrolle zur Hingabe",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/letting-go-of-control.webp"
+  },
+  "anxiety-closing-in": {
+   "title": "Wenn mich die Angst überwältigt",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anxiety-closing-in.webp"
+  },
+  "thoughts-keep-me-up": {
+   "title": "Die Gedanken, die mich nachts wach halten",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/thoughts-keep-me-up.webp"
+  },
+  "reclaiming-heart-from-fear": {
+   "title": "Dein Herz zurück aus der Angst",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/reclaiming-heart-from-fear.webp"
+  },
+  "the-comparison-cage": {
+   "title": "Freiheit von der Knechtschaft des Vergleichs",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-comparison-cage.webp"
+  },
+  "sitting-with-fear": {
+   "title": "Vertrauen lernen mitten in der Furcht",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sitting-with-fear.webp"
+  },
+  "freedom-of-forgiveness": {
+   "title": "Eintreten in die Freiheit der Vergebung",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/freedom-of-forgiveness.webp"
+  },
+  "tears-are-also-a-prayer": {
+   "title": "Wenn Tränen zum Gebet werden",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-are-also-a-prayer.webp"
+  },
+  "permission-to-lament": {
+   "title": "Mit Klage zu Gott kommen",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/permission-to-lament.webp"
+  },
+  "tears-become-prayer": {
+   "title": "Lass Deine Tränen zum Gebet Werden",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-become-prayer.webp"
+  },
+  "life-not-turn-out": {
+   "title": "Wenn das Leben nicht so verlief, wie erhofft",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-not-turn-out.webp"
+  },
+  "hope-feels-delayed": {
+   "title": "Wenn Hoffnung sich verspätet",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-feels-delayed.webp"
+  },
+  "daily-breath-of-gratitude": {
+   "title": "Erneuerte Freude durch Dankbarkeit",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daily-breath-of-gratitude.webp"
+  },
+  "discovering-everyday-miracles": {
+   "title": "Alltägliche Wunder entdecken",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discovering-everyday-miracles.webp"
+  },
+  "return-heart-to-gratitude": {
+   "title": "Das Herz zurück zur Dankbarkeit",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/return-heart-to-gratitude.webp"
+  },
+  "joy-gratitude-daily-life": {
+   "title": "Lass Freude und Dankbarkeit in dein tägliches Leben einziehen",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/joy-gratitude-daily-life.webp"
+  },
+  "through-the-valley-of-loneliness": {
+   "title": "Gottes Gegenwart in der Einsamkeit begegnen",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/through-the-valley-of-loneliness.webp"
+  },
+  "no-one-understands": {
+   "title": "Wenn mich niemand wirklich versteht",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-one-understands.webp"
+  },
+  "heart-empty-after": {
+   "title": "Warum fühlt sich mein Herz noch immer leer an, wenn alles vorbei ist",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/heart-empty-after.webp"
+  },
+  "empty-places-back-to-god": {
+   "title": "Das Leere meines Herzens vor Gott bringen",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/empty-places-back-to-god.webp"
+  },
+  "unbinding-shame": {
+   "title": "Frei von Scham",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unbinding-shame.webp"
+  },
+  "after-a-painful-season": {
+   "title": "Seelsorge nach einer schmerzhaften Zeit",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/after-a-painful-season.webp"
+  },
+  "courage-to-be-still": {
+   "title": "Den Mut zur Stille lernen",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/courage-to-be-still.webp"
+  },
+  "restored-from-burnout": {
+   "title": "Neue Kraft in der Erschoepfung",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/restored-from-burnout.webp"
+  },
+  "right-to-disconnect": {
+   "title": "Das Recht auf Abschaltung",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/right-to-disconnect.webp"
+  },
+  "set-down-heavy-wings": {
+   "title": "Schwere Flügel ablegen",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/set-down-heavy-wings.webp"
+  },
+  "slow-to-hear-god": {
+   "title": "Langsam genug werden, um Gott zu hören",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/slow-to-hear-god.webp"
+  },
+  "her-cross-cultural-journey": {
+   "title": "Ihre interkulturelle Reise",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/her-cross-cultural-journey.webp"
+  },
+  "the-gift-of-retirement": {
+   "title": "Das Geschenk des Ruhestands",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-gift-of-retirement.webp"
+  },
+  "longing-for-a-child": {
+   "title": "Sehnsucht nach einem Kind",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/longing-for-a-child.webp"
+  },
+  "walking-through-loss": {
+   "title": "Den Weg durch den Verlust gehen",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-loss.webp"
+  },
+  "first-job-spiritual-guide": {
+   "title": "Ein spiritueller Leitfaden für deinen ersten Job",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-job-spiritual-guide.webp"
+  },
+  "hearing-his-voice": {
+   "title": "Gottes Stimme in einer lauten Welt hören",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hearing-his-voice.webp"
+  },
+  "different-kind-of-twenties": {
+   "title": "Eine andere Art von Zwanzigern",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/different-kind-of-twenties.webp"
+  },
+  "new-chapter-empty-nest": {
+   "title": "Ein neues Kapitel nach dem leeren Nest",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/new-chapter-empty-nest.webp"
+  },
+  "growing-older-with-grace": {
+   "title": "Mit zunehmendem Alter in einer Welt, die von Jugend besessen ist, wachsen",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/growing-older-with-grace.webp"
+  },
+  "still-becoming-later-years": {
+   "title": "Immer noch zu werden in den späteren Jahren",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/still-becoming-later-years.webp"
+  },
+  "life-ripened-by-grace": {
+   "title": "Ein Leben, das durch Gnade gereift ist",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-ripened-by-grace.webp"
+  },
+  "wisdom-for-everyday-life": {
+   "title": "Weisheit für Geld, Heim und Alltag",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-for-everyday-life.webp"
+  },
+  "grace-on-balance-beam": {
+   "title": "Gnade auf dem Balancebalken",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/grace-on-balance-beam.webp"
+  },
+  "blooming-under-pressure": {
+   "title": "Unter Druck aufblühen",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/blooming-under-pressure.webp"
+  },
+  "what-took-time-still-beautiful": {
+   "title": "Was länger dauerte, ist immer noch schön",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/what-took-time-still-beautiful.webp"
+  },
+  "body-changes-life-changes": {
+   "title": "Wenn sich der Körper ändert und das Leben auch",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-changes-life-changes.webp"
+  },
+  "midlife-reset": {
+   "title": "Die Neuausrichtung in der Lebensmitte",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/midlife-reset.webp"
+  },
+  "hope-in-waiting": {
+   "title": "Hoffnung im Warten",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-in-waiting.webp"
+  },
+  "golden-depths": {
+   "title": "Goldene Tiefen",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/golden-depths.webp"
+  },
+  "summer-choices": {
+   "title": "Entscheidungen im Sommer",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/summer-choices.webp"
+  },
+  "starting-over-not-from-zero": {
+   "title": "Neu anfangen, ohne bei null zu beginnen",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/starting-over-not-from-zero.webp"
+  },
+  "old-life-no-longer-fits": {
+   "title": "Wenn dein altes Leben dir nicht mehr passt",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/old-life-no-longer-fits.webp"
+  },
+  "holy-work-of-beginning-again": {
+   "title": "Das heilige Werk des Neuanfangs",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holy-work-of-beginning-again.webp"
+  },
+  "evening-wisdom": {
+   "title": "Weisheit am Abend",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/evening-wisdom.webp"
+  },
+  "spring-of-youth": {
+   "title": "Fruehling der Jugend",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spring-of-youth.webp"
+  },
+  "body-as-temple": {
+   "title": "Der Leib als Tempel",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-as-temple.webp"
+  },
+  "healthy-boundaries": {
+   "title": "Grenzen in der Liebe",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healthy-boundaries.webp"
+  },
+  "finding-your-calling": {
+   "title": "Den Weg der Berufung suchen",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-your-calling.webp"
+  },
+  "learning-to-receive": {
+   "title": "Lernen, Gnade zu empfangen",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/learning-to-receive.webp"
+  },
+  "shaped-by-the-spirit": {
+   "title": "Vom Geist geformt",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/shaped-by-the-spirit.webp"
+  },
+  "meeting-a-better-self": {
+   "title": "Neu werden in Christus",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/meeting-a-better-self.webp"
+  },
+  "living-on-mission": {
+   "title": "Sendung leben in gewoehnlichen Tagen",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/living-on-mission.webp"
+  },
+  "true-beauty": {
+   "title": "Wahre Schönheit",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/true-beauty.webp"
+  },
+  "resting-place-for-the-soul": {
+   "title": "Ein Ruheort für die Seele",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/resting-place-for-the-soul.webp"
+  },
+  "from-victim-to-steward": {
+   "title": "Das Leben nach Verletzung neu aufbauen",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/from-victim-to-steward.webp"
+  },
+  "the-power-of-words": {
+   "title": "Die Macht der Worte",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-power-of-words.webp"
+  },
+  "a-wise-steward-of-finances": {
+   "title": "Treue Haushalterschaft in den Finanzen",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-wise-steward-of-finances.webp"
+  },
+  "daughter-and-mother": {
+   "title": "Tochter und Mutter: Einander wieder in der Gnade begegnen",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daughter-and-mother.webp"
+  },
+  "she-leads": {
+   "title": "Sie führt: Kraft für die Frau, die Verantwortung trägt",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/she-leads.webp"
+  },
+  "stepmothers-courage": {
+   "title": "Der Mut der Stiefmutter: Wurzeln schlagen in einer zusammengefuegten Familie",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/stepmothers-courage.webp"
+  },
+  "first-time-mother": {
+   "title": "Erstmals Mutter: Sanft gehalten in deiner Erschoepfung",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-time-mother.webp"
+  },
+  "beloved-daughter-of-god": {
+   "title": "In Gottes Augen bist du seine geliebte Tochter",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/beloved-daughter-of-god.webp"
+  },
+  "peeling-off-the-labels": {
+   "title": "Die Etiketten ablegen",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/peeling-off-the-labels.webp"
+  },
+  "no-more-comparison": {
+   "title": "Nicht länger im Vergleich leben",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-more-comparison.webp"
+  },
+  "becoming-who-god-says": {
+   "title": "Zu werden, wer Gott über dich sagt",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/becoming-who-god-says.webp"
+  },
+  "wisdom-in-dating": {
+   "title": "Weisheit beim Daten: Lass den Herrn dein Herz fuehren",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-in-dating.webp"
+  },
+  "anchor-for-your-heart": {
+   "title": "Ein Anker für dein Herz",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anchor-for-your-heart.webp"
+  },
+  "dont-settle-for-less-than-love": {
+   "title": "Lassen Sie sich nicht mit weniger als Liebe zufrieden geben",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/dont-settle-for-less-than-love.webp"
+  },
+  "building-love-on-solid-ground": {
+   "title": "Liebe auf festem Grund aufbauen",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/building-love-on-solid-ground.webp"
+  },
+  "gentle-words-strong-love": {
+   "title": "Sanfte Worte, starke Liebe",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gentle-words-strong-love.webp"
+  },
+  "finding-each-other-again": {
+   "title": "Sich Wiederfinden",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-each-other-again.webp"
+  },
+  "holding-on-to-yourself-in-marriage": {
+   "title": "In der Ehe sich selbst bewahren",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holding-on-to-yourself-in-marriage.webp"
+  },
+  "mothers-heart": {
+   "title": "Das Herz einer Mutter: Mit Gnade Mutter sein",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/mothers-heart.webp"
+  },
+  "perfect-mom-trap": {
+   "title": "Befreit vom Perfektionismus in der Mutterschaft",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/perfect-mom-trap.webp"
+  },
+  "not-perfect-still-good-mom": {
+   "title": "Nicht vollkommen, doch eine gute Mutter",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/not-perfect-still-good-mom.webp"
+  },
+  "motherhood-begins-with-trust": {
+   "title": "Mutterschaft beginnt mit Vertrauen",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/motherhood-begins-with-trust.webp"
+  },
+  "newlywed-spring": {
+   "title": "Frischvermählter Fruehling: Fuer die Frau, die lernt, Ehefrau zu sein",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/newlywed-spring.webp"
+  },
+  "gift-of-solitude": {
+   "title": "Die Gnade der Einsamkeit",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-solitude.webp"
+  },
+  "whole-while-you-wait": {
+   "title": "Ganz während du wartest",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-while-you-wait.webp"
+  },
+  "sacred-adventure-singleness": {
+   "title": "Das heilige Abenteuer der Alleinsein",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sacred-adventure-singleness.webp"
+  },
+  "whole-in-singleness": {
+   "title": "Ganz im Alleinsein",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-in-singleness.webp"
+  },
+  "a-covenant-of-sisters": {
+   "title": "Ein Bund unter Schwestern: Wahre Freundschaft in Christus finden",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-covenant-of-sisters.webp"
+  },
+  "spiritual-companions": {
+   "title": "Geistliche Begleiter",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spiritual-companions.webp"
+  },
+  "healing-jealousy-friendship": {
+   "title": "Heilung der Eifersucht in der Freundschaft",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healing-jealousy-friendship.webp"
+  },
+  "friendship-sharpens-strengthens": {
+   "title": "Freundschaft, die dich schärft und stärkt",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/friendship-sharpens-strengthens.webp"
+  },
+  "caring-for-aging-parents": {
+   "title": "Die Pflege alternder Eltern: Zwischen Liebe und Erschoepfung",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/caring-for-aging-parents.webp"
+  },
+  "journey-of-loves-rebirth": {
+   "title": "Lass die Liebe neu wachsen: Fuer die Ehefrau in einer mueden Ehe",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/journey-of-loves-rebirth.webp"
+  },
+  "faith-in-the-room": {
+   "title": "Vertrauen im Büro",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/faith-in-the-room.webp"
+  },
+  "free-from-people-pleasing": {
+   "title": "Befreit vom Bedürfnis, alle zufriedenzustellen",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/free-from-people-pleasing.webp"
+  },
+  "redefining-success": {
+   "title": "Erfolg neu definieren",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/redefining-success.webp"
+  },
+  "calling-at-work": {
+   "title": "Ihre Berufung am Arbeitsplatz: Mit dem Herrn in deiner Arbeit wandeln",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/calling-at-work.webp"
+  },
+  "fasting-women-who-fasted": {
+   "title": "Frauen, die fasteten: 7 Tage, um die Hunger nach Gott neu zu entdecken",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/fasting-women-who-fasted.webp"
+  },
+  "rhythms-of-prayer": {
+   "title": "Wieder Beten Lernen: 7 Tage zum Wiederaufbau eines Gebetslebens",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/rhythms-of-prayer.webp"
+  },
+  "gift-of-sabbath": {
+   "title": "Lernen Sie, wieder auszuruhen: 7 Tage, um Gottes Ruhe zu empfangen",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-sabbath.webp"
+  },
+  "scripture-memory-14-days": {
+   "title": "Keep It Close: 14 Tage zum Anfangen, die Heilige Schrift auswendig zu lernen",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/scripture-memory-14-days.webp"
+  },
+  "walking-with-the-spirit": {
+   "title": "Mit dem Heiligen Geist gehen: 7 Tage, um Ihn kennenzulernen, zu hören und Ihm zu folgen",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-the-spirit.webp"
+  },
+  "his-presence-in-lament": {
+   "title": "Im Leid Gott begegnen: 7 Tage Gebet in Schmerz",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/his-presence-in-lament.webp"
+  },
+  "walking-through-psalms": {
+   "title": "Mit Gott durch die Psalmen gehen",
+   "days": 30,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-psalms.webp"
+  },
+  "walking-with-jesus-in-luke": {
+   "title": "Mit Jesus in Lukas gehen",
+   "days": 21,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-jesus-in-luke.webp"
+  },
+  "women-of-scripture-90-days": {
+   "title": "Die Frauen der Schrift, und die Frauen, die wir heute sind",
+   "days": 90,
+   "minutes": 8,
+   "cover": "https://covers.everlandapps.com/v1/covers/women-of-scripture-90-days.webp"
+  },
+  "discover-your-gifts": {
+   "title": "Entdecke deine Gaben und diene treu",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discover-your-gifts.webp"
+  },
+  "proverbs-31-days": {
+   "title": "31 Tage in Sprüchen: Mit Gott wandeln im echten Leben",
+   "days": 31,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/proverbs-31-days.webp"
+  }
+ },
+ "zh-Hans": {
+  "hurt-cannot-swallow": {
+   "title": "心里那口一直咽不下去的气",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hurt-cannot-swallow.webp"
+  },
+  "unspoken-hurt-hardens-heart": {
+   "title": "当委屈没有被说出来，心就慢慢变硬",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unspoken-hurt-hardens-heart.webp"
+  },
+  "do-not-let-hurt-stay": {
+   "title": "别让那件伤你的事，继续住在你心里",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/do-not-let-hurt-stay.webp"
+  },
+  "overcoming-anxiety": {
+   "title": "焦虑中的平安之路",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/overcoming-anxiety.webp"
+  },
+  "letting-go-of-control": {
+   "title": "从掌控到交托",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/letting-go-of-control.webp"
+  },
+  "anxiety-closing-in": {
+   "title": "当我快被担心淹没时",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anxiety-closing-in.webp"
+  },
+  "thoughts-keep-me-up": {
+   "title": "那些反反复复让我睡不好的事",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/thoughts-keep-me-up.webp"
+  },
+  "reclaiming-heart-from-fear": {
+   "title": "从惧怕里，一点一点把心领回来",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/reclaiming-heart-from-fear.webp"
+  },
+  "the-comparison-cage": {
+   "title": "脱离比较的捆绑",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-comparison-cage.webp"
+  },
+  "sitting-with-fear": {
+   "title": "在恐惧中学习信靠",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sitting-with-fear.webp"
+  },
+  "freedom-of-forgiveness": {
+   "title": "走进宽恕的自由",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/freedom-of-forgiveness.webp"
+  },
+  "tears-are-also-a-prayer": {
+   "title": "当眼泪成为祷告",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-are-also-a-prayer.webp"
+  },
+  "permission-to-lament": {
+   "title": "在哀哭中来到神面前",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/permission-to-lament.webp"
+  },
+  "tears-become-prayer": {
+   "title": "眼泪也可以成为祷告",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-become-prayer.webp"
+  },
+  "life-not-turn-out": {
+   "title": "那些没有如愿发生的事",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-not-turn-out.webp"
+  },
+  "hope-feels-delayed": {
+   "title": "当盼望迟迟没有来到",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-feels-delayed.webp"
+  },
+  "daily-breath-of-gratitude": {
+   "title": "在感恩中重新喜乐",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daily-breath-of-gratitude.webp"
+  },
+  "discovering-everyday-miracles": {
+   "title": "发现日常奇迹",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discovering-everyday-miracles.webp"
+  },
+  "return-heart-to-gratitude": {
+   "title": "把心重新带回会感谢的地方",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/return-heart-to-gratitude.webp"
+  },
+  "joy-gratitude-daily-life": {
+   "title": "让喜乐和感谢住进生活里",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/joy-gratitude-daily-life.webp"
+  },
+  "through-the-valley-of-loneliness": {
+   "title": "在孤独中经历神的同在",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/through-the-valley-of-loneliness.webp"
+  },
+  "no-one-understands": {
+   "title": "当没有人真正懂我",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-one-understands.webp"
+  },
+  "heart-empty-after": {
+   "title": "热闹过后，心为什么还是空的",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/heart-empty-after.webp"
+  },
+  "empty-places-back-to-god": {
+   "title": "把心里空着的地方，带回神面前",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/empty-places-back-to-god.webp"
+  },
+  "unbinding-shame": {
+   "title": "从羞耻中得释放",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unbinding-shame.webp"
+  },
+  "after-a-painful-season": {
+   "title": "在痛苦过后照管心灵",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/after-a-painful-season.webp"
+  },
+  "courage-to-be-still": {
+   "title": "学习安静的勇气",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/courage-to-be-still.webp"
+  },
+  "restored-from-burnout": {
+   "title": "在倦怠中重得力量",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/restored-from-burnout.webp"
+  },
+  "right-to-disconnect": {
+   "title": "暂时失联的权利",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/right-to-disconnect.webp"
+  },
+  "set-down-heavy-wings": {
+   "title": "放下沉重的翅膀",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/set-down-heavy-wings.webp"
+  },
+  "slow-to-hear-god": {
+   "title": "慢下来，才听得见神",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/slow-to-hear-god.webp"
+  },
+  "her-cross-cultural-journey": {
+   "title": "在两地之间，安放你的心",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/her-cross-cultural-journey.webp"
+  },
+  "the-gift-of-retirement": {
+   "title": "退休以后，主仍有呼召",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-gift-of-retirement.webp"
+  },
+  "longing-for-a-child": {
+   "title": "为孩子等候的那些日子",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/longing-for-a-child.webp"
+  },
+  "walking-through-loss": {
+   "title": "当你走过失去",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-loss.webp"
+  },
+  "first-job-spiritual-guide": {
+   "title": "第一份工作的属灵指南",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-job-spiritual-guide.webp"
+  },
+  "hearing-his-voice": {
+   "title": "在纷杂世界听主声",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hearing-his-voice.webp"
+  },
+  "different-kind-of-twenties": {
+   "title": "活出不一样的二十岁",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/different-kind-of-twenties.webp"
+  },
+  "new-chapter-empty-nest": {
+   "title": "孩子离家后，新的季节开始",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/new-chapter-empty-nest.webp"
+  },
+  "growing-older-with-grace": {
+   "title": "在迷恋年轻的世界里渐渐年长",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/growing-older-with-grace.webp"
+  },
+  "still-becoming-later-years": {
+   "title": "在人生后半程里，仍然继续成为",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/still-becoming-later-years.webp"
+  },
+  "life-ripened-by-grace": {
+   "title": "被恩典酝酿成熟的一生",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-ripened-by-grace.webp"
+  },
+  "wisdom-for-everyday-life": {
+   "title": "金钱、家庭与日常生活的智慧",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-for-everyday-life.webp"
+  },
+  "grace-on-balance-beam": {
+   "title": "平衡木上的优雅",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/grace-on-balance-beam.webp"
+  },
+  "blooming-under-pressure": {
+   "title": "在磨炼中绽放",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/blooming-under-pressure.webp"
+  },
+  "what-took-time-still-beautiful": {
+   "title": "那些花了时间长成的，依然很美",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/what-took-time-still-beautiful.webp"
+  },
+  "body-changes-life-changes": {
+   "title": "当身体在变，生活也在变",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-changes-life-changes.webp"
+  },
+  "midlife-reset": {
+   "title": "人生中段的重新调整",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/midlife-reset.webp"
+  },
+  "hope-in-waiting": {
+   "title": "在漫长等候里，仍有盼望",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-in-waiting.webp"
+  },
+  "golden-depths": {
+   "title": "中年以后，更深地结果子",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/golden-depths.webp"
+  },
+  "summer-choices": {
+   "title": "当你站在人生十字路口",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/summer-choices.webp"
+  },
+  "starting-over-not-from-zero": {
+   "title": "重新开始，却不是从零开始",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/starting-over-not-from-zero.webp"
+  },
+  "old-life-no-longer-fits": {
+   "title": "当你旧有的人生已经不再合身",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/old-life-no-longer-fits.webp"
+  },
+  "holy-work-of-beginning-again": {
+   "title": "重新开始，是一件神圣的事",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holy-work-of-beginning-again.webp"
+  },
+  "evening-wisdom": {
+   "title": "晚年仍有光",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/evening-wisdom.webp"
+  },
+  "spring-of-youth": {
+   "title": "青春里最好的开始",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spring-of-youth.webp"
+  },
+  "body-as-temple": {
+   "title": "身体是殿",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-as-temple.webp"
+  },
+  "healthy-boundaries": {
+   "title": "爱里的界限",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healthy-boundaries.webp"
+  },
+  "finding-your-calling": {
+   "title": "寻求呼召的道路",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-your-calling.webp"
+  },
+  "learning-to-receive": {
+   "title": "领受恩典的功课",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/learning-to-receive.webp"
+  },
+  "shaped-by-the-spirit": {
+   "title": "被圣灵塑造",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/shaped-by-the-spirit.webp"
+  },
+  "meeting-a-better-self": {
+   "title": "遇见更好的自己",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/meeting-a-better-self.webp"
+  },
+  "living-on-mission": {
+   "title": "在日常中活出使命",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/living-on-mission.webp"
+  },
+  "true-beauty": {
+   "title": "真实的美丽",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/true-beauty.webp"
+  },
+  "resting-place-for-the-soul": {
+   "title": "心灵的栖息",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/resting-place-for-the-soul.webp"
+  },
+  "from-victim-to-steward": {
+   "title": "从伤害中重建生命",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/from-victim-to-steward.webp"
+  },
+  "the-power-of-words": {
+   "title": "言语的力量",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-power-of-words.webp"
+  },
+  "a-wise-steward-of-finances": {
+   "title": "财务中的忠心管家",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-wise-steward-of-finances.webp"
+  },
+  "daughter-and-mother": {
+   "title": "成年女儿与母亲：在恩典里重新相见",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daughter-and-mother.webp"
+  },
+  "she-leads": {
+   "title": "她带领：在责任中安静得力",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/she-leads.webp"
+  },
+  "stepmothers-courage": {
+   "title": "继母的勇气：在重组家庭里慢慢扎根",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/stepmothers-courage.webp"
+  },
+  "first-time-mother": {
+   "title": "初为人母：在疲惫里被温柔托住",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-time-mother.webp"
+  },
+  "beloved-daughter-of-god": {
+   "title": "在神眼中，你是被爱的女儿",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/beloved-daughter-of-god.webp"
+  },
+  "peeling-off-the-labels": {
+   "title": "撕掉那些标签",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/peeling-off-the-labels.webp"
+  },
+  "no-more-comparison": {
+   "title": "不再活在比较里",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-more-comparison.webp"
+  },
+  "becoming-who-god-says": {
+   "title": "成为神说你是的那个人",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/becoming-who-god-says.webp"
+  },
+  "wisdom-in-dating": {
+   "title": "恋爱中的智慧：把心交给主来带领",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-in-dating.webp"
+  },
+  "anchor-for-your-heart": {
+   "title": "心的锚点",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anchor-for-your-heart.webp"
+  },
+  "dont-settle-for-less-than-love": {
+   "title": "不要为了少于真爱的而妥协",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/dont-settle-for-less-than-love.webp"
+  },
+  "building-love-on-solid-ground": {
+   "title": "把爱建在稳固的根基上",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/building-love-on-solid-ground.webp"
+  },
+  "gentle-words-strong-love": {
+   "title": "温柔的话语，强壮的爱",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gentle-words-strong-love.webp"
+  },
+  "finding-each-other-again": {
+   "title": "重新找到彼此",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-each-other-again.webp"
+  },
+  "holding-on-to-yourself-in-marriage": {
+   "title": "在婚姻中守住自己",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holding-on-to-yourself-in-marriage.webp"
+  },
+  "mothers-heart": {
+   "title": "母亲的心：在恩典里做妈妈",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/mothers-heart.webp"
+  },
+  "perfect-mom-trap": {
+   "title": "走出「完美妈妈」的陷阱",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/perfect-mom-trap.webp"
+  },
+  "not-perfect-still-good-mom": {
+   "title": "不完美，仍是好妈妈",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/not-perfect-still-good-mom.webp"
+  },
+  "motherhood-begins-with-trust": {
+   "title": "母亲之路从信靠开始",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/motherhood-begins-with-trust.webp"
+  },
+  "newlywed-spring": {
+   "title": "新婚之春：写给初为人妻的你",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/newlywed-spring.webp"
+  },
+  "gift-of-solitude": {
+   "title": "独处的恩赐",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-solitude.webp"
+  },
+  "whole-while-you-wait": {
+   "title": "在等候中也是完整的",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-while-you-wait.webp"
+  },
+  "sacred-adventure-singleness": {
+   "title": "单身，是一段神圣的旅程",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sacred-adventure-singleness.webp"
+  },
+  "whole-in-singleness": {
+   "title": "单身，也仍然完整",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-in-singleness.webp"
+  },
+  "a-covenant-of-sisters": {
+   "title": "姐妹之约：在基督里有真朋友",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-covenant-of-sisters.webp"
+  },
+  "spiritual-companions": {
+   "title": "灵里同行的姐妹",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spiritual-companions.webp"
+  },
+  "healing-jealousy-friendship": {
+   "title": "医治友谊里的嫉妒",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healing-jealousy-friendship.webp"
+  },
+  "friendship-sharpens-strengthens": {
+   "title": "让你成长又使你刚强的友谊",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/friendship-sharpens-strengthens.webp"
+  },
+  "caring-for-aging-parents": {
+   "title": "陪伴年迈父母：在爱与疲惫之间",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/caring-for-aging-parents.webp"
+  },
+  "journey-of-loves-rebirth": {
+   "title": "让爱重新生长：写给婚姻疲惫的妻子",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/journey-of-loves-rebirth.webp"
+  },
+  "faith-in-the-room": {
+   "title": "把信仰带进职场",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/faith-in-the-room.webp"
+  },
+  "free-from-people-pleasing": {
+   "title": "不再做讨好型",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/free-from-people-pleasing.webp"
+  },
+  "redefining-success": {
+   "title": "重新定义成功",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/redefining-success.webp"
+  },
+  "calling-at-work": {
+   "title": "她在职场的呼召：在工作中与主同行",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/calling-at-work.webp"
+  },
+  "fasting-women-who-fasted": {
+   "title": "禁食中的女子：七天重新认识圣经中的禁食",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/fasting-women-who-fasted.webp"
+  },
+  "rhythms-of-prayer": {
+   "title": "重新学祷告：七天重建与神相交的生活",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/rhythms-of-prayer.webp"
+  },
+  "gift-of-sabbath": {
+   "title": "重新学安息：七天重领神所赐的安息",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-sabbath.webp"
+  },
+  "scripture-memory-14-days": {
+   "title": "把神的话记在心里：14天开始背诵圣经金句",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/scripture-memory-14-days.webp"
+  },
+  "walking-with-the-spirit": {
+   "title": "与圣灵同行：七天认识、顺服并跟随祂",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-the-spirit.webp"
+  },
+  "his-presence-in-lament": {
+   "title": "在哀歌中遇见神：七天学习在痛苦中向神祷告",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/his-presence-in-lament.webp"
+  },
+  "walking-through-psalms": {
+   "title": "与神同行：诗篇里的颂赞",
+   "days": 30,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-psalms.webp"
+  },
+  "walking-with-jesus-in-luke": {
+   "title": "女性视角读路加福音：21天与耶稣同行",
+   "days": 21,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-jesus-in-luke.webp"
+  },
+  "women-of-scripture-90-days": {
+   "title": "圣经中的她们，与今天的我们",
+   "days": 90,
+   "minutes": 8,
+   "cover": "https://covers.everlandapps.com/v1/covers/women-of-scripture-90-days.webp"
+  },
+  "discover-your-gifts": {
+   "title": "辨认你的恩赐，开始忠心服事",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discover-your-gifts.webp"
+  },
+  "proverbs-31-days": {
+   "title": "与神同行：箴言三十一天",
+   "days": 31,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/proverbs-31-days.webp"
+  }
+ },
+ "zh-Hant": {
+  "hurt-cannot-swallow": {
+   "title": "心里那口一直咽不下去的氣",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hurt-cannot-swallow.webp"
+  },
+  "unspoken-hurt-hardens-heart": {
+   "title": "當委屈沒有被說出來，心就慢慢变硬",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unspoken-hurt-hardens-heart.webp"
+  },
+  "do-not-let-hurt-stay": {
+   "title": "別讓那件傷你的事，繼續住在你心里",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/do-not-let-hurt-stay.webp"
+  },
+  "overcoming-anxiety": {
+   "title": "焦慮中的平安之路",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/overcoming-anxiety.webp"
+  },
+  "letting-go-of-control": {
+   "title": "從掌控到交托",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/letting-go-of-control.webp"
+  },
+  "anxiety-closing-in": {
+   "title": "當我快被擔心淹沒時",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anxiety-closing-in.webp"
+  },
+  "thoughts-keep-me-up": {
+   "title": "那些反反復復讓我睡不好的事",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/thoughts-keep-me-up.webp"
+  },
+  "reclaiming-heart-from-fear": {
+   "title": "從惧怕里，一點一點把心領回來",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/reclaiming-heart-from-fear.webp"
+  },
+  "the-comparison-cage": {
+   "title": "脫離比较的捆綁",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-comparison-cage.webp"
+  },
+  "sitting-with-fear": {
+   "title": "在恐惧中學習信靠",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sitting-with-fear.webp"
+  },
+  "freedom-of-forgiveness": {
+   "title": "走進寬恕的自由",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/freedom-of-forgiveness.webp"
+  },
+  "tears-are-also-a-prayer": {
+   "title": "當眼淚成為禱告",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-are-also-a-prayer.webp"
+  },
+  "permission-to-lament": {
+   "title": "在哀哭中來到神面前",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/permission-to-lament.webp"
+  },
+  "tears-become-prayer": {
+   "title": "眼淚也可以成為禱告",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/tears-become-prayer.webp"
+  },
+  "life-not-turn-out": {
+   "title": "那些沒有如願發生的事",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-not-turn-out.webp"
+  },
+  "hope-feels-delayed": {
+   "title": "當盼望遲遲沒有來到",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-feels-delayed.webp"
+  },
+  "daily-breath-of-gratitude": {
+   "title": "在感恩中重新喜樂",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daily-breath-of-gratitude.webp"
+  },
+  "discovering-everyday-miracles": {
+   "title": "發現日常奇迹",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discovering-everyday-miracles.webp"
+  },
+  "return-heart-to-gratitude": {
+   "title": "把心重新帶回會感谢的地方",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/return-heart-to-gratitude.webp"
+  },
+  "joy-gratitude-daily-life": {
+   "title": "讓喜樂和感谢住進生活里",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/joy-gratitude-daily-life.webp"
+  },
+  "through-the-valley-of-loneliness": {
+   "title": "在孤獨中經歷神的同在",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/through-the-valley-of-loneliness.webp"
+  },
+  "no-one-understands": {
+   "title": "當沒有人真正懂我",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-one-understands.webp"
+  },
+  "heart-empty-after": {
+   "title": "熱闹過後，心為什麼還是空的",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/heart-empty-after.webp"
+  },
+  "empty-places-back-to-god": {
+   "title": "把心里空着的地方，帶回神面前",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/empty-places-back-to-god.webp"
+  },
+  "unbinding-shame": {
+   "title": "從羞恥中得释放",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/unbinding-shame.webp"
+  },
+  "after-a-painful-season": {
+   "title": "在痛苦過後照管心靈",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/after-a-painful-season.webp"
+  },
+  "courage-to-be-still": {
+   "title": "學習安靜的勇氣",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/courage-to-be-still.webp"
+  },
+  "restored-from-burnout": {
+   "title": "在倦怠中重得力量",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/restored-from-burnout.webp"
+  },
+  "right-to-disconnect": {
+   "title": "暫時失聯的權利",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/right-to-disconnect.webp"
+  },
+  "set-down-heavy-wings": {
+   "title": "放下沉重的翅膀",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/set-down-heavy-wings.webp"
+  },
+  "slow-to-hear-god": {
+   "title": "慢下來，才聽得見神",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/slow-to-hear-god.webp"
+  },
+  "her-cross-cultural-journey": {
+   "title": "在两地之間，安放你的心",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/her-cross-cultural-journey.webp"
+  },
+  "the-gift-of-retirement": {
+   "title": "退休以後，主仍有呼召",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-gift-of-retirement.webp"
+  },
+  "longing-for-a-child": {
+   "title": "為孩子等候的那些日子",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/longing-for-a-child.webp"
+  },
+  "walking-through-loss": {
+   "title": "當你走過失去",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-loss.webp"
+  },
+  "first-job-spiritual-guide": {
+   "title": "第一份工作的屬靈指南",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-job-spiritual-guide.webp"
+  },
+  "hearing-his-voice": {
+   "title": "在紛雜世界聽主聲",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hearing-his-voice.webp"
+  },
+  "different-kind-of-twenties": {
+   "title": "活出不一樣的二十歲",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/different-kind-of-twenties.webp"
+  },
+  "new-chapter-empty-nest": {
+   "title": "孩子離家後，新的季節開始",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/new-chapter-empty-nest.webp"
+  },
+  "growing-older-with-grace": {
+   "title": "在迷恋年輕的世界里漸漸年長",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/growing-older-with-grace.webp"
+  },
+  "still-becoming-later-years": {
+   "title": "在人生後半程里，仍然繼續成為",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/still-becoming-later-years.webp"
+  },
+  "life-ripened-by-grace": {
+   "title": "被恩典酝釀成熟的一生",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/life-ripened-by-grace.webp"
+  },
+  "wisdom-for-everyday-life": {
+   "title": "金錢、家庭與日常生活的智慧",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-for-everyday-life.webp"
+  },
+  "grace-on-balance-beam": {
+   "title": "平衡木上的優雅",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/grace-on-balance-beam.webp"
+  },
+  "blooming-under-pressure": {
+   "title": "在磨煉中绽放",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/blooming-under-pressure.webp"
+  },
+  "what-took-time-still-beautiful": {
+   "title": "那些花了時間長成的，依然很美",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/what-took-time-still-beautiful.webp"
+  },
+  "body-changes-life-changes": {
+   "title": "當身體在变，生活也在变",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-changes-life-changes.webp"
+  },
+  "midlife-reset": {
+   "title": "人生中段的重新調整",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/midlife-reset.webp"
+  },
+  "hope-in-waiting": {
+   "title": "在漫長等候里，仍有盼望",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/hope-in-waiting.webp"
+  },
+  "golden-depths": {
+   "title": "中年以後，更深地結果子",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/golden-depths.webp"
+  },
+  "summer-choices": {
+   "title": "當你站在人生十字路口",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/summer-choices.webp"
+  },
+  "starting-over-not-from-zero": {
+   "title": "重新開始，却不是從零開始",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/starting-over-not-from-zero.webp"
+  },
+  "old-life-no-longer-fits": {
+   "title": "當你舊有的人生已經不再合身",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/old-life-no-longer-fits.webp"
+  },
+  "holy-work-of-beginning-again": {
+   "title": "重新開始，是一件神聖的事",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holy-work-of-beginning-again.webp"
+  },
+  "evening-wisdom": {
+   "title": "晚年仍有光",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/evening-wisdom.webp"
+  },
+  "spring-of-youth": {
+   "title": "青春里最好的開始",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spring-of-youth.webp"
+  },
+  "body-as-temple": {
+   "title": "身體是殿",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/body-as-temple.webp"
+  },
+  "healthy-boundaries": {
+   "title": "愛里的界限",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healthy-boundaries.webp"
+  },
+  "finding-your-calling": {
+   "title": "寻求呼召的道路",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-your-calling.webp"
+  },
+  "learning-to-receive": {
+   "title": "領受恩典的功課",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/learning-to-receive.webp"
+  },
+  "shaped-by-the-spirit": {
+   "title": "被聖靈塑造",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/shaped-by-the-spirit.webp"
+  },
+  "meeting-a-better-self": {
+   "title": "遇見更好的自己",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/meeting-a-better-self.webp"
+  },
+  "living-on-mission": {
+   "title": "在日常中活出使命",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/living-on-mission.webp"
+  },
+  "true-beauty": {
+   "title": "真實的美丽",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/true-beauty.webp"
+  },
+  "resting-place-for-the-soul": {
+   "title": "心靈的栖息",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/resting-place-for-the-soul.webp"
+  },
+  "from-victim-to-steward": {
+   "title": "從傷害中重建生命",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/from-victim-to-steward.webp"
+  },
+  "the-power-of-words": {
+   "title": "言语的力量",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/the-power-of-words.webp"
+  },
+  "a-wise-steward-of-finances": {
+   "title": "財務中的忠心管家",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-wise-steward-of-finances.webp"
+  },
+  "daughter-and-mother": {
+   "title": "成年女兒與母親：在恩典里重新相見",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/daughter-and-mother.webp"
+  },
+  "she-leads": {
+   "title": "她帶領：在責任中安靜得力",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/she-leads.webp"
+  },
+  "stepmothers-courage": {
+   "title": "繼母的勇氣：在重組家庭里慢慢扎根",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/stepmothers-courage.webp"
+  },
+  "first-time-mother": {
+   "title": "初為人母：在疲惫里被溫柔托住",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/first-time-mother.webp"
+  },
+  "beloved-daughter-of-god": {
+   "title": "在神眼中，你是被愛的女兒",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/beloved-daughter-of-god.webp"
+  },
+  "peeling-off-the-labels": {
+   "title": "撕掉那些标簽",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/peeling-off-the-labels.webp"
+  },
+  "no-more-comparison": {
+   "title": "不再活在比较里",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/no-more-comparison.webp"
+  },
+  "becoming-who-god-says": {
+   "title": "成為神說你是的那個人",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/becoming-who-god-says.webp"
+  },
+  "wisdom-in-dating": {
+   "title": "恋愛中的智慧：把心交給主來帶領",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/wisdom-in-dating.webp"
+  },
+  "anchor-for-your-heart": {
+   "title": "心的锚點",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/anchor-for-your-heart.webp"
+  },
+  "dont-settle-for-less-than-love": {
+   "title": "不要為了少於真愛的而妥协",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/dont-settle-for-less-than-love.webp"
+  },
+  "building-love-on-solid-ground": {
+   "title": "把愛建在穩固的根基上",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/building-love-on-solid-ground.webp"
+  },
+  "gentle-words-strong-love": {
+   "title": "溫柔的話语，强壮的愛",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gentle-words-strong-love.webp"
+  },
+  "finding-each-other-again": {
+   "title": "重新找到彼此",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/finding-each-other-again.webp"
+  },
+  "holding-on-to-yourself-in-marriage": {
+   "title": "在婚姻中守住自己",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/holding-on-to-yourself-in-marriage.webp"
+  },
+  "mothers-heart": {
+   "title": "母親的心：在恩典里做媽媽",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/mothers-heart.webp"
+  },
+  "perfect-mom-trap": {
+   "title": "走出「完美媽媽」的陷阱",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/perfect-mom-trap.webp"
+  },
+  "not-perfect-still-good-mom": {
+   "title": "不完美，仍是好媽媽",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/not-perfect-still-good-mom.webp"
+  },
+  "motherhood-begins-with-trust": {
+   "title": "母親之路從信靠開始",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/motherhood-begins-with-trust.webp"
+  },
+  "newlywed-spring": {
+   "title": "新婚之春：寫給初為人妻的你",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/newlywed-spring.webp"
+  },
+  "gift-of-solitude": {
+   "title": "獨處的恩賜",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-solitude.webp"
+  },
+  "whole-while-you-wait": {
+   "title": "在等候中也是完整的",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-while-you-wait.webp"
+  },
+  "sacred-adventure-singleness": {
+   "title": "單身，是一段神聖的旅程",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/sacred-adventure-singleness.webp"
+  },
+  "whole-in-singleness": {
+   "title": "單身，也仍然完整",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/whole-in-singleness.webp"
+  },
+  "a-covenant-of-sisters": {
+   "title": "姐妹之約：在基督里有真朋友",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/a-covenant-of-sisters.webp"
+  },
+  "spiritual-companions": {
+   "title": "靈里同行的姐妹",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/spiritual-companions.webp"
+  },
+  "healing-jealousy-friendship": {
+   "title": "医治友誼里的嫉妒",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/healing-jealousy-friendship.webp"
+  },
+  "friendship-sharpens-strengthens": {
+   "title": "讓你成長又使你剛强的友誼",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/friendship-sharpens-strengthens.webp"
+  },
+  "caring-for-aging-parents": {
+   "title": "陪伴年邁父母：在愛與疲惫之間",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/caring-for-aging-parents.webp"
+  },
+  "journey-of-loves-rebirth": {
+   "title": "讓愛重新生長：寫給婚姻疲惫的妻子",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/journey-of-loves-rebirth.webp"
+  },
+  "faith-in-the-room": {
+   "title": "把信仰帶進職場",
+   "days": 3,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/faith-in-the-room.webp"
+  },
+  "free-from-people-pleasing": {
+   "title": "不再做讨好型",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/free-from-people-pleasing.webp"
+  },
+  "redefining-success": {
+   "title": "重新定義成功",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/redefining-success.webp"
+  },
+  "calling-at-work": {
+   "title": "她在職場的呼召：在工作中與主同行",
+   "days": 5,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/calling-at-work.webp"
+  },
+  "fasting-women-who-fasted": {
+   "title": "禁食中的女子：七天重新認識聖經中的禁食",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/fasting-women-who-fasted.webp"
+  },
+  "rhythms-of-prayer": {
+   "title": "重新學禱告：七天重建與神相交的生活",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/rhythms-of-prayer.webp"
+  },
+  "gift-of-sabbath": {
+   "title": "重新學安息：七天重領神所賜的安息",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/gift-of-sabbath.webp"
+  },
+  "scripture-memory-14-days": {
+   "title": "把神的話記在心里：14天開始背誦聖經金句",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/scripture-memory-14-days.webp"
+  },
+  "walking-with-the-spirit": {
+   "title": "與聖靈同行：七天認識、順服並跟隨祂",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-the-spirit.webp"
+  },
+  "his-presence-in-lament": {
+   "title": "在哀歌中遇見神：七天學習在痛苦中向神禱告",
+   "days": 7,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/his-presence-in-lament.webp"
+  },
+  "walking-through-psalms": {
+   "title": "與神同行：詩篇里的頌讚",
+   "days": 30,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-through-psalms.webp"
+  },
+  "walking-with-jesus-in-luke": {
+   "title": "女性視角讀路加福音：21天與耶穌同行",
+   "days": 21,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/walking-with-jesus-in-luke.webp"
+  },
+  "women-of-scripture-90-days": {
+   "title": "聖經中的她們，與今天的我們",
+   "days": 90,
+   "minutes": 8,
+   "cover": "https://covers.everlandapps.com/v1/covers/women-of-scripture-90-days.webp"
+  },
+  "discover-your-gifts": {
+   "title": "辨認你的恩賜，開始忠心服事",
+   "days": 14,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/discover-your-gifts.webp"
+  },
+  "proverbs-31-days": {
+   "title": "與神同行：箴言三十一天",
+   "days": 31,
+   "minutes": 7,
+   "cover": "https://covers.everlandapps.com/v1/covers/proverbs-31-days.webp"
+  }
+ }
+}

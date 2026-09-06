@@ -39,6 +39,27 @@
     "alt_badge": "Das Abzeichen {{badge_name}}",
     "alt_plan_cover": "Titelbild für den Plan {{plan_title}}"
   },
+  "prefs": {
+    "title": "E-Mail-Einstellungen",
+    "intro": "Wähle, welche E-Mails du von {{brand_name}} bekommen möchtest.",
+    "habit_label": "Lese-Erinnerungen",
+    "habit_desc": "Deine tägliche Planlektüre und sanfte Erinnerungen an deine Serie.",
+    "badge_label": "Abzeichen-Benachrichtigungen",
+    "badge_desc": "Wenn du ein wichtiges Abzeichen erhältst, plus eine kurze Wochenübersicht.",
+    "marketing_label": "Wöchentliche Andacht & Neuigkeiten",
+    "marketing_desc": "Eine kurze Betrachtung pro Woche, saisonale Notizen und gelegentlich eine Ankündigung.",
+    "pause_label": "Alle E-Mails 30 Tage pausieren",
+    "save": "Einstellungen speichern",
+    "saved": "Gespeichert. Deine Einstellungen sind aktuell.",
+    "unsubscribe_all": "Alles abbestellen",
+    "unsubscribed_title": "Du bist abgemeldet.",
+    "unsubscribed_body": "Du bekommst keine dieser E-Mails mehr. Service-E-Mails zu deinem Konto können weiterhin gesendet werden.",
+    "resubscribe": "Umentschieden? E-Mails wieder einschalten",
+    "invalid_title": "Dieser Link ist ungültig",
+    "invalid_body": "Er ist möglicherweise abgelaufen. Öffne die App und verwalte deine E-Mails unter Einstellungen → E-Mail-Einstellungen.",
+    "go_title": "{{brand_name}} wird geöffnet …",
+    "go_body": "Falls sich die App nicht von selbst öffnet, hol sie dir hier:"
+  },
   "emails": {
     "tx_verify_email": {
       "_category": "transactional",

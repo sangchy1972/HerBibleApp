@@ -39,6 +39,27 @@
     "alt_badge": "The {{badge_name}} badge",
     "alt_plan_cover": "Cover image for the plan {{plan_title}}"
   },
+  "prefs": {
+    "title": "Email preferences",
+    "intro": "Choose which emails you'd like from {{brand_name}}.",
+    "habit_label": "Reading reminders",
+    "habit_desc": "Your daily plan reading and gentle streak nudges.",
+    "badge_label": "Badge notifications",
+    "badge_desc": "When you earn a milestone badge, plus a short weekly summary.",
+    "marketing_label": "Weekly devotional & news",
+    "marketing_desc": "One short reflection a week, seasonal notes and the occasional announcement.",
+    "pause_label": "Pause all emails for 30 days",
+    "save": "Save preferences",
+    "saved": "Saved. Your preferences are up to date.",
+    "unsubscribe_all": "Unsubscribe from everything",
+    "unsubscribed_title": "You're unsubscribed.",
+    "unsubscribed_body": "You won't get any more of these emails. Service emails about your account may still be sent.",
+    "resubscribe": "Changed your mind? Turn emails back on",
+    "invalid_title": "This link isn't valid",
+    "invalid_body": "It may have expired. Open the app and use Settings → Email preferences to manage your emails.",
+    "go_title": "Opening {{brand_name}}…",
+    "go_body": "If the app doesn't open on its own, get it here:"
+  },
   "emails": {
     "tx_verify_email": {
       "_category": "transactional",

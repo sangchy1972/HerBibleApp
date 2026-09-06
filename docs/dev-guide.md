@@ -1933,9 +1933,20 @@ buildDevotionalJobs`, `scripts/build_devotionals.ts`, `data/devotionals.json`)
   returns `not_configured` and touches nothing, so deploying ahead of the
   owner's `wrangler secret put` is safe.
 
+- Launch gate: `SEND_ALLOWLIST` (wrangler.toml, comma-separated addresses)
+  — while set, `sendJobs` returns before dispatch for anyone else: no send,
+  no log row, so the welcome series catches up at the next 09:00 slot once
+  the gate is cleared to `""`. Owner smoke: `POST /admin/test-send?k=
+  WEBHOOK_SECRET&to=&email=tx_welcome_1|content_weekly_devotional&l=&name=`
+  renders for a throwaway MemoryStore reader and sends through Brevo without
+  touching D1 (503 `not_configured` until BREVO_API_KEY exists).
+
 **Deployed 2026-09-06**: `https://email.everlandapps.com` (custom domain;
 `workers_dev = false`), D1 `herbible-email` with the schema applied,
-`WEBHOOK_SECRET` set. **Still on the owner** (his folder "老板操作清单-邮件系统.md"):
+`WEBHOOK_SECRET` set, `SEND_ALLOWLIST` = the owner's Gmail. DNS verified the
+same day: Brevo DKIM CNAMEs (`brevo1/2._domainkey`) + `brevo-code` sit on the
+ROOT domain, `mail.` carries the return-path MX/SPF; Firebase custom sender
+domain verified; `_dmarc` had TWO records (ours + Brevo's) — one must go. **Still on the owner** (his folder "老板操作清单-邮件系统.md"):
 Brevo DKIM for `mail.everlandapps.com` → DMARC + `dmarc@` routing → Firebase
 custom sender domain → Apple private-relay registration → service-account
 JSON → `wrangler secret put BREVO_API_KEY` / `FIREBASE_SERVICE_ACCOUNT_JSON` →

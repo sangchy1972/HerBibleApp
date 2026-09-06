@@ -6,15 +6,19 @@
 //   GET  /email/unsubscribe?token=&c=    one click, effective immediately
 //   POST /email/unsubscribe?token=&c=    Gmail / Yahoo One-Click (RFC 8058)
 //   POST /webhooks/brevo?k=              delivery / open / click / bounce / spam
-import { parseWebhookEvent } from './brevo';
+//   POST /admin/test-send?k=&to=&email=&l= one real send to any address (owner smoke)
+import { parseWebhookEvent, sendViaBrevo } from './brevo';
+import { buildDevotionalJobs, buildWelcomeJobs } from './candidates';
 import { normalizeLocale } from './copy';
 import { COPY } from './copy';
+import { DEVOTIONAL_EMAIL_ID, DEVOTIONAL_ISSUES } from './devotionals';
 import { firstNameFrom } from './firestore';
 import { verifyFirebaseIdToken } from './idtoken';
 import { mintLinkCode, verifyLinkCode } from './linkcode';
-import { isValidTimeZone } from './schedule';
+import { renderEmail } from './render';
+import { isValidTimeZone, localParts } from './schedule';
 import { goPage, invalidLinkPage, prefsPage, unsubscribedPage } from './pages';
-import { newId, type ConsentRow, type ProfileRow, type Store } from './store';
+import { MemoryStore, newId, type ConsentRow, type ProfileRow, type Store } from './store';
 import type { Env, Locale } from './types';
 
 const DAY = 86_400_000;
@@ -22,6 +26,45 @@ type Channel = 'habit' | 'badge' | 'marketing';
 
 function html(body: string, status = 200): Response {
   return new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+}
+
+// The owner's smoke send: render exactly what the cron would render for a
+// throwaway reader and hand it to Brevo. Nothing is logged — the profile lives
+// in a MemoryStore for the length of the request — so mail-tester.com or a
+// fresh Gmail can be hit any number of times without touching D1.
+async function testSend(url: URL, env: Env, now: number, fetchImpl: typeof fetch): Promise<Response> {
+  if (!env.BREVO_API_KEY) return json({ error: 'not_configured' }, 503);
+  const to = (url.searchParams.get('to') ?? '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return json({ error: 'bad_to' }, 400);
+  const emailId = url.searchParams.get('email') ?? 'tx_welcome_1';
+  const locale = normalizeLocale(url.searchParams.get('l'));
+  const store = new MemoryStore();
+  await store.upsertProfile({
+    user_id: 'test-send', email: to, first_name: url.searchParams.get('name') || 'Ana', locale, timezone: 'UTC',
+    signed_up_at: now, consent_marketing: 'granted', consent_habit: 'true', consent_badge: 'true',
+  }, now);
+  const profile = (await store.getProfile('test-send')) as ProfileRow;
+  const ctx = { now, profile, local: localParts(new Date(now), 'UTC'), store, baseUrl: env.PUBLIC_BASE_URL };
+  const jobs = emailId === DEVOTIONAL_EMAIL_ID
+    ? await buildDevotionalJobs({ ...ctx, issue: DEVOTIONAL_ISSUES[Number(url.searchParams.get('week') ?? 1) - 1] ?? DEVOTIONAL_ISSUES[0], assetBase: env.ASSET_BASE, heroReady: env.HERO_READY === '1' })
+    : emailId === 'tx_welcome_1'
+      ? await buildWelcomeJobs({ ...ctx, welcomePlanSlug: env.WELCOME_PLAN_SLUG })
+      : [];
+  const job = jobs[0];
+  if (!job) return json({ error: 'unknown_email', supported: ['tx_welcome_1', DEVOTIONAL_EMAIL_ID] }, 400);
+  const rendered = renderEmail({ emailId: job.emailId, locale, userId: profile.user_id, vars: job.vars, links: job.links, assetBase: env.ASSET_BASE, now: new Date(now) });
+  if (rendered.ok === false) return json({ error: rendered.reason, missing: rendered.missing }, 500);
+  const { messageId } = await sendViaBrevo(env.BREVO_API_KEY, {
+    toEmail: to, toName: profile.first_name ?? undefined,
+    fromName: rendered.fromName, fromEmail: env.FROM_ADDRESS, replyTo: env.REPLY_TO,
+    subject: rendered.subject, html: rendered.html, text: rendered.text,
+    headers: rendered.headers, tags: [job.emailId, locale, 'test-send'],
+  }, fetchImpl);
+  return json({ ok: true, messageId, to, emailId: job.emailId, locale, subject: rendered.subject });
 }
 
 function localeOf(profile: ProfileRow | null, url: URL): Locale {
@@ -152,6 +195,11 @@ export async function handleRequest(request: Request, env: Env, store: Store, no
       paused_until: pause ? now + 30 * DAY : null,
     }, now);
     return html(prefsPage(locale, token, { ...want, pausedUntil: pause ? now + 30 * DAY : null }, { saved: true }));
+  }
+
+  if (path === '/admin/test-send' && request.method === 'POST') {
+    if (!env.WEBHOOK_SECRET || url.searchParams.get('k') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });
+    return testSend(url, env, now, fetchImpl);
   }
 
   if (path === '/webhooks/brevo' && request.method === 'POST') {

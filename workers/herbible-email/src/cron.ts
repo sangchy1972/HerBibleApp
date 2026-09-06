@@ -75,6 +75,11 @@ export async function runScheduled(env: Env, store: Store, deps: CronDeps = {}):
     return report;
   }
 
+  // Launch gate: while SEND_ALLOWLIST names addresses, every other reader is
+  // left untouched — no send, no log row — so the welcome series catches up
+  // at the next 09:00 slot once the gate is lifted.
+  const allowlist = new Set((env.SEND_ALLOWLIST ?? '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
+
   const dailyBudget = Number(env.DAILY_SEND_BUDGET || 300);
   const txReserve = Math.min(100, Math.floor(dailyBudget / 3));
   let remaining = dailyBudget - (await store.budgetSent(utcYmd(now)));
@@ -82,6 +87,7 @@ export async function runScheduled(env: Env, store: Store, deps: CronDeps = {}):
 
   const sendJobs = async (profile: ProfileRow, jobs: EmailJob[]): Promise<void> => {
     if (!jobs.length) return;
+    if (allowlist.size && !allowlist.has(profile.email.toLowerCase())) return;
     const local = localParts(new Date(now), profile.timezone);
     const counts = await store.sendCounts(profile.user_id, local.ymd, now);
     const verdict = dispatch(policyState(profile, counts, local.hour), jobs, {

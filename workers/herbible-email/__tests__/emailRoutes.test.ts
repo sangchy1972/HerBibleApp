@@ -20,6 +20,49 @@ async function seed(store: MemoryStore) {
 
 const req = (path: string, init?: RequestInit) => new Request(`https://email.everlandapps.com${path}`, init);
 
+describe('admin test-send', () => {
+  const SEND_ENV = {
+    ...ENV, BREVO_API_KEY: 'brevo-key', FROM_ADDRESS: 'hello@mail.everlandapps.com', REPLY_TO: 'support@everlandapps.com',
+    ASSET_BASE: 'https://covers.everlandapps.com/email', WELCOME_PLAN_SLUG: 'overcoming-anxiety', DEVOTIONAL_START_YMD: '2026-09-09',
+  } as unknown as Env;
+  const brevo = () => {
+    const sent: { to: string; subject: string; tags: string[]; html: string }[] = [];
+    const fetchImpl = (async (url: string, init?: RequestInit) => {
+      if (url !== 'https://api.brevo.com/v3/smtp/email') throw new Error(`unexpected fetch ${url}`);
+      const b = JSON.parse(init?.body as string);
+      sent.push({ to: b.to[0].email, subject: b.subject, tags: b.tags, html: b.htmlContent });
+      return new Response(JSON.stringify({ messageId: '<t1@brevo>' }), { status: 201 });
+    }) as unknown as typeof fetch;
+    return { sent, fetchImpl };
+  };
+
+  test('the wrong key is a 403 and nothing is sent', async () => {
+    const net = brevo();
+    const res = await handleRequest(req('/admin/test-send?k=nope&to=a@b.co', { method: 'POST' }), SEND_ENV, new MemoryStore(), NOW, net.fetchImpl);
+    expect(res.status).toBe(403);
+    expect(net.sent).toHaveLength(0);
+  });
+
+  test('welcome #1 and the first devotional go to the given address, rendered like the cron would, without a log row', async () => {
+    const net = brevo();
+    const store = new MemoryStore();
+    const w = await handleRequest(req('/admin/test-send?k=wh-secret&to=Owner@Example.com&l=pt', { method: 'POST' }), SEND_ENV, store, NOW, net.fetchImpl);
+    expect(w.status).toBe(200);
+    expect(await w.json()).toMatchObject({ ok: true, messageId: '<t1@brevo>', to: 'owner@example.com', emailId: 'tx_welcome_1', locale: 'pt' });
+    const d = await handleRequest(req('/admin/test-send?k=wh-secret&to=owner@example.com&email=content_weekly_devotional&l=en&name=Li', { method: 'POST' }), SEND_ENV, store, NOW, net.fetchImpl);
+    expect(d.status).toBe(200);
+    expect(net.sent.map(s => s.tags)).toEqual([['tx_welcome_1', 'pt', 'test-send'], ['content_weekly_devotional', 'en', 'test-send']]);
+    expect(net.sent[0].html).toContain('Bíblia para Ela');
+    expect(net.sent[1].html).toContain('>Hi Li,</p>');
+    expect(net.sent[1].html).toContain('Ana Costa</strong>');
+    expect(store.sends).toHaveLength(0);
+    const bad = await handleRequest(req('/admin/test-send?k=wh-secret&to=not-an-email', { method: 'POST' }), SEND_ENV, store, NOW, net.fetchImpl);
+    expect(bad.status).toBe(400);
+    const missing = await handleRequest(req('/admin/test-send?k=wh-secret&to=a@b.co', { method: 'POST' }), { ...SEND_ENV, BREVO_API_KEY: '' } as Env, store, NOW, net.fetchImpl);
+    expect(missing.status).toBe(503);
+  });
+});
+
 describe('unsubscribe', () => {
   test('GET one click turns the category off, logs consent, and confirms in her language', async () => {
     const store = new MemoryStore(); await seed(store);

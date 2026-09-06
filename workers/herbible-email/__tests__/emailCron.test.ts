@@ -221,6 +221,20 @@ describe('runScheduled', () => {
     expect(net.sent[0].html).not.toMatch(/Hi ,|Hi\s*,<\/p>/);
   });
 
+  test('SEND_ALLOWLIST leaves every other reader untouched; lifting it lets the welcome catch up at nine', async () => {
+    const store = new MemoryStore();
+    const net = fakeNet();
+    net.docs.push({ uid: 'a1', updatedAtIso: '2026-09-05T11:50:00Z', payload: NEW_USER_PAYLOAD });
+    const gated = await runScheduled({ ...env(), SEND_ALLOWLIST: 'owner@example.com' }, store, { fetchImpl: net.fetch, now: NOW });
+    expect(gated).toMatchObject({ scanned: 1, created: 1, sent: 0, suppressed: 0 });
+    expect(store.sends).toHaveLength(0);
+    expect(net.sent).toHaveLength(0);
+    // Two days on, 09:00 local, gate open: welcome #1 arrives (alone).
+    const open = await runScheduled(env(), store, { fetchImpl: net.fetch, now: NOW + 2 * DAY });
+    expect(open.sent).toBe(1);
+    expect(net.sent.map(s => s.tags[0])).toEqual(['tx_welcome_1']);
+  });
+
   test('without its secrets the run does nothing but say so', async () => {
     const store = new MemoryStore();
     const r = await runScheduled({ ...env(), BREVO_API_KEY: '' }, store, { fetchImpl: fakeNet().fetch, now: NOW });

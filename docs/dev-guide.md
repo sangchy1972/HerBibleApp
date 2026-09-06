@@ -1413,6 +1413,49 @@ above the Account block; merger in `services/progressMerge.ts`; tests
 
 ---
 
+## 11b. TouchPoints — topic pages (added 2026-09-05)
+
+The home card "I'm wondering about…" → a topic page (meaning, the five
+questions people ask, the verses the tag library gathered) → a question page
+(passages with the edition's own notes, answer, takeaway). Data contract of
+record: `docs/handoff-topic-tags-engineering.md` (161 frozen topic ids, 60
+with guides; KJV coordinates + `refs_local` per language; versification map
+for de/fr/es/pt).
+
+**Files**: `constants/topicsIndex.ts` (GENERATED — 161 × 7 names, bundled),
+`constants/topics.ts` (CDN url, types, `featuredTopicIds`, `formatRef`,
+search/sort), `services/topicsService.ts` (one fetch per page, cached forever
+under the path version), `components/home/TouchPointsCard.tsx`,
+`screens/Topics*.tsx`, `scripts/build_topics.mjs` + `scripts/upload_topics_r2.sh`.
+Tests: `__tests__/topics.test.ts`.
+
+**Build → upload**: `node scripts/build_topics.mjs --guides <7 topics-*.json>
+--corpus <corpus mirror> --out <dir>` writes the index AND `<dir>/topics/v1/
+<lang>/<topic>.json` (1,127 files, ≈20 MB, avg 18 KB, max 41 KB) with verse
+TEXT inlined — a topic page is one request, never a chapter fetch. Then
+`scripts/upload_topics_r2.sh <dir>` → `herbible-verses-7languages/topics/v1/`
+(resumable). Re-cut content = `topics/v2` + `TOPICS_CDN_BASE` together.
+
+**Rules**
+- Verse text comes from the corpus mirror at BUILD time, per language, with
+  the versification map applied (`MISSING` skipped); the tag list is
+  relevance-selected (primary tag first) to `MAX_VERSES` 150, shown in
+  canonical order, adjacent verses merged into one card.
+- References are formatted on the client with the reader's book names
+  (`formatRef` → `localizeBookName`), never baked into the payload.
+- Home chips = 9 GUIDED topics, the window slides 3 a day
+  (`featuredTopicIds(dayNumber)`) — a chip must open a page with something
+  to say. Topic ids are frozen; never rename.
+- The card ground is the ONE non-white card on the home screen (owner: silk
+  pink/peach/cream): three stacked LinearGradients, dark copy, white chips.
+  Everything else follows §1 (20 Lora '600' titles, 14 Lato meta, radius 14).
+- Opening a verse in the Bible passes the UI language's numbering as the
+  focus; a reader whose Bible edition language differs from the UI language
+  may land one verse off in de/fr — accepted for v1.
+- Sensitive-topic answers mention "talk to a doctor / counsellor" but carry
+  NO phone numbers (spec §7) — if hotlines are ever added they are a
+  region-configured component, not copy.
+
 ## 12. Release
 
 Full procedure in `docs/release-build-runbook.md`. The parts that get forgotten:

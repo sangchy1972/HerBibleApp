@@ -2,6 +2,9 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import TabNavigator from './TabNavigator';
 import StreakScreen from '../screens/StreakScreen';
+import TopicsScreen from '../screens/TopicsScreen';
+import TopicGuideScreen from '../screens/TopicGuideScreen';
+import TopicQuestionScreen from '../screens/TopicQuestionScreen';
 import PrayerFlow from '../screens/PrayerFlow';
 import GospelPsalmReader from '../screens/GospelPsalmReader';
 import QuizChallengeScreen from '../screens/QuizChallengeScreen';
@@ -128,6 +131,21 @@ export default function RootNavigator() {
       <Stack.Screen
         name="Settings"
         component={SettingsScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="Topics"
+        component={TopicsScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="TopicGuide"
+        component={TopicGuideScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="TopicQuestion"
+        component={TopicQuestionScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen

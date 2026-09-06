@@ -41,6 +41,11 @@ export type RootStackParamList = {
   AboutUs: undefined;
   Policy: { id: 'terms' | 'privacy' | 'content' | 'acknowledgments' };
   Settings: undefined;
+  // TouchPoints — topic pages (constants/topics.ts). `qid` is the question id
+  // inside the topic's page payload.
+  Topics: undefined;
+  TopicGuide: { id: string };
+  TopicQuestion: { id: string; qid: string };
   Notifications: undefined;
   OtherNotifications: undefined;
   Achievement: undefined;

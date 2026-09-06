@@ -24,6 +24,24 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'nav.tab.plan':    { en: 'Plan',    context: 'Bottom tab. Reading plans (noun, not verb).' },
   'nav.tab.profile': { en: 'Profile', context: 'Bottom tab. User account, settings, and progress.' },
 
+  // ─── TouchPoints — topic pages (home card + Topics / TopicGuide / TopicQuestion screens) ──
+  'touchpoints.eyebrow':  { en: 'TouchPoints', context: 'Feature name. Small uppercase eyebrow on the home card and the topic screens. Keep as a brand-like name in every language.' },
+  'touchpoints.title':    { en: "I'm wondering about…", context: 'Home card title above the topic chips. First person, unfinished sentence — the chips complete it ("…worry", "…forgiveness").' },
+  'touchpoints.discover': { en: 'Discover {topics} topics with {questions} questions answered', context: 'Home card footer. {topics}=60, {questions}=300. Keep both numbers.' },
+  'touchpoints.seeAll':   { en: 'See all', context: 'Home card footer pill → the all-topics screen. Short, uppercase in the UI.' },
+  'topics.title':         { en: 'Topics', context: 'Header of the all-topics screen.' },
+  'topics.search':        { en: 'Search topics', context: 'Placeholder of the search box on the all-topics screen.' },
+  'topics.section.guided': { en: 'Questions answered', context: 'All-topics screen: card title for the 60 topics that have a question guide.' },
+  'topics.section.more':  { en: 'More topics', context: 'All-topics screen: card title for the topics that only have a verse list.' },
+  'topics.empty':         { en: 'No topics match that.', context: 'All-topics screen: shown when the search matches nothing.' },
+  'topic.questions':      { en: 'Questions', context: 'Topic page: section title above the question rows.' },
+  'topic.verses':         { en: 'Verses on this topic', context: 'Topic page: section title above the verse cards gathered by the tag library.' },
+  'topic.verseCount':     { en: '{n} verses', context: 'Topic page: small meta line under the verses section title. {n} = count.' },
+  'topic.related':        { en: 'Related topics', context: 'Topic page footer: chips linking to related topics.' },
+  'topic.takeaway':       { en: 'Takeaway', context: 'Question page: label of the one-line summary card at the end.' },
+  'topic.error':          { en: "Couldn't load this topic. Check your connection and try again.", context: 'Topic / question page: offline or CDN failure state.' },
+  'topic.retry':          { en: 'Try again', context: 'Button under topic.error.' },
+
   // ─── Email system (1.6.2) — consent + preference centre entry + soft-ask ──
   'signIn.emailConsent.checkbox':   { en: 'Email me reading reminders and the weekly devotional (optional)', context: 'Sign-in sheet, opt-in jurisdictions (EU/UK/CA/BR). Label next to an UNCHECKED checkbox. Legal consent text — keep it plain and specific.' },
   'signIn.emailConsent.disclosure': { en: 'We may email you reading reminders and a weekly devotional. Unsubscribe any time.', context: 'Sign-in sheet, other regions. One-line disclosure under the sign-in buttons.' },

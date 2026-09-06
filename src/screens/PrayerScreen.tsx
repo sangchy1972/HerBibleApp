@@ -28,6 +28,7 @@ import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { useSavedVerses } from '../state/SavedVersesContext';
 import WeekFireStrip from '../components/home/WeekFireStrip';
 import SharePromoCard from '../components/home/SharePromoCard';
+import TouchPointsCard from '../components/home/TouchPointsCard';
 import GospelPsalmCards from '../components/GospelPsalmCards';
 import { dailyLabels } from '../constants/dailyVersesLabels';
 import { localizeBookName, englishBookName, chaptersInBook } from '../constants/bibleBookNames';
@@ -1167,6 +1168,18 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       <View style={[styles.section, { paddingTop: 24 }]}>
         <GospelPsalmCards
           onOpen={(slot) => navTap(`gospel_${slot}`, () => navigation.navigate('GospelPsalm', { slot }))}
+        />
+      </View>
+      </TabSection>
+
+      {/* TouchPoints — "I'm wondering about…" topic chips on a silk gradient
+          (owner 2026-09-05). Sits between Gospel & Psalm and the plans so the
+          two reading entries frame the one that starts from a feeling. */}
+      <TabSection delay={52}>
+      <View style={[styles.section, { paddingTop: 24 }]}>
+        <TouchPointsCard
+          onOpenTopic={(id) => navTap('touchpoint', () => { try { logEvent('touchpoints_topic', { topic: id, source: 'home' }); } catch {} navigation.navigate('TopicGuide', { id }); })}
+          onSeeAll={() => navTap('touchpoints_all', () => navigation.navigate('Topics'))}
         />
       </View>
       </TabSection>

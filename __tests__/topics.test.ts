@@ -4,14 +4,15 @@ import { GUIDED_TOPICS, featuredTopicIds, filterTopics, formatRef, sortedTopics,
 const LANGS = ['en', 'zh-Hans', 'zh-Hant', 'de', 'fr', 'es', 'pt'] as const;
 
 describe('topics index (generated)', () => {
-  test('161 frozen ids, unique, each named in all seven languages, 60 guided', () => {
+  test('161 frozen ids, unique, each named in all seven languages, 90 guided', () => {
     expect(TOPICS_INDEX).toHaveLength(161);
     expect(new Set(TOPICS_INDEX.map(t => t.id)).size).toBe(161);
     for (const t of TOPICS_INDEX) {
       for (const l of LANGS) expect(t.names[l]?.trim().length).toBeGreaterThan(0);
       expect(t.verses).toBeGreaterThan(0);
     }
-    expect(GUIDED_TOPICS).toHaveLength(60);
+    expect(GUIDED_TOPICS).toHaveLength(90);
+    for (const g of GUIDED_TOPICS) expect(g.questions).toBeGreaterThanOrEqual(4);
     expect(GUIDED_TOPICS.map(t => t.id)).toEqual(expect.arrayContaining(['worry', 'anger', 'forgiveness', 'joy']));
   });
 });
@@ -27,8 +28,9 @@ describe('featuredTopicIds', () => {
     expect(featuredTopicIds(100)).toEqual(a);            // deterministic
     expect(featuredTopicIds(-3)).toHaveLength(9);        // negative day numbers never throw
     const seen = new Set<string>();
-    for (let d = 0; d < 20; d++) featuredTopicIds(d).forEach(id => seen.add(id));
-    expect(seen.size).toBe(60);                          // every guided topic gets its turn
+    const days = Math.ceil((GUIDED_TOPICS.length - 9) / 3) + 1;   // one full lap of the window
+    for (let d = 0; d < days; d++) featuredTopicIds(d).forEach(id => seen.add(id));
+    expect(seen.size).toBe(GUIDED_TOPICS.length);        // every guided topic gets its turn
   });
 });
 

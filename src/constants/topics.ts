@@ -53,7 +53,6 @@ export interface TopicPage {
 
 const BY_ID = new Map(TOPICS_INDEX.map(t => [t.id, t]));
 export const GUIDED_TOPICS: readonly TopicIndexEntry[] = TOPICS_INDEX.filter(t => t.guided);
-export const QUESTIONS_PER_GUIDE = 5;
 
 export function topicEntry(id: string): TopicIndexEntry | null {
   return BY_ID.get(id) ?? null;

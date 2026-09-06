@@ -1418,9 +1418,16 @@ above the Account block; merger in `services/progressMerge.ts`; tests
 The home card "I'm wondering about…" → a topic page (meaning, the five
 questions people ask, the verses the tag library gathered) → a question page
 (passages with the edition's own notes, answer, takeaway). Data contract of
-record: `docs/handoff-topic-tags-engineering.md` (161 frozen topic ids, 60
-with guides; KJV coordinates + `refs_local` per language; versification map
-for de/fr/es/pt).
+record: `docs/handoff-topic-tags-engineering.md` (161 frozen topic ids, 90
+with guides after batch 3 on 2026-09-06 — 446 questions, 4–5 per topic; KJV
+coordinates + `refs_local` per language; versification map for de/fr/es/pt).
+Guides live in `pd-text-corpus-work/_work/topic-tags/touchpoints/bundle/`
+(the previous batch kept beside it as `bundle-batch1-2`); a new batch = copy
+the 7 `topics-<lang>.json` there, rebuild, upload only the pages that changed
+(pre-fill the upload script's done-list with the unchanged ones), commit the
+regenerated index. Until 1.6.2 ships, overwriting `topics/v1` is safe — no
+reader has a cached page yet; after it ships a re-cut goes to `topics/v2` +
+`TOPIC_PAGE_VERSION` together.
 
 **Files**: `constants/topicsIndex.ts` (GENERATED — 161 × 7 names, bundled),
 `constants/topics.ts` (CDN url, types, `featuredTopicIds`, `formatRef`,
@@ -1450,7 +1457,9 @@ TEXT inlined — a topic page is one request, never a chapter fetch. Then
   (`formatRef` → `localizeBookName`), never baked into the payload.
 - Home chips = 9 GUIDED topics, the window slides 3 a day
   (`featuredTopicIds(dayNumber)`) — a chip must open a page with something
-  to say. Topic ids are frozen; never rename.
+  to say. Topic ids are frozen; never rename. The card's "N topics, M
+  questions" line sums the index's per-topic `questions` counts (4–5), never
+  a constant.
 - The card ground is the ONE non-white card on the home screen (owner: silk
   pink/peach/cream): three stacked LinearGradients, dark copy, white chips.
   Everything else follows §1 (20 Lora '600' titles, 14 Lato meta, radius 14).

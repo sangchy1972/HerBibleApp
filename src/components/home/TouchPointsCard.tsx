@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ROSE, TXT, CARD_RADIUS, FONTS } from '../../constants/theme';
-import { GUIDED_TOPICS, QUESTIONS_PER_GUIDE, dayNumberOf, featuredTopicIds, topicName } from '../../constants/topics';
+import { GUIDED_TOPICS, dayNumberOf, featuredTopicIds, topicName } from '../../constants/topics';
 import { useUILanguage } from '../../state/UILanguageContext';
 import { useT } from '../../i18n/useT';
 
@@ -27,7 +27,7 @@ export default function TouchPointsCard({ onOpenTopic, onSeeAll }: Props) {
   const t = useT();
   const { lang } = useUILanguage();
   const ids = useMemo(() => featuredTopicIds(dayNumberOf()), []);
-  const questions = GUIDED_TOPICS.length * QUESTIONS_PER_GUIDE;
+  const questions = GUIDED_TOPICS.reduce((n, g) => n + g.questions, 0);
 
   return (
     <View style={styles.card}>

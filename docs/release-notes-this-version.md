@@ -3,108 +3,108 @@
 > 面向用户、商店「新功能/更新说明」字段用。
 > 不提广告/ATT/同意弹窗顺序/崩溃修复等技术项——只说用户看得见的改进。
 >
-> 本版把 1.6.1 的内容一并带上（1.6.1 只打了 iOS 包、未在两店同步上架）：
-> 周回顾、心情打卡改版、主页横幅与排版统一、经文加载更稳（自有 CDN）、
-> 邮件提醒与偏好（可选、可随时退订）。
+> 1.6.1 只打了 iOS 包（审核申诉用），两店都没有同步上架，所以本版把 1.6.1 的内容一并带上：
+> TouchPoints 主题（161 个，90 个有问答）、每日经文 120 天、周回顾、心情打卡改版、
+> 主页横幅与排版统一、可选邮件提醒。TouchPoints 是本版的头条。
 >
 > **两个商店的差异只有一条**：主屏小组件那一句仍是 Android 独有——
 > App Store Connect 用「App Store 版正文」；Google Play 用最下面的
 > 「Play Console 粘贴版」（已带 `<lang>` 标签、已包含小组件那一句）。
 >
-> 语气沿用前几版：第二人称、温和、不用营销词。中文用「妳」。
+> 语气沿用前几版：第二人称、温和、不用营销词。中文用「妳」。每段都数过字数，Play 版含小组件行仍 ≤500。
 
 ---
 
 ## 🇺🇸 English (U.S.) — App Store 版正文
 ```
-A week you can look back on.
+Something to wonder about.
 
-• Your Weekly Recap: every Sunday, a gentle look at the days you read, the chapters you finished and the badges you earned — and a card to share
-• A new mood check-in: nine little faces, one tap, a verse that meets you there
-• Gospel & Psalm now greets you from the home screen with each day's own artwork
-• A calmer home screen: one clear layout, easier to read at a glance
-• Scripture loads faster and more reliably, wherever you are
-• Optional email reminders — a short note when your next reading is ready; manage them any time in your profile
+• TouchPoints: 161 topics, 90 with questions and answers, every one with its verses — tap “I’m wondering about…” at home
+• Daily verses now run 120 days without repeating
+• Weekly Recap every Sunday, with a card to share
+• Mood check-in: nine faces, one tap, a verse for where you are
+• A calmer home screen; Gospel & Psalm with the day’s artwork
+• Optional email reminders, managed in your profile
 ```
-Play 追加行：`• The home-screen widget now wears our icon, with larger, clearer text`
+Play 追加行：`• Home-screen widget: our icon, larger text`
 
 ## 🇨🇳 简体中文
 ```
-一周的路，回头看看。
+心里有个念头，来这里找找。
 
-• 每周回顾：每个周日，温柔地看一眼妳读过的日子、读完的章节、获得的徽章——还有一张可以分享的卡片
+• TouchPoints：161 个主题——忧虑、饶恕、呼召……每个都配好了经文，其中 90 个有问有答。在主页点「我在想……」
+• 每日经文扩展到 120 天，不再重复
+• 每周回顾：每个周日看一眼妳读过的日子、读完的章节、获得的徽章，还有一张可以分享的卡片
 • 全新心情打卡：九张小脸，轻轻一点，一句经文来到妳所在的地方
-• Gospel & Psalm 从主页就以当天的画迎接妳
-• 主页更安静了：一套清晰的排版，一眼就能读懂
-• 经文加载更快、更稳，无论妳在哪里
-• 可选的邮件提醒——下一篇读经准备好时发来一封简短的信；随时可在个人页管理
+• 主页更安静了，Gospel & Psalm 以当天的画迎接妳
+• 可选的邮件提醒，随时可在个人页管理
 ```
-Play 追加行：`• 主屏小组件换上了我们的图标，文字也更大更清晰`
+Play 追加行：`• 主屏小组件换上了我们的图标，文字更大更清晰`
 
 ## 🇭🇰 繁體中文
 ```
-一週的路，回頭看看。
+心裡有個念頭，來這裡找找。
 
-• 每週回顧：每個週日，溫柔地看一眼妳讀過的日子、讀完的章節、獲得的徽章——還有一張可以分享的卡片
+• TouchPoints：161 個主題——憂慮、饒恕、呼召……每個都配好了經文，其中 90 個有問有答。在主頁點「我在想……」
+• 每日經文擴展到 120 天，不再重複
+• 每週回顧：每個週日看一眼妳讀過的日子、讀完的章節、獲得的徽章，還有一張可以分享的卡片
 • 全新心情打卡：九張小臉，輕輕一點，一句經文來到妳所在的地方
-• Gospel & Psalm 從主頁就以當天的畫迎接妳
-• 主頁更安靜了：一套清晰的排版，一眼就能讀懂
-• 經文載入更快、更穩，無論妳在哪裡
-• 可選的郵件提醒——下一篇讀經準備好時寄來一封簡短的信；隨時可在個人頁管理
+• 主頁更安靜了，Gospel & Psalm 以當天的畫迎接妳
+• 可選的郵件提醒，隨時可在個人頁管理
 ```
-Play 追加行：`• 主屏小組件換上了我們的圖標，文字也更大更清晰`
+Play 追加行：`• 主屏小組件換上了我們的圖標，文字更大更清晰`
 
 ## 🇩🇪 Deutsch
 ```
-Eine Woche, auf die du zurückblicken kannst.
+Etwas, worüber du nachdenkst.
 
-• Dein Wochenrückblick: jeden Sonntag ein sanfter Blick auf die Tage, an denen du gelesen hast, die Kapitel, die du beendet, und die Abzeichen, die du verdient hast — mit einer Karte zum Teilen
-• Neuer Stimmungs-Check-in: neun kleine Gesichter, ein Tipp, ein Vers, der dich dort abholt
-• Gospel & Psalm begrüßt dich jetzt schon auf dem Startbildschirm mit dem Bild des Tages
-• Ein ruhigerer Startbildschirm: ein klares Layout, auf einen Blick lesbar
-• Die Schrift lädt schneller und zuverlässiger, wo immer du bist
-• Optionale E-Mail-Erinnerungen — eine kurze Nachricht, wenn deine nächste Lesung bereit ist; jederzeit im Profil verwaltbar
+• TouchPoints: 161 Themen, 90 mit Fragen und Antworten, alle mit Versen — „Ich frage mich …“ auf dem Startbildschirm
+• Tagesverse für 120 Tage, ohne Wiederholung
+• Wochenrückblick jeden Sonntag, mit einer Karte zum Teilen
+• Stimmungs-Check-in: neun Gesichter, ein Tipp, ein Vers für dich
+• Ruhigerer Startbildschirm; Gospel & Psalm mit dem Bild des Tages
+• Optionale E-Mail-Erinnerungen, im Profil verwaltbar
 ```
-Play 追加行：`• Das Startbildschirm-Widget trägt jetzt unser Icon, mit größerer, klarerer Schrift`
+Play 追加行：`• Widget mit unserem Icon und größerer Schrift`
 
 ## 🇫🇷 Français
 ```
-Une semaine sur laquelle se retourner.
+Une question te trotte dans la tête ?
 
-• Ton bilan hebdomadaire : chaque dimanche, un regard doux sur les jours où tu as lu, les chapitres terminés et les badges gagnés — avec une carte à partager
-• Nouveau check-in d'humeur : neuf petits visages, un geste, un verset qui te rejoint là où tu es
-• Gospel & Psalm t'accueille désormais dès l'écran d'accueil avec l'illustration du jour
-• Un écran d'accueil plus apaisé : une mise en page claire, lisible d'un coup d'œil
-• Les Écritures se chargent plus vite et plus sûrement, où que tu sois
-• Rappels par e-mail facultatifs — un petit mot quand ta prochaine lecture est prête ; à gérer à tout moment depuis ton profil
+• TouchPoints : 161 thèmes, 90 avec questions et réponses, chacun avec ses versets — touche « Je me demande… » à l’accueil
+• Versets du jour sur 120 jours, sans répétition
+• Bilan hebdo chaque dimanche, avec une carte à partager
+• Check-in d’humeur : neuf visages, un geste, un verset pour toi
+• Accueil plus apaisé ; Gospel & Psalm illustré chaque jour
+• Rappels par e-mail facultatifs, gérés depuis ton profil
 ```
-Play 追加行：`• Le widget de l'écran d'accueil porte notre icône, avec un texte plus grand et plus lisible`
+Play 追加行：`• Widget : notre icône, texte plus grand`
 
 ## 🇪🇸 Español
 ```
-Una semana para mirar atrás.
+Algo que te ronda la cabeza.
 
-• Tu resumen semanal: cada domingo, una mirada amable a los días que leíste, los capítulos que terminaste y las insignias que ganaste, con una tarjeta para compartir
-• Nuevo registro de ánimo: nueve caritas, un toque, un versículo que te encuentra donde estás
-• Gospel & Psalm te recibe desde la pantalla de inicio con la ilustración de cada día
-• Un inicio más sereno: un diseño claro, fácil de leer de un vistazo
-• Las Escrituras cargan más rápido y con más fiabilidad, estés donde estés
-• Recordatorios por correo opcionales: una nota breve cuando tu siguiente lectura esté lista; gestiónalos cuando quieras desde tu perfil
+• TouchPoints: 161 temas, 90 con preguntas y respuestas, cada uno con sus versículos — toca «Me pregunto…» en el inicio
+• Versículos diarios para 120 días, sin repetirse
+• Resumen semanal cada domingo, con una tarjeta para compartir
+• Registro de ánimo: nueve caritas, un toque, un versículo
+• Un inicio más sereno; Gospel & Psalm con la ilustración del día
+• Recordatorios por correo opcionales, desde tu perfil
 ```
-Play 追加行：`• El widget de la pantalla de inicio luce ahora nuestro ícono, con texto más grande y claro`
+Play 追加行：`• Widget con nuestro ícono y texto más grande`
 
 ## 🇧🇷 Português
 ```
-Uma semana para olhar para trás.
+Algo que não sai da sua cabeça?
 
-• Seu resumo semanal: todo domingo, um olhar gentil sobre os dias em que você leu, os capítulos que terminou e as medalhas que ganhou — com um cartão para compartilhar
-• Novo registro de humor: nove carinhas, um toque, um versículo que encontra você onde está
-• Gospel & Psalm agora recebe você na tela inicial com a arte de cada dia
-• Uma tela inicial mais serena: um layout claro, fácil de ler de relance
-• As Escrituras carregam mais rápido e com mais confiança, onde quer que você esteja
-• Lembretes por e-mail opcionais — um recado curto quando sua próxima leitura estiver pronta; gerencie quando quiser no seu perfil
+• TouchPoints: 161 temas, 90 com perguntas e respostas, todos com versículos — “Estou pensando em…” na tela inicial
+• Versículos diários para 120 dias, sem repetir
+• Resumo semanal todo domingo, com um cartão para compartilhar
+• Registro de humor: nove carinhas, um toque, um versículo
+• Tela inicial mais serena; Gospel & Psalm com a arte do dia
+• Lembretes por e-mail opcionais, no seu perfil
 ```
-Play 追加行：`• O widget da tela inicial agora exibe nosso ícone, com texto maior e mais nítido`
+Play 追加行：`• Widget com nosso ícone e texto maior`
 
 ---
 
@@ -112,80 +112,80 @@ Play 追加行：`• O widget da tela inicial agora exibe nosso ícone, com tex
 
 ```
 <en-US>
-A week you can look back on.
+Something to wonder about.
 
-• Your Weekly Recap: every Sunday, a gentle look at the days you read, the chapters you finished and the badges you earned — and a card to share
-• A new mood check-in: nine little faces, one tap, a verse that meets you there
-• Gospel & Psalm now greets you from the home screen with each day's own artwork
-• A calmer home screen: one clear layout, easier to read at a glance
-• Scripture loads faster and more reliably, wherever you are
-• Optional email reminders — a short note when your next reading is ready; manage them any time in your profile
-• The home-screen widget now wears our icon, with larger, clearer text
+• TouchPoints: 161 topics, 90 with questions and answers, every one with its verses — tap “I’m wondering about…” at home
+• Daily verses now run 120 days without repeating
+• Weekly Recap every Sunday, with a card to share
+• Mood check-in: nine faces, one tap, a verse for where you are
+• A calmer home screen; Gospel & Psalm with the day’s artwork
+• Optional email reminders, managed in your profile
+• Home-screen widget: our icon, larger text
 </en-US>
 <zh-CN>
-一周的路，回头看看。
+心里有个念头，来这里找找。
 
-• 每周回顾：每个周日，温柔地看一眼妳读过的日子、读完的章节、获得的徽章——还有一张可以分享的卡片
+• TouchPoints：161 个主题——忧虑、饶恕、呼召……每个都配好了经文，其中 90 个有问有答。在主页点「我在想……」
+• 每日经文扩展到 120 天，不再重复
+• 每周回顾：每个周日看一眼妳读过的日子、读完的章节、获得的徽章，还有一张可以分享的卡片
 • 全新心情打卡：九张小脸，轻轻一点，一句经文来到妳所在的地方
-• Gospel & Psalm 从主页就以当天的画迎接妳
-• 主页更安静了：一套清晰的排版，一眼就能读懂
-• 经文加载更快、更稳，无论妳在哪里
-• 可选的邮件提醒——下一篇读经准备好时发来一封简短的信；随时可在个人页管理
-• 主屏小组件换上了我们的图标，文字也更大更清晰
+• 主页更安静了，Gospel & Psalm 以当天的画迎接妳
+• 可选的邮件提醒，随时可在个人页管理
+• 主屏小组件换上了我们的图标，文字更大更清晰
 </zh-CN>
 <zh-TW>
-一週的路，回頭看看。
+心裡有個念頭，來這裡找找。
 
-• 每週回顧：每個週日，溫柔地看一眼妳讀過的日子、讀完的章節、獲得的徽章——還有一張可以分享的卡片
+• TouchPoints：161 個主題——憂慮、饒恕、呼召……每個都配好了經文，其中 90 個有問有答。在主頁點「我在想……」
+• 每日經文擴展到 120 天，不再重複
+• 每週回顧：每個週日看一眼妳讀過的日子、讀完的章節、獲得的徽章，還有一張可以分享的卡片
 • 全新心情打卡：九張小臉，輕輕一點，一句經文來到妳所在的地方
-• Gospel & Psalm 從主頁就以當天的畫迎接妳
-• 主頁更安靜了：一套清晰的排版，一眼就能讀懂
-• 經文載入更快、更穩，無論妳在哪裡
-• 可選的郵件提醒——下一篇讀經準備好時寄來一封簡短的信；隨時可在個人頁管理
-• 主屏小組件換上了我們的圖標，文字也更大更清晰
+• 主頁更安靜了，Gospel & Psalm 以當天的畫迎接妳
+• 可選的郵件提醒，隨時可在個人頁管理
+• 主屏小組件換上了我們的圖標，文字更大更清晰
 </zh-TW>
 <de-DE>
-Eine Woche, auf die du zurückblicken kannst.
+Etwas, worüber du nachdenkst.
 
-• Dein Wochenrückblick: jeden Sonntag ein sanfter Blick auf die Tage, an denen du gelesen hast, die Kapitel, die du beendet, und die Abzeichen, die du verdient hast — mit einer Karte zum Teilen
-• Neuer Stimmungs-Check-in: neun kleine Gesichter, ein Tipp, ein Vers, der dich dort abholt
-• Gospel & Psalm begrüßt dich jetzt schon auf dem Startbildschirm mit dem Bild des Tages
-• Ein ruhigerer Startbildschirm: ein klares Layout, auf einen Blick lesbar
-• Die Schrift lädt schneller und zuverlässiger, wo immer du bist
-• Optionale E-Mail-Erinnerungen — eine kurze Nachricht, wenn deine nächste Lesung bereit ist; jederzeit im Profil verwaltbar
-• Das Startbildschirm-Widget trägt jetzt unser Icon, mit größerer, klarerer Schrift
+• TouchPoints: 161 Themen, 90 mit Fragen und Antworten, alle mit Versen — „Ich frage mich …“ auf dem Startbildschirm
+• Tagesverse für 120 Tage, ohne Wiederholung
+• Wochenrückblick jeden Sonntag, mit einer Karte zum Teilen
+• Stimmungs-Check-in: neun Gesichter, ein Tipp, ein Vers für dich
+• Ruhigerer Startbildschirm; Gospel & Psalm mit dem Bild des Tages
+• Optionale E-Mail-Erinnerungen, im Profil verwaltbar
+• Widget mit unserem Icon und größerer Schrift
 </de-DE>
 <fr-FR>
-Une semaine sur laquelle se retourner.
+Une question te trotte dans la tête ?
 
-• Ton bilan hebdomadaire : chaque dimanche, un regard doux sur les jours où tu as lu, les chapitres terminés et les badges gagnés — avec une carte à partager
-• Nouveau check-in d'humeur : neuf petits visages, un geste, un verset qui te rejoint là où tu es
-• Gospel & Psalm t'accueille désormais dès l'écran d'accueil avec l'illustration du jour
-• Un écran d'accueil plus apaisé : une mise en page claire, lisible d'un coup d'œil
-• Les Écritures se chargent plus vite et plus sûrement, où que tu sois
-• Rappels par e-mail facultatifs — un petit mot quand ta prochaine lecture est prête ; à gérer à tout moment depuis ton profil
-• Le widget de l'écran d'accueil porte notre icône, avec un texte plus grand et plus lisible
+• TouchPoints : 161 thèmes, 90 avec questions et réponses, chacun avec ses versets — touche « Je me demande… » à l’accueil
+• Versets du jour sur 120 jours, sans répétition
+• Bilan hebdo chaque dimanche, avec une carte à partager
+• Check-in d’humeur : neuf visages, un geste, un verset pour toi
+• Accueil plus apaisé ; Gospel & Psalm illustré chaque jour
+• Rappels par e-mail facultatifs, gérés depuis ton profil
+• Widget : notre icône, texte plus grand
 </fr-FR>
 <es-419>
-Una semana para mirar atrás.
+Algo que te ronda la cabeza.
 
-• Tu resumen semanal: cada domingo, una mirada amable a los días que leíste, los capítulos que terminaste y las insignias que ganaste, con una tarjeta para compartir
-• Nuevo registro de ánimo: nueve caritas, un toque, un versículo que te encuentra donde estás
-• Gospel & Psalm te recibe desde la pantalla de inicio con la ilustración de cada día
-• Un inicio más sereno: un diseño claro, fácil de leer de un vistazo
-• Las Escrituras cargan más rápido y con más fiabilidad, estés donde estés
-• Recordatorios por correo opcionales: una nota breve cuando tu siguiente lectura esté lista; gestiónalos cuando quieras desde tu perfil
-• El widget de la pantalla de inicio luce ahora nuestro ícono, con texto más grande y claro
+• TouchPoints: 161 temas, 90 con preguntas y respuestas, cada uno con sus versículos — toca «Me pregunto…» en el inicio
+• Versículos diarios para 120 días, sin repetirse
+• Resumen semanal cada domingo, con una tarjeta para compartir
+• Registro de ánimo: nueve caritas, un toque, un versículo
+• Un inicio más sereno; Gospel & Psalm con la ilustración del día
+• Recordatorios por correo opcionales, desde tu perfil
+• Widget con nuestro ícono y texto más grande
 </es-419>
 <pt-BR>
-Uma semana para olhar para trás.
+Algo que não sai da sua cabeça?
 
-• Seu resumo semanal: todo domingo, um olhar gentil sobre os dias em que você leu, os capítulos que terminou e as medalhas que ganhou — com um cartão para compartilhar
-• Novo registro de humor: nove carinhas, um toque, um versículo que encontra você onde está
-• Gospel & Psalm agora recebe você na tela inicial com a arte de cada dia
-• Uma tela inicial mais serena: um layout claro, fácil de ler de relance
-• As Escrituras carregam mais rápido e com mais confiança, onde quer que você esteja
-• Lembretes por e-mail opcionais — um recado curto quando sua próxima leitura estiver pronta; gerencie quando quiser no seu perfil
-• O widget da tela inicial agora exibe nosso ícone, com texto maior e mais nítido
+• TouchPoints: 161 temas, 90 com perguntas e respostas, todos com versículos — “Estou pensando em…” na tela inicial
+• Versículos diários para 120 dias, sem repetir
+• Resumo semanal todo domingo, com um cartão para compartilhar
+• Registro de humor: nove carinhas, um toque, um versículo
+• Tela inicial mais serena; Gospel & Psalm com a arte do dia
+• Lembretes por e-mail opcionais, no seu perfil
+• Widget com nosso ícone e texto maior
 </pt-BR>
 ```

@@ -202,16 +202,16 @@ describe('renderEmail — branches', () => {
     expect(hero.html).toContain('alt="Folded cloth in evening light"');
   });
 
-  test('the devotional reads as a letter: greeting, aside, invitation panel, signature, easy-out footer', () => {
+  test('the devotional reads as a letter: greeting, aside, invitation panel, no signature, easy-out footer', () => {
     const r = must(render('content_weekly_devotional', 'en'));
     expect(r.html).toContain('>Hi Ana,</p>');
     expect(r.html).toContain('I wrote this one on a Tuesday');
     expect(r.html).toContain('background-color:#FFF3F6');                 // the invitation panel
-    expect(r.html).toContain('Love,<br><strong');
-    expect(r.html).toContain('Ana Costa</strong>');
-    expect(r.html).not.toContain('>Ana Costa</p>');                        // never a stray paragraph
+    // Owner 2026-09-06: no author persona — the sign-off and the name are gone.
+    expect(r.html).not.toContain('Ana Costa');
+    expect(r.html).not.toContain('Love,');
     expect(r.html).toContain('unsubscribing is completely fine');
-    expect(r.text).toContain('Love,\nAna Costa');
+    expect(r.text).not.toContain('Ana Costa');
     expect(r.text).toContain('unsubscribing is completely fine');
     // The order is the letter's order.
     const at = (s: string) => r.html.indexOf(s);
@@ -219,7 +219,7 @@ describe('renderEmail — branches', () => {
     expect(at('Hi Ana,')).toBeLessThan(at('Nobody would notice'));
     expect(at('Tuesday')).toBeLessThan(at('Genesis') === -1 ? at('say the verse') : at('Genesis'));
     expect(at('say the verse')).toBeLessThan(at('unwitnessed'));
-    expect(at('unwitnessed')).toBeLessThan(at('Love,<br>'));
+    expect(at('unwitnessed')).toBeLessThan(at('unsubscribing is completely fine'));
     // Transactional mail keeps its own footer, without the easy-out line.
     expect(must(render('tx_welcome_1', 'en')).html).not.toContain('unsubscribing is completely fine');
   });

@@ -66,7 +66,7 @@ describe('admin test-send', () => {
     expect(net.sent.map(s => s.tags)).toEqual([['tx_welcome_1', 'pt', 'test-send'], ['content_weekly_devotional', 'en', 'test-send']]);
     expect(net.sent[0].html).toContain('Bíblia para Ela');
     expect(net.sent[1].html).toContain('>Hi Li,</p>');
-    expect(net.sent[1].html).toContain('Ana Costa</strong>');
+    expect(net.sent[1].html).not.toContain('Ana Costa');
     expect(store.sends).toHaveLength(0);
     const bad = await handleRequest(req('/admin/test-send?k=wh-secret&to=not-an-email', { method: 'POST' }), SEND_ENV, store, NOW, net.fetchImpl);
     expect(bad.status).toBe(400);

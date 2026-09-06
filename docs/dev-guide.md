@@ -1944,7 +1944,9 @@ buildDevotionalJobs`, `scripts/build_devotionals.ts`, `data/devotionals.json`)
   `author_name` are layout kinds (greeting line, serif aside, soft panel,
   signature); `common.footer_easy_out` prints on every non-transactional
   mail. The devotional body has NO title (owner 2026-09-06: the subject
-  carries it) — the opening quote is the lead, 26px with doubled air. The greeting var is expanded by the BUILDER (`Hi {{first_name}},` →
+  carries it) — the opening quote is the lead, 26px with doubled air — and
+  NO signature: the sign-off / author-name keys were removed from the packs
+  (owner: "还不如没有灵修作者的好"); the `author_note` aside stays. The greeting var is expanded by the BUILDER (`Hi {{first_name}},` →
   the name, or `common.greeting_no_name`) — the renderer never re-expands a
   variable's value.
 - Hero art: `HERO_READY=1` + the issue's `hero` number → `ASSET_BASE/hero/v1/
@@ -1962,7 +1964,9 @@ buildDevotionalJobs`, `scripts/build_devotionals.ts`, `data/devotionals.json`)
 
 **Deployed 2026-09-06**: `https://email.everlandapps.com` (custom domain;
 `workers_dev = false`), D1 `herbible-email` with the schema applied,
-`WEBHOOK_SECRET` set, `SEND_ALLOWLIST` = the owner's Gmail. DNS verified the
+`WEBHOOK_SECRET` set. `SEND_ALLOWLIST` was the owner's Gmail during review
+and is `""` since his sign-off the same evening — welcome ×3 and the
+Wednesday devotional are live for everyone. DNS verified the
 same day: Brevo DKIM CNAMEs (`brevo1/2._domainkey`) + `brevo-code` sit on the
 ROOT domain, `mail.` carries the return-path MX/SPF; Firebase custom sender
 domain verified; `_dmarc` had TWO records (ours + Brevo's) — one must go. **Still on the owner** (his folder "老板操作清单-邮件系统.md"):

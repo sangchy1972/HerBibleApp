@@ -286,8 +286,6 @@
       "p2": "{{reflection_paragraph}}",
       "invitation": "{{invitation}}",
       "closing": "{{closing_line}}",
-      "sign_off": "{{sign_off}}",
-      "author_name": "{{author_name}}",
       "plans_intro": "如果你現在正在這裡，這幾個計畫可以陪你走得更遠：",
       "card_meta": "{{plan_total_days}} 天",
       "cta_primary": "打開 App，繼續閱讀"

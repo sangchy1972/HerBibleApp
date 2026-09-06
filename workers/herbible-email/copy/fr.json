@@ -286,8 +286,6 @@
       "p2": "{{reflection_paragraph}}",
       "invitation": "{{invitation}}",
       "closing": "{{closing_line}}",
-      "sign_off": "{{sign_off}}",
-      "author_name": "{{author_name}}",
       "plans_intro": "Si c'est là que tu en es, ces plans vont plus loin :",
       "card_meta": "{{plan_total_days}} jours",
       "cta_primary": "Ouvrir l'app pour continuer à lire"

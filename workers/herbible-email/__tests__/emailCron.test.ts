@@ -180,7 +180,7 @@ describe('runScheduled', () => {
     expect(net.sent).toHaveLength(1);
     expect(net.sent[0]).toMatchObject({ to: 'd1@x.com', tags: ['content_weekly_devotional', 'pt'] });
     expect(net.sent[0].html).toContain(w1pt.verse_ref);
-    expect(net.sent[0].html).toContain('Ana Costa</strong>');
+    expect(net.sent[0].html).not.toContain('Ana Costa');
     expect(net.sent[0].html).toContain(w1pt.greeting.replace('{{first_name}}', 'Ana'));
     expect(net.sent[0].html).not.toMatch(/\{\{|\}\}/);
     expect(store.sends.find(s => s.user_id === 'd2')).toMatchObject({

@@ -1058,6 +1058,24 @@ onboarding's paywall step in `OnboardingFlow`.
 
 ---
 
+**Revenue in Firebase (2026-09-06)** — Firebase's revenue reports read only
+the reserved `purchase` / `in_app_purchase` / `ad_impression` events with
+value + currency. `iap_purchase` (product_id only) feeds funnels, not revenue.
+`services/iapAnalytics.ts → purchaseEventFor` builds the reserved `purchase`
+event from the store product's numeric `price` + ISO `currency` (expo-iap
+`fetchProducts`; a cold purchase fetches its product first, bounded 8 s) and
+`iap.ts` logs it through RNFB's typed `logPurchase` — **iOS only**: expo-iap
+buys via StoreKit 2, which Firebase's automatic `in_app_purchase` (StoreKit 1
+payment queue) never sees, while Android's Play Billing purchases ARE
+auto-collected and a second event would double every sale. No usable price →
+`iap_purchase_unpriced`, never a zero-value purchase. Renewals happen on the
+store's servers and are invisible here — App Store Connect / Play Console are
+the source of truth for subscription revenue. Ads: the AdMob↔Firebase link is
+ON for BOTH platforms since 2026-09-06 (owner), so `ad-config.json`'s
+`manualAdImpression` is `{ios:false, android:false}` — the native SDK emits
+`ad_impression`; flipping a link without flipping the flag double-counts or
+zeroes that platform (config TTL 24 h).
+
 ## 10. Notifications, reminders, widget
 
 **Files** — `src/state/NotificationsContext.tsx`, `notifeeReminders.ts`,

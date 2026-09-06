@@ -14,7 +14,9 @@
 // expo-iap was added degrades to silent no-ops instead of crashing at import.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { logEvent } from './firebase';
+import { Platform } from 'react-native';
+import { logEvent, logPurchase } from './firebase';
+import { purchaseEventFor } from './iapAnalytics';
 import { setAdsRemoved, areAdsRemoved, adsGrantGeneration } from './ads';
 
 let iap: any = null;
@@ -78,6 +80,7 @@ async function handlePurchase(purchase: any): Promise<void> {
     await setAdsRemoved(true);
     await rememberGrantSku(purchase.productId);
     logEvent('iap_purchase', { product_id: purchase.productId });
+    void logPurchaseRevenue(purchase);   // never on the settle path
     settle('purchased');
   } else if (purchase.purchaseState === 'pending') {
     // e.g. Play cash / pending card auth — entitlement arrives via this same
@@ -91,6 +94,32 @@ async function handlePurchase(purchase: any): Promise<void> {
     logEvent('iap_unhandled_state', { product_id: purchase.productId, state: String(purchase.purchaseState ?? 'unknown') });
     settle('error');
   }
+}
+
+// Firebase's reserved `purchase` event with the store's own price — iOS only
+// (see iapAnalytics.ts). The product usually sits in productsBySku from the
+// paywall's price fetch; a purchase that lands cold (Ask-to-Buy approved while
+// the app was closed) fetches its product first, bounded so a slow store can
+// never hold anything up. Every failure is silent: revenue analytics must
+// never touch the entitlement or the caller.
+async function logPurchaseRevenue(purchase: any): Promise<void> {
+  try {
+    if (Platform.OS !== 'ios') return;
+    const sku = String(purchase?.productId ?? '');
+    let product = productsBySku.get(sku);
+    if (!product && iap?.fetchProducts) {
+      const type = SUB_SKUS.includes(sku) ? 'subs' : 'in-app';
+      const fetched = await Promise.race([
+        iap.fetchProducts({ skus: [sku], type }),
+        new Promise<null>(r => setTimeout(() => r(null), 8_000)),
+      ]);
+      product = (fetched ?? []).find((p: any) => p?.id === sku) ?? null;
+      if (product) productsBySku.set(sku, product);
+    }
+    const params = purchaseEventFor(purchase, product, Platform.OS);
+    if (params) await logPurchase(params);
+    else logEvent('iap_purchase_unpriced', { product_id: sku });
+  } catch { /* analytics only */ }
 }
 
 // Connect once at app launch (cheap; also drains any purchases completed

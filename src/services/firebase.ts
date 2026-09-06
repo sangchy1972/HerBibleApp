@@ -33,6 +33,19 @@ export async function logEvent(name: string, params?: Record<string, unknown>): 
   try { if (analyticsMod) await analyticsMod().logEvent(name, params as any); } catch {}
 }
 
+// The RESERVED purchase event — the only one Firebase's revenue reports
+// (Total revenue / ARPU / LTV) read for in-app purchases. Goes through the
+// library's typed helper so the reserved name is never hand-typed.
+export interface PurchaseEventParams {
+  transaction_id?: string;
+  value: number;
+  currency: string;
+  items: { item_id: string; item_name: string; price: number; quantity: number }[];
+}
+export async function logPurchase(params: PurchaseEventParams): Promise<void> {
+  try { if (analyticsMod) await analyticsMod().logPurchase(params as any); } catch {}
+}
+
 // Screen-view event — call on navigation focus to populate the funnel.
 export async function logScreenView(screen: string): Promise<void> {
   try {

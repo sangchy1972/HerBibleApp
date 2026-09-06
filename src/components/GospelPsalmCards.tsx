@@ -53,8 +53,8 @@ function SlotBanner({ slot, done, eyebrow, reading, art, onPress }: {
         style={StyleSheet.absoluteFillObject}
       />
       <View style={styles.bannerContent}>
+        {/* Text only — the sunrise/moon glyph was dropped (owner 2026-09-05). */}
         <View style={styles.eyebrowRow}>
-          <Feather name={slot === 'morning' ? 'sunrise' : 'moon'} size={15} color="rgba(255,255,255,0.92)" />
           <Text style={styles.eyebrow} numberOfLines={1}>{eyebrow}</Text>
         </View>
         <Text style={styles.reading} numberOfLines={2}>{reading}</Text>

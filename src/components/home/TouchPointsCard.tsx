@@ -70,7 +70,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, marginBottom: 14 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
   chip: {
-    backgroundColor: 'rgba(255,255,255,0.72)', borderRadius: 999,
+    // 0.72 → 0.88 (owner 2026-09-05: "再往纯白改一点点") — still lets a hint
+    // of the silk through so the chips sit IN the card rather than on it.
+    backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 999,
     paddingHorizontal: 14, paddingVertical: 9, maxWidth: '100%',
   },
   chipText: { fontSize: 14, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT, letterSpacing: 0.2 },

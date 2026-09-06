@@ -74,4 +74,5 @@ export interface Env {
   DEVOTIONAL_START_YMD?: string;   // unset = the weekly devotional never fires
   HERO_READY?: string;             // "1" once the hero watercolours are on the CDN
   SEND_ALLOWLIST?: string;         // launch gate: comma-separated addresses; empty = everyone
+  ANDROID_CERT_SHA256?: string;    // Play App Signing cert fingerprint(s) for assetlinks.json
 }

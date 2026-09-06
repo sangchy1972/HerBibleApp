@@ -20,6 +20,31 @@ async function seed(store: MemoryStore) {
 
 const req = (path: string, init?: RequestInit) => new Request(`https://email.everlandapps.com${path}`, init);
 
+describe('universal / app links', () => {
+  test('the AASA names the app and only /go', async () => {
+    const res = await handleRequest(req('/.well-known/apple-app-site-association'), ENV, new MemoryStore(), NOW);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('application/json');
+    const body = await res.json();
+    expect(body.applinks.details[0].appID).toBe('Y9Z8TLR3NT.com.holy.bible.kjv.audio.prayer');
+    expect(body.applinks.details[0].components[0]['/']).toBe('/go');
+  });
+  test('assetlinks needs the signing fingerprint; garbage is dropped', async () => {
+    expect((await handleRequest(req('/.well-known/assetlinks.json'), ENV, new MemoryStore(), NOW)).status).toBe(404);
+    const fp = Array(32).fill('AB').join(':');
+    const res = await handleRequest(req('/.well-known/assetlinks.json'), { ...ENV, ANDROID_CERT_SHA256: ` ${fp.toLowerCase()} , nonsense` } as Env, new MemoryStore(), NOW);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body[0].target).toEqual({ namespace: 'android_app', package_name: 'com.holy.bible.kjv.audio.prayer', sha256_cert_fingerprints: [fp] });
+  });
+  test('the bounce page keeps the plan slug in the deep link', async () => {
+    const html = await (await handleRequest(req('/go?to=plan%2Fovercoming-anxiety&l=en'), ENV, new MemoryStore(), NOW)).text();
+    expect(html).toContain('herbible://plan/overcoming-anxiety');
+    const bad = await (await handleRequest(req('/go?to=plan%2F..%2Fx&l=en'), ENV, new MemoryStore(), NOW)).text();
+    expect(bad).toContain('herbible://plan"');
+  });
+});
+
 describe('admin test-send', () => {
   const SEND_ENV = {
     ...ENV, BREVO_API_KEY: 'brevo-key', FROM_ADDRESS: 'hello@mail.everlandapps.com', REPLY_TO: 'support@everlandapps.com',

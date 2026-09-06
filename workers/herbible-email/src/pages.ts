@@ -81,7 +81,11 @@ export function invalidLinkPage(locale: Locale): string {
 const GO_TARGETS: Record<string, string> = {
   home: '', 'verse-of-day': 'verse-of-day', prayer: 'prayer', quiz: 'quiz', plans: 'plan', badges: '',
 };
+// The slug travels with the link: the app opens THAT plan's page (owner
+// 2026-09-06), and an unknown slug degrades to the Explore tab app-side.
 export function deepLinkFor(to: string): string {
+  const m = /^plan\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(to);
+  if (m) return `herbible://plan/${m[1]}`;
   if (to.startsWith('plan/')) return 'herbible://plan';
   const path = GO_TARGETS[to];
   return `herbible://${path ?? ''}`;

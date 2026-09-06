@@ -2002,6 +2002,22 @@ buildDevotionalJobs`, `scripts/build_devotionals.ts`, `data/devotionals.json`)
   renders for a throwaway MemoryStore reader and sends through Brevo without
   touching D1 (503 `not_configured` until BREVO_API_KEY exists).
 
+- **Links open the app directly (2026-09-06)**: every mail link is
+  `https://email.everlandapps.com/go?to=<target>&l=<lang>`. On an installed
+  app that URL is a Universal Link (`ios.associatedDomains` +
+  `/.well-known/apple-app-site-association` served by the Worker) / App Link
+  (`android.intentFilters` autoVerify + `/.well-known/assetlinks.json`, which
+  404s until `ANDROID_CERT_SHA256` — the Play App Signing cert — is set in
+  wrangler.toml); otherwise the `/go` bounce page redirects to
+  `herbible://<target>` and offers the stores. Both paths feed
+  `navigation/deepLinkRoutes.ts` (pure, tested): `plan/<slug>` opens
+  FeaturedPlanDetail when the bundled summaries know the slug (an unknown slug
+  would crash the detail page on its null summary → Explore tab instead),
+  `plans` → Explore tab, `badges` → Achievement, `verse-of-day`/`home` → Tabs,
+  `prayer` → PrayerFlow by time of day. The Worker's `deepLinkFor` keeps the
+  slug (it used to drop it — every plan card landed on the Plans tab, the
+  owner's complaint). Ships in 1.6.3.
+
 **Deployed 2026-09-06**: `https://email.everlandapps.com` (custom domain;
 `workers_dev = false`), D1 `herbible-email` with the schema applied,
 `WEBHOOK_SECRET` set. `SEND_ALLOWLIST` was the owner's Gmail during review

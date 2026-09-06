@@ -60,6 +60,7 @@
 - [ ] 语言切换后重登/重开 → 备份 `ui:lang:v1` 跟随;Worker 端邮件语言以此为准(不需 App 额外操作)
 - [ ] 老版本 dev client(无 expo-web-browser)上「邮件偏好」退化为系统浏览器,不崩
 - [ ] **Worker 在线**(2026-09-06 起):`https://email.everlandapps.com/health` → `ok`;`/email/prefs?token=nope&l=zh-Hans` → 「此链接无效」404;`POST /webhooks/brevo` 无 `k` → 403;`*.workers.dev` 副本 → 404(已关)
+- [ ] **邮件链接直达**(1.6.3 起):在手机邮件里点欢迎信的计划卡 / 「打开应用…」按钮 → 已装 App 时**不经过网页**直接打开对应计划详情页(Android 需 Play 签名 SHA-256 已配到 Worker);未装时落到 `/go` 跳转页 → 商店;点「找相关计划」→ 计划页 Explore 栏;点「查看徽章」→ 成就页;伪造 `?to=plan%2F..%2Fx` → Explore 栏,不崩
 - [ ] **每周灵修**(Worker 侧,无需 App 操作):周三 12:00 当地时间起发当周一期(W01 = 2026-09-09),周四 12–20 点补发;`email_send_log` 里已发行带 `uid:devotional:W01`,被压制行带 `…:W01:YYYY-MM-DD`;同一读者同一期永不两封;未同意营销的读者只留 `no_consent` 行
 
 ## 3f. TouchPoints 主题(2026-09-05 起)

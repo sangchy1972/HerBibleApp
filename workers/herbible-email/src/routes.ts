@@ -113,6 +113,21 @@ export async function handleRequest(request: Request, env: Env, store: Store, no
 
   if (path === '/health') return new Response('ok', { status: 200 });
 
+  // Universal Links (iOS) / App Links (Android): an installed app opens
+  // /go?to=… straight from the mail client; everything else on this host
+  // stays a web page. The Android file needs the Play App Signing
+  // certificate's SHA-256 (ANDROID_CERT_SHA256, comma-separated) — until it
+  // is set the file 404s and Android falls back to the bounce page.
+  if (path === '/.well-known/apple-app-site-association' && request.method === 'GET') {
+    const appID = 'Y9Z8TLR3NT.com.holy.bible.kjv.audio.prayer';
+    return json({ applinks: { apps: [], details: [{ appID, paths: ['/go', '/go?*'], components: [{ '/': '/go', '?': { to: '?*' } }] }] } });
+  }
+  if (path === '/.well-known/assetlinks.json' && request.method === 'GET') {
+    const prints = (env.ANDROID_CERT_SHA256 ?? '').split(',').map(s => s.trim().toUpperCase()).filter(s => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(s));
+    if (!prints.length) return new Response('not configured', { status: 404 });
+    return json([{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'com.holy.bible.kjv.audio.prayer', sha256_cert_fingerprints: prints } }]);
+  }
+
   // App → preference centre, in two hops so the Firebase ID token never
   // travels in a URL:
   //   1. POST /email/prefs/link   Authorization: Bearer <ID token>  → { url }

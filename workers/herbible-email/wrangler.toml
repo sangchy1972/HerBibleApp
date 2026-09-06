@@ -67,6 +67,10 @@ HERO_READY = "0"
 # Launch gate (owner 2026-09-05: "先只发你的测试账号"): while this names
 # addresses, nobody else is mailed or logged. Set it to "" to open the doors.
 SEND_ALLOWLIST = ""   # opened 2026-09-06 after the owner's review ("可以放开了")
+# Android App Links: the Play App Signing certificate's SHA-256 (Play Console →
+# Setup → App integrity → App signing key certificate), colon-separated hex;
+# several may be comma-separated (upload key too). Empty = assetlinks.json 404s.
+ANDROID_CERT_SHA256 = ""
 # /go fallback when the app is not installed.
 IOS_STORE_URL = "https://apps.apple.com/app/id6782902148"
 ANDROID_STORE_URL = "https://play.google.com/store/apps/details?id=com.holy.bible.kjv.audio.prayer"

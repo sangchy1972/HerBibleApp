@@ -7,6 +7,8 @@ import { useNavigation } from '@react-navigation/native';
 import type { NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from './types';
 import { useAuth } from '../state/AuthContext';
+import { useFeaturedPlans } from '../state/FeaturedPlansContext';
+import { deepLinkPath, routeForPath } from './deepLinkRoutes';
 import { logEvent } from '../services/firebase';
 import { suppressNextHotStart } from '../services/adFrequency';
 import { PENDING_ROUTE_KEY } from '../services/pendingNotifRoute';
@@ -89,35 +91,9 @@ function kindByTime(): 'morning' | 'evening' {
   return hr >= 6 && hr < 18 ? 'morning' : 'evening';
 }
 
-// Map a deep-link URL path to a destination. Currently widget taps emit
-// `herbible://verse-of-day`. Future widgets can add more paths here
-// without touching the navigator config.
-function routeForUrl(url: string): { screen: keyof RootStackParamList; params?: object } | null {
-  try {
-    // Parse manually — URL constructor doesn't accept custom schemes on RN.
-    const path = url.replace(/^herbible:\/\//, '').split(/[?#]/)[0];
-    if (path === 'verse-of-day' || path === '') {
-      return { screen: 'Tabs' };
-    }
-    if (path === 'prayer') {
-      // No slot in the URL → pick by time of day (PrayerFlow needs a kind).
-      return { screen: 'PrayerFlow', params: { kind: kindByTime() } };
-    }
-    if (path === 'quiz') {
-      // The overlay quiz card (expo-overlay-cards). The tapped option rides in
-      // `?opt=N` for analytics only — the native side already queued the event;
-      // the screen runs the real set from its own state.
-      return { screen: 'Quiz' };
-    }
-    if (path.startsWith('plan')) {
-      // The overlay plan card lands directly on the Plans tab.
-      return { screen: 'Tabs', params: { screen: 'plan' } };
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
+// URL → destination lives in ./deepLinkRoutes (pure, unit-tested): the
+// widget's herbible://…, the overlay cards, and the email Worker's
+// https://email.everlandapps.com/go?to=… Universal/App Links all share it.
 
 // Dedup guard for notification-tap routing. `getLastNotificationResponseAsync`
 // replays the SAME response for the entire process lifetime, and the response
@@ -166,6 +142,9 @@ function resetTo(
 
 export default function DeepLinkHandler() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  // Bundled plan summaries gate the plan deep link: an unknown slug lands on
+  // the Explore tab instead of a detail page that would read a null summary.
+  const { getSummary } = useFeaturedPlans();
   const { completeEmailLink } = useAuth();
 
   // Handle notification taps — both the warm path (app already running)
@@ -273,7 +252,7 @@ export default function DeepLinkHandler() {
       // can't crash the launch.
       const emailLink = emailLinkFromDeepLink(url);
       if (emailLink) { completeEmailLink(emailLink).catch(() => {}); return; }
-      const dest = routeForUrl(url);
+      const dest = routeForPath(deepLinkPath(url), { hasPlan: slug => !!getSummary(slug), kindByTime });
       // Same rule for the widget's herbible://prayer link — an entry WE invited
       // into the prayer flow doesn't open with an ad either.
       suppressHotStartIfPrayer(dest);
@@ -284,7 +263,7 @@ export default function DeepLinkHandler() {
     const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url));
 
     return () => { mounted = false; sub.remove(); };
-  }, [navigation, completeEmailLink]);
+  }, [navigation, completeEmailLink, getSummary]);
 
   return null;
 }

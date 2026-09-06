@@ -20,7 +20,8 @@ const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif";
 const T = {
   display: `600 30px/1.3 ${SERIF}`,      // the title
   stat: `600 30px/1 ${SERIF}`,           // stat tile numbers
-  quote: `500 20px/1.55 ${SERIF}`,       // pull quote, verse, aside, closing line
+  lead: `500 26px/1.45 ${SERIF}`,        // the opening quote — the devotional's headline now that the body has no title
+  quote: `500 20px/1.55 ${SERIF}`,       // verse, aside, closing line
   body: `400 17px/1.65 ${SANS}`,         // paragraphs, greeting, invitation, signature, links
   bodyStrong: `600 17px/1.45 ${SANS}`,   // list / card titles
   label: `600 13px/1.5 ${SANS}`,         // eyebrows, verse reference, stat labels (tracked caps)
@@ -205,9 +206,12 @@ export function closingLine(t: string): Block {
   };
 }
 
+// The opening quote: lead size, and twice the usual air on both sides (owner
+// 2026-09-06) — it is the first thing after the greeting now that the body
+// carries no title.
 export function pullQuote(t: string): Block {
   return {
-    html: `          <p class="t-ink" style="margin:0 0 ${GAP_PANEL}px 0; padding:0 0 0 18px; border-left:3px solid #E8477A; font:${T.quote}; color:${INK};">${t}</p>`,
+    html: `          <p class="t-ink" style="margin:${GAP_TEXT * 2}px 0 ${GAP_PANEL * 2}px 0; padding:0 0 0 18px; border-left:3px solid #E8477A; font:${T.lead}; color:${INK};">${t}</p>`,
     text: t,
   };
 }

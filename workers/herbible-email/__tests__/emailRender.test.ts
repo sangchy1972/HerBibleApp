@@ -215,7 +215,8 @@ describe('renderEmail — branches', () => {
     expect(r.text).toContain('unsubscribing is completely fine');
     // The order is the letter's order.
     const at = (s: string) => r.html.indexOf(s);
-    expect(at('Hi Ana,')).toBeLessThan(at('When you feel invisible</h1>'));
+    expect(r.html).not.toContain('</h1>');                                 // the subject carries the title
+    expect(at('Hi Ana,')).toBeLessThan(at('Nobody would notice'));
     expect(at('Tuesday')).toBeLessThan(at('Genesis') === -1 ? at('say the verse') : at('Genesis'));
     expect(at('say the verse')).toBeLessThan(at('unwitnessed'));
     expect(at('unwitnessed')).toBeLessThan(at('Love,<br>'));

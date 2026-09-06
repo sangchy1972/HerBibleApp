@@ -277,7 +277,6 @@
       "subject_b": "{{theme_title}}",
       "preheader": "{{theme_subhook}}",
       "greeting": "{{greeting}}",
-      "hero_title": "{{theme_title}}",
       "opening_quote": "{{opening_quote}}",
       "p1": "{{empathy_paragraph}}",
       "author_note": "{{author_note}}",

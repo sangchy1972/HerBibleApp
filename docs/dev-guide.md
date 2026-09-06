@@ -1942,7 +1942,8 @@ buildDevotionalJobs`, `scripts/build_devotionals.ts`, `data/devotionals.json`)
 - Renderer: `greeting` / `author_note` / `invitation` / `sign_off` +
   `author_name` are layout kinds (greeting line, serif aside, soft panel,
   signature); `common.footer_easy_out` prints on every non-transactional
-  mail. The greeting var is expanded by the BUILDER (`Hi {{first_name}},` →
+  mail. The devotional body has NO title (owner 2026-09-06: the subject
+  carries it) — the opening quote is the lead, 26px with doubled air. The greeting var is expanded by the BUILDER (`Hi {{first_name}},` →
   the name, or `common.greeting_no_name`) — the renderer never re-expands a
   variable's value.
 - Hero art: `HERO_READY=1` + the issue's `hero` number → `ASSET_BASE/hero/v1/

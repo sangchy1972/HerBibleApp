@@ -63,7 +63,10 @@ async function testSend(url: URL, env: Env, now: number, fetchImpl: typeof fetch
     const { messageId } = await sendViaBrevo(env.BREVO_API_KEY, {
       toEmail: to, toName: profile.first_name ?? undefined,
       fromName: rendered.fromName, fromEmail: env.FROM_ADDRESS, replyTo: env.REPLY_TO,
-      subject: rendered.subject, html: rendered.html, text: rendered.text,
+      // A time stamp in the subject keeps repeated review sends out of one Gmail
+      // thread — otherwise Gmail folds the unchanged part as "trimmed content".
+      subject: `${rendered.subject} · ${new Date(now).toISOString().slice(11, 16)}`,
+      html: rendered.html, text: rendered.text,
       headers: rendered.headers, tags: [job.emailId, locale, 'test-send'],
     }, fetchImpl);
     return json({ ok: true, messageId, to, emailId: job.emailId, locale, subject: rendered.subject });

@@ -1,0 +1,82 @@
+{
+  "v": 1,
+  "batch": 3,
+  "schema": "3.2",
+  "contentSpec": "v3.1",
+  "generated": "2026-09-05",
+  "coverageDays": 60,
+  "revision": "r1 — 首次交付。day 61–120 / m_061–e_120，与线上第一批、第二批零经节重复。 r1.1 (engineering, 2026-09-06): fr/de verse_local normalised from bare \"c:v\" to \"Book c:v\" — the app's displayRefFor/parseReference read the English book name + local numbering (batch-2 format). Content untouched.",
+  "idScheme": {
+    "note": "本批 id = m_061–m_120 / e_061–e_120，day 61–120。与第二批(day 1–60)拼接成 240 条一个文件后 coverageDays=120。规则 id = m_/e_ + day 三位补零。"
+  },
+  "blocking": [
+    "translations.<lang>.modern.text 七语言全部为空 —— app 的 verse 页正是渲染这一栏。第一、二批同样为空，属存量问题。",
+    "en 的 niv_primary 为空，niv_word_count 用 KJV 词数代填 —— 第二批 21 条替换条目已是同一处理。",
+    "dailyVerseAudioService.verseIdFor() 由 day 推算音频 id，不读 entry.id；重开旁白前必须改。"
+  ],
+  "languages": {
+    "en": {
+      "file": "verses_en.json",
+      "count": 120,
+      "morning": 60,
+      "evening": 60,
+      "bytes": 342318,
+      "sha256": "089dfba52bc0a052",
+      "verse_local_count": 0
+    },
+    "zh-Hans": {
+      "file": "verses_zh-Hans.json",
+      "count": 120,
+      "morning": 60,
+      "evening": 60,
+      "bytes": 264628,
+      "sha256": "dbba23bbe37f39a2",
+      "verse_local_count": 0
+    },
+    "zh-Hant": {
+      "file": "verses_zh-Hant.json",
+      "count": 120,
+      "morning": 60,
+      "evening": 60,
+      "bytes": 264628,
+      "sha256": "dea174758453c154",
+      "verse_local_count": 0
+    },
+    "de": {
+      "file": "verses_de.json",
+      "count": 120,
+      "morning": 60,
+      "evening": 60,
+      "bytes": 316596,
+      "sha256": "df69889a72a86c3a",
+      "verse_local_count": 8
+    },
+    "fr": {
+      "file": "verses_fr.json",
+      "count": 120,
+      "morning": 60,
+      "evening": 60,
+      "bytes": 323913,
+      "sha256": "0cc6a5dfe4034672",
+      "verse_local_count": 7
+    },
+    "es": {
+      "file": "verses_es.json",
+      "count": 120,
+      "morning": 60,
+      "evening": 60,
+      "bytes": 279462,
+      "sha256": "7d7a0fa0fbca19f9",
+      "verse_local_count": 0
+    },
+    "pt": {
+      "file": "verses_pt.json",
+      "count": 120,
+      "morning": 60,
+      "evening": 60,
+      "bytes": 283903,
+      "sha256": "ac01675c09e8c795",
+      "verse_local_count": 0
+    }
+  }
+}

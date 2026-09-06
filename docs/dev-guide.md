@@ -1392,6 +1392,19 @@ above the Account block; merger in `services/progressMerge.ts`; tests
   used to ignore its dir argument and shipped a stale `_cdn_ready` leftover to
   v3/, and the verification curls cached those bytes at the edge. The script
   now honors `$1`; always spot-check a CHANGED entry after any upload.
+- **Batch 3 (2026-09-06)**: days 61–120, `m_061`–`e_120`, delivered under
+  `docs/daily-verse-batch3/deliver/` (drafts beside it). Integrated as the
+  documented CONCATENATION — batch-2 r2 (120) ⊕ batch 3 (120) = 240 entries,
+  `coverage_days` 120 — and published IN PLACE on `/v4/`: the shape is
+  unchanged, days 1–60 are byte-identical to what was live, and old builds
+  simply grow their cycle to 120 on the next cold start. Gate: batch 3 passed
+  `verify_alignment.mjs` (id↔day, contiguity, no empty text) and a zero-overlap
+  check against batch 2; fr 7 / de 8 `verse_local` entries; every entry
+  carries a `context_note`. Bundled subset (days 1–3) untouched. Next batch:
+  merge into the same 7 files (`python`-concatenate authoring files → 
+  `gen_cdn_verses.mjs` → `upload_daily_verses_r2.sh <dir>`), keep the
+  numbering continuous (batch 4 = days 121–180), and stay on /v4/ as long
+  as the shape does not change.
 - **`context_note`** (schema 3.2): per-language background note, rendered as
   its OWN prayer-flow page right after the verse (owner 2026-09-05 — the
   earlier ⓘ dialog + one-shot SpotlightCoach are retired; the burned

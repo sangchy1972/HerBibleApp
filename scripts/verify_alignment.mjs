@@ -314,9 +314,11 @@ function checkAuthoringBatch() {
   const byId = {};
   for (const l of LANGS) {
     const vs = files[l].verses || [];
-    if (vs.length !== 120) flag(`${l}: ${vs.length} verses (want 120)`);
+    // One batch is 120 entries; the published file is the CONCATENATION of
+    // every batch so far (batch 2 ⊕ 3 = 240 …) — any whole number of batches.
+    if (vs.length === 0 || vs.length % 120 !== 0) flag(`${l}: ${vs.length} verses (want a multiple of 120)`);
     const m = vs.filter(v => v.segment === 'morning').length;
-    if (m !== 60) flag(`${l}: ${m} morning (want 60)`);
+    if (m * 2 !== vs.length) flag(`${l}: ${m} morning of ${vs.length} (want half)`);
     const ids = new Set(vs.map(v => v.id));
     if (ids.size !== vs.length) flag(`${l}: duplicate ids`);
     byId[l] = new Map(vs.map(v => [v.id, v]));
@@ -335,8 +337,8 @@ function checkAuthoringBatch() {
       if (v.id !== wantId) flag(`en ${v.id}: id/day mismatch (day ${v.day} ${v.segment} → want ${wantId})`);
     }
     const days = [...new Set(vs.map(v => v.day))].sort((a, b) => a - b);
-    if (days.length !== 60) flag(`en: ${days.length} distinct days (want 60)`);
-    else if (days[59] - days[0] !== 59) flag(`en: days not contiguous (${days[0]}…${days[59]})`);
+    if (days.length !== vs.length / 2) flag(`en: ${days.length} distinct days (want ${vs.length / 2})`);
+    else if (days.length && days[days.length - 1] - days[0] !== days.length - 1) flag(`en: days not contiguous (${days[0]}…${days[days.length - 1]})`);
     for (const d of days) {
       const segs = vs.filter(v => v.day === d).map(v => v.segment).sort().join(',');
       if (segs !== 'evening,morning') flag(`en day ${d}: segments [${segs}] (want morning+evening)`);
@@ -381,22 +383,34 @@ function checkAuthoringBatch() {
     }
   }
 
-  // verse_local: fr/de only, identical id sets, same-chapter psalm shifts.
+  // verse_local: fr/de only, "English book + local numbering" (what
+  // displayRefFor/parseReference consume), and it must be EXACTLY what the
+  // app's versification rule derives from the canonical reference — present
+  // where the edition shifts, absent where it does not. Luther and Segond
+  // shift different chapters (Malachi 4 → 3:19–24 only in Luther), so the
+  // fr/de id sets legitimately differ.
+  const slugOf = (book) => book.trim().toLowerCase().replace(/^1 /, 'i-').replace(/^2 /, 'ii-').replace(/^3 /, 'iii-').replace(/\s+/g, '-');
   const vlSet = (l) => new Set([...byId[l].values()].filter(v => v.verse_local).map(v => v.id));
   for (const l of LANGS) {
     const s = vlSet(l);
-    if (l === 'fr' || l === 'de') {
-      for (const id of s) {
-        const v = byId[l].get(id);
-        if (!/^[1-3]?\s?[A-Za-z]+ \d+:\d+$/.test(v.verse_local)) flag(`${l} ${id}: unparseable verse_local "${v.verse_local}"`);
-      }
-    } else if (s.size) flag(`${l}: verse_local present outside fr/de (${[...s].join(',')})`);
+    if (l !== 'fr' && l !== 'de') { if (s.size) flag(`${l}: verse_local present outside fr/de (${[...s].join(',')})`); continue; }
+    for (const [id, v] of byId[l]) {
+      const r = v.reference;
+      // chapter/verse are strings in the authoring files; a verse may be a range "22-23".
+      const chapter = Number(r.chapter);
+      const [vFrom, vTo] = String(r.verse).split('-').map(Number);
+      const adj = adjustFocus(l, { bookSlug: slugOf(r.book), chapter, verse: vFrom });
+      const shifted = adj.chapter !== chapter || adj.verse !== vFrom;
+      const range = vTo ? `-${vTo + (adj.verse - vFrom)}` : '';
+      const want = shifted ? `${r.book} ${adj.chapter}:${adj.verse}${range}` : null;
+      if (v.verse_local && !/^[1-3]?\s?[A-Za-z ]+ \d+:\d+(-\d+)?$/.test(v.verse_local)) flag(`${l} ${id}: unparseable verse_local "${v.verse_local}"`);
+      if (want && v.verse_local !== want) flag(`${l} ${id}: verse_local "${v.verse_local ?? '(none)'}" — versification rule wants "${want}"`);
+      if (!want && v.verse_local) flag(`${l} ${id}: verse_local "${v.verse_local}" on an unshifted reference`);
+    }
   }
-  const frS = [...vlSet('fr')].sort().join(','), deS = [...vlSet('de')].sort().join(',');
-  if (frS !== deS) flag(`verse_local id sets differ: fr=[${frS}] de=[${deS}]`);
 
   console.log(fail === 0
-    ? `  ✓ batch gate clean (840 entries; verse_local fr/de: ${vlSet('fr').size}; context_note len ${ctxMin}–${ctxMax})`
+    ? `  ✓ batch gate clean (${LANGS.reduce((n, l) => n + byId[l].size, 0)} entries; verse_local fr ${vlSet('fr').size} / de ${vlSet('de').size}; context_note len ${ctxMin}–${ctxMax})`
     : `  ${fail} failure(s)`);
   return fail;
 }

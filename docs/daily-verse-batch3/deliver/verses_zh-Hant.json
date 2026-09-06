@@ -1,0 +1,6021 @@
+{
+ "meta": {
+  "language": "zh-Hant",
+  "language_label": "繁體中文",
+  "version": 3,
+  "schema": "3.2",
+  "batch": 3,
+  "total_verses": 120,
+  "morning_count": 60,
+  "evening_count": 60,
+  "day_range": "61-120",
+  "coverage_days": 60,
+  "generated": "2026-09-05",
+  "note": "English source fields, the copyright audit record and the internal exegesis notes live only in verses_en.json — map by verse id. This file carries only what it renders plus verse-level facts.",
+  "pending": [
+   "translations.zh-Hant.modern.text — awaiting licensed source"
+  ]
+ },
+ "verses": [
+  {
+   "id": "m_061",
+   "day": 61,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "1 Peter",
+    "chapter": 2,
+    "verse": "9",
+    "full_reference": "1 Peter 2:9"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#不觉得自己够好",
+    "#被拣选"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "惟有你們是被揀選的族類，是有君尊的祭司，是聖潔的國度，是屬神的子民，要叫你們宣揚那召你們出黑暗入奇妙光明者的美德。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "identity"
+    },
+    "niv_word_count": 35,
+    "context_note": "彼得前書的收信人散居在小亞細亞各地，因信仰被鄰里排擠。這幾個稱號原是出埃及時神對以色列全會衆說的話，彼得把它整段挪給這羣沒有社會地位的人。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "早上站在鏡子前，把劉海撥過來又撥過去，出門前又回去補了一次妝。\n\n神給你的身份不是這樣定的。你還沒做成什麼像樣的事，他就已經揀選了你，把你從暗處叫到光裡。這不是你爭來的評價，是他給的名分，卸了妝也不會掉。今天就帶著這個身份出門。",
+     "action_step": "今天不用等把自己收拾到最滿意才敢出門。挑一件讓你覺得舒服的衣服穿上，就去做你該做的事。別人看不看得見你，不影響你是誰。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，求你今天保守我的身體健康，讓手上的工作順利做完。求你赦免我常常拿別人的眼光衡量自己，也求你恩待我身邊的姐妹，叫她們各自安好。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_061",
+   "day": 61,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Luke",
+    "chapter": 12,
+    "verse": "7",
+    "full_reference": "Luke 12:7"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#没人看见",
+    "#被神看见"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "就是你們的頭髮，也都被數過了。不要懼怕，你們比許多麻雀還貴重！」"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/teaching",
+     "primary_theme": "self-worth"
+    },
+    "niv_word_count": 22,
+    "context_note": "這段話耶穌是在門徒面前講的，當時法利賽人已在設法害他。麻雀是市場上最便宜的祭物，兩個銅錢可以買五隻，窮人買不起羊就買它。耶穌拿這最不值錢的活物作比。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "羣裡的消息一條接一條，你說的那句沉了底，沒有人接。晚飯是你做的，碗也是你洗的，沒人提一句。\n\n神看事情不是這樣看的。你今天做的每一件沒人看見的小事，他都在旁邊。他連你掉了幾根頭髮都數得清楚——不是他閒，是他在乎你到這個地步。你不用喊，也不用做得更多才被記住；你從來沒有從他眼裡掉下去過。今晚，能不能讓他來告訴你，你在他眼裡值多少？",
+     "action_step": "今晚別再去數誰回了你的消息、誰沒回。你今天已經做了很多沒人看見的事，那些不會白做。早點洗漱，讓自己歇下來，明天的事明天再說。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，我今天有點累，求你讓我今晚睡得安穩，身體也得著恢復。求你保守我的家人平安，也求你祝福那幾個我常常掛念的朋友，讓他們的日子順利。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_062",
+   "day": 62,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Romans",
+    "chapter": 8,
+    "verse": "31",
+    "full_reference": "Romans 8:31"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#心里发慌",
+    "#神必同在"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "既是這樣，還有甚麼說的呢？神若幫助我們，誰能敵擋我們呢？"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "courage"
+    },
+    "niv_word_count": 18,
+    "context_note": "羅馬書第八章是保羅一路論證的收尾，寫信時羅馬的信徒正面對來自四圍的壓力。這一節用的是法庭上的說法：控告的人可以站起來，但判決權不在他們手裡。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "早上還沒睜眼，心先跳起來了。今天要開的那個會，那條還沒回的消息，一件一件在腦子裡排著隊等你。\n\n你不是一個人去面對這些的。神不是在遠處看你怎麼應付，他站在你這一邊——這句話聽著簡單，真信下去卻能把人穩住。會開成什麼樣、話說得好不好，都還沒定；可定的是，那位幫助你的比這些都大，他不會看著你被壓垮。今天真正的問題也許不是你扛不扛得住，而是：你願不願意先信他已經站在你旁邊了？",
+     "action_step": "今天先挑最讓你發慌的那一件事，把它拆成第一步能做的一點，做完再看下一步。剩下的那些，等輪到它們的時候再說。你不需要一次扛完一整天。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我心裡發慌，求你今天賜我平安和清醒的頭腦，讓工作上的事一樣一樣順過去。也求你護住我這副身子，別因為緊張就喫不下睡不好。我姐姐那邊也求你照應著。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_062",
+   "day": 62,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "2 Corinthians",
+    "chapter": 12,
+    "verse": "9",
+    "full_reference": "2 Corinthians 12:9"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#难以入睡",
+    "#一切都是恩典"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "他對我說：「我的恩典夠你用的，因為我的能力是在人的軟弱上顯得完全。」所以，我更喜歡誇自己的軟弱，好叫基督的能力覆庇我。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/testimony",
+     "primary_theme": "grace"
+    },
+    "niv_word_count": 38,
+    "context_note": "保羅三次求神挪去他身上那根「刺」，神沒有挪。他寫這封信時，哥林多教會里有人正拿他的軟弱質疑他的資格。神的回答用的是持續的語氣：恩典不是給一次就完，是一直夠用。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "夜裡安靜下來，白天撐著的那口氣就散了。身上是酸的，腦子還在轉。\n\n你不用今晚就變強。神從來沒有說，等你好起來了他才幫你。他說的是相反的話：正是在你使不上力的地方，他的力量剛好接上來。所以今晚不用裝，也不用交代什麼。你不用把明天的事先想一遍，也不用把今天沒做完的再過一遍。夠用的恩典，是按天給的，今晚這一份已經在了，明天早上還會有新的。屋子裡很安靜。被子是暖的。聽見外面的聲音也不要緊。他在這屋子裡守著，你不用守。你可以睡了。",
+     "action_step": "今晚不用再檢查一遍明天的清單了。讓身體先躺平，涼一點的枕頭那面翻過來。今天沒做完的，明天有明天的力氣，神會照著那天再給你。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，求你今晚給我一個安穩的覺，讓身體真的歇過來。求你醫治我這段時間的疲乏。明天的事求你親自安排，讓我手上的工作一件一件順利過去。我惦記的那幾位老人，求你夜裡護著他們。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_063",
+   "day": 63,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "1 Corinthians",
+    "chapter": 10,
+    "verse": "13",
+    "full_reference": "1 Corinthians 10:13"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#被人辜负",
+    "#神的信实"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你們所遇見的試探，無非是人所能受的。神是信實的，必不叫你們受試探過於所能受的；在受試探的時候，總要給你們開一條出路，叫你們能忍受得住。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "faithfulness"
+    },
+    "niv_word_count": 49,
+    "context_note": "保羅寫這段時，正提醒哥林多教會記住曠野裡那一代以色列人——他們以為自己站得穩。「出路」這個詞在當時指峽谷盡頭的隘口，被圍困的軍隊從那裡脫身。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "說好了幫你的人臨時不來了。你替她圓過場，也沒等到一句解釋，反倒像是你太計較。\n\n我們大都喫過這種虧，之後就學著不再指望人。可這不等於世上沒有可靠的了。神和人不一樣的地方，就在這裡：他答應過的，一次都沒有失過約。他也知道我們能扛多少，不會讓事情壓過那條線。就算今天看著是死路，他總在盡頭留了一個口子，讓我們走得出去。這一位是不會辜負我們的。",
+     "action_step": "今天別再等那個人開口道歉了，你可以先把自己的事往前推一步。以後再答應她什麼，量力就好，不必勉強自己撐到底。你沒有做錯什麼。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，她那樣待我，我心裡那塊被扎到的地方，求你親手料理，也赦免我對她的怨氣。求你今天保守我工作順利、身體有力氣，家裡那兩位老人的身子，也求你顧著。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_063",
+   "day": 63,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Isaiah",
+    "chapter": 46,
+    "verse": "4",
+    "full_reference": "Isaiah 46:4"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#孤单",
+    "#神握着手"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "直到你們年老，我仍這樣；直到你們發白，我仍懷搋。我已造作，也必保抱；我必懷抱，也必拯救。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "presence"
+    },
+    "niv_word_count": 33,
+    "context_note": "以賽亞書這一章在講巴比倫的神像：那些像要人扛在牲口背上，走一步累一步。神在這裡反過來說，是他抱著以色列，從嬰孩一直抱到年老。整段是刻意的對照。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "一個人喫飯，一個人回家，門一關，屋裡只有你自己的動靜。\n\n你今天的孤單，不是從今天才被看見的。神認得你還在襁褓裡的樣子，也早就知道你頭髮變白那天是什麼光景——這中間的每一段，抱著你的都是同一位。人會來來去去，他不換。今晚回到家，不必先把屋子填滿聲音，你可以這樣坐一會兒，知道有一位在這裡。",
+     "action_step": "今晚要是屋子太安靜，就給一個你信得過的人發條消息，不必說什麼大事，約個週末一起喫飯也行。孤單不丟人，也不是你哪裡沒做好。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，求你今晚與我同在，讓我心裡踏實，睡得安穩。求你帶我遇見幾個能說說話的人，也給我先開口的膽量。我爸媽上了年紀，求你把病痛從他們身上挪開。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_064",
+   "day": 64,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "2 Corinthians",
+    "chapter": 12,
+    "verse": "10",
+    "full_reference": "2 Corinthians 12:10"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#清晨无力",
+    "#软弱中得力"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我為基督的緣故，就以軟弱、凌辱、急難、逼迫、困苦為可喜樂的；因我甚麼時候軟弱，甚麼時候就剛強了。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/testimony",
+     "primary_theme": "strength"
+    },
+    "niv_word_count": 26,
+    "context_note": "保羅列的這一串——軟弱、凌辱、急難、逼迫、困苦——不是修辭，是他實際經歷過的清單。「剛強」一詞在當時多用於軍隊和體力，他卻把它安在自己最沒有力氣的時候。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "鬧鐘響第三遍才坐起來。腰是酸的，眼皮是重的，一天還沒開始，你就已經在算今天要怎麼撐過去。\n\n神沒有要你先攢夠力氣才準上路。基督的能力不是加在你本來就有的那一份上面，它是在你見底的地方接手的。你以為撐不過去的那些日子，後來一天一天都過來了——不是你突然變強了，是有人替你托住了那一頭。今天你不必裝作精神很好。軟的地方就讓它軟著，重的那一頭不在你手上。你手上的事，一件一件，他會給你到那一刻夠用的力氣！走吧，今天有他。",
+     "action_step": "今天把要做的事排一排，只留最要緊的兩件，其餘的往後放。累的時候就停十分鐘，喝口水再繼續。撐不住不等於你不行，身體也是神造的，它累了就該歇。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我這幾天很累，求你親自加添我的力氣，醫治我的身體。求你讓今天的工作順順利利，別出岔子。也求你托住我那位一個人帶娃的表妹，讓她今晚睡個好覺。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_064",
+   "day": 64,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 145,
+    "verse": "18",
+    "full_reference": "Psalms 145:18"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#祷告像独白",
+    "#祂垂听"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "凡求告耶和華的，就是誠心求告他的，耶和華便與他們相近。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "presence"
+    },
+    "niv_word_count": 19,
+    "context_note": "詩篇 145 篇是大衛的讚美詩，按希伯來字母順序一節一節寫成。「相近」一詞原指親屬住在同一個院子裡，隨時聽得見叫喚，不是遠遠地知道有這麼個人。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "一個人在出租屋裡，電視開著也不看，就想有個人接一句話。\n\n我們常以為要先把心情理順，才好開口跟神說話。他離得近，不是因為我們說得漂亮，是因為我們真的在叫他。你今晚隨便說一句，哪怕只是「我很悶」，他就在旁邊聽著了。我們不是對著空屋子講話。",
+     "action_step": "今晚跟神說話不用挑詞，心裡怎麼想就怎麼說。要是還是悶，給家裡打個電話，聽聽聲音也好。一個人待久了會把小事想大，這很正常。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，我一個人的時候心裡空，求你今晚親自靠近我。求你保守我家人的身體健康，也求你把幾個真心的朋友帶到我身邊。明天的工作，也求你讓它順利。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_065",
+   "day": 65,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Proverbs",
+    "chapter": 13,
+    "verse": "12",
+    "full_reference": "Proverbs 13:12"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#等了很久",
+    "#盼望微弱"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "所盼望的遲延未得，令人心憂；所願意的臨到，卻是生命樹。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "wisdom",
+     "primary_theme": "hope"
+    },
+    "niv_word_count": 17,
+    "context_note": "箴言這一節把兩種情形並排放著：遲遲不來的盼望，和終於到手的心願。「生命樹」在舊約裡指伊甸園中央那棵樹，箴言也反覆用它形容智慧與長久的福分。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "又是一次沒有消息。面試的迴音沒有來，那件你盼了很久的事，今天還是沒動靜。\n\n心裡發悶不是你不夠屬靈。盼望遲遲不來，本來就是會傷人的，神知道這有多熬人。可他沒有把你晾在那裡：他記得你求的是什麼，也在安排你看不見的那一段。今天先把手上的一件小事做好，等這件事臨到的那天，你會知道它沒有白等。",
+     "action_step": "今天別為了等一個結果就把日子停在那裡。該喫飯喫飯，該散步散步，手上那件小事照做。等待不是空白，是還沒到時候。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，我等這件事等得有點累了，求你按你的時候成全它。等的這些日子，求你別讓我的身子和心情垮下去，讓我工作上不出差錯。也求你顧惜我那位同樣在等消息的朋友。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_065",
+   "day": 65,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Proverbs",
+    "chapter": 17,
+    "verse": "6",
+    "full_reference": "Proverbs 17:6"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚交托",
+    "#为家人担忧",
+    "#孩子在神手中"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "子孫為老人的冠冕；父親是兒女的榮耀。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "wisdom",
+     "primary_theme": "family"
+    },
+    "niv_word_count": 16,
+    "context_note": "箴言這一節講的是三代之間：老人以孫輩為榮，兒女以父親為榮。「冠冕」在當時不只是王的頭飾，也指長者在城門口議事時受到的敬重。這是一句關於家族彼此看重的話。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "家裡的人都睡了。你還醒著，一件一件地想他們。\n\n老人的身體，孩子的成績，那個還沒安定下來的人。你擔心的這些，都是因為你愛他們。神看這份牽掛，不覺得多餘。他把這幾個人放在你的日子裡，是當作冠冕給你的，不是當作重擔壓你的。他們的明天不在你手上，本來也不在。你今晚想不出辦法的那一件，他沒有睡。你已經做了你能做的，剩下的本來就在他手裡。燈已經關了。屋裡是安靜的。他們都在。你可以睡了。",
+     "action_step": "今晚不用再把明天要提醒他們的事想一遍。他們各自也有神看顧。先關燈，讓自己躺平，明天見了面再說也來得及。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，求你保守我父母的身體健康，也保守孩子平平安安。求你讓我們一家人和睦，日子過得下去。今晚也求你讓我睡得踏實，明天有力氣做事。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_066",
+   "day": 66,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 119,
+    "verse": "130",
+    "full_reference": "Psalms 119:130"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#灵修断断续续",
+    "#渐渐明亮"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你的言語一解開就發出亮光，使愚人通達。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "understanding"
+    },
+    "niv_word_count": 13,
+    "context_note": "詩篇 119 篇按希伯來字母分成二十二段，每段八節，通篇都在講神的話。「解開」一詞原有卷軸展開、門被打開的意思。「愚人」不是罵人，指的是沒有經驗、還沒學會走路的人。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "早上鬧鐘響了三次。人是起來了，腦子還沒開機，先刷了二十分鐘手機。\n\n這樣的早晨，不需要你先打起精神來。神的話不挑狀態，它一進來，光就跟著進來。你不必先有力氣，一句聽進去了，今天該往哪邊走就清楚一點。今天早上，能不能先聽他說一句，再去看手機？",
+     "action_step": "今天早上先別急著開消息。讓眼睛看點別的，窗簾拉開，光進來了，人也容易醒。忙起來之前，先跟神說一句話，一句就夠。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，早上我總是提不起勁，求你今天給我清醒的頭腦和好的精神。求你讓我手上的工作順利，也求你叫我爸媽今天出入平安，別磕著碰著。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_066",
+   "day": 66,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 103,
+    "verse": "8",
+    "full_reference": "Psalms 103:8"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚赦免",
+    "#反复自责",
+    "#神喜爱怜悯"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "耶和華有憐憫，有恩典，不輕易發怒，且有豐盛的慈愛。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "mercy"
+    },
+    "niv_word_count": 13,
+    "context_note": "這一節引的是神在西奈山向摩西宣告自己名字時說的話，以色列人後來反覆背誦。「不輕易發怒」直譯是「怒氣的鼻息很長」，形容要很久很久才動怒。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "睡前又把今天在會上說錯的那句話翻出來，反覆想她當時的表情，越想越難受。\n\n你對自己的耐心，比神對你的少得多。他不是站在那裡等著挑你的錯，也不是一次一次記賬。他動怒要很久很久，慈愛卻是隨手就給的。你今天做砸的那一件，他早就看見了，也早就有話說了——他說的不是「你怎麼又這樣」，他說的是「我憐憫你」。今晚就把那句話放下吧，你在他那裡是安全的！",
+     "action_step": "今晚別再回放白天那幾分鐘了。真要緊的話，明天見了當面補一句就行。對自己說話，用你對好朋友說話的那種語氣。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "滿有憐憫的天父，求你赦免我今天說錯的話，也醫治我心裡的自責。求你讓我今晚睡得沉，明天在同事面前有合宜的言語。我妹妹這陣子不順，求你給她開一扇門。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_067",
+   "day": 67,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "John",
+    "chapter": 8,
+    "verse": "12",
+    "full_reference": "John 8:12"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#看不清前路",
+    "#神必同去"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "耶穌又對衆人說：「我是世界的光。跟從我的，就不在黑暗裡走，必要得著生命的光。」"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/teaching",
+     "primary_theme": "guidance"
+    },
+    "niv_word_count": 30,
+    "context_note": "耶穌說這話時正值住棚節。聖殿的院子裡點著巨大的燈臺，通宵照亮全城，紀念曠野中引路的火柱。他站在那片燈光底下說自己是世界的光，在場的人都聽得出他指的是什麼。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "早上七點，天還是灰的。你坐在牀邊發了會兒呆，不知道今天要從哪一件事開始。\n\n我們大多不是缺辦法，是缺一點光。事情堆在那裡，看不出先後，人就先累了。照亮整條路這件事，從來不在我們手裡，也不是交給我們的活兒。跟著他走的人，腳下總有那一小塊是亮的。他不會把一整年的路一次給你看，他給的是今天這一段，夠你邁出去。天還灰著不要緊，我們跟著走的這一位，本身就是光。今天先走一步，路會亮出來。",
+     "action_step": "今天早上只定一件事，就做那一件，別一開始就看整張清單。做完了再看下一件。看不清全程是正常的，路是走出來的，不是想出來的。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，求你今天帶我走該走的路，讓我知道先做哪一件。求你賜我精神和體力，工作上少出錯。也求你保守我家人一天平安，晚上都能好好休息。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_067",
+   "day": 67,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Matthew",
+    "chapter": 11,
+    "verse": "29",
+    "full_reference": "Matthew 11:29"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#停不下来",
+    "#需要喘息"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我心裡柔和謙卑，你們當負我的軛，學我的樣式；這樣，你們心裡就必得享安息。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/teaching",
+     "primary_theme": "rest"
+    },
+    "niv_word_count": 25,
+    "context_note": "「軛」是套在兩頭牛肩上的木架，兩頭牛同拉一犁，年輕的那頭跟著有經驗的那頭學步。當時的拉比常用「軛」比喻自己的教導；耶穌用了同一個詞，卻說他的樣式是柔和謙卑的。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "已經躺下了，手還在劃手機。明天的事一件一件冒出來，腦子像有人一直按著開關，關不掉。\n\n停不下來的人，多半心裡有個聲音在催：再做一點，再快一點，慢下來就要被落下。神從來不是那個催你的聲音。他說他心裡柔和謙卑——一個柔和的主，不會給你一副磨肩膀的擔子。他要你跟他一起走，不是要你一個人拖著跑。安息不是你把事情全做完之後才領到的獎賞，是他現在就遞給你的東西。今晚先把手機放到牀頭櫃上，屏幕朝下。明天的事，明天和他一起做。",
+     "action_step": "今晚定一個收工的點，到了就真的收。剩下的活兒留給明天，它們跑不掉。手機放遠一點，躺下就別再翻了。你不需要做到最後一秒才配休息。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我停不下來，求你今晚讓我真的睡著，身體好好恢復。求你擔我肩上的擔子，讓明天的工作有條理、不慌亂。我先生也累得厲害，求你給他一夜好覺。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_068",
+   "day": 68,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 37,
+    "verse": "5",
+    "full_reference": "Psalms 37:5"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#面对未知",
+    "#交给神"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "當將你的事交託耶和華，並倚靠他，他就必成全。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "guidance"
+    },
+    "niv_word_count": 17,
+    "context_note": "詩篇 37 篇是大衛年老時寫的，回答一個老問題：作惡的人為什麼反倒順利。「交託」一詞原意是把重物從肩上卸下來，滾給另一個人，也用於旅人把行李交給同伴。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "手機備忘錄裡存著三個方案，哪一個都看不到底。要不要換工作，要不要搬回家，你已經問了自己一個月。\n\n有些路，是走上去才看得見的。神不欠你一張完整的地圖，他給的是同行。你把這件事交在他手裡，不是從此不用動腦子，是不必再一個人扛著算。他答應過：交託的，他必成全。你現在看不清，不代表他沒有安排。今天照著你現在知道的往前一步就好，他會在下一個路口等你！",
+     "action_step": "今天別再把三個方案翻來覆去比了。挑一件能驗證的小事去做：問一個人，試一天，看看反應。信息不夠的時候，走一步比想一天管用。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我看不清前面的路，求你親自帶領我，把該走的那條指給我。求你保守我工作上的事順利，身體也有力氣。也求你眷顧我那位剛動完手術的嬸嬸。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_068",
+   "day": 68,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Micah",
+    "chapter": 7,
+    "verse": "19",
+    "full_reference": "Micah 7:19"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚赦免",
+    "#难以放过自己",
+    "#神的赦免"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "必再憐憫我們，將我們的罪孽踏在腳下，又將我們的一切罪投於深海。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "forgiveness"
+    },
+    "niv_word_count": 28,
+    "context_note": "彌迦書寫在北國被擄、南國腐敗的年代，全書大半是審判的話，末了幾節忽然轉成盼望。「投於深海」在當時是徹底除掉的說法——沉下去的東西，沒有人再撈得上來。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "燈關了，那件事又浮上來。那句話，那個決定，你已經想了很多遍。\n\n你可以停了。你認過的那件事，神沒有留著。他不是記在本子上，等哪天再翻給你看。他把它丟進了海里，深的那種海。撈不上來了。你今晚再想一遍，也改不了什麼，因為它已經不在你身上。你是乾淨的。被子是暖的。他不追究了，你也不用追究自己。睡吧。",
+     "action_step": "今晚不用再審自己一遍。該道歉的明天去道歉，今晚這幾個鐘頭是給你休息的。把燈關掉，讓心裡也跟著暗下來，安安靜靜躺著就好。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，謝謝你赦免我。求你今晚讓我睡得沉，明天起來精神好一點。求你修復我和那個人之間的關係，也保守我的家人身體健康、日子平安。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_069",
+   "day": 69,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Ephesians",
+    "chapter": 2,
+    "verse": "10",
+    "full_reference": "Ephesians 2:10"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#日复一日",
+    "#劳苦不是徒然"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我們原是他的工作，在基督耶穌裡造成的，為要叫我們行善，就是神所預備叫我們行的。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "purpose"
+    },
+    "niv_word_count": 23,
+    "context_note": "「工作」一詞在保羅這裡指匠人做出來的成品，後來才演變出「詩作」的意思。這封信寫給以弗所教會，前一節剛說得救不是出於行為；這一節接著說，行善是得救之後的樣子。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "表格填到第四頁，你忽然停下來，不知道這些做完了到底改變了什麼。日子一天像一天。\n\n你不是碰巧被放在這裡的。你是被人一點一點做出來的，做你的那位知道自己在做什麼，也知道要給你派什麼活兒。意義不總是長得像大事。你今天回的那封郵件，替同事補的那半頁，回家路上給母親打的那通電話——這些他都算數。你不必等到找到一個驚天動地的目的才覺得日子有分量；他早就把今天該做的擺在你腳下了。今天挑一件小事，好好做完它，就夠了。",
+     "action_step": "今天不用為「我的人生意義是什麼」下結論。把眼前這件小事做完，做得像樣一點。意義常常是回頭才看得見的，不是想出來的。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，求你讓我今天做的事不落空，工作上有果效。求你叫我身上有勁、心裡踏實，也求你把我該做的擺在我面前。求你也照看我們家那兩個孩子。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_069",
+   "day": 69,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 62,
+    "verse": "1",
+    "full_reference": "Psalms 62:1"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚交托",
+    "#做了很多事",
+    "#安静下来"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "（大衛的詩，照耶杜頓的作法，交與伶長。）我的心默默無聲，專等候神；我的救恩是從他而來。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "rest"
+    },
+    "niv_word_count": 11,
+    "context_note": "這首詩的題記提到耶杜頓，他是大衛設立的聖殿樂長之一。「默默無聲」在原文裡帶有停止掙扎、安靜下來的意味，不是無話可說，而是不再自己想辦法。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "洗完澡還要再回一條工作消息，躺下了又起來把明天的包收好。\n\n你今天已經做得夠多了。神不需要你再表現什麼才肯理你。他要的只是你停一會兒，什麼都不做，安靜地在他那裡待著。救你的從來是他，不是你的效率。你願不願意什麼都先放下，只是坐一會兒？",
+     "action_step": "今晚做完手上這一件就停，別再順手多做一件。剩下的明天有時間。停下來不是懶，是讓身體知道一天有個盡頭，對身體好一點。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我一整天都在趕，求你今晚讓我真的停下來，好好睡一覺。求你保守我的身體不要垮掉，也讓明天的工作順利。求你顧念我的家人，賜他們平安喜樂。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_070",
+   "day": 70,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 16,
+    "verse": "11",
+    "full_reference": "Psalms 16:11"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#提不起劲",
+    "#想要亲近神"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你必將生命的道路指示我。在你面前有滿足的喜樂；在你右手中有永遠的福樂。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "joy"
+    },
+    "niv_word_count": 24,
+    "context_note": "詩篇 16 篇標著「金詩」，是大衛落難時的禱告。「滿足的喜樂」在原文裡近於「喜樂的飽足」，用的是喫飽的意象；「右手」在當時指君王賜福和賞賜的那隻手。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "早上把粥熱了兩遍也沒喫幾口。事情都還在，就是提不起那口勁。\n\n提不起勁的時候，人容易以為是自己出了問題。可喜樂本來就不是從你身上擠出來的。它在神那裡，是他面前的東西，你走近一點就分到一點。他不嫌你今天狀態差，狀態差的人也能被餵飽。今天早上，要不要先到他面前站一會兒，讓他給你一點？",
+     "action_step": "今天別用「打起精神」逼自己。先喫口熱的，把最簡單的一件事做掉，人常常是做著做著才有勁的。提不起勁不是你的錯。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "我的神，這陣子我提不起勁，求你把力氣和喜樂再給我一些。求你醫治我的身體，讓我喫得下、睡得著。工作上的事求你帶領，也求你叫我惦記的那位老同學一切都好。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_070",
+   "day": 70,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Philippians",
+    "chapter": 2,
+    "verse": "3",
+    "full_reference": "Philippians 2:3"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#职场无人赏识",
+    "#被真正看见"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "凡事不可結黨，不可貪圖虛浮的榮耀；只要存心謙卑，各人看別人比自己強。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "humility"
+    },
+    "niv_word_count": 20,
+    "context_note": "腓立比教會里有兩位同工不和，保羅寫這封信時正在監裡。「虛浮的榮耀」指空洞的名聲，字面近於「空的光」。「看別人比自己強」用的是記賬的動詞，意思是把對方算得更高。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "會上她把你做的那部分說成了大家一起完成的。散會以後你笑著走出來，回家路上一句一句在心裡改臺詞。\n\n想爭這口氣，是因為怕自己被抹掉。可你的位置不是靠一句澄清撐住的。神一直看著這件事，誰做了什麼他清清楚楚，用不著你去補一句。把別人看得高一點，不是把自己踩下去；是知道自己已經站得穩，才有餘地這麼做。今晚不用再改那套臺詞了，也不用在心裡排名。你在他那裡是有名有姓的，誰也拿不走！",
+     "action_step": "今晚先別發那條澄清的消息。等兩天，多半就沒那麼想發了。明天有機會，就平平常常地把你做的部分講清楚，不帶情緒。這不是爭，是把事實說明白。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "滿有憐憫的天父，求你赦免我心裡的不服氣，也醫治我被輕看時的難受。求你管住我明天在會上要說的話，別讓我為爭一句而失了分寸。我公婆年紀大了，求你叫他們少受病痛。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_071",
+   "day": 71,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "James",
+    "chapter": 1,
+    "verse": "5",
+    "full_reference": "James 1:5"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#需要智慧",
+    "#放胆求"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你們中間若有缺少智慧的，應當求那厚賜與衆人、也不斥責人的神，主就必賜給他。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "wisdom"
+    },
+    "niv_word_count": 26,
+    "context_note": "雅各書寫給分散各地、正在試煉中的猶太信徒。這裡的「智慧」不是知識多少，而是在難處裡知道怎麼走。「厚賜」原文指單純地給、不夾條件，「不斥責人」則是不翻舊賬、不叫人難堪。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "同一個決定，你想了三天。問了兩個人，說法還不一樣。\n\n我們常覺得這種事去問神有點小題大做，好像信主的人就該自己拎得清。可他不是這樣。你來問，他不嘆氣，也不提你上回選錯的那次，敞開手就給。我們不必先想明白了才敢開口——想不明白，正是開口的時候。",
+     "action_step": "今天不用把決定一次做完。先把最要緊的一個條件挑出來，照它篩一輪，別的條件往後放。真拿不準就再等一天，急著定下來的決定，往往不是最好的那個。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我手上這件事拿不定主意，求你賜我智慧，讓我看得清楚。求你為我開該開的門，關該關的門。也求你叫我這副身子經得起折騰，一家的日子安穩。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_071",
+   "day": 71,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 30,
+    "verse": "5",
+    "full_reference": "Psalms 30:5"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#睡不着",
+    "#长夜未明"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "因為，他的怒氣不過是轉眼之間；他的恩典乃是一生之久。一宿雖然有哭泣，早晨便必歡呼。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "comfort"
+    },
+    "niv_word_count": 24,
+    "context_note": "詩篇三十篇是大衛為獻殿而作的詩。這一節把怒氣與恩典擺在一起比較：一個按「轉眼」計，一個按「一生」計。原文裡的恩典是 chesed，指立約之愛裡那種不撤回的情義。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "夜裡兩點，房間很靜。你已經翻過好幾次身了。眼睛閉著，腦子還醒著。\n\n這樣的夜不是沒有盡頭的。神量過它。他動怒短，短到像一眨眼；他的恩慈長，長到鋪滿一生。你今晚流的眼淚他沒有當作小事，他只是知道它不會一直流下去。哭一整夜的人他見過，第二天早晨的光他也早就備好了。離天亮還有幾個鐘頭，他一直守著。窗臺上有一點路燈的光，枕頭是軟的。你可以睡了。",
+     "action_step": "今晚不用再算還能睡幾個小時。睡不著就安靜躺著，身體歇著也是歇。明天真到撐不住的時候，把最要緊的一件事做完，剩下的往後排一排。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，求你今晚賜我安穩的睡眠，讓我的身體得著修復。也求你叫我的家人夜裡平安，身體康健。明天的事求你為我預備，讓我有力氣一件一件做完。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_072",
+   "day": 72,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 25,
+    "verse": "5",
+    "full_reference": "Psalms 25:5"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#看不清前路",
+    "#寻求方向"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "求你以你的真理引導我，教訓我，因為你是救我的神。我終日等候你。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "guidance"
+    },
+    "niv_word_count": 24,
+    "context_note": "詩篇二十五篇是一首離合體的詩，每節的開頭字母依希伯來文次序排列，大衛在被追逼的處境裡逐字求教導。「引導」原文有帶路同行的意思，不是遠遠指路；「等候」指持續把盼望系在神身上。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "地圖上沒有這一段。工作要不要換，這段關係還要不要走下去，你問了幾個人，得到幾種說法，越問越亂。\n\n你不是沒有方向感的人，只是這一段確實沒有路牌。神知道。他沒有把你放在岔路口就走開，他說他要親自領你——不是站在遠處指一指，是走在前頭，一步一步帶。你不知道下個月會怎樣，他知道。等候不是白等，是他在這段時間裡做事。你今天不必看清全程，跟著他走過今天這一段就夠了。他是救你的神，他不會把你帶丟！",
+     "action_step": "今天先別急著做那個大決定。把三天之內非處理不可的事挑出來，一件一件做，其餘的交給時間。真拿不準的時候，找一個走過類似路的姊妹坐下來聊聊，比自己在心裡繞圈子有用。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，我不知道前面該怎麼走，求你親自為我開路。求你賜我清楚的心思，讓手上的工作順利。我弟弟身上那個老毛病，求你醫好它。若有些門要關上，也求你給我平安去接受。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_072",
+   "day": 72,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Proverbs",
+    "chapter": 12,
+    "verse": "25",
+    "full_reference": "Proverbs 12:25"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚交托",
+    "#提前焦虑",
+    "#被压得很紧"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "人心憂慮，屈而不伸；一句良言，使心歡樂。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "wisdom",
+     "primary_theme": "worry"
+    },
+    "niv_word_count": 16,
+    "context_note": "箴言十二章這一節用了兩幅對照的畫面。「屈而不伸」原文指重擔把人往下壓，壓得人彎著腰直不起來。「良言」直譯是「好的話」，在箴言裡常指按時說出、正合處境的一句。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "一件還沒發生的事，你已經在心裡演了三遍。手機屏幕亮了一下，你先緊張一下，才去看是誰。\n\n我們大概都懂那種感覺：事情沒那麼大，壓在心上卻重得嚇人；說給別人聽，又怕人家覺得小題大做，於是自己扛著，扛到肩膀都塌下去。神沒有笑我們小題大做。他知道這樣彎著腰有多累。所以他沒有先跟我們講道理，他先說話——一句能讓人抬起頭來的話。作為基督徒，我們不是靠自己想開的，是靠他說的那一句。今晚不必先把結果想清楚。他說話的時候，彎著的那個背，慢慢就直起來了。",
+     "action_step": "今晚把還沒發生的事先放一放。真要擔心，給自己十分鐘擔心完，剩下的時間去做點手上的事——洗碗、擦桌子都行，身體動起來，腦子轉得慢一點。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我心裡裝了太多還沒到的事，求你親自挪去這份重擔。求你顧惜我的身體，別讓焦慮傷了健康。求你使我手上的工作平順，也求你恩待我那位剛生完孩子的朋友。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_073",
+   "day": 73,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Zechariah",
+    "chapter": 4,
+    "verse": "6",
+    "full_reference": "Zechariah 4:6"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#身心俱疲",
+    "#圣灵加力"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "他對我說：「這是耶和華指示所羅巴伯的。萬軍之耶和華說：不是倚靠勢力，不是倚靠才能，乃是倚靠我的靈方能成事。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy",
+     "primary_theme": "strength"
+    },
+    "niv_word_count": 33,
+    "context_note": "撒迦利亞書四章的背景是被擄歸回後重建聖殿，工程停滯多年，人力物力都不夠。這句話原是對省長所羅巴伯說的。「勢力」與「才能」指軍事力量與人的本事，「靈」指神自己的作為。"
+   },
+   "devotional": {
+    "structure": "见证",
+    "zh-Hant": {
+     "meditation": "那陣子我每天六點起牀，晚上十一點還在回消息。體檢報告出來，醫生說沒什麼大病，就是太累。\n\n我一直以為撐不撐得住，全看我還剩多少力氣。可那一年最難的幾件事，都不是我硬扛過去的。有一次我實在做不動，只能停下來，結果第二天那件事自己鬆動了。我現在慢慢學著承認：成事的不是我的本事，是他的靈。我還是會累，也還是有做不完的時候。可力氣會見底，他的靈不會。",
+     "action_step": "今天先看一下自己的身體：睡夠了沒有，飯有沒有好好喫。把今天的事砍掉一件，砍那件砍了也不會塌的。累到一個地步，硬撐出來的成果通常也不好。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我實在累了，求你親自加添力量給我。求你醫治我這副疲乏的身子，讓我晚上睡得沉，白天有精神。也求你帶領我手上的工作，叫難處一件件鬆動。求你看顧家裡人，別叫他們跟著我一起累。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_073",
+   "day": 73,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Colossians",
+    "chapter": 3,
+    "verse": "12",
+    "full_reference": "Colossians 3:12"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#总想证明自己",
+    "#被拣选"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "所以，你們既是神的選民，聖潔蒙愛的人，就要存（原文是穿；下同）憐憫、恩慈、謙虛、溫柔、忍耐的心。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "identity"
+    },
+    "niv_word_count": 20,
+    "context_note": "歌羅西書三章用「脫下」「穿上」的比喻講信徒的改變，像換衣服。這裡列出的憐憫、恩慈、謙虛、溫柔、忍耐，在原文裡都是可以穿在身上的品格。保羅先稱他們是蒙愛被揀選的，再說該穿什麼。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "那句話你回了三遍才發出去。刪掉一版又打一版，就想讓對方知道，不是你的錯。\n\n想爭這口氣，多半不是那件事有多要緊，是心裡有個地方需要被承認。神早就承認你了。他揀選你，不是因為你回得漂亮；他愛你，也不看你有沒有贏過那一場。這口氣不爭，你也不掉價——你的價值不是從那裡來的。今晚這一場，能不能就先放著？",
+     "action_step": "今晚先別回那條消息。把手機放下，去洗個熱水澡，明天早上再看那句話，你多半會發現沒那麼嚴重。真要說清楚的事，等心平了再說，反而說得更明白。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，求你壓下我心裡那股不服氣。求你醫治我被扎到的地方，也讓我今晚能睡好。我跟她之間那道牆，求你親手拆掉，別叫誤會越結越深。也求你叫我孩子在學校裡平安。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_074",
+   "day": 74,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 118,
+    "verse": "24",
+    "full_reference": "Psalms 118:24"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#提不起劲",
+    "#低电量"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "這是耶和華所定的日子，我們在其中要高興歡喜！"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "joy"
+    },
+    "niv_word_count": 17,
+    "context_note": "詩篇一百一十八篇是逾越節所唱的讚美詩之一，出自一羣剛脫離危難的人。「所定的」原文指神親手做成、親自安排。這一節接在「匠人所棄的石頭已成了房角的頭塊石頭」之後，說的是轉機來自神。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "鬧鐘響了第三遍，你還躺著。今天要做的事你都知道，就是一件也不想開始。\n\n什麼都不想動的早上，一天就成了一段要熬過去的路：熬到中午，熬到能躺回牀上。可這一天不是憑空冒出來給你熬的。是神做出來的，像手工做的東西，有人在裡頭放了心思。你今天做得好不好，不改變這一點。他沒有要求你精神抖擻地起來，他只是把今天擺在這裡，說這是我給你的。你可以慢一點，做少一點，笑不出來也沒關係。今天的分量不靠你的狀態撐著。要不要先起來，就當是收下他給的這一天？",
+     "action_step": "今天早上把標準放低一點。先做一件最小的事，洗把臉，喝杯溫水，把窗簾拉開。做不動的往後排一排，沒有人規定今天必須做完。狀態差的日子也算數。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我今天沒什麼力氣，求你親自加給我。求你扶住我的身子，讓我今天有精神把手上的事一件件做完。也求你眷顧我的父母，賜他們平安。求你叫我在今天裡還能看見你的好。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_074",
+   "day": 74,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 94,
+    "verse": "19",
+    "full_reference": "Psalms 94:19"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#思绪纷乱",
+    "#说不出口"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我心裡多憂多疑，你安慰我，就使我歡樂。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm/lament",
+     "primary_theme": "comfort"
+    },
+    "niv_word_count": 13,
+    "context_note": "詩篇九十四篇是一首求神伸冤的詩，寫在惡人得勢、義人受欺的日子裡。「多憂多疑」原文指心裡翻來覆去的許多念頭。「安慰」一詞在舊約裡常帶有轉過身來、親自照看的意思。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "今晚不想說話。誰問你怎麼了，你都只回一句沒事。\n\n說不出來的時候，神也不追問。你心裡那些繞來繞去、彼此打架的念頭，他都看得見，不嫌你煩。他的安慰不是把難過按下去，是走到最裡面，把你扶住。今晚一句話都不說也行。他懂的，比你能說出口的還多！",
+     "action_step": "今晚不用勉強自己說話。想安靜就安靜著，早點上牀躺下。真難受的時候，給一個信得過的人發一句在嗎，也夠了。等睡醒了再決定要不要說。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的主，我心裡很亂，說不出來，求你親自看顧。求你安慰我，醫治我心裡的難過，也讓我今晚睡得踏實。那個一直陪著我的朋友，求你厚厚地報答她，叫她自己的難處也有出路。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_075",
+   "day": 75,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Isaiah",
+    "chapter": 61,
+    "verse": "10",
+    "full_reference": "Isaiah 61:10"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#与身体的关系",
+    "#不再被定义"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我因耶和華大大歡喜；我的心靠神快樂。因他以拯救為衣給我穿上，以公義為袍給我披上，好像新郎戴上華冠，又像新婦佩戴妝飾。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/song",
+     "primary_theme": "identity"
+    },
+    "niv_word_count": 50,
+    "context_note": "以賽亞書六十一章是被擄歸回的宣告，先知用婚禮的畫面描寫神的救恩。「衣」與「袍」在原文裡是外穿的禮服，指公開可見的身份。新郎的華冠與新婦的妝飾，都是別人給的，不是自備的。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "出門前又換了一件。鏡子裡左看右看，最後還是換了回來。\n\n我們花很多力氣在別人看得見的那一層，好像那層沒弄好，人就矮一截。可他給我們穿的那件，不在衣櫃裡。救恩和公義，是他親手披上去的，別人奪不走，也不隨年紀變舊。我們的身份不是打扮撐起來的，是他給的。今天穿哪件都行，最要緊的那一件，你早就穿在身上了。",
+     "action_step": "今天出門前不必挑剔到最後一秒，衣服合身、乾淨就好。省下來的時間拿去喫頓像樣的早飯。對身體好一點，比對鏡子好一點更划算，也不必等瘦下來才開始。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，我常拿自己的樣子跟別人比，求你憐憫我。求你顧惜我這個身體，也叫我懂得好好照顧它。求你祝福我今天的工作順利，讓我父母身體安康。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_075",
+   "day": 75,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Philippians",
+    "chapter": 4,
+    "verse": "7",
+    "full_reference": "Philippians 4:7"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#难以入睡",
+    "#基督的平安"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "神所賜、出人意外的平安必在基督耶穌裡保守你們的心懷意念。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "peace"
+    },
+    "niv_word_count": 18,
+    "context_note": "腓立比書四章這一節裡的「保守」原文是軍事用語 phroureo，指士兵在城門口站崗把守。「出人意外」直譯是超過一切心思所能明白的。寫下這句話的時候，保羅人還在牢裡，這句應許接在勸人禱告之後。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "十一點半，燈關了。明天的事在心裡排了一遍又一遍。\n\n有一種平安不是想通了才有的。事情還沒解決，答案也還沒出現，它就先來了。神差它來，像差一個站崗的人，站在你的心思前面，把那些半夜要衝進來的念頭擋在外頭。它不跟你講道理，也不等你先冷靜下來，它只是守著。你翻身的時候它在，你終於睡著的時候它還在。今晚這道門不用你自己頂著。窗簾是拉好的，鐘錶還在走。他派了人在門口。你可以睡了。",
+     "action_step": "今晚睡前把明天的事交出去一件，真放不下的，允許自己明天早上再想。躺下之後別再看手機，屏幕的光會讓腦子以為天還沒黑。睡不著也不算失敗。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，求你今晚賜我平安，讓我睡得沉、睡得久。求你醫治我疲乏的身體，也求你親自處理我放不下的那幾件事。求你眷顧我的家人，叫他們夜裡睡得平安，明天叫我們都有好精神。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_076",
+   "day": 76,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 27,
+    "verse": "14",
+    "full_reference": "Psalms 27:14"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#心里发慌",
+    "#等候得力"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "要等候耶和華！當壯膽，堅固你的心！我再說，要等候耶和華！"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "courage"
+    },
+    "niv_word_count": 20,
+    "context_note": "詩篇二十七篇是大衛在仇敵圍困、軍兵安營的處境裡寫的。「壯膽」與「堅固」在原文裡出自同一組詞，指使人剛強、被扶穩。詩人兩次說要等候，是在危險尚未過去的時候說的。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "心跳得很快。手有點抖，事情還沒發生，身體先怕起來了。\n\n慌的時候，人最想做的是趕緊穩住自己，穩不住就更慌。可堅固你的心這件事，本來就不是你自己做的。是神來做。他不嫌你抖，也不催你。等候不是乾等著，是有一位在這段時間裡扶著你。他抓得比你緊！",
+     "action_step": "心慌起來的時候，手上的事可以先停一停。去倒杯水，站到窗邊看一會兒，讓身體慢下來。真要緊的事，等手不抖了再處理，一個小時之後再看，多半沒有剛才那麼可怕。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我心裡發慌，求你親自安定我。求你護住我的身體，別讓我因為緊張傷了健康。求你叫今天要面對的事順利過去，也求你在我先生的工作上開條路，別讓他一個人扛。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_076",
+   "day": 76,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Hebrews",
+    "chapter": 13,
+    "verse": "5",
+    "full_reference": "Hebrews 13:5"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#孤单",
+    "#神必同在"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你們存心不可貪愛錢財，要以自己所有的為足；因為主曾說：「我總不撇下你，也不丟棄你。」"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "presence"
+    },
+    "niv_word_count": 27,
+    "context_note": "希伯來書十三章這一節引用舊約對約書亞的應許。原文在「不撇下」「不丟棄」兩處連用了幾個否定詞，語氣極強，近乎「我絕不、絕不離開你」。這話原是說給一羣財產被奪、前路不明的信徒聽的。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "週五晚上，羣裡很熱鬧，沒有一條是給你的。你把手機放下，屋子裡只剩冰箱的聲音。\n\n孤獨最難的地方不是沒有人，是不確定誰會留下。我們都被人放開過手——不一定是誰的錯，人就是會走。神知道這件事對人有多傷。所以他把話說得很死：不撇下，不丟棄，一個轉身的餘地都沒給自己留。作為基督徒，我們的安全感不是靠身邊有多少人撐著的。今晚屋裡只有你一個人，可這屋裡不止你一個。",
+     "action_step": "今晚給一個久沒聯繫的人發條消息，問一句最近好不好，不用想開場白。對方回不回都沒關係，先伸手的那個人不喫虧。真的撐不住的時候，說出來不丟人。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "我的神，這陣子我很孤單，求你親自陪著我。求你為我預備幾個能說心裡話的朋友，也求你叫我和家裡人的關係親近起來。求你顧念我的身體，讓我在工作上遇到配合得來的人。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_077",
+   "day": 77,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Hebrews",
+    "chapter": 11,
+    "verse": "6",
+    "full_reference": "Hebrews 11:6"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#怀疑自己",
+    "#专心寻求"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "人非有信，就不能得神的喜悅；因為到神面前來的人必須信有神，且信他賞賜那尋求他的人。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "faith"
+    },
+    "niv_word_count": 32,
+    "context_note": "希伯來書十一章是一份信心名單，寫給一羣信心快要動搖的讀者。「喜悅」原文指被悅納、被認可。這一節把信心拆成兩件事：信有神，並且信他賞賜尋求他的人，後半特別強調神會回應尋找他的人。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "開會的時候你沒說話。想法在心裡過了兩遍，最後想，還是算了，說出來也不一定對。\n\n懷疑自己的人，最容易連神面前也不敢站。總覺得要先變得像樣一點，信心足一點，才配來。可他看重的門檻比你想的低：你信他在，你肯來找他，這就夠了。他不是在挑最優秀的那幾個，他是在等那些還願意走過來的人。而且他從不讓人白來一趟，尋求他的人他必回應。你不用先把自己修好。今天就帶著這個還在懷疑的自己去找他，哪怕只說一句。",
+     "action_step": "今天挑一件你覺得自己不夠格做的事，先做一小步。想請教的人就去問，想報的名就去報。等到自信滿了再開始，那一天多半不會來。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，我常常小看自己，求你赦免我的膽怯。求你堅固我的信心，讓我敢來到你面前。也求你祝福我的工作，賜我夠用的力氣，照顧我父母的身體。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_077",
+   "day": 77,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Ephesians",
+    "chapter": 1,
+    "verse": "7",
+    "full_reference": "Ephesians 1:7"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚赦免",
+    "#难以放过自己",
+    "#反复自责"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我們藉這愛子的血得蒙救贖，過犯得以赦免，乃是照他豐富的恩典。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/doxology",
+     "primary_theme": "forgiveness"
+    },
+    "niv_word_count": 19,
+    "context_note": "以弗所書一章這一節屬於一段長長的頌讚。「救贖」原文 apolutrosis 出自贖買奴隸的場景，指付上贖價換得自由。「赦免」一詞的本義是放走、讓它離開。保羅把這一切都歸在他豐富的恩典之下。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "已經過去很久的一件事，今晚又回來了。你躺在牀上，一句一句重放當時說過的話。\n\n放不下，常常不是因為沒人原諒你，是你自己不肯結案。你心裡有本賬，一到夜裡就翻開，翻到那一頁停住。神那邊的賬是另一種算法。他沒有把你做過的事說成小事——他知道那有多重，重到需要有人付代價來清。可代價已經付了，付的是他兒子的命。這筆賬在他那裡是結清的，不是還欠著的。你今晚還在心裡罰自己，罰的其實是一件早就了結的事。那一頁，今晚就讓它翻過去，好不好？",
+     "action_step": "翻舊賬最容易發生在深夜，那時候人的判斷也最不準。今晚就到這裡，別再往回想了。若真有該道歉的人，明天找個合適的時間說一句，說完就算了了。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "滿有憐憫的天父，求你赦免我做過的那件事，也幫我領受你的赦免。求你醫治我心裡的懊悔，讓我今晚能安穩睡著。我虧欠過的那個人，求你親自補上我補不了的，也叫我爸媽少些病痛。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_078",
+   "day": 78,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 103,
+    "verse": "1",
+    "full_reference": "Psalms 103:1"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#说不出感恩",
+    "#对自己说话"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "（大衛的詩。）我的心哪，你要稱頌耶和華！凡在我裡面的，也要稱頌他的聖名！"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "praise"
+    },
+    "niv_word_count": 16,
+    "context_note": "詩篇一百零三篇開頭，大衛是在對自己的心說話。「我的心哪」原文用的是 nephesh，指整個活著的自己，不只是情緒。「稱頌」一詞本義是屈膝、跪下，帶著承認對方的意思。全詩隨後一一數點神的作為。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "早上打開手機，看完一圈，心裡還是空的。禱告的話說不出來，讀經也讀不進去。\n\n乾涸的時候，人以為得先有感覺才能開口。其實次序常常是反的。你先把心叫回來，對著他說一句話，感覺才慢慢跟上。神不嫌那一句乾巴巴的。他不是靠你的熱情活著的，是他一直在供應你。你數不出十件可謝的事，就先數一件——今天還醒著，還有人惦記你，這也算。就從最短的那一句開始，可以嗎？",
+     "action_step": "今天不用等有感覺才做。挑一件最小的：出門前對神說一句早安，路上留意一件好事，晚飯前謝一句。乾的時候先做著，感覺常常是後到的。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "我的神，這段時間我心裡很乾，求你重新滋潤我。求你叫我身上不缺力氣、精神跟得上，讓我在工作裡還撐得住。也求你叫我們一家和睦，少些無謂的爭執。求你叫我重新嚐到跟你在一起的甘甜。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_078",
+   "day": 78,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Isaiah",
+    "chapter": 51,
+    "verse": "12",
+    "full_reference": "Isaiah 51:12"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#心里害怕",
+    "#有人守着"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "惟有我，是安慰你們的。你是誰，竟怕那必死的人？怕那要變如草的世人？"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "comfort"
+    },
+    "niv_word_count": 34,
+    "context_note": "以賽亞書五十一章是對被擄之民說的安慰。「惟有我」在原文裡是重複強調的說法，語氣近於「是我，正是我」。後半用必死的人與變如草的世人作對照，指出所懼怕的對象本身極其短暫。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "燈已經關了。樓下偶爾有車過去。你聽見自己的心跳。\n\n夜裡怕的那些人和事，白天看起來沒有這麼大。神看它們比你看得還小，像草，一季就過去了。安慰你的是他自己，不是別人捎來的一句話。他不會枯，也不會走。今晚這間屋子他也在，腳步很輕。窗外沒有聲音了，天亮還早。你可以睡了。",
+     "action_step": "今晚睡不著也不用起來忙。讓燈暗著，身體先平躺下來，腦子還轉就讓它轉一會兒。真到了明天，力氣會重新給你，不必今晚先預支。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，求你今晚除去我心裡的懼怕，賜我安穩的睡眠。求你叫我的身體強健，也顧念我掛心的那個人，賜他平安。明天的事求你親自安排，讓我不必怕。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_079",
+   "day": 79,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Philippians",
+    "chapter": 4,
+    "verse": "4",
+    "full_reference": "Philippians 4:4"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#低落",
+    "#在其中而非因为"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你們要靠主常常喜樂。我再說，你們要喜樂。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "joy"
+    },
+    "niv_word_count": 10,
+    "context_note": "保羅寫腓立比書時正在牢裡，這封信卻反覆提到喜樂。「常常」指不分處境。原文動詞是命令的語氣，但落點在「靠主」——喜樂的根據在主裡面，不在環境。腓立比教會當時正有紛爭與逼迫。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "同事在羣裡發了個笑話，你跟著回了個表情，其實一點也不想笑。\n\n有人一提喜樂，我們就緊張，好像被要求裝出高興的樣子。可這句話後面跟著三個字：靠著主。不是靠今天的天氣，不是靠有沒有好消息，也不是靠你此刻的狀態。我們的喜樂是有來源的，來源沒變，喜樂就還在，哪怕今天一點感覺都沒有。提不起勁的日子照樣可以是這樣的日子：手上做著做不完的事，心裡知道那一位在。他沒有要求我們先高興起來，才配走到他跟前。就照現在這個提不起勁的樣子來，他也接。",
+     "action_step": "今天別逼自己表現得開心。該做的事照做，做完一件算一件。中午出去走五分鐘，曬一下太陽。真的沒勁的時候，把當天的要求降到最低，也不算偷懶。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，我最近沒什麼力氣，求你重新給我一點歡喜的心。求你叫我身體撐得住、夜裡睡得夠，工作上不掉鏈子。也求你搭救我那個陷在難處裡的朋友，叫她早點走出來。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_079",
+   "day": 79,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Proverbs",
+    "chapter": 18,
+    "verse": "24",
+    "full_reference": "Proverbs 18:24"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#难以启齿",
+    "#祂垂听"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "濫交朋友的，自取敗壞；但有一朋友比弟兄更親密。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "wisdom",
+     "primary_theme": "friendship"
+    },
+    "niv_word_count": 20,
+    "context_note": "箴言十八章這一節把兩種關係放在一起：交遊廣闊卻淺薄的，與一位極親近的朋友。「親密」一詞與創世記裡描寫夫妻連合的詞同源，指緊緊貼著、不分開，是全句的重點所在。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "通訊錄翻到底，沒有一個名字點得下去。事情不大，就是不知道該跟誰說。\n\n熱鬧和親近是兩回事。貼得近的關係，一輩子沒幾個。可有一位比這些都近——他不是名單最後的備選，他一直在。今晚你想說什麼就說什麼，不必解釋前因後果，他都聽得懂。先跟他說一句吧。",
+     "action_step": "今晚跟神說幾句話，就用平常講話的語氣，不用組織詞句。說完再挑一個真實的人，發條消息約個飯。人和神都需要主動走近，等著別人先開口，多半會等很久。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我心裡有話沒人可說，謝謝你一直聽著。求你為我預備幾個交心的朋友，也讓我做別人可靠的那一個。求你叫我孃家那邊的人都好好的，工作的事也求你帶領順利。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_080",
+   "day": 80,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Matthew",
+    "chapter": 6,
+    "verse": "26",
+    "full_reference": "Matthew 6:26"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#供应不足",
+    "#神必供应"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你們看那天上的飛鳥，也不種，也不收，也不積蓄在倉裡，你們的天父尚且養活牠。你們不比飛鳥貴重得多嗎？"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/teaching",
+     "primary_theme": "provision"
+    },
+    "niv_word_count": 31,
+    "context_note": "馬太福音六章屬於登山寶訓論憂慮的一段。耶穌用天上的飛鳥作論證：飛鳥不耕不藏，天父仍養活牠們。「貴重」在原文裡帶有價值高出許多的意思。當時聽衆多為加利利的農人和漁民，生計全看天時。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "月底了，你把幾張賬單排在一起算，算完心裡還是發緊。房租、保險、下個月要交的那一筆。\n\n錢的事最容易讓人覺得孤立無援，好像全世界只剩你在算。神不是在天上看著你算。他每天養活那些不會存糧的雀鳥，一隻都沒餓死。他既然記得牠們，就不會把你漏掉——在他眼裡，你比牠們要緊得多。今天這一份夠用的，他會給你！",
+     "action_step": "今天花二十分鐘把這個月的開銷理清楚，該省的省，該談的談。往後半年的缺口先別急著在今天補上。錢的事需要計劃，不需要在半夜反覆演算。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，求你供應我這個月的需用，讓房租和該付的賬都有著落。求你祝福我的工作，賜我穩定的收入和健康的身體。也求你擔待我爸媽那邊的開銷，別叫他們為錢受苦。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_080",
+   "day": 80,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 34,
+    "verse": "18",
+    "full_reference": "Psalms 34:18"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#心碎",
+    "#被神看见"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "耶和華靠近傷心的人，拯救靈性痛悔的人。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "comfort"
+    },
+    "niv_word_count": 21,
+    "context_note": "詩篇三十四篇的題記說，這是大衛在亞比米勒面前裝瘋逃命之後所作。這一節裡的「傷心」直譯是心被壓碎的人，「靈性痛悔」指靈裡被壓垮。全詩從歡呼起頭，卻停在最低處的人身上。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "同事問你今天怎麼這麼安靜，你說有點累。其實是一整天都在忍著，忍到下班，忍到進門把門關上。\n\n難過的時候，我們常先審自己一遍：這點事至於嗎，別人比我難多了。審著審著，連哭都覺得沒資格。神那邊沒有這道審覈。他靠近傷心的人，不附帶條件，也不先問事情大不大。碎了就是碎了，他認這個。我們不需要先把難過說得有道理，才配被安慰。今晚不用再忍了。他不是站在門外等你整理好——你關上的那扇門，他在裡面。",
+     "action_step": "今晚不用向誰交代你為什麼難過。找一件讓身體舒服的小事做，熱水澡、一碗熱湯、早點上牀都好。真想哭就哭出來，忍著不會讓事情變小，只會讓人更累。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的主，我今天很難過，求你親自安慰我。求你醫治我心裡被壓傷的地方，也讓我今晚能睡下去。求你看顧我家裡人，別叫他們為我擔心。也求你顧念那個讓我難過的人，叫我們之間能有出路。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_081",
+   "day": 81,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "James",
+    "chapter": 3,
+    "verse": "13",
+    "full_reference": "James 3:13"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#需要智慧",
+    "#想成为温柔的人"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你們中間誰是有智慧有見識的呢？他就當在智慧的溫柔上顯出他的善行來。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "wisdom"
+    },
+    "niv_word_count": 25,
+    "context_note": "這封信的讀者是流散在外的猶太信徒，教會里正為誰更有見識爭論不休。這一節的「溫柔」原文是 prautes，指有力量卻不逞強的馴良。雅各要人拿行為來驗智慧，不是拿言辭。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "一件事拖了三天還沒定。想問人又怕被笑，自己翻來覆去地想，越想越沒底。\n\n神給的智慧，不是讓你一下子看清全局，是先讓你心裡鬆一鬆。他不催你，也不嫌你慢。你不必先想出一個漂亮的答案，才配來求他。今天先照他給的那一點亮光走一步，剩下的他管。",
+     "action_step": "今天那件拿不定的事，別急著一次定完。先做能做的那一小步，剩下的等明天再說。問人也不丟人，你不是什麼都得自己扛。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我有一件事拿不定主意，求你給我看得清的眼光，也求你帶著我一步一步走。求你保守我身體有力氣，工作上的難處能順利過去，也求你眷顧我的父母，讓他們身子硬朗。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_081",
+   "day": 81,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Matthew",
+    "chapter": 18,
+    "verse": "22",
+    "full_reference": "Matthew 18:22"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚赦免",
+    "#被人辜负",
+    "#放下怨怼"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "耶穌說：「我對你說，不是到七次，乃是到七十個七次。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/teaching",
+     "primary_theme": "forgiveness"
+    },
+    "niv_word_count": 17,
+    "context_note": "這句話是回答彼得的：弟兄得罪我，我該饒恕他幾次，到七次可以嗎？猶太拉比當時教人饒恕三次，彼得已經加了一倍。耶穌答的「七十個七次」不是新的次數，是把計數這件事整個取消。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "有件事你已經翻過很多遍了。白天忙起來還好，一到晚上，那句話、那個眼神又回來了。\n\n神從沒要求你裝作不疼。他知道那件事有多重，也知道你不是沒試過放下。饒恕不是你一個人咬著牙去夠的高度，是他先這樣待了你——你欠的那一筆，他沒有記在賬上。他也沒有站在遠處催你，他願意陪你慢慢來，一年也好，十年也好。今晚不必逼自己做成什麼，只把這件事的重量先交給他，好不好？",
+     "action_step": "今晚先不去想原不原諒的事。那個人的消息如果又跳出來，可以先不回。給自己泡杯熱的，早點躺下，這件事明天神還在，你也還在。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，有一件事我一直放不下，求你親自醫治那個傷口，也求你替我擔我擔不動的那一部分。求你看顧那個傷過我的人，也求你保守我今晚睡得安穩，明天有力氣過日子。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_082",
+   "day": 82,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Proverbs",
+    "chapter": 4,
+    "verse": "7",
+    "full_reference": "Proverbs 4:7"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#看不清前路",
+    "#放胆求"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "智慧為首；所以，要得智慧。在你一切所得之內必得聰明（或譯：用你一切所得的去換聰明）。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "wisdom",
+     "primary_theme": "wisdom"
+    },
+    "niv_word_count": 15,
+    "context_note": "箴言第四章是父親傳給兒子的話，說這話的父親又是從自己父親那裡學來的，三代相傳。「要得智慧」的動詞有購買、置產的意思，指人肯拿實在的代價去換。全章圍繞一條路的比喻展開。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "兩個選擇擺在那兒，各有各的道理。你問了幾個人，答案還不一樣，最後還是自己坐在那裡，一遍遍地比。\n\n神不像我們想的那樣，非要考你一考。他不是把答案藏起來看你能不能猜中，他是巴不得你來問。你不用先把自己整理成一個清醒有主見的人，才好開口。慌著的時候可以問，問得笨也可以問。他給的多半不是一整張地圖，是腳底下的這一步——夠你今天走。等你走到下一個路口，他還在。今天早上先把這件事說給他聽，能不能？",
+     "action_step": "今天要定的那件事，先只定最急的一半。另一半可以放到週末，或者等有人給你新的消息再說。拿不準的時候慢一點，不是拖延，是穩當。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，我今天要做一個決定，可我心裡沒底。求你把智慧賜給我，讓我看清哪一條是你要我走的路。也求你顧念我家裡人，讓他們身子康健，也求你叫我手上的工作有進展。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_082",
+   "day": 82,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 107,
+    "verse": "20",
+    "full_reference": "Psalms 107:20"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#睡不着",
+    "#祂医治"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "他發命醫治他們，救他們脫離死亡。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "healing"
+    },
+    "niv_word_count": 13,
+    "context_note": "詩篇一百零七篇是被擄歸回之人的感恩詩，全篇分四段，每段講一羣陷在絕境裡的人：迷路的、被囚的、患病的、遇風浪的。這一節屬於患病那一段，「發命」一詞指君王下令，命令一出，事就成了。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "房間已經安靜下來了。樓上那戶人家的動靜停了，水管裡最後一點水聲也過去了。窗外的路燈還亮著。\n\n白天有太多要修的東西。這裡疼一點，那裡不太對勁，工作上的事還懸著，誰都沒空細看你一眼。神不是這樣看你的。他知道你身上哪一處在疼，也知道那疼是從什麼時候開始的。你沒說出來的那些，他一樣數得清。他不需要你先說清楚，也不需要你今晚就好起來。醫治在他手裡，快也好慢也好，都由他定，不由你熬。這一夜，你不用替他值班。他一句話就夠了，你可以睡了。",
+     "action_step": "今晚的事，做到這裡就夠了。剩下的明天早上再看也來得及，它跑不掉。你今天已經很盡力了，這會兒歇下來，不算偷懶。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，我身上這些不舒服，你都知道。求你醫治我，也讓我今晚能睡得沉一點。求你醫治我父母身上的老毛病，也求你顧惜我認識的那位正在病中的朋友，叫他早日好起來。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_083",
+   "day": 83,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "James",
+    "chapter": 1,
+    "verse": "3",
+    "full_reference": "James 1:3"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#怀疑自己",
+    "#软弱中得力"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "因為知道你們的信心經過試驗，就生忍耐。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "perseverance"
+    },
+    "niv_word_count": 10,
+    "context_note": "雅各書開頭寫給分散在外的信徒，他們正因信仰受排擠。這裡的「試驗」原文 dokimion，指金屬提煉時的驗純，重點在驗過之後留下的成色。「忍耐」不是忍氣吞聲，是在重壓底下站住不挪。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "一件事做砸了，晚上躺下開始覆盤。是不是我不行，是不是別人早就看出來了。\n\n我們常常把「懷疑自己」當成一個判決，好像它一出現，事情就定了。可神不是照著我們的自我評價來定我們的。他看得見你昨天沒放棄的那一次，也看得見你今天還願意起來。我們的信心從來不是一次成型的，是被日子一點一點磨出來的。你覺得自己最不行的這一段，正是他做工最深的一段。",
+     "action_step": "「我不行」這個念頭今天要是又冒出來，不用跟它辯。手上那件事照常做，做完了就算數。評價自己這件事，可以先交給別人和神，你只管把今天過完。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，我這陣子常常懷疑自己。求你堅固我的心，讓我在做事上有把握，也求你帶領我工作上的這一關。求你扶住我身邊那位正在難處中的朋友，也求你讓我家裡平安順遂。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_083",
+   "day": 83,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Hebrews",
+    "chapter": 10,
+    "verse": "24",
+    "full_reference": "Hebrews 10:24"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#身心俱疲",
+    "#有人守着"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "又要彼此相顧，激發愛心，勉勵行善。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "community"
+    },
+    "niv_word_count": 14,
+    "context_note": "希伯來書寫給一羣被逼得想退回舊信仰的信徒，作者擔心他們不再聚會。「彼此相顧」的動詞有仔細端詳、放在心上看的意思；「激發」一詞原指尖銳的刺激，在這裡被用作善意的推動。"
+   },
+   "devotional": {
+    "structure": "见证",
+    "zh-Hant": {
+     "meditation": "那陣子我下班回家，鞋都懶得擺好，倒在沙發上就不想動了。誰的消息都不想回。\n\n有個姊妹隔三差五給我發一句話，沒什麼大道理，就問我喫了沒有。那是神沒有把我一個人扔在那裡。我自己撐不住的時候，他就藉著別人的手託我一把。現在我也學著這樣去問別人一句。日子還是累，可我不再覺得是一個人在過。",
+     "action_step": "有力氣的話，給那個最近沒什麼消息的朋友發一句問候。沒力氣也沒關係，明天再說。人和人之間的暖，很多時候就是一句隨口的問候。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，這幾天我累得不太想說話。求你給我身體的力氣，也求你把合適的人放在我身邊。求你賜福給我那幾位常常關心我的朋友，叫他們平平順順，家裡也順當。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_084",
+   "day": 84,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Proverbs",
+    "chapter": 16,
+    "verse": "20",
+    "full_reference": "Proverbs 16:20"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#学习交托",
+    "#倚靠神的人有福"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "謹守訓言的，必得好處；倚靠耶和華的，便為有福。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "wisdom",
+     "primary_theme": "trust"
+    },
+    "niv_word_count": 18,
+    "context_note": "箴言十六章多次講人的籌算與耶和華的定奪，這一節把兩件事並在一起：留心聽教訓的得著好處，投靠耶和華的得著有福。「倚靠」的動詞 batach 有把全身重量壓上去的意思，不是心裡同意而已。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "出門前你把包翻了三遍，鑰匙、充電線、明天要交的東西。腦子裡還排著誰該幾點到、哪一步不能出岔。\n\n你把這些都記著，是因為你怕漏掉一個環節，整件事就塌了。可你不是這個家、這個項目的地基。神才是。他不用你替他熬著眼睛把一切盯住，也不會因為你今天忘了一件事就撤手。你手裡能握住的本來就有限，這不是你的失職，是你本來就是個人。今天你可以少攥一點，那件最沉的事，交在他手上也塌不了。倚靠他的人有福，這話說的就是你，從今天早上起就算數！",
+     "action_step": "今天挑一件本來該你盯著的事，交給別人去做，做得跟你不一樣也別去改。你不在場，事情也照樣能成。省下來的那點力氣，留給你自己。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我總想把每件事都安排妥當，心裡放不下。求你替我掌管那些我管不了的事，也求你賜我工作順利、身體健康。求你叫我們家裡少些拌嘴，各人都好好的，晚上能安心喫頓飯。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_084",
+   "day": 84,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Nahum",
+    "chapter": 1,
+    "verse": "7",
+    "full_reference": "Nahum 1:7"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#没人看见",
+    "#被神看见"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "耶和華本為善，在患難的日子為人的保障，並且認得那些投靠他的人。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "refuge"
+    },
+    "niv_word_count": 20,
+    "context_note": "那鴻書寫在尼尼微城即將傾覆之前，通篇幾乎都在宣告刑罰。這一節夾在其中，像風暴裡的一處避所。「保障」原指山間的堅固堡壘；「認得」不是知道有這個人，是承認、看顧、放在心上。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "一個人喫完晚飯，碗還泡在池子裡。手機翻了兩輪，沒有一條是真要跟你說話的。\n\n我們都有過這樣的晚上，覺得自己在誰的名單上都排不進前面。可神認得投靠他的人——不是記個名字，是把你放在心上。你今晚沒有被漏掉。我們不必先熱鬧起來，才配被他記著。",
+     "action_step": "不用勉強自己今晚去找人說話。想到誰就給誰發一句，沒人回也不代表什麼。真覺得悶，就出門走十分鐘，風一吹人會松一點。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "我的神，最近我覺得很孤單，求你讓我知道你在。也求你帶一兩個真心的人到我身邊，讓我有可以說話的地方。求你顧念我的父母，叫他們身子平安，也求你在工作上給我開條路出來。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_085",
+   "day": 85,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Habakkuk",
+    "chapter": 3,
+    "verse": "19",
+    "full_reference": "Habakkuk 3:19"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#清晨无力",
+    "#低电量"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "主耶和華是我的力量；他使我的腳快如母鹿的蹄，又使我穩行在高處。這歌交與伶長，用絲絃的樂器。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/song",
+     "primary_theme": "strength"
+    },
+    "niv_word_count": 34,
+    "context_note": "哈巴谷書前兩章是先知向神的詰問，第三章轉成一首禱歌，末了這一節是全書的結尾。母鹿的蹄能在陡峭巖壁上穩住不滑；「高處」在舊約常指險峻的戰地。句末的題記表明這首歌本是會衆唱的。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "鬧鐘響了三次才起來。腰是酸的，眼睛睜不太開，一天還沒開始就已經在盼著晚上。\n\n力氣這件事，你早就知道自己不夠。神沒有裝作沒看見，也不打算靠你硬撐。他給的力氣常常不是一整天的份量，是剛好夠走這一段的。你今天不必跑得比誰快，站得穩就好。這一點力氣不是你從自己身上擠出來的，是他一路遞給你的。",
+     "action_step": "別把今天的行程排滿。中間留半小時什麼都不做，坐著發呆也行。累的時候少做一件事，不是懶，是讓身體明天還能用。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我一點力氣都沒有。求你親自加添我的體力，讓我把該做的事做完，也求你叫我身子結實一點。求你照顧我家裡的老人，也求你讓我今天遇見的人都平順。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_085",
+   "day": 85,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Matthew",
+    "chapter": 5,
+    "verse": "4",
+    "full_reference": "Matthew 5:4"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚交托",
+    "#说不出口",
+    "#心碎"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "哀慟的人有福了！因為他們必得安慰。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/beatitude",
+     "primary_theme": "comfort"
+    },
+    "niv_word_count": 10,
+    "context_note": "登山寶訓開頭的八福，是耶穌對著一羣受壓的加利利百姓說的。「哀慟」用的是最重的一個詞 pentheo，指喪親那種壓不住的悲傷。「必得安慰」是被動語氣，安慰的那一位是神自己。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "別人問你一句怎麼了，你打了半行字又刪掉，最後回了個沒事，然後把手機扣在桌上。\n\n神從不催你把難過講清楚。他也不覺得你這樣是不成熟、不夠屬靈。他把哀慟的人放在有福的那一列裡，不是因為眼淚有什麼功效，是因為他打定主意要親自來安慰這些人。安慰不是讓你趕緊好起來，是有一位不嫌你這個樣子，肯一直守著。他不怕你今晚一句話也說不出來。要不要就這樣，把沒說出口的那些，交在他跟前？",
+     "action_step": "今晚難過就難過著，不用逼自己想開。要緊的話明天再說，今晚誰的消息都可以先欠著。洗個熱水澡，讓身體先暖過來。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的主，我心裡難受，說不上來為什麼。求你親自安慰我，也求你把那塊一直沒有長好的傷補起來。求你叫我今晚能睡踏實，也求你叫我家裡人平平安安，叫我明天還有力氣。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_086",
+   "day": 86,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "James",
+    "chapter": 3,
+    "verse": "17",
+    "full_reference": "James 3:17"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#学习分辨",
+    "#寻求平安"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "惟獨從上頭來的智慧，先是清潔，後是和平，溫良柔順，滿有憐憫，多結善果，沒有偏見，沒有假冒。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "discernment"
+    },
+    "niv_word_count": 29,
+    "context_note": "雅各在這一段裡把兩種智慧對照：一種出於嫉妒與結黨，一種從上頭來。他一連用了七個形容詞描述後者，頭一個「清潔」指沒有摻雜的動機，末一個「沒有假冒」原指不戴面具演戲。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "同一件事，你心裡有兩個聲音。一個催你趕緊定，一個說再等等。\n\n神給的那一種，通常不帶著那股急。它不逼你算計，反倒讓人心裡平下來，對自己也寬一點。哪一頭讓你更容易憐憫人，哪一頭就更像是從他那裡來的。今天早上，你肯不肯先停一停，讓他來定？",
+     "action_step": "今天遇上難定的事，先看看自己是不是在急。急著定下來的時候，多半是怕，不是清楚。可以等到下午再說，等心平了，路常常自己就顯出來了。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，求你用從你而來的智慧引導我，別叫急躁牽著我走。求你使我手頭的事有清楚的方向，身體也有力氣。求你祝福我的同事，也叫我家裡和和氣氣。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_086",
+   "day": 86,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 27,
+    "verse": "4",
+    "full_reference": "Psalms 27:4"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#难以入睡",
+    "#安然居住"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "有一件事，我曾求耶和華，我仍要尋求：就是一生一世住在耶和華的殿中，瞻仰他的榮美，在他的殿裡求問。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "belonging"
+    },
+    "niv_word_count": 42,
+    "context_note": "詩篇二十七篇前半是信靠的宣告，後半轉為急切的呼求。大衛說的「住在殿中」並非指職分，那時聖殿尚未建成，他要的是長久留在神面前。「瞻仰榮美」一詞有久久注視、看不夠的意思。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "枕頭翻了一面，還是不困。牀頭的時鐘走得很慢，看一眼，才過了六分鐘。\n\n想要的東西數起來很長：一份穩的工作，一個不吵的家，身體少出點毛病。夜裡最想的那一件，其實是有個地方可以待著，不用表現，也不會被趕出去。神那裡就是這樣的地方。他沒有給你排號，也沒有嫌你來得太頻。這一夜你什麼都不用交代。他的門開著。你可以睡了。",
+     "action_step": "今晚睡不著也不算什麼大事。躺著歇也是歇，眼睛閉著就好。明天該做的事，明天自然有明天的力氣；這一夜是白送的，不用拿什麼換。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我又是一夜睡不好，求你安定我的心，讓我沉沉睡去。求你叫我身上的痠痛緩一緩，也求你使我明天上班時頭腦清楚。求你保守我父母，叫他們出入平安。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_087",
+   "day": 87,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Proverbs",
+    "chapter": 17,
+    "verse": "22",
+    "full_reference": "Proverbs 17:22"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#提不起劲",
+    "#内里疲乏"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "喜樂的心乃是良藥；憂傷的靈使骨枯乾。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "wisdom",
+     "primary_theme": "joy"
+    },
+    "niv_word_count": 15,
+    "context_note": "箴言常把身心當作一體來講。這一節的「良藥」原文更接近痊癒本身，也有人譯作良好的治療；「骨枯乾」是當時形容人從裡面被掏空的說法，骨頭在舊約裡常代表一個人最深處的力量。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "事情不多，也不算難，可就是不想動。手機刷了半小時，一件正事沒幹，人還更空了。\n\n我們容易在這種日子裡怪自己：別人都好好的，怎麼就我提不起勁。可神從來沒有要求我們隨時高高興興。喜樂本來就是他給的，不是我們擠出來的表情。我們也會有乾枯的季節，那不是信心出了問題。他知道你現在裡頭是空的，也知道空了要怎麼補。這樣的日子裡，他不催你振作，他先來餵你——一點點地，把力氣還給你。",
+     "action_step": "不用等有心情才開始。挑一件最小的事做完，洗個碗，回一封郵件，就算數了。做不動的時候，出去曬五分鐘太陽，也比逼自己強。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "我的神，近來我提不起勁，做什麼都覺得沉。求你把喜樂重新放回我心裡，也求你養我的身體，讓我睡得夠。求你叫我該做的事能一件件了結，也求你叫我一家和樂。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_087",
+   "day": 87,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Job",
+    "chapter": 1,
+    "verse": "21",
+    "full_reference": "Job 1:21"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚交托",
+    "#说不出感恩",
+    "#耗尽了"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "說：「我赤身出於母胎，也必赤身歸回；賞賜的是耶和華，收取的也是耶和華。耶和華的名是應當稱頌的。」"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "narrative",
+     "primary_theme": "grief"
+    },
+    "niv_word_count": 32,
+    "context_note": "約伯記開篇，約伯在一天之內失去牲畜、僕人和十個兒女，這句話是他撕裂外袍、伏在地上時說的。「賞賜」與「收取」在原文是同一句式的對仗，語氣不是解釋苦難，是把兩頭都歸給神。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "一天下來什麼大事都沒發生，可你就是空。鍋碗洗完了，人坐在燈底下，忽然覺得手裡好像什麼也沒剩。\n\n這種空不必解釋成不知足。有些東西確實是走了——年紀、機會、某個人、某一段還沒來得及過完的日子。神沒有假裝那些都不算數，也沒有站在旁邊說你該謝恩。他知道失去是真的失去。有人在什麼都沒有了的地方，還能開得了口。那不是因為他想通了什麼，是因為那一位還在那裡，走的東西他都數過，留下的這個你，他也數著。今晚你說不出感謝也沒關係，他不靠這個才肯守著你。",
+     "action_step": "今晚不用給這一天做個總結。累就是累，空就是空，不必先想明白才準去休息。有些日子本來就只能這樣過完。熱水袋放腳邊，剩下的事明天再看。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，我裡頭空落落的，也說不清缺了什麼。求你自己來充滿我，也求你補回那些我失去的。求你與我的家人同在，也醫治我身邊正在難過的那位朋友，再給我明天重新起來的心力。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_088",
+   "day": 88,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Genesis",
+    "chapter": 1,
+    "verse": "3",
+    "full_reference": "Genesis 1:3"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#心里发暗",
+    "#渐渐明亮"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "神說：「要有光」，就有了光。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "narrative",
+     "primary_theme": "light"
+    },
+    "niv_word_count": 11,
+    "context_note": "創世記第一章的記述有固定節奏：神說、就有了、神看著是好的。第三節是第一次「神說」，希伯來文裡從命令到成就中間沒有任何過程，光不是從什麼材料造出來的，是被話語喚出來的。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "天還沒亮透就得起來。眼睛還睜不開，腦子裡已經開始排今天的事，一件接一件。\n\n有些早晨你是靠慣性撐起來的，不是靠盼望。可你今天要面對的不是一片沒人管的黑。那位一開口黑暗就退開的神，今天照樣在說話。他不需要先看見你的狀態好不好，才決定給不給你光。你今天要走的每一步，他都先到了。你不是自己去照亮這一天的，是他先照亮了你。今天早上，光已經給你了！",
+     "action_step": "今天早上別一睜眼就看手機。先去把窗簾拉開，讓光進來，站一會兒再開始。第一件事做什麼，常常決定這一天是被推著走還是你自己走。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，今天早上我起不來勁，求你把力氣加給我。求你使我今天做事有條理，把該做的做完。也求你照看我的父母，願他們身體康健，讓我們一家都好好的。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_088",
+   "day": 88,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "John",
+    "chapter": 14,
+    "verse": "18",
+    "full_reference": "John 14:18"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#孤单撑着",
+    "#神必同在"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我不撇下你們為孤兒，我必到你們這裡來。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/farewell discourse",
+     "primary_theme": "presence"
+    },
+    "niv_word_count": 11,
+    "context_note": "這句話出自最後晚餐後的臨別講論，耶穌正告訴門徒他要走了，屋裡人心惶惶。「孤兒」一詞在當時指失去依靠、無人代其說話的人。「我必到你們這裡來」用的是現在時態，說的是必然要發生的事。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "一整晚沒跟人說上話。想找人又覺得算了，說了也無非是添別人的麻煩。\n\n我們心裡都藏著一種怕：真到了最難的時候，還是隻剩自己。神知道我們有這個怕，所以他索性把退路堵死了——他不會把我們丟在那裡不管。感覺上像是被撇下了，那感覺是真的，可它不是事實。今晚你這裡不是隻剩你一個人。他正在往你這裡來。",
+     "action_step": "實在不想說話，那就不說。給一個人發個表情、點個贊都算數。真正的難處不用今晚講清楚，等哪天有力氣了再講，也來得及。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，我今晚悶得很，也不想跟人說。求你自己陪著我，讓我知道我不是一個人。求你修復我和某些人之間的關係，也求你叫我父母身子康健，家裡和睦。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_089",
+   "day": 89,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 31,
+    "verse": "24",
+    "full_reference": "Psalms 31:24"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#等了很久",
+    "#看不到结果"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "凡仰望耶和華的人，你們都要壯膽，堅固你們的心！"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm/lament",
+     "primary_theme": "waiting"
+    },
+    "niv_word_count": 17,
+    "context_note": "詩篇三十一篇是大衛在被追捕、被熟人出賣時寫的求告詩，中間幾段幾乎是絕望的語氣。末了這一節忽然轉向衆人，從個人的哀求變成對會衆說的話。「堅固你們的心」原意是使心剛強。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "又是一個沒有消息的早上。郵箱刷新了兩次，沒有回覆。那件事你已經等了大半年，問也不好意思再問。\n\n等這件事最磨人的地方，是你不知道還要等多久，也開始懷疑自己是不是等錯了方向。神並沒有轉過身去做別的事。他做事常常不按我們的日程表來，慢，但沒有停。你這段看不見動靜的日子，不是空白，是他在別處先把路鋪好。壯膽不是叫你把牙咬緊，硬撐到有結果那天。是他把膽量給你，一天一天地給，夠你今天再等一天。今天你只管把手上的事做好，結果那一部分，交給他管。",
+     "action_step": "那個頁面今天就別再刷了。把注意力放回手上能做的事，做一件是一件。等的時候還能好好喫飯、好好睡覺，本身就是一種本事。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，我等的那件事到現在還沒有著落，心裡很沉。求你親自成就它，也求你在等的日子裡托住我。求你使我做事有果效、身子強健，也求你記念我父母，願他們安然無恙。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_089",
+   "day": 89,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 37,
+    "verse": "7",
+    "full_reference": "Psalms 37:7"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#停不下来",
+    "#被比较淹没"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你當默然倚靠耶和華，耐性等候他；不要因那道路通達的和那惡謀成就的心懷不平。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "rest"
+    },
+    "niv_word_count": 30,
+    "context_note": "詩篇三十七篇是一首字母詩，逐句勸人不要因惡人得勢而焦躁。「默然」原意是安靜下來、不出聲；「耐性等候」的動詞帶有輾轉期待的意味，不是無所謂的等，是把話嚥下去、把事交出去的等。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "十一點了還在回消息。手停不下來，好像一鬆就會被落在後面。\n\n讓你停不下來的，多半不是事情本身，是怕。怕別人比你快。神沒有把你放在一場跟人比的賽裡。他手裡握著結局，你的那一份不會被誰搶走。今晚就讓它停在這兒，剩下的明天再動，行不行？",
+     "action_step": "今晚定一個點，比如十點半，過了這個點就不再看工作的消息。手上的事做不完是常態，不是你不行。累到極限再停，身體會記仇的。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我手上的事一件接一件，心裡繃得很緊。求你讓我今晚睡個好覺，也求你把我放不下的那些事接過去。求你叫我工作上的壓力減輕，也求你叫我家裡幾口人都康健，日子安穩。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_090",
+   "day": 90,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "2 Corinthians",
+    "chapter": 9,
+    "verse": "8",
+    "full_reference": "2 Corinthians 9:8"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#供应不足",
+    "#神必供应"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "神能將各樣的恩惠多多地加給你們，使你們凡事常常充足，能多行各樣善事。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/appeal",
+     "primary_theme": "provision"
+    },
+    "niv_word_count": 26,
+    "context_note": "保羅寫這段是為耶路撒冷教會募捐，收信的哥林多人並不富裕。「充足」用的是 autarkeia，當時哲學家用它指人自給自足，保羅卻把這充足的來源整個挪到神身上。這封信裡他反覆講的是神先給，人才拿得出。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "月底了，你又打開那個記賬的頁面。房租、還款、給爸媽的那一筆，算完只剩一個不太好看的數。\n\n最難受的不是不夠，是不知道下個月夠不夠。神知道你算到幾點睡的。他從來不是掐著剛好那一點給你，他給的向來是夠用還有餘。他也不等你把日子過好了才肯管。先把這個月的難處一樣一樣告訴他，怎麼樣？",
+     "action_step": "最要緊的那筆開銷先安排好，剩下的等發了工資再說。也別因為省錢就不喫早飯——身體垮了才是最貴的。錢緊的日子誰都有過。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，這個月的開銷壓得我發慌，求你供應我們家所需用的。求你使我工作穩當，收入夠用，也求你扶持我父母的身體，不叫他們為錢操心。求你也憐恤我身邊手頭緊的朋友。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_090",
+   "day": 90,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Isaiah",
+    "chapter": 43,
+    "verse": "4",
+    "full_reference": "Isaiah 43:4"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#难以相信被爱",
+    "#靠成就定义自己"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "因我看你為寶為尊；又因我愛你，所以我使人代替你，使列邦人替換你的生命。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "self-worth"
+    },
+    "niv_word_count": 28,
+    "context_note": "以賽亞書四十三章是對被擄到巴比倫的以色列說的，他們當時是戰敗的俘虜，在列國眼裡一文不值。「寶」與「尊」兩個詞原用於貴重的財物；神在他們最沒有價值的時候，用這兩個詞稱呼他們。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "燈已經關了一半，房間裡只剩牀頭那一盞。樓下最後一輛車開過去，聲音遠了。\n\n躺下來的時候，白天沒做好的那些事就浮上來。哪句話說重了，哪件事又擱下了，今天好像什麼都沒做成。神看你，不是從這張清單上看的。你今天是什麼樣，他都稱你為寶貴。這話不是因為你爭氣才說的，是他先定了，你什麼都沒做的時候也算數。你今晚不必替自己辯解，也不必先把明天想明白。這一夜不用你操心。你可以睡了。",
+     "action_step": "今晚到這裡就可以了。沒回的消息、沒做完的事，天亮以後再說也一樣。你已經在這一天裡盡了力，剩下的時間是留給你歇的，不是留給你補的。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，夜深了我還靜不下來，求你讓我安然入睡。求你除去我睡不好的毛病，也求你叫我心裡明白，在你那裡我是寶貴的。也求你眷顧我家裡人的身體，為我預備明天的路。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_091",
+   "day": 91,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Malachi",
+    "chapter": 4,
+    "verse": "2",
+    "full_reference": "Malachi 4:2"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#清晨无力",
+    "#祂医治"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "但向你們敬畏我名的人必有公義的日頭出現，其光線（原文是翅膀）有醫治之能。你們必出來跳躍如圈裡的肥犢。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "healing"
+    },
+    "niv_word_count": 31,
+    "context_note": "瑪拉基書是舊約最後一卷，寫在被擄歸回之後，聖殿重建了，日子卻照舊灰暗。「公義的日頭」是當時近東常見的帶翼日輪意象；「光線」原文作「翅膀」，指日光張開如翼，帶下醫治。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "鬧鐘響了第三遍，人還是坐在牀沿，眼睛睜著，身上一點力氣都調不上來。\n\n我們常以為這一天要靠自己撐起來。可天亮從來不是我們做的。那位像日頭一樣升起來的神，把光鋪到牀邊，醫治就在光裡。今天不必先有力氣才敢起身——力氣是他一路給的。",
+     "action_step": "今天上午先別排滿。把最要緊的那一件做掉，其餘的往後挪一挪。早飯哪怕只喫兩口，也比空著肚子出門強。起不來的早晨誰都有，不是你不夠努力。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，我今天早上實在提不起勁，求你把力氣一點一點加給我，讓身上的乏力過去。工作上的事求你開路，也求你醫治我媽媽的舊傷，讓她不再夜裡疼醒。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_091",
+   "day": 91,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "2 Corinthians",
+    "chapter": 1,
+    "verse": "5",
+    "full_reference": "2 Corinthians 1:5"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#说不出口",
+    "#难处中"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我們既多受基督的苦楚，就靠基督多得安慰。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "comfort"
+    },
+    "niv_word_count": 16,
+    "context_note": "哥林多後書開頭，保羅剛從亞細亞一場幾乎喪命的患難裡出來。這段的「安慰」原文 paraklesis，意思是被叫到身邊來扶一把，不是一句寬心話。保羅用它說明患難與安慰是成比例往上加的。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "有些日子，話到嘴邊就散了。同事問你怎麼了，你說沒事；回到家把包一放，坐在沙發上發呆到天黑。\n\n這句話是說給這樣的日子聽的：苦楚多一分，安慰也多一分。不是讓你先把苦看輕，是說神量安慰的時候，是照著你的苦來量的。他不會給你一份不夠用的。你今天難到什麼地步，他的安慰就跟到什麼地步，一步不落。等你有一天想開口了，他會在；今天不想開口，他也在。",
+     "action_step": "不想說話的時候就別硬開口。給最親的那個人發一句「今天有點累，晚點再聊」，就夠了。別在這種時候答應任何新的事，也別翻舊賬。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的主，我心裡堵得說不出話來，求你自己來安慰我，把這口氣鬆開。求你也顧念我先生這陣子的壓力，讓他工作上的難處過去。求你赦免我今天對家裡人說的重話。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_092",
+   "day": 92,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Ephesians",
+    "chapter": 5,
+    "verse": "8",
+    "full_reference": "Ephesians 5:8"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#不再被定义",
+    "#神的儿女"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "從前你們是闇昧的，但如今在主裡面是光明的，行事為人就當像光明的子女。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "identity"
+    },
+    "niv_word_count": 18,
+    "context_note": "以弗所書寫給一羣剛從異教背景轉過來的信徒。保羅沒有說「你們從前行在暗中」，而是說「你們從前是闇昧」，身份的轉換已經完成。「光明的子女」是當時猶太人形容歸屬某一方的說法。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "早上刷牙的時候看鏡子，臉是浮的，眼睛是腫的。心裡先給這一天定了調：又是熬過去的一天吧。\n\n可有一件事已經定了，跟你今天幾點起牀、狀態好不好，都沒有關係。你身上的暗，主已經挪走了；你現在的身份，是光明裡的人。這不是你要努力掙來的名分，是他先給了你，你才照著它活。不是等你振作起來才算數，昨天沒做好的，也沒把它取消。所以今天哪怕拖著走、慢半拍，你也不是在黑暗裡摸索的那個人了。你是帶著光出門的！",
+     "action_step": "今天出門前把窗簾全拉開，讓屋裡亮一會兒再走。上午如果有一件你一直躲著不想做的小事，趁著人還清醒先把它辦掉，剩下的一天會松很多。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，早上起來我整個人是沉的，求你叫我精神清爽，一天的事有條有理。求你眷顧我爸爸，他這幾年身體不如從前，求你保守他平安。也求你祝福我同事，讓辦公室裡少些火氣。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_092",
+   "day": 92,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Zephaniah",
+    "chapter": 3,
+    "verse": "17",
+    "full_reference": "Zephaniah 3:17"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#难以相信被爱",
+    "#被神先爱"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "耶和華─你的神是施行拯救、大有能力的主。他在你中間必因你歡欣喜樂，默然愛你，且因你喜樂而歡呼。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/song",
+     "primary_theme": "love"
+    },
+    "niv_word_count": 34,
+    "context_note": "西番雅書前兩章幾乎全是審判的話，到第三章末忽然轉成情歌一樣的語氣。「默然愛你」原文可解作在愛裡安靜下來，也有古譯本作「以愛更新你」。「歡呼」用的是慶典上放聲高歌那個詞。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "那條消息發出去以後，你一直在等回覆。手機翻過來又翻過去，屏幕亮一次心跳一次，亮起來的卻是推送。\n\n我們太容易把一個人的態度，當成自己值不值得被愛的判詞。他不回消息，你就開始翻自己哪裡做錯了，是不是不夠好。可有一位早就把話說在前頭了：他在你中間，因你歡喜。不是因為你可愛才勉強喜歡，是他看著你就高興，安靜地愛著你，甚至為你唱起來。作為基督徒，我們身上這份被喜歡，不歸任何一個人管，也沒有人能替他撤回。今晚不必再拿別人的沉默給自己定罪。",
+     "action_step": "今晚別再回頭看那條對話了。手機放遠一點，去衝個澡，把明天要穿的衣服提前挑好。想聯繫他的時候先等一夜，明天早上再定要不要發。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，這段感情讓我心裡沒底，求你把這件事拿在你手裡，該成的成，不該成的求你讓我早點放下。求你也扶住我那位剛離婚的朋友，她這些日子很難。求你讓我睡得踏實。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_093",
+   "day": 93,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Acts",
+    "chapter": 20,
+    "verse": "24",
+    "full_reference": "Acts 20:24"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#没人看见",
+    "#劳苦不是徒然"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我卻不以性命為念，也不看為寶貴，只要行完我的路程，成就我從主耶穌所領受的職事，證明神恩惠的福音。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "narrative",
+     "primary_theme": "purpose"
+    },
+    "niv_word_count": 44,
+    "context_note": "這是保羅在米利都對以弗所長老的告別話，他正要上耶路撒冷，前面是捆鎖。「路程」原文是賽跑的跑道，「職事」指受人差遣去辦的一件差事。他把一生看成一段被交下來、要跑完的賽程。"
+   },
+   "devotional": {
+    "structure": "见证",
+    "zh-Hant": {
+     "meditation": "我做的是一份沒什麼人看得見的工作。表格、對賬、開不完的會，做了七年，有一陣子我天天在想：這些到底有什麼用。\n\n後來慢慢明白，意義不在這份工作有多大，在於它是不是我被交下來的那一段。我不用跑完所有人的路，跑完我這一段就好。神沒有讓我做什麼了不起的事，他只是把這些人、這張桌子交給了我。現在加班還是加班，可我心裡不空了。我知道有人在等我把這段路走完。",
+     "action_step": "今天挑一件手邊的小事，認認真真做完，別一邊做一邊想它值不值。中午找個同事一起喫飯，聊兩句工作以外的事。這一天不必有意義得驚天動地，紮實過完就算數。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，求你讓我看見你擺在我手裡的這一份工，做得下去也做得安心。求你賜我身體有力氣，別老是熬到夜裡。也求你看顧我弟弟找工作的事，讓他早點有著落。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_093",
+   "day": 93,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Jeremiah",
+    "chapter": 31,
+    "verse": "25",
+    "full_reference": "Jeremiah 31:25"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#停不下来",
+    "#耗尽了"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "疲乏的人，我使他飽飫；愁煩的人，我使他知足。」"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "rest"
+    },
+    "niv_word_count": 14,
+    "context_note": "耶利米書三十一章是被擄之民的復興之歌。這一節的「飽飫」原文用在牲畜飲足水之後，指澆透、灌飽；「知足」則是被填滿的意思。神在這裡自稱是那位動手讓人飽足的。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "洗完最後一個碗，你順手又把檯面擦了一遍，然後開始想明天的清單。人已經很累了，手卻停不下來。\n\n有一位說過，疲乏的人他管飽，愁煩的人他管夠。飽足從來不在你的清單上，是他動手做的。你今晚就算什麼都不做，天也不會塌下來；可你只有這一個身子。這會兒把手停下來，讓他來餵你一頓，好不好？",
+     "action_step": "今晚十點以後就別再收拾了。剩下的東西放著，明天早上五分鐘能弄完。倒杯熱水坐一會兒，什麼也不做的那十分鐘，不是浪費。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我這些日子停不下來，心裡總繃著，求你讓我鬆開來，晚上能睡得沉。也求你添我力氣，顧念我婆婆的身體，讓她這一關平安過去。求你叫我們家裡的日子平順些。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_094",
+   "day": 94,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 32,
+    "verse": "8",
+    "full_reference": "Psalms 32:8"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#看不清前路",
+    "#寻求方向"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我要教導你，指示你當行的路；我要定睛在你身上勸戒你。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "guidance"
+    },
+    "niv_word_count": 21,
+    "context_note": "詩篇三十二篇是大衛認罪得赦免之後寫的。這一節忽然換成神的口吻，一連三個動詞：教導、指示、勸戒。「定睛在你身上」原文直譯是「我的眼目在你身上」，像牧人看著自己的羊。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "一個決定拖了半個月。這條路好像也行，那條路好像也行，問過的人各說各的，你越問越糊塗。\n\n我們總盼著能一次看清整條路，最好連三年後的樣子都先給我們看一眼。神很少這樣帶人。他給的是「當行的路」——今天該走的這一步，不是整張地圖。可他給了比地圖更要緊的東西：他的眼睛沒有離開過你。他不是把地圖塞給你就撒手了，是站在你旁邊，一直看著，一段一段地指給你。你今天不需要看清全程，只需要認得住那個看著你的人。要不要先走他已經指明的這一步？",
+     "action_step": "今天不用把整件事想明白。只做能確定的那一小步——打一個電話，問清楚一個數字，或者去那個地方看一眼。看不清的部分，留著等它自己清楚一些。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，前面這條路我實在看不清，求你叫我心裡明白過來，也求你把該開的門開出來。求你幫我先生撐過工作上的這段變動，別讓一家人跟著慌亂。求你護住我們的身體，別在這時候倒下。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_094",
+   "day": 94,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "1 John",
+    "chapter": 4,
+    "verse": "7",
+    "full_reference": "1 John 4:7"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#怕再失望",
+    "#还想再信一次"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "親愛的弟兄啊，我們應當彼此相愛，因為愛是從神來的。凡有愛心的，都是由神而生，並且認識神。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "love"
+    },
+    "niv_word_count": 23,
+    "context_note": "約翰一書寫給正被分裂攪擾的教會。這裡的「愛」是 agape，指不看對方值不值得的那種給予。約翰的論證很硬：愛不是人的天賦，它出於神；一個人還愛得出來，就說明他是從神生的。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "這一段過去以後，你有點怕了。心想下次再也不這麼掏心掏肺了。\n\n可你要知道，你身上那份還想去愛人的心，不是你自己長出來的，是神放進去的。他先愛了你，你才會愛。所以這次受的傷，傷不掉那個源頭。你還愛得動，這就是他在你裡面的憑據！",
+     "action_step": "這幾天別急著把心關上。給一個跟這段感情無關的人發個消息，問問她最近好不好——愛人這件事，可以先從容易的地方練起來。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，那件事以後，我的心冷了一塊，求你親自把裡面的傷口收拾好，讓我還敢去愛。求你替我照看我媽媽，她一個人在老家，求你讓她身邊有人照應。求你賜我今晚好眠。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_095",
+   "day": 95,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Isaiah",
+    "chapter": 60,
+    "verse": "1",
+    "full_reference": "Isaiah 60:1"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#提不起劲",
+    "#渐渐明亮"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "興起，發光！因為你的光已經來到！耶和華的榮耀發現照耀你。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "light"
+    },
+    "niv_word_count": 17,
+    "context_note": "以賽亞書六十章寫給剛從被擄之地回來的人，耶路撒冷還是一片廢墟。「興起，發光」兩個動詞都是命令式，可發光的光源不在他們身上：下一句就說，那光是耶和華的榮耀照過來的。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "早班地鐵上，你靠著門站著，眼睛半睜，心裡已經在數今天要交的那幾樣。\n\n我們常把「發光」聽成一道命令：今天要精神，要正能量，要給人好臉色。可次序原本是反過來的——光先照過來，人才起來。不是你從哪裡擠出一點亮給這一天，是那道亮已經落在你身上了，你只是站進去。今天你精神好不好，都不擋著它照過來。",
+     "action_step": "今天上班路上把耳機摘下來一會兒，抬頭看看天。到了公司先給自己倒杯熱水再開電腦。累的時候別硬撐著顯得有精神，那份力氣留著做正事。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，今天早上我打不起精神來，求你把亮光照進我心裡，叫我一天有盼頭。求你叫我手上的工作順當，別出岔子。也求你憐憫我那位正在生病的同事，讓她早點好起來。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_095",
+   "day": 95,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Matthew",
+    "chapter": 6,
+    "verse": "6",
+    "full_reference": "Matthew 6:6"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚交托",
+    "#睡不着",
+    "#隐密处"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你禱告的時候，要進你的內屋，關上門，禱告你在暗中的父；你父在暗中察看，必然報答你。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/teaching",
+     "primary_theme": "prayer"
+    },
+    "niv_word_count": 35,
+    "context_note": "馬太福音六章講的是當時在街口站著高聲禱告的做法。「內屋」原文指屋裡最深處那間無窗的儲藏室，是家中唯一能關嚴的地方。耶穌說父「在暗中察看」，暗處不是被忽略的地方。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "門關上了，屋裡只剩一盞小燈。樓下的車聲稀了，冰箱嗡一聲又停下來。\n\n這個時候的禱告，不必說得整齊。心裡有什麼，就是什麼。想不出話來的時候，躺著也算數。有一位在暗中看著這間屋子，他不是等你講得漂亮才肯聽。白天沒人看見的那些委屈，他一件件都看見了。你禱告過的那些事，他記著，不會因為你睡著就擱下。燈滅了，他還在看著；這一夜不歸你守。這一天到這裡就完了，剩下的歸他。你可以睡了。",
+     "action_step": "沒說完的話不必今晚說完。把檯燈關掉，手機放到夠不著的地方，枕頭翻到涼的那一面。餘下的等天亮了再對他講，也不遲。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，夜裡我總是睡不著，腦子停不下來，求你叫我今晚睡得沉，明早起來人是清爽的。求你也帶著我孩子，讓他在學校平平安安。心裡那些說不出口的，求你都收著。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_096",
+   "day": 96,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Jeremiah",
+    "chapter": 32,
+    "verse": "17",
+    "full_reference": "Jeremiah 32:17"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#怀疑自己",
+    "#在神凡事都能"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "「主耶和華啊，你曾用大能和伸出來的膀臂創造天地，在你沒有難成的事。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "narrative/prayer",
+     "primary_theme": "faith"
+    },
+    "niv_word_count": 28,
+    "context_note": "耶利米說這話的時候正被關在護衛兵的院裡，巴比倫大軍已經圍城。神卻吩咐他買下一塊地。他在幾乎沒有指望的處境裡，先承認造天地的那位沒有難成的事。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "名單上有你的名字，你卻先想：會不會是他們弄錯了。別人做得來的事，輪到自己就先怯了。\n\n可這件事從頭到尾就不是在比你行不行。天地是他造的，他伸出的膀臂到今天沒有收回去。不是因為你夠格，是因為在他那裡沒有難成的事。你只管去，剩下的他兜著！",
+     "action_step": "今天有個機會擺在面前，先別急著說自己做不了。答應下來，然後一步一步問、一步一步學。真覺得擔不動的時候，找個前輩聊十分鐘，比自己在心裡過一百遍管用。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，求你除去我心裡那份怯，別讓我總以為自己不夠好，給我膽量做該做的事。求你叫我工作順利，身體也撐得住。求你為我那位失業在家的朋友開一條路，也叫他心裡不至於垮掉。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_096",
+   "day": 96,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Revelation",
+    "chapter": 7,
+    "verse": "17",
+    "full_reference": "Revelation 7:17"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#心碎",
+    "#被神看见"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "因為寶座中的羔羊必牧養他們，領他們到生命水的泉源；神也必擦去他們一切的眼淚。」"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "comfort"
+    },
+    "niv_word_count": 33,
+    "context_note": "啓示錄七章是給正在受逼迫的教會看的異象。「羔羊必牧養他們」把兩個身份疊在一起：被殺的羔羊成了牧人。「擦去眼淚」用的是動手拭去的動作，指眼淚確實存在過，只是不再留著。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "哭過以後眼睛是脹的，你去洗把臉，抬頭看見鏡子裡那張臉，忽然連解釋的力氣都沒有了。\n\n我們常被勸「別哭了」，好像眼淚是件該收起來的東西。可神從來沒有嫌過它。他記得你哭過，所以才說要擦去。有一天他會親手來擦，一滴都不落下。在那之前，我們的眼淚不是白流的，它被數著、存著，等著那雙手。今晚哭完了就哭完了，不用替自己道歉。",
+     "action_step": "今晚不用把自己收拾得像沒事一樣。熱毛巾敷一下眼睛，早點躺下。明天那些要回的消息，明天再回；今天已經夠了。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，今天這一場眼淚流得我自己都怕，求你捧住我這顆心，讓難過慢慢過去。求你也紀念我姐姐，她這段日子在難處裡，求你給她轉機。也求你給我一個安穩的夜。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_097",
+   "day": 97,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 18,
+    "verse": "2",
+    "full_reference": "Psalms 18:2"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#疲惫不堪",
+    "#需要庇护"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "耶和華是我的岩石，我的山寨，我的救主，我的神，我的磐石，我所投靠的。他是我的盾牌，是拯救我的角，是我的高臺。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "refuge"
+    },
+    "niv_word_count": 32,
+    "context_note": "詩篇十八篇是大衛脫離掃羅之手後寫的。一節裡連用六七個稱呼：岩石、山寨、盾牌、高臺，全是曠野逃亡時真實用過的地形和兵器。大衛不是在讚美一個概念，是在數他躲過的地方。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "下班回來鞋都懶得脫，靠在門邊站了兩分鐘。腰是酸的，眼皮沉得抬不起來，可腦子裡還掛著明天。\n\n你今天需要的不是再長出一點力氣，是一個能躲進去的地方。岩石、山寨、盾牌、高臺——他這些名字，沒有一個是叫你變強的，全是叫你藏進來的。硬的那一位已經在了，他是牆，你是牆裡面的人。你這些年扛過的，他都看著。累到這個份上，不必逞強，也不必跟誰解釋為什麼撐不住。往裡走一步，靠上去就好，他不會塌。",
+     "action_step": "今晚的家務留一半給明天。洗個熱水澡就躺下，明天早上把鬧鐘往後挪二十分鐘。身體給的信號不是矯情，累了就是累了，歇夠了才走得遠。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，一天下來整個人都乏了，求你親手把力氣還給我，也叫我腰背的痠疼緩一緩。求你也顧著我先生，他這陣子也是硬撐。求你叫我們一家和睦，別因為累了就互相甩臉色。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_097",
+   "day": 97,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Matthew",
+    "chapter": 6,
+    "verse": "12",
+    "full_reference": "Matthew 6:12"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚赦免",
+    "#放下怨怼",
+    "#如同神饶恕你"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "免我們的債，如同我們免了人的債。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/teaching",
+     "primary_theme": "forgiveness"
+    },
+    "niv_word_count": 10,
+    "context_note": "主禱文裡的「債」用的是欠款一詞，不是道德罪過的抽象說法，當時的聽衆身上多半真揹著債。「如同我們免了人的債」中的動詞是完成時，說的是已經免了的那一筆，不是許諾將來。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "那件事過去兩年了，你以為早忘了。可今天看見她朋友圈裡那張照片，心口還是咯噔一下。\n\n有一筆賬你一直記著，也一直沒人替你討。想放下，可一放下好像就是她贏了；不放下，扎的又是自己。這件事之所以難，是因為你以為鬆手就等於說那傷不算數。神從來沒說不算數。他先算清了另一筆——你欠他的那筆，他自己還了。免了債的人，手裡才騰得出地方。你不是在替她開脫，是把討債這件苦差事從自己身上卸下來。她欠你的那一筆，你能不能先交給他，讓他去處理？",
+     "action_step": "今天先不用去聯繫她，也不用當著誰的面說這件事。心裡翻上來的時候，去做點別的——擦擦桌子，出門走兩圈。鬆手是一點一點來的，不是一次就乾淨。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "滿有憐憫的天父，這件事壓在我心裡兩年了，求你赦免我一直放不下的怨。求你自己來算這筆賬，讓我不必再守著它。也求你把我和我妹妹之間的疙瘩解開，叫我們還能好好說話。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_098",
+   "day": 98,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Hebrews",
+    "chapter": 10,
+    "verse": "23",
+    "full_reference": "Hebrews 10:23"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#等了很久",
+    "#盼望微弱"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "也要堅守我們所承認的指望，不至搖動，因為那應許我們的是信實的。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "faithfulness"
+    },
+    "niv_word_count": 17,
+    "context_note": "希伯來書的讀者信了多年，卻始終沒等到應許兌現，有人已經不來聚會了。「堅守」原文有牢牢抓住不放的意思。作者把重點從「我們守得住」挪到「那應許的是信實的」。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "這件事你求了很久。年頭求到年尾，去年這時候求的話，今年還在原地求。\n\n等久了會有一個變化：不是不信了，是不敢盼了。盼一次落一次空，索性把指望調低一點，摔下來時不至於太疼。可信實這件事，從來不看你等了多久，只看應許的那一位是誰。他沒有改口，也沒有把你的名字忘在哪一年。指望不是你攥緊了它才在，是他先託著它。今天可不可以再多信他一天？",
+     "action_step": "等著的這段日子，別把生活也一起停下來。今天照常約朋友喫飯，照常把陽臺的花澆了。事情還沒成，日子照過，這不是不當回事。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，我求的這件事到現在還沒有動靜，求你不要讓我灰心，也求你按你的時候成全它。求你添我耐心，也求你叫我爸媽身體硬朗，讓他們這個冬天少生病。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_098",
+   "day": 98,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 68,
+    "verse": "6",
+    "full_reference": "Psalms 68:6"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#孤单",
+    "#神的接纳"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "神叫孤獨的有家，使被囚的出來享福；惟有悖逆的住在乾燥之地。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "belonging"
+    },
+    "niv_word_count": 23,
+    "context_note": "詩篇六十八篇是一首行軍凱歌，數點神在曠野帶領以色列的作為。「孤獨的」原文指沒有親族可依的人：孤兒、寡婦、寄居的。「有家」直譯是使他們住在家中，是安置，不是施捨。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "一屋子人在說話，你端著碗坐在角落，忽然覺得自己像個客人。飯桌上熱鬧，沒有一句是接著你的。\n\n神做的事裡有一件，專門是為你這樣的時候預備的：他叫孤獨的人有家。不是給你一處房子，是把你安置在他自己家裡，有名有分，不是借住。你在這裡不用討好誰才留得下來。這個家誰也趕不走你！",
+     "action_step": "今天給家裡人發一句真心的話，不用等到過節。要是飯桌上又冷場了，你先夾一筷子菜給旁邊的人，比等著別人開口容易些。回不去的那些關係，不是你一個人的錯。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，我在自己家裡常常覺得孤單，求你在這個家裡動工，叫我們說話不再帶刺。求你也照顧我公婆的身體，讓老人家平平安安。求你給我一顆不記仇的心。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_099",
+   "day": 99,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 121,
+    "verse": "2",
+    "full_reference": "Psalms 121:2"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#靠谁",
+    "#心里发慌"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我的幫助從造天地的耶和華而來。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm/ascent",
+     "primary_theme": "help"
+    },
+    "niv_word_count": 11,
+    "context_note": "詩篇一二一篇是上行之詩，朝聖的人走山路時唱的。第一節先問幫助從哪裡來，當時山上多有偶像的廟。第二節的回答把眼光從山移開，落在造山的那一位身上。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "事情卡住了，你把通訊錄從頭翻到尾。這個不熟，那個欠人情，翻到最後手指停在半空，一個也沒打出去。\n\n我們習慣先算手上有多少牌：認識誰、攢了多少錢、還剩幾分力氣。算完發現哪一樣都不夠，心就慌了。可幫助真正的來處，不在這份清單裡。那位造了天、造了地的，才是我們的幫助。他不靠你先鋪好路才動手。我們不是沒有難處，是難處之外還有一位比難處大的。今天該找的人還是要找，該做的事還是要做，只是別把指望壓在人身上——先抬頭看看是誰在管著這一切。",
+     "action_step": "今天挑一個人開口求助，把話說明白：這件事我拿不準，想聽聽你的看法。開口求人不丟人。真沒人可問的時候，就先把手邊能做的做了。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我實在不知道下一步該怎麼走，求你親自給我開路，也求你預備幫我的人。求你叫我丈夫工作穩當，家裡的開銷不至於緊張。也求你憐恤我那位獨自帶孩子的朋友。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_099",
+   "day": 99,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Hebrews",
+    "chapter": 4,
+    "verse": "9",
+    "full_reference": "Hebrews 4:9"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#难以入睡",
+    "#需要喘息"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "這樣看來，必另有一安息日的安息為神的子民存留。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "rest"
+    },
+    "niv_word_count": 10,
+    "context_note": "希伯來書四章把創世的第七日、迦南的安息和將來的安息接在一起。「安息日的安息」原文 sabbatismos，全新約只出現這一次，指一種仍然存留、尚未用盡的安息，是給神子民留著的。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "屋裡安靜下來了。水杯放在牀頭，手機屏幕暗著，腳底下的地板還有一點白天的溫度。\n\n有一份安息還留著，沒有用完。它不是你今晚掙來的，是早就存在那裡等你的。今天該做的做了，沒做完的，明天還有明天的份。今晚這一覺，就是那份安息先給你的一點。",
+     "action_step": "把大燈關了，只留走廊那盞小的。讓腳先暖起來，被子往上拉一點。今晚就到這裡，睡不著也不算你的錯。明天的事，明天早上再說。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，這一夜又一夜地睡不好，求你把安穩給我，叫我沾了枕頭就能睡著。也求你記著我表姐，她這陣子夜裡照顧老人，幾乎沒合過眼，求你給她力氣。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_100",
+   "day": 100,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "2 Timothy",
+    "chapter": 1,
+    "verse": "9",
+    "full_reference": "2 Timothy 1:9"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#不觉得自己够好",
+    "#被拣选"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "神救了我們，以聖召召我們，不是按我們的行為，乃是按他的旨意和恩典；這恩典是萬古之先，在基督耶穌裡賜給我們的，"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "calling"
+    },
+    "niv_word_count": 35,
+    "context_note": "提摩太後書是保羅臨刑前寫給年輕同工的信，提摩太當時正因膽怯和資歷不足而退縮。這一節把拯救與呼召的根據全歸在神的旨意和恩典上，並且說這恩典在萬古之先就已經定下。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "開會的時候你沒敢舉手。心裡想的是：萬一說錯了，人家會不會覺得我根本不該坐在這兒。\n\n你夠不夠格這件事，早就有人替你定了。他召你，不是因為你做得好，是因為他願意；這恩典在你還沒出生、還沒做對任何一件事之前就已經預備好了。所以今天你在會上開不開得了口，動不了它分毫。你是被點名的那一個！",
+     "action_step": "今天在會上把想說的說出來，哪怕只有一句。不用等到自己覺得準備好了——那種時候基本上等不到。說完了就讓它過去，別在心裡回放一整晚。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，我常常懷疑自己配不配，求你叫我在你面前踏實。求你帶我做好手上這份工，也求你賜我健康，別老是這裡疼那裡疼。求你厚待我的父母，叫他們晚年安穩。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_100",
+   "day": 100,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Romans",
+    "chapter": 12,
+    "verse": "15",
+    "full_reference": "Romans 12:15"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚交托",
+    "#被消耗",
+    "#想要陪伴谁"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "與喜樂的人要同樂；與哀哭的人要同哭。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "empathy"
+    },
+    "niv_word_count": 12,
+    "context_note": "羅馬書十二章講信徒彼此相待的實際樣式，這兩句在原文裡沒有動詞，是兩個不定式短語，像口號一樣並排放著。「同樂」「同哭」的重點不在情緒，在於站到對方那一邊去。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "同事在羣裡發喜訊，你點了個贊，手指往下划走了。不是不替她高興，是今天實在擠不出那份高興。\n\n我們多半就是這樣過日子的：自己都快空了，還要被要求去共情別人。可同樂和同哭，從來不是從滿出來的那部分給的。神讓我們彼此這樣待，不是又派一件差事，是因為他自己先這樣待我們——我們哭的時候他在，我們笑的時候他也在。所以今天你能陪誰一小會兒，就已經不是小事了。空著的人還願意伸手，這本身就是他給的力氣。",
+     "action_step": "今天不用勉強自己熱絡。給那位報喜的同事回兩句，讓她知道你替她高興。要是身邊有人正難過，坐過去陪一會兒就好，不必想著說點什麼高明的。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，這些天累得我連高興都裝不出來，求你給我心裡添一點餘力，好去待身邊的人。求你顧惜我的同事，尤其那位剛失去親人的姊妹。也求你讓我夜裡歇得實在，明天還有精神待人。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_101",
+   "day": 101,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Hebrews",
+    "chapter": 6,
+    "verse": "10",
+    "full_reference": "Hebrews 6:10"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#没人看见",
+    "#劳苦不是徒然"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "因為神並非不公義，竟忘記你們所做的工和你們為他名所顯的愛心，就是先前伺候聖徒，如今還是伺候。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "work"
+    },
+    "niv_word_count": 31,
+    "context_note": "希伯來書面對的是一羣灰了心的老信徒。這一節用了近乎法庭的說法：神「並非不公義」，意思是忘記他們的勞苦與他的性情不合。「伺候聖徒」指教會里瑣碎的實際照顧，不是講臺上的事奉。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "會議紀要是你整理的，杯子是你洗的，名字卻不在那份表揚名單上。\n\n神記賬的方式和公司不一樣。他不按誰站得靠前來記，他按你實際做過的來記，連你自己都忘了的那幾件，他還留著。今天的工你照舊做，只是心裡知道，有一位一直在看。",
+     "action_step": "今天在辦公室裡，別急著解釋自己做了多少。該做的照做，做完就下班。有人看見就謝謝，沒人看見也不算白做——賬不在這裡結。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，求你今天保守我在工作上有力氣，手上的事順順利利做完。也求你看顧我的同事，賜我們身體健康。我做的這些工，求你按你的心意使用。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_101",
+   "day": 101,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Song of Songs",
+    "chapter": 4,
+    "verse": "7",
+    "full_reference": "Song of Songs 4:7"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#不觉得自己够好",
+    "#被真正看见"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我的佳偶，你全然美麗，毫無瑕疵！"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "poetry/love",
+     "primary_theme": "self-worth"
+    },
+    "niv_word_count": 12,
+    "context_note": "雅歌是一卷古代希伯來情詩，這一節是新郎對新娘說的。猶太與基督教傳統很早就把整卷讀作神與子民之間的愛，這句因此被轉用於神看待所愛之人的眼光。「瑕疵」原指祭牲可挑剔的缺損。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "合照發過來，第一眼總是先找自己那一格，然後就看見了：這邊臉大了，那邊眼睛沒睜開。\n\n神看你，不是這樣一格一格挑過來的。他不是在評審，他是在喜歡。「全然美麗」這樣的話，本是情人之間最深的一句，如今是神看你的眼光——說的不是你長得多好，是他看的時候不帶那把尺子，也沒有留著一處等著被挑出來。今晚睡前，試著用他的眼睛看自己一眼，好不好？",
+     "action_step": "今晚卸妝的時候，鏡子前面別再多站那三分鐘。看見的那些地方，就讓它在那兒；他看你的時候，本來也不是從那裡看起的。早點洗漱，早點躺下。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，我常常盯著自己不滿意的地方看。求你醫好我這顆愛比較的心，也叫我今夜睡得安穩，明天有力氣起來。求你祝福我身邊的姐妹，讓她們也在你面前鬆一口氣。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_102",
+   "day": 102,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Isaiah",
+    "chapter": 55,
+    "verse": "8",
+    "full_reference": "Isaiah 55:8"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#需要智慧",
+    "#寻求方向"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "耶和華說：我的意念非同你們的意念；我的道路非同你們的道路。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "guidance"
+    },
+    "niv_word_count": 16,
+    "context_note": "以賽亞書 55 章說給被擄中的以色列，上文剛發出白白來買水與奶的邀請。「意念」與「道路」在原文常成對出現，指計劃與行事的方式，不是抽象哲理。先知把神與人的差距說成高度上的距離。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "答應還是不答應，好處壞處你在心裡來回稱了好幾遍。越稱越亂，晚上躺下還在想。\n\n神的路子和你算的不一樣。你算的是眼前這幾步，能看見的就這麼遠；他從頭到尾都看得見，連你還沒走到的那一段也在他手裡。這不是說你的考慮沒有用，是說你不必一個人把所有的可能都想周全——那本來就不是人做得來的事。你只要肯問他，他就肯帶。今天這一步，要不要先照著他的意思走，看他把路鋪到哪裡？",
+     "action_step": "今天先別逼自己把答案定下來。手邊有一件小事是清楚的，就先做那一件；不清楚的那件，交給神，也給自己一兩天。急著定，多半定錯。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我在這件事上拿不定主意，求你親自開路，把該走的那一步指給我看。也求你叫我這幾天心裡安定，睡得著、喫得下，工作上不出差錯。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_102",
+   "day": 102,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 86,
+    "verse": "5",
+    "full_reference": "Psalms 86:5"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚赦免",
+    "#难以放过自己",
+    "#神的赦免"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "主啊，你本為良善，樂意饒恕人，有豐盛的慈愛賜給凡求告你的人。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm/lament",
+     "primary_theme": "forgiveness"
+    },
+    "niv_word_count": 20,
+    "context_note": "詩篇 86 篇是大衛在患難中的祈禱。第 5 節連用三樣描述：良善、樂意饒恕、豐盛的慈愛。「慈愛」是希伯來文的 chesed，指立約之內不離不棄的恩情。「樂意饒恕」所用的形容詞在舊約僅此一見。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "有些事過去很久了，白天忙著不覺得，夜裡洗完碗一坐下，當時那個場面又整個浮上來。你在心裡又把它演了一遍。\n\n你翻來覆去審的那個人是你自己。可神那邊這件事早就結了。他饒恕人不是勉強的，不是看在你認了多少次錯的份上才鬆口；他是樂意的，慈愛多得像用不完一樣。你以為要湊夠悔改的分量他才肯，其實你一開口，他已經在那裡了。今晚不必再把那件事從頭審一遍——那筆賬在他手裡，早就畫掉了。他不記著了，你也可以放下了！",
+     "action_step": "到這兒打住，今晚不再往下想了。想起來的時候，把它當成已經處理完的事放到一邊，去做點手上的事——燒壺水，收一收桌子。過去的那筆，神那裡已經結清。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "滿有憐憫的天父，謝謝你饒恕我。求你把我心裡那塊反覆發作的舊傷治好，叫我今晚能安穩睡去。求你使我和那個人各自平安，若還有該修補的關係，求你親自動工。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_103",
+   "day": 103,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Romans",
+    "chapter": 8,
+    "verse": "25",
+    "full_reference": "Romans 8:25"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#等了很久",
+    "#学习忍耐"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "但我們若盼望那所不見的，就必忍耐等候。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "waiting"
+    },
+    "niv_word_count": 17,
+    "context_note": "羅馬書 8 章後半講受造之物一同嘆息等候。保羅在此把盼望界定為對著尚未看見之事的等待：已經看見的就不叫盼望。所用的「忍耐」一詞指在壓力之下持守不動搖，不是消極忍受。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "同一件事，你已經等了兩年。別人問起來，你都不太想開口了，怕再說一次又落空。\n\n我們這些信主的人，等的東西常常是看不見的。看得見的其實不用等——正因為看不見，才叫盼望。這裡不是叫我們硬撐，是說等待本身就在信心裡面。你這兩年不是白等的：神在你沒看見的地方一直做著工，你只是還沒看見成品。我們一起再等一段，他不會讓人白等。",
+     "action_step": "今天別急著跟人交代進度。有人問起，就說還在等，不必解釋那麼多。等待裡也照常過日子：飯好好喫，覺好好睡，力氣留著，別耗在解釋上。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，我等的這件事求你成全；若時候還沒到，求你給我夠用的耐心。這段日子裡求你托住我的身子，別叫我心裡發急，工作上也有些進展。求你顧念和我一同等候的人。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_103",
+   "day": 103,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Matthew",
+    "chapter": 6,
+    "verse": "34",
+    "full_reference": "Matthew 6:34"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚交托",
+    "#提前焦虑",
+    "#学习交托"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "所以，不要為明天憂慮，因為明天自有明天的憂慮；一天的難處一天當就夠了。」"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/teaching",
+     "primary_theme": "worry"
+    },
+    "niv_word_count": 26,
+    "context_note": "這句話收束登山寶訓裡論憂慮的一段，上文談飛鳥與野地的花。「憂慮」一詞在原文有心思被扯開、分散在幾處的意思。以日為單位過活的說法，也呼應曠野裡每日拾取嗎哪的舊事。"
+   },
+   "devotional": {
+    "structure": "见证",
+    "zh-Hant": {
+     "meditation": "有一陣子，我把明天、下個月、明年都搬到晚上來想。還沒到跟前的事，力氣已經先用完了。\n\n後來我慢慢發現，我擔的多半是還沒到的那一份。神給力氣是按天給的，夠今天用，不多給明天的量。我就學著把今天過完，剩下的留在明天那一格里。日子照舊有難處，只是我信，明天到的時候，夠用的會跟著一起到。",
+     "action_step": "今晚就管今晚這一段。明天的會、明天的電話，留給明天早上的自己去接。這會兒把手機放下，去泡個腳，或者早點上牀。今天的分量，你已經擔完了。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，明天的事我實在放不下，求你替我擔著。求你叫我今晚睡得沉些，明天起來有精神應付該做的事。也求你顧念我父母的身體，別讓他們有病痛。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_104",
+   "day": 104,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Isaiah",
+    "chapter": 40,
+    "verse": "28",
+    "full_reference": "Isaiah 40:28"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#清晨无力",
+    "#等候得力"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你豈不曾知道嗎？你豈不曾聽見嗎？永在的神耶和華，創造地極的主，並不疲乏，也不睏倦；他的智慧無法測度。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "strength"
+    },
+    "niv_word_count": 34,
+    "context_note": "以賽亞書 40 章是安慰卷的開篇，說給流亡中體力與信心都耗盡的人。第 28 節連用兩個設問，喚起聽者本來就知道的事。「疲乏」與「睏倦」是描述勞役之後精疲力竭的常用詞，先知刻意否定神會如此。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "鬧鐘響過三遍，你還是起不來。頭是沉的，眼睛發澀，昨天的疲勞一點沒退，今天的又要開始了。\n\n你累，是真的累，這不是你意志不夠。人本來就是會累的，會到底、會用完。可你信的這位神不是這樣：地極是他造的，海、山、你腳下這條路，都是他鋪的，他做這些的時候沒有喘過一口氣。他不睏倦，也不需要補眠，所以你不必怕自己的力氣不夠用——不夠的那一部分，本來就該由他補上。今天你能做多少就做多少，剩下的交給他。你不是靠自己一個人撐到今天的！",
+     "action_step": "今天把一件事從待辦裡劃掉——不是做完，是不做了。累的時候先睡，別用刷手機頂著。身體給的信號是真的，先聽它的，天塌不下來。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我的身體實在乏力，求你親自加添力氣給我，叫我今天撐得住手上的活。求你把這些日子積下的疲勞挪去，晚上睡得踏實。也求你看顧與我共事的同事們。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_104",
+   "day": 104,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "1 Peter",
+    "chapter": 4,
+    "verse": "8",
+    "full_reference": "1 Peter 4:8"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚交托",
+    "#关系疲惫",
+    "#选择放下"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "最要緊的是彼此切實相愛，因為愛能遮掩許多的罪。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "love"
+    },
+    "niv_word_count": 17,
+    "context_note": "彼得前書寫給分散在小亞細亞、正受排擠的信徒，這句落在末世將近的一段勸勉裡。「切實」在原文有拉緊、盡力伸展的意思，形容費力氣的愛。「遮掩」引自箴言 10 章，指不把過錯張揚出去。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "那句話你已經記了三天。他大概早忘了，你還在心裡翻來覆去地對。\n\n我們裡頭都有一本賬，記得清楚誰錯在哪兒。可愛不是靠記賬維持的。神對我們就是這樣：他知道全部，卻肯替我們遮著。今晚我們也鬆一鬆那本賬——不是裝作沒發生，是不再一條條拿出來對。",
+     "action_step": "今晚先別把那件事翻出來講。等兩天，氣順了再說，那時候說得清楚，也傷不著人。這兩天照常問候一句就好，不必冷著。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我和他之間這道坎，求你親自挪開。求你賜我們說話的智慧，也賜我們和好的機會。求你攔住苦毒進到這段關係裡，叫我們都在你面前得醫治。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_105",
+   "day": 105,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Mark",
+    "chapter": 6,
+    "verse": "50",
+    "full_reference": "Mark 6:50"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#心里发慌",
+    "#就在害怕时信靠"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "因為他們都看見了他，且甚驚慌。耶穌連忙對他們說：「你們放心！是我，不要怕！」"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/narrative",
+     "primary_theme": "courage"
+    },
+    "niv_word_count": 28,
+    "context_note": "這一幕發生在四更天的加利利海上，門徒正逆風搖櫓。「是我」在希臘文作 ego eimi，與出埃及記裡神自稱的說法相同。馬可用來形容門徒反應的詞，是當時描述驚懼失措的強烈用語。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "心跳突然快起來，手心是溼的。什麼都還沒開始，人已經先繃緊了。\n\n你怕的時候，主不是在岸上等你自己穩住。他是走過來的，先到你旁邊，才開口。他說的第一句不是解釋，是「是我」——你認得的那一位在這裡，風還沒停，他已經在船上了。今天不必先把慌壓下去才敢禱告，慌著就可以開口。",
+     "action_step": "慌起來的時候，先坐下來，喝口溫水，把手邊這一件小事做完。事情大多沒有想的那麼急，慌的時候先不做決定，等心跳平下來再說。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的主，我心裡發慌，求你安定我。求你在今天要面對的那件事上與我同在，也保守我說話得體、身體不出岔子。求你叫我在害怕的時候仍認得你的聲音。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_105",
+   "day": 105,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Proverbs",
+    "chapter": 27,
+    "verse": "10",
+    "full_reference": "Proverbs 27:10"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#孤单撑着",
+    "#说不出口"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你的朋友和父親的朋友，你都不可離棄。你遭難的日子，不要上弟兄的家去；相近的鄰舍強如遠方的弟兄。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "wisdom",
+     "primary_theme": "friendship"
+    },
+    "niv_word_count": 34,
+    "context_note": "箴言 27 章多講人際相處的實務。這一節的對照是家族與鄰舍：古代近東以血緣為依靠，遭難時先趕到的卻是住得近的人。「相近的鄰舍」指路程上夠得著的人，不是感情上更親的人。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "手機通訊錄翻到底，又翻回來。有的人太久沒聯繫了，有的人現在不方便打擾。一個也沒點開，手機屏朝下放著。\n\n神給人預備幫助，常常不是從天上直接掉下來的。他把人放在你夠得著的地方：樓下的鄰居，同一個小組的姐妹，辦公室隔壁桌那位。你覺得沒人可說，多半不是真的沒有人，是開口太難了——難在要承認自己撐不住。可神從來不覺得撐不住是件丟人的事，他造人的時候，就沒打算讓人獨自過完一生。明天你想先跟誰說一聲呢？",
+     "action_step": "明天挑一個人，發一句最簡單的話過去，比如「最近怎麼樣」。不用先想好要講什麼，也不必一次講完。開個頭就夠了，剩下的交給下一次。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "我的神，這段時間我實在孤單，求你給我一兩個可以說心裡話的人。也求你叫我那幾位朋友平安順利，若他們各自也在難處，求你先看顧那幾家。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_106",
+   "day": 106,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Hebrews",
+    "chapter": 11,
+    "verse": "11",
+    "full_reference": "Hebrews 11:11"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#怀疑自己",
+    "#神的信实"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "因著信，連撒拉自己，雖然過了生育的歲數，還能懷孕，因她以為那應許她的是可信的。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "faith"
+    },
+    "niv_word_count": 29,
+    "context_note": "希伯來書 11 章列舉信心的先例。第 11 節提到撒拉，理由不在她的身體狀況，而在她認定那位應許的是可信的。這句話把可信度放在應許者身上，不在受應許者的條件上，作者全章都用這個衡量法。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "報名表填到一半又關掉。你想，我這個年紀、這個底子，憑什麼呢。\n\n你在算自己的條件，可信心從來不是算這個的。要緊的不是你夠不夠格，是開口的那一位靠不靠得住。他答應過的事，沒有一件是他自己做不到的。那位應許你的，值不值得你再交託一次？",
+     "action_step": "那件你一直沒敢開始的事，今天做最小的一步就好——查一查要什麼條件，或者跟一個做過的人問一句。行不行不是現在定的，先走一步再說。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我對自己沒什麼把握，求你叫我看清你的應許比我的條件更靠得住。求你帶領我手上這件事，叫我做起來有膽量。也求你眷顧我的家人，各人平安健康。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_106",
+   "day": 106,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Deuteronomy",
+    "chapter": 6,
+    "verse": "7",
+    "full_reference": "Deuteronomy 6:7"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#日常琐碎",
+    "#孩子在神手中"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "也要殷勤教訓你的兒女。無論你坐在家裡，行在路上，躺下，起來，都要談論。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "law/instruction",
+     "primary_theme": "family"
+    },
+    "niv_word_count": 37,
+    "context_note": "申命記 6 章是摩西在摩押平原的第二篇講論。第 7 節把教導安放在一天的四個時刻：坐、行、躺下、起來。所用動詞有反覆磨說的意思。以色列人的信仰傳遞不靠專門場合，靠的是家常談話。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "屋裡安靜了。碗架上還在滴水。走廊的小夜燈亮著一點點橘色。\n\n白天說過的話，都散在日子裡了。哄的那幾句，叮囑的那幾句，講了一遍又一遍的那幾句。聽起來都不像什麼大事。可神看重的正是這種一句一句。他不等專門的場合，坐著的時候他收著，走路的時候他收著，你躺下的這會兒他也收著。你帶的那些人，如今在他手上。今晚這一段，可以睡了。",
+     "action_step": "燈關掉，水杯擱在牀頭，手一伸就有，被子拉到肩膀。今晚的話說到這裡就好，明天還有明天的時候。躺著不動，也是在做正事。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，我白天那些瑣碎的話，你都聽見了。求你叫我惦記的那幾個人今晚平安，身體健康。也求你賜我一夜好眠，明天起來還有力氣陪著他們過一天。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_107",
+   "day": 107,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Lamentations",
+    "chapter": 3,
+    "verse": "24",
+    "full_reference": "Lamentations 3:24"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#仍在等",
+    "#神是我的份"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我心裡說：耶和華是我的分，因此，我要仰望他。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "poetry/lament",
+     "primary_theme": "hope"
+    },
+    "niv_word_count": 14,
+    "context_note": "耶利米哀歌寫於耶路撒冷城破之後，通篇是哀哭，第 3 章中段忽然出現轉折。「分」原是祭司在應許之地不得地業、以耶和華為產業的說法，詩人把這個身份用在自己身上。「仰望」一詞帶著等候的意味。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "又一條好消息刷過去。她的事成了，他的也定了。你替他們高興，關掉手機的時候心裡還是空的。\n\n我們等的那件事，有時候一等就是好幾年，中間什麼也看不見。可作為基督徒，我們手裡已經握著一樣東西——不是那件事的結果，是神自己。他不是等你的事成了才歸你的，他現在就是你的那一份，是已經給了的，不必再掙。別人的好消息，不會從你這裡減去什麼。我們一起在這一份裡等下去，等到那件事也到的那一天。",
+     "action_step": "今天看到別人的好消息，就大方地道一句喜。心裡發酸也沒關係，那不是罪。道完喜，回頭把自己手上那件小事接著做，一天做一點。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，這條路我走得有點疲了，求你叫我在等的日子裡也嚐到你的好。求你使我手上的事有些進展，身體不垮下來。也求你祝福那些好事臨到的朋友，叫我為他們真心高興。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_107",
+   "day": 107,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Colossians",
+    "chapter": 3,
+    "verse": "13",
+    "full_reference": "Colossians 3:13"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚赦免",
+    "#被人辜负",
+    "#放下怨怼"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "倘若這人與那人有嫌隙，總要彼此包容，彼此饒恕；主怎樣饒恕了你們，你們也要怎樣饒恕人。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "forgiveness"
+    },
+    "niv_word_count": 24,
+    "context_note": "歌羅西書 3 章講信徒該穿上的品格。「包容」在原文有忍住、扛住的意思，指在關係裡承受對方的重量。「嫌隙」指的是有理由的怨言，不是無端的不快。保羅把標準定在主怎樣待人，不在對方是否值得。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "她那句話，你至今沒提。見面照常笑，消息照常回，只是心裡那道口子一直開著。\n\n你不是不肯放，是覺得憑什麼。她沒道歉，日子照過，好像什麼都沒發生。可這裡說的饒恕，從頭到尾沒有等對方先動。尺子不是她值不值得，是主怎樣待了你——他饒恕你的時候，也沒有等你先把事情做對。這不是要你裝作不疼，疼是真的。只是那道口子如果一直由你自己守著，守久了會連你一起磨壞。今晚可以先松半隻手：不替她辯解，也不再替自己數一遍。這件事挪到神面前，由他去評。",
+     "action_step": "今晚不必給她發消息，也不必逼自己說沒事。只做一件：不再向第三個人講這件事。講一次疼一次，停下來，傷口才有機會合上。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，她那句話在我心裡還沒過去，求你親自處理這件事。求你醫治我被扎的那一處，也求你祝福她。若有一天該開口，求你預備那個時候。求你使我今夜心裡平靜，能睡得著。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_108",
+   "day": 108,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Hebrews",
+    "chapter": 13,
+    "verse": "6",
+    "full_reference": "Hebrews 13:6"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#心里害怕",
+    "#鼓起勇气"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "所以我們可以放膽說：主是幫助我的，我必不懼怕；人能把我怎麼樣呢？"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "courage"
+    },
+    "niv_word_count": 22,
+    "context_note": "希伯來書 13 章 6 節引自詩篇 118 篇。「放膽說」用的是 parrhesia 一族的詞，指公民在衆人面前直言的自由。收信人正面臨財產被奪與社會排擠，作者要他們把安全感從人的態度上挪開。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "明天要見那個人。你昨晚就開始排練要說什麼，越排越緊張，最後連該有的底氣也沒了。\n\n你怕的其實不是那個人，是他能怎麼處置你——臉色、評價、以後不好過的日子。可你不是一個人去的。幫助你的那一位是主，他在場，人的臉色就不是最後一句話。你可以站直了說話，不用先討好誰，也不用把自己說小。明天去的時候，把這句帶上：主幫著我，我不必怕！",
+     "action_step": "明天見面之前，早點到，先喝口水坐一會兒。真到了那兒，慢慢說，說不完也沒關係。他要是臉色不好看，那是他那邊的事，不必都往自己身上攬。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，那場見面求你與我同去。求你給我說話的膽量和分寸，也保守我的身體不因緊張出狀況。若這件事上有難處，求你親自擋在前頭。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_108",
+   "day": 108,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "1 John",
+    "chapter": 4,
+    "verse": "18",
+    "full_reference": "1 John 4:18"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#难以相信被爱",
+    "#神的接纳"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "愛裡沒有懼怕；愛既完全，就把懼怕除去。因為懼怕裡含著刑罰，懼怕的人在愛裡未得完全。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "love"
+    },
+    "niv_word_count": 25,
+    "context_note": "約翰一書 4 章講神就是愛。「刑罰」在原文指受責罰的處境，作者用它說明懼怕與愛不能並存的緣由。「完全」不是沒有缺點，而是長成、到了該有的地步。這一段談的是信徒在審判之日的坦然。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "消息發出去，對方半天沒回。你開始想是不是哪句說錯了，要不要撤回。\n\n我們在關係裡的那種怕，多半怕的是被罰：怕被冷落，怕自己不夠好就被丟下。可神的愛不這樣運作。他愛我們不是有條件的試用期，不會因為我們哪句話說錯就收回去。愛在哪裡長起來，怕就在哪裡退下去。我們不必用討好來換一份安全感。",
+     "action_step": "今晚別盯著那個對話框了。把手機擱到客廳去，洗個熱水澡，或者跟家裡人說兩句閒話。對方沒回，多半跟你沒關係，明天再看。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，這段關係裡我總是不安，求你把這份怕挪走，賜我心裡安穩。也求你在我和他的相處上動工，賜我們誠實說話的力氣。求你顧念我的身體，讓我今晚能早點入睡。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_109",
+   "day": 109,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "1 Chronicles",
+    "chapter": 16,
+    "verse": "11",
+    "full_reference": "1 Chronicles 16:11"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#看不清前路",
+    "#专心寻求"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "要尋求耶和華與他的能力，時常尋求他的面。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "narrative/psalm",
+     "primary_theme": "guidance"
+    },
+    "niv_word_count": 10,
+    "context_note": "歷代志上 16 章記約櫃運回耶路撒冷時所唱的詩，與詩篇 105 篇相合。「尋求他的面」在古代近東的用語裡，指到君王面前求見、得他垂顧。「時常」強調持續不斷，不是遇難時才來一趟。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "地圖上沒有你要走的那條路。工作要不要換，城市要不要留，問過幾個人，答案各不一樣。\n\n你要的是一張清楚的路線圖，神先給的卻是他自己。不是先把答案交在你手裡，是先讓你見到他——像走到一個人跟前，看他的臉色，聽他怎麼說。答案常常是走近了才慢慢顯出來的。所以這裡說的是天天找他，不是難處壓上來了才想起他。找著找著，你會認得他的性情；到了岔路口，你分得出哪一條像是他會帶你走的。今天先不必逼自己定下來。先去見他，路他會一段一段給。",
+     "action_step": "今天早上給自己十分鐘，什麼都不幹，就跟神說說這件事，說得零碎也沒關係。定不了的先放著，只做今天該做的那一件。腳往前邁一步，前面才看得見一步。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，前面的路我看不清，求你親自帶領。該關的門，求你關上；該開的，求你開。也求你叫我一家人平安，工作上有穩當的進展，身體經得起這段折騰。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_109",
+   "day": 109,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Proverbs",
+    "chapter": 31,
+    "verse": "30",
+    "full_reference": "Proverbs 31:30"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#不再被定义",
+    "#学着善待自己"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "豔麗是虛假的，美容是虛浮的；惟敬畏耶和華的婦女必得稱讚。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "wisdom",
+     "primary_theme": "identity"
+    },
+    "niv_word_count": 18,
+    "context_note": "箴言 31 章 10 節起是一首離合體詩，每一節按字母順序起頭，原是一位母親教給兒子的擇偶提醒。第 30 節收束全詩，也是唯一說出理由的一節。「豔麗」與「美容」在原文都帶著氣息一般轉眼即逝的意味。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "出門前換了三套衣服，最後還是把外套的領子往上拉了一點。\n\n這句話常被讀成又一條要求：敬畏神，還要活成樣板。其實它是反過來的——它在拆你身上那根繃了很久的弦：好看要維持，脾氣要討喜，價值要天天掙。神不按這個稱讚人。這份緊，今晚能不能先放下來？",
+     "action_step": "今晚洗完臉，就不必再補什麼了。明天出門挑一件穿著舒服的衣服，不是最顯瘦的那件。舒服著過一天，比好看著熬一天划算。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我總擔心自己不好看、不討人喜歡。求你挪去我心裡這份不安，叫我在你面前踏實。也求你給我一個安穩的夜晚，明天有精神。求你祝福我的朋友們，叫她們各自平安。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_110",
+   "day": 110,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Galatians",
+    "chapter": 6,
+    "verse": "9",
+    "full_reference": "Galatians 6:9"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#看不到结果",
+    "#想要放弃"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "我們行善，不可喪志；若不灰心，到了時候就要收成。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "perseverance"
+    },
+    "niv_word_count": 20,
+    "context_note": "加拉太書 6 章用農事作比：撒什麼收什麼。「喪志」在原文指做好事做到心力耗盡而放手。「到了時候」用的是節令的說法，指農時到了自然收割，主動權不在耕種的人手上。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "這件事你做了三年。沒人反對，也沒人叫好，就是一直沒有動靜。\n\n累的不是幹活，是看不見迴音。撒種的人催不動節令，莊稼什麼時候熟，從來不歸他管；他能管的只是別在半路上鬆手。神管著時候，也記著你撒下去的每一把。今天這一份小小的力氣，你還肯再撒一次嗎？",
+     "action_step": "今天別再去查有沒有反饋了。把手上這一件做完，做完就去喫頓好的。做了很久沒結果的事，看不出進度是常態，不是你做得不對。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "我的神，這件事我做了很久還沒有果效，求你親自成就。求你在我灰心的時候托住我，也賜我身體健康、心裡不急躁。若這條路該改，求你明明地指出來。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_110",
+   "day": 110,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Titus",
+    "chapter": 3,
+    "verse": "5",
+    "full_reference": "Titus 3:5"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#难以入睡",
+    "#一切都是恩典"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "他便救了我們；並不是因我們自己所行的義，乃是照他的憐憫，藉著重生的洗和聖靈的更新。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "grace"
+    },
+    "niv_word_count": 28,
+    "context_note": "提多書寫給在克里特島牧養的同工。第 3 章 5 節把得救的根據從人的義行挪到神的憐憫。「重生的洗」與「聖靈的更新」並列，說的是同一件事的兩面。這幾句被認為引自早期教會的信仰告白。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "頭髮還沒全乾。枕頭是涼的。對面樓的燈一扇一扇滅了。\n\n一躺平，白天的賬就自己翻出來。語氣衝了誰，答應的事又欠了一天。人在夜裡最會給自己打分。可救你的那一件事，從來沒有按這個分來算。不是你今天做得夠好他才留你，是他先憐憫了，才有了今天的你。他給的是從頭洗過一遍，不是及格線上的通融。這一點，在你睡著的時候也照樣算數。分數今晚不用補了。天亮以前的這幾個鐘頭，是給你歇的。可以睡了。",
+     "action_step": "手機翻過去，放到伸手夠不到的地方。窗子留一條小縫，讓屋裡涼一點。今晚這些事都停在這裡，剩下的留給天亮以後。身體沉下去的時候，隨它去。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，救我的是你的憐憫，不是我做得夠好。求你安定我的心，叫我一覺睡到天亮。求你醫治我這一身的疲乏，也叫我明天的工作有條理。求你也看顧我心裡掛念的那幾位。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_111",
+   "day": 111,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 90,
+    "verse": "17",
+    "full_reference": "Psalms 90:17"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#付出看不见成果",
+    "#劳苦不是徒然"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "願主─我們神的榮美歸於我們身上。願你堅立我們手所做的工；我們手所做的工，願你堅立。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "work"
+    },
+    "niv_word_count": 31,
+    "context_note": "詩篇 90 篇是全卷裡唯一署名摩西的詩，通篇講人的年日短促，如同早晨發芽、晚上枯乾的草。到末了這一節，語氣忽然轉成祈求。「堅立」一詞指把一件事立穩、使它存留，不被時間抹去。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "早上開機，昨天那份表格還停在第三頁。會議一個接一個，天黑了回頭看，說不清今天做成了什麼。\n\n我們手上的工，多半沒有人簽收。神不這樣算賬。他看的不是漂亮的成果，是這雙手有沒有盡力。他肯把我們做的立住，再零碎的一天也存留得下來。",
+     "action_step": "今天不必按「清了多少條」來給自己評分。先把最要緊的那件做紮實，別的往後排。一天做不完所有事，這很正常，不是你不行。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，求你今天賜我清醒的頭腦和夠用的力氣，讓手上這些活兒一件件順過去。求你也照看和我一起做事的同事，叫我們彼此少些為難，讓我今晚能安心地下班回家。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_111",
+   "day": 111,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Isaiah",
+    "chapter": 30,
+    "verse": "18",
+    "full_reference": "Isaiah 30:18"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#不觉得自己够好",
+    "#神先行"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "耶和華必然等候，要施恩給你們；必然興起，好憐憫你們。因為耶和華是公平的神；凡等候他的都是有福的！"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "grace"
+    },
+    "niv_word_count": 42,
+    "context_note": "以賽亞書 30 章的處境是猶大打算南下投靠埃及，先知斥責這條自救的路。第 18 節忽然掉轉：那位被撇在一旁的神，反倒成了等候的一方。「等候」在這裡既指他的耐性，也指他擇定的時機。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "有些禱告開了個頭就停住了。心裡排了很久的話，最後只說出一句「主啊」，剩下的咽回去。總覺得自己這個樣子，不好意思開口。\n\n可等在那頭的是他。你總想著，等哪天活得像樣一點了再去找他；他卻早就動身了，一直站在那裡，等著把好東西給你。你耽擱的這些年，他沒有走開，也沒有改主意。今天不必等到變好——就帶著這副還沒收拾利索的樣子，跟他說一句話。他等的就是這個。",
+     "action_step": "有件事你一直擱著，想著「等我好一點再說」——去教會、給誰回個電話、重新開口禱告。今天就去做了吧，不必等到你覺得自己夠格。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，我常覺得自己不配來求你，可我還是來了。求你赦免我這些日子的躲閃，醫好我心裡那塊一碰就疼的地方。也求你顧著爸媽的身體，叫家裡平平安安。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_112",
+   "day": 112,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "John",
+    "chapter": 15,
+    "verse": "11",
+    "full_reference": "John 15:11"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#提不起劲",
+    "#神的接纳"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "「這些事我已經對你們說了，是要叫我的喜樂存在你們心裡，並叫你們的喜樂可以滿足。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/farewell discourse",
+     "primary_theme": "joy"
+    },
+    "niv_word_count": 21,
+    "context_note": "這段話出自最後晚餐之後、往客西馬尼園路上的臨別講論，緊接在葡萄樹與枝子的比喻之後。耶穌知道自己就要被交出去，卻在此刻談喜樂。「滿足」一詞指器皿裝到滿溢的程度。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "鬧鐘按掉三遍才坐起來。牙刷含在嘴裡發呆，水燒開了也懶得去倒。事情一件都不難，就是提不起那股勁。\n\n你不用裝出興致來見神。喜樂不是你自己使勁擠出來的東西，是他要放進你裡面的——先存在他心裡，再存到你心裡。他不是要你打起精神演給誰看，他是把自己有的那一份分給你，而且是滿的，不是勉強夠用。今天你就算只是把一天捱過去，這一份照樣給你留著，不會因為你沒狀態就收回去！",
+     "action_step": "今天不必逼自己振作。先去喫口熱的，把非做不可的那件事做了，其餘的允許自己慢一點。沒勁的日子也是日子，不是你出了什麼毛病。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "我的神，這幾天我心裡空空的，提不起勁。求你把你的喜樂分一點給我，也求你把力氣還給我這副乏透了的身子，夜裡能睡沉一點。今天手上的事，求你給我方向，也求你顧惜我身邊那位撐得很辛苦的朋友。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_112",
+   "day": 112,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 29,
+    "verse": "11",
+    "full_reference": "Psalms 29:11"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#思绪停不下来",
+    "#寻求平安"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "耶和華必賜力量給他的百姓；耶和華必賜平安的福給他的百姓。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm",
+     "primary_theme": "peace"
+    },
+    "niv_word_count": 16,
+    "context_note": "詩篇 29 篇通篇寫一場雷暴：耶和華的聲音震碎黎巴嫩的香柏樹，搖撼曠野。到了末節，喧囂忽然靜下來，轉向他的百姓。「平安」（shalom）不只是沒有衝突，指的是完好、無缺、各歸各位。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "一天下來，腦子像開著七八個窗口，全在後臺跑。躺下了還在往下滾，明天的事、今天沒說完的話，一樣一樣冒出來。\n\n我們常以為平安是外頭先安頓好了才有的：那件事有了結果，那個人肯讓一步，賬上多一點餘錢。可神賜平安，不等這些先就位。他先給力量，讓我們撐得住這一段還沒解決的日子；再給平安，讓我們在沒有答案的時候也睡得著。亂的是外面，你裡頭可以是穩的，因為穩住你的不是局面，是他。這兩樣他從來不分開給，今晚照樣有你的一份。",
+     "action_step": "今晚別再把明天的難處提前過一遍。手機放遠一點，衝個熱水澡，讓肩膀先鬆下來。有些事非等到明天才能動手，你現在擔著它，也搬不動它。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我心裡很亂，求你叫我的心安靜下來。求你加添力氣，讓我扛得住這一段；也求你賜下平安，叫我今晚合得上眼。我把那件還沒有結果的事交在你手裡，求你給它預備一個出路。也求你護著我的家人，叫他們身上平安。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_113",
+   "day": 113,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 28,
+    "verse": "7",
+    "full_reference": "Psalms 28:7"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#身心俱疲",
+    "#软弱中得力"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "耶和華是我的力量，是我的盾牌；我心裡倚靠他就得幫助。所以我心中歡樂，我必用詩歌頌讚他。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm/lament",
+     "primary_theme": "strength"
+    },
+    "niv_word_count": 30,
+    "context_note": "詩篇 28 篇前半是危難中的呼求，到第 6 節忽然轉成感謝，像是禱告進行到一半就得了回應。「盾牌」在當時指士兵手上那面貼身的小盾，隨身帶著擋刀劍，不是城牆。"
+   },
+   "devotional": {
+    "structure": "见证",
+    "zh-Hant": {
+     "meditation": "有一段時間，我下班回到家，鞋都懶得脫，就那樣坐在玄關的地板上。\n\n那陣子我心裡是不服氣的：都說他是力量，我明明一點力氣都沒有。後來才慢慢懂，神給的力量不是讓我變得更能扛，是讓我不必一個人扛。有幾個月我什麼也做不成，只會說一句「主啊，我不行了」，日子居然一天天過來了。託著我的從來不是我自己。現在我還是會累，只是累的時候心裡不慌了。",
+     "action_step": "累到極點的時候，先睡，別做決定。把明天早上第一件事定成好好喫頓早飯，剩下的往後挪。身體在跟你說話，聽它一次不算認輸。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我今天實在是累了。求你親手醫好我這一身的乏累，讓我夜裡睡得踏實，白天有夠用的精神。我擔不動的那些，求你替我擔著。也求你顧念家裡那位比我更累的人，賜他健康。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_113",
+   "day": 113,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Isaiah",
+    "chapter": 49,
+    "verse": "15",
+    "full_reference": "Isaiah 49:15"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#难以相信被爱",
+    "#放在心上"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "婦人焉能忘記她喫奶的嬰孩，不憐恤她所生的兒子？即或有忘記的，我卻不忘記你。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/comfort",
+     "primary_theme": "love"
+    },
+    "niv_word_count": 29,
+    "context_note": "說這話的時候，以色列人正被擄在巴比倫，抱怨耶和華已經把他們忘了。先知拿當時最不可能斷裂的一種關係來回應：乳養期的母親與她的嬰孩。緊接著的下一節說，他把他們刻在自己掌上。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "消息發出去，那邊一直沒回。你把對話往上翻了兩遍，想不出是哪句話說錯了。\n\n人的記性是有限的，你大概也被誰忘在過某個角落。或許你沒有做過母親，或許一提到母親，心裡先疼一下——這些都不妨礙那句話對你成立：他不會忘記你。你不必先被誰好好愛過，才輪得到他來愛你。今晚就試著信他記著你，哪怕只信一點點，好嗎？",
+     "action_step": "今晚先別追問那條沒回的消息。一個人的沉默，說明不了你值不值得被愛。把手機放下，去做點讓自己舒服的小事，泡個腳也好，聽首歌也好。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的主，我這段感情讓我很難受。求你安慰我，求你親手處理這中間的事，是留是走，求你叫我看得清楚。求你安撫我那份總怕被丟下的心慌，也求你祝福我那幾個朋友，叫她們平安喜樂。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_114",
+   "day": 114,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Luke",
+    "chapter": 1,
+    "verse": "45",
+    "full_reference": "Luke 1:45"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#怀疑自己",
+    "#被真正看见"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "這相信的女子是有福的！因為主對她所說的話都要應驗。」"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "gospel/narrative",
+     "primary_theme": "faith"
+    },
+    "niv_word_count": 22,
+    "context_note": "這句話是以利沙伯對剛進門的馬利亞說的，出自路加福音開頭兩個女人的相遇。以利沙伯當時懷孕六個月，她稱馬利亞有福，理由不是她將要生下誰，而是她信了。書中她是最先認出這件事的人。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "你跟一個朋友說了一件自己都不太敢承認在盼望的事。說完就後悔，趕緊補一句「我隨便講講的」。\n\n心裡那點相信，你自己都不太敢認。你怕說出來不成，怕人笑，更怕自己太當真。可信心從來不是等你有了把握才算數。有人認真聽你講完，然後說「我看你是真的信」——那一刻你才發現它是看得見的。神比那位朋友看得更早。他不是在等你的信心夠大了才肯點頭，他看見的是你還在信，哪怕小聲，哪怕搖搖晃晃。這一點，在他那裡是有分量的。今天，能不能就當自己是那個信了的人，往前走一步？",
+     "action_step": "今天找一個信得過的姊妹，把你心裡那件還沒成形的盼望講給她聽。講得結結巴巴也沒關係。有人認真聽你說完，這件事本身就夠撐一陣子了。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "慈愛的天父，我常常懷疑自己，也懷疑你放在我心裡的那點盼望。求你把我的信心扶穩，別讓我因為等得太久就撒手。求你為我帶來幾個真心的姊妹，也求你祝福她們各自的家。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_114",
+   "day": 114,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Ephesians",
+    "chapter": 2,
+    "verse": "4",
+    "full_reference": "Ephesians 2:4"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚赦免",
+    "#反复自责",
+    "#神的恩典"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "然而，神既有豐富的憐憫，因他愛我們的大愛，"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "grace"
+    },
+    "niv_word_count": 15,
+    "context_note": "以弗所書 2 章頭三節把人的光景寫得極暗：死在過犯之中，隨從今世的風俗。第 4 節以一個轉折詞開頭，整段的走向從此掉頭。「豐富」一詞在保羅筆下多用來形容神的資源大到用不完。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "躺下之後，白天說錯的那句話又冒出來。你在心裡翻來覆去過了好幾遍。\n\n你數得出自己一堆不好，神知道，也沒裝作看不見。可他偏偏接上了一個「然而」，說的是他憐憫的豐富。你的糟糕是真的，他的愛比它大得多，這也是真的。今晚就讓後面這句蓋過前面那句吧！",
+     "action_step": "今晚別再複查白天那件事了。你已經道過歉，也補救過了，剩下的交出去。對自己刻薄一整晚，不會讓那件事變得更好。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "滿有憐憫的天父，我心裡總有一筆算不完的賬，總覺得自己欠著你。求你赦免我，也求你讓我真的相信你的憐憫。求你今晚給我安穩的睡眠，明天有精神面對工作。我父母的身體，也求你親手看顧。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_115",
+   "day": 115,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Habakkuk",
+    "chapter": 3,
+    "verse": "18",
+    "full_reference": "Habakkuk 3:18"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#低电量",
+    "#选择赞美"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "然而，我要因耶和華歡欣，因救我的神喜樂。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy/song",
+     "primary_theme": "joy"
+    },
+    "niv_word_count": 16,
+    "context_note": "哈巴谷書寫在巴比倫大軍壓境的前夕，先知先是質問神為何不管，末章卻以一首詩歌收束。第 17 節列出無花果不發旺、田地不出糧的光景，第 18 節一個轉身，把喜樂從收成上挪開。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "早飯隨便對付了兩口，通勤路上刷著手機，也沒什麼特別難的事，就是高興不起來。\n\n我們的心情多半跟著當天的行情走：事情順一點就輕快，堵住了整個人就發灰。可還有一種喜樂，跟行情沒關係。它不是因為日子好，是因為救我們的那一位一直在。今天就算什麼都沒變好，我們仍舊有他，這一件是穩的。",
+     "action_step": "今天做一件跟效率無關的小事：繞遠路走那段有樹的路，或者把午飯好好喫完。低落的時候，人更需要一點具體的好，不必先把心情調整過來再說。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，我這陣子心裡發悶，什麼都提不起興趣。求你自己來做我的喜樂，也求你賜我健康的身體和安穩的心。求你叫今天的活兒順順當當過去，也求你憐憫那些比我更難的人，為他們開路。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_115",
+   "day": 115,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Psalms",
+    "chapter": 55,
+    "verse": "22",
+    "full_reference": "Psalms 55:22"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚交托",
+    "#被压得很紧",
+    "#寻找依靠"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你要把你的重擔卸給耶和華，他必撫養你；他永不叫義人動搖。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "psalm/lament",
+     "primary_theme": "letting-go"
+    },
+    "niv_word_count": 20,
+    "context_note": "詩篇 55 篇的痛處不在敵人，而在一位曾經同去神殿的密友背叛了大衛。第 22 節的「重擔」一詞原意是分派給一個人的那一份，指人被派定要承擔的處境。「撫養」則帶有供養、按日供給口糧的意思。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "事情已經過去兩個禮拜了，你還在心裡翻。那句話當時該怎麼回，重新演了一遍又一遍。\n\n放不下，多半不是因為你固執，是因為沒有地方放。你怕一鬆手它就掉在地上，沒人管。神給了一個去處：卸給他。他接過去，不是暫時替你保管，是從此由他料理。而且他管的不止那件事，還管你——他會供養你，像人家給孩子備飯那樣，一頓一頓地給。今晚就把它放在他那兒，不必再抱著睡了。他不會讓你倒下去。",
+     "action_step": "今晚把那件反覆想的事先擱一擱。定個時間——比如明天午休——再去想它，這會兒允許自己不管。放下不是不在乎，是知道現在想也想不出結果。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，有一件事我擱在心裡很久了，來來回回想到累。我現在把它交給你，求你替我料理。求你賜我今晚安睡，明天有力氣繼續過日子。我也把我惦記的那個人交託給你，求你賜他平安。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_116",
+   "day": 116,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Ephesians",
+    "chapter": 1,
+    "verse": "18",
+    "full_reference": "Ephesians 1:18"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#等了很久",
+    "#渐渐明亮"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "並且照明你們心中的眼睛，使你們知道他的恩召有何等指望，他在聖徒中得的基業有何等豐盛的榮耀；"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/prayer",
+     "primary_theme": "hope"
+    },
+    "niv_word_count": 31,
+    "context_note": "以弗所書 1 章 15 至 23 節是一段禱告，保羅為收信的教會求的不是環境改變，而是他們能看見。「心中的眼睛」在當時是常見說法，指人內裡的領悟力。「基業」一詞原指分給各支派的那份產業。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "同一個崗位投了第四次，還是沒有迴音。你已經不太敢跟人提這件事了。\n\n等久了，人會開始懷疑自己盼的東西根本不存在。神要做的第一件事，不是馬上給你答案，是把你心裡的眼睛打開，讓你看見他早就替你留好的那一份。他沒有把你落下！",
+     "action_step": "今天照常投一份、照常約那個人喝咖啡。等待裡最難的是不知道該做什麼，那就做最小的一件。你的價值，不由那個還沒來的答覆決定。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，這件事我等了很久，心裡越來越沒底。求你為我開路，也求你在等的這段日子裡供應我的開銷和精神。求你讓我看見你已經給的，不要只盯著還沒給的。也求你記念那位替我操心的家人。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_116",
+   "day": 116,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "James",
+    "chapter": 3,
+    "verse": "18",
+    "full_reference": "James 3:18"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#难以入睡",
+    "#使人和睦"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "並且使人和平的，是用和平所栽種的義果。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "peace"
+    },
+    "niv_word_count": 14,
+    "context_note": "雅各書 3 章前半警告舌頭如火，後半分辨兩種智慧。第 18 節用農事作比：義果是收成，和平既是撒種的方式，也是撒種的人所處的環境。這封信寫給分散各地、彼此爭競的猶太信徒。"
+   },
+   "devotional": {
+    "structure": "睡前安神",
+    "zh-Hant": {
+     "meditation": "樓下的車聲稀了。洗完的碗還在架子上滴水，滴得很慢。\n\n白天那幾句話還在心裡轉。誰的語氣不對，你當時沒能答上來。這些今晚都不必分出對錯。種子撒下去要過一季才收成，急不來。神在夜裡做的事你看不見，他照樣在做。和睦不是今晚吵出來的，是他一點一點長出來的。屋子安靜下來了，冰箱嗡了一聲又停住。他一直醒著。今晚可以睡了。",
+     "action_step": "把手機調成靜音，放到伸手夠不著的地方。燈關掉，倒半杯水擱在牀頭，被子往上拉一拉。今晚就到這裡，剩下的事，等天亮了再說。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，我又躺著睡不著了。求你安靜我的心，鬆開我緊繃的身子，讓我今夜睡得沉，明早還爬得起來。求你化開我跟那個人中間的火氣，賜我們和睦。也求你看顧今夜同樣睡不著的人。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_117",
+   "day": 117,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Colossians",
+    "chapter": 3,
+    "verse": "17",
+    "full_reference": "Colossians 3:17"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#为主而做",
+    "#隐形付出"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "無論做甚麼，或說話或行事，都要奉主耶穌的名，藉著他感謝父神。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "work"
+    },
+    "niv_word_count": 26,
+    "context_note": "歌羅西書 3 章描繪信徒的新生活，從心思、言語一路講到家庭與主僕關係，第 17 節是這一段的總綱。「奉主耶穌的名」在當時的用法接近「以他的身份、代表他」，並不是禱告結尾的套語。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "一上午都在處理別人留下的爛攤子。改格式、催回覆、賠笑臉。中午扒兩口飯，下午接著來。\n\n這些活兒沒有署名，做好了也不會有人提起。可你做的時候是奉他的名做的，這就換了性質。同樣是改一份表，在人那裡叫雜事，在他眼裡是替他做的工。他不按職級看，也不按誰的功勞大來排隊。你今天說的每一句好話、忍下的每一次脾氣，他都記著，一筆一筆都算數。沒有一件是白做的，包括沒人看見的那些。",
+     "action_step": "今天挑一件最瑣碎的事，做的時候慢一點，做得乾淨些，就當是做給他看的。手上的活兒不會因此變有趣，但你心裡那口氣會順一些。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，工作上的壓力壓得我喘不過氣。求你賜我智慧，把手頭這些事一件件理清楚。求你撐住我，別讓我在這時候垮下去。求你也眷顧我的同事，叫辦公室裡少一些爭競，多一些體諒。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_117",
+   "day": 117,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "1 Peter",
+    "chapter": 5,
+    "verse": "6",
+    "full_reference": "1 Peter 5:6"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚交托",
+    "#总想证明自己",
+    "#放下怨怼"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "所以，你們要自卑，服在神大能的手下，到了時候，他必叫你們升高。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "humility"
+    },
+    "niv_word_count": 17,
+    "context_note": "收信人散居在今日土耳其一帶，正因信仰受排擠。第 5 章先講長老與年幼的彼此順服，第 6 節接著說自卑。「大能的手」是舊約裡描述神領以色列人出埃及的固定說法，既指管教，也指拯救。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "會上那句話是衝著你來的，你聽出來了，也忍住了沒接。散會回到座位，手還在抖，水杯端起來又放下。\n\n你在心裡已經把回擊的話演練過好幾遍：怎麼說才既得體又扎人。想爭的那口氣，其實是想讓人知道你不是好欺負的，你受的委屈也該有人認。這不丟人。只是有一件事你不必自己扛：證明你自己。神看得見你被怎麼對待，也看得見你忍下的那一次。他會自己挑時候把你抬起來，用不著你踮腳。今天這口氣，先放在他那裡，等他來出面，好不好？",
+     "action_step": "今晚別回那條信息，也別在羣裡爭。想說的話過一夜再看，多半就沒那麼想說了。忍下來不是認輸，是把這件事交給更會處理的那一位。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "主啊，我心裡有氣，也覺得委屈。求你替我伸冤，也求你管住我的舌頭，別讓我說出後悔的話。求你在職場上看顧我，賜我該有的機會。求你也憐憫那個讓我難受的人，改變他，也改變我。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_118",
+   "day": 118,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Romans",
+    "chapter": 5,
+    "verse": "5",
+    "full_reference": "Romans 5:5"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#怕再失望",
+    "#还想再信一次"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "盼望不至於羞恥，因為所賜給我們的聖靈將神的愛澆灌在我們心裡。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "hope"
+    },
+    "niv_word_count": 25,
+    "context_note": "羅馬書 5 章的 3 到 5 節串成一條鏈：患難生忍耐，忍耐生老練，老練生盼望。第 5 節的「羞恥」指所盼的落了空、當衆丟臉。「澆灌」一詞帶有慷慨傾倒的意味，用的還是已經完成的時態。"
+   },
+   "devotional": {
+    "structure": "发问",
+    "zh-Hant": {
+     "meditation": "你曾經很認真地盼過一件事，後來它沒有成。那以後再有什麼苗頭，你都先給自己潑一盆冷水。\n\n不敢再盼，其實是怕再丟一次臉。這份小心是有來歷的，不必怪自己。但有一種盼望不會讓你難堪，因為它不押在事情成不成上面。神已經把他的愛澆在你心裡了，不是等你表現好才給，是已經給了。你手上那件事還沒有著落，你這個人卻早就有了著落。今天，要不要從這一點重新開始盼？",
+     "action_step": "今天允許自己盼一點小的：約個飯、報個名、問一句價錢。不必一下子押上全部。心冷得太久的時候，先讓它回暖一點點就好。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父，我等的那件事遲遲沒有動靜，我快要不敢再盼了。求你親自堅固我，也求你在前頭替我開路。求你供應我這段日子的需要，賜我身體健康。也求你安慰那些和我一樣在等的人。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_118",
+   "day": 118,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Proverbs",
+    "chapter": 27,
+    "verse": "17",
+    "full_reference": "Proverbs 27:17"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#孤单撑着",
+    "#有人守着"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "鐵磨鐵，磨出刃來；朋友相感（原文是磨朋友的臉）也是如此。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "wisdom",
+     "primary_theme": "friendship"
+    },
+    "niv_word_count": 12,
+    "context_note": "箴言 27 章多是成對的短句，講人與人之間的相待。第 17 節的比喻取自鐵器打磨：兩塊鐵相碰會掉屑，也會出刃。和合本註明後半句直譯作「磨朋友的臉」，指面對面的交鋒。"
+   },
+   "devotional": {
+    "structure": "见证",
+    "zh-Hant": {
+     "meditation": "那陣子我把通訊錄翻到底，也不知道該按誰的名字。事情說出來太長，說一半又更難受。\n\n我以為自己缺的是一羣人，神給的是一個——一個不急著給建議、也不勸我想開點的姊妹。她每週問我一句「這周怎麼樣」，我常常答不上來，她也不追。這樣過了大半年，我慢慢能開口了。原來人一個人是磨不出什麼的，神一直在替人預備人。",
+     "action_step": "今天主動約一個人。不用挑最懂你的那位，能安靜坐一會兒的就行。一個人熬太久，感覺會失真，有人在旁邊，事情就沒那麼大了。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "我的神，這段時間我很孤單，話也沒處說。求你在我身邊放一兩個能交心的人，也求你給我勇氣先開口。求你挪去我怕麻煩別人的顧慮，求你也祝福那位一直沒走開的朋友，賜她平安順利。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_119",
+   "day": 119,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "1 John",
+    "chapter": 5,
+    "verse": "4",
+    "full_reference": "1 John 5:4"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨力量",
+    "#被比较淹没",
+    "#信心不足"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "因為凡從神生的，就勝過世界；使我們勝了世界的，就是我們的信心。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle",
+     "primary_theme": "faith"
+    },
+    "niv_word_count": 21,
+    "context_note": "約翰一書寫給一羣被離開教會的人動搖了信心的信徒。這裡的「世界」不指地球，指與神對立的那一整套價值。「勝過」在這封信裡說的是一場已經打完的仗，動詞用的是完成式。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "刷到別人曬的成績，你順手點了贊，心裡卻往下沉了一截。同樣的年紀，人家好像什麼都對得上，你連自己在做什麼都說不清。\n\n我們常把信心當成一種得靠自己攢的東西：攢夠了才頂得住，不夠就完了。可我們的信心之所以有力量，不是因為它夠大，是因為它連著的那一位夠大。一個害怕的人伸手抓住一根結實的繩子，救她的是繩子，不是她抓得多用力。作為基督徒，我們靠的不是自我感覺良好。你今天對自己很失望，這不妨礙那場仗已經贏了。神抓著你的手，比你抓他的緊得多。",
+     "action_step": "今天少刷一點別人的近況。你跟她們不在同一條路上，比出來的結論多半是假的。真要比，就跟半年前的自己比，那才是同一個人。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的主，我常常看輕自己，也羨慕別人。求你把我心裡那份不安拿走，讓我知道我在你眼中是寶貴的。求你帶領我眼前的路，賜我合適的工作和穩妥的日子。求你也記念我身邊那幾位朋友。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_119",
+   "day": 119,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Micah",
+    "chapter": 6,
+    "verse": "8",
+    "full_reference": "Micah 6:8"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚平安",
+    "#选择放下",
+    "#神喜爱怜悯"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "世人哪，耶和華已指示你何為善。他向你所要的是甚麼呢？只要你行公義，好憐憫，存謙卑的心，與你的神同行。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "OT",
+     "genre": "prophecy",
+     "primary_theme": "humility"
+    },
+    "niv_word_count": 32,
+    "context_note": "彌迦書 6 章用的是一場訴訟的形式：神傳喚以色列，讓山嶺作見證。人問要獻多少祭才夠，先知的回答把重點從祭物挪回品格。「好憐憫」裡的 chesed，指守約的、不撒手的恩慈。"
+   },
+   "devotional": {
+    "structure": "直解",
+    "zh-Hant": {
+     "meditation": "那件事你明明有理，對方卻先得了便宜。你在心裡把道理來回捋了好幾趟。\n\n爭贏一場，人會痛快一陣子，然後更累。神向你要的其實不多，也不是贏：把該做的做公道，對人手下留情，然後跟他一路走。你不必每件事都討回來，因為你跟他同行，這條路本來就不靠輸贏。",
+     "action_step": "今天有一件你可以不追究的事，就先放過它。理留在你這裡，不必非要對方點頭承認。省下的那點力氣，用來喫頓好的、早點睡。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "天父啊，我心裡放不下那件不公道的事。求你親自主持公道，也求你叫我不至於變成一個刻薄的人。求你賜我平靜的心去做該做的事，求你也保守我家人的健康。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "m_120",
+   "day": 120,
+   "segment": "morning",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Colossians",
+    "chapter": 4,
+    "verse": "6",
+    "full_reference": "Colossians 4:6"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#早晨盼望",
+    "#难以启齿",
+    "#需要智慧"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "你們的言語要常常帶著和氣，好像用鹽調和，就可知道該怎樣回答各人。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "wisdom"
+    },
+    "niv_word_count": 21,
+    "context_note": "歌羅西書 4 章 5 至 6 節講信徒對外人的言談。鹽在當時既用於防腐，也用於調味，還用在立約的場合。保羅說的「知道該怎樣回答各人」，指的是因人而異，不是一套標準答案。"
+   },
+   "devotional": {
+    "structure": "宣告鼓励",
+    "zh-Hant": {
+     "meditation": "那條信息你寫了刪、刪了寫，光標在輸入框裡閃了十分鐘。\n\n怕說重了傷人，怕說輕了沒用，你就一直卡在那裡。可你不必先把每一種反應都算準。神不會等你把講稿背熟了才用你。你開口的時候，他把那句合適的給你。你不是一個不會說話的人，你只是太在意對方了——這一點，恰恰是他能用的！",
+     "action_step": "今天那條糾結的信息，寫得短一點、直白一點就發出去。你不是要寫得完美，是要讓對方明白你的意思。想得太久，反而容易說不出真心話。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，有句話我不知道該怎麼說，求你給我合適的言語和開口的時機。求你保守我說出去的話不傷人，也求你軟化聽的人的心。求你在我拿不定主意的時候指條明路，也賜我家裡平安順遂。奉主耶穌的名禱告，阿們。"
+   }
+  },
+  {
+   "id": "e_120",
+   "day": 120,
+   "segment": "evening",
+   "language": "zh-Hant",
+   "reference": {
+    "book": "Ephesians",
+    "chapter": 4,
+    "verse": "3",
+    "full_reference": "Ephesians 4:3"
+   },
+   "special_occasion": null,
+   "mood_tags": [
+    "#夜晚安息",
+    "#家里的张力",
+    "#寻求合一"
+   ],
+   "translations": {
+    "zh-Hant": {
+     "traditional": {
+      "version": "和合本",
+      "text": "用和平彼此聯絡，竭力保守聖靈所賜合而為一的心。"
+     },
+     "modern": {
+      "version": "當代譯本",
+      "text": ""
+     }
+    }
+   },
+   "exegesis": {
+    "verse_category": {
+     "testament": "NT",
+     "genre": "epistle/exhortation",
+     "primary_theme": "unity"
+    },
+    "niv_word_count": 13,
+    "context_note": "以弗所書 4 章是全書的轉折，從教義轉到實踐。第 3 節的「竭力」一詞含有緊迫、搶在前頭的意思。保羅說的是保守那份已經賜下的合一，不是去製造一個還不存在的合一。"
+   },
+   "devotional": {
+    "structure": "同行劝勉",
+    "zh-Hant": {
+     "meditation": "跟家裡人拌了幾句嘴，誰也沒說重話，可氣氛一直沒緩過來。你在房間裡坐著，心裡一圈一圈地繞。\n\n關係一僵，我們就想趕緊把它修好，越急越不知道從哪裡下手。可以鬆一口氣的是：那份合一不是我們做出來的，是聖靈已經給了的。我們要做的不是造，是守——守住就是不再多說一句傷人的話，是先遞一杯水過去。神已經把和平放在這個家裡了，我們只是別讓它漏掉。今晚不必把話都講清楚，心也可以先安下來。",
+     "action_step": "今晚不用把誤會全說明白。把他愛喫的那樣東西放在桌上，或者只是問一句喫了沒有。緩和一段關係，很多時候是從一個不帶話的小動作開始的。"
+    }
+   },
+   "prayer": {
+    "structure_used": "free_form",
+    "zh-Hant": "親愛的天父，我和家裡人之間有點僵，我心裡也亂。求你親手修補我們中間的裂縫，先安定我的心。求你賜我們家裡和睦，叫我們說話輕一點、聽得進去一點。求你也看顧我們各人的身體。奉主耶穌的名禱告，阿們。"
+   }
+  }
+ ]
+}

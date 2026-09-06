@@ -1,83 +1,56 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
-import { LinearGradient } from 'expo-linear-gradient';
-import { BLACK, BTN_RADIUS, CARD_RADIUS, FONTS, ROSE } from '../constants/theme';
+import { BTN_RADIUS, CARD_RADIUS, FONTS, ROSE, TXT } from '../constants/theme';
+import SilkGround from './home/SilkGround';
 import { useGospelsPsalms, type Slot } from '../state/GospelsPsalmsContext';
 import { useTranslation } from '../state/TranslationsContext';
 import { localizeBookName } from '../constants/bibleBookNames';
 import { gpGospelHeroUrl, gpPsalmHeroUrl } from '../constants/gpHeroImages';
 import { useT } from '../i18n/useT';
 
-// Home-screen entry for the 89-day Gospels & Psalms plan — the TouchPoint-style
-// banner redesign (owner 2026-09-06, from his reference screenshot): each slot
-// is a FULL-BLEED photo card — the day's chapter art edge to edge, a small
-// eyebrow line up top ("Gospel & Psalm · Morning"), and the day's reading
-// references big underneath. Owner review the same evening: cards 15 %
-// shorter (160 → 136), a WHITE scrim that fades out to the right so the
-// painting stays visible, pure black copy, and the chevron became a rose
-// button pinned bottom-right (green with a check once the slot is done). The
-// old glyph-tile rows and the outer section title are gone; the eyebrow IS the
-// section identity, the same way the verse hero and the TouchPoint card carry
-// theirs.
+// Home-screen entry for the 89-day Gospels & Psalms plan.
 //
-// Layout stability rules carried over from the previous incarnation: the real
-// structure renders from the FIRST frame (subtitles blank to a space while the
-// store hydrates) so nothing below ever shifts and Android touch regions never
-// go stale (see the 2026-08 frozen-touch-region incident).
+// Third cut (owner 2026-09-06 evening): the full-bleed painting banners were
+// "too different from TouchPoints", so the section now speaks the same
+// language as that card — "Gospel & Psalm" sits ABOVE the cards as a title in
+// the TouchPoints title face (20 Lora 600), and each slot is a compact silk
+// card: the day's art as a small rounded thumbnail on the left, a rose caps
+// eyebrow (MORNING / EVENING) over the reading, and a rose chevron button on
+// the right that turns green with a check once the slot is done. Same
+// radius, same ground (SilkGround), same type — one family with TouchPoints.
+//
+// Layout stability rule carried over: the structure renders from the FIRST
+// frame (reading blank to a space while the store hydrates) so nothing below
+// ever shifts and Android touch regions never go stale.
 const GREEN = '#3FAE6A';
-const CARD_H = 136;
+const THUMB = 60;
 
-function SlotBanner({ slot, done, eyebrow, reading, art, onPress }: {
-  slot: Slot; done: boolean; eyebrow: string; reading: string; art: string | null; onPress: () => void;
+function SlotCard({ slot, done, eyebrow, doneLabel, reading, art, onPress }: {
+  slot: Slot; done: boolean; eyebrow: string; doneLabel: string; reading: string; art: string | null; onPress: () => void;
 }) {
-  const t = useT();
-  // Art failure (offline first run, CDN hiccup) falls back to the slot-tinted
-  // gradient underneath; reset when the day rolls and the url changes.
+  // Art failure (offline first run, CDN hiccup) leaves the slot-tinted tile;
+  // reset when the day rolls and the url changes.
   const [artBroken, setArtBroken] = useState(false);
   useEffect(() => { setArtBroken(false); }, [art]);
-  // Light tints: the copy is black now, so the floor must read like the scrim.
-  const fallback = slot === 'morning'
-    ? (['#FBD7E4', '#F3B7CC'] as const)
-    : (['#E2DAF6', '#C7BCEA'] as const);
   return (
-    <TouchableOpacity style={styles.banner} onPress={onPress} activeOpacity={0.88}>
-      {/* Slot-tinted floor — always painted, covers art loading/failure. */}
-      <LinearGradient colors={fallback} style={StyleSheet.absoluteFillObject} />
-      {art != null && !artBroken && (
-        <Image
-          source={{ uri: art }}
-          style={StyleSheet.absoluteFillObject}
-          resizeMode="cover"
-          onError={() => setArtBroken(true)}
-        />
-      )}
-      {/* White scrim, strong where the copy sits and fading out to the right
-          so the painting still shows (owner 2026-09-06: "更亮白的底层遮罩，文本纯黑"). */}
-      <LinearGradient
-        colors={['rgba(255,255,255,0.88)', 'rgba(255,255,255,0.70)', 'rgba(255,255,255,0.22)']}
-        locations={[0, 0.52, 1]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        style={StyleSheet.absoluteFillObject}
-      />
-      <View style={styles.bannerContent}>
-        {/* Text only — the sunrise/moon glyph was dropped (owner 2026-09-05). */}
-        <Text style={styles.eyebrow} numberOfLines={1} maxFontSizeMultiplier={1.3}>{eyebrow}</Text>
+    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.88} accessibilityRole="button" accessibilityLabel={`${eyebrow}. ${reading}`}>
+      <SilkGround />
+      <View style={[styles.thumb, slot === 'evening' && styles.thumbEvening]}>
+        {art != null && !artBroken && (
+          <Image source={{ uri: art }} style={StyleSheet.absoluteFillObject} resizeMode="cover" onError={() => setArtBroken(true)} />
+        )}
+      </View>
+      <View style={styles.copy}>
+        <Text style={styles.eyebrow} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+          {eyebrow}{done ? <Text style={styles.eyebrowDone}>{`  ·  ${doneLabel}`}</Text> : null}
+        </Text>
         <Text style={styles.reading} numberOfLines={2} maxFontSizeMultiplier={1.3}>{reading}</Text>
       </View>
-      {/* The action, bottom-right: rose chevron pill; green check once done.
-          Decorative — the whole banner is the touch target. */}
-      <View
-        style={[styles.pill, done && styles.pillDone]}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
+      {/* Decorative — the whole card is the touch target. */}
+      <View style={[styles.pill, done && styles.pillDone]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Feather name={done ? 'check' : 'chevron-right'} size={20} color="#FFFFFF" />
       </View>
-      {done && (
-        <Text style={styles.doneNote} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('gp.slotComplete')}</Text>
-      )}
     </TouchableOpacity>
   );
 }
@@ -96,19 +69,22 @@ export default function GospelPsalmCards({ onOpen }: { onOpen: (slot: Slot) => v
 
   return (
     <View>
+      <Text style={styles.title} maxFontSizeMultiplier={1.3}>{t('gp.section')}</Text>
       {ready && planComplete && <Text style={styles.completeNote}>{t('gp.planComplete')}</Text>}
-      <SlotBanner
+      <SlotCard
         slot="morning"
         done={ready && (morning.doneToday || morning.complete)}
-        eyebrow={`${t('gp.section')} · ${t('gp.morning')}`}
+        eyebrow={t('gp.morning')}
+        doneLabel={t('gp.slotComplete')}
         reading={mReading}
         art={ready ? gpGospelHeroUrl(morning.today.gospel) : null}
         onPress={() => onOpen('morning')}
       />
-      <SlotBanner
+      <SlotCard
         slot="evening"
         done={ready && (evening.doneToday || evening.complete)}
-        eyebrow={`${t('gp.section')} · ${t('gp.evening')}`}
+        eyebrow={t('gp.evening')}
+        doneLabel={t('gp.slotComplete')}
         reading={eReading}
         art={ready ? gpPsalmHeroUrl(evening.today.eveningPsalm) : null}
         onPress={() => onOpen('evening')}
@@ -118,28 +94,26 @@ export default function GospelPsalmCards({ onOpen }: { onOpen: (slot: Slot) => v
 }
 
 const styles = StyleSheet.create({
-  completeNote: { fontSize: 12.5, color: GREEN, fontFamily: FONTS.latoBold, letterSpacing: 0.4, marginBottom: 2 },
-  banner: {
-    height: CARD_H, borderRadius: CARD_RADIUS, overflow: 'hidden', marginTop: 12,
+  // The section title, in the TouchPoints title face, above the cards.
+  title: { fontSize: 20, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, marginBottom: 2 },
+  completeNote: { fontSize: 12.5, color: GREEN, fontFamily: FONTS.latoBold, letterSpacing: 0.4, marginTop: 4 },
+  card: {
+    borderRadius: CARD_RADIUS, overflow: 'hidden', marginTop: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 14,
+    paddingVertical: 14, paddingLeft: 14, paddingRight: 14,
   },
-  // 136 tall: eyebrow at the top, the reading right under it, the pill in the
-  // bottom-right corner. The text column stops 72 short of the right edge so a
-  // two-line reading never runs under the button.
-  bannerContent: { flex: 1, paddingTop: 15, paddingLeft: 16, paddingRight: 72, paddingBottom: 14 },
+  thumb: { width: THUMB, height: THUMB, borderRadius: BTN_RADIUS, overflow: 'hidden', backgroundColor: '#F3B7CC' },
+  thumbEvening: { backgroundColor: '#C7BCEA' },
+  copy: { flex: 1, minWidth: 0 },
   eyebrow: {
-    fontSize: 13.75, color: BLACK, fontFamily: FONTS.latoBold,
-    fontWeight: '700', letterSpacing: 0.8,
+    fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.8,
+    textTransform: 'uppercase', color: ROSE, marginBottom: 5,
   },
-  reading: {
-    marginTop: 7, fontSize: 21, fontWeight: '600', color: BLACK, fontFamily: FONTS.loraBold, lineHeight: 27,
-  },
+  eyebrowDone: { color: GREEN },
+  reading: { fontSize: 18, lineHeight: 24, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT },
   pill: {
-    position: 'absolute', right: 14, bottom: 14, width: 46, height: 34,
-    borderRadius: BTN_RADIUS, backgroundColor: ROSE, alignItems: 'center', justifyContent: 'center',
+    width: 46, height: 34, borderRadius: BTN_RADIUS, backgroundColor: ROSE,
+    alignItems: 'center', justifyContent: 'center',
   },
   pillDone: { backgroundColor: GREEN },
-  doneNote: {
-    position: 'absolute', left: 16, bottom: 18, fontSize: 13, color: BLACK,
-    fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3,
-  },
 });

@@ -1364,12 +1364,15 @@ above the Account block; merger in `services/progressMerge.ts`; tests
   evening psalm's, morning psalm's piece sits above its own section. Split
   psalms without range art (105/106/119) fall back to the whole-psalm piece.
   The prayer background stays layered underneath as placeholder + offline
-  fallback; art failures degrade, never blank. The HOME cards
-  (`GospelPsalmCards`) are full-bleed banners of the same art — 136 tall since
-  the owner's 2026-09-06 review (−15 %), a white scrim fading left→right so
-  the painting stays visible, pure-black copy (`BLACK` token), and a rose
-  chevron pill bottom-right (green check when done); light slot tints stand in
-  when the art is missing. Convert+upload:
+  fallback; art failures degrade, never blank. The HOME section
+  (`GospelPsalmCards`) is, since the owner's second 2026-09-06 review, one
+  family with TouchPoints: "Gospel & Psalm" as a 20 Lora 600 title ABOVE two
+  compact silk cards (`home/SilkGround`, shared with TouchPoints) — 60 px
+  rounded art thumbnail on the left, rose caps eyebrow MORNING / EVENING over
+  the reading (18 Lora), a rose chevron pill on the right (green check + a
+  green "done for today" suffix once the slot is read; "all 89 done" when the
+  series is). The full-bleed painting banners with scrims are gone. Home
+  order: verse hero → G&P → My Reading Plans → TouchPoints → Quiz. Convert+upload:
   `scripts/upload_gp_heroes.sh` (sips 1280px q72 JPEG from the owner's PNG
   set). Re-cut art bumps /v1/ → /v2/ in BOTH the script and gpHeroImages.ts —
   never same-name overwrites.
@@ -1494,8 +1497,10 @@ TEXT inlined — a topic page is one request, never a chapter fetch. Then
   to say. Topic ids are frozen; never rename. The card's "N topics, M
   questions" line sums the index's per-topic `questions` counts (4–5), never
   a constant.
-- The card ground is the ONE non-white card on the home screen (owner: silk
-  pink/peach/cream): three stacked LinearGradients, dark copy, white chips.
+- The card ground is the silk (owner: pink/peach/cream) — `home/SilkGround`,
+  three stacked LinearGradients, dark copy, white chips — shared with the
+  Gospel & Psalm cards since 2026-09-06; the section sits below My Reading
+  Plans.
   Everything else follows §1 (20 Lora '600' titles, 14 Lato meta, radius 14).
 - Opening a verse in the Bible passes the UI language's numbering as the
   focus; a reader whose Bible edition language differs from the UI language

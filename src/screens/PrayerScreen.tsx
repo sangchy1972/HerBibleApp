@@ -1175,17 +1175,6 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       </View>
       </TabSection>
 
-      {/* TouchPoints — "I'm wondering about…" topic chips on a silk gradient
-          (owner 2026-09-05). Sits between Gospel & Psalm and the plans so the
-          two reading entries frame the one that starts from a feeling. */}
-      <TabSection delay={52}>
-      <View style={[styles.section, { paddingTop: 24 }]}>
-        <TouchPointsCard
-          onOpenTopic={(id) => navTap('touchpoint', () => { try { logEvent('touchpoints_topic', { topic: id, source: 'home' }); } catch {} navigation.navigate('TopicGuide', { id }); })}
-          onSeeAll={() => navTap('touchpoints_all', () => navigation.navigate('Topics'))}
-        />
-      </View>
-      </TabSection>
 
       <TabSection delay={60}>
       {/* My Reading Plans — one flat card: active plans (top-3 by progress,
@@ -1198,6 +1187,19 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
           model={readingPlansModel}
           onOpenPlan={(slug) => navTap('plan_row', () => navigation.navigate('FeaturedPlanDetail', { slug }))}
           onExplore={() => navTap('more_plans', () => navigation.navigate('Tabs', { screen: 'plan', params: { tab: 'explore', reset: Date.now() } }))}
+        />
+      </View>
+      </TabSection>
+
+      {/* TouchPoints — "I'm wondering about…" topic chips on a silk gradient
+          (owner 2026-09-05). Moved below My Reading Plans on 2026-09-06 (owner):
+          the two structured reading entries first, then the one that starts
+          from a feeling. */}
+      <TabSection delay={67}>
+      <View style={[styles.section, { paddingTop: 24 }]}>
+        <TouchPointsCard
+          onOpenTopic={(id) => navTap('touchpoint', () => { try { logEvent('touchpoints_topic', { topic: id, source: 'home' }); } catch {} navigation.navigate('TopicGuide', { id }); })}
+          onSeeAll={() => navTap('touchpoints_all', () => navigation.navigate('Topics'))}
         />
       </View>
       </TabSection>

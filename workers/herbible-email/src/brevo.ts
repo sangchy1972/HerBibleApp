@@ -42,6 +42,21 @@ export async function sendViaBrevo(apiKey: string, mail: OutboundEmail, fetchImp
   return { messageId };
 }
 
+// Delivery events for one address or message, as Brevo recorded them
+// (requests / delivered / deferred / blocked / hardBounces …). Read-only; the
+// owner's diagnosis when "she never got it".
+export async function fetchEspEvents(apiKey: string, q: { email?: string; messageId?: string }, fetchImpl: typeof fetch = fetch): Promise<unknown> {
+  const params = new URLSearchParams({ limit: '50' });
+  if (q.email) params.set('email', q.email);
+  if (q.messageId) params.set('messageId', q.messageId);
+  const res = await fetchImpl(`https://api.brevo.com/v3/smtp/statistics/events?${params}`, {
+    headers: { 'api-key': apiKey, accept: 'application/json' },
+  });
+  const body = await res.text();
+  if (!res.ok) throw new BrevoError(res.status, `brevo ${res.status}: ${body.slice(0, 500)}`);
+  try { return JSON.parse(body); } catch { return { raw: body.slice(0, 2000) }; }
+}
+
 // Inbound webhook events → the vocabulary email_send_log and the profile use.
 export type WebhookKind = 'delivered' | 'opened' | 'clicked' | 'hard_bounce' | 'soft_bounce' | 'complaint' | 'unsubscribed' | 'blocked' | 'other';
 export interface WebhookEvent { kind: WebhookKind; messageId: string | null; email: string | null; at: number; link: string | null; raw: string }

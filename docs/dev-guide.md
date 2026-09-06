@@ -1816,10 +1816,14 @@ workers-types — the D1/Env shapes we use are declared in `src/types.ts`).
 - **Data path "C"**: the Worker reads the cloud-backup doc `users/{uid}`
   (`payload` JSON: uilang, activity dates, achievements, plan completion, last
   read…) — no `/events` endpoint, no BigQuery. `updatedAt` already exists.
-- **One sending subdomain** `mail.everlandapps.com` (the spec's tx/mail split
-  is deferred until volume justifies it). From: `hello@mail.everlandapps.com`,
-  Reply-To `support@everlandapps.com`. Unsub/prefs pages on the Worker's custom
-  domain `email.everlandapps.com`.
+- **Sending identity**: the owner authenticated the ROOT domain in Brevo
+  (DKIM `brevo1/2._domainkey.everlandapps.com`) and `mail.everlandapps.com`
+  became Brevo's return-path (MX + SPF) — a From on the subdomain is rejected
+  as "sender not valid" (2026-09-06). So From: `hello@everlandapps.com`
+  (DKIM strictly aligned, bounces still isolated on `mail.`), Reply-To
+  `support@everlandapps.com`. Unsub/prefs pages on the Worker's custom domain
+  `email.everlandapps.com`. The spec's tx/marketing subdomain split is
+  deferred until volume justifies it.
 - **Sender/brand identity**: es → Biblia para Ella, pt → Bíblia para Ela, every
   other locale → "Her Bible" + the EN icon (the copy pack's translated sender
   names for fr/de/zh were overridden — she must see the name on her home screen).

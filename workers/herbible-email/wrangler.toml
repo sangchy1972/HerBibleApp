@@ -40,7 +40,11 @@ database_id = "be77f6d5-fc3c-4b46-856e-545c8d55b257"
 
 [vars]
 PUBLIC_BASE_URL = "https://email.everlandapps.com"
-FROM_ADDRESS = "hello@mail.everlandapps.com"
+# Brevo authenticated the ROOT domain (DKIM brevo1/2._domainkey on
+# everlandapps.com) and uses mail.everlandapps.com only as return-path, so a
+# From on the subdomain is "sender not valid" (2026-09-06). Sending from the
+# root keeps DKIM strictly aligned; flip back only after mail. is authenticated.
+FROM_ADDRESS = "hello@everlandapps.com"
 REPLY_TO = "support@everlandapps.com"
 ASSET_BASE = "https://covers.everlandapps.com/email"
 FIREBASE_PROJECT_ID = "herbible-d1cc7"

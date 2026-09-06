@@ -36,6 +36,18 @@ describe('admin test-send', () => {
     return { sent, fetchImpl };
   };
 
+  test('esp-events proxies Brevo\'s event log for one address behind the same key', async () => {
+    const fetchImpl = (async (url: string, init?: RequestInit) => {
+      expect(url).toBe('https://api.brevo.com/v3/smtp/statistics/events?limit=50&email=a%40b.co');
+      expect((init?.headers as Record<string, string>)['api-key']).toBe('brevo-key');
+      return new Response(JSON.stringify({ events: [{ event: 'blocked', reason: 'account not validated' }] }));
+    }) as unknown as typeof fetch;
+    const res = await handleRequest(req('/admin/esp-events?k=wh-secret&email=a@b.co'), SEND_ENV, new MemoryStore(), NOW, fetchImpl);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ events: [{ event: 'blocked', reason: 'account not validated' }] });
+    expect((await handleRequest(req('/admin/esp-events?k=nope&email=a@b.co'), SEND_ENV, new MemoryStore(), NOW, fetchImpl)).status).toBe(403);
+  });
+
   test('the wrong key is a 403 and nothing is sent', async () => {
     const net = brevo();
     const res = await handleRequest(req('/admin/test-send?k=nope&to=a@b.co', { method: 'POST' }), SEND_ENV, new MemoryStore(), NOW, net.fetchImpl);

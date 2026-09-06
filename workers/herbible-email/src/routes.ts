@@ -7,7 +7,8 @@
 //   POST /email/unsubscribe?token=&c=    Gmail / Yahoo One-Click (RFC 8058)
 //   POST /webhooks/brevo?k=              delivery / open / click / bounce / spam
 //   POST /admin/test-send?k=&to=&email=&l= one real send to any address (owner smoke)
-import { parseWebhookEvent, sendViaBrevo } from './brevo';
+//   GET  /admin/esp-events?k=&email=|messageId= Brevo's delivery events for one address
+import { BrevoError, fetchEspEvents, parseWebhookEvent, sendViaBrevo } from './brevo';
 import { buildDevotionalJobs, buildWelcomeJobs } from './candidates';
 import { normalizeLocale } from './copy';
 import { COPY } from './copy';
@@ -206,6 +207,16 @@ export async function handleRequest(request: Request, env: Env, store: Store, no
       paused_until: pause ? now + 30 * DAY : null,
     }, now);
     return html(prefsPage(locale, token, { ...want, pausedUntil: pause ? now + 30 * DAY : null }, { saved: true }));
+  }
+
+  if (path === '/admin/esp-events' && request.method === 'GET') {
+    if (!env.WEBHOOK_SECRET || url.searchParams.get('k') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });
+    if (!env.BREVO_API_KEY) return json({ error: 'not_configured' }, 503);
+    try {
+      return json(await fetchEspEvents(env.BREVO_API_KEY, { email: url.searchParams.get('email') ?? undefined, messageId: url.searchParams.get('messageId') ?? undefined }, fetchImpl));
+    } catch (e) {
+      return json({ error: 'esp_error', message: e instanceof BrevoError ? e.message : String((e as Error).message ?? e) }, 502);
+    }
   }
 
   if (path === '/admin/test-send' && request.method === 'POST') {

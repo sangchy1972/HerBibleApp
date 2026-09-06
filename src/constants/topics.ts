@@ -61,11 +61,28 @@ export function dayNumberOf(d: Date = new Date()): number {
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 }
 
-// The home card's chips: a window over the guided topics that slides three
-// places a day, so the row is fresh every morning and every topic gets its
-// turn (guided topics only — a chip must open a page with something to say).
-export function featuredTopicIds(dayNumber: number, count = 9): string[] {
+// The guided topics in a FIXED shuffled order (seeded, so every build agrees):
+// the index is alphabetical, and a window over an alphabetical list gives the
+// home card nine neighbouring dictionary entries ("Children, Confession,
+// Contentment, Courage, Death…"). The shuffle mixes the categories; the order
+// only changes if the guided set itself changes.
+const FEATURED_ORDER: readonly string[] = (() => {
   const ids = GUIDED_TOPICS.map(t => t.id);
+  let seed = 0x9e3779b9;
+  const next = () => { seed = (Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x1b873593) >>> 0; return seed / 0x100000000; };
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return ids;
+})();
+
+// The home card's chips: a window over the shuffled guided topics that
+// slides three places a day, so the row is fresh every morning and every
+// topic gets its turn (guided only — a chip must open a page with something
+// to say).
+export function featuredTopicIds(dayNumber: number, count = 9): string[] {
+  const ids = FEATURED_ORDER;
   if (!ids.length) return [];
   const n = Math.min(count, ids.length);
   const start = ((dayNumber * 3) % ids.length + ids.length) % ids.length;
@@ -81,8 +98,16 @@ export function formatRef(lang: UILanguageCode, s: { book: string; chapter: numb
 
 // Chips list for the all-topics screen: localized name, locale-aware sort.
 export function sortedTopics(lang: UILanguageCode, entries: readonly TopicIndexEntry[] = TOPICS_INDEX): TopicIndexEntry[] {
-  const collator = new Intl.Collator(lang === 'zh-Hans' ? 'zh-Hans' : lang === 'zh-Hant' ? 'zh-Hant' : lang, { sensitivity: 'base' });
-  return [...entries].sort((a, b) => collator.compare(a.names[lang] || a.names.en, b.names[lang] || b.names.en));
+  // Hermes ships Intl.Collator on both platforms, but a locale it does not
+  // know must degrade to a plain compare, never to a crash on a list screen.
+  let compare: (a: string, b: string) => number;
+  try {
+    const collator = new Intl.Collator(lang, { sensitivity: 'base' });
+    compare = (a, b) => collator.compare(a, b);
+  } catch {
+    compare = (a, b) => a.localeCompare(b);
+  }
+  return [...entries].sort((a, b) => compare(a.names[lang] || a.names.en, b.names[lang] || b.names.en));
 }
 
 export function filterTopics(lang: UILanguageCode, query: string, entries: readonly TopicIndexEntry[] = TOPICS_INDEX): TopicIndexEntry[] {

@@ -120,7 +120,6 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
           showsVerticalScrollIndicator={false}
           initialNumToRender={8}
           windowSize={7}
-          removeClippedSubviews
           renderItem={({ item }) => (
             <TouchableOpacity onPress={() => openInBible(item)} activeOpacity={0.85} style={styles.verseCard} accessibilityRole="button">
               <Text style={styles.verseRef}>{formatRef(lang, item)}</Text>

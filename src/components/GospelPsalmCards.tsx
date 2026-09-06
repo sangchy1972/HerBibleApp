@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CARD_RADIUS, FONTS } from '../constants/theme';
+import { BLACK, BTN_RADIUS, CARD_RADIUS, FONTS, ROSE } from '../constants/theme';
 import { useGospelsPsalms, type Slot } from '../state/GospelsPsalmsContext';
 import { useTranslation } from '../state/TranslationsContext';
 import { localizeBookName } from '../constants/bibleBookNames';
@@ -11,18 +11,22 @@ import { useT } from '../i18n/useT';
 
 // Home-screen entry for the 89-day Gospels & Psalms plan — the TouchPoint-style
 // banner redesign (owner 2026-09-06, from his reference screenshot): each slot
-// is a FULL-BLEED photo card — the day's chapter art edge to edge, a dark
-// legibility scrim, a small eyebrow line up top ("Gospel & Psalm · Morning"),
-// and the day's reading references big in the middle. The old glyph-tile rows
-// and the outer section title are gone; the eyebrow IS the section identity,
-// the same way the verse hero and the reference TouchPoint card carry theirs.
+// is a FULL-BLEED photo card — the day's chapter art edge to edge, a small
+// eyebrow line up top ("Gospel & Psalm · Morning"), and the day's reading
+// references big underneath. Owner review the same evening: cards 15 %
+// shorter (160 → 136), a WHITE scrim that fades out to the right so the
+// painting stays visible, pure black copy, and the chevron became a rose
+// button pinned bottom-right (green with a check once the slot is done). The
+// old glyph-tile rows and the outer section title are gone; the eyebrow IS the
+// section identity, the same way the verse hero and the TouchPoint card carry
+// theirs.
 //
 // Layout stability rules carried over from the previous incarnation: the real
 // structure renders from the FIRST frame (subtitles blank to a space while the
 // store hydrates) so nothing below ever shifts and Android touch regions never
 // go stale (see the 2026-08 frozen-touch-region incident).
 const GREEN = '#3FAE6A';
-const CARD_H = 160;
+const CARD_H = 136;
 
 function SlotBanner({ slot, done, eyebrow, reading, art, onPress }: {
   slot: Slot; done: boolean; eyebrow: string; reading: string; art: string | null; onPress: () => void;
@@ -32,9 +36,10 @@ function SlotBanner({ slot, done, eyebrow, reading, art, onPress }: {
   // gradient underneath; reset when the day rolls and the url changes.
   const [artBroken, setArtBroken] = useState(false);
   useEffect(() => { setArtBroken(false); }, [art]);
+  // Light tints: the copy is black now, so the floor must read like the scrim.
   const fallback = slot === 'morning'
-    ? (['#F6B5D0', '#B85C82'] as const)
-    : (['#B9AEE0', '#4F3F82'] as const);
+    ? (['#FBD7E4', '#F3B7CC'] as const)
+    : (['#E2DAF6', '#C7BCEA'] as const);
   return (
     <TouchableOpacity style={styles.banner} onPress={onPress} activeOpacity={0.88}>
       {/* Slot-tinted floor — always painted, covers art loading/failure. */}
@@ -47,28 +52,32 @@ function SlotBanner({ slot, done, eyebrow, reading, art, onPress }: {
           onError={() => setArtBroken(true)}
         />
       )}
-      {/* Dark scrim so the white copy reads over any painting (owner spec). */}
+      {/* White scrim, strong where the copy sits and fading out to the right
+          so the painting still shows (owner 2026-09-06: "更亮白的底层遮罩，文本纯黑"). */}
       <LinearGradient
-        colors={['rgba(10,10,18,0.42)', 'rgba(10,10,18,0.22)', 'rgba(10,10,18,0.48)']}
+        colors={['rgba(255,255,255,0.88)', 'rgba(255,255,255,0.70)', 'rgba(255,255,255,0.22)']}
+        locations={[0, 0.52, 1]}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
         style={StyleSheet.absoluteFillObject}
       />
       <View style={styles.bannerContent}>
         {/* Text only — the sunrise/moon glyph was dropped (owner 2026-09-05). */}
-        <View style={styles.eyebrowRow}>
-          <Text style={styles.eyebrow} numberOfLines={1} maxFontSizeMultiplier={1.3}>{eyebrow}</Text>
-        </View>
+        <Text style={styles.eyebrow} numberOfLines={1} maxFontSizeMultiplier={1.3}>{eyebrow}</Text>
         <Text style={styles.reading} numberOfLines={2} maxFontSizeMultiplier={1.3}>{reading}</Text>
-        <View style={styles.footRow}>
-          {done ? (
-            <>
-              <Feather name="check-circle" size={15} color={GREEN} />
-              <Text style={styles.footDone} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('gp.slotComplete')}</Text>
-            </>
-          ) : (
-            <Feather name="chevron-right" size={18} color="rgba(255,255,255,0.85)" />
-          )}
-        </View>
       </View>
+      {/* The action, bottom-right: rose chevron pill; green check once done.
+          Decorative — the whole banner is the touch target. */}
+      <View
+        style={[styles.pill, done && styles.pillDone]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <Feather name={done ? 'check' : 'chevron-right'} size={20} color="#FFFFFF" />
+      </View>
+      {done && (
+        <Text style={styles.doneNote} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('gp.slotComplete')}</Text>
+      )}
     </TouchableOpacity>
   );
 }
@@ -113,22 +122,24 @@ const styles = StyleSheet.create({
   banner: {
     height: CARD_H, borderRadius: CARD_RADIUS, overflow: 'hidden', marginTop: 12,
   },
-  // Owner 2026-09-05: eyebrow +10%, the reading sits 10px higher, 5px more
-  // breathing room at the bottom.
-  bannerContent: { flex: 1, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 21, justifyContent: 'space-between' },
-  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  // 136 tall: eyebrow at the top, the reading right under it, the pill in the
+  // bottom-right corner. The text column stops 72 short of the right edge so a
+  // two-line reading never runs under the button.
+  bannerContent: { flex: 1, paddingTop: 15, paddingLeft: 16, paddingRight: 72, paddingBottom: 14 },
   eyebrow: {
-    fontSize: 13.75, color: 'rgba(255,255,255,0.92)', fontFamily: FONTS.latoBold,
-    fontWeight: '700', letterSpacing: 0.8, flexShrink: 1,
+    fontSize: 13.75, color: BLACK, fontFamily: FONTS.latoBold,
+    fontWeight: '700', letterSpacing: 0.8,
   },
-  // The day's reading, front and centre (owner: "写在中间").
   reading: {
-    fontSize: 22, fontWeight: '600', color: '#FFFFFF', fontFamily: FONTS.loraBold,
-    lineHeight: 29,
-    // A transform, not a margin: in this space-between column a margin on the
-    // middle child moves it by only half its value; this is exactly 10px.
-    transform: [{ translateY: -10 }],
+    marginTop: 7, fontSize: 21, fontWeight: '600', color: BLACK, fontFamily: FONTS.loraBold, lineHeight: 27,
   },
-  footRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  footDone: { fontSize: 13, color: '#DFF5E7', fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3 },
+  pill: {
+    position: 'absolute', right: 14, bottom: 14, width: 46, height: 34,
+    borderRadius: BTN_RADIUS, backgroundColor: ROSE, alignItems: 'center', justifyContent: 'center',
+  },
+  pillDone: { backgroundColor: GREEN },
+  doneNote: {
+    position: 'absolute', left: 16, bottom: 18, fontSize: 13, color: BLACK,
+    fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3,
+  },
 });

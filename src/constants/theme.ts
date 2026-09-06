@@ -1,6 +1,7 @@
 export const ROSE = '#E63F69';
 export const LAV = '#866BC0';
 export const TXT = '#1E1B2E';
+export const BLACK = '#000000';   // pure black — only where the owner asked for it (G&P banners over a white scrim)
 export const TXTSUB = 'rgba(30,27,46,0.50)';
 
 // Ink washes — TXT at low alpha. Hairline borders, empty progress tracks, and

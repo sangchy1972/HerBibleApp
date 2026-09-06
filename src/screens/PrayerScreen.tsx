@@ -1116,9 +1116,10 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       {/* Hero verse card. Inline paddingTop sets the toggle ↔ card gap;
           decoupled from the default 14-px `section` paddingTop so the other
           two section blocks below stay untouched. 11 → 13.2 → 18.2 → 15.2 (-3 px per user).
-          paddingHorizontal: P + 2 (= 19) per user — card sits 2 px inside the
-          default section gutter on each side. */}
-      <View style={[styles.section, { paddingTop: 15.2, paddingHorizontal: P + 2 }]}>
+          Horizontal inset is the plain section gutter (P = 17) — it used to sit
+          2 px further in, and the owner (2026-09-06) wants every card on this
+          screen, the share image included, on exactly the same left/right edge. */}
+      <View style={[styles.section, { paddingTop: 15.2 }]}>
         <VerseHeroCard
           cardRef={heroRef}
           morning={morning}

@@ -1305,6 +1305,19 @@ above the Account block; merger in `services/progressMerge.ts`; tests
 
 ---
 
+**Activity timeline (Profile → "See all", 2026-09-06)** — `state/activityTimeline.ts`
+is a PURE builder (tested): prayer records (+ the flame row when both halves
+are done), mood check-ins, chapters marked as read (`readChapters:dailyChapters:v1`,
+a rolling 35-day ymd → keys map beside the counts, merged per-day-union in
+cloud backup), plan days (only those with a recorded `dayDates`), quiz days
+and the milestone `journeyLog` → days newest first, items by time. One hook,
+`useActivityTimeline`, feeds both readers: Profile's `JourneySection` shows
+the newest THREE rows + "See all"; `ActivityLogScreen` lists every day as one
+card with a date header. Rows render through `components/profile/ActivityRow`
+(fixed 54-px art box: badge / cover / painting / mood face / rose-disc glyph).
+Days without an honest date are left out — never invented. `PrayerContext`
+now exposes its `records` read-only for this.
+
 ## 11. Content & data pipeline
 
 - Static content (verses, plans, book lists) lives in `src/constants/`; shared
@@ -1508,19 +1521,6 @@ TEXT inlined — a topic page is one request, never a chapter fetch. Then
 - Sensitive-topic answers mention "talk to a doctor / counsellor" but carry
   NO phone numbers (spec §7) — if hotlines are ever added they are a
   region-configured component, not copy.
-
-**Activity timeline (Profile → "See all", 2026-09-06)** — `state/activityTimeline.ts`
-is a PURE builder (tested): prayer records (+ the flame row when both halves
-are done), mood check-ins, chapters marked as read (`readChapters:dailyChapters:v1`,
-a rolling 35-day ymd → keys map beside the counts, merged per-day-union in
-cloud backup), plan days (only those with a recorded `dayDates`), quiz days
-and the milestone `journeyLog` → days newest first, items by time. One hook,
-`useActivityTimeline`, feeds both readers: Profile's `JourneySection` shows
-the newest THREE rows + "See all"; `ActivityLogScreen` lists every day as one
-card with a date header. Rows render through `components/profile/ActivityRow`
-(fixed 54-px art box: badge / cover / painting / mood face / rose-disc glyph).
-Days without an honest date are left out — never invented. `PrayerContext`
-now exposes its `records` read-only for this.
 
 ## 12. Release
 

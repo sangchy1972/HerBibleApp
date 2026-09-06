@@ -254,6 +254,17 @@ export const MERGERS: Record<string, Merger> = {
     for (const [k, v] of Object.entries(l ?? {})) out[k] = Math.max(Number(v) || 0, Number(out[k]) || 0);
     return out;
   }),
+  // Activity timeline chapter list (ymd → keys): per-day union, deduped.
+  'readChapters:dailyChapters:v1': jsonMerger<Record<string, string[]>>((l, r) => {
+    const out: Record<string, string[]> = {};
+    for (const src of [r ?? {}, l ?? {}]) {
+      for (const [k, v] of Object.entries(src)) {
+        if (!Array.isArray(v)) continue;
+        out[k] = [...new Set([...(out[k] ?? []), ...v.filter((x): x is string => typeof x === 'string')])];
+      }
+    }
+    return out;
+  }),
   'activity:dates': unionStringArray,
   'achievements:v1': mergeAchievements,
   'achievements:prev-passing-set:v1': unionStringArray,

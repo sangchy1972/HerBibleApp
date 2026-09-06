@@ -24,6 +24,7 @@ import OtherNotificationsScreen from '../screens/OtherNotificationsScreen';
 import AchievementScreen from '../screens/AchievementScreen';
 import ReflectionsScreen from '../screens/ReflectionsScreen';
 import PastVersesScreen from '../screens/PastVersesScreen';
+import ActivityLogScreen from '../screens/ActivityLogScreen';
 import FeaturedPlanDetail from '../screens/FeaturedPlanDetail';
 import PlanCategoryScreen from '../screens/PlanCategoryScreen';
 import PlanDayWalk from '../screens/PlanDayWalk';
@@ -171,6 +172,11 @@ export default function RootNavigator() {
       <Stack.Screen
         name="PastVerses"
         component={PastVersesScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="ActivityLog"
+        component={ActivityLogScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen

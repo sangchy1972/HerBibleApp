@@ -13,6 +13,10 @@ const DATES_STORAGE_KEY = 'readChapters:dates:v1';
 // the first recap after updating honestly shows a partial week.
 const DAILY_COUNTS_KEY = 'readChapters:dailyCounts:v1';
 const DAILY_COUNTS_KEEP_DAYS = 35;
+// ymd → the chapter keys marked completed that day, for the Activity timeline
+// (owner 2026-09-06: "读完了哪些圣经的书"). Same rolling window as the counts;
+// record-forward like them, so older days show a count but no names.
+const DAILY_CHAPTERS_KEY = 'readChapters:dailyChapters:v1';
 
 const keyOf = (bookSlug: string, chapter: number) => `${bookSlug}:${chapter}`;
 const ymd = (d: Date) =>
@@ -40,6 +44,8 @@ interface ReadChaptersState {
   readingStreak: number;
   /** ymd → chapters marked completed that day (rolling ~5 weeks). */
   dailyCounts: Readonly<Record<string, number>>;
+  /** ymd → `book:chapter` keys marked completed that day (rolling ~5 weeks). */
+  dailyChapters: Readonly<Record<string, string[]>>;
   markRead: (bookSlug: string, chapter: number) => void;
   /** Revert a chapter to unread (user "Mark as unread"). Progress counters
    *  derive from the read set, so they update automatically. Reading-date
@@ -55,13 +61,25 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
   const [read, setRead] = useState<Set<string>>(new Set());
   const [readDates, setReadDates] = useState<Set<string>>(new Set());
   const [dailyCounts, setDailyCounts] = useState<Record<string, number>>({});
+  const [dailyChapters, setDailyChapters] = useState<Record<string, string[]>>({});
 
   useEffect(() => {
     Promise.all([
       AsyncStorage.getItem(STORAGE_KEY),
       AsyncStorage.getItem(DATES_STORAGE_KEY),
       AsyncStorage.getItem(DAILY_COUNTS_KEY),
-    ]).then(([rawRead, rawDates, rawCounts]) => {
+      AsyncStorage.getItem(DAILY_CHAPTERS_KEY),
+    ]).then(([rawRead, rawDates, rawCounts, rawChapters]) => {
+      if (rawChapters) {
+        try {
+          const parsed = JSON.parse(rawChapters) as Record<string, unknown>;
+          if (parsed && typeof parsed === 'object') {
+            const clean: Record<string, string[]> = {};
+            for (const [k, v] of Object.entries(parsed)) if (Array.isArray(v)) clean[k] = v.filter((x): x is string => typeof x === 'string');
+            setDailyChapters(clean);
+          }
+        } catch {}
+      }
       if (rawRead) {
         try { setRead(new Set(JSON.parse(rawRead) as string[])); } catch {}
       }
@@ -96,6 +114,16 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
     AsyncStorage.setItem(DAILY_COUNTS_KEY, JSON.stringify(pruned)).catch(() => {});
   };
 
+  const persistChapters = (next: Record<string, string[]>) => {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - DAILY_COUNTS_KEEP_DAYS);
+    const floor = ymd(cutoff);
+    const pruned: Record<string, string[]> = {};
+    for (const [k, v] of Object.entries(next)) if (k >= floor && v.length) pruned[k] = v;
+    setDailyChapters(pruned);
+    AsyncStorage.setItem(DAILY_CHAPTERS_KEY, JSON.stringify(pruned)).catch(() => {});
+  };
+
   const value = useMemo<ReadChaptersState>(() => {
     // `today` for the derived fields is the memo's day; the mark handlers
     // read the clock again at call time so a chapter finished at 00:30 after
@@ -110,6 +138,7 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
       readToday: readDates.has(today),
       readingStreak: readingStreakOf(readDates),
       dailyCounts,
+      dailyChapters,
       markRead: (bookSlug, chapter) => {
         const today = ymd(new Date());
         const k = keyOf(bookSlug, chapter);
@@ -120,6 +149,7 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
           // Recap counter — only on a genuine unread→read transition, so
           // re-tapping an already-completed chapter can't inflate the week.
           persistCounts({ ...dailyCounts, [today]: (dailyCounts[today] ?? 0) + 1 });
+          persistChapters({ ...dailyChapters, [today]: [...(dailyChapters[today] ?? []), k] });
         }
         if (!readDates.has(today)) {
           const nextDates = new Set(readDates);
@@ -143,7 +173,7 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
       },
       isRead: (bookSlug, chapter) => read.has(keyOf(bookSlug, chapter)),
     };
-  }, [read, readDates, dailyCounts]);
+  }, [read, readDates, dailyCounts, dailyChapters]);
 
   return <ReadChaptersContext.Provider value={value}>{children}</ReadChaptersContext.Provider>;
 }

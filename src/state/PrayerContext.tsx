@@ -9,8 +9,8 @@ type PrayerKind = 'morning' | 'evening';
 // prayer done. Optional because pre-existing AsyncStorage records (from
 // before the schema bump) don't have them; consumers that need the
 // timestamp (e.g. earlyBirdStreak) treat missing as "doesn't qualify".
-interface DayRecord { m: boolean; e: boolean; mAt?: string; eAt?: string }
-type DayRecords = Record<string, DayRecord>;
+export interface DayRecord { m: boolean; e: boolean; mAt?: string; eAt?: string }
+export type DayRecords = Record<string, DayRecord>;
 
 interface PrayerState {
   morning: boolean;              // currently-selected tab
@@ -28,6 +28,8 @@ interface PrayerState {
   firstPrayedDate: string | null;     // earliest 'YYYY-MM-DD' with ANY prayer (m OR e) — the "streak started" date per user
   everPrayed: boolean;                // any record has m or e set — used to detect first-prayer onboarding moment
   everMorning: boolean;               // any record has m set — a MORNING prayer has been completed at least once
+  /** Every day's record, read-only — the Activity timeline's prayer source. */
+  records: Readonly<DayRecords>;
   wasCompleteOn: (dateKey: string) => boolean;
   recordOn: (dateKey: string) => DayRecord;
   setMorning: (v: boolean) => void;
@@ -156,6 +158,7 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
       firstPrayedDate: prayedDates[0] ?? null,
       everPrayed: prayedDates.length > 0,
       everMorning: Object.values(records).some(r => !!r?.m),
+      records,
       wasCompleteOn: (dateKey) => {
         const r = records[dateKey];
         return !!(r && r.m && r.e);

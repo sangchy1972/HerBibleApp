@@ -62,6 +62,7 @@ export type RootStackParamList = {
   QuizProgress: undefined;
   Reflections: undefined;
   PastVerses: undefined;
+  ActivityLog: undefined;
   FeaturedPlanDetail: { slug: string };
   PlanCategory: { primary: string; secondary?: string; title: string };
   PlanDayWalk: { slug: string; day: number };

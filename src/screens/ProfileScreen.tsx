@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { areAdsRemoved } from '../services/ads';
@@ -47,7 +47,7 @@ import BadgeIcon from '../components/BadgeIcon';
 import { ACHIEVEMENTS } from '../constants/achievements';
 import SignInSheet from '../components/SignInSheet';
 import JourneySection from '../components/profile/JourneySection';
-import { hydrateJourney, getJourneyEntries, subscribeJourney } from '../state/journeyLog';
+import { useActivityTimeline } from '../state/useActivityTimeline';
 import VerseNoteSheet from '../components/VerseNoteSheet';
 import WidgetPreview from '../components/WidgetPreview';
 import { useDailyVerses } from '../state/DailyVersesContext';
@@ -308,11 +308,9 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
   useEffect(() => { prefetchBadges(); }, [prefetchBadges]);
   const { lang: uiLang } = useUILanguage();
   const t = useT();
-  // Activity journey — module store, hydrated on mount. The hydrate is a
-  // disk-union and re-runs after a cloud-restore remount, absorbing the
-  // restored entries (see journeyLog.ts).
-  const journeyEntries = useSyncExternalStore(subscribeJourney, getJourneyEntries);
-  useEffect(() => { void hydrateJourney(); }, []);
+  // Activity preview — the newest three things she did, from the same
+  // timeline the ActivityLog screen lists day by day (state/activityTimeline).
+  const { latest: activityLatest } = useActivityTimeline();
   // The widget section shows the REAL widget (owner 2026-08-16) — the same live
   // 4×2 preview AddWidgetScreen renders: same clock→segment rule, same verse,
   // same card art. A promo card sold the idea; the thing itself sells better.
@@ -795,9 +793,9 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
           fresh install (and every user until their first milestone) sees no
           empty shell. Section title lives inside JourneySection so a log
           whose every id resolves stale hides title and card together. */}
-      {journeyEntries.length > 0 && (
+      {activityLatest.length > 0 && (
         <TabSection delay={165}>
-          <JourneySection entries={journeyEntries} />
+          <JourneySection items={activityLatest} onSeeAll={() => navigation.navigate('ActivityLog')} />
         </TabSection>
       )}
 

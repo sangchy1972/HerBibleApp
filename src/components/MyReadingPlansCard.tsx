@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { ROSE, BTN_RADIUS, TXT, TXTSUB, FONTS } from '../constants/theme';
+import { ROSE, BTN_RADIUS, CARD_RADIUS, TXT, TXTSUB, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
 import { useUILanguage } from '../state/UILanguageContext';
 import { localeFor } from '../i18n/locale';
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   // Flat white card — app-wide card system (radius 20, no border/shadow).
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,   // CARD_RADIUS rule (was 20 — 2026-09-06 normalization)
+    borderRadius: CARD_RADIUS,   // was 20 — 2026-09-06 normalization
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 12,

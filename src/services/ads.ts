@@ -136,7 +136,12 @@ const ONBOARDING_INTERSTITIAL_UNIT_ID: string = __DEV__
 // ad requests made before the SDK finishes initializing are queued by the native
 // SDK, and if one really does fail, the ERROR handler already reloads.
 const INIT_TIMEOUT_MS = 8000;      // SDK + adapter initialization
-const CONSENT_TIMEOUT_MS = 6000;   // UMP info update (a network call, no human)
+// UMP info update — a network call, no human. 15s, not 6: on a slow EEA
+// network a 6s cut-off skipped the form THIS launch and let it surface on
+// the NEXT one, after ATT had already been answered — the exact optics
+// Apple rejected under 5.1.1(iv). Android calls this fire-and-forget, so the
+// longer bound blocks nothing there.
+const CONSENT_TIMEOUT_MS = 15000;
 // The UMP FORM wait is a human reading a full-screen consent sheet, not a
 // network op — and on iOS the ATT prompt is sequenced BEHIND it (Guideline
 // 5.1.1(iv), 2026-08-26): if this bound fired at network scale, ATT would pop

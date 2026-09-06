@@ -22,6 +22,7 @@ export type TranslationMap = Record<string, string>;
 
 export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
   'zh-Hans': {
+    'common.back': '返回',
     'touchpoints.eyebrow': 'TouchPoints',
     'touchpoints.title': '我在想……',
     'touchpoints.discover': '探索 {topics} 个主题，{questions} 个问题已有解答',
@@ -1402,6 +1403,7 @@ export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
     'moodDashboard.dayDetail.edit': '编辑',
   },
   'zh-Hant': {
+    'common.back': '返回',
     'touchpoints.eyebrow': 'TouchPoints',
     'touchpoints.title': '我在想……',
     'touchpoints.discover': '探索 {topics} 個主題，{questions} 個問題已有解答',
@@ -2765,6 +2767,7 @@ export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
     'moodDashboard.dayDetail.edit': '編輯',
   },
   'de': {
+    'common.back': 'Zurück',
     'touchpoints.eyebrow': 'TouchPoints',
     'touchpoints.title': 'Ich frage mich gerade …',
     'touchpoints.discover': 'Entdecke {topics} Themen mit {questions} beantworteten Fragen',
@@ -4128,6 +4131,7 @@ export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
     'moodDashboard.dayDetail.edit': 'Bearbeiten',
   },
   'fr': {
+    'common.back': 'Retour',
     'touchpoints.eyebrow': 'TouchPoints',
     'touchpoints.title': 'Je me pose des questions sur…',
     'touchpoints.discover': 'Découvrez {topics} thèmes et {questions} questions avec leurs réponses',
@@ -5495,6 +5499,7 @@ export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
     'moodDashboard.dayDetail.edit': 'Modifier',
   },
   'es': {
+    'common.back': 'Atrás',
     'touchpoints.eyebrow': 'TouchPoints',
     'touchpoints.title': 'Me pregunto sobre…',
     'touchpoints.discover': 'Descubre {topics} temas con {questions} preguntas respondidas',
@@ -6858,6 +6863,7 @@ export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
     'moodDashboard.dayDetail.edit': 'Editar',
   },
   'pt': {
+    'common.back': 'Voltar',
     'touchpoints.eyebrow': 'TouchPoints',
     'touchpoints.title': 'Estou pensando em…',
     'touchpoints.discover': 'Descubra {topics} temas com {questions} perguntas respondidas',

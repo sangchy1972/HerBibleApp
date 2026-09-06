@@ -97,6 +97,9 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
   };
 
   const value = useMemo<ReadChaptersState>(() => {
+    // `today` for the derived fields is the memo's day; the mark handlers
+    // read the clock again at call time so a chapter finished at 00:30 after
+    // an app left open across midnight lands on the right day (and week).
     const today = ymd(new Date());
     return {
       read,
@@ -108,6 +111,7 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
       readingStreak: readingStreakOf(readDates),
       dailyCounts,
       markRead: (bookSlug, chapter) => {
+        const today = ymd(new Date());
         const k = keyOf(bookSlug, chapter);
         if (!read.has(k)) {
           const nextRead = new Set(read);
@@ -124,6 +128,7 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
         }
       },
       markUnread: (bookSlug, chapter) => {
+        const today = ymd(new Date());
         const k = keyOf(bookSlug, chapter);
         if (read.has(k)) {
           const nextRead = new Set(read);

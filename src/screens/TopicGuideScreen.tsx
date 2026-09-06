@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, FlatList, ActivityIndicator }
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROSE, INK_10, TXT, TXTSUB, BG, P, CARD_RADIUS, BTN_RADIUS, FONTS } from '../constants/theme';
-import { formatRef, topicName, type TopicPage, type TopicScripture } from '../constants/topics';
+import { bibleFocusFor, formatRef, topicName, type TopicPage, type TopicScripture } from '../constants/topics';
 import { loadTopicPage } from '../services/topicsService';
 import { useUILanguage } from '../state/UILanguageContext';
 import { useT } from '../i18n/useT';
@@ -27,6 +27,7 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
   useEffect(() => {
     let alive = true;
     setFailed(false);
+    setPage(null);   // a language switch must not leave the old language's page up behind a silent failure
     loadTopicPage(lang, id)
       .then(p => { if (alive) setPage(p); })
       .catch(() => { if (alive) setFailed(true); });
@@ -35,7 +36,8 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
 
   const openInBible = useCallback((s: TopicScripture) => {
     try { logEvent('topic_verse_open', { topic: id, ref: `${s.book} ${s.chapter}:${s.from}` }); } catch {}
-    navigation.navigate('Tabs', { screen: 'bible', params: { focus: { bookSlug: s.book, chapter: s.chapter, verseStart: s.from, verseEnd: s.to } } });
+    // Canonical numbering in, the reader converts (versification.ts).
+    navigation.navigate('Tabs', { screen: 'bible', params: { focus: bibleFocusFor(s) } });
   }, [navigation, id]);
 
   const title = page?.title ?? topicName(id, lang);
@@ -49,7 +51,7 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
         <View style={styles.block}>
           <Text style={styles.sectionTitle}>{t('topic.questions')}</Text>
           <View style={styles.card}>
-            {page.questions.map((q, i) => (
+            {(page.questions ?? []).map((q, i) => (
               <TouchableOpacity
                 key={q.id}
                 onPress={() => { try { logEvent('topic_question', { topic: id, qid: q.id }); } catch {} navigation.navigate('TopicQuestion', { id, qid: q.id }); }}
@@ -91,7 +93,7 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8 }]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={10} accessibilityRole="button">
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')}>
           <Feather name="chevron-left" size={26} color={TXT} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{t('touchpoints.eyebrow')}</Text>
@@ -106,7 +108,7 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
           <Feather name="wifi-off" size={28} color={TXTSUB} style={{ marginBottom: 12 }} />
           <Text style={styles.errorText}>{t('topic.error')}</Text>
           <TouchableOpacity onPress={() => setAttempt(a => a + 1)} style={styles.retry} activeOpacity={0.9}>
-            <Text style={styles.retryText}>{t('topic.retry')}</Text>
+            <Text style={styles.retryText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('topic.retry')}</Text>
           </TouchableOpacity>
         </View>
       )}

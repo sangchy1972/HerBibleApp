@@ -134,6 +134,7 @@ export default function App() {
     // the other two layers (cookie-inert client + WebView warmup).
     const ADS_INIT_COLD_START_DELAY_MS = 6000;
     const DAY0_ADS_INIT_STAGGER_MS = 2500;
+    const ATT_CHAIN_TIMEOUT_MS = 30000;   // mirrors ads.ts ATT_TIMEOUT_MS
     let adsTimer: ReturnType<typeof setTimeout> | null = null;
     const task = InteractionManager.runAfterInteractions(() => {
       if (Platform.OS === 'android') {
@@ -169,8 +170,11 @@ export default function App() {
         //     promises never reject.
         //  3. initAds LAST — it awaits the same two one-shots internally, so
         //     the GMA SDK still initializes with the resolved ATT status.
+        //  4. Both waits are bounded here as well as inside initAds: an ATT
+        //     prompt iOS defers (app not active when requested) would
+        //     otherwise hold ad init for the whole session.
         ensureUmpConsentGathered()
-          .then(() => ensureAttRequested())
+          .then(() => Promise.race([ensureAttRequested(), new Promise<void>(r => setTimeout(r, ATT_CHAIN_TIMEOUT_MS))]))
           .finally(() => { initAds(); });
       }
       initAdFrequency();

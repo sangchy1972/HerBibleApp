@@ -113,6 +113,7 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'quiz.done.cardSub':              { en: 'Every question answered', context: 'Short label replacing the start button on the collection screens once the quiz has retired. One line.' },
   'quiz.progress.bestStreak':       { en: 'Best run: {n} days', context: 'Shown when her best streak beats her current one.' },
   'common.close':                   { en: 'Close', context: 'Accessibility label for a tap-to-dismiss backdrop.' },
+  'common.back':                    { en: 'Back', context: 'Accessibility label for the chevron back button on stack screens (screen readers only).' },
   'quiz.cards.title':               { en: 'My Cards', context: 'Header of the collected mystery-card screen.' },
   'quiz.cards.count':               { en: '{n} of {total} collected', context: 'Line above the card list.' },
   'quiz.cards.likedOnly':           { en: 'Liked', context: 'Filter chip that narrows the list to hearted cards. One word.' },

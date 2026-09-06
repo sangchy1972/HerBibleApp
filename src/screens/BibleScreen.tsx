@@ -943,14 +943,17 @@ export default function BibleScreen() {
   const insets = useSafeAreaInsets();
   const TH = THEMES[theme];
 
-  // Load translation index when language changes
+  // Load translation index when language changes — and again on Try-again
+  // (`retryTick`): an index that failed on a cold offline open otherwise
+  // stays empty for the whole session (0/0 books, dead prev/next) even after
+  // the chapter retry succeeds — the build-36 China incident's shape.
   useEffect(() => {
     let cancelled = false;
     fetchTranslationIndex(translation.code, translation.source)
       .then(idx => { if (!cancelled) setBookList(idx.books); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [translation.code, translation.source]);
+  }, [translation.code, translation.source, retryTick]);
 
   // Load chapter when bookSlug / chapter / language changes.
   //

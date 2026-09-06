@@ -97,6 +97,11 @@ const byCanon = (a, b) => { const ka = canonKey(a), kb = canonKey(b); return ka[
 function buildVerseList(topic, lang, stats) {
   const all = (topicVerses.get(topic) ?? []).slice().sort((a, b) => a.rank - b.rank || byCanon(a, b));
   const chosen = all.slice(0, MAX_VERSES).sort(byCanon);
+  // Every entry carries BOTH numberings: `chapter/from/to` in this language's
+  // edition (what the text and the displayed reference use) and `kjv` in
+  // canonical KJV numbering (what the Bible reader's `focus` expects — it
+  // converts to the active translation itself; passing local numbers there
+  // would convert them twice for de/fr).
   const resolved = [];
   for (const e of chosen) {
     const lr = localRef(lang, e.book, `${e.c}:${e.v}`);
@@ -104,33 +109,40 @@ function buildVerseList(topic, lang, stats) {
     const [c, v] = lr.split(':').map(Number);
     const text = verseText(lang, e.book, c, v);
     if (!text) { stats.noText++; continue; }
-    resolved.push({ book: e.book, chapter: c, verse: v, text });
+    resolved.push({ book: e.book, chapter: c, verse: v, text, kc: e.c, kv: e.v });
   }
+  return mergeRuns(resolved);
+}
+
+function mergeRuns(resolved) {
   const merged = [];
   for (const r of resolved) {
     const last = merged[merged.length - 1];
-    if (last && last.book === r.book && last.chapter === r.chapter && last.to === r.verse - 1) {
-      last.to = r.verse; last.text += ' ' + r.text;
+    if (last && last.book === r.book && last.chapter === r.chapter && last.to === r.verse - 1 && last.kjv.chapter === r.kc && last.kjv.to === r.kv - 1) {
+      last.to = r.verse; last.kjv.to = r.kv; last.text += ' ' + r.text;
     } else {
-      merged.push({ book: r.book, chapter: r.chapter, from: r.verse, to: r.verse, text: r.text });
+      merged.push({ book: r.book, chapter: r.chapter, from: r.verse, to: r.verse, kjv: { chapter: r.kc, from: r.kv, to: r.kv }, text: r.text });
     }
   }
   return merged;
 }
 
-// Guide scripture block → entries with text. Consecutive refs in one chapter
-// become a range; anything else becomes its own entry (note rides on the first).
+const parseRef = (r) => { const m = /^(.+?) (\d+):(\d+)$/.exec(r); if (!m) throw new Error(`bad ref ${r}`); return { book: m[1], c: Number(m[2]), v: Number(m[3]) }; };
+
+// Guide scripture block → entries with text. `refs` (KJV) and `refs_local`
+// are index-aligned per the handoff. Consecutive refs in one chapter become
+// a range; anything else becomes its own entry (note rides on the first).
 function buildScriptures(block, lang, stats) {
-  const refs = block.refs_local ?? block.refs;
-  const parsed = refs.map(r => { const m = /^(.+?) (\d+):(\d+)$/.exec(r); if (!m) throw new Error(`bad ref ${r}`); return { book: m[1], c: Number(m[2]), v: Number(m[3]) }; });
-  const out = [];
-  for (const p of parsed) {
+  const locals = (block.refs_local ?? block.refs).map(parseRef);
+  const kjvs = block.refs.map(parseRef);
+  if (locals.length !== kjvs.length) throw new Error(`refs/refs_local length mismatch in ${lang}: ${block.refs.join(',')}`);
+  const resolved = [];
+  locals.forEach((p, i) => {
     const text = verseText(lang, p.book, p.c, p.v);
-    if (!text) { stats.noText++; continue; }
-    const last = out[out.length - 1];
-    if (last && last.book === p.book && last.chapter === p.c && last.to === p.v - 1) { last.to = p.v; last.text += ' ' + text; }
-    else out.push({ book: p.book, chapter: p.c, from: p.v, to: p.v, text });
-  }
+    if (!text) { stats.noText++; return; }
+    resolved.push({ book: p.book, chapter: p.c, verse: p.v, text, kc: kjvs[i].c, kv: kjvs[i].v });
+  });
+  const out = mergeRuns(resolved);
   if (out.length && block.note) out[0].note = block.note;
   return out;
 }

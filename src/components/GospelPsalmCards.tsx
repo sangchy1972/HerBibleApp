@@ -55,14 +55,14 @@ function SlotBanner({ slot, done, eyebrow, reading, art, onPress }: {
       <View style={styles.bannerContent}>
         {/* Text only — the sunrise/moon glyph was dropped (owner 2026-09-05). */}
         <View style={styles.eyebrowRow}>
-          <Text style={styles.eyebrow} numberOfLines={1}>{eyebrow}</Text>
+          <Text style={styles.eyebrow} numberOfLines={1} maxFontSizeMultiplier={1.3}>{eyebrow}</Text>
         </View>
-        <Text style={styles.reading} numberOfLines={2}>{reading}</Text>
+        <Text style={styles.reading} numberOfLines={2} maxFontSizeMultiplier={1.3}>{reading}</Text>
         <View style={styles.footRow}>
           {done ? (
             <>
               <Feather name="check-circle" size={15} color={GREEN} />
-              <Text style={styles.footDone}>{t('gp.slotComplete')}</Text>
+              <Text style={styles.footDone} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('gp.slotComplete')}</Text>
             </>
           ) : (
             <Feather name="chevron-right" size={18} color="rgba(255,255,255,0.85)" />

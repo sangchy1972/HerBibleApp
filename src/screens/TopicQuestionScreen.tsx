@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROSE, ROSE_WASH, INK_28, TXT, TXTSUB, BG, P, CARD_RADIUS, BTN_RADIUS, FONTS } from '../constants/theme';
-import { formatRef, topicName, type TopicPage, type TopicScripture } from '../constants/topics';
+import { bibleFocusFor, formatRef, topicName, type TopicPage, type TopicScripture } from '../constants/topics';
 import { loadTopicPage } from '../services/topicsService';
 import { useUILanguage } from '../state/UILanguageContext';
 import { useT } from '../i18n/useT';
@@ -26,6 +26,7 @@ export default function TopicQuestionScreen({ navigation, route }: RootStackScre
   useEffect(() => {
     let alive = true;
     setFailed(false);
+    setPage(null);
     loadTopicPage(lang, id)
       .then(p => { if (alive) setPage(p); })
       .catch(() => { if (alive) setFailed(true); });
@@ -36,13 +37,14 @@ export default function TopicQuestionScreen({ navigation, route }: RootStackScre
 
   const openInBible = (s: TopicScripture) => {
     try { logEvent('topic_verse_open', { topic: id, ref: `${s.book} ${s.chapter}:${s.from}`, qid }); } catch {}
-    navigation.navigate('Tabs', { screen: 'bible', params: { focus: { bookSlug: s.book, chapter: s.chapter, verseStart: s.from, verseEnd: s.to } } });
+    // Canonical numbering in, the reader converts (versification.ts).
+    navigation.navigate('Tabs', { screen: 'bible', params: { focus: bibleFocusFor(s) } });
   };
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8 }]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={10} accessibilityRole="button">
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')}>
           <Feather name="chevron-left" size={26} color={TXT} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{page?.title ?? topicName(id, lang)}</Text>
@@ -55,7 +57,7 @@ export default function TopicQuestionScreen({ navigation, route }: RootStackScre
           <Feather name="wifi-off" size={28} color={TXTSUB} style={{ marginBottom: 12 }} />
           <Text style={styles.errorText}>{t('topic.error')}</Text>
           <TouchableOpacity onPress={() => setAttempt(a => a + 1)} style={styles.retry} activeOpacity={0.9}>
-            <Text style={styles.retryText}>{t('topic.retry')}</Text>
+            <Text style={styles.retryText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('topic.retry')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -63,7 +65,7 @@ export default function TopicQuestionScreen({ navigation, route }: RootStackScre
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]}>
           <Text style={styles.question}>{question.q}</Text>
 
-          {question.scriptures.map((s, i) => (
+          {(question.scriptures ?? []).map((s, i) => (
             <View key={`${s.book}-${s.chapter}-${s.from}-${i}`} style={styles.scripture}>
               <TouchableOpacity onPress={() => openInBible(s)} activeOpacity={0.8} style={styles.refRow} accessibilityRole="button">
                 <Text style={styles.ref}>{formatRef(lang, s)}</Text>

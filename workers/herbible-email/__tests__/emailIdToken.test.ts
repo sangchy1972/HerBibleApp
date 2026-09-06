@@ -55,33 +55,47 @@ describe('verifyFirebaseIdToken', () => {
   });
 });
 
-describe('GET /email/prefs/open', () => {
-  const ENV = { FIREBASE_PROJECT_ID: PROJECT, PUBLIC_BASE_URL: 'https://email.everlandapps.com', WEBHOOK_SECRET: 'x', IOS_STORE_URL: 'https://a', ANDROID_STORE_URL: 'https://p' } as unknown as Env;
+describe('app → preference centre (two hops)', () => {
+  const ENV = { FIREBASE_PROJECT_ID: PROJECT, PUBLIC_BASE_URL: 'https://email.everlandapps.com', WEBHOOK_SECRET: 'hmac-secret', IOS_STORE_URL: 'https://a', ANDROID_STORE_URL: 'https://p' } as unknown as Env;
+  const link = (token: string, q = 'l=pt&tz=America/Sao_Paulo') =>
+    new Request(`https://email.everlandapps.com/email/prefs/link?${q}`, { method: 'POST', headers: { authorization: `Bearer ${token}` } });
 
-  test('a valid token creates the profile on first sight and bounces to her preference page', async () => {
+  test('POST /email/prefs/link swaps a valid ID token for a coded URL; GET /open creates the profile and bounces', async () => {
     resetJwksCache();
     const { sign, fetchImpl } = await makeSigner();
     const store = new MemoryStore();
-    const token = await sign(goodClaims());
-    const res = await handleRequest(new Request(`https://email.everlandapps.com/email/prefs/open?t=${token}&l=pt&tz=America/Sao_Paulo`), ENV, store, NOW, fetchImpl);
-    expect(res.status).toBe(302);
+    const res = await handleRequest(link(await sign(goodClaims())), ENV, store, NOW, fetchImpl);
+    expect(res.status).toBe(200);
+    const { url } = await res.json() as { url: string };
+    expect(url).toMatch(/^https:\/\/email\.everlandapps\.com\/email\/prefs\/open\?c=[A-Za-z0-9_.-]+&l=pt&tz=America%2FSao_Paulo$/);
+    expect(url).not.toContain('eyJhbGciOiJSUzI1NiI');   // never the ID token itself
+    expect(store.profiles.size).toBe(0);               // the link hop creates nothing
+
+    const open = await handleRequest(new Request(url), ENV, store, NOW + 60_000, fetchImpl);
+    expect(open.status).toBe(302);
     const p = await store.getProfile('uid-9');
     expect(p).toMatchObject({ email: 'ana@example.com', first_name: 'Ana', locale: 'pt', timezone: 'America/Sao_Paulo', consent_marketing: 'pending' });
-    expect(res.headers.get('location')).toBe(`/email/prefs?token=${encodeURIComponent(p!.unsubscribe_token)}`);
-    // Second visit: same profile, no duplicate.
-    const again = await handleRequest(new Request(`https://email.everlandapps.com/email/prefs/open?t=${token}&l=en`), ENV, store, NOW, fetchImpl);
+    expect(open.headers.get('location')).toBe(`/email/prefs?token=${encodeURIComponent(p!.unsubscribe_token)}`);
+    // Second visit: same profile, no duplicate; locale stays the app's.
+    const again = await handleRequest(new Request(url.replace('l=pt', 'l=en')), ENV, store, NOW + 120_000, fetchImpl);
     expect(again.status).toBe(302);
     expect(store.profiles.size).toBe(1);
-    expect((await store.getProfile('uid-9'))?.locale).toBe('pt');   // the app's own language sync owns locale, not this bounce
+    expect((await store.getProfile('uid-9'))?.locale).toBe('pt');
   });
 
-  test('an invalid token is refused with the invalid-link page', async () => {
+  test('a bad ID token is 401 on the link hop; an expired or forged code is refused on open', async () => {
     resetJwksCache();
-    const { fetchImpl } = await makeSigner();
+    const { sign, fetchImpl } = await makeSigner();
     const store = new MemoryStore();
-    const res = await handleRequest(new Request('https://email.everlandapps.com/email/prefs/open?t=nope&l=de'), ENV, store, NOW, fetchImpl);
-    expect(res.status).toBe(401);
-    expect(await res.text()).toContain('Dieser Link ist ungültig');
+    expect((await handleRequest(link('nope'), ENV, store, NOW, fetchImpl)).status).toBe(401);
+    expect((await handleRequest(new Request('https://email.everlandapps.com/email/prefs/link', { method: 'POST' }), ENV, store, NOW, fetchImpl)).status).toBe(401);
+
+    const { url } = await (await handleRequest(link(await sign(goodClaims())), ENV, store, NOW, fetchImpl)).json() as { url: string };
+    const expired = await handleRequest(new Request(url), ENV, store, NOW + 11 * 60_000, fetchImpl);
+    expect(expired.status).toBe(401);
+    const forged = await handleRequest(new Request(url.replace(/c=[^&]+/, 'c=abc.def')), ENV, store, NOW, fetchImpl);
+    expect(forged.status).toBe(401);
+    expect(await forged.text()).toContain('Este link não é válido');
     expect(store.profiles.size).toBe(0);
   });
 });

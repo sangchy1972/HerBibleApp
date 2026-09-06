@@ -52,9 +52,9 @@ const downloadStateKey = (code: string) => `bible:dl:${CACHE_TAG}:${code}`;
 // Gospel & Psalm could hang while plans degraded gracefully.
 const BIBLE_NET_TIMEOUT_MS = 12_000;
 
-async function fetchJsonOnce<T>(url: string): Promise<T> {
+async function fetchJsonOnce<T>(url: string, timeoutMs: number = BIBLE_NET_TIMEOUT_MS): Promise<T> {
   const ctl = new AbortController();
-  const id = setTimeout(() => ctl.abort(), BIBLE_NET_TIMEOUT_MS);
+  const id = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const res = await fetch(url, { signal: ctl.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
@@ -74,7 +74,9 @@ async function fetchJson<T>(url: string): Promise<T> {
     return await fetchJsonOnce<T>(url);
   } catch (e) {
     if (url.startsWith(CORPUS_CDN_ROOT)) {
-      return await fetchJsonOnce<T>(url.replace(CORPUS_CDN_ROOT, CORPUS_FALLBACK_ROOT));
+      // The retry gets half the budget: a reader on a weak network should
+      // see the Try-again pill in ~18s worst case, not twice the timeout.
+      return await fetchJsonOnce<T>(url.replace(CORPUS_CDN_ROOT, CORPUS_FALLBACK_ROOT), Math.round(BIBLE_NET_TIMEOUT_MS / 2));
     }
     throw e;
   }
@@ -87,7 +89,9 @@ export async function fetchTranslationIndex(code: string, baseUrl: string): Prom
     data = JSON.parse(cached) as TranslationIndex;
   } else {
     data = await fetchJson<TranslationIndex>(`${baseUrl}/index.json`);
-    await AsyncStorage.setItem(indexKey(code), JSON.stringify(data));
+    // Cache writes are best-effort: a full disk must not turn data we already
+    // hold into an error.
+    await AsyncStorage.setItem(indexKey(code), JSON.stringify(data)).catch(() => {});
   }
   // Upstream pd-text-corpus indexes ship English names. Apply on read so cached
   // payloads from earlier sessions also pick up the localized names.
@@ -102,7 +106,7 @@ export async function fetchChapter(code: string, baseUrl: string, slug: string, 
   const cached = await AsyncStorage.getItem(key);
   if (cached) return JSON.parse(cached) as Chapter;
   const data = await fetchJson<Chapter>(`${baseUrl}/books/${slug}/chapters/${chapter}.json`);
-  await AsyncStorage.setItem(key, JSON.stringify(data));
+  await AsyncStorage.setItem(key, JSON.stringify(data)).catch(() => {});
   return data;
 }
 
@@ -134,7 +138,7 @@ export async function fetchCommentaryChapter(cdnRoot: string, lang: string, slug
   const cached = await AsyncStorage.getItem(key);
   if (cached) return JSON.parse(cached) as Chapter;
   const data = await fetchCommentaryWithFallback(cdnRoot, lang, slug, chapter);
-  await AsyncStorage.setItem(key, JSON.stringify(data));
+  await AsyncStorage.setItem(key, JSON.stringify(data)).catch(() => {});
   return data;
 }
 
@@ -149,18 +153,12 @@ async function fetchCommentaryWithFallback(
   let lastErr: string | null = null;
   for (const url of urls) {
     try {
-      const res = await fetch(url);
-      if (!res.ok) {
-        // Any non-200 (404 not-yet-written, or a transient 5xx / jsDelivr
-        // cold-start hiccup) → try the next variant rather than bailing. This
-        // is what lets en-mh gaps fall through to Tyndale, and stops a flaky
-        // en-mh response from blocking the en fallback.
-        lastErr = `HTTP ${res.status} for ${url}`;
-        continue;
-      }
-      // Guard JSON parsing too: a truncated body on a weak network would
-      // otherwise throw and escape the whole fallback chain.
-      return (await res.json()) as Chapter;
+      // Through fetchJson, so commentary inherits the same 12s timeout and
+      // the mirror → jsDelivr failover as chapters (a bare fetch here left a
+      // hung socket blocking the whole variant chain). Any failure — 404
+      // not-yet-written, 5xx, timeout, truncated JSON — falls through to the
+      // next variant: en-mh gaps land on Tyndale, a flaky en-mh never blocks en.
+      return await fetchJson<Chapter>(url);
     } catch (e) {
       lastErr = `${String(e)} for ${url}`;
       continue;
@@ -356,10 +354,10 @@ export async function downloadFullTranslation(
       const t = tasks[i];
       try {
         await fetchChapter(code, baseUrl, t.slug, t.chapter);
+        fetched++;   // only a chapter that actually landed counts
       } catch {
         // best effort; will retry next time user runs download
       }
-      fetched++;
       const now = Date.now();
       if (onProgress && now - lastReport > 120) {
         lastReport = now;
@@ -370,8 +368,12 @@ export async function downloadFullTranslation(
 
   await Promise.all(Array.from({ length: concurrency }, worker));
 
+  // 'complete' means every chapter is on disk. A run that lost chapters to
+  // the network (flight mode, weak signal) stays 'in-progress' so the next
+  // attempt fills the gaps — marking it complete made "offline reading"
+  // permanently empty for that language.
   const final: DownloadState = {
-    status: signal?.aborted ? 'in-progress' : 'complete',
+    status: signal?.aborted || fetched < total ? 'in-progress' : 'complete',
     fetched,
     total,
     updatedAt: new Date().toISOString(),

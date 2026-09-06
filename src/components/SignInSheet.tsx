@@ -11,6 +11,7 @@ import { warmupGoogleSignIn } from '../services/firebaseAuth';
 import { useProviderSignIn } from '../hooks/useProviderSignIn';
 import { isStrictRegion, setEmailConsent } from '../services/emailProfile';
 import { deviceRegion } from '../services/deviceRegion';
+import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
 import { useTranslation } from '../state/TranslationsContext';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
@@ -88,6 +89,11 @@ export default function SignInSheet({ onClose, onError }: Props) {
   // The magic-link path signs in while the sheet is still mounted (no
   // onSuccess callback fires) — record the consent choice here too.
   useEffect(() => { if (signedInHere) persistConsent(); }, [signedInHere, persistConsent]);
+
+  // Profile / Achievements mount this sheet directly (not via the nudge
+  // coordinator): hold the prompt surface so no queued nudge is granted and
+  // rendered on top of a half-finished sign-in.
+  useSheetSurface(true);
 
   // Pre-warm Google's native stack the moment the sheet opens — configure +
   // Play Services check happen while the user reads the sheet, instead of

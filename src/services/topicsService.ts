@@ -8,12 +8,28 @@ import type { UILanguageCode } from '../state/UILanguageContext';
 
 const FETCH_TIMEOUT_MS = 12_000;
 const cacheKey = (lang: string, id: string) => `topics:page:v${TOPIC_PAGE_VERSION}:${lang}:${id}`;
+// Session cache, bounded: AsyncStorage is the durable copy; this only spares
+// the parse when she hops between a topic and its questions.
+const MEMORY_MAX = 40;
 const memory = new Map<string, TopicPage>();
+function remember(k: string, page: TopicPage): void {
+  memory.delete(k);
+  memory.set(k, page);
+  while (memory.size > MEMORY_MAX) memory.delete(memory.keys().next().value as string);
+}
 
+// Shape check down to the fields the screens dereference, so a damaged or
+// foreign payload is refused at the door instead of throwing mid-render.
 function looksLikePage(x: unknown, id: string): x is TopicPage {
   const p = x as TopicPage;
-  return !!p && typeof p === 'object' && p.topic === id && typeof p.title === 'string'
-    && Array.isArray(p.questions) && Array.isArray(p.verses) && Array.isArray(p.related);
+  if (!p || typeof p !== 'object' || p.topic !== id || typeof p.title !== 'string') return false;
+  if (!Array.isArray(p.questions) || !Array.isArray(p.verses) || !Array.isArray(p.related)) return false;
+  const scriptureOk = (s: unknown) => {
+    const v = s as { book?: unknown; chapter?: unknown; from?: unknown; to?: unknown; text?: unknown };
+    return !!v && typeof v.book === 'string' && typeof v.chapter === 'number' && typeof v.from === 'number' && typeof v.to === 'number' && typeof v.text === 'string';
+  };
+  if (!p.verses.every(scriptureOk)) return false;
+  return p.questions.every(q => !!q && typeof q.id === 'string' && typeof q.q === 'string' && Array.isArray(q.scriptures) && q.scriptures.every(scriptureOk));
 }
 
 export async function cachedTopicPage(lang: UILanguageCode, id: string): Promise<TopicPage | null> {
@@ -25,7 +41,7 @@ export async function cachedTopicPage(lang: UILanguageCode, id: string): Promise
     if (!raw) return null;
     const parsed = JSON.parse(raw) as unknown;
     if (!looksLikePage(parsed, id)) return null;
-    memory.set(k, parsed);
+    remember(k, parsed);
     return parsed;
   } catch { return null; }
 }
@@ -39,7 +55,7 @@ export async function fetchTopicPage(lang: UILanguageCode, id: string): Promise<
     const json = await res.json() as unknown;
     if (!looksLikePage(json, id)) throw new Error(`topic ${lang}/${id}: malformed`);
     const k = cacheKey(lang, id);
-    memory.set(k, json);
+    remember(k, json);
     AsyncStorage.setItem(k, JSON.stringify(json)).catch(() => {});
     return json;
   } finally {

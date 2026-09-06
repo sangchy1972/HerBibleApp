@@ -57,16 +57,15 @@ import { NotesTile } from '../components/ProfileTiles';
 import { getIdToken } from '../services/firebaseAuth';
 import { deviceTimezone } from '../services/emailProfile';
 import { EMAIL_WORKER_BASE } from '../constants/email';
-import { Linking } from 'react-native';
 
 // expo-web-browser is a JS-first Expo module that has shipped in every build
-// since 1.5, but the guarded require keeps an older dev client on the system
-// browser instead of crashing at import (services/* pattern).
+// since 1.5; the guarded require keeps an older dev client from crashing at
+// import (services/* pattern) — without it the row simply reports an error.
 let WebBrowser: { openBrowserAsync: (url: string, opts?: Record<string, unknown>) => Promise<unknown> } | null = null;
 try {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   WebBrowser = require('expo-web-browser');
-} catch { /* fall back to Linking */ }
+} catch { /* row shows the error alert */ }
 import type { TabScreenProps } from '../navigation/types';
 
 type FeatherIcon = keyof typeof Feather.glyphMap;
@@ -92,8 +91,9 @@ function SettingRow({ label, icon, danger, isLast, onPress }: {
 
 // Settings → Email preferences: the preference centre is a WEB page served by
 // the email Worker (owner 2026-09-05: no native screen, so a new preference
-// never needs a release). The ID token is the only credential in the URL, it
-// lives an hour, and the Worker swaps it for her own unsubscribe token.
+// never needs a release). Two hops so the Firebase ID token never rides in a
+// URL: POST it in a header, get back a URL carrying a 10-minute code, open
+// that in the in-app browser (the Worker swaps the code for her page).
 function EmailPrefsRow() {
   const t = useT();
   const { lang } = useUILanguage();
@@ -102,12 +102,24 @@ function EmailPrefsRow() {
     if (busy) return;
     setBusy(true);
     try {
+      if (!WebBrowser) throw new Error('NO_BROWSER');
       const idToken = await getIdToken();
       if (!idToken) throw new Error('NO_ID_TOKEN');
-      const q = `t=${encodeURIComponent(idToken)}&l=${encodeURIComponent(lang)}&tz=${encodeURIComponent(deviceTimezone() ?? '')}`;
-      const url = `${EMAIL_WORKER_BASE}/email/prefs/open?${q}`;
-      if (WebBrowser) await WebBrowser.openBrowserAsync(url, { presentationStyle: 'formSheet' });
-      else await Linking.openURL(url);
+      const q = `l=${encodeURIComponent(lang)}&tz=${encodeURIComponent(deviceTimezone() ?? '')}`;
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 12000);
+      let url: string;
+      try {
+        const res = await fetch(`${EMAIL_WORKER_BASE}/email/prefs/link?${q}`, {
+          method: 'POST', headers: { authorization: `Bearer ${idToken}` }, signal: ctl.signal,
+        });
+        if (!res.ok) throw new Error(`LINK_${res.status}`);
+        url = String((await res.json() as { url?: string }).url ?? '');
+      } finally {
+        clearTimeout(timer);
+      }
+      if (!/^https:\/\//.test(url)) throw new Error('BAD_URL');
+      await WebBrowser.openBrowserAsync(url, { presentationStyle: 'formSheet' });
     } catch {
       Alert.alert(t('profile.account.emailPrefs'), t('profile.account.emailPrefs.error'));
     } finally {

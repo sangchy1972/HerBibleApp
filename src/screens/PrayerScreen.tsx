@@ -1009,9 +1009,12 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   };
 
   const openVerseInBible = () => {
-    // Local numbering for fr/de — otherwise the jump highlights the verse
-    // BEFORE the one she just read in Segond/Luther psalms.
-    const ref = dailyVerse ? displayRefFor(dailyVerse, translation.code) : undefined;
+    // CANONICAL (KJV) numbering goes into the focus — BibleScreen converts
+    // it to the active edition itself (constants/versification.ts). Passing
+    // `verse_local` here (2026-09-04) converted fr/de psalms twice and
+    // highlighted the verse AFTER the one she read; `verse_local` is for
+    // DISPLAY only.
+    const ref = dailyVerse ? dailyVerse.reference.full_reference : undefined;
     const focus = ref ? parseReference(ref) : null;
     navigation.navigate('Tabs', focus
       ? { screen: 'bible', params: { focus } }
@@ -1242,7 +1245,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
           />
           <View style={styles.continueMeta}>
             <Text style={styles.continueTitle} numberOfLines={1} ellipsizeMode="tail">
-              {continueBookName} · Chapter {lastRead.chapter}
+              {t('prayer.continueReading.line', { book: continueBookName, n: lastRead.chapter })}
             </Text>
             <View style={styles.continueProgressRow}>
               <Text style={styles.continuePct}>{continuePct}%</Text>

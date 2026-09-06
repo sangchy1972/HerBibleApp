@@ -18,11 +18,20 @@ export function topicPageUrl(lang: UILanguageCode, id: string): string {
 
 export interface TopicScripture {
   book: string;      // corpus slug
-  chapter: number;   // numbering of THIS language's edition
+  chapter: number;   // numbering of THIS language's edition — for the text and the displayed reference
   from: number;
   to: number;
   text: string;
   note?: string;
+  // Canonical (KJV) numbering of the same passage — what the Bible reader's
+  // `focus` expects (constants/versification.ts converts to the active
+  // translation itself). Absent on the earliest v1 payloads → local is used.
+  kjv?: { chapter: number; from: number; to: number };
+}
+
+export function bibleFocusFor(s: TopicScripture): { bookSlug: string; chapter: number; verseStart: number; verseEnd: number } {
+  const k = s.kjv ?? { chapter: s.chapter, from: s.from, to: s.to };
+  return { bookSlug: s.book, chapter: k.chapter, verseStart: k.from, verseEnd: k.to };
 }
 export interface TopicQuestion {
   id: string;

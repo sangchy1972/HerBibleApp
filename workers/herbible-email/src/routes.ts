@@ -11,6 +11,7 @@ import { normalizeLocale } from './copy';
 import { COPY } from './copy';
 import { firstNameFrom } from './firestore';
 import { verifyFirebaseIdToken } from './idtoken';
+import { mintLinkCode, verifyLinkCode } from './linkcode';
 import { isValidTimeZone } from './schedule';
 import { goPage, invalidLinkPage, prefsPage, unsubscribedPage } from './pages';
 import { newId, type ConsentRow, type ProfileRow, type Store } from './store';
@@ -54,23 +55,39 @@ export async function handleRequest(request: Request, env: Env, store: Store, no
 
   if (path === '/health') return new Response('ok', { status: 200 });
 
-  // App → preference centre. The app hands over a Firebase ID token (1h,
-  // signed by Google); we verify it, make sure a profile exists, and bounce to
-  // the tokenised page — so Settings works even before the cron ever saw her.
+  // App → preference centre, in two hops so the Firebase ID token never
+  // travels in a URL:
+  //   1. POST /email/prefs/link   Authorization: Bearer <ID token>  → { url }
+  //      (verified against Google's JWKS; the url carries a 10-minute HMAC
+  //      code bound to her uid — see linkcode.ts)
+  //   2. GET  /email/prefs/open?c=<code>&l=&tz=  → profile ensured → 302 to
+  //      her tokenised page. Works before the cron has ever seen her.
+  if (path === '/email/prefs/link' && request.method === 'POST') {
+    const auth = request.headers.get('authorization') ?? '';
+    const idToken = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+    const claims = await verifyFirebaseIdToken(idToken, env.FIREBASE_PROJECT_ID, fetchImpl, now).catch(() => null);
+    if (!claims) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+    const code = await mintLinkCode(env.WEBHOOK_SECRET, { uid: claims.sub, email: (claims.email ?? '').toLowerCase(), name: claims.name ?? null }, now);
+    const l = normalizeLocale(url.searchParams.get('l'));
+    const tz = url.searchParams.get('tz') ?? '';
+    const open = `${env.PUBLIC_BASE_URL}/email/prefs/open?c=${encodeURIComponent(code)}&l=${encodeURIComponent(l)}&tz=${encodeURIComponent(tz)}`;
+    return new Response(JSON.stringify({ url: open }), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  }
+
   if (path === '/email/prefs/open' && request.method === 'GET') {
-    const claims = await verifyFirebaseIdToken(url.searchParams.get('t') ?? '', env.FIREBASE_PROJECT_ID, fetchImpl, now).catch(() => null);
     const locale = normalizeLocale(url.searchParams.get('l'));
+    const claims = await verifyLinkCode(env.WEBHOOK_SECRET, url.searchParams.get('c') ?? '', now);
     if (!claims) return html(invalidLinkPage(locale), 401);
-    let profile = await store.getProfile(claims.sub);
+    let profile = await store.getProfile(claims.uid);
     if (!profile) {
       const tz = url.searchParams.get('tz');
       await store.upsertProfile({
-        user_id: claims.sub, email: (claims.email ?? '').toLowerCase(),
-        is_apple_relay: (claims.email ?? '').toLowerCase().endsWith('@privaterelay.appleid.com') ? 1 : 0,
+        user_id: claims.uid, email: claims.email,
+        is_apple_relay: claims.email.endsWith('@privaterelay.appleid.com') ? 1 : 0,
         first_name: firstNameFrom(claims.name), locale, timezone: isValidTimeZone(tz) ? (tz as string) : 'UTC',
         signed_up_at: now,
       }, now);
-      profile = await store.getProfile(claims.sub);
+      profile = await store.getProfile(claims.uid);
     }
     if (!profile) return html(invalidLinkPage(locale), 500);
     return new Response(null, { status: 302, headers: { location: `/email/prefs?token=${encodeURIComponent(profile.unsubscribe_token)}`, 'cache-control': 'no-store' } });

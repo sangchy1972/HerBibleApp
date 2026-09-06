@@ -40,18 +40,25 @@ export default function EmailSoftAskHost() {
             readEmailProfile(),
           ]);
           if (!alive) return;
-          if (pending === '1' && shown !== '1' && profile.consent?.habit !== true) setEligible(true);
+          const c = profile.consent;
+          // Never ask someone who already said yes — or who already said no.
+          if (pending === '1' && shown !== '1' && c?.habit !== true && c?.marketing !== 'denied') setEligible(true);
         } catch { /* storage hiccup → no ask this open */ }
       });
     }, 3000);
     return () => { alive = false; clearTimeout(timer); };
   }, [user]);
 
+  // Capture the stable callbacks, NOT `coord` (memoized on activeId — keying
+  // on it releases the slot one frame after it is granted; see
+  // WidgetInstallHost).
+  const requestSlot = coord.requestSlot;
+  const release = coord.releaseSlot;
   useEffect(() => {
-    if (!eligible) { coord.releaseSlot('emailSoftAsk'); return; }
-    coord.requestSlot({ id: 'emailSoftAsk', priority: NUDGE_PRIORITY.emailSoftAsk, canShow: () => true });
-    return () => coord.releaseSlot('emailSoftAsk');
-  }, [eligible, coord]);
+    if (!eligible) { release('emailSoftAsk'); return; }
+    requestSlot({ id: 'emailSoftAsk', priority: NUDGE_PRIORITY.emailSoftAsk, canShow: () => true });
+  }, [eligible, requestSlot, release]);
+  useEffect(() => () => release('emailSoftAsk'), [release]);
 
   const granted = eligible && coord.isActive('emailSoftAsk');
 
@@ -122,12 +129,12 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', marginBottom: 16,
   },
   title: { fontSize: 20, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, textAlign: 'center', marginBottom: 8 },
-  body: { fontSize: 15, lineHeight: 22, color: TXTSUB, textAlign: 'center', marginBottom: 20, paddingHorizontal: 6 },
+  body: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.lato, color: TXTSUB, textAlign: 'center', marginBottom: 20, paddingHorizontal: 6 },
   cta: {
     alignSelf: 'stretch', height: 52, borderRadius: BTN_RADIUS, backgroundColor: ROSE,
     alignItems: 'center', justifyContent: 'center',
   },
-  ctaText: { color: '#FFFFFF', fontSize: 17.5, fontWeight: '700', letterSpacing: 0.3 },
+  ctaText: { color: '#FFFFFF', fontSize: 17.5, fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 0.3 },
   later: { marginTop: 12, paddingVertical: 8, paddingHorizontal: 12 },
-  laterText: { fontSize: 14.5, color: TXTSUB, fontWeight: '600' },
+  laterText: { fontSize: 14.5, color: TXTSUB, fontWeight: '700', fontFamily: FONTS.latoBold },
 });

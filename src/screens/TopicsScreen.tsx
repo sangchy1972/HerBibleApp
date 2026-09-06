@@ -28,7 +28,7 @@ export default function TopicsScreen({ navigation }: RootStackScreenProps<'Topic
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8 }]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={10} accessibilityRole="button">
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')}>
           <Feather name="chevron-left" size={26} color={TXT} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('topics.title')}</Text>
@@ -45,9 +45,10 @@ export default function TopicsScreen({ navigation }: RootStackScreenProps<'Topic
           style={styles.searchInput}
           autoCorrect={false}
           returnKeyType="search"
+          maxFontSizeMultiplier={1.3}
         />
         {query.length > 0 && (
-          <TouchableOpacity onPress={() => setQuery('')} hitSlop={10}>
+          <TouchableOpacity onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.close')}>
             <Feather name="x" size={18} color={TXTSUB} />
           </TouchableOpacity>
         )}

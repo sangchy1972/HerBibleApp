@@ -247,6 +247,13 @@ export const MERGERS: Record<string, Merger> = {
   'bookmarks:v1': unionById(),
   'readChapters:v1': unionStringArray,
   'readChapters:dates:v1': unionStringArray,
+  // Weekly-recap chapter counter (ymd → chapters read that day): per-day max,
+  // so a second device never zeroes this week's recap after a restore.
+  'readChapters:dailyCounts:v1': jsonMerger<Record<string, number>>((l, r) => {
+    const out: Record<string, number> = { ...(r ?? {}) };
+    for (const [k, v] of Object.entries(l ?? {})) out[k] = Math.max(Number(v) || 0, Number(out[k]) || 0);
+    return out;
+  }),
   'activity:dates': unionStringArray,
   'achievements:v1': mergeAchievements,
   'achievements:prev-passing-set:v1': unionStringArray,

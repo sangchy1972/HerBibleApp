@@ -200,7 +200,9 @@ export function shouldPromptRecap(args: {
   if (state.shownOn.includes(todayYmd)) return false;      // 1 per day
   if (!firstLaunchYmd) return false;                       // not hydrated yet — never guess
   // New-user exemption: under 3 days since first open, no recap yet.
-  const age = (parseYmd(todayYmd).getTime() - parseYmd(firstLaunchYmd).getTime()) / 86400000;
+  // Rounded: local-midnight differences across a DST change come out as
+  // 2.958 days and would postpone eligibility by a day.
+  const age = Math.round((parseYmd(todayYmd).getTime() - parseYmd(firstLaunchYmd).getTime()) / 86400000);
   if (age < MIN_ACCOUNT_AGE_DAYS) return false;
   return true;
 }

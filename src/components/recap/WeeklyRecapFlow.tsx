@@ -7,7 +7,7 @@ import ViewShot, { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ROSE, LAV, TXT, TXTSUB, FONTS, BTN_RADIUS, CARD_RADIUS } from '../../constants/theme';
+import { ROSE, LAV, TXT, TXTSUB, FONTS, BTN_RADIUS, CARD_RADIUS, SCREEN_BG, INK_10, INK_28 } from '../../constants/theme';
 import { useT } from '../../i18n/useT';
 import { useUILanguage } from '../../state/UILanguageContext';
 import { localeFor } from '../../i18n/locale';
@@ -144,7 +144,7 @@ export default function WeeklyRecapFlow({ onClose }: { onClose: () => void }) {
                   <View key={cell.label} style={styles.cell}>
                     <View style={styles.cellHead}>
                       <Feather name={cell.icon} size={15} color={ROSE} />
-                      <Text style={styles.cellLabel} numberOfLines={1}>{cell.label}</Text>
+                      <Text style={styles.cellLabel}>{cell.label}</Text>
                     </View>
                     <Text style={styles.cellValue}>{cell.value}</Text>
                     <Text style={styles.cellSub} numberOfLines={2}>{cell.sub}</Text>
@@ -229,7 +229,7 @@ export default function WeeklyRecapFlow({ onClose }: { onClose: () => void }) {
 const WHITE_CARD = 'rgba(255,255,255,0.92)';
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F9F7F7' },
+  root: { flex: 1, backgroundColor: SCREEN_BG },
   page: { flex: 1 },
   pageContent: { paddingHorizontal: 22, paddingBottom: 40 },
   // Every heading sits on a soft white card so busy art can't eat the copy.
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   dayCol: { alignItems: 'center', flex: 1, gap: 7 },
   dayDot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   dayDotOn: { backgroundColor: ROSE },
-  dayDotOff: { backgroundColor: 'rgba(148,132,148,0.18)' },
+  dayDotOff: { backgroundColor: INK_10 },
   dayLabel: { fontSize: 11, color: TXTSUB, fontFamily: FONTS.lato },
   dayLabelOn: { color: TXT, fontFamily: FONTS.latoBold },
   personaShot: { borderRadius: CARD_RADIUS + 4, overflow: 'hidden' },
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     height: 52, borderRadius: BTN_RADIUS, backgroundColor: ROSE,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
   },
-  shareText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 0.5 },
+  shareText: { color: '#FFFFFF', fontSize: 17.5, fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 0.5 },   // CTA size unified at 17.5
   closeBtn: { height: 46, alignItems: 'center', justifyContent: 'center' },
   closeText: { color: LAV, fontSize: 15.5, fontWeight: '600', fontFamily: FONTS.latoBold, letterSpacing: 0.4 },
   x: {
@@ -300,6 +300,6 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   dots: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 7 },
-  dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: 'rgba(120,105,120,0.30)' },
+  dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: INK_28 },
   dotOn: { backgroundColor: ROSE },
 });

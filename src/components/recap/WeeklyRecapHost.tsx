@@ -9,6 +9,7 @@ import { ROSE, TXT, TXTSUB, FONTS, BTN_RADIUS, CARD_RADIUS } from '../../constan
 import { useSheetPan, SheetBackdrop } from '../shared/sheetPan';
 import { useNudgeCoordinator } from '../../state/NudgeCoordinatorContext';
 import { NUDGE_PRIORITY } from '../../state/nudgePriority';
+import { useSheetSurface } from '../../state/promptSurface';
 import { useT } from '../../i18n/useT';
 import { useUILanguage } from '../../state/UILanguageContext';
 import { localeFor } from '../../i18n/locale';
@@ -69,18 +70,31 @@ export default function WeeklyRecapHost() {
   }, []);
 
   // Coordinator slot — request while eligible, release when not.
+  //
+  // `coord.requestSlot` / `coord.releaseSlot` are captured, NOT `coord`: the
+  // context value is memoized on `activeId`, so `coord`'s identity changes on
+  // the very transition that GRANTS this host its slot — an effect keyed on
+  // `[coord]` would run its cleanup one frame later and release the grant
+  // (the self-cancel WidgetInstallHost documents; it burned the daily flag
+  // and starved every other nudge while the sheet never actually showed).
+  const requestSlot = coord.requestSlot;
+  const release = coord.releaseSlot;
   useEffect(() => {
-    if (!eligible) { coord.releaseSlot('weeklyRecap'); return; }
-    coord.requestSlot({
+    if (!eligible) { release('weeklyRecap'); return; }
+    requestSlot({
       id: 'weeklyRecap',
       priority: NUDGE_PRIORITY.weeklyRecap,
       canShow: () => true,
       ignoresBudget: true,   // a weekly reward moment, not an ask
     });
-    return () => coord.releaseSlot('weeklyRecap');
-  }, [eligible, coord]);
+  }, [eligible, requestSlot, release]);
+  useEffect(() => () => release('weeklyRecap'), [release]);
 
   const granted = eligible && coord.isActive('weeklyRecap');
+  // The 4-page flow is a native Modal outside the coordinator's view: hold
+  // the prompt surface while it is up so no other nudge is granted beneath
+  // (or on top of) it.
+  useSheetSurface(flowUp);
 
   // Burn today's show the moment the sheet actually renders (1/day, 3/week).
   const burnedRef = useRef(false);
@@ -139,7 +153,7 @@ export default function WeeklyRecapHost() {
               <Text style={styles.range}>{rangeLabel}</Text>
               <Text style={styles.sub}>{t('recap.sheet.sub')}</Text>
               <TouchableOpacity onPress={openFlow} activeOpacity={0.9} style={styles.cta}>
-                <Text style={styles.ctaText}>{t('recap.sheet.cta')}</Text>
+                <Text style={styles.ctaText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('recap.sheet.cta')}</Text>
               </TouchableOpacity>
             </Animated.View>
           </GestureDetector>
@@ -176,5 +190,5 @@ const styles = StyleSheet.create({
     marginTop: 20, alignSelf: 'stretch', height: 52, borderRadius: BTN_RADIUS,
     backgroundColor: ROSE, alignItems: 'center', justifyContent: 'center',
   },
-  ctaText: { color: '#FFFFFF', fontSize: 16.5, fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 0.5 },
+  ctaText: { color: '#FFFFFF', fontSize: 17.5, fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 0.5 },   // CTA size unified at 17.5
 });

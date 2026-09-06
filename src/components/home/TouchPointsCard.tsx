@@ -47,7 +47,7 @@ export default function TouchPointsCard({ onOpenTopic, onSeeAll }: Props) {
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.discover} numberOfLines={2}>
+        <Text style={styles.discover} numberOfLines={3} maxFontSizeMultiplier={1.3}>
           {t('touchpoints.discover', { topics: GUIDED_TOPICS.length, questions })}
         </Text>
         <TouchableOpacity onPress={onSeeAll} activeOpacity={0.85} style={styles.seeAll} accessibilityRole="button">

@@ -1913,6 +1913,20 @@ One line each, with the lesson. Read before declaring a change done.
 | I added an emulator ad gate the owner had never asked for | Live units in dev is a **settled decision**. Don't "protect" the owner from his own spec |
 | The whole prompt system only worked by luck | `setPromptRoute` was fed from `onStateChange` alone, which RN Navigation skips on first mount. Seed from `onReady` too |
 | A regex inserted `dismissRef.current = dismiss;` **inside** the dismiss body — valid JS, tsc green, hardware back silently dead | Never patch code with a regex you haven't proven on the real text. Read the file back |
+| Two NEW nudge hosts (WeeklyRecapHost, EmailSoftAskHost) keyed their slot effect on `[eligible, coord]` — the coordinator's value is memoized on `activeId`, so the grant itself changed `coord`, the cleanup released the slot one frame later, the sheet never appeared, the daily flag burned, every other nudge starved (pre-launch sweep 2026-09-05) | Capture `coord.requestSlot` / `coord.releaseSlot` (stable useCallbacks), never `coord`; `useSheetSurface` around any Modal the coordinator cannot see. The pattern is spelled out in WidgetInstallHost and `__tests__/nudgeHostHandshake.test.ts` — read them before writing a host |
+| Topic pages and the daily-verse card passed the EDITION's verse numbers as the Bible `focus`; BibleScreen converts canonical → edition itself, so de/fr psalms landed one verse off | `focus` is KJV-canonical, always. Edition numbering is for text and display only (`constants/versification.ts` header) |
+
+**Pre-launch sweep 2026-09-05 (paid UA)** — four read-only reviewers over `bcca349..HEAD`
+(crash / UI+i18n / data+CDN / ads+consent+nudge) + the fixes above, plus: commentary fetch now
+inherits the 12s timeout + mirror→jsDelivr failover; book index re-fetches on Try-again; a
+partial offline full-download stays `in-progress` (was marked complete → offline reading
+empty forever); cache writes are best-effort; `readChapters:dailyCounts:v1` joined the backup
+mergers; `markRead` reads the clock at call time; recap age rounded across DST; topic pages
+carry canonical `kjv` coords; onboarding login records email consent like SignInSheet;
+SignInSheet holds the prompt surface; iOS UMP info bound 6s→15s so a slow EEA network cannot
+push the GDPR form to the launch after ATT; the ATT wait in App.tsx is bounded; the
+preference centre link is a POST-then-code hop (no ID token in a URL); home "Continue
+reading" row finally uses `prayer.continueReading.line`.
 | `notifyDismissed` not deleting the request → instant re-grant; deleting it then broke the multi-badge queue | Fix the root cause, then re-check every consumer of the thing you changed |
 | Three hooks landed below an early return while fixing the above | Scan for it explicitly; a conditional hook throws the moment the condition flips |
 | A python heredoc with non-ASCII inside a `b"""` literal; a non-greedy `[\s\S]*?;` matching the first `;` inside a function body; a single-line import regex missing multi-line import blocks | Assert before writing, and assert on a **unique** match. A patch script that fails an assertion and writes nothing is the good outcome |

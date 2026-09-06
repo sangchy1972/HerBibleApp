@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Modal, ActivityIndicator, Linking, Dimensions, Image, Platform, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,6 +23,8 @@ import Logo from '../components/shared/Logo';
 import { useProviderSignIn } from '../hooks/useProviderSignIn';
 import { useAuth } from '../state/AuthContext';
 import { warmupGoogleSignIn } from '../services/firebaseAuth';
+import { isStrictRegion, setEmailConsent } from '../services/emailProfile';
+import { deviceRegion } from '../services/deviceRegion';
 import { flushPendingRemount } from '../services/cloudBackup';
 import { maybeShowOnboardingInterstitial } from '../services/ads';
 import { initIap, fetchPrices, purchasePlan, restorePurchases, type PlanId } from '../services/iap';
@@ -218,13 +220,31 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
   // OAuth success moves on to the final paywall step (AuthContext logs the
   // sign_up event); onboarding itself finishes when the paywall resolves.
   const [loginError, setLoginError] = useState<string | null>(null);
+  // Email consent — same rule as SignInSheet: opt-in jurisdictions get an
+  // UNCHECKED checkbox, everywhere else a disclosure line; recorded once on a
+  // successful sign-in. This page is the main sign-in of every new install,
+  // so without it non-strict readers were treated as granted by the email
+  // Worker without ever having seen the disclosure.
+  const strictRegion = useMemo(() => isStrictRegion(deviceRegion()), []);
+  const [emailOptIn, setEmailOptIn] = useState(false);
+  const emailOptInRef = useRef(false);
+  emailOptInRef.current = emailOptIn;
+  const consentDone = useRef(false);
+  const persistConsent = useCallback(() => {
+    if (consentDone.current) return;
+    consentDone.current = true;
+    if (strictRegion && !emailOptInRef.current) return;   // unticked → stays pending
+    void setEmailConsent({ marketing: 'granted', habit: true, badge: true }, strictRegion ? 'signup_form' : 'signup_disclosure');
+  }, [strictRegion]);
   const { busy: loginBusy, onGoogle, onApple } = useProviderSignIn({
-    onSuccess: () => goNext(),
+    onSuccess: () => { persistConsent(); goNext(); },
     onError: (msg) => setLoginError(msg),
   });
   // Email magic-link sub-flow, inline on the page: 'providers' = the button
   // stack, 'email' = the entry form, then `emailSent` = "check your inbox".
-  const { sendEmailLink } = useAuth();
+  const { sendEmailLink, user: authUser } = useAuth();
+  // The magic link signs in while this page is still up (no onSuccess fires).
+  useEffect(() => { if (stepName === 'login' && authUser) persistConsent(); }, [authUser, stepName, persistConsent]);
   const [loginMode, setLoginMode] = useState<'providers' | 'email'>('providers');
   const [email, setEmail] = useState('');
   const [emailBusy, setEmailBusy] = useState(false);
@@ -786,6 +806,21 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
                     />
                   </View>
                   {loginError && <Text style={styles.loginError}>{loginError}</Text>}
+                  {strictRegion ? (
+                    <TouchableOpacity
+                      onPress={() => setEmailOptIn(v => !v)}
+                      style={styles.loginConsentRow}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: emailOptIn }}
+                      activeOpacity={0.8}
+                      hitSlop={6}
+                    >
+                      <Feather name={emailOptIn ? 'check-square' : 'square'} size={20} color={emailOptIn ? ROSE : TXTSUB} />
+                      <Text style={styles.loginConsentText}>{t('signIn.emailConsent.checkbox')}</Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <Text style={styles.loginConsentNote}>{t('signIn.emailConsent.disclosure')}</Text>
+                  )}
                   {/* Legal line — the {terms} / {privacy} tokens in the i18n
                       template become tappable links to the hosted pages. */}
                   <Text style={styles.loginLegal}>
@@ -1049,6 +1084,9 @@ const styles = StyleSheet.create({
   loginProviderText: { fontSize: 18, color: TXT, fontFamily: FONTS.latoBold, letterSpacing: 0.4, fontWeight: '700' },
   loginError: { fontSize: 13.5, color: ROSE, fontFamily: FONTS.lato, letterSpacing: 0.4, textAlign: 'center', marginTop: 8 },
   loginLegal: { fontSize: 12.5, lineHeight: 19, color: TXTSUB, fontFamily: FONTS.lato, letterSpacing: 0.4, textAlign: 'center', marginTop: 18, paddingHorizontal: 6 },
+  loginConsentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 18, paddingHorizontal: 6 },
+  loginConsentText: { flex: 1, fontSize: 13, lineHeight: 19, color: TXT, fontFamily: FONTS.lato },
+  loginConsentNote: { fontSize: 12.5, lineHeight: 19, color: TXTSUB, fontFamily: FONTS.lato, letterSpacing: 0.4, textAlign: 'center', marginTop: 18, paddingHorizontal: 6 },
   loginLegalLink: { color: ROSE, fontWeight: '600' },
   loginEmailBack: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginBottom: 12, paddingVertical: 4 },
   loginEmailBackText: { fontSize: 15, color: TXTSUB, fontFamily: FONTS.lato, letterSpacing: 0.4, fontWeight: '500' },

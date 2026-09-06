@@ -9,6 +9,9 @@
 import { parseWebhookEvent } from './brevo';
 import { normalizeLocale } from './copy';
 import { COPY } from './copy';
+import { firstNameFrom } from './firestore';
+import { verifyFirebaseIdToken } from './idtoken';
+import { isValidTimeZone } from './schedule';
 import { goPage, invalidLinkPage, prefsPage, unsubscribedPage } from './pages';
 import { newId, type ConsentRow, type ProfileRow, type Store } from './store';
 import type { Env, Locale } from './types';
@@ -45,11 +48,33 @@ async function applyUnsubscribe(store: Store, profile: ProfileRow, c: string, re
   await store.upsertProfile({ user_id: profile.user_id, ...patch }, now);
 }
 
-export async function handleRequest(request: Request, env: Env, store: Store, now = Date.now()): Promise<Response> {
+export async function handleRequest(request: Request, env: Env, store: Store, now = Date.now(), fetchImpl: typeof fetch = fetch): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
 
   if (path === '/health') return new Response('ok', { status: 200 });
+
+  // App → preference centre. The app hands over a Firebase ID token (1h,
+  // signed by Google); we verify it, make sure a profile exists, and bounce to
+  // the tokenised page — so Settings works even before the cron ever saw her.
+  if (path === '/email/prefs/open' && request.method === 'GET') {
+    const claims = await verifyFirebaseIdToken(url.searchParams.get('t') ?? '', env.FIREBASE_PROJECT_ID, fetchImpl, now).catch(() => null);
+    const locale = normalizeLocale(url.searchParams.get('l'));
+    if (!claims) return html(invalidLinkPage(locale), 401);
+    let profile = await store.getProfile(claims.sub);
+    if (!profile) {
+      const tz = url.searchParams.get('tz');
+      await store.upsertProfile({
+        user_id: claims.sub, email: (claims.email ?? '').toLowerCase(),
+        is_apple_relay: (claims.email ?? '').toLowerCase().endsWith('@privaterelay.appleid.com') ? 1 : 0,
+        first_name: firstNameFrom(claims.name), locale, timezone: isValidTimeZone(tz) ? (tz as string) : 'UTC',
+        signed_up_at: now,
+      }, now);
+      profile = await store.getProfile(claims.sub);
+    }
+    if (!profile) return html(invalidLinkPage(locale), 500);
+    return new Response(null, { status: 302, headers: { location: `/email/prefs?token=${encodeURIComponent(profile.unsubscribe_token)}`, 'cache-control': 'no-store' } });
+  }
 
   if (path === '/go' && request.method === 'GET') {
     const to = (url.searchParams.get('to') ?? 'home').slice(0, 80);

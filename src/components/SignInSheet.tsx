@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform, Pressable, ActivityIndicator, TextInput, Keyboard, BackHandler } from 'react-native';
 import Svg, { Path, G } from 'react-native-svg';
 import Feather from '@expo/vector-icons/Feather';
@@ -9,6 +9,8 @@ import { isConfigured } from '../constants/oauth';
 import { useAuth } from '../state/AuthContext';
 import { warmupGoogleSignIn } from '../services/firebaseAuth';
 import { useProviderSignIn } from '../hooks/useProviderSignIn';
+import { isStrictRegion, setEmailConsent } from '../services/emailProfile';
+import { deviceRegion } from '../services/deviceRegion';
 import { useT } from '../i18n/useT';
 import { useTranslation } from '../state/TranslationsContext';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
@@ -26,7 +28,25 @@ export default function SignInSheet({ onClose, onError }: Props) {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   // Shared OAuth flows (Google / Apple / Facebook) — `busy` = the provider
   // mid-flight; drives the in-button spinner + disables the sibling rows.
-  const { busy, onGoogle, onApple, onFacebook } = useProviderSignIn({ onSuccess: onClose, onError });
+  // Email consent (workers/herbible-email, 1.6.2). Opt-in jurisdictions
+  // (EU/UK/CH/NO/CA/BR — and "unknown", conservatively) get an UNCHECKED
+  // checkbox; everywhere else a one-line disclosure. Recorded the moment a
+  // sign-in succeeds, with the copy version, into the backup's email profile.
+  const strict = useMemo(() => isStrictRegion(deviceRegion()), []);
+  const [emailOptIn, setEmailOptIn] = useState(false);
+  const optInRef = useRef(false);
+  optInRef.current = emailOptIn;
+  const consentDone = useRef(false);
+  const persistConsent = useCallback(() => {
+    if (consentDone.current) return;
+    consentDone.current = true;
+    if (strict && !optInRef.current) return;   // no box ticked → nothing granted, stays pending
+    void setEmailConsent({ marketing: 'granted', habit: true, badge: true }, strict ? 'signup_form' : 'signup_disclosure');
+  }, [strict]);
+  const { busy, onGoogle, onApple, onFacebook } = useProviderSignIn({
+    onSuccess: () => { persistConsent(); onClose(); },
+    onError,
+  });
   // Email magic-link sub-flow: 'providers' = the OAuth list, 'email' = the
   // email-entry form, then `emailSent` swaps to the "check your inbox" state.
   const [mode, setMode] = useState<'providers' | 'email'>('providers');
@@ -65,6 +85,9 @@ export default function SignInSheet({ onClose, onError }: Props) {
   const wasSignedOut = useRef(!user);
   const signedInHere = !!user && wasSignedOut.current;
   useEffect(() => { if (!user) wasSignedOut.current = true; }, [user]);
+  // The magic-link path signs in while the sheet is still mounted (no
+  // onSuccess callback fires) — record the consent choice here too.
+  useEffect(() => { if (signedInHere) persistConsent(); }, [signedInHere, persistConsent]);
 
   // Pre-warm Google's native stack the moment the sheet opens — configure +
   // Play Services check happen while the user reads the sheet, instead of
@@ -255,6 +278,21 @@ export default function SignInSheet({ onClose, onError }: Props) {
           )}
         </View>
         )}
+
+        {mode === 'providers' && (strict ? (
+          <Pressable
+            onPress={() => setEmailOptIn(v => !v)}
+            style={styles.consentRow}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: emailOptIn }}
+            hitSlop={6}
+          >
+            <Feather name={emailOptIn ? 'check-square' : 'square'} size={20} color={emailOptIn ? ROSE : TXTSUB} />
+            <Text style={styles.consentText}>{t('signIn.emailConsent.checkbox')}</Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.consentNote}>{t('signIn.emailConsent.disclosure')}</Text>
+        ))}
 
         {mode === 'providers' && (
         <LegalText
@@ -498,6 +536,15 @@ const styles = StyleSheet.create({
   legalLink: {
     color: ROSE,
     fontWeight: '600',
+  },
+  consentRow: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: 10,
+    marginTop: 6, paddingHorizontal: 4, paddingVertical: 6,
+  },
+  consentText: { flex: 1, fontSize: 13, lineHeight: 19, color: TXT },
+  consentNote: {
+    fontSize: 12, lineHeight: 18, color: TXTSUB, textAlign: 'center',
+    marginTop: 8, paddingHorizontal: 8,
   },
   emailForm: { paddingTop: 4 },
   emailBack: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginBottom: 10, paddingVertical: 4 },

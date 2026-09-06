@@ -237,6 +237,19 @@ export async function completeEmailSignIn(link: string, fallbackEmail?: string):
   try { await AsyncStorage.removeItem(PENDING_EMAIL_KEY); } catch {}
 }
 
+// A fresh Firebase ID token (≈1h) for the signed-in user, or null. Used to
+// open the email preference centre: the Worker verifies it against Google's
+// keys and bounces to her own page — no other credential ever leaves the app.
+export async function getIdToken(): Promise<string | null> {
+  if (!authMod) return null;
+  try {
+    const u = authMod().currentUser;
+    if (!u) return null;
+    const tok = await withTimeout(u.getIdToken(false) as Promise<string>, 8000);
+    return typeof tok === 'string' && tok ? tok : null;
+  } catch { return null; }
+}
+
 export async function firebaseSignOut(): Promise<void> {
   try { if (GoogleSignin) await GoogleSignin.signOut(); } catch {}
   try { if (authMod) await authMod().signOut(); } catch {}

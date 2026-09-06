@@ -54,6 +54,19 @@ import { useDailyVerses } from '../state/DailyVersesContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { useSheetPan, SheetBackdrop } from '../components/shared/sheetPan';
 import { NotesTile } from '../components/ProfileTiles';
+import { getIdToken } from '../services/firebaseAuth';
+import { deviceTimezone } from '../services/emailProfile';
+import { EMAIL_WORKER_BASE } from '../constants/email';
+import { Linking } from 'react-native';
+
+// expo-web-browser is a JS-first Expo module that has shipped in every build
+// since 1.5, but the guarded require keeps an older dev client on the system
+// browser instead of crashing at import (services/* pattern).
+let WebBrowser: { openBrowserAsync: (url: string, opts?: Record<string, unknown>) => Promise<unknown> } | null = null;
+try {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  WebBrowser = require('expo-web-browser');
+} catch { /* fall back to Linking */ }
 import type { TabScreenProps } from '../navigation/types';
 
 type FeatherIcon = keyof typeof Feather.glyphMap;
@@ -75,6 +88,33 @@ function SettingRow({ label, icon, danger, isLast, onPress }: {
       {!danger && <Feather name="chevron-right" size={18} color={TXTSUB} />}
     </Wrapper>
   );
+}
+
+// Settings → Email preferences: the preference centre is a WEB page served by
+// the email Worker (owner 2026-09-05: no native screen, so a new preference
+// never needs a release). The ID token is the only credential in the URL, it
+// lives an hour, and the Worker swaps it for her own unsubscribe token.
+function EmailPrefsRow() {
+  const t = useT();
+  const { lang } = useUILanguage();
+  const [busy, setBusy] = useState(false);
+  const open = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const idToken = await getIdToken();
+      if (!idToken) throw new Error('NO_ID_TOKEN');
+      const q = `t=${encodeURIComponent(idToken)}&l=${encodeURIComponent(lang)}&tz=${encodeURIComponent(deviceTimezone() ?? '')}`;
+      const url = `${EMAIL_WORKER_BASE}/email/prefs/open?${q}`;
+      if (WebBrowser) await WebBrowser.openBrowserAsync(url, { presentationStyle: 'formSheet' });
+      else await Linking.openURL(url);
+    } catch {
+      Alert.alert(t('profile.account.emailPrefs'), t('profile.account.emailPrefs.error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <SettingRow icon="mail" label={t('profile.account.emailPrefs')} onPress={open} />;
 }
 
 // Reusable search field for the My-Notes / Bookmarks / Highlights / Saved-
@@ -764,6 +804,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
 
       {user && (
         <Glass style={[styles.settingsCard, { marginTop: 16 }]}>
+          <EmailPrefsRow />
           <SettingRow icon="log-out" label={t('profile.signOut.row')} danger onPress={() => Alert.alert(t('profile.signOut.title'), t('profile.signOut.body'), [
             { text: t('profile.signOut.confirmCancel'), style: 'cancel' },
             { text: t('profile.signOut.confirmConfirm'), style: 'destructive', onPress: signOut },

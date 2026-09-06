@@ -24,6 +24,16 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'nav.tab.plan':    { en: 'Plan',    context: 'Bottom tab. Reading plans (noun, not verb).' },
   'nav.tab.profile': { en: 'Profile', context: 'Bottom tab. User account, settings, and progress.' },
 
+  // ─── Email system (1.6.2) — consent + preference centre entry + soft-ask ──
+  'signIn.emailConsent.checkbox':   { en: 'Email me reading reminders and the weekly devotional (optional)', context: 'Sign-in sheet, opt-in jurisdictions (EU/UK/CA/BR). Label next to an UNCHECKED checkbox. Legal consent text — keep it plain and specific.' },
+  'signIn.emailConsent.disclosure': { en: 'We may email you reading reminders and a weekly devotional. Unsubscribe any time.', context: 'Sign-in sheet, other regions. One-line disclosure under the sign-in buttons.' },
+  'profile.account.emailPrefs':       { en: 'Email preferences', context: 'Profile → account card row (signed-in only). Opens the web preference centre.' },
+  'profile.account.emailPrefs.error': { en: "Couldn't open email preferences. Please try again.", context: 'Alert body when the preference centre could not be opened (no network / no session).' },
+  'emailSoftAsk.title': { en: 'A gentle nudge each morning?', context: 'Bottom sheet shown once after her first completed plan day. Title.' },
+  'emailSoftAsk.body':  { en: 'You finished your first day. Want a short email when the next reading is ready — and a note when you earn a badge?', context: 'Soft-ask sheet body. Warm, no pressure.' },
+  'emailSoftAsk.cta':   { en: 'Yes, email me', context: 'Soft-ask primary button (grants email consent).' },
+  'emailSoftAsk.later': { en: 'Not now', context: 'Soft-ask secondary link. Declines; the ask is never repeated.' },
+
   // ─── Common action verbs / buttons ───────────────────────────────────────
   'common.save':           { en: 'Save',           context: 'Verb. Save / bookmark a verse. Used as button label on verse pages.' },
   'common.saved':          { en: 'Saved',          context: 'Past-tense state label for a verse that has been saved. Pairs with common.save.' },

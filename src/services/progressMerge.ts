@@ -12,6 +12,8 @@
 
 export type Snapshot = Record<string, string>;
 
+import { mergeEmailProfile, type EmailProfile } from './emailProfile';
+
 type Merger = (local: string | undefined, remote: string | undefined) => string | undefined;
 
 function parse<T>(raw: string | undefined): T | null {
@@ -289,6 +291,9 @@ export const MERGERS: Record<string, Merger> = {
   'bible:last-read': preferLocal,
   'auth:photo-override': preferLocal,
   'auth:signed-up:v1': sticky1,
+  // Email system (1.6.2): device facts prefer this device, the consent record
+  // with the newer timestamp wins — the Worker reads this key from the backup.
+  'email:profile:v1': jsonMerger<EmailProfile>((l, r) => mergeEmailProfile(l, r) ?? l),
 };
 
 export const BACKUP_KEYS = Object.keys(MERGERS);

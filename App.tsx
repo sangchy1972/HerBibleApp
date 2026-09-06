@@ -63,6 +63,7 @@ import { PlanCompletionProvider } from './src/state/PlanCompletionContext';
 import { GospelsPsalmsProvider } from './src/state/GospelsPsalmsContext';
 import AchievementUnlockSheet from './src/components/AchievementUnlockSheet';
 import WeeklyRecapHost from './src/components/recap/WeeklyRecapHost';
+import EmailSoftAskHost from './src/components/EmailSoftAskHost';
 import { LoginPromptProvider } from './src/state/LoginPromptContext';
 import { NudgeCoordinatorProvider } from './src/state/NudgeCoordinatorContext';
 import { FirstRunTourProvider } from './src/state/FirstRunTourContext';
@@ -357,6 +358,7 @@ export default function App() {
                                               settle; two AsyncStorage reads, no
                                               other cold-start work. */}
                                           <WeeklyRecapHost />
+                                          <EmailSoftAskHost />
                                           {/* Routes notification taps + widget
                                               deep-link URLs to the right
                                               destination screen. Must sit

@@ -20,6 +20,7 @@ export type NudgeId =
   | 'planGuide'
   | 'bibleGuide'
   | 'moodCheckIn'
+  | 'emailSoftAsk'
   | 'login'
   | 'widgetInstall'
   | 'overlayCards'
@@ -63,6 +64,9 @@ export const NUDGE_PRIORITY: Record<NudgeId, number> = {
   // both of the plan guide's paths only ask from Home or the Plan tab.
   bibleGuide:        39,
   moodCheckIn:       40,
+  // Email soft-ask after her first plan day (1.6.2): a real ask, budgeted,
+  // once in a lifetime — components/EmailSoftAskHost.tsx.
+  emailSoftAsk:      45,
   login:             50,
   widgetInstall:     60,
   // The "Appear on top" ask for the daily overlay cards (verse + quiz popups

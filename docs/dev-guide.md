@@ -1806,6 +1806,57 @@ workers-types — the D1/Env shapes we use are declared in `src/types.ts`).
   `r.ok === true`, never `!r.ok` (the union does not narrow without
   strictNullChecks). JSON fixtures need `as unknown as …`.
 
+**Milestone 2 — the live loop** (`src/cron.ts`, `firestore.ts`, `brevo.ts`,
+`store.ts`, `candidates.ts`, `routes.ts`, `pages.ts`, `idtoken.ts`)
+- Cron `*/5`: ESP allowance → incremental scan (`updatedAt > scan:since`,
+  `SCAN_LIMIT` docs) → profile upsert (+ welcome #1 for a NEW reader) → the
+  09:00-local slot (welcome #2 on day 2 unless a plan was started, #3 on day
+  5). `MAX_SENDS_PER_RUN` bounds a run. A reader whose first launch is older
+  than `WELCOME_WINDOW_DAYS` (14) never gets the series — launching the Worker
+  must not welcome the whole install base.
+- Firestore/Auth over REST with a service-account JWT (RS256 via WebCrypto),
+  never the Admin SDK. Email comes from the 1.6.2 backup hint or, for older
+  builds, `accounts:lookup`; an Auth failure stops the batch WITHOUT moving the
+  cursor.
+- Every decision is a `email_send_log` row: sent / suppressed(reason) /
+  error. `hasDecided(uid, email, key)` is the replay guard for the welcome
+  series (suppressed rows count as decided; error rows carry no key so the
+  next run retries).
+- Store interface: `D1Store` (prod) / `MemoryStore` (tests + wrangler dev) —
+  cron and routes never see SQL.
+- Routes: `/go` (whitelisted deep-link bounce → `herbible://…`, store
+  fallback), `/email/prefs` GET/POST, `/email/unsubscribe` GET + One-Click
+  POST (RFC 8058), `/webhooks/brevo?k=WEBHOOK_SECRET`, and
+  `/email/prefs/open?t=<Firebase ID token>&l=&tz=` for the app (verifies
+  against Google's JWKS, creates the profile on first sight, 302s to her
+  tokenised page). Apple-relay bounces never set `hard_bounced`.
+- Preference-centre copy lives in `copy/*.json → prefs` (7 languages, key
+  parity enforced) — the "no user-facing copy in code" rule holds for pages too.
+- `data/plans.json` + `data/badges.json` are GENERATED from the app's
+  constants by `scripts/build_email_data.ts` (`npx --yes tsx …`); re-run
+  when plans or achievements change. Welcome plan = `WELCOME_PLAN_SLUG`
+  (must exist in all 7 locales — `welcomePlanSlug` falls back otherwise).
+
+**Milestone 3 — the app half (1.6.2)** — `services/emailProfile.ts` owns ONE
+backup key `email:profile:v1` = `{email, timezone, country, consent{…, at,
+source, textVersion}}`; merger in `progressMerge.ts` (device facts local-first,
+newest consent wins). Written by: `AuthContext` (address + device facts, 4s
+after auth, off the cold-start window), `SignInSheet` (strict-region checkbox
+→ `signup_form`; elsewhere a disclosure line → `signup_disclosure`),
+`EmailSoftAskHost` (once, after the first plan day — flag set in
+`PlanCompletionContext`; nudge `emailSoftAsk` 45). Profile → account card →
+"Email preferences" opens the Worker page via `getIdToken()` in
+expo-web-browser (guarded require; `Linking` fallback). No new native module.
+Bump `CONSENT_TEXT_VERSION` whenever the consent wording changes.
+
+**Go-live checklist (owner steps, in his folder "老板操作清单-邮件系统.md")**:
+Brevo DKIM for `mail.everlandapps.com` → DMARC + `dmarc@` routing → Firebase
+custom sender domain → Apple private-relay registration → service-account
+JSON → the three `wrangler secret put`. Then: `wrangler d1 create`, paste the
+id into wrangler.toml, `d1 execute --file=schema.sql`, `deploy`, upload
+`email/brand/*`, `email/fonts/*` (≈200KB) to the covers bucket, first send to
+the owner's own address, mail-tester ≥ 9/10.
+
 ## 13. Mistakes ledger
 
 One line each, with the lesson. Read before declaring a change done.

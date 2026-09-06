@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, setUserProps } from '../services/firebase';
+import { SOFT_ASK_PENDING_KEY } from '../services/emailProfile';
 import { recordJourneyEvent } from './journeyLog';
 
 const STORAGE_KEY = 'plan-completion:v1';
@@ -109,6 +110,9 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
       };
       persist({ ...records, [slug]: next });
       if (isNewPlan) recordJourneyEvent({ id: `plan:${slug}`, kind: 'plan', at: Date.now(), slug });
+      // Her FIRST plan day ever → the email soft-ask becomes eligible
+      // (EmailSoftAskHost reads the flag on a later app open; spec §2).
+      if (isNewPlan && Object.keys(records).length === 0) AsyncStorage.setItem(SOFT_ASK_PENDING_KEY, '1').catch(() => {});
       logEvent('plan_day_complete', { slug, day });
       if (justFinished) logEvent('plan_complete', { slug, total });
     },

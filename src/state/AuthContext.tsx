@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { onAuthChanged, googleSignIn, facebookSignIn, appleFirebaseSignIn, firebaseSignOut, deleteAccount as fbDeleteAccount, sendEmailSignInLink, completeEmailSignIn, type AuthUser } from '../services/firebaseAuth';
 import { setAnalyticsUser, logEvent, setUserProps } from '../services/firebase';
+import { syncEmailProfileDevice } from '../services/emailProfile';
 import { deleteCloudBackup } from '../services/cloudBackup';
 
 export interface User {
@@ -61,6 +62,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return onAuthChanged((u) => {
       setFirebaseUser(u);
       setAnalyticsUser(u?.uid ?? null);
+      // Keep the backup's email profile (address + device timezone/country)
+      // current for the email Worker — deferred well past the cold-start
+      // window; one storage read + write.
+      if (u?.email) {
+        const email = u.email;
+        setTimeout(() => { syncEmailProfileDevice(email).catch(() => {}); }, 4000);
+      }
     });
   }, []);
 

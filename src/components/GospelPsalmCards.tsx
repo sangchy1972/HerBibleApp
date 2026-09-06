@@ -75,7 +75,7 @@ export default function GospelPsalmCards({ onOpen }: { onOpen: (slot: Slot) => v
         slot="morning"
         done={ready && (morning.doneToday || morning.complete)}
         eyebrow={t('gp.morning')}
-        doneLabel={t('gp.slotComplete')}
+        doneLabel={morning.complete ? t('gp.slotComplete') : t('gp.doneToday')}
         reading={mReading}
         art={ready ? gpGospelHeroUrl(morning.today.gospel) : null}
         onPress={() => onOpen('morning')}
@@ -84,7 +84,7 @@ export default function GospelPsalmCards({ onOpen }: { onOpen: (slot: Slot) => v
         slot="evening"
         done={ready && (evening.doneToday || evening.complete)}
         eyebrow={t('gp.evening')}
-        doneLabel={t('gp.slotComplete')}
+        doneLabel={evening.complete ? t('gp.slotComplete') : t('gp.doneToday')}
         reading={eReading}
         art={ready ? gpPsalmHeroUrl(evening.today.eveningPsalm) : null}
         onPress={() => onOpen('evening')}

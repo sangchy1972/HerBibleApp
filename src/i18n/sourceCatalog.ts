@@ -1421,6 +1421,7 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'gpDone.roundComplete':          { en: 'You finished the whole plan — round {round} begins tomorrow! 🎉', context: 'Completion-overlay message when BOTH slots are complete. {round} = the NEXT round number.' },
   'gp.morning':                    { en: 'Morning',                                               context: 'Label marking the morning Gospel & Psalm card (Gospel chapter + psalm).' },
   'gp.evening':                    { en: 'Evening',                                               context: 'Label marking the evening Gospel & Psalm card (psalm only).' },
+  'gp.doneToday':                  { en: 'Done for today',                                        context: 'Green suffix after MORNING / EVENING on the home card once that slot has been read today.' },
   'gp.readerTitle':                { en: 'Gospel & Psalm of the Day',                             context: 'Header title on the Gospel & Psalm reading screen.' },
   'gp.gospelsOfDay':               { en: 'Gospels of the Day',                                    context: 'Section heading above the gospel passage on the reader.' },
   'gp.psalmsOfDay':                { en: 'Psalms of the Day',                                     context: 'Section heading above the psalm passage on the reader.' },

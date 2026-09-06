@@ -54,7 +54,7 @@ function SlotBanner({ slot, done, eyebrow, reading, art, onPress }: {
       />
       <View style={styles.bannerContent}>
         <View style={styles.eyebrowRow}>
-          <Feather name={slot === 'morning' ? 'sunrise' : 'moon'} size={14} color="rgba(255,255,255,0.92)" />
+          <Feather name={slot === 'morning' ? 'sunrise' : 'moon'} size={15} color="rgba(255,255,255,0.92)" />
           <Text style={styles.eyebrow} numberOfLines={1}>{eyebrow}</Text>
         </View>
         <Text style={styles.reading} numberOfLines={2}>{reading}</Text>
@@ -113,16 +113,21 @@ const styles = StyleSheet.create({
   banner: {
     height: CARD_H, borderRadius: CARD_RADIUS, overflow: 'hidden', marginTop: 12,
   },
-  bannerContent: { flex: 1, padding: 16, justifyContent: 'space-between' },
+  // Owner 2026-09-05: eyebrow +10%, the reading sits 10px higher, 5px more
+  // breathing room at the bottom.
+  bannerContent: { flex: 1, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 21, justifyContent: 'space-between' },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   eyebrow: {
-    fontSize: 12.5, color: 'rgba(255,255,255,0.92)', fontFamily: FONTS.latoBold,
+    fontSize: 13.75, color: 'rgba(255,255,255,0.92)', fontFamily: FONTS.latoBold,
     fontWeight: '700', letterSpacing: 0.8, flexShrink: 1,
   },
   // The day's reading, front and centre (owner: "写在中间").
   reading: {
     fontSize: 22, fontWeight: '600', color: '#FFFFFF', fontFamily: FONTS.loraBold,
     lineHeight: 29,
+    // A transform, not a margin: in this space-between column a margin on the
+    // middle child moves it by only half its value; this is exactly 10px.
+    transform: [{ translateY: -10 }],
   },
   footRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   footDone: { fontSize: 13, color: '#DFF5E7', fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3 },

@@ -1742,6 +1742,70 @@ upstream guards the draw path).
 
 ---
 
+## 12b. Email Worker — `workers/herbible-email/` (started 2026-09-05)
+
+The email system is SERVER-SIDE: a Cloudflare Worker + D1 + Brevo. The app only
+(a) syncs the data the Worker reads and (b) offers a preference-centre link.
+Spec of record: the content team's pack (`HANDOFF.md`, `01-integration-spec.md`,
+owner's folder `Desktop/Her Bible/icon/Claude outputs/`) — plus the owner's
+2026-09-05 decisions below, which override it where they differ.
+
+**Files**: `src/render.ts` (email_id + locale + vars → subject/preheader/html/text/
+headers), `src/layout.ts` (the base-template blocks as functions, styles already
+inline), `src/policy.ts` (§5 arbitration as a pure `dispatch`), `src/schedule.ts`
+(local-time slots, quiet hours), `src/copy/` (7 JSON packs bundled in),
+`schema.sql` (D1), `wrangler.toml`. Tests: `__tests__/email*.test.ts` — 22 × 7
+render matrix + every §5 branch + the M6 acceptance list; they run in the
+App's root `npm test`, and the Worker type-checks under the root `tsc` (no
+workers-types — the D1/Env shapes we use are declared in `src/types.ts`).
+
+**Owner decisions (2026-09-05) that shape the code**
+- **Zero paid services.** Brevo free (300 sends/UTC day → `DAILY_SEND_BUDGET`,
+  transactional reserve in `policy.ts`), Workers/D1/Cron free plan (10 ms CPU per
+  invocation → the cron runs every 5 min on SMALL batches), Firestore Spark
+  (50k reads/day → the scan is incremental on the backup doc's `updatedAt`,
+  never a full-table read). Exceeding any of these throttles; none bills.
+- **Data path "C"**: the Worker reads the cloud-backup doc `users/{uid}`
+  (`payload` JSON: uilang, activity dates, achievements, plan completion, last
+  read…) — no `/events` endpoint, no BigQuery. `updatedAt` already exists.
+- **One sending subdomain** `mail.everlandapps.com` (the spec's tx/mail split
+  is deferred until volume justifies it). From: `hello@mail.everlandapps.com`,
+  Reply-To `support@everlandapps.com`. Unsub/prefs pages on the Worker's custom
+  domain `email.everlandapps.com`.
+- **Sender/brand identity**: es → Biblia para Ella, pt → Bíblia para Ela, every
+  other locale → "Her Bible" + the EN icon (the copy pack's translated sender
+  names for fr/de/zh were overridden — she must see the name on her home screen).
+- `tx_verify_email` / `tx_password_reset` are dead: no passwords, the magic
+  link is Firebase's own mail. Welcome ×3 is the transactional set.
+- Frequency: 1/day, **`WEEKLY_CAP=2`** (spec says 3; conservative on a new
+  domain), quiet 22:00–06:00 local → deferred to 07:00.
+- Badges: milestone badges mail on the day; the rest go to Monday's digest.
+  Badge art = the app's CDN PNGs; no Satori rendering.
+- Devotional hero art: 30 watercolours from the owner's team →
+  `covers.everlandapps.com/email/hero/v1/NN.{webp,jpg}`; issue JSON names
+  the number in `hero_image`. Brand icons/fonts → `…/email/brand/`, `…/email/fonts/`.
+- Legal footer: "Everland Technology Limited"; the postal address is filled
+  in `copy/*.json → brand.company_address` when the owner supplies it (empty
+  = the footer prints the name alone; never a TODO string).
+
+**Renderer rules that the tests pin**
+- Copy text AND variables are HTML-escaped; the text/plain body is the same
+  blocks unescaped (`unescapeHtml`), so there is one source of truth.
+- Missing REQUIRED variable → `{ok:false, reason:'missing_var'}` (log as a
+  suppression, never mail a `{{placeholder}}`). The §6 conditional keys just
+  drop their block. The preheader is tolerant (a 1-plan week keeps sending).
+- No first name: the name and its comma are dropped from every string
+  ("Welcome." / "Here's what 2026 looked like."); the bare greeting takes
+  `common.greeting_no_name`.
+- Subject A/B: FNV-1a of `uid:email_id` picks among the variants whose
+  variables exist; stable per reader.
+- Plan cards: a `card_eyebrow` key = ONE recommended plan (tx_welcome_1),
+  otherwise up to three `plan_N_title` cards — decided by the copy, not by
+  which variables happen to be present.
+- ts-jest runs with `strict:false`, so narrow `RenderResult` with
+  `r.ok === true`, never `!r.ok` (the union does not narrow without
+  strictNullChecks). JSON fixtures need `as unknown as …`.
+
 ## 13. Mistakes ledger
 
 One line each, with the lesson. Read before declaring a change done.

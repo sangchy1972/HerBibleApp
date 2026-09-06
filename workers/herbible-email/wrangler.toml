@@ -1,0 +1,42 @@
+# Her Bible email Worker — Sender + Orchestrator (HANDOFF.md §4–§7).
+#
+# Deploy (from this directory; unset CLOUDFLARE_API_TOKEN first — a stale token
+# in the shell overrides `wrangler login` and 401s forever):
+#   npx wrangler d1 create herbible-email          → paste database_id below (once)
+#   npx wrangler d1 execute herbible-email --remote --file=schema.sql
+#   npx wrangler secret put BREVO_API_KEY
+#   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON
+#   npx wrangler deploy
+#
+# Everything here sits inside the Workers FREE plan: cron triggers, D1 (5M
+# reads / 100k writes a day), and the 10ms-CPU-per-invocation ceiling — which is
+# why the cron runs every 5 minutes on SMALL batches instead of hourly on a big
+# one (see src/cron.ts).
+name = "herbible-email"
+main = "src/index.ts"
+compatibility_date = "2026-08-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Free custom domain on the zone — the unsubscribe / preference links readers
+# see must look like ours, not like *.workers.dev.
+routes = [
+  { pattern = "email.everlandapps.com", custom_domain = true }
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "herbible-email"
+database_id = "REPLACE_WITH_ID_FROM_d1_create"
+
+[vars]
+PUBLIC_BASE_URL = "https://email.everlandapps.com"
+FROM_ADDRESS = "hello@mail.everlandapps.com"
+REPLY_TO = "support@everlandapps.com"
+ASSET_BASE = "https://covers.everlandapps.com/email"
+FIREBASE_PROJECT_ID = "herbible-d1cc7"
+# Brevo free tier: 300 sends per UTC day. The scheduler never plans past this.
+DAILY_SEND_BUDGET = "300"
+# Owner 2026-09-05: start conservative on a fresh sending domain; spec default is 3.
+WEEKLY_CAP = "2"

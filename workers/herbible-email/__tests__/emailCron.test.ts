@@ -2,6 +2,7 @@
 // profiles, the welcome series fires on schedule and never twice, old readers
 // never get a welcome, and everything decided lands in the send log.
 import { runScheduled } from '../src/cron';
+import { DEVOTIONAL_ISSUES, type DevotionalLocale } from '../src/devotionals';
 import { MemoryStore } from '../src/store';
 import type { Env } from '../src/types';
 
@@ -16,7 +17,7 @@ function env(): Env {
     REPLY_TO: 'support@everlandapps.com', ASSET_BASE: 'https://covers.everlandapps.com/email', DAILY_SEND_BUDGET: '300',
     WEEKLY_CAP: '2', FIREBASE_PROJECT_ID: 'herbible-d1cc7', WELCOME_PLAN_SLUG: 'overcoming-anxiety',
     IOS_STORE_URL: 'https://apps.apple.com/app/id1', ANDROID_STORE_URL: 'https://play.google.com/store/apps/details?id=x',
-    SCAN_LIMIT: '10', MAX_SENDS_PER_RUN: '10',
+    SCAN_LIMIT: '10', MAX_SENDS_PER_RUN: '10', DEVOTIONAL_START_YMD: '2026-09-09', HERO_READY: '0',
   };
 }
 
@@ -155,6 +156,76 @@ describe('runScheduled', () => {
     expect(r.sent).toBe(0);
     expect(net.sent).toHaveLength(0);
     expect(store.sends[0]).toMatchObject({ email_id: 'tx_welcome_1', status: 'suppressed', suppressed_reason: 'daily_budget' });
+  });
+
+  const WED = Date.UTC(2026, 8, 9, 15, 0, 0);            // Wed 2026-09-09 12:00 in São Paulo
+  const reader = (uid: string, patch: Partial<Parameters<MemoryStore['upsertProfile']>[0]>) => ({
+    user_id: uid, email: `${uid}@x.com`, locale: 'en', timezone: 'America/Sao_Paulo', signed_up_at: WED - 20 * DAY,
+    consent_marketing: 'granted' as const, consent_habit: 'true' as const, consent_badge: 'true' as const, ...patch,
+  });
+
+  test('the devotional goes out Wednesday noon local, one issue a week, never twice; no consent → logged, not mailed', async () => {
+    const store = new MemoryStore();
+    const net = fakeNet();
+    await store.upsertProfile(reader('d1', { first_name: 'Ana', locale: 'pt' }), WED - 20 * DAY);
+    await store.upsertProfile(reader('d2', { locale: 'fr', consent_marketing: 'pending' }), WED - 20 * DAY);
+    const w1pt = DEVOTIONAL_ISSUES[0].locales.pt as DevotionalLocale;
+
+    const tuesday = await runScheduled(env(), store, { fetchImpl: net.fetch, now: WED - DAY });
+    const early = await runScheduled(env(), store, { fetchImpl: net.fetch, now: WED - 5 * 60_000 });   // 11:55
+    expect(tuesday.sent + tuesday.suppressed + early.sent + early.suppressed).toBe(0);
+
+    const wed = await runScheduled(env(), store, { fetchImpl: net.fetch, now: WED });
+    expect(wed.errors).toEqual([]);
+    expect(net.sent).toHaveLength(1);
+    expect(net.sent[0]).toMatchObject({ to: 'd1@x.com', tags: ['content_weekly_devotional', 'pt'] });
+    expect(net.sent[0].html).toContain(w1pt.verse_ref);
+    expect(net.sent[0].html).toContain('Ana Costa</strong>');
+    expect(net.sent[0].html).toContain(w1pt.greeting.replace('{{first_name}}', 'Ana'));
+    expect(net.sent[0].html).not.toMatch(/\{\{|\}\}/);
+    expect(store.sends.find(s => s.user_id === 'd2')).toMatchObject({
+      email_id: 'content_weekly_devotional', status: 'suppressed', suppressed_reason: 'no_consent', idempotency_key: 'd2:devotional:W01:2026-09-09',
+    });
+
+    const again = await runScheduled(env(), store, { fetchImpl: net.fetch, now: WED + 5 * 60_000 });
+    expect(again.sent + again.suppressed).toBe(0);
+    const nextWeek = await runScheduled(env(), store, { fetchImpl: net.fetch, now: WED + 7 * DAY });
+    expect(nextWeek.sent).toBe(1);
+    expect(store.sends.filter(s => s.user_id === 'd1' && s.status === 'sent').map(s => s.idempotency_key))
+      .toEqual(['d1:devotional:W01', 'd1:devotional:W02']);
+  });
+
+  test('a devotional the Wednesday allowance could not carry is retried Thursday, and the window closes after', async () => {
+    const store = new MemoryStore();
+    const net = fakeNet();
+    await store.upsertProfile(reader('d3', {}), WED - 20 * DAY);
+    await store.budgetIncrement('2026-09-09', 300);
+    const wed = await runScheduled(env(), store, { fetchImpl: net.fetch, now: WED });
+    expect(wed.suppressed).toBe(1);
+    expect(store.sends[0]).toMatchObject({ suppressed_reason: 'daily_budget', idempotency_key: 'd3:devotional:W01:2026-09-09' });
+    const thu = await runScheduled(env(), store, { fetchImpl: net.fetch, now: WED + DAY });
+    expect(thu.sent).toBe(1);
+    expect(net.sent[0].tags[0]).toBe('content_weekly_devotional');
+    // A reader still unserved on Friday waits for next week's issue.
+    await store.upsertProfile(reader('d4', {}), WED - 20 * DAY);
+    const fri = await runScheduled(env(), store, { fetchImpl: net.fetch, now: WED + 2 * DAY });
+    expect(fri.sent + fri.suppressed).toBe(0);
+  });
+
+  test('a reader without a first name gets the generic greeting, never "Hi ,"', async () => {
+    const store = new MemoryStore();
+    const net = fakeNet();
+    await store.upsertProfile(reader('d5', { first_name: null }), WED - 20 * DAY);
+    await runScheduled(env(), store, { fetchImpl: net.fetch, now: WED });
+    expect(net.sent[0].html).toContain('>Hi there,</p>');
+    expect(net.sent[0].html).not.toMatch(/Hi ,|Hi\s*,<\/p>/);
+  });
+
+  test('without its secrets the run does nothing but say so', async () => {
+    const store = new MemoryStore();
+    const r = await runScheduled({ ...env(), BREVO_API_KEY: '' }, store, { fetchImpl: fakeNet().fetch, now: NOW });
+    expect(r.errors[0]).toMatch(/not_configured/);
+    expect(store.sends).toHaveLength(0);
   });
 
   test('a Firestore failure is reported and the cursor stays put', async () => {

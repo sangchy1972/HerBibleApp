@@ -71,4 +71,6 @@ export interface Env {
   ANDROID_STORE_URL: string;
   SCAN_LIMIT?: string;
   MAX_SENDS_PER_RUN?: string;
+  DEVOTIONAL_START_YMD?: string;   // unset = the weekly devotional never fires
+  HERO_READY?: string;             // "1" once the hero watercolours are on the CDN
 }

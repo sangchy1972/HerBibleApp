@@ -59,6 +59,8 @@
 - [ ] **soft-ask**:完成人生第一个计划日 → 下次打开 App(≥3s 后、其他 nudge 让位)出现「每天早上轻轻提醒你?」底部弹层;可下滑关闭;点「暂时不用」或「好的」后**永不再出现**;「好的」→ consent 写入且立即触发一次云备份
 - [ ] 语言切换后重登/重开 → 备份 `ui:lang:v1` 跟随;Worker 端邮件语言以此为准(不需 App 额外操作)
 - [ ] 老版本 dev client(无 expo-web-browser)上「邮件偏好」退化为系统浏览器,不崩
+- [ ] **Worker 在线**(2026-09-06 起):`https://email.everlandapps.com/health` → `ok`;`/email/prefs?token=nope&l=zh-Hans` → 「此链接无效」404;`POST /webhooks/brevo` 无 `k` → 403;`*.workers.dev` 副本 → 404(已关)
+- [ ] **每周灵修**(Worker 侧,无需 App 操作):周三 12:00 当地时间起发当周一期(W01 = 2026-09-09),周四 12–20 点补发;`email_send_log` 里已发行带 `uid:devotional:W01`,被压制行带 `…:W01:YYYY-MM-DD`;同一读者同一期永不两封;未同意营销的读者只留 `no_consent` 行
 
 ## 3f. TouchPoints 主题(2026-09-05 起)
 - [ ] 主页 Gospel & Psalm 下方出现丝绸粉橙渐变卡片:眉标 TOUCHPOINTS、标题「我在想……」、9 个白色圆角主题 chip、底部「探索 60 个主题…」+ SEE ALL 白色胶囊;iPhone SE 宽度下 chip 自动换行,无溢出

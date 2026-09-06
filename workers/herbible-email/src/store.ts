@@ -63,6 +63,7 @@ export interface ConsentRow {
 }
 
 export interface SendCounts { today: number; last7d: number; last30d: number }
+export interface NotDecided { emailId: string; keySuffixes: string[] }
 
 export interface Store {
   getProfile(uid: string): Promise<ProfileRow | null>;
@@ -70,7 +71,10 @@ export interface Store {
   getProfileByEmail(email: string): Promise<ProfileRow | null>;
   upsertProfile(row: Partial<ProfileRow> & { user_id: string }, now: number): Promise<void>;
   distinctTimezones(): Promise<string[]>;
-  profilesInTimezones(zones: string[], limit: number): Promise<ProfileRow[]>;
+  // `notDecided` skips readers who already have a send-log row for
+  // (emailId, user_id + suffix) — how a slot pages through a big zone without
+  // re-reading the readers it has already served.
+  profilesInTimezones(zones: string[], limit: number, notDecided?: NotDecided): Promise<ProfileRow[]>;
   // Non-transactional sends only — what the frequency caps count.
   sendCounts(uid: string, localYmd: string, now: number): Promise<SendCounts>;
   // Any decided row (sent OR suppressed) for this (user, email, key).
@@ -153,11 +157,17 @@ export class D1Store implements Store {
     return r.results.map(x => x.tz);
   }
 
-  async profilesInTimezones(zones: string[], limit: number): Promise<ProfileRow[]> {
+  async profilesInTimezones(zones: string[], limit: number, notDecided?: NotDecided): Promise<ProfileRow[]> {
     if (!zones.length) return [];
-    const r = await this.db.prepare(
-      `SELECT * FROM user_email_profile WHERE timezone IN (${zones.map(() => '?').join(',')}) AND email != '' ORDER BY updated_at ASC LIMIT ?`,
-    ).bind(...zones, limit).all<ProfileRow>();
+    const binds: unknown[] = [...zones];
+    let sql = `SELECT * FROM user_email_profile p WHERE p.timezone IN (${zones.map(() => '?').join(',')}) AND p.email != ''`;
+    for (const suffix of notDecided?.keySuffixes ?? []) {
+      sql += ' AND NOT EXISTS (SELECT 1 FROM email_send_log l WHERE l.user_id = p.user_id AND l.email_id = ? AND l.idempotency_key = p.user_id || ?)';
+      binds.push(notDecided?.emailId, suffix);
+    }
+    sql += ' ORDER BY p.updated_at ASC LIMIT ?';
+    binds.push(limit);
+    const r = await this.db.prepare(sql).bind(...binds).all<ProfileRow>();
     return r.results;
   }
 
@@ -255,8 +265,10 @@ export class MemoryStore implements Store {
     });
   }
   async distinctTimezones() { return [...new Set([...this.profiles.values()].map(p => p.timezone))]; }
-  async profilesInTimezones(zones: string[], limit: number) {
-    return [...this.profiles.values()].filter(p => zones.includes(p.timezone) && p.email !== '').slice(0, limit);
+  async profilesInTimezones(zones: string[], limit: number, notDecided?: NotDecided) {
+    const decided = (p: ProfileRow) => (notDecided?.keySuffixes ?? []).some(suffix =>
+      this.sends.some(l => l.user_id === p.user_id && l.email_id === notDecided?.emailId && l.idempotency_key === p.user_id + suffix));
+    return [...this.profiles.values()].filter(p => zones.includes(p.timezone) && p.email !== '' && !decided(p)).slice(0, limit);
   }
   async sendCounts(uid: string, localYmd: string, now: number) {
     const rows = this.sends.filter(s => s.user_id === uid && s.category !== 'transactional' && (s.status === 'sent' || s.status === 'delivered'));

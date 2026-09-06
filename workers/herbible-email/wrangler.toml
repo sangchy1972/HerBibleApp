@@ -18,20 +18,25 @@
 name = "herbible-email"
 main = "src/index.ts"
 compatibility_date = "2026-08-01"
-
-[triggers]
-crons = ["*/5 * * * *"]
+# Only our own hostname: no *.workers.dev twin of the unsubscribe pages.
+workers_dev = false
+preview_urls = false
 
 # Free custom domain on the zone — the unsubscribe / preference links readers
-# see must look like ours, not like *.workers.dev.
+# see must look like ours, not like *.workers.dev. Top-level: anything written
+# below a [table] header belongs to that table (this once sat under
+# [triggers] and was silently ignored).
 routes = [
   { pattern = "email.everlandapps.com", custom_domain = true }
 ]
 
+[triggers]
+crons = ["*/5 * * * *"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "herbible-email"
-database_id = "REPLACE_WITH_ID_FROM_d1_create"
+database_id = "be77f6d5-fc3c-4b46-856e-545c8d55b257"
 
 [vars]
 PUBLIC_BASE_URL = "https://email.everlandapps.com"
@@ -48,6 +53,13 @@ SCAN_LIMIT = "10"
 MAX_SENDS_PER_RUN = "10"
 # The welcome mail's recommended five-day plan (must exist in all 7 locales).
 WELCOME_PLAN_SLUG = "overcoming-anxiety"
+# Weekly devotional (content_weekly_devotional): W01 goes out on the first
+# Wednesday on/after this date at 12:00 local, then one issue a week in order;
+# after the last issue the series pauses until the next batch is bundled.
+DEVOTIONAL_START_YMD = "2026-09-09"
+# Hero art for the devotionals: "1" once the 30 watercolours are uploaded to
+# ASSET_BASE/hero/v1/<NN>.jpg — until then the mail is text-first.
+HERO_READY = "0"
 # /go fallback when the app is not installed.
 IOS_STORE_URL = "https://apps.apple.com/app/id6782902148"
 ANDROID_STORE_URL = "https://play.google.com/store/apps/details?id=com.holy.bible.kjv.audio.prayer"

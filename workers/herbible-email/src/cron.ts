@@ -5,11 +5,14 @@
 //      cursor → upsert profiles (+ the immediate welcome mail for new readers)
 //   3. the 09:00-local slot: welcome #2 / #3 for readers whose clock just
 //      reached nine
+//   4. the devotional window (Wednesday 12:00 → Thursday 20:59 local): this
+//      week's issue for every consented reader, once
 // Everything decided is written to email_send_log — sent, suppressed or
 // errored — so "why didn't she get it" is always answerable.
 import { parseBackupPayload } from './backup';
 import { sendViaBrevo } from './brevo';
-import { buildWelcomeJobs, type EmailJob } from './candidates';
+import { buildDevotionalJobs, buildWelcomeJobs, devotionalDaySuffix, devotionalKeySuffix, type EmailJob } from './candidates';
+import { DEVOTIONAL_EMAIL_ID, inDevotionalWindow } from './devotionals';
 import { getAccessToken, lookupAuthUser, parseServiceAccount, queryBackupsSince, firstNameFrom } from './firestore';
 import { dispatch, type UserPolicyState } from './policy';
 import { renderEmail } from './render';
@@ -66,6 +69,12 @@ export async function runScheduled(env: Env, store: Store, deps: CronDeps = {}):
   const now = deps.now ?? Date.now();
   const report: RunReport = { scanned: 0, created: 0, sent: 0, suppressed: 0, errors: [], budgetRemaining: 0 };
 
+  // Deployed before its secrets exist: say so once per run and touch nothing.
+  if (!env.BREVO_API_KEY || !env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    report.errors.push('not_configured: BREVO_API_KEY / FIREBASE_SERVICE_ACCOUNT_JSON missing — `wrangler secret put` both');
+    return report;
+  }
+
   const dailyBudget = Number(env.DAILY_SEND_BUDGET || 300);
   const txReserve = Math.min(100, Math.floor(dailyBudget / 3));
   let remaining = dailyBudget - (await store.budgetSent(utcYmd(now)));
@@ -83,7 +92,7 @@ export async function runScheduled(env: Env, store: Store, deps: CronDeps = {}):
       await store.logSend({
         id: newId(), user_id: profile.user_id, email_id: job.emailId, locale: profile.locale, subject_variant: null,
         category: job.category, scheduled_at: now, sent_at: null, esp_message_id: null, status: 'suppressed',
-        suppressed_reason: reason, idempotency_key: job.idempotencyKey ?? null, local_ymd: local.ymd,
+        suppressed_reason: reason, idempotency_key: job.suppressKey ?? job.idempotencyKey ?? null, local_ymd: local.ymd,
       });
       report.suppressed++;
     }
@@ -100,7 +109,7 @@ export async function runScheduled(env: Env, store: Store, deps: CronDeps = {}):
         await store.logSend({
           id: newId(), user_id: profile.user_id, email_id: job.emailId, locale: profile.locale, subject_variant: null,
           category: job.category, scheduled_at: now, sent_at: null, esp_message_id: null, status: 'suppressed',
-          suppressed_reason: `${rendered.reason}:${rendered.missing.join('|')}`, idempotency_key: job.idempotencyKey ?? null, local_ymd: local.ymd,
+          suppressed_reason: `${rendered.reason}:${rendered.missing.join('|')}`, idempotency_key: job.suppressKey ?? job.idempotencyKey ?? null, local_ymd: local.ymd,
         });
         report.suppressed++;
         continue;
@@ -223,6 +232,37 @@ export async function runScheduled(env: Env, store: Store, deps: CronDeps = {}):
     }
   } catch (e) {
     report.errors.push(`slot: ${String((e as Error).message ?? e).slice(0, 200)}`);
+  }
+
+  // ── 4. the devotional window ──────────────────────────────────────────────
+  // Zones are walked one at a time because the day key is the zone's own
+  // calendar day; `notDecided` pages past readers already served this week
+  // (or already tried today), so a zone larger than one run's batch drains
+  // across the window's runs instead of re-reading the same forty rows.
+  try {
+    const startYmd = env.DEVOTIONAL_START_YMD;
+    if (startYmd && sendsLeftThisRun > 0) {
+      const heroReady = env.HERO_READY === '1';
+      for (const tz of await store.distinctTimezones()) {
+        if (sendsLeftThisRun <= 0) break;
+        const local = localParts(new Date(now), tz);
+        const issue = inDevotionalWindow(local, startYmd);
+        if (!issue) continue;
+        const profiles = await store.profilesInTimezones([tz], 40, {
+          emailId: DEVOTIONAL_EMAIL_ID,
+          keySuffixes: [devotionalKeySuffix(issue.id), devotionalDaySuffix(issue.id, local.ymd)],
+        });
+        for (const profile of profiles) {
+          if (sendsLeftThisRun <= 0) break;
+          const jobs = await buildDevotionalJobs({
+            now, profile, local, store, baseUrl: env.PUBLIC_BASE_URL, issue, assetBase: env.ASSET_BASE, heroReady,
+          });
+          await sendJobs(profile, jobs);
+        }
+      }
+    }
+  } catch (e) {
+    report.errors.push(`devotional: ${String((e as Error).message ?? e).slice(0, 200)}`);
   }
 
   report.budgetRemaining = remaining;

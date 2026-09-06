@@ -24,6 +24,8 @@ const EXTRA: Vars = {
   opening_quote: '"Nobody would notice if I stopped."', empathy_paragraph: 'Maybe you have thought it in a quieter form.',
   scripture_transition: 'There is a woman in Genesis who said something close to this.',
   reflection_paragraph: 'Thou God seest me.', closing_line: 'You are not doing this unwitnessed.',
+  greeting: 'Hi Ana,', author_note: 'I wrote this one on a Tuesday I would rather not repeat.',
+  invitation: 'Tonight, before you sleep, say the verse once out loud.', sign_off: 'Love,', author_name: 'Ana Costa',
   season_hook: 'For the mothers — and for everyone who mothers', season_title: 'For the mothers, and everyone who mothers',
   season_subhook: 'Seven days of scripture for a complicated week.', season_paragraph_1: 'Mother\'s Day is not a simple day for everyone.',
   season_paragraph_2: 'Scripture does not picture God\'s care as distant.',
@@ -198,6 +200,27 @@ describe('renderEmail — branches', () => {
     const hero = must(render('content_weekly_devotional', 'en', varsFor('en'), { ...LINKS, hero_image: 'https://covers.everlandapps.com/email/hero/v1/01.jpg', hero_alt: 'Folded cloth in evening light' }));
     expect(hero.html).toContain('hero/v1/01.jpg');
     expect(hero.html).toContain('alt="Folded cloth in evening light"');
+  });
+
+  test('the devotional reads as a letter: greeting, aside, invitation panel, signature, easy-out footer', () => {
+    const r = must(render('content_weekly_devotional', 'en'));
+    expect(r.html).toContain('>Hi Ana,</p>');
+    expect(r.html).toContain('I wrote this one on a Tuesday');
+    expect(r.html).toContain('background-color:#FFF3F6');                 // the invitation panel
+    expect(r.html).toContain('Love,<br><strong');
+    expect(r.html).toContain('Ana Costa</strong>');
+    expect(r.html).not.toContain('>Ana Costa</p>');                        // never a stray paragraph
+    expect(r.html).toContain('unsubscribing is completely fine');
+    expect(r.text).toContain('Love,\nAna Costa');
+    expect(r.text).toContain('unsubscribing is completely fine');
+    // The order is the letter's order.
+    const at = (s: string) => r.html.indexOf(s);
+    expect(at('Hi Ana,')).toBeLessThan(at('When you feel invisible</h1>'));
+    expect(at('Tuesday')).toBeLessThan(at('Genesis') === -1 ? at('say the verse') : at('Genesis'));
+    expect(at('say the verse')).toBeLessThan(at('unwitnessed'));
+    expect(at('unwitnessed')).toBeLessThan(at('Love,<br>'));
+    // Transactional mail keeps its own footer, without the easy-out line.
+    expect(must(render('tx_welcome_1', 'en')).html).not.toContain('unsubscribing is completely fine');
   });
 
   test('the streak-broken mail quotes its verse from vars and still sends without it', () => {

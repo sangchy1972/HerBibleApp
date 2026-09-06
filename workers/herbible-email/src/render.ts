@@ -68,7 +68,7 @@ const OPTIONAL_KEYS = new Set([
 const PARAGRAPH_KEYS = new Set(['p1', 'p2', 'p3', 'body', 'transition', 'plans_intro', 'list_intro']);
 const CLOSING_KEYS = new Set(['closing', 'signoff']);
 const META_KEYS = new Set(['rarity_note', 'stat_line', 'badge_note', 'streak_note', 'percentile_line', 'thanks_line']);
-const SKIP_KEYS = new Set(['preheader', 'preheader_single', 'preheader_plural', 'verse_text', 'fallback_link_label', 'card_eyebrow', 'card_meta']);
+const SKIP_KEYS = new Set(['preheader', 'preheader_single', 'preheader_plural', 'verse_text', 'fallback_link_label', 'card_eyebrow', 'card_meta', 'author_name']);
 
 // Stat tiles: which variables sit behind stat_1_label … stat_n_label.
 const STAT_VARS: Record<string, string[]> = {
@@ -238,6 +238,26 @@ export function renderEmail(input: RenderInput): RenderResult {
       if (ref && vt) blocks.push(L.verse(vt.h, ref.h, sparkle));
       continue;
     }
+    // The devotional's letter furniture (02-voice-revision): greeting → … →
+    // aside → … → invitation panel → closing → sign-off over the author's name.
+    if (key === 'greeting') {
+      const p = pair(tpl, true); if (p) blocks.push(L.greetingLine(p.h));
+      continue;
+    }
+    if (key === 'author_note') {
+      const p = pair(tpl, true); if (p) blocks.push(L.authorNote(p.h));
+      continue;
+    }
+    if (key === 'invitation') {
+      const p = pair(tpl, true); if (p) blocks.push(L.callout(p.h));
+      continue;
+    }
+    if (key === 'sign_off') {
+      const nameTpl = byKey.get('author_name');
+      const p = pair(tpl, true); const n = nameTpl ? pair(nameTpl, true) : null;
+      if (p) blocks.push(n ? L.signature(p.h, n.h) : L.closingLine(p.h));
+      continue;
+    }
     if (PARAGRAPH_KEYS.has(key)) {
       const p = pair(tpl, true); if (p) blocks.push(L.paragraph(p.h));
       if (key === 'list_intro' && !listDone) { listDone = true; pushList(); }
@@ -364,6 +384,8 @@ export function renderEmail(input: RenderInput): RenderResult {
   };
   const foot = L.footer({
     reason: fill(common[reasonKey], v, true).out,
+    // Non-transactional mail says out loud that leaving is fine (voice revision).
+    easyOut: !isTx && common.footer_easy_out ? fill(common.footer_easy_out, v, true).out : undefined,
     company: escapeHtml(companyParts.join(', ')),
     links: footerLinks,
     labels: { prefs: escapeHtml(common.footer_prefs), pause: escapeHtml(common.footer_pause), unsubscribe: escapeHtml(common.footer_unsubscribe) },

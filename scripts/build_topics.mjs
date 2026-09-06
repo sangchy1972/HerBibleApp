@@ -20,6 +20,7 @@
 //   node scripts/build_topics.mjs --work <dir> --guides <dir> --corpus <dir> --out <dir>
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
+import { makeLocalRef } from './lib/local_ref.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, arr) => a.startsWith('--') ? [a.slice(2), arr[i + 1]] : []).filter(Boolean));
 const WORK = resolve(args.work ?? '/Users/liwencao/pd-text-corpus-work/_work/topic-tags');
@@ -85,8 +86,12 @@ function verseText(lang, book, chapter, verse) {
   return hit ? String(hit.text).trim() : null;
 }
 
+// The map is sparse; lib/local_ref.mjs fills its holes (de/fr psalm titles,
+// chapter-boundary moves) so a shifted chapter never quotes the wrong verse.
+const resolveLocal = makeLocalRef({ vmap, corpusDir: CORPUS });
 function localRef(lang, book, kjvRef) {
-  return vmap[lang]?.[book]?.[kjvRef] ?? kjvRef;
+  const [c, v] = kjvRef.split(':').map(Number);
+  return resolveLocal(lang, book, c, v);
 }
 
 const canonKey = (e) => [BOOK_ORDER.get(e.book), e.c, e.v];

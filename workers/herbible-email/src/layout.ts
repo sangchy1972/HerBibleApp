@@ -143,6 +143,43 @@ export function closingLine(t: string): Block {
   };
 }
 
+// The devotional's opening line ("Hi Ana,") — body type, sitting close to the title.
+export function greetingLine(t: string): Block {
+  return {
+    html: `          <p class="t-body" style="margin:0 0 14px 0; font:400 17px/1.5 ${SANS}; color:#3D3E52;">${t}</p>`,
+    text: t,
+  };
+}
+
+// The author's aside — serif, muted, no rule: her own voice stepping out of
+// the argument for one sentence.
+export function authorNote(t: string): Block {
+  return {
+    html: `          <p class="t-muted" style="margin:0 0 18px 0; font:500 17px/1.6 ${SERIF}; color:#6B6A7B;">${t}</p>`,
+    text: t,
+  };
+}
+
+// The invitation — one soft panel asking the reader to do one small thing.
+export function callout(t: string): Block {
+  return {
+    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;">
+            <tr><td class="bg-soft" style="background-color:#FFF3F6; border-radius:14px; padding:18px 22px;">
+              <p class="t-body" style="margin:0; font:400 16px/1.6 ${SANS}; color:#3D3E52;">${t}</p>
+            </td></tr>
+          </table>`,
+    text: t,
+  };
+}
+
+// Sign-off over a bold author name.
+export function signature(signOff: string, name: string): Block {
+  return {
+    html: `          <p class="t-body" style="margin:0 0 22px 0; font:400 17px/1.62 ${SANS}; color:#3D3E52;">${signOff}<br><strong class="t-ink" style="font-weight:600; color:#16172A;">${name}</strong></p>`,
+    text: `${signOff}\n${name}`,
+  };
+}
+
 export function pullQuote(t: string): Block {
   return {
     html: `          <p class="t-ink" style="margin:0 0 20px 0; padding:0 0 0 18px; border-left:3px solid #E8477A; font:500 21px/1.52 ${SERIF}; color:#16172A;">${t}</p>`,
@@ -274,9 +311,12 @@ export interface FooterLinks { prefs?: string; pause?: string; unsubscribe?: str
 // the legal name with the address WHEN the address is known; while it is empty
 // only the name prints (never a TODO placeholder).
 export function footer(opts: {
-  reason: string; company: string; links: FooterLinks;
+  reason: string; easyOut?: string; company: string; links: FooterLinks;
   labels: { prefs: string; pause: string; unsubscribe: string };
 }): Block {
+  const easyOut = opts.easyOut
+    ? `      <p class="t-muted" style="margin:0 0 12px 0; font:400 13px/1.6 ${SANS}; color:#8A8794;">${opts.easyOut}</p>\n`
+    : '';
   const linkParts: string[] = [];
   if (opts.links.prefs) linkParts.push(`<a href="${opts.links.prefs}" style="color:#8A8794;">${opts.labels.prefs}</a>`);
   if (opts.links.pause) linkParts.push(`<a href="${opts.links.pause}" style="color:#8A8794;">${opts.labels.pause}</a>`);
@@ -292,9 +332,9 @@ export function footer(opts: {
   return {
     html: `    <tr><td class="px" style="padding:26px 44px 0 44px;">
       <p class="t-muted" style="margin:0 0 12px 0; font:400 13px/1.6 ${SANS}; color:#8A8794;">${opts.reason}</p>
-${links}
+${easyOut}${links}
       <p class="t-muted" style="margin:0; font:400 12px/1.6 ${SANS}; color:#A39FAC;">${opts.company}</p>
     </td></tr>`,
-    text: [opts.reason, ...textLinks, opts.company].join('\n'),
+    text: [opts.reason, opts.easyOut ?? '', ...textLinks, opts.company].filter(Boolean).join('\n'),
   };
 }

@@ -6,12 +6,18 @@ import type { RenderLinks, Vars } from './render';
 import type { ProfileRow } from './store';
 import type { Store } from './store';
 import type { LocalParts } from './schedule';
+import { COPY } from './copy';
 import { planInfo, welcomePlanSlug } from './data';
+import { DEVOTIONAL_EMAIL_ID, type DevotionalIssue } from './devotionals';
 import type { Locale } from './types';
 
 export interface EmailJob extends Candidate {
   vars: Vars;
   links: RenderLinks;
+  // Key written on a SUPPRESSED row instead of `idempotencyKey`, for mail that
+  // may try again later (the devotional's Thursday retry): a day-scoped key
+  // logs one row per attempt without sealing the send itself.
+  suppressKey?: string;
 }
 
 export interface CandidateContext {
@@ -99,4 +105,55 @@ export async function buildWelcomeJobs(ctx: CandidateContext): Promise<EmailJob[
     });
   }
   return jobs;
+}
+
+// ── weekly devotional ────────────────────────────────────────────────────────
+export const devotionalKeySuffix = (issueId: string) => `:devotional:${issueId}`;
+export const devotionalDaySuffix = (issueId: string, ymd: string) => `:devotional:${issueId}:${ymd}`;
+
+export interface DevotionalContext extends CandidateContext {
+  issue: DevotionalIssue;
+  assetBase: string;
+  heroReady: boolean;
+}
+
+export async function buildDevotionalJobs(ctx: DevotionalContext): Promise<EmailJob[]> {
+  const { profile, now, store, baseUrl, issue, local } = ctx;
+  if (!profile.email) return [];
+  const locale = profile.locale as Locale;
+  const content = issue.locales[locale];
+  if (!content) return [];
+  const key = profile.user_id + devotionalKeySuffix(issue.id);
+  const dayKey = profile.user_id + devotionalDaySuffix(issue.id, local.ymd);
+  if (await store.hasDecided(profile.user_id, DEVOTIONAL_EMAIL_ID, key)) return [];
+  if (await store.hasDecided(profile.user_id, DEVOTIONAL_EMAIL_ID, dayKey)) return [];
+
+  // The pack's greeting carries the name slot itself; with no name on file the
+  // locale's generic greeting steps in (never "Hi ,").
+  const greeting = profile.first_name
+    ? content.greeting.replace(/\{\{first_name\}\}/g, profile.first_name)
+    : COPY[locale]?.common.greeting_no_name ?? '';
+  const vars: Vars = {
+    first_name: profile.first_name, email: profile.email, greeting,
+    theme_title: content.theme_title, theme_hook: content.theme_hook, theme_subhook: content.theme_subhook,
+    opening_quote: content.opening_quote, empathy_paragraph: content.empathy_paragraph, author_note: content.author_note,
+    scripture_transition: content.scripture_transition, verse_ref: content.verse_ref, verse_text: content.verse_text,
+    reflection_paragraph: content.reflection_paragraph, invitation: content.invitation, closing_line: content.closing_line,
+    sign_off: content.sign_off, author_name: content.author_name,
+  };
+  content.plans.forEach((p, i) => { vars[`plan_${i + 1}_title`] = p.title; vars[`plan_${i + 1}_days`] = p.days; });
+  const hero = ctx.heroReady && issue.hero != null ? `${ctx.assetBase}/hero/v1/${String(issue.hero).padStart(2, '0')}.jpg` : undefined;
+  return [{
+    emailId: DEVOTIONAL_EMAIL_ID, category: 'content', priority: 8, enqueuedAt: now,
+    idempotencyKey: key, suppressKey: dayKey,
+    vars,
+    links: {
+      ...commonLinks(baseUrl, profile, 'content'),
+      cta_primary: goLink(baseUrl, 'plans', locale),
+      plan_urls: content.plans.map(p => goLink(baseUrl, `plan/${p.slug}`, locale)),
+      plan_covers: content.plans.map(p => p.cover),
+      hero_image: hero,
+      hero_alt: hero ? content.theme_title : undefined,
+    },
+  }];
 }

@@ -1438,7 +1438,12 @@ TEXT inlined — a topic page is one request, never a chapter fetch. Then
 
 **Rules**
 - Verse text comes from the corpus mirror at BUILD time, per language, with
-  the versification map applied (`MISSING` skipped); the tag list is
+  KJV → edition coordinates resolved by `scripts/lib/local_ref.mjs` (`MISSING`
+  skipped). The topic-tags versification map is SPARSE — it only lists the
+  verses the tags touch — so the resolver applies the de/fr Psalm
+  verse-count rule (the same one `constants/versification.ts` uses) and fills
+  chapter-boundary holes from mapped neighbours instead of falling back to
+  identity, which quotes the wrong verse in a shifted chapter. The tag list is
   relevance-selected (primary tag first) to `MAX_VERSES` 150, shown in
   canonical order, adjacent verses merged into one card.
 - References are formatted on the client with the reader's book names
@@ -1825,8 +1830,9 @@ workers-types — the D1/Env shapes we use are declared in `src/types.ts`).
 - Badges: milestone badges mail on the day; the rest go to Monday's digest.
   Badge art = the app's CDN PNGs; no Satori rendering.
 - Devotional hero art: 30 watercolours from the owner's team →
-  `covers.everlandapps.com/email/hero/v1/NN.{webp,jpg}`; issue JSON names
-  the number in `hero_image`. Brand icons/fonts → `…/email/brand/`, `…/email/fonts/`.
+  `covers.everlandapps.com/email/hero/v1/NN.jpg`; the issue's `hero` number
+  picks the file once `HERO_READY=1`. Brand icons/fonts → `…/email/brand/`,
+  `…/email/fonts/` (uploaded 2026-09-05, 176 KB, immutable cache-control).
 - Legal footer: "Everland Technology Limited"; the postal address is filled
   in `copy/*.json → brand.company_address` when the owner supplies it (empty
   = the footer prints the name alone; never a TODO string).
@@ -1892,13 +1898,51 @@ after auth, off the cold-start window), `SignInSheet` (strict-region checkbox
 expo-web-browser (guarded require; `Linking` fallback). No new native module.
 Bump `CONSENT_TEXT_VERSION` whenever the consent wording changes.
 
-**Go-live checklist (owner steps, in his folder "老板操作清单-邮件系统.md")**:
+**Milestone 4 — the weekly devotional** (`src/devotionals.ts`, `candidates.ts →
+buildDevotionalJobs`, `scripts/build_devotionals.ts`, `data/devotionals.json`)
+- Content is BUNDLED, never fetched: `npx --yes tsx workers/herbible-email/
+  scripts/build_devotionals.ts --content <pack/content> --corpus <mirror>
+  --vmap <topic-tags/versification-map.json>` merges the EN master + six i18n
+  packs, takes verse TEXT from the corpus by KJV coordinate through
+  `scripts/lib/local_ref.mjs` (never from the pack — the translators' `verse_text`
+  is empty on purpose), rewrites `ref_display`'s numbers to corpus numbering
+  (fr packs count psalm titles as verse 1; the Segond corpus does not), takes
+  plan cards from `data/plans.json`, and fails loudly on an empty slot, an
+  unknown plan slug or a `ref_key` that differs from the master.
+- Schedule is calendar-synchronised: `DEVOTIONAL_START_YMD` (wrangler.toml)
+  → W01 on the first Wednesday on/after it, 12:00–20:59 local; Thursday, same
+  hours, is the catch-up; then one issue a week; past the last issue the
+  series pauses without error. Category `content`, priority 8, needs
+  `consent_marketing = granted` — strict-region readers get it only after
+  opting in.
+- Idempotency: the SENT row carries `uid:devotional:W01`; a SUPPRESSED row
+  carries the day-scoped `suppressKey` `uid:devotional:W01:YYYY-MM-DD`, so a
+  budget/cap suppression on Wednesday retries Thursday and nothing ever sends
+  twice. `profilesInTimezones(zones, limit, notDecided)` pages past readers
+  already served or tried today (`NOT EXISTS` on the unique idempotency
+  index) — a big zone drains across the window's runs instead of re-reading
+  the same forty rows.
+- Renderer: `greeting` / `author_note` / `invitation` / `sign_off` +
+  `author_name` are layout kinds (greeting line, serif aside, soft panel,
+  signature); `common.footer_easy_out` prints on every non-transactional
+  mail. The greeting var is expanded by the BUILDER (`Hi {{first_name}},` →
+  the name, or `common.greeting_no_name`) — the renderer never re-expands a
+  variable's value.
+- Hero art: `HERO_READY=1` + the issue's `hero` number → `ASSET_BASE/hero/v1/
+  NN.jpg`; until then the mail is text-first. Missing secrets: `runScheduled`
+  returns `not_configured` and touches nothing, so deploying ahead of the
+  owner's `wrangler secret put` is safe.
+
+**Deployed 2026-09-06**: `https://email.everlandapps.com` (custom domain;
+`workers_dev = false`), D1 `herbible-email` with the schema applied,
+`WEBHOOK_SECRET` set. **Still on the owner** (his folder "老板操作清单-邮件系统.md"):
 Brevo DKIM for `mail.everlandapps.com` → DMARC + `dmarc@` routing → Firebase
 custom sender domain → Apple private-relay registration → service-account
-JSON → the three `wrangler secret put`. Then: `wrangler d1 create`, paste the
-id into wrangler.toml, `d1 execute --file=schema.sql`, `deploy`, upload
-`email/brand/*`, `email/fonts/*` (≈200KB) to the covers bucket, first send to
-the owner's own address, mail-tester ≥ 9/10.
+JSON → `wrangler secret put BREVO_API_KEY` / `FIREBASE_SERVICE_ACCOUNT_JSON` →
+the Brevo webhook URL (`?k=WEBHOOK_SECRET`) → the 30 hero files. Then: first
+send to the owner's own address, mail-tester ≥ 9/10. `wrangler.toml` trap:
+anything written below a `[table]` header belongs to that table — `routes`
+sat under `[triggers]` once and the custom domain silently never attached.
 
 ## 13. Mistakes ledger
 
@@ -1931,6 +1975,9 @@ reading" row finally uses `prayer.continueReading.line`.
 | Three hooks landed below an early return while fixing the above | Scan for it explicitly; a conditional hook throws the moment the condition flips |
 | A python heredoc with non-ASCII inside a `b"""` literal; a non-greedy `[\s\S]*?;` matching the first `;` inside a function body; a single-line import regex missing multi-line import blocks | Assert before writing, and assert on a **unique** match. A patch script that fails an assertion and writes nothing is the good outcome |
 | Claimed a card had been edited when the patch script had aborted | Verify the write, not the intent |
+| The email Worker's custom domain never attached: `routes` was written under `[triggers]`, TOML made it `triggers.routes`, wrangler only *warned* "unexpected field" | Read wrangler's warnings as errors; in TOML, top-level keys go ABOVE the first `[table]` header |
+| A German devotional quoted the same verse twice: the topic-tags versification map is sparse (only tagged verses), and identity fallback inside a shifted chapter returns the wrong verse | A lookup table built for one consumer is not a general one — check its coverage before reusing it (`scripts/lib/local_ref.mjs` now fills the holes by rule) |
+| Declared the Android build "completed (exit 0)" from the wrapper's exit code while gradle had printed `BUILD FAILED` (disk full mid-build) | Grep the log for the build system's own verdict; a wrapper's exit code is not the build's |
 
 Longer-standing patterns (CDN/slug curl-verify, layout container traces, shared-value
 reset at OPEN, real-data audits, audit-before-fix, never touching the owner's tree,

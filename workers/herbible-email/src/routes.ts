@@ -58,13 +58,24 @@ async function testSend(url: URL, env: Env, now: number, fetchImpl: typeof fetch
   if (!job) return json({ error: 'unknown_email', supported: ['tx_welcome_1', DEVOTIONAL_EMAIL_ID] }, 400);
   const rendered = renderEmail({ emailId: job.emailId, locale, userId: profile.user_id, vars: job.vars, links: job.links, assetBase: env.ASSET_BASE, now: new Date(now) });
   if (rendered.ok === false) return json({ error: rendered.reason, missing: rendered.missing }, 500);
-  const { messageId } = await sendViaBrevo(env.BREVO_API_KEY, {
-    toEmail: to, toName: profile.first_name ?? undefined,
-    fromName: rendered.fromName, fromEmail: env.FROM_ADDRESS, replyTo: env.REPLY_TO,
-    subject: rendered.subject, html: rendered.html, text: rendered.text,
-    headers: rendered.headers, tags: [job.emailId, locale, 'test-send'],
-  }, fetchImpl);
-  return json({ ok: true, messageId, to, emailId: job.emailId, locale, subject: rendered.subject });
+  try {
+    const { messageId } = await sendViaBrevo(env.BREVO_API_KEY, {
+      toEmail: to, toName: profile.first_name ?? undefined,
+      fromName: rendered.fromName, fromEmail: env.FROM_ADDRESS, replyTo: env.REPLY_TO,
+      subject: rendered.subject, html: rendered.html, text: rendered.text,
+      headers: rendered.headers, tags: [job.emailId, locale, 'test-send'],
+    }, fetchImpl);
+    return json({ ok: true, messageId, to, emailId: job.emailId, locale, subject: rendered.subject });
+  } catch (e) {
+    // Owner-only endpoint: the ESP's own words are the diagnosis, plus the
+    // SHAPE of the key (never its value) — an SMTP key pasted where an API
+    // key belongs, or a stray space, is the usual story.
+    const k = env.BREVO_API_KEY;
+    return json({
+      error: 'esp_error', message: String((e as Error).message ?? e).slice(0, 300),
+      key: { prefix: k.slice(0, 8), length: k.length, trimmedLength: k.trim().length },
+    }, 502);
+  }
 }
 
 function localeOf(profile: ProfileRow | null, url: URL): Locale {

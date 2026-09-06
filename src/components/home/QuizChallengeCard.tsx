@@ -137,7 +137,7 @@ export default function QuizChallengeCard({
 
       {/* Under the title, as on the full screen (and as the reference layout the
           user asked for). */}
-      <QuizSegmentBar segments={segments} height={7.2} style={styles.bar} />   {/* 6 → 7.2 (+20 %, per user) */}
+      <QuizSegmentBar segments={segments} height={7.2} style={styles.bar} />
 
       <Text style={styles.status} numberOfLines={1} maxFontSizeMultiplier={1.1}>
         {inSummary

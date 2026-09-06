@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'r
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withRepeat, cancelAnimation, runOnJS, Easing,
 } from 'react-native-reanimated';
-import { useAudioPlayerStatus } from 'expo-audio';
 import Feather from '@expo/vector-icons/Feather';
 import { ROSE, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
@@ -42,11 +41,29 @@ const AUTO_COLLAPSE_MS = 4200;
 const EASE = Easing.out(Easing.cubic);
 
 /** Subscribes to the player's status in its OWN leaf so the ~250 ms tick can't
- *  re-render anything else. Reports only the boolean the pill cares about. */
-function PlayingProbe({ player, onChange }: { player: NonNullable<ReturnType<typeof useAudioMini>['player']>; onChange: (p: boolean) => void }) {
-  const status = useAudioPlayerStatus(player);
-  const playing = !!status?.playing;
-  useEffect(() => { onChange(playing); }, [playing, onChange]);
+ *  re-render anything else. Reports only the boolean the pill cares about.
+ *
+ *  Deliberately NOT expo's `useAudioPlayerStatus`: that hook reads
+ *  `player.currentStatus` DURING RENDER, and on a player expo has already
+ *  released the native getter throws — which is how every chapter change on the
+ *  Bible tab used to land in ProbeBoundary as a red "Render Error". The native
+ *  calls live in an effect behind try/catch instead, so a dead player is a
+ *  callback (`onDead`), never an exception. */
+function PlayingProbe({ player, onChange, onDead }: {
+  player: NonNullable<ReturnType<typeof useAudioMini>['player']>;
+  onChange: (p: boolean) => void;
+  onDead: () => void;
+}) {
+  useEffect(() => {
+    let sub: { remove(): void } | undefined;
+    try {
+      onChange(!!player.currentStatus?.playing);
+      sub = player.addListener('playbackStatusUpdate', s => onChange(!!s.playing));
+    } catch {
+      onDead();
+    }
+    return () => { try { sub?.remove(); } catch { /* already released */ } };
+  }, [player, onChange, onDead]);
   return null;
 }
 
@@ -185,7 +202,7 @@ export default function AudioMiniHost() {
         // subscription can never straddle two players and a past failure can't
         // suppress the live one.
         <ProbeBoundary key={playerKey} onDead={onProbeDead}>
-          <PlayingProbe player={player} onChange={setPlaying} />
+          <PlayingProbe player={player} onChange={setPlaying} onDead={onProbeDead} />
         </ProbeBoundary>
       ) : null}
       {show ? (

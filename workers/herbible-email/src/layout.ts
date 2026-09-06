@@ -7,9 +7,37 @@
 //
 // All text passed in here is ALREADY escaped by the renderer. URLs come through
 // `safeUrl` there too. Nothing in this file may introduce user-facing copy.
+//
+// Type system (owner 2026-09-06: "two fonts, consistent sizes and weights,
+// more and even air between paragraphs"): TWO families, the sizes in `T` and
+// nothing else, weights 400/600 (sans) and 500/600 (serif). Every block ends
+// with one of two gaps — GAP_TEXT after running text, GAP_PANEL after a panel,
+// button or card row — so the rhythm is the same in every email.
 
 const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const SERIF = "'Playfair Display','Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Baskerville,Georgia,'Times New Roman',serif";
+const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif";
+
+const T = {
+  display: `600 30px/1.3 ${SERIF}`,      // the title
+  stat: `600 30px/1 ${SERIF}`,           // stat tile numbers
+  quote: `500 20px/1.55 ${SERIF}`,       // pull quote, verse, aside, closing line
+  body: `400 17px/1.65 ${SANS}`,         // paragraphs, greeting, invitation, signature, links
+  bodyStrong: `600 17px/1.45 ${SANS}`,   // list / card titles
+  label: `600 13px/1.5 ${SANS}`,         // eyebrows, verse reference, stat labels (tracked caps)
+  meta: `400 14px/1.55 ${SANS}`,         // supporting lines, card meta, fine print, button hint
+  button: `600 16px/1 ${SANS}`,
+  small: `400 13px/1.6 ${SANS}`,         // footer
+  masthead: `700 25px/1 ${SANS}`,        // "HER BIBLE" — doubled from 12.5 (owner 2026-09-06)
+};
+const TRACK = 'letter-spacing:.12em; text-transform:uppercase;';
+const GAP_TEXT = 22;
+const GAP_PANEL = 28;
+
+const INK = '#16172A';
+const BODY = '#3D3E52';
+const MUTED = '#8A8794';
+const ASIDE = '#6B6A7B';
+const ROSE = '#DE2A5C';
 
 export interface Block { html: string; text: string }
 
@@ -34,11 +62,11 @@ export function shell(opts: {
   img { -ms-interpolation-mode:bicubic; border:0; height:auto; line-height:100%; outline:none; text-decoration:none; display:block; }
   table { border-collapse:collapse !important; }
   body { margin:0 !important; padding:0 !important; width:100% !important; }
-  a { color:#DE2A5C; }
+  a { color:${ROSE}; }
   @media screen and (max-width:600px) {
     .wrap { width:100% !important; }
     .px { padding-left:24px !important; padding-right:24px !important; }
-    .h1 { font-size:29px !important; line-height:1.28 !important; }
+    .h1 { font-size:27px !important; line-height:1.3 !important; }
     .stack { display:block !important; width:100% !important; }
     .btn a { display:block !important; width:auto !important; }
   }
@@ -72,12 +100,12 @@ ${opts.footer}
 
 // Masthead — LOCALE-AWARE (spec §14). Icon + name come from the locale's brand
 // block; the store icons already carry the squircle in their alpha channel, so
-// no border-radius here.
+// no border-radius here. Icon 34 (+30 %) and name 25px (×2), owner 2026-09-06.
 export function masthead(iconUrl: string, brandName: string): string {
-  return `    <tr><td align="left" style="padding:4px 0 18px 0;">
+  return `    <tr><td align="left" style="padding:4px 0 22px 0;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-        <td width="30" valign="middle"><img src="${iconUrl}" width="26" height="26" alt="${brandName}" style="width:26px; height:26px; display:block;"></td>
-        <td valign="middle" style="padding-left:9px; font:700 12.5px/1 ${SANS}; letter-spacing:.16em; text-transform:uppercase; color:#16172A;">${brandName}</td>
+        <td width="34" valign="middle"><img src="${iconUrl}" width="34" height="34" alt="${brandName}" style="width:34px; height:34px; display:block;"></td>
+        <td valign="middle" style="padding-left:12px; font:${T.masthead}; letter-spacing:.14em; text-transform:uppercase; color:${INK};">${brandName}</td>
       </tr></table>
     </td></tr>`;
 }
@@ -87,12 +115,12 @@ export function cardOpen(): string {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">`;
 }
 export function cardClose(): string {
-  return `        <tr><td style="height:36px; line-height:36px; font-size:0;">&nbsp;</td></tr>
+  return `        <tr><td style="height:14px; line-height:14px; font-size:0;">&nbsp;</td></tr>
       </table>
     </td></tr>`;
 }
 export function contentOpen(): string {
-  return `        <tr><td class="px" style="padding:36px 44px 8px 44px;">`;
+  return `        <tr><td class="px" style="padding:36px 44px 0 44px;">`;
 }
 export function contentClose(): string {
   return `        </td></tr>`;
@@ -108,54 +136,42 @@ export function heroImage(url: string, alt: string): Block {
 // Badge art (the app's CDN PNGs) — centred, sized down for Retina.
 export function badgeImage(url: string, alt: string): Block {
   return {
-    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 22px 0;"><tr><td align="center"><img src="${url}" width="140" height="140" alt="${alt}" style="width:140px; height:140px; display:block;"></td></tr></table>`,
+    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 ${GAP_TEXT}px 0;"><tr><td align="center"><img src="${url}" width="140" height="140" alt="${alt}" style="width:140px; height:140px; display:block;"></td></tr></table>`,
     text: '',
   };
 }
 
 export function eyebrow(t: string): Block {
   return {
-    html: `          <p class="t-muted" style="margin:0 0 10px 0; font:600 12px/1.4 ${SANS}; letter-spacing:.11em; text-transform:uppercase; color:#DE2A5C;">${t}</p>`,
+    html: `          <p class="t-muted" style="margin:0 0 12px 0; font:${T.label}; ${TRACK} color:${ROSE};">${t}</p>`,
     text: t.toUpperCase(),
   };
 }
 
 export function h1(t: string): Block {
   return {
-    html: `          <h1 class="h1 t-ink" style="margin:0 0 18px 0; font:600 33px/1.3 ${SERIF}; color:#16172A; letter-spacing:-.004em;">${t}</h1>`,
+    html: `          <h1 class="h1 t-ink" style="margin:0 0 ${GAP_TEXT}px 0; font:${T.display}; color:${INK}; letter-spacing:-.004em;">${t}</h1>`,
     text: t,
   };
 }
 
 export function paragraph(t: string): Block {
   return {
-    html: `          <p class="t-body" style="margin:0 0 18px 0; font:400 17px/1.62 ${SANS}; color:#3D3E52;">${t}</p>`,
+    html: `          <p class="t-body" style="margin:0 0 ${GAP_TEXT}px 0; font:${T.body}; color:${BODY};">${t}</p>`,
     text: t,
   };
 }
 
-// The quiet last line (closing / signoff): serif, no border — a breath, not a
-// second pull-quote.
-export function closingLine(t: string): Block {
-  return {
-    html: `          <p class="t-ink" style="margin:6px 0 18px 0; font:500 19px/1.5 ${SERIF}; color:#16172A;">${t}</p>`,
-    text: t,
-  };
-}
-
-// The devotional's opening line ("Hi Ana,") — body type, sitting close to the title.
+// The devotional's opening line ("Hi Ana,") — body type, before the title.
 export function greetingLine(t: string): Block {
-  return {
-    html: `          <p class="t-body" style="margin:0 0 14px 0; font:400 17px/1.5 ${SANS}; color:#3D3E52;">${t}</p>`,
-    text: t,
-  };
+  return paragraph(t);
 }
 
-// The author's aside — serif, muted, no rule: her own voice stepping out of
+// The author's aside — the quote face, muted: her own voice stepping out of
 // the argument for one sentence.
 export function authorNote(t: string): Block {
   return {
-    html: `          <p class="t-muted" style="margin:0 0 18px 0; font:500 17px/1.6 ${SERIF}; color:#6B6A7B;">${t}</p>`,
+    html: `          <p class="t-muted" style="margin:0 0 ${GAP_TEXT}px 0; font:${T.quote}; color:${ASIDE};">${t}</p>`,
     text: t,
   };
 }
@@ -163,9 +179,9 @@ export function authorNote(t: string): Block {
 // The invitation — one soft panel asking the reader to do one small thing.
 export function callout(t: string): Block {
   return {
-    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;">
-            <tr><td class="bg-soft" style="background-color:#FFF3F6; border-radius:14px; padding:18px 22px;">
-              <p class="t-body" style="margin:0; font:400 16px/1.6 ${SANS}; color:#3D3E52;">${t}</p>
+    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 ${GAP_PANEL}px 0;">
+            <tr><td class="bg-soft" style="background-color:#FFF3F6; border-radius:14px; padding:20px 24px;">
+              <p class="t-body" style="margin:0; font:${T.body}; color:${BODY};">${t}</p>
             </td></tr>
           </table>`,
     text: t,
@@ -175,48 +191,62 @@ export function callout(t: string): Block {
 // Sign-off over a bold author name.
 export function signature(signOff: string, name: string): Block {
   return {
-    html: `          <p class="t-body" style="margin:0 0 22px 0; font:400 17px/1.62 ${SANS}; color:#3D3E52;">${signOff}<br><strong class="t-ink" style="font-weight:600; color:#16172A;">${name}</strong></p>`,
+    html: `          <p class="t-body" style="margin:0 0 ${GAP_PANEL}px 0; font:${T.body}; color:${BODY};">${signOff}<br><strong class="t-ink" style="font-weight:600; color:${INK};">${name}</strong></p>`,
     text: `${signOff}\n${name}`,
+  };
+}
+
+// The quiet last line (closing / signoff): the quote face, no border — a
+// breath, not a second pull-quote.
+export function closingLine(t: string): Block {
+  return {
+    html: `          <p class="t-ink" style="margin:0 0 ${GAP_TEXT}px 0; font:${T.quote}; color:${INK};">${t}</p>`,
+    text: t,
   };
 }
 
 export function pullQuote(t: string): Block {
   return {
-    html: `          <p class="t-ink" style="margin:0 0 20px 0; padding:0 0 0 18px; border-left:3px solid #E8477A; font:500 21px/1.52 ${SERIF}; color:#16172A;">${t}</p>`,
+    html: `          <p class="t-ink" style="margin:0 0 ${GAP_PANEL}px 0; padding:0 0 0 18px; border-left:3px solid #E8477A; font:${T.quote}; color:${INK};">${t}</p>`,
     text: t,
   };
 }
 
 export function verse(text: string, ref: string, sparkleUrl: string): Block {
   return {
-    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 22px 0;">
+    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 ${GAP_PANEL}px 0;">
             <tr><td class="bg-soft" style="background-color:#F1E6EF; border-radius:16px; padding:24px 26px;">
               <img src="${sparkleUrl}" width="13" height="13" alt="" style="float:right; opacity:.7;">
-              <p class="t-ink" style="margin:0 0 10px 0; font:500 19px/1.62 ${SERIF}; color:#16172A;">${text}</p>
-              <p class="t-muted" style="margin:0; font:600 13px/1.4 ${SANS}; letter-spacing:.11em; text-transform:uppercase; color:#DE2A5C;">${ref}</p>
+              <p class="t-ink" style="margin:0 0 12px 0; font:${T.quote}; color:${INK};">${text}</p>
+              <p class="t-muted" style="margin:0; font:${T.label}; ${TRACK} color:${ROSE};">${ref}</p>
             </td></tr>
           </table>`,
     text: `"${text}"\n— ${ref}`,
   };
 }
 
-// Bulletproof button with the VML fallback Outlook needs.
-export function ctaPrimary(label: string, url: string): Block {
+// Bulletproof button with the VML fallback Outlook needs, plus the one line
+// under it that tells a reader on a laptop what the link will do (open the
+// app, or the store when she has none) — owner 2026-09-06.
+export function ctaPrimary(label: string, url: string, hint?: string): Block {
+  const hintHtml = hint
+    ? `          <p class="t-muted" style="margin:14px 0 ${GAP_PANEL}px 0; font:${T.meta}; color:${MUTED};">${hint}</p>`
+    : '';
   return {
-    html: `          <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="btn" style="margin:8px 0 6px 0;">
-            <tr><td align="center" bgcolor="#DE2A5C" style="border-radius:999px;">
-              <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${url}" style="height:50px;v-text-anchor:middle;width:280px;" arcsize="50%" fillcolor="#DE2A5C" stroke="f"><w:anchorlock/><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;"><![endif]-->
-              <a href="${url}" style="display:inline-block; padding:15px 34px; font:600 16px/1 ${SANS}; color:#FFFFFF; text-decoration:none; border-radius:999px;">${label}</a>
+    html: `          <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="btn" style="margin:4px 0 ${hint ? 0 : GAP_PANEL}px 0;">
+            <tr><td align="center" bgcolor="${ROSE}" style="border-radius:999px;">
+              <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${url}" style="height:50px;v-text-anchor:middle;width:280px;" arcsize="50%" fillcolor="${ROSE}" stroke="f"><w:anchorlock/><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;"><![endif]-->
+              <a href="${url}" style="display:inline-block; padding:16px 34px; font:${T.button}; color:#FFFFFF; text-decoration:none; border-radius:999px;">${label}</a>
               <!--[if mso]></center></v:roundrect><![endif]-->
             </td></tr>
-          </table>`,
-    text: `${label}: ${url}`,
+          </table>${hintHtml ? `\n${hintHtml}` : ''}`,
+    text: `${label}: ${url}${hint ? `\n${hint}` : ''}`,
   };
 }
 
 export function ctaSecondary(label: string, url: string): Block {
   return {
-    html: `          <p style="margin:12px 0 4px 0; font:400 15px/1.5 ${SANS};"><a href="${url}" style="color:#DE2A5C; text-decoration:underline;">${label}</a></p>`,
+    html: `          <p style="margin:0 0 ${GAP_TEXT}px 0; font:${T.body};"><a href="${url}" style="color:${ROSE}; text-decoration:underline;">${label}</a></p>`,
     text: `${label}: ${url}`,
   };
 }
@@ -226,21 +256,21 @@ export function ctaSecondary(label: string, url: string): Block {
 // exists — HIDE THE WHOLE BLOCK when its variable is empty.
 export function metaLine(t: string): Block {
   return {
-    html: `          <p class="t-muted" style="margin:14px 0 0 0; font:400 14px/1.5 ${SANS}; color:#8A8794;">${t}</p>`,
+    html: `          <p class="t-muted" style="margin:0 0 ${GAP_TEXT}px 0; font:${T.meta}; color:${MUTED};">${t}</p>`,
     text: t,
   };
 }
 
 export function listItems(items: { title: string; desc: string }[]): Block {
   const rows = items.map(i => `            <tr>
-              <td width="30" valign="top" style="padding:8px 0; font:400 17px/1.5 sans-serif; color:#E8477A;">&bull;</td>
+              <td width="30" valign="top" style="padding:8px 0; font:${T.body}; color:#E8477A;">&bull;</td>
               <td valign="top" style="padding:8px 0;">
-                <p class="t-ink" style="margin:0; font:600 16px/1.45 ${SANS}; color:#16172A;">${i.title}</p>
-                <p class="t-muted" style="margin:2px 0 0 0; font:400 15px/1.45 ${SANS}; color:#8A8794;">${i.desc}</p>
+                <p class="t-ink" style="margin:0; font:${T.bodyStrong}; color:${INK};">${i.title}</p>
+                <p class="t-muted" style="margin:2px 0 0 0; font:${T.meta}; color:${MUTED};">${i.desc}</p>
               </td>
             </tr>`).join('\n');
   return {
-    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0;">\n${rows}\n          </table>`,
+    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 ${GAP_PANEL - 8}px 0;">\n${rows}\n          </table>`,
     text: items.map(i => `• ${i.title} — ${i.desc}`).join('\n'),
   };
 }
@@ -250,13 +280,13 @@ export function statRow(stats: { value: string; label: string }[]): Block {
   const rows: string[] = [];
   for (let i = 0; i < stats.length; i += 3) {
     const cells = stats.slice(i, i + 3).map(s => `              <td class="stack bg-soft" width="33%" align="center" style="background-color:#FCE7EE; border-radius:14px; padding:20px 8px;">
-                <p class="t-ink" style="margin:0; font:600 32px/1 ${SERIF}; color:#C8214C;">${s.value}</p>
-                <p class="t-muted" style="margin:6px 0 0 0; font:400 12px/1.3 ${SANS}; letter-spacing:.05em; text-transform:uppercase; color:#8A8794;">${s.label}</p>
+                <p class="t-ink" style="margin:0; font:${T.stat}; color:#C8214C;">${s.value}</p>
+                <p class="t-muted" style="margin:8px 0 0 0; font:${T.label}; ${TRACK} color:${MUTED};">${s.label}</p>
               </td>`).join(`\n              <td width="12"></td>\n`);
     rows.push(`            <tr>\n${cells}\n            </tr>`);
   }
   return {
-    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0;">\n${rows.join('\n            <tr><td style="height:12px; font-size:0;">&nbsp;</td></tr>\n')}\n          </table>`,
+    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 ${GAP_PANEL}px 0;">\n${rows.join('\n            <tr><td style="height:12px; font-size:0;">&nbsp;</td></tr>\n')}\n          </table>`,
     text: stats.map(s => `${s.label}: ${s.value}`).join('\n'),
   };
 }
@@ -268,36 +298,36 @@ export interface PlanCard { title: string; meta?: string; eyebrow?: string; url?
 export function planCards(cards: PlanCard[]): Block {
   if (cards.length === 1) {
     const c = cards[0];
-    const inner = `${c.eyebrow ? `<p class="t-muted" style="margin:0 0 6px 0; font:600 12px/1.4 ${SANS}; letter-spacing:.11em; text-transform:uppercase; color:#DE2A5C;">${c.eyebrow}</p>` : ''}
-                <p class="t-ink" style="margin:0 0 2px 0; font:600 18px/1.35 ${SANS}; color:#16172A;">${c.title}</p>
-                ${c.meta ? `<p class="t-muted" style="margin:0; font:400 14px/1.4 ${SANS}; color:#8A8794;">${c.meta}</p>` : ''}`;
+    const inner = `${c.eyebrow ? `<p class="t-muted" style="margin:0 0 8px 0; font:${T.label}; ${TRACK} color:${ROSE};">${c.eyebrow}</p>` : ''}
+                <p class="t-ink" style="margin:0 0 4px 0; font:${T.bodyStrong}; color:${INK};">${c.title}</p>
+                ${c.meta ? `<p class="t-muted" style="margin:0; font:${T.meta}; color:${MUTED};">${c.meta}</p>` : ''}`;
     const body = c.url ? `<a href="${c.url}" style="text-decoration:none;">${inner}</a>` : inner;
     return {
-      html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 14px 0;">
-            <tr><td class="bg-soft" style="background-color:#FCE7EE; border-radius:16px; padding:20px 22px;">${body}</td></tr>
+      html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 ${GAP_PANEL}px 0;">
+            <tr><td class="bg-soft" style="background-color:#FCE7EE; border-radius:16px; padding:22px 24px;">${body}</td></tr>
           </table>`,
       text: [c.eyebrow, c.title, c.meta, c.url].filter(Boolean).join('\n'),
     };
   }
   const cells = cards.map(c => {
     const inner = `${c.cover ? `<img src="${c.cover}" width="180" alt="${c.title}" style="width:100%; max-width:180px; border-radius:16px;">` : ''}
-                  <p class="t-ink" style="margin:8px 0 2px 0; font:600 15px/1.35 ${SANS}; color:#16172A;">${c.title}</p>
-                  ${c.meta ? `<p class="t-muted" style="margin:0; font:400 13px/1.35 ${SANS}; color:#8A8794;">${c.meta}</p>` : ''}`;
+                  <p class="t-ink" style="margin:10px 0 4px 0; font:${T.bodyStrong}; color:${INK};">${c.title}</p>
+                  ${c.meta ? `<p class="t-muted" style="margin:0; font:${T.meta}; color:${MUTED};">${c.meta}</p>` : ''}`;
     return `              <td class="stack" width="180" valign="top" style="padding:0 12px 12px 0;">
                 ${c.url ? `<a href="${c.url}" style="text-decoration:none;">${inner}</a>` : inner}
               </td>`;
   }).join('\n');
   return {
-    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 6px 0;">\n            <tr>\n${cells}\n            </tr>\n          </table>`,
+    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 ${GAP_PANEL - 12}px 0;">\n            <tr>\n${cells}\n            </tr>\n          </table>`,
     text: cards.map(c => [c.title, c.meta, c.url].filter(Boolean).join(' · ')).join('\n'),
   };
 }
 
 // Transactional fine print (note / fallback link label + raw URL).
 export function finePrint(lines: string[]): Block {
-  const ps = lines.map(l => `              <p class="t-muted" style="margin:0 0 8px 0; font:400 13px/1.55 ${SANS}; color:#8A8794;">${l}</p>`).join('\n');
+  const ps = lines.map(l => `              <p class="t-muted" style="margin:0 0 8px 0; font:${T.meta}; color:${MUTED};">${l}</p>`).join('\n');
   return {
-    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 0 0;">
+    html: `          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 ${GAP_TEXT - 8}px 0;">
             <tr><td class="rule" style="border-top:1px solid #F0E6EA; padding-top:16px;">\n${ps}\n            </td></tr>
           </table>`,
     text: lines.join('\n'),
@@ -314,16 +344,13 @@ export function footer(opts: {
   reason: string; easyOut?: string; company: string; links: FooterLinks;
   labels: { prefs: string; pause: string; unsubscribe: string };
 }): Block {
-  const easyOut = opts.easyOut
-    ? `      <p class="t-muted" style="margin:0 0 12px 0; font:400 13px/1.6 ${SANS}; color:#8A8794;">${opts.easyOut}</p>\n`
-    : '';
+  const line = (t: string, color = MUTED) => `      <p class="t-muted" style="margin:0 0 12px 0; font:${T.small}; color:${color};">${t}</p>`;
+  const easyOut = opts.easyOut ? `${line(opts.easyOut)}\n` : '';
   const linkParts: string[] = [];
-  if (opts.links.prefs) linkParts.push(`<a href="${opts.links.prefs}" style="color:#8A8794;">${opts.labels.prefs}</a>`);
-  if (opts.links.pause) linkParts.push(`<a href="${opts.links.pause}" style="color:#8A8794;">${opts.labels.pause}</a>`);
-  if (opts.links.unsubscribe) linkParts.push(`<a href="${opts.links.unsubscribe}" style="color:#8A8794;">${opts.labels.unsubscribe}</a>`);
-  const links = linkParts.length
-    ? `      <p class="t-muted" style="margin:0 0 12px 0; font:400 13px/1.6 ${SANS}; color:#8A8794;">${linkParts.join('\n        &nbsp;·&nbsp;\n        ')}</p>`
-    : '';
+  if (opts.links.prefs) linkParts.push(`<a href="${opts.links.prefs}" style="color:${MUTED};">${opts.labels.prefs}</a>`);
+  if (opts.links.pause) linkParts.push(`<a href="${opts.links.pause}" style="color:${MUTED};">${opts.labels.pause}</a>`);
+  if (opts.links.unsubscribe) linkParts.push(`<a href="${opts.links.unsubscribe}" style="color:${MUTED};">${opts.labels.unsubscribe}</a>`);
+  const links = linkParts.length ? line(linkParts.join('\n        &nbsp;·&nbsp;\n        ')) : '';
   const textLinks = [
     opts.links.prefs ? `${opts.labels.prefs}: ${opts.links.prefs}` : '',
     opts.links.pause ? `${opts.labels.pause}: ${opts.links.pause}` : '',
@@ -331,9 +358,9 @@ export function footer(opts: {
   ].filter(Boolean);
   return {
     html: `    <tr><td class="px" style="padding:26px 44px 0 44px;">
-      <p class="t-muted" style="margin:0 0 12px 0; font:400 13px/1.6 ${SANS}; color:#8A8794;">${opts.reason}</p>
+${line(opts.reason)}
 ${easyOut}${links}
-      <p class="t-muted" style="margin:0; font:400 12px/1.6 ${SANS}; color:#A39FAC;">${opts.company}</p>
+      <p class="t-muted" style="margin:0; font:${T.small}; color:#A39FAC;">${opts.company}</p>
     </td></tr>`,
     text: [opts.reason, opts.easyOut ?? '', ...textLinks, opts.company].filter(Boolean).join('\n'),
   };

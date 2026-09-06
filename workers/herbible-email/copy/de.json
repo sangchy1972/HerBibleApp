@@ -23,6 +23,7 @@
     "greeting": "Hallo {{first_name}},",
     "greeting_no_name": "Hallo,",
     "btn_open_app": "App öffnen",
+    "cta_opens_app": "Öffnet sich in der {{brand_name}}-App. Noch nicht installiert? Der Link führt in den Store.",
     "btn_browse_plans": "Alle Pläne ansehen",
     "btn_badge_shelf": "Deine Abzeichen",
     "footer_reason_transactional": "Das ist eine Service-Mail zu deinem Konto bei {{brand_name}}.",
@@ -97,7 +98,7 @@
       "p2": "Wir haben einen kurzen Plan für den Anfang ausgesucht: fünf Tage, jeden Morgen ein kleiner Abschnitt, ein Gedanke für den Rest des Tages.",
       "card_eyebrow": "Empfohlen für deine erste Woche",
       "card_meta": "{{plan_total_days}} Tage · etwa {{read_minutes}} Minuten am Tag",
-      "cta_primary": "{{plan_title}} starten",
+      "cta_primary": "App öffnen und Plan starten",
       "cta_secondary": "Alle Pläne ansehen",
       "p3": "Und wenn dir heute ein einziger Vers lieber ist – auch der zählt.",
       "signoff": "Schön, dass du da bist."
@@ -111,7 +112,7 @@
       "h1": "Fang kleiner an.",
       "p1": "Wenn fünf Tage gerade viel sind, fang mit einem einzigen Vers an.",
       "p2": "Zieh eine Karte, und du bekommst einen Vers mit einem Satz Ermutigung, ausgesucht für heute. Es dauert etwa so lange wie diese Mail.",
-      "cta_primary": "Karte ziehen",
+      "cta_primary": "App öffnen und Tageskarte ziehen",
       "cta_secondary": "Lieber einen Plan",
       "p3": "Es gibt noch keine Serie zu schützen und nichts nachzuholen. Fang einfach da an, wo du bist."
     },
@@ -131,7 +132,7 @@
       "list_2_desc": "Lies sieben Tage in Folge",
       "list_3_title": "Markiert",
       "list_3_desc": "Markiere deinen ersten Vers",
-      "cta_primary": "Deine Abzeichen",
+      "cta_primary": "App öffnen und Abzeichen ansehen",
       "cta_secondary": "Lesen starten"
     },
     "habit_daily_plan": {
@@ -290,7 +291,7 @@
       "author_name": "{{author_name}}",
       "plans_intro": "Wenn du gerade hier stehst: Diese Pläne gehen weiter.",
       "card_meta": "{{plan_total_days}} Tage",
-      "cta_primary": "Pläne dazu finden"
+      "cta_primary": "In der App weiterlesen"
     },
     "content_seasonal": {
       "_category": "content",

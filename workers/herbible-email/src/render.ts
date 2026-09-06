@@ -271,7 +271,8 @@ export function renderEmail(input: RenderInput): RenderResult {
     if (key === 'cta_primary') {
       const url = safeUrl(input.links.cta_primary);
       if (!url) { missing.add('cta_primary_url'); continue; }
-      const p = pair(tpl, true); if (p) blocks.push(L.ctaPrimary(p.h, url));
+      const hint = common.cta_opens_app ? fill(common.cta_opens_app, v, true).out : undefined;
+      const p = pair(tpl, true); if (p) blocks.push(L.ctaPrimary(p.h, url, hint));
       if (typeof email.fallback_link_label === 'string') {
         const f = pair(email.fallback_link_label as string, false);
         if (f) blocks.push(L.finePrint([f.h, url]));

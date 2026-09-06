@@ -23,6 +23,7 @@
     "greeting": "Hi {{first_name}},",
     "greeting_no_name": "Hi there,",
     "btn_open_app": "Open the app",
+    "cta_opens_app": "Opens in the {{brand_name}} app. No app yet? The link takes you to the store.",
     "btn_browse_plans": "Browse all plans",
     "btn_badge_shelf": "See your badge shelf",
     "footer_reason_transactional": "This is a service email about your {{brand_name}} account.",
@@ -97,7 +98,7 @@
       "p2": "We picked a short plan to begin with — five days, one small reading each morning, one thought to carry into the rest of the day.",
       "card_eyebrow": "Recommended for your first week",
       "card_meta": "{{plan_total_days}} days · about {{read_minutes}} minutes a day",
-      "cta_primary": "Start {{plan_title}}",
+      "cta_primary": "Open the app to start your plan",
       "cta_secondary": "Browse all plans",
       "p3": "And if you'd rather begin with a single verse today — that counts too.",
       "signoff": "We're glad you're here."
@@ -111,7 +112,7 @@
       "h1": "Start smaller.",
       "p1": "If five days still feels like a lot right now, start with one verse instead.",
       "p2": "Draw a card and you'll get a single verse with a line of encouragement, chosen for today. It takes about as long as reading this email.",
-      "cta_primary": "Draw today's card",
+      "cta_primary": "Open the app to draw today's card",
       "cta_secondary": "Or pick a plan instead",
       "p3": "There's no streak to protect yet and nothing to catch up on. Just start wherever you are."
     },
@@ -131,7 +132,7 @@
       "list_2_desc": "Read seven days in a row",
       "list_3_title": "Marked",
       "list_3_desc": "Highlight your first verse",
-      "cta_primary": "See your badge shelf",
+      "cta_primary": "Open the app to see your badges",
       "cta_secondary": "Start reading"
     },
     "habit_daily_plan": {
@@ -290,7 +291,7 @@
       "author_name": "{{author_name}}",
       "plans_intro": "If this is where you are right now, these plans go further:",
       "card_meta": "{{plan_total_days}} days",
-      "cta_primary": "Find plans on this"
+      "cta_primary": "Open the app to read more"
     },
     "content_seasonal": {
       "_category": "content",

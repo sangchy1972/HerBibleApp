@@ -23,6 +23,7 @@
     "greeting": "{{first_name}}，你好。",
     "greeting_no_name": "你好。",
     "btn_open_app": "打开应用",
+    "cta_opens_app": "将在 {{brand_name}} 应用中打开；还没安装的话，链接会带你去应用商店。",
     "btn_browse_plans": "浏览全部计划",
     "btn_badge_shelf": "查看徽章架",
     "footer_reason_transactional": "这是一封关于你{{brand_name}}账户的服务邮件。",
@@ -97,7 +98,7 @@
       "p2": "我们先挑了一个短计划——五天，每天早晨读一小段，再带一个念头走进这一天。",
       "card_eyebrow": "第一周推荐",
       "card_meta": "{{plan_total_days}} 天 · 每天约 {{read_minutes}} 分钟",
-      "cta_primary": "开始《{{plan_title}}》",
+      "cta_primary": "打开应用，开始这个计划",
       "cta_secondary": "浏览全部计划",
       "p3": "如果今天只想读一节经文，那也算数。",
       "signoff": "很高兴你来了。"
@@ -111,7 +112,7 @@
       "h1": "从更小的地方开始。",
       "p1": "如果五天现在听起来还是有点多，那就先从一节经文开始。",
       "p2": "抽一张卡，你会看到为今天选的一节经文，和一句陪着你的话。读完它，大概和读完这封邮件差不多久。",
-      "cta_primary": "抽今日卡片",
+      "cta_primary": "打开应用，抽今日卡片",
       "cta_secondary": "也可以选计划",
       "p3": "现在还没有连续记录要守，也没有落下的进度要补。你在哪里，就从哪里开始。"
     },
@@ -131,7 +132,7 @@
       "list_2_desc": "连续七天阅读",
       "list_3_title": "留下记号",
       "list_3_desc": "划下你的第一节经文",
-      "cta_primary": "查看徽章架",
+      "cta_primary": "打开应用，查看徽章架",
       "cta_secondary": "开始阅读"
     },
     "habit_daily_plan": {
@@ -290,7 +291,7 @@
       "author_name": "{{author_name}}",
       "plans_intro": "如果你正走在这样的日子里，这几个计划可以陪你走得更远：",
       "card_meta": "{{plan_total_days}} 天",
-      "cta_primary": "找相关计划"
+      "cta_primary": "打开应用，继续阅读"
     },
     "content_seasonal": {
       "_category": "content",

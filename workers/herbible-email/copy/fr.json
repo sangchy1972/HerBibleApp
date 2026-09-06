@@ -23,6 +23,7 @@
     "greeting": "Bonjour {{first_name}},",
     "greeting_no_name": "Bonjour,",
     "btn_open_app": "Ouvrir l'appli",
+    "cta_opens_app": "S'ouvre dans l'app {{brand_name}}. Pas encore installée ? Le lien vous mène à la boutique.",
     "btn_browse_plans": "Voir tous les plans",
     "btn_badge_shelf": "Voir tes badges",
     "footer_reason_transactional": "Ce message concerne ton compte {{brand_name}}.",
@@ -97,7 +98,7 @@
       "p2": "On a choisi un plan court pour débuter : cinq jours, une petite lecture chaque matin, une pensée à emporter dans le reste de la journée.",
       "card_eyebrow": "Conseillé pour ta première semaine",
       "card_meta": "{{plan_total_days}} jours · environ {{read_minutes}} minutes par jour",
-      "cta_primary": "Commencer {{plan_title}}",
+      "cta_primary": "Ouvrir l'app et commencer le plan",
       "cta_secondary": "Voir tous les plans",
       "p3": "Et si tu préfères commencer par un seul verset aujourd'hui, ça compte aussi.",
       "signoff": "On est heureuses que tu sois là."
@@ -111,7 +112,7 @@
       "h1": "Commence plus petit.",
       "p1": "Si cinq jours te semblent encore beaucoup en ce moment, commence par un seul verset.",
       "p2": "Tire une carte : tu recevras un verset et une phrase d'encouragement, choisis pour aujourd'hui. Ça prend le temps de lire cet e-mail.",
-      "cta_primary": "Tirer une carte",
+      "cta_primary": "Ouvrir l'app et tirer la carte du jour",
       "cta_secondary": "Ou choisir un plan",
       "p3": "Il n'y a pas encore de série à protéger, ni de retard à rattraper. Commence là où tu es."
     },
@@ -131,7 +132,7 @@
       "list_2_desc": "Lire sept jours d'affilée",
       "list_3_title": "Marquée",
       "list_3_desc": "Surligner ton premier verset",
-      "cta_primary": "Voir tes badges",
+      "cta_primary": "Ouvrir l'app et voir tes badges",
       "cta_secondary": "Commencer à lire"
     },
     "habit_daily_plan": {
@@ -290,7 +291,7 @@
       "author_name": "{{author_name}}",
       "plans_intro": "Si c'est là que tu en es, ces plans vont plus loin :",
       "card_meta": "{{plan_total_days}} jours",
-      "cta_primary": "Plans sur ce thème"
+      "cta_primary": "Ouvrir l'app pour continuer à lire"
     },
     "content_seasonal": {
       "_category": "content",

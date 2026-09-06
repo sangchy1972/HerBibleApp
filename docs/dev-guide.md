@@ -1841,6 +1841,19 @@ workers-types — the D1/Env shapes we use are declared in `src/types.ts`).
   in `copy/*.json → brand.company_address` when the owner supplies it (empty
   = the footer prints the name alone; never a TODO string).
 
+**Type system (owner review 2026-09-06)** — `layout.ts` has ONE table `T`:
+two families (Playfair/Georgia serif for the title, quotes, verse, aside and
+closing line; system sans for everything else), sizes 30/20/17/14/13 only,
+weights 400/600 sans and 500/600 serif; every block ends with `GAP_TEXT` (22)
+after running text or `GAP_PANEL` (28) after a panel/button/card row, and the
+card's own bottom padding is gone so the last block's margin IS the bottom
+air. Masthead: icon 34, "HER BIBLE" 25px (he asked for ×2 text, +30 % logo).
+Every primary button carries `common.cta_opens_app` under it ("opens in the
+app; the link takes you to the store if you have none") and the live buttons
+are sentences — "Open the app to start your plan / read more" — because a
+reader on a laptop must know the tap leads to the app, not a web page. New
+blocks pick from `T`; never a size of their own.
+
 **Renderer rules that the tests pin**
 - Copy text AND variables are HTML-escaped; the text/plain body is the same
   blocks unescaped (`unescapeHtml`), so there is one source of truth.

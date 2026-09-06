@@ -23,6 +23,7 @@
     "greeting": "Oi, {{first_name}},",
     "greeting_no_name": "Oi,",
     "btn_open_app": "Abrir o app",
+    "cta_opens_app": "Abre no app {{brand_name}}. Ainda não tem? O link leva você à loja.",
     "btn_browse_plans": "Ver todos os planos",
     "btn_badge_shelf": "Ver suas medalhas",
     "footer_reason_transactional": "Este é um e-mail de serviço sobre a sua conta no aplicativo {{brand_name}}.",
@@ -97,7 +98,7 @@
       "p2": "Escolhemos um plano curto para o começo — cinco dias, uma leitura pequena a cada manhã e um pensamento para levar com você pelo resto do dia.",
       "card_eyebrow": "Sugestão para a sua primeira semana",
       "card_meta": "{{plan_total_days}} dias · cerca de {{read_minutes}} minutos por dia",
-      "cta_primary": "Começar {{plan_title}}",
+      "cta_primary": "Abrir o app e começar o plano",
       "cta_secondary": "Ver todos os planos",
       "p3": "E se hoje você preferir ler um versículo só, isso também conta.",
       "signoff": "Que bom ter você aqui."
@@ -111,7 +112,7 @@
       "h1": "Comece menor.",
       "p1": "Se cinco dias ainda parecem muita coisa agora, comece com um versículo.",
       "p2": "Tire uma carta e você recebe um versículo com uma frase de ânimo, escolhida para hoje. Leva mais ou menos o tempo de ler este e-mail.",
-      "cta_primary": "Tirar a carta",
+      "cta_primary": "Abrir o app e tirar a carta de hoje",
       "cta_secondary": "Ou escolher um plano",
       "p3": "Ainda não há sequência para proteger nem nada para colocar em dia. Comece de onde você está."
     },
@@ -131,7 +132,7 @@
       "list_2_desc": "Leia sete dias seguidos",
       "list_3_title": "Marcada",
       "list_3_desc": "Marque seu primeiro versículo",
-      "cta_primary": "Ver suas medalhas",
+      "cta_primary": "Abrir o app e ver suas medalhas",
       "cta_secondary": "Começar a ler"
     },
     "habit_daily_plan": {
@@ -290,7 +291,7 @@
       "author_name": "{{author_name}}",
       "plans_intro": "Se é aqui que você está agora, estes planos vão mais fundo:",
       "card_meta": "{{plan_total_days}} dias",
-      "cta_primary": "Ver planos sobre isso"
+      "cta_primary": "Abrir o app e continuar lendo"
     },
     "content_seasonal": {
       "_category": "content",

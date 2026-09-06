@@ -23,6 +23,7 @@
     "greeting": "嗨，{{first_name}}。",
     "greeting_no_name": "嗨，你好。",
     "btn_open_app": "打開 App",
+    "cta_opens_app": "將在 {{brand_name}} App 中開啟；還沒安裝的話，連結會帶你到應用商店。",
     "btn_browse_plans": "瀏覽所有計畫",
     "btn_badge_shelf": "看看徽章櫃",
     "footer_reason_transactional": "這是一封關於你{{brand_name}}帳號的服務通知信。",
@@ -97,7 +98,7 @@
       "p2": "我們挑了一個很短的計畫當開頭——五天，每天早上讀一小段，帶一句話走進接下來的一天。",
       "card_eyebrow": "為你的第一週推薦",
       "card_meta": "{{plan_total_days}} 天 · 每天約 {{read_minutes}} 分鐘",
-      "cta_primary": "開始 {{plan_title}}",
+      "cta_primary": "打開 App，開始這個計畫",
       "cta_secondary": "瀏覽所有計畫",
       "p3": "如果你今天只想讀一節經文，那也算數。",
       "signoff": "很高興你來了。"
@@ -111,7 +112,7 @@
       "h1": "從更小的地方開始。",
       "p1": "如果五天現在聽起來還是太多，那就先從一節經文開始。",
       "p2": "抽一張卡，你會拿到今天的一節經文，還有一句給你的話。花的時間，大概就跟讀完這封信差不多。",
-      "cta_primary": "抽今天的卡",
+      "cta_primary": "打開 App，抽今天的卡",
       "cta_secondary": "或選一個計畫",
       "p3": "現在還沒有連續紀錄要守，也沒有進度要追。你在哪裡，就從哪裡開始。"
     },
@@ -131,7 +132,7 @@
       "list_2_desc": "連續七天讀經",
       "list_3_title": "留下記號",
       "list_3_desc": "標記你的第一節經文",
-      "cta_primary": "看看徽章櫃",
+      "cta_primary": "打開 App，看看徽章櫃",
       "cta_secondary": "開始讀經"
     },
     "habit_daily_plan": {
@@ -290,7 +291,7 @@
       "author_name": "{{author_name}}",
       "plans_intro": "如果你現在正在這裡，這幾個計畫可以陪你走得更遠：",
       "card_meta": "{{plan_total_days}} 天",
-      "cta_primary": "找相關計畫"
+      "cta_primary": "打開 App，繼續閱讀"
     },
     "content_seasonal": {
       "_category": "content",

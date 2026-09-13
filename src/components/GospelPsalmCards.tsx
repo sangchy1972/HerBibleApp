@@ -13,7 +13,7 @@ import { useT } from '../i18n/useT';
 //
 // Third cut (owner 2026-09-06 evening): the full-bleed painting banners were
 // "too different from TouchPoints", so the section now speaks the same
-// language as that card — "Gospel & Psalm" sits ABOVE the cards as a title in
+// language as that card — the plan title ("89-Day Gospel & Psalm Reading Plan") sits ABOVE the cards in
 // the TouchPoints title face (20 Lora 600), and each slot is a compact silk
 // card: the day's art as a small rounded thumbnail on the left, a rose caps
 // eyebrow (MORNING / EVENING) over the reading, and a rose chevron button on
@@ -58,7 +58,7 @@ function SlotCard({ slot, done, eyebrow, doneLabel, reading, art, onPress }: {
 export default function GospelPsalmCards({ onOpen }: { onOpen: (slot: Slot) => void }) {
   const t = useT();
   const { current: translation } = useTranslation();
-  const { ready, morning, evening, planComplete } = useGospelsPsalms();
+  const { ready, morning, evening, planComplete, total } = useGospelsPsalms();
 
   const gospelBook = localizeBookName(translation.code, morning.today.gospel.bookSlug, morning.today.gospel.bookName);
   const psalmBook = localizeBookName(translation.code, 'psalms', 'Psalms');
@@ -69,7 +69,9 @@ export default function GospelPsalmCards({ onOpen }: { onOpen: (slot: Slot) => v
 
   return (
     <View>
-      <Text style={styles.title} maxFontSizeMultiplier={1.3}>{t('gp.section')}</Text>
+      {/* Owner 2026-09-12: the title names the plan and its length so the two
+          cards read as a reading plan, not a pair of daily verses. */}
+      <Text style={styles.title} maxFontSizeMultiplier={1.3}>{t('gp.planTitle', { n: total })}</Text>
       {ready && planComplete && <Text style={styles.completeNote}>{t('gp.planComplete')}</Text>}
       <SlotCard
         slot="morning"

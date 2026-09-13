@@ -1429,6 +1429,7 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'prayer.pastPrompt.confirm':     { en: 'See past verses',                                       context: 'Confirm button — opens the past verses screen.' },
   'prayer.pastPrompt.cancel':      { en: 'Not now',                                               context: 'Dismiss button on the pre-dawn dialog.' },
   'gp.section':                    { en: 'Gospel & Psalm',                                        context: 'Home-screen section title for the 89-day Gospels & Psalms reading plan, between the prayer CTA and Plans In Progress.' },
+  'gp.planTitle':                  { en: '{n}-Day Gospel & Psalm Reading Plan',                     context: 'Home-screen section title above the two Gospel & Psalm cards (owner 2026-09-12: say it is a plan). "{n}" is the plan length in days (89). A title, not a sentence; it may wrap to two lines on narrow phones.' },
   'gp.cardTitle':                  { en: 'Gospel & Psalm',                                        context: 'Title on each Gospel & Psalm home card. NO numeric progress (per user) — slots advance independently.' },
   'gp.slotComplete':               { en: 'All 89 readings complete 🎉',                           context: 'Card subtitle when THIS slot (morning or evening) has finished all 89 readings while the other catches up.' },
   'gpDone.nextTomorrow':           { en: 'Day {next} continues tomorrow.',                        context: 'Completion-overlay message after Amen — this slot resumes with day {next} the next calendar day.' },

@@ -1379,7 +1379,10 @@ now exposes its `records` read-only for this.
   The prayer background stays layered underneath as placeholder + offline
   fallback; art failures degrade, never blank. The HOME section
   (`GospelPsalmCards`) is, since the owner's second 2026-09-06 review, one
-  family with TouchPoints: "Gospel & Psalm" as a 20 Lora 600 title ABOVE two
+  family with TouchPoints: the plan title ("89-Day Gospel & Psalm Reading Plan",
+  `gp.planTitle` with `{n}` = `GOSPELS_PSALMS_TOTAL_DAYS`, owner 2026-09-12 — it
+  must read as a PLAN; `gp.section` stays the short name for the weekly view) as
+  a 20 Lora 600 title ABOVE two
   compact silk cards (`home/SilkGround`, shared with TouchPoints) — 60 px
   rounded art thumbnail on the left, rose caps eyebrow MORNING / EVENING over
   the reading (18 Lora), a rose chevron pill on the right (green check + a

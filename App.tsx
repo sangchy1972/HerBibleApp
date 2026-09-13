@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Text, TextInput, InteractionManager, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { NavigationContainer, DefaultTheme, useNavigationContainerRef } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import Feather from '@expo/vector-icons/Feather';
@@ -304,6 +305,14 @@ export default function App() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* No exiting layout animations anywhere in the tree (2026-09-12 hotfix).
+          Reanimated keeps an exiting view alive by RE-INSERTING it into its
+          parent; when the parent is unmounting in the same commit (back from a
+          screen while a toast/popup is up) Fabric throws
+          RetryableMountingLayerException "Unable to find viewState" and the
+          app dies — 5 users in 1.6.2's first three days. Every `exiting=` was
+          removed from our code; this gate makes the rule hold for libraries too. */}
+      <LayoutAnimationConfig skipExiting>
       <SafeAreaProvider>
         <React.Fragment key={treeEpoch}>
         <UILanguageProvider>
@@ -484,6 +493,7 @@ export default function App() {
         </UILanguageProvider>
         </React.Fragment>
       </SafeAreaProvider>
+      </LayoutAnimationConfig>
     </GestureHandlerRootView>
   );
 }

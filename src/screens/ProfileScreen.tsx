@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import FireFlame from '../components/shared/FireFlame';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Constants from 'expo-constants';
 import * as ImagePicker from 'expo-image-picker';
@@ -547,7 +547,6 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
     {versionToast && (
       <Animated.View
         entering={FadeIn.duration(200)}
-        exiting={FadeOut.duration(200)}
         pointerEvents="none"
         style={[styles.versionToast, { top: insets.top + 12 }]}
       >

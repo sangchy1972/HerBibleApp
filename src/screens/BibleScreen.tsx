@@ -1860,7 +1860,6 @@ export default function BibleScreen() {
         <Animated.View
           ref={guideVerseBarRef}
           entering={FadeIn.duration(180)}
-          exiting={FadeOut.duration(220)}
           style={[styles.verseToolbar, { top: toolbarTop }]}
         >
           <View style={styles.toolbarColors}>
@@ -2096,7 +2095,6 @@ export default function BibleScreen() {
             // banner pops up from below the tab bar. Same easing for entry,
             // straight fade on exit (no slide-down) so it dissolves in place.
             entering={SlideInDown.duration(500).easing(Easing.out(Easing.cubic))}
-            exiting={FadeOut.duration(500)}
             pointerEvents="none"
             style={[styles.softToast, { bottom: insets.bottom + 90 }]}
           >
@@ -2109,7 +2107,6 @@ export default function BibleScreen() {
           // Default dark pill — for plain confirmations (Copied, Saved).
           <Animated.View
             entering={FadeIn.duration(180)}
-            exiting={FadeOut.duration(180)}
             pointerEvents="none"
             style={[styles.toast, { bottom: insets.bottom + 90 }]}
           >

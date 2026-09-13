@@ -8,6 +8,7 @@ import { useUILanguage } from '../state/UILanguageContext';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import type { RootStackScreenProps } from '../navigation/types';
+import ContentFadeIn from '../components/shared/ContentFadeIn';
 
 // All 161 topics: the 60 with question guides first, the rest below, one
 // search box over both. Chips, not rows — a topic is a word she recognises,
@@ -54,6 +55,7 @@ export default function TopicsScreen({ navigation }: RootStackScreenProps<'Topic
         )}
       </View>
 
+      <ContentFadeIn style={styles.body}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled">
         {guided.length > 0 && (
           <View style={styles.card}>
@@ -83,12 +85,14 @@ export default function TopicsScreen({ navigation }: RootStackScreenProps<'Topic
           <Text style={styles.empty}>{t('topics.empty')}</Text>
         )}
       </ScrollView>
+      </ContentFadeIn>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG },
+  body: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: P - 6, marginBottom: 8 },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { flex: 1, textAlign: 'center', fontSize: 20, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT },

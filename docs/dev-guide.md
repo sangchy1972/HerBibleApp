@@ -1524,6 +1524,13 @@ TEXT inlined — a topic page is one request, never a chapter fetch. Then
 - Sensitive-topic answers mention "talk to a doctor / counsellor" but carry
   NO phone numbers (spec §7) — if hotlines are ever added they are a
   region-configured component, not copy.
+- Page bodies drift in (owner 2026-09-12: "文本渐入"): the topics list, the
+  topic page and the question page wrap their body in
+  `components/shared/ContentFadeIn` — 320 ms opacity + 10 px rise on shared
+  values, one-shot with a settle/watchdog that hands the view back to plain
+  RN, reduce-motion aware, replayed for a new page via `key`. Never
+  `entering` here (layout animation = the Android crash family); the native
+  stack keeps its 240 ms slide.
 
 ## 12. Release
 

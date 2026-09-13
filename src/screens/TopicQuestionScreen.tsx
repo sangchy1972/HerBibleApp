@@ -9,6 +9,7 @@ import { useUILanguage } from '../state/UILanguageContext';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import type { RootStackScreenProps } from '../navigation/types';
+import ContentFadeIn from '../components/shared/ContentFadeIn';
 
 // One question: the passages first (the text itself, with the translator's
 // note when the edition has an old or false-friend word), then the answer,
@@ -62,6 +63,7 @@ export default function TopicQuestionScreen({ navigation, route }: RootStackScre
         </View>
       )}
       {page && question && (
+        <ContentFadeIn key={`${lang}:${id}:${qid}:${attempt}`} style={styles.body}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]}>
           <Text style={styles.question}>{question.q}</Text>
 
@@ -90,6 +92,7 @@ export default function TopicQuestionScreen({ navigation, route }: RootStackScre
             </View>
           ) : null}
         </ScrollView>
+        </ContentFadeIn>
       )}
       {page && !question && (
         <View style={styles.center}><Text style={styles.errorText}>{t('topic.error')}</Text></View>
@@ -100,6 +103,7 @@ export default function TopicQuestionScreen({ navigation, route }: RootStackScre
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG },
+  body: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: P - 6, marginBottom: 4 },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },

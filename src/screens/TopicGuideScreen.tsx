@@ -10,6 +10,7 @@ import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import type { RootStackScreenProps } from '../navigation/types';
 import { tallyRender } from '../services/renderStorm';
+import ContentFadeIn from '../components/shared/ContentFadeIn';
 
 // A topic page: what the word means (intro), the questions people actually
 // ask about it, and the verses the tag library gathered — in that order, the
@@ -115,6 +116,9 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
         </View>
       )}
       {page && (
+        // The whole body drifts in once the page lands (owner 2026-09-12); the
+        // key replays it for a language switch, a retry or a related topic.
+        <ContentFadeIn key={`${lang}:${id}:${attempt}`} style={styles.body}>
         <FlatList
           data={page.verses}
           keyExtractor={(s) => `${s.book}-${s.chapter}-${s.from}`}
@@ -131,6 +135,7 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
             </TouchableOpacity>
           )}
         />
+        </ContentFadeIn>
       )}
     </View>
   );
@@ -138,6 +143,7 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG },
+  body: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: P - 6, marginBottom: 4 },
   backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { flex: 1, textAlign: 'center', fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: ROSE },

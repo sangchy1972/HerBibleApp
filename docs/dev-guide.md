@@ -901,8 +901,9 @@ Notes. Removing the key would mute the audio Bible at screen-lock.
   `state/backgroundPick.ts` the picker steps past a dead file (HEAD 404/410
   in the disk-cache effect, or any consumer's `ImageBackground onError` →
   `reportImageFailure(slot)`), at most `MAX_BROKEN_SKIPS` steps before the
-  bundled photo, in-memory only. The manifest itself still wants the two
-  names removed (owner's nod first — it is an R2 write).
+  bundled photo, in-memory only. The manifest was re-published without the
+  two names on 2026-09-13 (owner's nod; morning list 31 → 29, read back
+  sha256-identical) — shipped builds pick it up on the next launch.
 - CDN: `https://covers.everlandapps.com/backgrounds/manifest.json`, files at
   `…/backgrounds/audio/<morning|evening>/<file>.m4a`. Adding a track means adding a
   filename to that manifest — **no app change**.

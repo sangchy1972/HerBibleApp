@@ -343,7 +343,7 @@ function VerseStep({ mood, onContinue }: { mood: Mood; onContinue: () => void })
         {t('mood.verseHeading', { mood: t(`mood.label.${mood}`).toLowerCase() })}
       </Animated.Text>
       <Animated.View style={[styles.verseCardWrap, cardStyle]}>
-        <ImageBackground source={bgSource} style={styles.verseCard} imageStyle={styles.verseCardImg} resizeMode="cover">
+        <ImageBackground source={bgSource} style={styles.verseCard} imageStyle={styles.verseCardImg} resizeMode="cover" onError={() => prayerBg.reportImageFailure(slot)}>
           <LinearGradient
             colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.55)']}
             start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }}

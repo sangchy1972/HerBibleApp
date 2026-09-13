@@ -228,7 +228,7 @@ function formatCountdown(ms: number): string {
   return `${h}h ${m}m`;
 }
 
-function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwitch, onSwitchTab, offerPastDays, onOfferPastDays, waitLabel, waitHint, onBegin, onOpenRef, onShare, onComment, onMore, cardLabel, verseRef, verseText, bgSource }: {
+function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwitch, onSwitchTab, offerPastDays, onOfferPastDays, waitLabel, waitHint, onBegin, onOpenRef, onShare, onComment, onMore, cardLabel, verseRef, verseText, bgSource, onBgError }: {
   cardRef?: React.Ref<View>;
   morning: boolean;
   ymd: string;              // local YYYY-MM-DD — seeds the per-day social-proof counts
@@ -252,6 +252,8 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
   // the bundled APK asset when manifest hasn't loaded — see
   // PrayerBackgroundsContext.imageFor for the fallback chain.
   bgSource: any;
+  /** Today's photo failed to load — the backgrounds store steps to the next one. */
+  onBgError?: () => void;
 }) {
   const t = useT();
   const moreBtnRef = React.useRef<View>(null);
@@ -381,6 +383,7 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
         style={styles.heroCard}
         imageStyle={styles.heroCardImage}
         resizeMode="cover"
+        onError={onBgError}
       >
         {/* Darkening veil + tonal tint over the CDN photo. absoluteFill so
             it covers the full card including the action row, keeping the
@@ -1135,6 +1138,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
           waitLabel={waitLabel}
           waitHint={waitHint}
           bgSource={prayerBg.imageFor(morning ? 'morning' : 'evening')}
+          onBgError={() => prayerBg.reportImageFailure(morning ? 'morning' : 'evening')}
           cardLabel={morning ? labels.verseOfDay : labels.verseOfNight}
           verseRef={dailyVerse
             ? localizeReference(translation.code, displayRefFor(dailyVerse, translation.code))

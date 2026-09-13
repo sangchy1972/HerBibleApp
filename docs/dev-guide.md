@@ -893,6 +893,16 @@ chapter audio continuing on the Home Screen, linked in App Review Information �
 Notes. Removing the key would mute the audio Bible at screen-lock.
 
 ### Background music
+- **The manifest is hand-maintained and the bucket is not** (owner report
+  2026-09-12: the verse hero rendered only its veil): two morning photos the
+  manifest lists — `pexels-ahmetyuksek-33747010.webp` (rotation index 1) and
+  `pexels-eberhardgross-29356642.webp` (index 9) — are gone from R2 (404) and
+  exist nowhere locally, so every 31st day per slot went blank. Since main
+  `state/backgroundPick.ts` the picker steps past a dead file (HEAD 404/410
+  in the disk-cache effect, or any consumer's `ImageBackground onError` →
+  `reportImageFailure(slot)`), at most `MAX_BROKEN_SKIPS` steps before the
+  bundled photo, in-memory only. The manifest itself still wants the two
+  names removed (owner's nod first — it is an R2 write).
 - CDN: `https://covers.everlandapps.com/backgrounds/manifest.json`, files at
   `…/backgrounds/audio/<morning|evening>/<file>.m4a`. Adding a track means adding a
   filename to that manifest — **no app change**.

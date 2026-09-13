@@ -1370,7 +1370,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
           stay legible. Falls back to the brand gradient when the manifest
           hasn't resolved (offline first-launch). */}
       {bgImage ? (
-        <ImageBackground source={bgImage} style={StyleSheet.absoluteFillObject} resizeMode="cover">
+        <ImageBackground source={bgImage} style={StyleSheet.absoluteFillObject} resizeMode="cover" onError={() => prayerBg.reportImageFailure(morning ? 'morning' : 'evening')}>
           <LinearGradient
             colors={scrimColors}
             start={{ x: 0.2, y: 0 }}

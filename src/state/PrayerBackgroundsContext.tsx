@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Image, Platform, Dimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { cfImage, cfCoverImage } from '../services/cfImage';
@@ -7,6 +7,7 @@ import { cfImage, cfCoverImage } from '../services/cfImage';
 // second+ entries (instant start, no 1-5 s CDN download wait).
 import { File, Directory, Paths } from 'expo-file-system';
 import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
+import { pickSequential } from './backgroundPick';
 
 // Hero card / PrayerFlow backgrounds render at (or near) full screen width.
 const SCREEN_W = Dimensions.get('window').width;
@@ -52,6 +53,13 @@ interface BackgroundsState {
    * bundled landscape art instead of a distorted/failed image.
    */
   widgetBgUrlFor: (slot: Slot) => string | null;
+  /**
+   * A consumer's <ImageBackground onError>: today's pick for this slot could
+   * not be loaded (deleted from R2, corrupt, blocked). The picker steps past
+   * it for the rest of the session and every consumer re-renders with the
+   * next photo in the rotation — never a blank card.
+   */
+  reportImageFailure: (slot: Slot) => void;
 }
 
 // Target box for the widget cover-crop — ~2:1 matches the default 4×2 widget.
@@ -201,18 +209,19 @@ function ymdForOffset(offset: number): string {
 // jump-around repeated some files before others were ever seen, which matters most
 // on a short list like the audio one. Do not reintroduce it for picking.
 
-// Absolute day count for a local YYYY-MM-DD (UTC-based math → DST-immune), used
-// for SEQUENTIAL rotation: each item is shown in list ORDER, one per calendar
-// day, wrapping at the end — so every background photo gets its turn in sequence
-// (day 0 → list[0], day 1 → list[1] … list[n-1] → back to list[0]) instead of the
-// hash's jump-around that repeated some photos before others ever appeared.
-function dayNumber(ymdStr: string): number {
-  const [y, m, d] = ymdStr.split('-').map(Number);
-  return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
-}
-function pickSequential(list: string[], ymdStr: string): string | null {
-  if (!list.length) return null;
-  return list[((dayNumber(ymdStr) % list.length) + list.length) % list.length];
+// SEQUENTIAL rotation lives in backgroundPick.ts (pure, unit-tested): each item
+// is shown in list ORDER, one per calendar day, wrapping at the end — so every
+// photo/track gets its turn — and the image picker can step past a file the
+// CDN no longer serves.
+
+// HEAD status of a CDN object; 0 when the request itself failed (offline).
+async function headStatus(url: string): Promise<number> {
+  try {
+    const r = await fetch(url, { method: 'HEAD' });
+    return r.status;
+  } catch {
+    return 0;
+  }
 }
 
 export function PrayerBackgroundsProvider({ children }: { children: React.ReactNode }) {
@@ -227,6 +236,20 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
   // Bumped each time a background photo finishes caching to disk, so the memo
   // below re-runs and imageFor starts returning the local file:// URI.
   const [imgReady, setImgReady] = useState(0);
+  // Photos the CDN could not serve this session (`slot/filename`). Two of the
+  // manifest's morning photos were found 404 on R2 on 2026-09-12 — on their
+  // day the hero card rendered nothing but the veil. Marked from the disk-cache
+  // effect (a 404/410 HEAD) and from consumers' onError; in-memory only, so a
+  // repaired CDN is picked up on the next launch. The picker steps past them.
+  const [brokenImages, setBrokenImages] = useState<ReadonlySet<string>>(() => new Set());
+  const markImageBroken = useCallback((slot: Slot, fn: string) => {
+    const key = `${slot}/${fn}`;
+    setBrokenImages(prev => (prev.has(key) ? prev : new Set(prev).add(key)));
+  }, []);
+  const isBrokenFor = useCallback(
+    (slot: Slot) => (fn: string) => brokenImages.has(`${slot}/${fn}`),
+    [brokenImages],
+  );
   // Hydrate the persisted CF-transform result on mount so the disk-cache effect
   // can run with the correct variant on the very first render of a 2nd+ launch.
   useEffect(() => {
@@ -318,15 +341,26 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
         // Cache TODAY's pick (in use now) and pre-cache TOMORROW's (so the
         // midnight rollover renders instantly instead of re-fetching). Everything
         // else is pruned — footprint stays at ≤4 tiny files, self-cleaning.
-        const todayFn = pickSequential(list, ymdForOffset(0));
-        const tomorrowFn = pickSequential(list, ymdForOffset(1));
+        const broken = isBrokenFor(slot);
+        const todayFn = pickSequential(list, ymdForOffset(0), broken);
+        const tomorrowFn = pickSequential(list, ymdForOffset(1), broken);
         const keep: string[] = [];
         for (const fn of [todayFn, tomorrowFn]) {
           if (!fn || keep.includes(fn)) continue;
           keep.push(fn);
-          const displayUrl = cfImage(`${manifest.base_url}/${slot}/${fn}`, SCREEN_W);
-          if (fn === todayFn) Image.prefetch(displayUrl).catch(() => {});   // warm native cache for today's first paint
+          const originalUrl = `${manifest.base_url}/${slot}/${fn}`;
           const target = imageCacheFile(slot, fn);
+          if (target && !target.exists) {
+            // The manifest is hand-maintained and the bucket is not: a photo
+            // deleted from R2 stays listed. Ask before downloading — a 404
+            // marks it broken (the picker moves on, consumers re-render) and
+            // never lets a "Object not found" body pose as a cached image.
+            const status = await headStatus(originalUrl);
+            if (cancelled) return;
+            if (status === 404 || status === 410) { markImageBroken(slot, fn); continue; }
+          }
+          const displayUrl = cfImage(originalUrl, SCREEN_W);
+          if (fn === todayFn) Image.prefetch(displayUrl).catch(() => {});   // warm native cache for today's first paint
           if (!target) continue;
           const ok = await downloadIfMissing(displayUrl, target);
           if (ok && !cancelled) setImgReady(v => v + 1);
@@ -335,7 +369,7 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
       }
     })();
     return () => { cancelled = true; };
-  }, [manifest, todayYmd, cfReady]);
+  }, [manifest, todayYmd, cfReady, isBrokenFor, markImageBroken]);
 
   // One-shot probe: does this zone serve /cdn-cgi/image/ transforms? Uses a
   // tiny (width=64) variant of today's first manifest image as the test
@@ -359,7 +393,7 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
     loaded,
     imageFor: (slot) => {
       if (!manifest) return slot === 'morning' ? DEFAULT_MORNING_IMG : DEFAULT_EVENING_IMG;
-      const fn = pickSequential(manifest.images?.[slot] ?? [], ymdForOffset(0));
+      const fn = pickSequential(manifest.images?.[slot] ?? [], ymdForOffset(0), isBrokenFor(slot));
       if (!fn) return slot === 'morning' ? DEFAULT_MORNING_IMG : DEFAULT_EVENING_IMG;
       // 1) Local disk cache (instant, offline-safe, persists across launches) —
       //    populated by the effect above once the small variant has landed.
@@ -411,11 +445,16 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
       // bundled landscape art (also undistorted). Never returns a file:// uri —
       // the widget's ImageWidget only accepts http/https/data/require sources.
       if (!manifest || !cfReady) return null;
-      const fn = pickSequential(manifest.images?.[slot] ?? [], ymdForOffset(0));
+      const fn = pickSequential(manifest.images?.[slot] ?? [], ymdForOffset(0), isBrokenFor(slot));
       if (!fn) return null;
       return cfCoverImage(`${manifest.base_url}/${slot}/${fn}`, WIDGET_BG_W, WIDGET_BG_H);
     },
-  }), [manifest, loaded, todayYmd, cfReady, imgReady]);
+    reportImageFailure: (slot) => {
+      if (!manifest) return;
+      const fn = pickSequential(manifest.images?.[slot] ?? [], ymdForOffset(0), isBrokenFor(slot));
+      if (fn) markImageBroken(slot, fn);
+    },
+  }), [manifest, loaded, todayYmd, cfReady, imgReady, isBrokenFor, markImageBroken]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

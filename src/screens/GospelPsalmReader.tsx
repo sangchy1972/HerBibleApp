@@ -263,7 +263,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
           onLayout={onScrollLayout}
           onContentSizeChange={onContentSizeChange}
         >
-          <ImageBackground source={heroImg} style={styles.hero} resizeMode="cover">
+          <ImageBackground source={heroImg} style={styles.hero} resizeMode="cover" onError={() => prayerBg.reportImageFailure(slot)}>
             {!chapterArtBroken && (
               <Image
                 source={{ uri: chapterArtUrl }}

@@ -1455,6 +1455,29 @@ now exposes its `records` read-only for this.
   `gen_cdn_verses.mjs` → `upload_daily_verses_r2.sh <dir>`), keep the
   numbering continuous (batch 4 = days 121–180), and stay on /v4/ as long
   as the shape does not change.
+- **Batch 1 re-enters as days 121–180 (owner 2026-09-12: "只要 batch 1 还会显示
+  出来就没问题")**. It had been retired when 1.6.0 moved the app from the
+  bucket-root files to `/v4/` (batch 2 took days 1–60). The published file is
+  now batch 2 r2 ⊕ batch 3 ⊕ batch 1 = 360 entries, `coverage_days` 180, still
+  on `/v4/` in place (shape unchanged; days 1–120 byte-identical to what was
+  live, proven by regenerating them from the authoring files and diffing) —
+  so every build since 1.6.0 grows its cycle 120 → 180 on the next cold start
+  and nobody's current day moves (`todayDay = elapsed mod coverage + 1`). Batch
+  1 sits LAST so users mid-cycle keep walking forward instead of re-seeing
+  batch 2. Numbering: batch 4 = days 181–240. Batch 1's authoring files
+  (schema 2, May 2026, previously only in the gitignored `_incoming_verses/`)
+  are archived in `docs/daily-verse-batch1/`; they carry no `context_note`
+  (four-page prayer flow on those days), three-paragraph meditations, no
+  psalms, and the in-copyright modern text (NIV/CCB/…) that 1.4.x showed —
+  the merge BLANKS that text so batch 1 ships under plan C like every other
+  batch (KJV/和合本/Luther/Segond/RV1909/Almeida). One `verse_local` is
+  derived for de (m_131 Joel 2:28 → "Joel 3:1"). `scripts/merge_daily_verse_batches.mjs`
+  <out> <batch dirs in day order> [--legacy <dir>] replaces the ad-hoc
+  python concatenation (a batch may be numbered locally 1–60 or already
+  globally, as batch 3 was delivered; ids ≡ m_/e_ + global day); then
+  `gen_cdn_verses.mjs` → `verify_alignment.mjs <merged dir> --legacy-days 121-180`
+  (the flag waives only the schema-3.2 context_note and paragraph-shape
+  rules for those days) → `upload_daily_verses_r2.sh <dir>`.
 - **`context_note`** (schema 3.2): per-language background note, rendered as
   its OWN prayer-flow page right after the verse (owner 2026-09-05 — the
   earlier ⓘ dialog + one-shot SpotlightCoach are retired; the burned

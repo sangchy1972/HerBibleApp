@@ -299,6 +299,15 @@ async function probeAdjustment() {
 // Default dir: docs/daily-verse-batch2; override with argv[2].
 function checkAuthoringBatch() {
   const dir = process.argv[2] || 'docs/daily-verse-batch2';
+  // `--legacy-days A-B`: days authored under schema 2 (batch 1, re-entered as
+  // days 121–180 on 2026-09-12) carry no context_note — the app runs their
+  // prayer flow with four pages — and were written to a three-paragraph
+  // meditation brief, so those two authoring-style rules are waived there.
+  // Everything the app depends on (ids, contiguity, non-empty text and prose,
+  // shared fields, verse_local) still applies.
+  const li = process.argv.indexOf('--legacy-days');
+  const legacy = li >= 0 ? String(process.argv[li + 1] || '').split('-').map(Number) : null;
+  const isLegacyDay = (d) => !!legacy && legacy.length === 2 && d >= legacy[0] && d <= legacy[1];
   let fail = 0;
   const flag = (msg) => { fail++; console.log(`  ✗ ${msg}`); };
   console.log(`\n\n═══ 3. Authoring batch gate (${dir}) ═══`);
@@ -375,10 +384,14 @@ function checkAuthoringBatch() {
         if (!txt?.trim()) { flag(`${l} ${id}: empty ${k}`); continue; }
         for (const c of ['#', '{', '<']) if (txt.includes(c)) flag(`${l} ${id}: '${c}' in ${k}`);
       }
-      if ((prose.meditation?.match(/\n\n/g) || []).length > 1) flag(`${l} ${id}: meditation >2 paragraphs`);
-      if (prose.prayer?.includes('\n')) flag(`${l} ${id}: prayer not single-paragraph`);
+      // Paragraph shape is a schema-3.2 authoring contract; schema-2 days
+      // (batch 1) were written to a three-paragraph brief and render fine.
+      if (!isLegacyDay(v.day)) {
+        if ((prose.meditation?.match(/\n\n/g) || []).length > 1) flag(`${l} ${id}: meditation >2 paragraphs`);
+        if (prose.prayer?.includes('\n')) flag(`${l} ${id}: prayer not single-paragraph`);
+      }
       const note = v.exegesis?.context_note?.trim();
-      if (!note) flag(`${l} ${id}: empty context_note`);
+      if (!note) { if (!isLegacyDay(v.day)) flag(`${l} ${id}: empty context_note`); }
       else { ctxMin = Math.min(ctxMin, note.length); ctxMax = Math.max(ctxMax, note.length); }
     }
   }

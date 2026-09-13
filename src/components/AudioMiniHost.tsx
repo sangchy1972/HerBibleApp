@@ -7,6 +7,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { ROSE, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
 import { useAudioMini } from '../state/AudioMiniContext';
+import { tallyRender } from '../services/renderStorm';
 
 // Floating audio control — the way OUT of audio that's playing off-screen.
 //
@@ -54,6 +55,7 @@ function PlayingProbe({ player, onChange, onDead }: {
   onChange: (p: boolean) => void;
   onDead: () => void;
 }) {
+  tallyRender('PlayingProbe');
   useEffect(() => {
     let sub: { remove(): void } | undefined;
     try {
@@ -107,6 +109,7 @@ class ProbeBoundary extends React.Component<
 }
 
 export default function AudioMiniHost() {
+  tallyRender('AudioMiniHost');
   const t = useT();
   const { width } = useWindowDimensions();
   const { player, info, ownerFocused, playerKey, dropPlayer, stopNarration } = useAudioMini();

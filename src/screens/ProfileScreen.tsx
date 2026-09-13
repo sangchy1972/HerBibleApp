@@ -67,6 +67,7 @@ try {
   WebBrowser = require('expo-web-browser');
 } catch { /* row shows the error alert */ }
 import type { TabScreenProps } from '../navigation/types';
+import { tallyRender } from '../services/renderStorm';
 
 type FeatherIcon = keyof typeof Feather.glyphMap;
 
@@ -281,6 +282,7 @@ function CalendarSheet({ activityDates, onClose }: { activityDates: Set<string>;
 }
 
 export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>) {
+  tallyRender('ProfileScreen');
   const insets = useSafeAreaInsets();
   // Re-read on every focus rather than once on mount: the flag is flipped by a
   // purchase or a restore that happens on ANOTHER screen, and areAdsRemoved() is

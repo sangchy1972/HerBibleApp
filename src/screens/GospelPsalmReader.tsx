@@ -23,6 +23,7 @@ import { logEvent } from '../services/firebase';
 import { maybeShowInterstitial } from '../services/ads';
 import type { RootStackScreenProps } from '../navigation/types';
 import { GOSPELS_PSALMS_PLAN, type PsalmRef, type GPlanDay } from '../constants/gospelsPsalmsPlan';
+import { tallyRender } from '../services/renderStorm';
 
 // Gospel & Psalm reader. Morning shows a Gospel chapter + a Psalm; Evening
 // shows the Psalm alone. Layout mirrors the daily-verse reading screen the
@@ -55,6 +56,7 @@ function psalmReference(ref: PsalmRef, psalmBook: string): string {
 }
 
 export default function GospelPsalmReader({ route, navigation }: RootStackScreenProps<'GospelPsalm'>) {
+  tallyRender('GospelPsalmReader');
   const { slot } = route.params;
   const insets = useSafeAreaInsets();
   const t = useT();

@@ -9,6 +9,7 @@ import { useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
 import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
 import { verseAtTime, type ChapterTimestamps } from '../services/bibleAudioService';
+import { tallyRender } from '../services/renderStorm';
 
 // Half-screen Bible-narration bottom sheet. A Modal (so it covers the tab bar)
 // that drives the SAME expo-audio player instance the BibleReader holds —
@@ -57,6 +58,7 @@ export default function BibleAudioPlayer({
   visible, bookName, chapter, narrationLang, player, timestamps,
   onClose, onPrevChapter, onNextChapter, onQueue,
 }: Props) {
+  tallyRender('BibleAudioPlayer');
   const insets = useSafeAreaInsets();
   const t = useT();
   const status = useAudioPlayerStatus(player);

@@ -65,6 +65,7 @@ import { DAILY_VERSE_AUDIO_LANG, resolveDailyVerseAudioLang, resolveHolidayVerse
 import { fetchStepTimings, type SentenceTiming } from '../services/verseHighlight';
 import HighlightedText from '../components/HighlightedText';
 import type { RootStackScreenProps } from '../navigation/types';
+import { tallyRender } from '../services/renderStorm';
 
 const { width, height } = Dimensions.get('window');
 const SECTIONS = ['verse', 'meditation', 'action', 'prayer'];
@@ -316,6 +317,7 @@ function NarratedBody({ player, active, text, timings, style, highlightStyle }: 
   style?: any;
   highlightStyle?: any;
 }) {
+  tallyRender('NarratedBody');
   const status = useAudioPlayerStatus(player);
   const time = active ? (status?.currentTime ?? -1) : -1;
   return (
@@ -327,6 +329,7 @@ function NarratedBody({ player, active, text, timings, style, highlightStyle }: 
 // didJustFinish edge fires `onFinish` WITHOUT re-rendering the parent every
 // status tick. The per-step guard (advancedFromRef) still lives in the parent.
 function NarrationAdvancer({ player, active, onFinish }: { player: any; active: boolean; onFinish: () => void }) {
+  tallyRender('NarrationAdvancer');
   const status = useAudioPlayerStatus(player);
   const justFinished = !!status?.didJustFinish;
   const firedRef = useRef(false);
@@ -339,6 +342,7 @@ function NarrationAdvancer({ player, active, onFinish }: { player: any; active: 
 }
 
 export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'PrayerFlow'>) {
+  tallyRender('PrayerFlow');
   const insets = useSafeAreaInsets();
   const t = useT();
   const { markDone, mDone, eDone, everPrayed } = usePrayer();

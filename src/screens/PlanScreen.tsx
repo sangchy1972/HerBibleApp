@@ -28,6 +28,7 @@ import { buildPlanSearchIndex, searchPlanIndex, isSearchable } from '../services
 import PlanSearchField from '../components/plan/PlanSearchField';
 import PlanSearchResults from '../components/plan/PlanSearchResults';
 import { logEvent } from '../services/firebase';
+import { tallyRender } from '../services/renderStorm';
 
 const TABS = ['current', 'explore', 'completed'] as const;
 type TabId = typeof TABS[number];
@@ -80,6 +81,7 @@ function CorpusCategorySection({ title, plans, onOpen, onSeeAll }: {
 }
 
 export default function PlanScreen() {
+  tallyRender('PlanScreen');
   const t = useT();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();

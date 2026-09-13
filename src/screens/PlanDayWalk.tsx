@@ -28,6 +28,7 @@ import { HL_COLORS, getHighlightColor } from '../constants/highlightColors';
 import type { FullPlan, PlanSection, PlanVerseRef } from '../services/featuredPlansService';
 import type { RootStackScreenProps } from '../navigation/types';
 import { useT } from '../i18n/useT';
+import { tallyRender } from '../services/renderStorm';
 
 // Daily reader for a single plan day. Each plan day is a sequence of
 // "pages" the user swipes through. Sections present in the day's content
@@ -75,6 +76,7 @@ interface SelectedVerse {
 }
 
 export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<'PlanDayWalk'>) {
+  tallyRender('PlanDayWalk');
   const insets = useSafeAreaInsets();
   const t = useT();
   const { slug, day } = route.params;

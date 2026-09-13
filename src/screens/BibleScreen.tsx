@@ -44,6 +44,7 @@ import BibleGuideTrigger from '../components/BibleGuideTrigger';
 import { adjustFocus } from '../constants/versification';
 import { HL_COLORS, getHighlightColor } from '../constants/highlightColors';
 import type { BibleFocus, TabParamList } from '../navigation/types';
+import { tallyRender } from '../services/renderStorm';
 
 // Reader font picker — Merriweather sits first per user; Source Serif 4
 // and Inter were retired (their entries no longer load on the reader). The
@@ -693,6 +694,7 @@ function AudioStatusBridge({ player, timestamps, onPlayingChange, onVerseChange 
   onPlayingChange: (playing: boolean) => void;
   onVerseChange: (verse: number | null) => void;
 }) {
+  tallyRender('AudioStatusBridge');
   const status = useAudioPlayerStatus(player);
   const playing = !!status.playing;
   const verse = playing && timestamps ? verseAtTime(timestamps, status.currentTime || 0) : null;
@@ -702,6 +704,7 @@ function AudioStatusBridge({ player, timestamps, onPlayingChange, onVerseChange 
 }
 
 export default function BibleScreen() {
+  tallyRender('BibleScreen');
   // Per-section entrance animations (header / verse list) — see the two
   // <TabSection> wrappers below. The per-chapter scroll-to-top (line ~1040)
   // already lands the user at the top of the verse list when the chapter

@@ -418,3 +418,47 @@ index cc12c5d..f21dd9d 100644
    @DoNotStrip
    public void synchronouslyUpdateUIProps(int[] intBuffer, double[] doubleBuffer) {
      PrimitiveIterator.OfInt intIterator = Arrays.stream(intBuffer).iterator();
+diff --git a/node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.java b/node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.java
+index 1960228..5bae849 100644
+--- a/node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.java
++++ b/node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.java
+@@ -148,6 +148,30 @@ public class NodesManager implements EventDispatcherListener {
+     return mDrawPassDetector.isInDrawPass();
+   }
+ 
++  // HerBible patch (2026-09-12, Crashlytics bacaba93 / 1.6.2 (37), Android 10):
++  // an RN event can be dispatched synchronously from INSIDE an Android view-tree
++  // traversal — e.g. the activity is stopped, DecorView.setVisibility(INVISIBLE)
++  // walks the tree (ViewGroup.dispatchVisibilityChanged, child count captured
++  // up front), TextView.onVisibilityChanged ends the text-selection action mode,
++  // Selection.setSelection fires ReactEditText.onSelectionChanged, and RN
++  // dispatches topSelectionChange right there on the UI thread. The full
++  // performOperations() that used to run here flushes layout-animation requests
++  // and commits layout props, which mounts every pending React mutation — and a
++  // child removed from the ViewGroup being walked leaves a null slot behind:
++  // NullPointerException in dispatchVisibilityChanged. Same family upstream
++  // fixed for the draw pass (#9072/#9124, in 4.1.7) and for the event path by
++  // skipping the flush requests (#8459, 4.2.0). This is the draw-pass policy
++  // applied to the event path: non-layout props (transform/opacity/colors) are
++  // still applied synchronously so gesture-driven animations stay responsive,
++  // and layout props + layout-animation flushes wait for the next Choreographer
++  // frame, which never runs inside a traversal. Drop when we ship a Reanimated
++  // that carries #8459 or a stronger upstream guard.
++  private void performOperationsTriggeredByEvent() {
++    mDrawPassDetector.initialize();
++    performNonLayoutOperations();
++    startUpdatingOnAnimationFrame();
++  }
++
+   private void onAnimationFrame(long frameTimeNanos) {
+     UiThreadUtil.assertOnUiThread();
+ 
+@@ -217,7 +241,7 @@ public class NodesManager implements EventDispatcherListener {
+       // the UI thread.
+       if (UiThreadUtil.isOnUiThread()) {
+         handleEvent(event);
+-        performOperationsRespectingDrawPass();
++        performOperationsTriggeredByEvent();
+       } else {
+         String eventName = mCustomEventNamesResolver.resolveCustomEventName(event.getEventName());
+         int viewTag = event.getViewTag();

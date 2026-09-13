@@ -9,6 +9,7 @@ import { useUILanguage } from '../state/UILanguageContext';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import type { RootStackScreenProps } from '../navigation/types';
+import { tallyRender } from '../services/renderStorm';
 
 // A topic page: what the word means (intro), the questions people actually
 // ask about it, and the verses the tag library gathered — in that order, the
@@ -16,6 +17,7 @@ import type { RootStackScreenProps } from '../navigation/types';
 // list can run to 150 cards, so the screen IS the list (FlatList) and the
 // intro + questions ride in its header.
 export default function TopicGuideScreen({ navigation, route }: RootStackScreenProps<'TopicGuide'>) {
+  tallyRender('TopicGuideScreen');
   const { id } = route.params;
   const insets = useSafeAreaInsets();
   const t = useT();

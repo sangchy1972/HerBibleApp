@@ -27,6 +27,7 @@ import { useT } from '../i18n/useT';
 import { localeFor } from '../i18n/locale';
 import { useUILanguage } from '../state/UILanguageContext';
 import { logEvent } from '../services/firebase';
+import { tallyRender } from '../services/renderStorm';
 
 // Corpus-backed plan detail screen. Layout mirrors the demo PlanDetail
 // (the "Identity in Christ" placeholder inside PlanScreen.tsx) byte-for-
@@ -53,6 +54,7 @@ function HeroCover({ uri }: { uri: string }) {
 }
 
 export default function FeaturedPlanDetail({ route, navigation }: RootStackScreenProps<'FeaturedPlanDetail'>) {
+  tallyRender('FeaturedPlanDetail');
   const t = useT();
   const insets = useSafeAreaInsets();
   const { slug } = route.params;

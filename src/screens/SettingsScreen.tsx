@@ -14,6 +14,7 @@ import {
   getOverlayCardsEnabled, hydrateOverlayCardsEnabled, subscribeOverlayCardsEnabled,
 } from '../state/overlayCardsPrefs';
 import type { RootStackScreenProps } from '../navigation/types';
+import { tallyRender } from '../services/renderStorm';
 
 // The app's Settings hub. Was a "coming soon" toast on the Profile row; now a
 // real screen so that row leads somewhere. Notifications moved IN HERE (owner
@@ -23,6 +24,7 @@ import type { RootStackScreenProps } from '../navigation/types';
 // i18n keys — and the same row visuals as the Profile Account card so the two
 // read as one system.
 export default function SettingsScreen({ navigation }: RootStackScreenProps<'Settings'>) {
+  tallyRender('SettingsScreen');
   const insets = useSafeAreaInsets();
   const t = useT();
   const { current: currentTranslation } = useTranslation();

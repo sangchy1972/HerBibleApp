@@ -54,6 +54,7 @@ import { useUILanguage } from '../state/UILanguageContext';
 import { useBadges } from '../state/BadgesContext';
 import { localeFor } from '../i18n/locale';
 import type { TabScreenProps } from '../navigation/types';
+import { tallyRender } from '../services/renderStorm';
 
 const NOTO_REG = 'Lato_400Regular';   // Noto Sans SC no longer bundled; Latin → Lato, CJK → system font
 const NOTO_MED = 'Lato_400Regular';
@@ -521,6 +522,7 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
 }
 
 export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
+  tallyRender('PrayerScreen');
   // Scroll-to-top ONLY on a real tab-bar press — NOT on every focus. Returning
   // from a pushed screen (a plan detail, Streak, Gospel & Psalm) re-focuses
   // this tab WITHOUT a tab press, so the previous scroll offset is preserved

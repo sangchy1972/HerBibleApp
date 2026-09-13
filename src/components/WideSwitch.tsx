@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Pressable, Animated, StyleSheet, Easing, type ViewStyle } from 'react-native';
 import { ROSE } from '../constants/theme';
+import { tallyRender } from '../services/renderStorm';
 
 // A toggle whose pink track is intentionally larger than the platform default
 // while the white knob keeps the stock size — RN's built-in <Switch> scales the
@@ -27,6 +28,7 @@ interface Props {
 }
 
 export default function WideSwitch({ value, onValueChange, disabled, style }: Props) {
+  tallyRender('WideSwitch');
   // 0 = off, 1 = on. Drives both the track colour and the knob position so the
   // two stay in lockstep through the animation.
   const anim = useRef(new Animated.Value(value ? 1 : 0)).current;

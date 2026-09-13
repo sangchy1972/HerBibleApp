@@ -1849,6 +1849,77 @@ any library upgrade, re-verify the patch still applies (patch-package fails the
 EAS build loudly if not — re-cut it against the new sources, or drop it if
 upstream guards the draw path).
 
+### Crash 2026-09-09 (1.6.2 (37), Android 10) — `NullPointerException` in `ViewGroup.dispatchVisibilityChanged` at activity stop
+Main thread, `ActivityThread.handleStopActivity → updateVisibility → DecorView.setVisibility(INVISIBLE)`,
+eight nested `ViewGroup.dispatchVisibilityChanged` frames, then `children[i]` is null.
+`ViewGroup`'s own bookkeeping cannot leave a null inside `mChildrenCount` — the
+walk captures `count` up front, so the only way to hit a null is a child being
+REMOVED from the group while the walk is inside it (re-entrancy), and the walk
+only calls `onVisibilityChanged`. Receipts: every RN-ecosystem Android source in
+node_modules plus the cached AARs (react-android, fresco, lottie, viewpager2,
+recyclerview, material, appcompat — `javap -p` on the hits) were scanned for
+visibility overrides; the only one in our tree is Fresco's `DraweeView`, which
+merely forwards `Drawable.setVisible` (RN enables its legacy handling). The
+re-entrant mutator is therefore reanimated: `NodesManager.onEventDispatch` runs
+`performOperations()` synchronously on the UI thread for EVERY RN event, and a
+full performOperations flushes layout-animation requests (`notifyDelegatesOfUpdates`
+→ mounts every pending React mutation) and commits layout props. An event that
+fires inside the walk — `TextView.onVisibilityChanged → stopTextActionMode →
+Selection.setSelection → ReactEditText.onSelectionChanged → topSelectionChange`
+while a text selection is active (the session had a `magnifier pixel copy` thread,
+i.e. she had been dragging a selection handle) — is enough. Same upstream family
+as reanimated #8422 (exiting prop → null child in `dispatchGetDisplayList`),
+#8907 (dup), #8459 (4.2.0: skip the flush requests when performOperations is
+event-triggered) and #9072/#9124 (4.3.0 / 4.1.7: detect the draw pass and defer
+layout updates to the next frame). 4.1.7 ships the draw-pass half only.
+FIXED (1.6.3) two ways: every `exiting` prop is gone and the root carries
+`<LayoutAnimationConfig skipExiting>` (the canonical #8422 trigger), and
+`patches/react-native-reanimated+4.1.7.patch` now also rewrites
+`NodesManager.onEventDispatch` to apply the draw-pass policy on the event path —
+`performNonLayoutOperations()` (transform/opacity/colours stay synchronous, so
+gestures keep their responsiveness) + `startUpdatingOnAnimationFrame()`, so
+layout props and layout-animation flushes run on the next Choreographer frame,
+which never executes inside a traversal. Java-only, built from primitives 4.1.7
+already has; `:react-native-reanimated:compileReleaseJavaWithJavac` green locally
+2026-09-12. Drop the hunk when a reanimated we can ship carries #8459 or a
+stronger guard. Verification: no `dispatchVisibilityChanged` /
+`dispatchGetDisplayList` / `dispatchAttachedToWindow` NPE on 1.6.3+ in Crashlytics.
+
+### Crash 2026-09-11 (1.6.2 (37), Android) — JS `Maximum update depth exceeded` thrown from RN Animated's completion callback
+Symbolicated exactly (method below), all eight frames: React `getRootForUpdatedFiber
+← enqueueConcurrentHookUpdate ← dispatchReducerAction ← createAnimatedPropsHook.js:144
+(scheduleUpdate "to synchronise Fiber and Shadow tree") ← AnimatedProps.update ←
+Animation.js:166 (the native-driver `startAnimatingNode` completion callback)`. That
+is RN's own `TouchableOpacity` press fade (or the tab bar's hide/show) finishing —
+the only native-driven `Animated` in the app — and it is the MESSENGER, not the
+loop: React's guard throws from whichever dispatch comes next once fifty
+consecutive commits have each ended with another update already pending. In the
+shipped React 19.1 that counter only climbs across a cascade that yields between
+iterations (a render-phase update to another component during a default-lane
+render, or a layout-effect ⇄ passive-effect ping-pong); a plain effect loop never
+trips it and a synchronous layout-effect loop throws from inside itself. Two AST
+passes over all 295 source files (direct render bodies; then useMemo/useState
+initialisers, array callbacks, IIFEs, render props and helpers invoked from
+render) found no render-phase state update and no layout-effect / componentDidUpdate
+setState in src; the 190 functions called during render are all selectors and
+formatters. So the storm's owner is still unnamed — the crash report carries no
+stack for it. SHIPPED (1.6.3): `services/renderStorm.ts` tallies renders of the
+heavy screens and every audio leaf, and `services/crashDiagnostics.ts` wraps RN's
+global handler so the next occurrence stamps `render_storm_3s` (busiest components
+in the last three seconds) on the Crashlytics report next to `last_screen`. The
+session's JS thread was inside `expo-audio`'s `AudioPlayer` constructor with
+ExoPlayer streaming from `audio.everlandapps.com` — she was in narration, mid
+chapter/verse change — so the first suspects are BibleScreen, BibleAudioPlayer,
+AudioStatusBridge, AudioMiniHost/PlayingProbe and PrayerFlow's NarratedBody; all
+are instrumented. Do NOT paper over it with a global-handler swallow: the loop
+would keep spinning the JS thread. Symbolication method (works because Hermes
+stack offsets are virtual bytecode offsets, independent of string contents):
+`git worktree add <dir> <release commit>`, symlink node_modules, copy `.env.local`,
+`expo export:embed --platform android --dev false --minify false`, `hermesc -w
+-emit-binary -O -output-source-map`, `compose-source-maps.js`, then
+`metro-symbolicate` over lines rewritten as `at fn (index.android.bundle:1:<col>)`.
+A 1.6.2 (37) rebuild mapped every frame on the first try.
+
 ---
 
 ## 12b. Email Worker — `workers/herbible-email/` (started 2026-09-05)

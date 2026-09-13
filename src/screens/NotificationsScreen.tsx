@@ -9,6 +9,7 @@ import TimePickerSheet from '../components/TimePickerSheet';
 import WideSwitch from '../components/WideSwitch';
 import { useT } from '../i18n/useT';
 import type { RootStackScreenProps } from '../navigation/types';
+import { tallyRender } from '../services/renderStorm';
 
 // Quiz section removed 2026-05-22 — feature not yet implemented; reviewer-
 // safe to hide until the actual quiz flow ships. Restore between morning
@@ -20,6 +21,7 @@ const SECTIONS: { key: NotifKey; titleKey: string }[] = [
 ];
 
 export default function NotificationsScreen({ navigation }: RootStackScreenProps<'Notifications'>) {
+  tallyRender('NotificationsScreen');
   const insets = useSafeAreaInsets();
   const { settings, setEnabled, setSchedule } = useNotifications();
   const [editing, setEditing] = useState<NotifKey | null>(null);

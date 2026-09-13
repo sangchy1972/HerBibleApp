@@ -11,6 +11,7 @@ import notifee, { EventType } from '@notifee/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { PENDING_ROUTE_KEY } from './src/services/pendingNotifRoute';
+import { installCrashDiagnostics } from './src/services/crashDiagnostics';
 
 import App from './App';
 import { widgetTaskHandler } from './widgets/widget-task-handler';
@@ -18,6 +19,10 @@ import { widgetTaskHandler } from './widgets/widget-task-handler';
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
 // It also ensures that whether you load the app in Expo Go or in a native build,
 // the environment is set up appropriately.
+// Fatal-error context for Crashlytics (render-storm key for React's
+// update-depth guard) — wraps RN's global handler, which already exists here.
+installCrashDiagnostics();
+
 registerRootComponent(App);
 
 // Register the Android home-screen widget handler. Android invokes our

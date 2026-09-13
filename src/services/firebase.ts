@@ -92,3 +92,14 @@ export function setCrashScreen(screen: string): void {
     crashlyticsMod().log(`screen: ${screen}`);
   } catch {}
 }
+
+// One custom key + breadcrumb for the crash report that is about to be
+// written. Used by crashDiagnostics.ts from inside the global error handler,
+// so it must stay synchronous and silent.
+export function stampCrashKey(key: string, value: string): void {
+  try {
+    if (!crashlyticsMod) return;
+    crashlyticsMod().setAttribute(key, value);
+    crashlyticsMod().log(`${key}: ${value}`);
+  } catch {}
+}

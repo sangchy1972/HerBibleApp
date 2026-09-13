@@ -6,10 +6,12 @@ import PlanScreen from '../screens/PlanScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import TabBar from '../components/shared/TabBar';
 import type { TabParamList } from './types';
+import { tallyRender } from '../services/renderStorm';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
 export default function TabNavigator() {
+  tallyRender('TabNavigator');
   return (
     <Tab.Navigator
       tabBar={(props) => <TabBar {...props} />}

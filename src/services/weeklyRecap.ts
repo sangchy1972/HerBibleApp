@@ -7,9 +7,11 @@
 //   • Reading = chapters marked completed (a dated counter; no minutes).
 //   • Deltas vs the week before are part of the stats; a user whose previous
 //     week has no data gets a "fresh start" (null) delta, never "-0".
-//   • Re-prompt rules: at most 1 sheet show per day, at most 3 shows per
-//     recap week; once the user opens the flow (or the week rolls over) it
-//     never shows again. Missed = gone — no archive.
+//   • Prompt rule (owner 2026-09-13, replacing the 1/day-3/week cadence): the
+//     unlock sheet shows ONCE per recap week — on her first eligible open of
+//     week W, whichever day that is — and is then gone for the week whether
+//     she opened the flow or closed the sheet. Week rolls over = gone forever,
+//     no archive. (The old three-shows rule read as "it keeps showing".)
 //
 // Everything here is pure and injected so jest can walk calendars freely;
 // the contexts adapt their stores into WeekInput at the call site.
@@ -178,7 +180,7 @@ export interface RecapPromptState {
 
 export const EMPTY_PROMPT_STATE: RecapPromptState = { weekStart: '', shownOn: [], opened: false };
 
-export const MAX_SHOWS_PER_WEEK = 3;
+export const MAX_SHOWS_PER_WEEK = 1;
 export const MIN_ACCOUNT_AGE_DAYS = 3;
 
 /** Normalize stored state to the recap week current at `todayYmd` — a rolled
@@ -196,8 +198,8 @@ export function shouldPromptRecap(args: {
 }): boolean {
   const { state, todayYmd, firstLaunchYmd } = args;
   if (state.opened) return false;
-  if (state.shownOn.length >= MAX_SHOWS_PER_WEEK) return false;
-  if (state.shownOn.includes(todayYmd)) return false;      // 1 per day
+  if (state.shownOn.length >= MAX_SHOWS_PER_WEEK) return false;   // once per recap week
+  if (state.shownOn.includes(todayYmd)) return false;      // (and never twice a day)
   if (!firstLaunchYmd) return false;                       // not hydrated yet — never guess
   // New-user exemption: under 3 days since first open, no recap yet.
   // Rounded: local-midnight differences across a DST change come out as

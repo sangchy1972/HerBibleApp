@@ -125,7 +125,7 @@ describe('resolvePersona order', () => {
   });
 });
 
-describe('prompt eligibility (1/day, 3/week, opened kills, new-user exempt)', () => {
+describe('prompt eligibility (once per recap week, opened kills, new-user exempt)', () => {
   const base = { firstLaunchYmd: '2026-08-01' };
 
   test('fresh week resets stored state', () => {
@@ -134,21 +134,25 @@ describe('prompt eligibility (1/day, 3/week, opened kills, new-user exempt)', ()
     expect(s).toEqual({ weekStart: '2026-08-30', shownOn: [], opened: false });
   });
 
-  test('eligible on a clean day; blocked same day after a show', () => {
+  test('eligible on a clean day; one show is the week (owner 2026-09-13)', () => {
     let s = promptStateFor(null, SUN);
     expect(shouldPromptRecap({ state: s, todayYmd: SUN, ...base })).toBe(true);
     s = markPromptShown(s, SUN);
+    expect(s.shownOn).toHaveLength(MAX_SHOWS_PER_WEEK);
     expect(shouldPromptRecap({ state: s, todayYmd: SUN, ...base })).toBe(false);
-    expect(shouldPromptRecap({ state: s, todayYmd: '2026-09-07', ...base })).toBe(true);
+    // closed without opening → still not again this week
+    expect(shouldPromptRecap({ state: s, todayYmd: '2026-09-07', ...base })).toBe(false);
+    expect(shouldPromptRecap({ state: s, todayYmd: '2026-09-12', ...base })).toBe(false);
+    // the next Sunday rolls the week → eligible again
+    expect(shouldPromptRecap({ state: promptStateFor(s, '2026-09-13'), todayYmd: '2026-09-13', ...base })).toBe(true);
   });
 
-  test('third show exhausts the week', () => {
-    let s = promptStateFor(null, SUN);
-    s = markPromptShown(s, '2026-09-06');
-    s = markPromptShown(s, '2026-09-07');
-    s = markPromptShown(s, '2026-09-08');
-    expect(s.shownOn).toHaveLength(MAX_SHOWS_PER_WEEK);
-    expect(shouldPromptRecap({ state: s, todayYmd: '2026-09-09', ...base })).toBe(false);
+  test('a week she never opened the app in is simply gone; her first open of the new week shows it', () => {
+    const missed = promptStateFor(null, '2026-09-06');              // week of Sep 6, never shown
+    const s = promptStateFor(missed, '2026-09-16');                  // first open on Wed Sep 16
+    expect(s).toEqual({ weekStart: '2026-09-06', shownOn: [], opened: false });
+    expect(coveredWeekOf('2026-09-16')).toEqual({ start: '2026-09-06', end: '2026-09-12' });
+    expect(shouldPromptRecap({ state: s, todayYmd: '2026-09-16', ...base })).toBe(true);
   });
 
   test('opening the flow silences the rest of the week', () => {

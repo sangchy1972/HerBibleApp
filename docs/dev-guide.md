@@ -850,8 +850,11 @@ PlanScreen is the reference implementation.
 - **Weekly Recap** (`components/recap/`, `services/weeklyRecap.ts`, 2026-09-05):
   Sunday-start weeks; the recap seen during week W covers all of W-1 — pure,
   jest-covered calendar/aggregation/persona logic in the service. Prompt
-  gating: <3-day accounts exempt, 1 show/day, 3/week, opened-or-rolled = gone
-  forever (no archive). Nudge priority 8 (`weeklyRecap`, ignoresBudget) — the
+  gating: <3-day accounts exempt; the unlock sheet shows ONCE per recap week
+  (owner 2026-09-13 — the original 1/day-3/week cadence re-showed a closed
+  sheet on the next two days and read as "it keeps showing"), on her first
+  eligible open of the week whichever day that is; shown, opened or rolled =
+  gone forever (no archive). Nudge priority 8 (`weeklyRecap`, ignoresBudget) — the
   highest after the once-ever first-run tour. Data is REAL: prayer DayRecords,
   activity dates, quiz history, and ReadChapters' NEW `dailyCounts` (ymd →
   chapters completed, rolling 35 days — counts only accrue from the build that

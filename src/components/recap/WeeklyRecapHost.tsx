@@ -20,7 +20,7 @@ import {
 import WeeklyRecapFlow from './WeeklyRecapFlow';
 
 // Weekly Recap host (owner spec 2026-09-05). Owns the whole lifecycle:
-//   eligibility (1/day, 3/week, opened-kills, new-user <3d exempt)
+//   eligibility (once per recap week — shown = done, opened or not; new-user <3d exempt)
 //   → coordinator slot (priority 8 — above every reward and ask; only the
 //     once-ever first-run tour outranks it, and the two can't collide because
 //     new users are exempt here)
@@ -96,7 +96,7 @@ export default function WeeklyRecapHost() {
   // (or on top of) it.
   useSheetSurface(flowUp);
 
-  // Burn today's show the moment the sheet actually renders (1/day, 3/week).
+  // Burn the week's one show the moment the sheet actually renders.
   const burnedRef = useRef(false);
   useEffect(() => {
     if (!granted || burnedRef.current || !stateRef.current) return;

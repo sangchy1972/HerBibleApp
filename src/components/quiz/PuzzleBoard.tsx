@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import ResilientImage from '../shared/ResilientImage';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withDelay, Easing,
 } from 'react-native-reanimated';
@@ -107,21 +108,23 @@ export default function PuzzleBoard({
     <View style={{ width: w }}>
       <View style={[styles.board, { width: w, height: h }]}>
         {showArt ? (
-          <Image
+          <ResilientImage
             source={src}
             style={{ width: w, height: h }}
             resizeMode="cover"
-            onError={() => setFailed(true)}
+            onFinalError={() => setFailed(true)}
             accessibilityIgnoresInvertColors
           />
         ) : (
           // Probe: warms the cache and reports the fetch outcome while the
-          // board shows its neutral base.
-          <Image
+          // board shows its neutral base. Retries on its own (owner 2026-09-13:
+          // one missed fetch used to leave the board blank until the next
+          // painting) — `failed` now means every attempt was spent.
+          <ResilientImage
             source={src}
             style={styles.probe}
             onLoad={() => setLoaded(true)}
-            onError={() => setFailed(true)}
+            onFinalError={() => setFailed(true)}
             accessibilityIgnoresInvertColors
           />
         )}

@@ -89,6 +89,18 @@ async function prefetchPlanDetails(
   }
 }
 
+// Phase 5 — the puzzle painting she is filling in (and the next one), full
+// size + collection thumbnail. ~200 KB each, sequential. Owner 2026-09-13: the
+// painting must be on the phone before she earns a tile — the board used to
+// make its first request the moment the reward screen mounted, and one missed
+// fetch on a cold proxy left it blank. Never throws.
+export async function prefetchPuzzleArt(urls: readonly string[]): Promise<void> {
+  for (const url of urls) {
+    try { await Image.prefetch(url); } catch {}
+    await sleep(60);
+  }
+}
+
 export interface AudioPrefetchInput {
   todayDay: number;
   uiLang: string;

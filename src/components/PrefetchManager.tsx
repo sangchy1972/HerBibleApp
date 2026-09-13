@@ -4,7 +4,10 @@ import { useUILanguage } from '../state/UILanguageContext';
 import { useDailyVerses } from '../state/DailyVersesContext';
 import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
-import { runAudioPrefetch, runSecondaryPrefetch } from '../services/startupPrefetch';
+import { runAudioPrefetch, runSecondaryPrefetch, prefetchPuzzleArt } from '../services/startupPrefetch';
+import { useQuiz } from '../state/QuizContext';
+import { puzzleView } from '../state/quizProgress';
+import { QUIZ_ART_COUNT, LAST_ART_TILES, FIRST_ART_ID, artworkAt, artUrl, artThumbUrl } from '../constants/quizArt';
 
 // Quietly warms the content the user is bound to reach soon (prayer-flow
 // narration + timestamps, plan covers + detail bodies) so slow-network users
@@ -35,12 +38,16 @@ const AUDIO_DEFER_MS = 400;
 // WAVE B (secondary) — well past first render, so plan covers/details never
 // compete with the launch frame, SDK init, or the audio warm-up.
 const SECONDARY_DEFER_MS = 1200;
+// WAVE C (puzzle art) — after the secondary wave has had its turn; also re-runs
+// the moment a painting is finished so the next board is already on disk.
+const PUZZLE_DEFER_MS = 2600;
 
 export default function PrefetchManager({ appReady }: { appReady: boolean }) {
   const { lang } = useUILanguage();
   const { todayDay } = useDailyVerses();
   const { summary, loadPlan } = useFeaturedPlans();
   const { loaded: backgroundsLoaded } = usePrayerBackgrounds();
+  const { progress: quizProgress } = useQuiz();
 
   // ── WAVE A: today's prayer narration — as early as the splash screen ───────
   // Gated ONLY on today's verse + language (available very early), NOT on
@@ -87,6 +94,29 @@ export default function PrefetchManager({ appReady }: { appReady: boolean }) {
       if (secondaryTimer.current) clearTimeout(secondaryTimer.current);
     };
   }, [appReady, backgroundsLoaded, summary, lang, loadPlan]);
+
+  // ── WAVE C: the puzzle painting in progress + the next one ─────────────────
+  // Keyed on the painting index, not the language: the files are the same in
+  // every language, and finishing a painting must warm the next board at once.
+  // The bundled first painting has nothing to fetch.
+  const paintingIndex = puzzleView(quizProgress.completedSets, QUIZ_ART_COUNT, LAST_ART_TILES).paintingIndex;
+  const puzzleDone = useRef<Set<number>>(new Set());
+  useEffect(() => {
+    if (!appReady || !backgroundsLoaded) return;
+    if (puzzleDone.current.has(paintingIndex)) return;
+    puzzleDone.current.add(paintingIndex);
+    const urls: string[] = [];
+    for (const i of [paintingIndex, paintingIndex + 1]) {
+      if (i < 0 || i >= QUIZ_ART_COUNT) continue;
+      const art = artworkAt(i);
+      if (art.id === FIRST_ART_ID) continue;
+      urls.push(artUrl(art), artThumbUrl(art));
+    }
+    if (urls.length === 0) return;
+    let cancelled = false;
+    const t = setTimeout(() => { if (!cancelled) void prefetchPuzzleArt(urls); }, PUZZLE_DEFER_MS);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [appReady, backgroundsLoaded, paintingIndex]);
 
   return null;
 }

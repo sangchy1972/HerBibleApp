@@ -1,7 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, Image, useWindowDimensions, BackHandler,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions, BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import { BG, TXT, TXTSUB, INK_06, ROSE, BTN_RADIUS, FONTS, P } from '../constants/theme';
@@ -17,6 +15,7 @@ import PuzzleBoard from '../components/quiz/PuzzleBoard';
 import PaintingShareArt, { PAINTING_SHARE_WIDTH } from '../components/quiz/PaintingShareArt';
 import { shareCard, saveCard } from '../services/cardShare';
 import type { RootStackScreenProps } from '../navigation/types';
+import ResilientImage from '../components/shared/ResilientImage';
 
 // Every painting the quiz has earned, plus the one in progress.
 //
@@ -143,7 +142,7 @@ export default function PuzzleCollectionScreen({ navigation }: RootStackScreenPr
                 accessibilityRole="button"
                 accessibilityLabel={`${artTitle(a, lang)}, ${artArtist(a, lang)}`}
               >
-                <Image
+                <ResilientImage
                   source={artThumbSource(a)}
                   style={[styles.thumb, { width: thumb, height: Math.round(thumb / (a.aspect || 1)) }]}
                   resizeMode="cover"
@@ -222,7 +221,7 @@ function PaintingDetail({ art, onClose }: { art: QuizArtwork; onClose: () => voi
 
       {/* Shown WHOLE, with no seams. The jigsaw is how she earned it, not what
           it is. */}
-      <Image
+      <ResilientImage
         source={artSource(art)}
         style={{ width: w, height: Math.round(w / (art.aspect || 1)), borderRadius: 12 }}
         resizeMode="cover"

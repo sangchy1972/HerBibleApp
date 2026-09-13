@@ -544,6 +544,19 @@ BillingClient and binding to the Play Store service. On a slow device that blew 
   served — except while a mystery draw is owed, since the full screen is the only route
   to that overlay.
 - The card owns its own outer spacing, so "hidden" really means zero height.
+- **Puzzle art never gives up on one fetch** (owner 2026-09-13: the painting sat
+  blank on the phone while the same file saved fine). All 33 paintings live at
+  `quiz.everlandapps.com/v1/art/{full,thumb}/<id>.jpg` — probed 66/66 present,
+  no user-agent or bot rules in the way; what fails is the single request RN's
+  `<Image>` makes on a cold proxy/edge miss, and `PuzzleBoard`'s `failed` then
+  stuck until the next painting. `components/shared/ResilientImage` (board probe
+  + board art, collection thumbs + detail) retries 1.2 s / 3.5 s / 8 s, once more
+  on foreground, cache-busting `?retry=` from the third try; `failed` now means
+  every attempt was spent. And `PrefetchManager` wave C warms the painting in
+  progress + the next one (full + thumb, ~200 KB each) 2.6 s after the secondary
+  wave and again whenever a painting is finished, so the reward board is
+  normally served from cache. Ads are not the yardstick: the ad SDK retries and
+  caches on its own; our images had neither until now.
 
 ### The mystery-earn ceremony (owner 2026-08-14)
 The set that fills the bar no longer jumps to the "unlocked" pill. Sequence, ≈3 s felt:

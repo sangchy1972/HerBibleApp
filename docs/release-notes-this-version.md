@@ -1,191 +1,176 @@
-# Release Notes — v1.6.2（7 语种 · 每条 ≤500 字符）
+# Release Notes — v1.6.3（7 语种 · 每条 ≤500 字符）
 
 > 面向用户、商店「新功能/更新说明」字段用。
 > 不提广告/ATT/同意弹窗顺序/崩溃修复等技术项——只说用户看得见的改进。
 >
-> 1.6.1 只打了 iOS 包（审核申诉用），两店都没有同步上架，所以本版把 1.6.1 的内容一并带上：
-> TouchPoints 主题（161 个，90 个有问答）、每日经文 120 天、周回顾、心情打卡改版、
-> 主页横幅与排版统一、可选邮件提醒。TouchPoints 是本版的头条。
+> 1.6.3 = 1.6.2 之后主线的全部改动（owner 2026-09-13：「所有改动都进 1.6.3」）：
+> 个人页的活动日记、主页 Gospel & Psalm 读经计划板块、每日经文 180 天、
+> 每周卡片每周一次、拼图与背景图稳定显示、邮件里的链接直达计划。
 >
-> **两个商店的差异只有一条**：主屏小组件那一句仍是 Android 独有——
-> App Store Connect 用「App Store 版正文」；Google Play 用最下面的
-> 「Play Console 粘贴版」（已带 `<lang>` 标签、已包含小组件那一句）。
+> 本版两个商店文案相同（1.6.2 的小组件行已在 Play 上架过，不再重复），
+> Play Console 用最下面的粘贴版（带 `<lang>` 标签）。
 >
-> 语气沿用前几版：第二人称、温和、不用营销词。中文用「妳」。每段都数过字数，Play 版含小组件行仍 ≤500。
+> 语气沿用前几版：第二人称、温和、不用营销词。中文用「妳」。每段都数过字数，≤500。
 
 ---
 
-## 🇺🇸 English (U.S.) — App Store 版正文
+## 🇺🇸 English (U.S.)
 ```
-Something to wonder about.
+Your days, kept.
 
-• TouchPoints: 161 topics, 90 with questions and answers, every one with its verses — tap “I’m wondering about…” at home
-• Daily verses now run 120 days without repeating
-• Weekly Recap every Sunday, with a card to share
-• Mood check-in: nine faces, one tap, a verse for where you are
-• A calmer home screen; Gospel & Psalm with the day’s artwork
-• Optional email reminders, managed in your profile
+• Activity on your profile is now a diary: prayers, your flame, moods, chapters read, plan days, quizzes and badges, day by day — tap “See all”
+• Gospel & Psalm is now the 89-Day Gospel & Psalm Reading Plan on your home screen, with the day’s artwork
+• Daily verses now run 180 days without repeating
+• Your weekly card arrives once, on your first visit of the week
+• Puzzle paintings and verse backgrounds now load reliably
+• Links in our emails open the exact plan
 ```
-Play 追加行：`• Home-screen widget: our icon, larger text`
 
 ## 🇨🇳 简体中文
 ```
-心里有个念头，来这里找找。
+妳的每一天，都记着。
 
-• TouchPoints：161 个主题——忧虑、饶恕、呼召……每个都配好了经文，其中 90 个有问有答。在主页点「我在想……」
-• 每日经文扩展到 120 天，不再重复
-• 每周回顾：每个周日看一眼妳读过的日子、读完的章节、获得的徽章，还有一张可以分享的卡片
-• 全新心情打卡：九张小脸，轻轻一点，一句经文来到妳所在的地方
-• 主页更安静了，Gospel & Psalm 以当天的画迎接妳
-• 可选的邮件提醒，随时可在个人页管理
+• 个人页的「活动」变成了日记：祷告、火焰、心情、读完的章节、计划进度、小测和徽章，按天排好——点「查看全部」
+• 主页的 Gospel & Psalm 现在是「福音与诗篇 89 天读经计划」板块，配着当天的画
+• 每日经文扩展到 180 天，不再重复
+• 每周卡片一周只来一次，在妳本周第一次打开时
+• 拼图的画和经文的背景图现在都能稳稳显示
+• 邮件里的链接会直接打开那个计划
 ```
-Play 追加行：`• 主屏小组件换上了我们的图标，文字更大更清晰`
 
 ## 🇭🇰 繁體中文
 ```
-心裡有個念頭，來這裡找找。
+妳的每一天，都記著。
 
-• TouchPoints：161 個主題——憂慮、饒恕、呼召……每個都配好了經文，其中 90 個有問有答。在主頁點「我在想……」
-• 每日經文擴展到 120 天，不再重複
-• 每週回顧：每個週日看一眼妳讀過的日子、讀完的章節、獲得的徽章，還有一張可以分享的卡片
-• 全新心情打卡：九張小臉，輕輕一點，一句經文來到妳所在的地方
-• 主頁更安靜了，Gospel & Psalm 以當天的畫迎接妳
-• 可選的郵件提醒，隨時可在個人頁管理
+• 個人頁的「活動」變成了日記：禱告、火焰、心情、讀完的章節、計劃進度、小測和徽章，按天排好——點「查看全部」
+• 主頁的 Gospel & Psalm 現在是「福音與詩篇 89 天讀經計劃」板塊，配著當天的畫
+• 每日經文擴展到 180 天，不再重複
+• 每週卡片一週只來一次，在妳本週第一次打開時
+• 拼圖的畫和經文的背景圖現在都能穩穩顯示
+• 郵件裡的連結會直接打開那個計劃
 ```
-Play 追加行：`• 主屏小組件換上了我們的圖標，文字更大更清晰`
 
 ## 🇩🇪 Deutsch
 ```
-Etwas, worüber du nachdenkst.
+Deine Tage, festgehalten.
 
-• TouchPoints: 161 Themen, 90 mit Fragen und Antworten, alle mit Versen — „Ich frage mich …“ auf dem Startbildschirm
-• Tagesverse für 120 Tage, ohne Wiederholung
-• Wochenrückblick jeden Sonntag, mit einer Karte zum Teilen
-• Stimmungs-Check-in: neun Gesichter, ein Tipp, ein Vers für dich
-• Ruhigerer Startbildschirm; Gospel & Psalm mit dem Bild des Tages
-• Optionale E-Mail-Erinnerungen, im Profil verwaltbar
+• Dein Profil führt jetzt ein Tagebuch: Gebete, Flamme, Stimmungen, gelesene Kapitel, Plantage, Quiz und Abzeichen, Tag für Tag — „Alle ansehen“
+• Gospel & Psalm ist jetzt der 89-Tage-Leseplan auf dem Startbildschirm, mit dem Bild des Tages
+• Tagesverse für 180 Tage, ohne Wiederholung
+• Deine Wochenkarte kommt einmal, beim ersten Öffnen der Woche
+• Puzzle-Gemälde und Vers-Hintergründe laden jetzt zuverlässig
+• Links in unseren E-Mails öffnen genau den Plan
 ```
-Play 追加行：`• Widget mit unserem Icon und größerer Schrift`
 
 ## 🇫🇷 Français
 ```
-Une question te trotte dans la tête ?
+Tes journées, gardées.
 
-• TouchPoints : 161 thèmes, 90 avec questions et réponses, chacun avec ses versets — touche « Je me demande… » à l’accueil
-• Versets du jour sur 120 jours, sans répétition
-• Bilan hebdo chaque dimanche, avec une carte à partager
-• Check-in d’humeur : neuf visages, un geste, un verset pour toi
-• Accueil plus apaisé ; Gospel & Psalm illustré chaque jour
-• Rappels par e-mail facultatifs, gérés depuis ton profil
+• Ton profil tient un journal : prières, flamme, humeurs, chapitres lus, jours de plan, quiz et badges, jour par jour — « Tout voir »
+• Gospel & Psaume devient le plan de lecture de 89 jours sur l’accueil, avec l’image du jour
+• Versets du jour sur 180 jours, sans répétition
+• Ta carte de la semaine arrive une fois, à ta première visite
+• Tableaux du puzzle et fonds des versets s’affichent désormais sans faute
+• Les liens de nos e-mails ouvrent directement le plan
 ```
-Play 追加行：`• Widget : notre icône, texte plus grand`
 
 ## 🇪🇸 Español
 ```
-Algo que te ronda la cabeza.
+Tus días, guardados.
 
-• TouchPoints: 161 temas, 90 con preguntas y respuestas, cada uno con sus versículos — toca «Me pregunto…» en el inicio
-• Versículos diarios para 120 días, sin repetirse
-• Resumen semanal cada domingo, con una tarjeta para compartir
-• Registro de ánimo: nueve caritas, un toque, un versículo
-• Un inicio más sereno; Gospel & Psalm con la ilustración del día
-• Recordatorios por correo opcionales, desde tu perfil
+• Tu perfil lleva ahora un diario: oraciones, llama, ánimos, capítulos leídos, días de plan, quizzes e insignias, día a día — «Ver todo»
+• Gospel & Psalm es ahora el plan de lectura de 89 días en tu inicio, con la ilustración del día
+• Versículos diarios para 180 días, sin repetirse
+• Tu tarjeta semanal llega una sola vez, en tu primera visita
+• Pinturas del puzle y fondos de versículos ya cargan sin fallos
+• Los enlaces de nuestros correos abren justo ese plan
 ```
-Play 追加行：`• Widget con nuestro ícono y texto más grande`
 
 ## 🇧🇷 Português
 ```
-Algo que não sai da sua cabeça?
+Seus dias, guardados.
 
-• TouchPoints: 161 temas, 90 com perguntas e respostas, todos com versículos — “Estou pensando em…” na tela inicial
-• Versículos diários para 120 dias, sem repetir
-• Resumo semanal todo domingo, com um cartão para compartilhar
-• Registro de humor: nove carinhas, um toque, um versículo
-• Tela inicial mais serena; Gospel & Psalm com a arte do dia
-• Lembretes por e-mail opcionais, no seu perfil
+• Seu perfil agora tem um diário: orações, chama, humores, capítulos lidos, dias de plano, quizzes e insígnias, dia a dia — “Ver tudo”
+• Gospel & Psalm agora é o plano de leitura de 89 dias na tela inicial, com a arte do dia
+• Versículos diários para 180 dias, sem repetir
+• Seu cartão da semana chega uma vez só, na primeira visita da semana
+• Pinturas do quebra-cabeça e fundos dos versículos agora carregam sem falhar
+• Os links dos nossos e-mails abrem direto o plano
 ```
-Play 追加行：`• Widget com nosso ícone e texto maior`
 
 ---
 
-## Play Console 粘贴版（含小组件行，直接整段粘贴）
+## Play Console 粘贴版（直接整段粘贴）
 
 ```
 <en-US>
-Something to wonder about.
+Your days, kept.
 
-• TouchPoints: 161 topics, 90 with questions and answers, every one with its verses — tap “I’m wondering about…” at home
-• Daily verses now run 120 days without repeating
-• Weekly Recap every Sunday, with a card to share
-• Mood check-in: nine faces, one tap, a verse for where you are
-• A calmer home screen; Gospel & Psalm with the day’s artwork
-• Optional email reminders, managed in your profile
-• Home-screen widget: our icon, larger text
+• Activity on your profile is now a diary: prayers, your flame, moods, chapters read, plan days, quizzes and badges, day by day — tap “See all”
+• Gospel & Psalm is now the 89-Day Gospel & Psalm Reading Plan on your home screen, with the day’s artwork
+• Daily verses now run 180 days without repeating
+• Your weekly card arrives once, on your first visit of the week
+• Puzzle paintings and verse backgrounds now load reliably
+• Links in our emails open the exact plan
 </en-US>
 <zh-CN>
-心里有个念头，来这里找找。
+妳的每一天，都记着。
 
-• TouchPoints：161 个主题——忧虑、饶恕、呼召……每个都配好了经文，其中 90 个有问有答。在主页点「我在想……」
-• 每日经文扩展到 120 天，不再重复
-• 每周回顾：每个周日看一眼妳读过的日子、读完的章节、获得的徽章，还有一张可以分享的卡片
-• 全新心情打卡：九张小脸，轻轻一点，一句经文来到妳所在的地方
-• 主页更安静了，Gospel & Psalm 以当天的画迎接妳
-• 可选的邮件提醒，随时可在个人页管理
-• 主屏小组件换上了我们的图标，文字更大更清晰
+• 个人页的「活动」变成了日记：祷告、火焰、心情、读完的章节、计划进度、小测和徽章，按天排好——点「查看全部」
+• 主页的 Gospel & Psalm 现在是「福音与诗篇 89 天读经计划」板块，配着当天的画
+• 每日经文扩展到 180 天，不再重复
+• 每周卡片一周只来一次，在妳本周第一次打开时
+• 拼图的画和经文的背景图现在都能稳稳显示
+• 邮件里的链接会直接打开那个计划
 </zh-CN>
 <zh-TW>
-心裡有個念頭，來這裡找找。
+妳的每一天，都記著。
 
-• TouchPoints：161 個主題——憂慮、饒恕、呼召……每個都配好了經文，其中 90 個有問有答。在主頁點「我在想……」
-• 每日經文擴展到 120 天，不再重複
-• 每週回顧：每個週日看一眼妳讀過的日子、讀完的章節、獲得的徽章，還有一張可以分享的卡片
-• 全新心情打卡：九張小臉，輕輕一點，一句經文來到妳所在的地方
-• 主頁更安靜了，Gospel & Psalm 以當天的畫迎接妳
-• 可選的郵件提醒，隨時可在個人頁管理
-• 主屏小組件換上了我們的圖標，文字更大更清晰
+• 個人頁的「活動」變成了日記：禱告、火焰、心情、讀完的章節、計劃進度、小測和徽章，按天排好——點「查看全部」
+• 主頁的 Gospel & Psalm 現在是「福音與詩篇 89 天讀經計劃」板塊，配著當天的畫
+• 每日經文擴展到 180 天，不再重複
+• 每週卡片一週只來一次，在妳本週第一次打開時
+• 拼圖的畫和經文的背景圖現在都能穩穩顯示
+• 郵件裡的連結會直接打開那個計劃
 </zh-TW>
 <de-DE>
-Etwas, worüber du nachdenkst.
+Deine Tage, festgehalten.
 
-• TouchPoints: 161 Themen, 90 mit Fragen und Antworten, alle mit Versen — „Ich frage mich …“ auf dem Startbildschirm
-• Tagesverse für 120 Tage, ohne Wiederholung
-• Wochenrückblick jeden Sonntag, mit einer Karte zum Teilen
-• Stimmungs-Check-in: neun Gesichter, ein Tipp, ein Vers für dich
-• Ruhigerer Startbildschirm; Gospel & Psalm mit dem Bild des Tages
-• Optionale E-Mail-Erinnerungen, im Profil verwaltbar
-• Widget mit unserem Icon und größerer Schrift
+• Dein Profil führt jetzt ein Tagebuch: Gebete, Flamme, Stimmungen, gelesene Kapitel, Plantage, Quiz und Abzeichen, Tag für Tag — „Alle ansehen“
+• Gospel & Psalm ist jetzt der 89-Tage-Leseplan auf dem Startbildschirm, mit dem Bild des Tages
+• Tagesverse für 180 Tage, ohne Wiederholung
+• Deine Wochenkarte kommt einmal, beim ersten Öffnen der Woche
+• Puzzle-Gemälde und Vers-Hintergründe laden jetzt zuverlässig
+• Links in unseren E-Mails öffnen genau den Plan
 </de-DE>
 <fr-FR>
-Une question te trotte dans la tête ?
+Tes journées, gardées.
 
-• TouchPoints : 161 thèmes, 90 avec questions et réponses, chacun avec ses versets — touche « Je me demande… » à l’accueil
-• Versets du jour sur 120 jours, sans répétition
-• Bilan hebdo chaque dimanche, avec une carte à partager
-• Check-in d’humeur : neuf visages, un geste, un verset pour toi
-• Accueil plus apaisé ; Gospel & Psalm illustré chaque jour
-• Rappels par e-mail facultatifs, gérés depuis ton profil
-• Widget : notre icône, texte plus grand
+• Ton profil tient un journal : prières, flamme, humeurs, chapitres lus, jours de plan, quiz et badges, jour par jour — « Tout voir »
+• Gospel & Psaume devient le plan de lecture de 89 jours sur l’accueil, avec l’image du jour
+• Versets du jour sur 180 jours, sans répétition
+• Ta carte de la semaine arrive une fois, à ta première visite
+• Tableaux du puzzle et fonds des versets s’affichent désormais sans faute
+• Les liens de nos e-mails ouvrent directement le plan
 </fr-FR>
-<es-419>
-Algo que te ronda la cabeza.
+<es-ES>
+Tus días, guardados.
 
-• TouchPoints: 161 temas, 90 con preguntas y respuestas, cada uno con sus versículos — toca «Me pregunto…» en el inicio
-• Versículos diarios para 120 días, sin repetirse
-• Resumen semanal cada domingo, con una tarjeta para compartir
-• Registro de ánimo: nueve caritas, un toque, un versículo
-• Un inicio más sereno; Gospel & Psalm con la ilustración del día
-• Recordatorios por correo opcionales, desde tu perfil
-• Widget con nuestro ícono y texto más grande
-</es-419>
+• Tu perfil lleva ahora un diario: oraciones, llama, ánimos, capítulos leídos, días de plan, quizzes e insignias, día a día — «Ver todo»
+• Gospel & Psalm es ahora el plan de lectura de 89 días en tu inicio, con la ilustración del día
+• Versículos diarios para 180 días, sin repetirse
+• Tu tarjeta semanal llega una sola vez, en tu primera visita
+• Pinturas del puzle y fondos de versículos ya cargan sin fallos
+• Los enlaces de nuestros correos abren justo ese plan
+</es-ES>
 <pt-BR>
-Algo que não sai da sua cabeça?
+Seus dias, guardados.
 
-• TouchPoints: 161 temas, 90 com perguntas e respostas, todos com versículos — “Estou pensando em…” na tela inicial
-• Versículos diários para 120 dias, sem repetir
-• Resumo semanal todo domingo, com um cartão para compartilhar
-• Registro de humor: nove carinhas, um toque, um versículo
-• Tela inicial mais serena; Gospel & Psalm com a arte do dia
-• Lembretes por e-mail opcionais, no seu perfil
-• Widget com nosso ícone e texto maior
+• Seu perfil agora tem um diário: orações, chama, humores, capítulos lidos, dias de plano, quizzes e insígnias, dia a dia — “Ver tudo”
+• Gospel & Psalm agora é o plano de leitura de 89 dias na tela inicial, com a arte do dia
+• Versículos diários para 180 dias, sem repetir
+• Seu cartão da semana chega uma vez só, na primeira visita da semana
+• Pinturas do quebra-cabeça e fundos dos versículos agora carregam sem falhar
+• Os links dos nossos e-mails abrem direto o plano
 </pt-BR>
 ```

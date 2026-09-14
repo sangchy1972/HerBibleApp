@@ -1,35 +1,24 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { downloadFullTranslation, getDownloadState, fetchTranslationIndex, fetchChapter } from '../services/bibleService';
-import { CORPUS_CDN_BASE as CDN } from '../constants/corpus';
 import { useUILanguage } from './UILanguageContext';
 import { detectDeviceLanguage } from '../i18n/detectDeviceLanguage';
+import { EDITIONS, defaultEditionFor, isEditionId, type Edition, type EditionId, type LanguageCode } from '../constants/editions';
 
-export type LanguageCode = 'en' | 'zh-Hans' | 'zh-Hant' | 'de' | 'fr' | 'es' | 'pt';
-
-export interface Translation {
-  code: LanguageCode;
-  language: string;       // English-language name
-  nativeName: string;     // shown in picker
-  edition: string;        // Bible edition (KJV, 和合本, etc.)
-  source: string;         // recommended public-domain JSON source
-}
-
-export const TRANSLATIONS: Translation[] = [
-  { code: 'en',      language: 'English',              nativeName: 'English',      edition: 'King James Version 1769',  source: `${CDN}/en` },
-  { code: 'zh-Hans', language: 'Simplified Chinese',   nativeName: '简体中文',       edition: '圣经和合本 1919（简体）',     source: `${CDN}/zh-Hans` },
-  { code: 'zh-Hant', language: 'Traditional Chinese',  nativeName: '繁體中文',       edition: '聖經和合本 1919（繁體）',     source: `${CDN}/zh-Hant` },
-  { code: 'de',      language: 'German',               nativeName: 'Deutsch',      edition: 'Lutherbibel 1912',          source: `${CDN}/de` },
-  { code: 'fr',      language: 'French',               nativeName: 'Français',     edition: 'Louis Segond 1910',         source: `${CDN}/fr` },
-  { code: 'es',      language: 'Spanish',              nativeName: 'Español',      edition: 'Reina-Valera 1909',         source: `${CDN}/es` },
-  { code: 'pt',      language: 'Portuguese',           nativeName: 'Português',    edition: 'João Ferreira de Almeida',  source: `${CDN}/pt` },
-];
+// Since 2026-09-14 a "translation" is an EDITION (constants/editions.ts): one
+// language can carry several texts (KJV or the Berean Standard Bible for
+// English, three Spanish texts, two Portuguese). `current.code` is still the
+// language — every consumer keyed by tongue keeps working — and `current.id`
+// is the edition, which is what the chapter cache and the CDN path key on.
+export type { LanguageCode, EditionId };
+export type Translation = Edition;
+export const TRANSLATIONS: readonly Translation[] = EDITIONS;
 
 // A translation being downloaded in the background that will become `current`
 // the moment its full download completes (auto-swap). Drives the progress row
 // in the Language sheet and the "still downloading" notice in the reader.
 export interface PendingDownload {
-  code: LanguageCode;
+  id: EditionId;
   fetched: number;
   total: number;
   paused: boolean;        // true → stopped by the user (or a network error); resumable
@@ -38,11 +27,18 @@ export interface PendingDownload {
 interface TranslationsState {
   current: Translation;
   pending: PendingDownload | null;
-  // Smart switch. If `code` is fully downloaded → swaps immediately. Otherwise
-  // keeps the current translation on screen, downloads `code` in the
+  // Smart switch. If `id` is fully downloaded → swaps immediately. Otherwise
+  // keeps the current translation on screen, downloads `id` in the
   // background, and auto-swaps when it completes. Re-selecting the active
-  // language cancels any in-flight switch.
-  setTranslation: (code: LanguageCode) => void;
+  // edition cancels any in-flight switch.
+  setTranslation: (id: EditionId) => void;
+  // The user picked an edition in the Bible-versions sheet: remembered per
+  // language, so switching the UI language later lands on her choice again.
+  chooseEdition: (id: EditionId) => void;
+  // Which edition a language opens with: her remembered pick, else the one
+  // already on screen if it is that language, else the language's default
+  // (the modern text where one exists — constants/editions.ts).
+  editionForLanguage: (code: LanguageCode) => EditionId;
   // Pause / resume the in-flight background download (e.g. to avoid burning
   // mobile data). Resume continues from where it left off (downloads are
   // idempotent — already-cached chapters are skipped).
@@ -56,9 +52,14 @@ const TranslationsContext = createContext<TranslationsState | null>(null);
 // detector — the old NativeModules copy here defaulted everyone to KJV under
 // the new architecture). A persisted choice overrides on hydrate.
 
-// Last committed translation, persisted so the Bible stays in lockstep with
-// the chosen UI language across app launches.
+// Last committed edition id, persisted so the Bible stays in lockstep with
+// the chosen UI language across app launches. Values written before editions
+// existed are language codes — which are exactly the classic editions' ids,
+// so an existing reader keeps the text she had; only a fresh install lands on
+// a language's modern default.
 const CURRENT_KEY = 'bible:current-translation:v1';
+// Her edition pick per language ({ es: 'es-bes', … }); read alongside.
+const PREF_KEY = 'bible:edition-by-lang:v1';
 // Mirror of BibleScreen's last-read pointer — lets a language switch prime the
 // exact chapter the user is on before swapping, so the reader updates in
 // seconds instead of after the whole (~1,189-chapter) Bible downloads.
@@ -79,9 +80,14 @@ async function getPriorityChapter(): Promise<{ bookSlug: string; chapter: number
 }
 
 export function TranslationsProvider({ children }: { children: React.ReactNode }) {
-  const [code, setCode] = useState<LanguageCode>(() => detectDeviceLanguage());
+  const [id, setId] = useState<EditionId>(() => defaultEditionFor(detectDeviceLanguage()));
   const [pending, setPending] = useState<PendingDownload | null>(null);
-  const pendingRef = useRef<LanguageCode | null>(null);
+  const pendingRef = useRef<EditionId | null>(null);
+  const prefsRef = useRef<Partial<Record<LanguageCode, EditionId>>>({});
+  // Both persisted keys read — the UI-language coupling below must not run
+  // before this, or it would march an existing reader off her stored edition
+  // onto the language default.
+  const [hydrated, setHydrated] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   // Abort any in-flight translation download when this provider goes away. It
   // only goes away on the cloud-restore remount (treeEpoch in App.tsx), and
@@ -96,25 +102,31 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
   // callbacks from un-pausing the UI and tells runFullDownload not to clear.
   const pausedRef = useRef(false);
 
-  // Hydrate the last committed translation (overrides the system-detected
-  // default if the user has switched before).
+  // Hydrate the last committed edition (overrides the system-detected default
+  // if the user has switched before) and her per-language picks.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const stored = await AsyncStorage.getItem(CURRENT_KEY);
-        if (!cancelled && stored && TRANSLATIONS.some(t => t.code === stored)) {
-          setCode(stored as LanguageCode);
+        const [stored, prefs] = await Promise.all([AsyncStorage.getItem(CURRENT_KEY), AsyncStorage.getItem(PREF_KEY)]);
+        if (cancelled) return;
+        if (isEditionId(stored)) setId(stored);
+        if (prefs) {
+          const parsed = JSON.parse(prefs) as Record<string, unknown>;
+          const clean: Partial<Record<LanguageCode, EditionId>> = {};
+          for (const [k, v] of Object.entries(parsed)) if (isEditionId(v)) clean[k as LanguageCode] = v;
+          prefsRef.current = clean;
         }
       } catch { /* fall back to system-detected default */ }
+      if (!cancelled) setHydrated(true);
     })();
     return () => { cancelled = true; };
   }, []);
 
-  // Swap the active translation + persist it. Does NOT touch the background
+  // Swap the active edition + persist it. Does NOT touch the background
   // download — that's tracked separately via `pending`.
-  const applyCode = useCallback((target: LanguageCode) => {
-    setCode(target);
+  const applyCode = useCallback((target: EditionId) => {
+    setId(target);
     AsyncStorage.setItem(CURRENT_KEY, target).catch(() => {});
   }, []);
 
@@ -123,7 +135,7 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
   // picks up where a pause/abort left off. On completion `pending` clears; if
   // it stops short (user pause or network error) it's left in a resumable
   // `paused` state.
-  const runFullDownload = useCallback((target: LanguageCode, source: string, seq: number) => {
+  const runFullDownload = useCallback((target: EditionId, source: string, seq: number) => {
     pausedRef.current = false;
     const ctl = new AbortController();
     abortRef.current = ctl;
@@ -131,7 +143,7 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
       try {
         await downloadFullTranslation(target, source, (fetched, total) => {
           if (seqRef.current === seq && pendingRef.current === target && !pausedRef.current) {
-            setPending({ code: target, fetched, total, paused: false });
+            setPending({ id: target, fetched, total, paused: false });
           }
         }, ctl.signal);
       } catch { /* aborted or network failure — handled below */ }
@@ -142,20 +154,20 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
         setPending(null);
       } else {
         // Paused by the user or stopped by a network error → resumable.
-        setPending({ code: target, fetched: st.fetched || 0, total: st.total || 0, paused: true });
+        setPending({ id: target, fetched: st.fetched || 0, total: st.total || 0, paused: true });
       }
     })();
   }, []);
 
-  const setTranslation = useCallback((target: LanguageCode) => {
-    const tr = TRANSLATIONS.find(t => t.code === target);
+  const setTranslation = useCallback((target: EditionId) => {
+    const tr = TRANSLATIONS.find(t => t.id === target);
     if (!tr) return;
     if (pendingRef.current === target) return;            // a switch to this is already running
     const seq = ++seqRef.current;                         // invalidate any older in-flight switch
     abortRef.current?.abort();                            // cancel a prior background download
     abortRef.current = null;
     pausedRef.current = false;
-    if (target === code) {                                // reverting to the active language
+    if (target === id) {                                  // reverting to the active edition
       pendingRef.current = null;
       setPending(null);
       return;
@@ -164,7 +176,7 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
     // notice + the Language-sheet progress) and keep the CURRENT translation on
     // screen until the priority chapter is ready.
     pendingRef.current = target;
-    setPending({ code: target, fetched: 0, total: 0, paused: false });
+    setPending({ id: target, fetched: 0, total: 0, paused: false });
 
     (async () => {
       const st = await getDownloadState(target);
@@ -175,7 +187,7 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
         applyCode(target);
         return;
       }
-      setPending({ code: target, fetched: st.fetched || 0, total: st.total || 0, paused: false });
+      setPending({ id: target, fetched: st.fetched || 0, total: st.total || 0, paused: false });
 
       // 1) Prime just the chapter the user is reading (+ the index) so the
       //    swap lands in seconds rather than after the whole Bible.
@@ -186,14 +198,14 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
       } catch { /* priming failed → swap anyway; the reader fetches on demand */ }
       if (seqRef.current !== seq) return;
 
-      // 2) Swap now. current.code === pending.code from here, so the reader's
+      // 2) Swap now. current.id === pending.id from here, so the reader's
       //    "still loading" notice stops; the reader shows the primed chapter.
       applyCode(target);
 
       // 3) Download the rest in the background for offline use.
       runFullDownload(target, tr.source, seq);
     })();
-  }, [code, applyCode, runFullDownload]);
+  }, [id, applyCode, runFullDownload]);
 
   const pauseDownload = useCallback(() => {
     pausedRef.current = true;
@@ -205,7 +217,7 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
   const resumeDownload = useCallback(() => {
     const target = pendingRef.current;
     if (!target) return;
-    const tr = TRANSLATIONS.find(t => t.code === target);
+    const tr = TRANSLATIONS.find(t => t.id === target);
     if (!tr) return;
     setPending(p => (p ? { ...p, paused: false } : null));
     runFullDownload(target, tr.source, seqRef.current);
@@ -251,22 +263,41 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
   // background download + auto-swap. This is what couples the two (a zh reader
   // never ends up on an English Bible) AND what resumes a download that an app
   // quit interrupted mid-way. setTranslation no-ops when already on target.
+  const editionForLanguage = useCallback((code: LanguageCode): EditionId => {
+    const pref = prefsRef.current[code];
+    if (pref) return pref;
+    const cur = TRANSLATIONS.find(t => t.id === id);
+    return cur && cur.code === code ? cur.id : defaultEditionFor(code);
+  }, [id]);
+
+  const chooseEdition = useCallback((target: EditionId) => {
+    const tr = TRANSLATIONS.find(t => t.id === target);
+    if (!tr) return;
+    // The ref first — the coupling effect below re-runs on the swap and must
+    // already see this pick, or it would bounce her back to the old one.
+    prefsRef.current = { ...prefsRef.current, [tr.code]: target };
+    AsyncStorage.setItem(PREF_KEY, JSON.stringify(prefsRef.current)).catch(() => {});
+    setTranslation(target);
+  }, [setTranslation]);
+
   const { lang: uiLang, hydrated: uiHydrated } = useUILanguage();
   useEffect(() => {
-    if (uiHydrated) setTranslation(uiLang);
-  }, [uiHydrated, uiLang, setTranslation]);
+    if (uiHydrated && hydrated) setTranslation(editionForLanguage(uiLang));
+  }, [uiHydrated, hydrated, uiLang, setTranslation, editionForLanguage]);
 
   // (The old first-launch prefetch lived here; the UI-language coupling effect
   // above now downloads the active language's Bible on first launch too, so a
   // separate prefetch would just double-fetch the same chapters.)
 
   const value = useMemo<TranslationsState>(() => ({
-    current: TRANSLATIONS.find(t => t.code === code) || TRANSLATIONS[0],
+    current: TRANSLATIONS.find(t => t.id === id) || TRANSLATIONS[0],
     pending,
     setTranslation,
+    chooseEdition,
+    editionForLanguage,
     pauseDownload,
     resumeDownload,
-  }), [code, pending, setTranslation, pauseDownload, resumeDownload]);
+  }), [id, pending, setTranslation, chooseEdition, editionForLanguage, pauseDownload, resumeDownload]);
 
   return <TranslationsContext.Provider value={value}>{children}</TranslationsContext.Provider>;
 }

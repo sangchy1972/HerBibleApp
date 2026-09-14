@@ -116,7 +116,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
         const psalmBook = localizeBookName(translation.code, 'psalms', 'Psalms');
         const out: Section[] = [];
         if (morning) {
-          const g = await fetchChapter(translation.code, translation.source, today.gospel.bookSlug, today.gospel.chapter);
+          const g = await fetchChapter(translation.id, translation.source, today.gospel.bookSlug, today.gospel.chapter);
           out.push({
             caption: t('gp.gospelsOfDay'),
             reference: `${localizeBookName(translation.code, today.gospel.bookSlug, today.gospel.bookName)} ${today.gospel.chapter}`,
@@ -124,7 +124,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
           });
         }
         const pref = morning ? today.morningPsalm : today.eveningPsalm;
-        const ps = await fetchChapter(translation.code, translation.source, 'psalms', pref.chapter);
+        const ps = await fetchChapter(translation.id, translation.source, 'psalms', pref.chapter);
         out.push({
           caption: t('gp.psalmsOfDay'),
           reference: psalmReference(pref, psalmBook),
@@ -136,7 +136,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
       }
     })();
     return () => { cancelled = true; };
-  }, [morning, today, translation.code, translation.source, retry]);
+  }, [morning, today, translation.id, translation.source, retry]);
 
   // Prefetch caching: warm BOTH today's full set and TOMORROW's into the
   // fetchChapter AsyncStorage cache (fire-and-forget). Per user — so a user
@@ -145,7 +145,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
   const warmDay = useCallback((d?: GPlanDay) => {
     if (!d) return;
     const f = (slug: string, ch: number) =>
-      fetchChapter(translation.code, translation.source, slug, ch).catch(() => {});
+      fetchChapter(translation.id, translation.source, slug, ch).catch(() => {});
     f(d.gospel.bookSlug, d.gospel.chapter);
     f('psalms', d.morningPsalm.chapter);
     f('psalms', d.eveningPsalm.chapter);

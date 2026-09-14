@@ -64,10 +64,10 @@ export default function PlanVerseRead({ route, navigation }: RootStackScreenProp
     setChapter(null);
     setError(null);
     scrolledRef.current = false;
-    fetchChapter(translation.code, translation.source, focus.bookSlug, focus.chapter)
+    fetchChapter(translation.id, translation.source, focus.bookSlug, focus.chapter)
       .then(setChapter)
       .catch(() => setError(t('planRead.chapterError')));
-  }, [translation.code, translation.source, focus.bookSlug, focus.chapter]);
+  }, [translation.id, translation.source, focus.bookSlug, focus.chapter]);
 
   const onFocusLayout = (e: LayoutChangeEvent) => {
     if (scrolledRef.current) return;

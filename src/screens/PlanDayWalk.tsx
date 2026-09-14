@@ -304,7 +304,7 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
               onCloseExplore={() => setExploreTarget(null)}
               insetTop={20}
               insetBottom={insets.bottom + 120}                                  // 110 → 120 — tracks the bottom bar's +10 px lift so text keeps the same clearance above the pill
-              translationCode={translation.code}
+              translationCode={translation.id}                                  // EDITION id — the chapter cache key (highlights below stay keyed by language)
               translationSource={translation.source}
               getColor={getColor}
               onSelectVerse={setSelected}

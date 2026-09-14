@@ -1395,6 +1395,51 @@ now exposes its `records` read-only for this.
   HARD gate over the authoring batch dir — non-zero exit on any failure; keep its
   `COMMIT` pin in lockstep with `constants/corpus.ts`, it drifted once).
 
+### Bible editions — one language, several texts (2026-09-14)
+
+- **Model**: `constants/editions.ts`. `Edition.code` is the LANGUAGE (book
+  names, versification, labels, commentary, narration folder, highlights);
+  `Edition.id` is the TEXT (chapter cache keys, download state, CDN path). The
+  seven classic editions keep `id === code`, so the value persisted under
+  `bible:current-translation:v1` before editions existed is still a valid id —
+  an existing reader keeps her text; only a fresh install lands on a language's
+  default (`defaultEditionFor`: the modern text where one exists — the
+  readability-drives-retention bet). Her pick per language is remembered in
+  `bible:edition-by-lang:v1` (`chooseEdition` / `editionForLanguage` in
+  TranslationsContext); the UI-language coupling waits for BOTH keys to hydrate
+  before it runs, or it would march her off the stored edition.
+- **Texts** (all zero-cost; licences in pd-text-corpus README "Modern free
+  editions" and in About → Acknowledgments, which is where the CC BY
+  attribution obligation is met — keep the two in step): `en-bsb` Berean
+  Standard Bible (public domain), `es-pddpt` Palabra de Dios para ti (CC BY 4.0,
+  ADAPTED: divine names → el SEÑOR / Dios / Señor / el Altísimo, and the
+  passages it brackets out are supplied from BES and marked `"from": "es-bes"`),
+  `es-bes` La Biblia en Español Sencillo (CC BY 4.0, two typo fixes),
+  `pt-blivre` Bíblia Livre (CC BY). Built by `pd-text-corpus/scripts/
+  build-editions.mjs`, which prints the verse alignment against `bibles/en`;
+  every edition follows KJV numbering except its own omissions/merges (BSB
+  drops the 15 critical-text verses, 2 Cor 13:14 merged in PDDPT, Ps 46:2–3
+  merged in Bíblia Livre, Rev 12:18 / 3 John 15 extras — the Spanish/Portuguese
+  convention).
+- **CDN**: `verses.everlandapps.com/editions/v1/<id>/…`
+  (`scripts/upload_editions_r2.sh`, ~1,256 files / ~4.6 MB per edition), a
+  path-versioned family INDEPENDENT of `CORPUS_COMMIT` — adding a text never
+  forces a full corpus re-mirror; re-cutting one = `/v2/`. jsDelivr fallback per
+  request at `EDITIONS_COMMIT` (bibleService `FALLBACK_ROOTS`).
+- **Narration**: `Edition.audio` — only the texts the recordings were read from
+  (KJV, RV1909, Almeida). For a modern edition the reader passes a null source
+  to `useAudioPlayer` and hides the headphones button; the reader guide skips
+  its audio step when that ref is empty and its "n of total" counter shrinks
+  to match (`bibleGuideCounter(step, skip)`). Free recordings exist for BSB
+  (openbible.com/audio — Souer OT 4.5 GB + NT 1 GB, Hays 4 GB, public domain)
+  and BES (audiobiblia.org — 0.73 + 0.23 GB, CC BY); none for PDDPT or Bíblia
+  Livre. Ingesting them means the per-verse `.timestamps.json` pipeline plus a
+  storage decision (R2 free tier is 10 GB) — owner's call, not started.
+- **Picker**: `components/LanguageBibleSheet.tsx` lists `editionsFor(uiLang)`
+  under the language chips — modern first with a rose "Modern" chip, one-line
+  `edition.<id>.desc`, download state, tap-to-switch (no confirm: the UI stays
+  readable and it is one tap to undo).
+
 ### Daily-verse batches (batch 2 integration, 2026-08-30)
 
 - **The verses bucket (`verses.everlandapps.com`) is its own animal**: shipped

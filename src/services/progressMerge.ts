@@ -304,6 +304,7 @@ export const MERGERS: Record<string, Merger> = {
   'onboarding:done:v1': sticky1,
   'ui:lang:v1': preferLocal,
   'bible:current-translation:v1': preferLocal,
+  'bible:edition-by-lang:v1': preferLocal,
   'bible:reader-settings:v1': preferLocal,
   'notifications:v1': preferLocal,
   'bible:last-read': preferLocal,

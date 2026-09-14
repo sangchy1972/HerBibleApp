@@ -1,6 +1,7 @@
 import React from 'react';
 import { useT } from '../i18n/useT';
 import { useBibleGuide } from '../state/BibleGuideContext';
+import { useTranslation } from '../state/TranslationsContext';
 import { bibleGuideCounter, bibleGuideInteractive, type BibleGuideStep } from '../state/bibleGuide';
 import SpotlightCoach from './shared/SpotlightCoach';
 
@@ -36,7 +37,10 @@ function BibleStep() {
   const guide = useBibleGuide();
   const step = guide.stage as BibleGuideStep;
 
-  const { n, total } = bibleGuideCounter(step);
+  // An edition without narration has no headphones button, so the context
+  // skips the audio step — count what she will actually see.
+  const { current: translation } = useTranslation();
+  const { n, total } = bibleGuideCounter(step, translation.audio ? [] : ['audio']);
   // Bound to the STABLE measureFor, not to `guide` — the context value changes
   // identity on every stage/drawer flip, and a fresh `measure` each time would
   // re-trigger the overlay's measure effect for no reason.

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { localizeBookName } from '../constants/bibleBookNames';
-import { CORPUS_COMMIT, CORPUS_CDN_ROOT, CORPUS_FALLBACK_ROOT } from '../constants/corpus';
+import { CORPUS_COMMIT, CORPUS_CDN_ROOT, CORPUS_FALLBACK_ROOT, EDITIONS_CDN_ROOT, EDITIONS_FALLBACK_ROOT } from '../constants/corpus';
+import { editionLang } from '../constants/editions';
 
 // Short cache-bust tag derived from the pinned corpus commit. Bumping the pin
 // changes this and forces every device to re-fetch fresh chapters/indexes
@@ -69,14 +70,23 @@ async function fetchJsonOnce<T>(url: string, timeoutMs: number = BIBLE_NET_TIMEO
 // included); if that fails for any reason the SAME path is retried once
 // against jsDelivr. One choke point, so index/chapter/commentary all inherit
 // the failover without touching their call sites.
+// Each mirrored family on our domain and the jsDelivr root that carries the
+// same tree: the pinned corpus (classic editions + commentary) and the modern
+// editions family (constants/editions.ts).
+const FALLBACK_ROOTS: ReadonlyArray<readonly [string, string]> = [
+  [CORPUS_CDN_ROOT, CORPUS_FALLBACK_ROOT],
+  [EDITIONS_CDN_ROOT, EDITIONS_FALLBACK_ROOT],
+];
+
 async function fetchJson<T>(url: string): Promise<T> {
   try {
     return await fetchJsonOnce<T>(url);
   } catch (e) {
-    if (url.startsWith(CORPUS_CDN_ROOT)) {
+    const pair = FALLBACK_ROOTS.find(([primary]) => url.startsWith(primary));
+    if (pair) {
       // The retry gets half the budget: a reader on a weak network should
       // see the Try-again pill in ~18s worst case, not twice the timeout.
-      return await fetchJsonOnce<T>(url.replace(CORPUS_CDN_ROOT, CORPUS_FALLBACK_ROOT), Math.round(BIBLE_NET_TIMEOUT_MS / 2));
+      return await fetchJsonOnce<T>(url.replace(pair[0], pair[1]), Math.round(BIBLE_NET_TIMEOUT_MS / 2));
     }
     throw e;
   }
@@ -94,10 +104,12 @@ export async function fetchTranslationIndex(code: string, baseUrl: string): Prom
     await AsyncStorage.setItem(indexKey(code), JSON.stringify(data)).catch(() => {});
   }
   // Upstream pd-text-corpus indexes ship English names. Apply on read so cached
-  // payloads from earlier sessions also pick up the localized names.
+  // payloads from earlier sessions also pick up the localized names. `code` is
+  // the EDITION id (cache key); names follow its language.
+  const lang = editionLang(code);
   return {
     ...data,
-    books: data.books.map(b => ({ ...b, name: localizeBookName(code, b.slug, b.name) })),
+    books: data.books.map(b => ({ ...b, name: localizeBookName(lang, b.slug, b.name) })),
   };
 }
 

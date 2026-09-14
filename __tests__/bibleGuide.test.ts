@@ -30,6 +30,13 @@ describe('step order', () => {
     expect(BIBLE_GUIDE_STEPS.map(s => bibleGuideCounter(s)))
       .toEqual([1, 2, 3, 4, 5].map(n => ({ n, total: 5 })));
   });
+
+  it('counts only the steps the tour will show when the audio step is skipped (edition without narration)', () => {
+    expect(bibleGuideCounter('books', ['audio'])).toEqual({ n: 2, total: 4 });
+    expect(bibleGuideCounter('verse', ['audio'])).toEqual({ n: 3, total: 4 });
+    expect(bibleGuideCounter('complete', ['audio'])).toEqual({ n: 4, total: 4 });
+    expect(bibleGuideCounter('verse')).toEqual({ n: 4, total: 5 });
+  });
 });
 
 describe('which step exposes its anchor to real touches', () => {

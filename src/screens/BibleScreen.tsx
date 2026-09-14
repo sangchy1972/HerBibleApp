@@ -848,14 +848,14 @@ export default function BibleScreen() {
   // the Bible keeps downloading silently in the background for offline use.
   useFocusEffect(
     React.useCallback(() => {
-      if (pendingDl && pendingDl.code !== translation.code) {
-        const name = TRANSLATIONS.find(x => x.code === pendingDl.code)?.nativeName ?? '';
+      if (pendingDl && pendingDl.id !== translation.id) {
+        const name = TRANSLATIONS.find(x => x.id === pendingDl.id)?.edition ?? '';
         setDlNotice(t('bibleReader.stillDownloading', { name }));
         if (dlNoticeTimerRef.current) clearTimeout(dlNoticeTimerRef.current);
         dlNoticeTimerRef.current = setTimeout(() => setDlNotice(null), 5000);
       }
       return undefined;
-    }, [pendingDl, translation.code, t]),
+    }, [pendingDl, translation.id, t]),
   );
   useEffect(() => () => { if (dlNoticeTimerRef.current) clearTimeout(dlNoticeTimerRef.current); }, []);
   // Auto-clear when the user navigates to a different chapter (drawer, search,
@@ -952,11 +952,11 @@ export default function BibleScreen() {
   // the chapter retry succeeds — the build-36 China incident's shape.
   useEffect(() => {
     let cancelled = false;
-    fetchTranslationIndex(translation.code, translation.source)
+    fetchTranslationIndex(translation.id, translation.source)
       .then(idx => { if (!cancelled) setBookList(idx.books); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [translation.code, translation.source, retryTick]);
+  }, [translation.id, translation.source, retryTick]);
 
   // Load chapter when bookSlug / chapter / language changes.
   //
@@ -971,7 +971,7 @@ export default function BibleScreen() {
     setLoading(true);
     setError(null);
     setVerses([]);
-    fetchChapter(translation.code, translation.source, bookSlug, chapter)
+    fetchChapter(translation.id, translation.source, bookSlug, chapter)
       .then(data => {
         if (!cancelled) {
           setVerses(data.verses);
@@ -987,7 +987,7 @@ export default function BibleScreen() {
       .catch(err => { if (!cancelled) setError(err.message); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [translation.code, translation.source, bookSlug, chapter, retryTick]);
+  }, [translation.id, translation.source, bookSlug, chapter, retryTick]);
 
   // ─── 5-minute reading timer ────────────────────────────────────────────
   // Per v2.3 spec: a day counts as "Days Read" once the user has spent 5+
@@ -1224,7 +1224,10 @@ export default function BibleScreen() {
   // recorded → 404 from the CDN) are swallowed by expo-audio — the
   // play button stays clickable but silent, which is the right
   // degradation while the narration backlog is being filled.
-  const audioSrc = bibleAudioUrl(translation.code, bookSlug, chapter);
+  // No source at all for an edition the narration wasn't read from (the
+  // modern texts, constants/editions.ts): words that don't match the page are
+  // worse than no Listen button, which the header hides for the same reason.
+  const audioSrc = translation.audio ? bibleAudioUrl(translation.code, bookSlug, chapter) : null;
   const audioPlayer = useAudioPlayer(audioSrc);
 
   // Hand this player to the app-root floating pill so narration stays
@@ -1476,7 +1479,7 @@ export default function BibleScreen() {
     setShowPlayer(true);
     // Genuine "user chose to listen" tap (pink headphones button) — distinct
     // from auto-resume on chapter change. book/chapter/translation = what's played.
-    logEvent('bible_audio_play', { book: bookSlug, chapter, translation: translation.code });
+    logEvent('bible_audio_play', { book: bookSlug, chapter, translation: translation.code, edition: translation.id });
     // A fresh session may be restarting on the SAME player instance (pill X
     // ended the last one) — clear the assert guard so the effect above puts
     // the lock-screen controls back up once playback actually starts. The
@@ -1999,6 +2002,11 @@ export default function BibleScreen() {
             • idle / paused → static headphones
             • playing       → a slowly SPINNING music note, so "live" is
               obvious and the tap still leads to the full transport. */}
+      {/* Not mounted at all for an edition the narration wasn't read from
+          (constants/editions.ts `audio`) — the recordings are KJV / RV1909 /
+          Almeida, and a modern text under a mismatched voice is worse than no
+          Listen. The reader guide skips its audio step when this ref is empty. */}
+      {translation.audio && (
       <TouchableOpacity
         ref={guideAudioRef}
         onPress={openPlayer}
@@ -2010,6 +2018,7 @@ export default function BibleScreen() {
           ? <SpinningNote />
           : <Feather name="headphones" size={26} color="#fff" />}
       </TouchableOpacity>
+      )}
 
       {/* Full-screen narration player (Modal — covers the tab bar). */}
       {/* Render-null leaf owning the high-frequency status subscription. */}
@@ -2050,7 +2059,7 @@ export default function BibleScreen() {
         <SearchOverlay
           onClose={() => setSearchOpen(false)}
           books={bookList}
-          translationCode={translation.code}
+          translationCode={translation.id}                                    // EDITION id — search reads the chapter cache
           translationSource={translation.source}
           currentBookSlug={bookSlug}
           onPick={slug => { goToChapter(slug, 1); setSearchOpen(false); }}

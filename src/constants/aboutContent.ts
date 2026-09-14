@@ -31,7 +31,7 @@ export const SUPPORT_EMAIL = 'support@everlandapps.com';
 export const POLICIES: Record<PolicyId, PolicyDoc> = {
   terms: {
     titleKey: 'policy.terms.title',
-    updatedOn: '2026-04-30',
+    updatedOn: '2026-09-14',
     sections: [
       { headingKey: 'policy.terms.welcome.h',       paragraphKeys: ['policy.terms.welcome.p']     },
       { headingKey: 'policy.terms.eligibility.h',   paragraphKeys: ['policy.terms.eligibility.p'] },
@@ -132,7 +132,7 @@ export const POLICIES: Record<PolicyId, PolicyDoc> = {
 
   acknowledgments: {
     titleKey: 'policy.acknowledgments.title',
-    updatedOn: '2026-05-11',
+    updatedOn: '2026-09-14',
     sections: [
       {
         headingKey: 'policy.ack.explanations.h',
@@ -146,6 +146,14 @@ export const POLICIES: Record<PolicyId, PolicyDoc> = {
       {
         headingKey: 'policy.ack.scripture.h',
         paragraphKeys: ['policy.ack.scripture.p'],
+      },
+      // The modern editions (constants/editions.ts) — three are CC BY, whose
+      // attribution obligation is met HERE; keep these bullets in step with
+      // that list and with pd-text-corpus README "Modern free editions".
+      {
+        headingKey: 'policy.ack.editions.h',
+        paragraphKeys: ['policy.ack.editions.p'],
+        bulletKeys: ['policy.ack.editions.b1', 'policy.ack.editions.b2', 'policy.ack.editions.b3', 'policy.ack.editions.b4'],
       },
     ],
   },

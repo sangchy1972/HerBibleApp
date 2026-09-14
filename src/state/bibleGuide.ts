@@ -30,11 +30,14 @@ export function bibleGuideNext(step: BibleGuideStep): BibleGuideStep | null {
   return BIBLE_GUIDE_STEPS[i + 1];
 }
 
-/** 1-based position + total for the bubble's "n of total" counter. */
-export function bibleGuideCounter(step: BibleGuideStep): { n: number; total: number } {
+/** 1-based position + total for the bubble's "n of total" counter. `skip`
+ *  lists steps the tour will not show (the audio step when the edition on
+ *  screen has no narration), so the counter never jumps from 2 of 5 to 4 of 5. */
+export function bibleGuideCounter(step: BibleGuideStep, skip: readonly BibleGuideStep[] = []): { n: number; total: number } {
+  const shown = BIBLE_GUIDE_STEPS.filter(s => !skip.includes(s));
   return {
-    n: Math.max(1, BIBLE_GUIDE_STEPS.indexOf(step) + 1),
-    total: BIBLE_GUIDE_STEPS.length,
+    n: Math.max(1, shown.indexOf(step) + 1),
+    total: shown.length,
   };
 }
 

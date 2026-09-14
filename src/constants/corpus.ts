@@ -93,3 +93,16 @@ export const CORPUS_FALLBACK_ROOT =
 
 export const CORPUS_CDN_BASE =
   `${CORPUS_CDN_ROOT}/bibles`;
+
+// ── Modern free editions (2026-09-14) ─────────────────────────────────────
+// Berean Standard Bible (en-bsb), Palabra de Dios para ti (es-pddpt), La
+// Biblia en Español Sencillo (es-bes), Bíblia Livre (pt-blivre) — see
+// constants/editions.ts. Their trees live in pd-text-corpus (bibles/<id>) from
+// the commit below and are mirrored into OUR bucket under a path-versioned
+// family of their own (scripts/upload_editions_r2.sh), independent of the
+// CORPUS_COMMIT pin so adding a text never forces a full corpus re-mirror.
+// Re-cutting an edition = new /v2/ path, never an overwrite (CLAUDE.md R2 rule).
+export const EDITIONS_COMMIT = '0bf4ed97ed6f115a37d9254d75f94bf97d0eab92';
+export const EDITIONS_CDN_ROOT = 'https://verses.everlandapps.com/editions/v1';
+export const EDITIONS_FALLBACK_ROOT =
+  `https://cdn.jsdelivr.net/gh/sangchy1972/pd-text-corpus@${EDITIONS_COMMIT}/bibles`;

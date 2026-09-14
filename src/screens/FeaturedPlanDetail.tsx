@@ -124,9 +124,9 @@ export default function FeaturedPlanDetail({ route, navigation }: RootStackScree
     // path doesn't depend on the warm-up succeeding (PlanDayWalk's own
     // useEffect re-fetches and renders the chapter-load-error state).
     for (const { bookSlug, chapter } of refs) {
-      fetchChapter(translation.code, translation.source, bookSlug, chapter).catch(() => {});
+      fetchChapter(translation.id, translation.source, bookSlug, chapter).catch(() => {});
     }
-  }, [plan, translation.code, translation.source]);
+  }, [plan, translation.id, translation.source]);
 
   // null = no manual selection yet → fall back to the computed default day
   // (first incomplete). A day tap sets it and pins the user's choice.

@@ -7,14 +7,19 @@ import { useSheetPan, SheetBackdrop } from './shared/sheetPan';
 import { useSheetSurface } from '../state/promptSurface';
 import { ROSE, TXT, TXTSUB, P, FONTS, GREEN_DONE, BTN_RADIUS } from '../constants/theme';
 import { TRANSLATIONS, useTranslation } from '../state/TranslationsContext';
+import { editionsFor } from '../constants/editions';
 import { useUILanguage, UI_LANGUAGES, type UILanguageCode } from '../state/UILanguageContext';
 import { getDownloadState, type DownloadState } from '../services/bibleService';
 import { useT } from '../i18n/useT';
 
 // The Language & Bible-versions sheet: UI language chips on top (the Bible
-// version FOLLOWS the language), the single matching Bible edition below with
-// its download status + pause/resume. Moved out of ProfileScreen 2026-08-22 —
-// the "Bible versions" row now lives on Settings.
+// version FOLLOWS the language), then EVERY edition of that language below
+// (owner 2026-09-14 — English, Spanish and Portuguese readers can now choose
+// between the classic text and a modern one; constants/editions.ts), each
+// with its one-line description, download status and pause/resume. Tapping a
+// row that isn't in use switches to it (and remembers the pick for that
+// language). Moved out of ProfileScreen 2026-08-22 — the "Bible versions" row
+// now lives on Settings.
 //
 // `onToast` surfaces the "downloading in the background" notice; the host
 // screen owns the toast chrome so the sheet stays self-contained.
@@ -27,7 +32,7 @@ export default function LanguageBibleSheet({ onClose, onToast }: {
   // Register with the prompt-surface gate so a nudge can't ambush the sheet.
   useSheetSurface(true);
   const { lang: uiLang, meta: uiMeta, setLang: setUILang } = useUILanguage();
-  const { current: currentTranslation, pending: dlPending, setTranslation, pauseDownload, resumeDownload } = useTranslation();
+  const { current: currentTranslation, pending: dlPending, setTranslation, chooseEdition, editionForLanguage, pauseDownload, resumeDownload } = useTranslation();
   const [langExpanded, setLangExpanded] = useState(true);
 
   // Committing a UI language. The Bible version FOLLOWS the UI language, so this
@@ -35,11 +40,24 @@ export default function LanguageBibleSheet({ onClose, onToast }: {
   // reached after the user confirms in pickLanguage's dialog.
   const commitLanguage = (code: UILanguageCode) => {
     setUILang(code);
-    const tr = TRANSLATIONS.find(x => x.code === code);
+    const target = editionForLanguage(code);
+    const tr = TRANSLATIONS.find(x => x.id === target);
     if (!tr) return;
-    setTranslation(code);
-    if (dlStates[code]?.status !== 'complete' && code !== currentTranslation.code) {
-      onToast?.(t('sheet.langBible.toast.bibleDownloading', { name: tr.nativeName }), 3800);
+    setTranslation(target);
+    if (dlStates[target]?.status !== 'complete' && target !== currentTranslation.id) {
+      onToast?.(t('sheet.langBible.toast.bibleDownloading', { name: tr.edition }), 3800);
+    }
+  };
+
+  // Picking another edition of the language on screen. No confirmation: the
+  // UI stays readable, and the switch is one tap to undo.
+  const pickEdition = (id: (typeof TRANSLATIONS)[number]['id']) => {
+    if (id === currentTranslation.id) return;
+    const tr = TRANSLATIONS.find(x => x.id === id);
+    if (!tr) return;
+    chooseEdition(id);
+    if (dlStates[id]?.status !== 'complete') {
+      onToast?.(t('sheet.langBible.toast.bibleDownloading', { name: tr.edition }), 3800);
     }
   };
 
@@ -61,7 +79,7 @@ export default function LanguageBibleSheet({ onClose, onToast }: {
   const [dlStates, setDlStates] = useState<Record<string, DownloadState>>({});
   useEffect(() => {
     Promise.all(
-      TRANSLATIONS.map(tr => getDownloadState(tr.code).then(s => [tr.code, s] as const))
+      TRANSLATIONS.map(tr => getDownloadState(tr.id).then(s => [tr.id, s] as const))
     ).then(entries => setDlStates(Object.fromEntries(entries)));
   }, []);
   // Reflect a completed background download into dlStates so the row flips to
@@ -72,7 +90,7 @@ export default function LanguageBibleSheet({ onClose, onToast }: {
     if (prev && !dlPending) {
       getDownloadState(prev).then(s => setDlStates(p => ({ ...p, [prev]: s })));
     }
-    prevPendingRef.current = dlPending?.code ?? null;
+    prevPendingRef.current = dlPending?.id ?? null;
   }, [dlPending]);
 
   return (
@@ -125,44 +143,57 @@ export default function LanguageBibleSheet({ onClose, onToast }: {
               </View>
             )}
 
-            {/* Bible version — there's exactly one: the edition for the
-                selected UI language (the Bible follows the language). We show
-                only that row instead of the whole list, with its download
-                status + a pause/resume control so the user can stop the
-                background download on mobile data and resume on Wi-Fi. */}
+            {/* Bible versions — every edition of the selected UI language (the
+                Bible follows the language), modern text first. The row in use
+                is marked; another row switches on tap; the download status
+                sits under each name with a pause/resume control so the user
+                can stop a background download on mobile data and resume on
+                Wi-Fi. */}
             <Text style={styles.bibleSubHeader}>{t('sheet.langBible.versionsHeader')}</Text>
 
-            {(() => {
-              const tr = TRANSLATIONS.find(x => x.code === uiLang) ?? currentTranslation;
-              const isPending = dlPending?.code === tr.code;
+            {editionsFor(uiLang).map((tr, i, arr) => {
+              const active = tr.id === currentTranslation.id;
+              const isPending = dlPending?.id === tr.id;
               const isPaused = !!(isPending && dlPending?.paused);
               const pct = isPending && dlPending && dlPending.total > 0
                 ? Math.floor((dlPending.fetched / dlPending.total) * 100) : 0;
-              const downloaded = !isPending && dlStates[tr.code]?.status === 'complete';
+              const downloaded = !isPending && dlStates[tr.id]?.status === 'complete';
               return (
-                <View style={styles.pickerRow}>
+                <TouchableOpacity
+                  key={tr.id}
+                  style={[styles.pickerRow, i < arr.length - 1 && styles.pickerRowBorder]}
+                  activeOpacity={active ? 1 : 0.7}
+                  onPress={() => pickEdition(tr.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                >
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.pickerName, { color: ROSE, fontWeight: '700' }]}>
-                      {tr.nativeName}
-                    </Text>
-                    <Text style={styles.pickerEdition}>{tr.edition}</Text>
+                    <View style={styles.pickerNameRow}>
+                      <Text style={[styles.pickerName, active && { color: ROSE, fontWeight: '700' }]} numberOfLines={2}>
+                        {tr.edition}
+                      </Text>
+                      {tr.modern && (
+                        <View style={styles.modernChip}>
+                          <Text style={styles.modernChipText}>{t('sheet.langBible.modern')}</Text>
+                        </View>
+                      )}
+                    </View>
+                    <Text style={styles.pickerEdition}>{t(tr.descKey)}</Text>
                     {isPending && !isPaused && (
                       <Text style={styles.pickerProgress}>{t('sheet.langBible.downloading', { pct })}</Text>
                     )}
                     {isPaused && (
                       <Text style={styles.pickerProgress}>{t('sheet.langBible.paused', { pct })}</Text>
                     )}
-                    {downloaded && (
-                      <Text style={styles.pickerComplete}>{t('sheet.langBible.readyOffline')}</Text>
+                    {!isPending && active && (
+                      <Text style={styles.pickerComplete}>{downloaded ? t('sheet.langBible.readyOffline') : t('sheet.langBible.inUse')}</Text>
                     )}
-                    {!downloaded && !isPending && (
-                      <Text style={styles.pickerProgress}>{t('sheet.langBible.downloadRequired')}</Text>
+                    {!isPending && !active && (
+                      <Text style={styles.pickerProgress}>{downloaded ? t('sheet.langBible.readySwitch') : t('sheet.langBible.downloadRequired')}</Text>
                     )}
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                    {downloaded ? (
-                      <Feather name="check-circle" size={24} color={GREEN_DONE} />
-                    ) : isPaused ? (
+                    {isPaused ? (
                       <TouchableOpacity onPress={resumeDownload} hitSlop={12} style={styles.dlBtn}>
                         <Feather name="play" size={22} color={ROSE} />
                       </TouchableOpacity>
@@ -170,15 +201,19 @@ export default function LanguageBibleSheet({ onClose, onToast }: {
                       <TouchableOpacity onPress={pauseDownload} hitSlop={12} style={styles.dlBtn}>
                         <Feather name="pause" size={22} color={ROSE} />
                       </TouchableOpacity>
+                    ) : active ? (
+                      <Feather name="check-circle" size={24} color={downloaded ? GREEN_DONE : ROSE} />
+                    ) : downloaded ? (
+                      <Feather name="circle" size={24} color="rgba(30,27,46,0.22)" />
                     ) : (
-                      <TouchableOpacity onPress={() => setTranslation(tr.code)} hitSlop={12} style={styles.dlBtn}>
+                      <View style={styles.dlBtn}>
                         <Feather name="download" size={20} color={ROSE} />
-                      </TouchableOpacity>
+                      </View>
                     )}
                   </View>
-                </View>
+                </TouchableOpacity>
               );
-            })()}
+            })}
           </ScrollView>
         </Animated.View>
         </GestureDetector>
@@ -187,9 +222,10 @@ export default function LanguageBibleSheet({ onClose, onToast }: {
       {/* Language-switch confirmation — branded in-app dialog (replaces the OS
           Alert). Text is localized to the CURRENT UI language via t(). */}
       {langConfirm && (() => {
-        const tr = TRANSLATIONS.find(x => x.code === langConfirm);
+        const target = editionForLanguage(langConfirm);
+        const tr = TRANSLATIONS.find(x => x.id === target);
         if (!tr) return null;
-        const ready = dlStates[langConfirm]?.status === 'complete';
+        const ready = dlStates[target]?.status === 'complete';
         const close = () => setLangConfirm(null);
         return (
           <Modal visible transparent animationType="fade" onRequestClose={close}>
@@ -318,8 +354,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
   },
-  pickerName: { fontSize: 18, fontWeight: '600', color: TXT, marginBottom: 4 },
-  pickerEdition: { fontSize: 14, color: TXTSUB },
+  pickerRowBorder: { borderBottomWidth: 1, borderBottomColor: 'rgba(30,27,46,0.05)' },
+  pickerNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  pickerName: { flexShrink: 1, fontSize: 18, fontWeight: '600', color: TXT },
+  modernChip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 9, backgroundColor: `${ROSE}14` },
+  modernChipText: { fontSize: 11.5, fontWeight: '700', color: ROSE, letterSpacing: 0.4 },
+  pickerEdition: { fontSize: 14, color: TXTSUB, lineHeight: 19 },
   pickerProgress: { fontSize: 13, color: ROSE, fontWeight: '600', marginTop: 5 },
   pickerComplete: { fontSize: 13, color: GREEN_DONE, fontWeight: '600', marginTop: 5 },
   dlBtn: {

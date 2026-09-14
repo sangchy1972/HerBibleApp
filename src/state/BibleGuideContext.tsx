@@ -149,7 +149,10 @@ export function BibleGuideProvider({ children }: { children: React.ReactNode }) 
   const next = useCallback(() => {
     const at = stageRef.current;
     if (at === 'idle') return;
-    const to = bibleGuideNext(at);
+    let to = bibleGuideNext(at);
+    // No headphones button on screen (an edition without narration —
+    // constants/editions.ts `audio`) → nothing to spotlight, skip the step.
+    if (to === 'audio' && !audioRef.current?.current) to = bibleGuideNext('audio');
     if (!to) { finish('finish'); return; }
     enter(to);
   }, [enter, finish]);

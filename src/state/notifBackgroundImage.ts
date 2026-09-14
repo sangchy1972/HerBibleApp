@@ -4,20 +4,21 @@
 // trigger fires offline (a bundled asset is the fallback, never a bare CDN URL
 // that might not download in time).
 //
-// This mirrors PrayerBackgroundsContext's disk-cache layout + sequential daily
-// pick EXACTLY (Paths.cache/prayer-bg/<slot>/<filename>, dayNumber % list.len)
-// so we point at the very file that context already downloaded — no second
-// download, no drift. Kept dependency-light (no React) so schedulers can await
+// This uses PrayerBackgroundsContext's disk-cache layout + sequential daily
+// pick — the SAME constant and picker, imported from backgroundPick.ts — so we
+// point at the very file that context already downloaded: no second download,
+// no drift (a hand-copied folder name drifted once and every rich reminder fell
+// back to the bundled photo). Kept dependency-light (no React) so schedulers can await
 // it off the UI thread.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { File, Paths } from 'expo-file-system';
+import { pickSequential, IMG_CACHE_SUBDIR } from './backgroundPick';
 
 export type BgSlot = 'morning' | 'evening';
 
-// Must match PrayerBackgroundsContext.STORAGE_KEY + IMG_CACHE_SUBDIR.
+// Must match PrayerBackgroundsContext.STORAGE_KEY.
 const MANIFEST_KEY = 'prayer-bg:manifest:v1';
-const IMG_CACHE_SUBDIR = 'prayer-bg';
 
 interface Manifest {
   version: number;
@@ -32,16 +33,6 @@ function ymdForOffset(offset: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-// Absolute UTC day count (DST-immune) → sequential rotation, byte-identical to
-// PrayerBackgroundsContext.pickSequential so we resolve the SAME daily file.
-function dayNumber(ymdStr: string): number {
-  const [y, m, d] = ymdStr.split('-').map(Number);
-  return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
-}
-function pickSequential(list: string[], ymdStr: string): string | null {
-  if (!list || !list.length) return null;
-  return list[((dayNumber(ymdStr) % list.length) + list.length) % list.length];
-}
 
 /**
  * Today's cached background for a slot as a `file://` uri, or null if the

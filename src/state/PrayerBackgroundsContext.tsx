@@ -7,7 +7,7 @@ import { cfImage, cfCoverImage } from '../services/cfImage';
 // second+ entries (instant start, no 1-5 s CDN download wait).
 import { File, Directory, Paths } from 'expo-file-system';
 import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
-import { pickSequential } from './backgroundPick';
+import { pickSequential, IMG_CACHE_SUBDIR } from './backgroundPick';
 
 // Hero card / PrayerFlow backgrounds render at (or near) full screen width.
 const SCREEN_W = Dimensions.get('window').width;
@@ -177,7 +177,7 @@ async function downloadIfMissing(url: string, target: File): Promise<boolean> {
 // serve it as a local file:// URI → instant, offline-safe, persistent across
 // launches. Keyed by manifest filename so a new daily pick downloads fresh while
 // yesterday's is pruned. Footprint: ~2 files × ~60–150 KB.
-const IMG_CACHE_SUBDIR = 'prayer-bg2';   // v2 — see the truncation note on AUDIO_CACHE_SUBDIR
+// IMG_CACHE_SUBDIR lives in backgroundPick.ts — shared with notifBackgroundImage.
 function imageCacheFile(slot: Slot, fn: string): File | null {
   try {
     return new File(Paths.cache, IMG_CACHE_SUBDIR, slot, fn);

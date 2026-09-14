@@ -11,6 +11,15 @@
 
 export const MAX_BROKEN_SKIPS = 3;
 
+// Disk-cache folder for today's background photos (Paths.cache/<subdir>/<slot>/<file>).
+// v2 — see the truncation note on AUDIO_CACHE_SUBDIR in PrayerBackgroundsContext.
+// Owned here because TWO readers depend on it: the context that fills it and
+// notifBackgroundImage, which points Notifee's big-picture reminder at the same
+// file. They drifted once (2026-09-13: the context moved to 'prayer-bg2' and
+// deletes the old folder on launch while the reminder still read 'prayer-bg',
+// so every rich reminder silently fell back to the bundled photo).
+export const IMG_CACHE_SUBDIR = 'prayer-bg2';
+
 // Absolute day count for a local YYYY-MM-DD (UTC-based math → DST-immune).
 export function dayNumber(ymd: string): number {
   const [y, m, d] = ymd.split('-').map(Number);

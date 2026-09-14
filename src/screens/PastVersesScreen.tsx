@@ -87,9 +87,8 @@ export default function PastVersesScreen({ navigation }: RootStackScreenProps<'P
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [];
     const today = new Date();
-    // Only PAST days — today lives on the home screen and (in the 00:00–06:00
-    // dead zone) can't be prayed, so it must not be re-openable here. Start at
-    // yesterday (i = 1). Depth is capped: a new user sees MIN_HISTORY_DAYS,
+    // Only PAST days — today lives on the home screen, so it must not be
+    // re-openable here. Start at yesterday (i = 1). Depth is capped: a new user sees MIN_HISTORY_DAYS,
     // growing with usage up to HISTORY_DAYS — never two weeks of pre-install days.
     const depth = Math.min(HISTORY_DAYS, Math.max(MIN_HISTORY_DAYS, daysSinceFirstLaunch));
     for (let i = 1; i <= depth; i++) {

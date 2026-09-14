@@ -85,10 +85,10 @@ function routeForSlot(slot: unknown): { screen: keyof RootStackParamList; params
 
 // Time-of-day fallback for entry points with no explicit slot (e.g. the
 // home-screen widget's `herbible://prayer` link). Mirrors PrayerContext's
-// initial-tab rule: 06:00–17:59 → morning, else evening.
+// initial-tab rule: before 18:00 → morning (startable from 00:00 since
+// 2026-09-13), else evening.
 function kindByTime(): 'morning' | 'evening' {
-  const hr = new Date().getHours();
-  return hr >= 6 && hr < 18 ? 'morning' : 'evening';
+  return new Date().getHours() < 18 ? 'morning' : 'evening';
 }
 
 // URL → destination lives in ./deepLinkRoutes (pure, unit-tested): the

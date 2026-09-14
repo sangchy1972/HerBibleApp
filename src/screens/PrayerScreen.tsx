@@ -27,6 +27,8 @@ import { usePlanCompletion } from '../state/PlanCompletionContext';
 import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { useSavedVerses } from '../state/SavedVersesContext';
 import WeekFireStrip from '../components/home/WeekFireStrip';
+import MakeupPrayerSheet from '../components/home/MakeupPrayerSheet';
+import { dayNumber } from '../state/backgroundPick';
 import SharePromoCard from '../components/home/SharePromoCard';
 import TouchPointsCard from '../components/home/TouchPointsCard';
 import GospelPsalmCards from '../components/GospelPsalmCards';
@@ -228,7 +230,7 @@ function formatCountdown(ms: number): string {
   return `${h}h ${m}m`;
 }
 
-function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwitch, onSwitchTab, offerPastDays, onOfferPastDays, waitLabel, waitHint, onBegin, onOpenRef, onShare, onComment, onMore, cardLabel, verseRef, verseText, bgSource, onBgError }: {
+function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwitch, onSwitchTab, waitLabel, waitHint, onBegin, onOpenRef, onShare, onComment, onMore, cardLabel, verseRef, verseText, bgSource, onBgError }: {
   cardRef?: React.Ref<View>;
   morning: boolean;
   ymd: string;              // local YYYY-MM-DD — seeds the per-day social-proof counts
@@ -236,8 +238,6 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
   canReplay: boolean;       // slot already done — tapping the card re-enters as redo
   readyToSwitch: boolean;   // morning done + evening already open → tap = flip tab
   onSwitchTab: () => void;
-  offerPastDays: boolean;   // 00:00–06:00 dead zone → tapping offers "See past days"
-  onOfferPastDays: () => void;
   waitLabel: string;        // copy for the gray wait-state button (countdown)
   waitHint: string;         // pop-up text shown on tapping the gray button
   onBegin: () => void;
@@ -362,13 +362,10 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
   //   • canReplay → re-enter the (already-done) flow so the user can read
   //     meditation / prayer / closing again. PrayerFlow detects the redo
   //     via its isRedoRef and skips the celebration screens after Amen.
-  //   • offerPastDays (00:00–06:00 dead zone, nothing actionable) → prompt to
-  //     revisit past days so the user always has something to do.
   //   • otherwise → pop the friendly hint
   const onCardPress = canStart ? onBegin
     : readyToSwitch ? onSwitchTab
     : canReplay ? onBegin
-    : offerPastDays ? onOfferPastDays
     : popHint;
 
   return (
@@ -591,8 +588,9 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   // ing them inside VerseHeroCard sized them to the card and the share sheet
   // ended up anchored a few hundred px above the bottom edge.
   const [showShare, setShowShare] = useState(false);
-  // "See past days" prompt shown when tapping the card in the 00:00–06:00 dead zone.
-  const [showPastPrompt, setShowPastPrompt] = useState(false);
+  // Make-up sheet for a PAST day of this week (tapped on the week strip):
+  // the date whose missed prayer she may still pray for credit.
+  const [makeupYmd, setMakeupYmd] = useState<string | null>(null);
   // Comment sheet context, captured AT TAP TIME so the feed the sheet renders
   // is frozen — a midnight rollover (or tab flip) while it's open can't
   // re-roll the thread under the user.
@@ -600,7 +598,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   const [moreAnchor, setMoreAnchor] = useState<MoreAnchor | null>(null);
   // These two are Modals as well — same reason as VerseHeroCard's hint above.
   // (share and comments already claim the surface from inside their own sheets.)
-  useSheetSurface(showPastPrompt || moreAnchor != null);
+  useSheetSurface(makeupYmd != null || moreAnchor != null);
   // Warm the persisted comment-likes cache long before the first tap.
   useEffect(() => { hydrateCommentLikes(); }, []);
   const labels = dailyLabels(translation.code);
@@ -675,18 +673,16 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   );
 
   // ── Slot rules ───────────────────────────────────────────────────────────
-  // Morning window opens at 06:00, closes (effectively) when evening opens.
-  // Evening window opens at 18:00. The active slot can only enter the flow
-  // inside its own window AND if it's not already done. Outside the window
-  // OR after completion, the button shows a wait-state with a countdown.
+  // Morning prayer is open from 00:00 (owner 2026-09-13 — it used to wait for
+  // 06:00, which left the card dead until dawn with only a "see past days"
+  // detour) and stays startable all day. Evening opens at 18:00. The active
+  // slot can only enter the flow inside its window AND if it's not already
+  // done; otherwise the button shows a wait-state (countdown / done) with a
+  // hint on tap.
   const hr = now.getHours();
   const slotDone = morning ? mDone : eDone;
-  const inWindow = morning ? hr >= 6 : hr >= 18;
+  const inWindow = morning || hr >= 18;
   const canStart = !slotDone && inWindow;
-  // 00:00–06:00 dead zone: morning window not open yet AND evening window
-  // closed — nothing is actionable on either tab. Instead of a dead card, a
-  // tap offers to revisit past days so the user always has something to do.
-  const offerPastDays = hr < 6 && !canStart && !slotDone;
 
   // Compute the wait-state label and the hint that pops on tap. Only used
   // when canStart === false; otherwise the button is the active "Start" CTA.
@@ -699,27 +695,21 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   let readyToSwitch = false;
   if (!canStart) {
     if (morning) {
-      if (slotDone) {
-        const ms = (() => {
-          const target = new Date(now); target.setHours(18, 0, 0, 0);
-          return target.getTime() - now.getTime();
-        })();
-        if (ms > 0) {
-          waitLabel = t('prayer.wait.nightCountdown', { countdown: formatCountdown(ms) });
-          waitHint = t('prayer.hint.morningSetForDay');
-        } else if (!eDone) {
-          // Past 18:00, evening still pending → hand off to the evening tab.
-          readyToSwitch = true;
-          waitLabel = t('prayer.wait.nightReady');
-        } else {
-          waitLabel = t('prayer.wait.beautifulWork');
-          waitHint = t('prayer.hint.bothDoneMorning');
-        }
+      // Morning is always in window, so a non-startable morning is a DONE one.
+      const ms = (() => {
+        const target = new Date(now); target.setHours(18, 0, 0, 0);
+        return target.getTime() - now.getTime();
+      })();
+      if (ms > 0) {
+        waitLabel = t('prayer.wait.nightCountdown', { countdown: formatCountdown(ms) });
+        waitHint = t('prayer.hint.morningSetForDay');
+      } else if (!eDone) {
+        // Past 18:00, evening still pending → hand off to the evening tab.
+        readyToSwitch = true;
+        waitLabel = t('prayer.wait.nightReady');
       } else {
-        // Before 06:00 → countdown to today's 06:00.
-        const target = new Date(now); target.setHours(6, 0, 0, 0);
-        waitLabel = t('prayer.wait.morningCountdown', { countdown: formatCountdown(target.getTime() - now.getTime()) });
-        waitHint = t('prayer.hint.sunriseOpens');
+        waitLabel = t('prayer.wait.beautifulWork');
+        waitHint = t('prayer.hint.bothDoneMorning');
       }
     } else {
       if (slotDone) {
@@ -1084,11 +1074,12 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
 
       {/* Week fire strip (owner 2026-08-22, replacing the Daily Rhythm bar):
           the current week as date numbers — sapling final-frame for one
-          prayer, flame for both. Pure display. The wrapper ref is the
-          streak-star flight origin. */}
+          prayer, flame for both. Past days of THIS week open the make-up
+          sheet (owner 2026-09-13). The wrapper ref is the streak-star flight
+          origin. */}
       <TabSection delay={15}>
         <View style={{ paddingHorizontal: P }} ref={weekStripRef} collapsable={false}>
-          <WeekFireStrip />
+          <WeekFireStrip onPressDay={setMakeupYmd} />
         </View>
       </TabSection>
 
@@ -1133,8 +1124,6 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
           canReplay={slotDone}
           readyToSwitch={readyToSwitch}
           onSwitchTab={() => setMorning(!morning)}
-          offerPastDays={offerPastDays}
-          onOfferPastDays={() => setShowPastPrompt(true)}
           waitLabel={waitLabel}
           waitHint={waitHint}
           bgSource={prayerBg.imageFor(morning ? 'morning' : 'evening')}
@@ -1329,27 +1318,26 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
         </Modal>
       )}
 
-      {/* "See past days" prompt — shown when the verse card is tapped during
-          the 00:00–06:00 dead zone (morning not open, evening closed). Gives
-          the user a way to revisit + re-pray past days instead of a dead card. */}
-      <Modal visible={showPastPrompt} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setShowPastPrompt(false)}>
-        <View style={styles.pastPromptOverlay}>
-          <View style={styles.pastPromptCard}>
-            <Text style={styles.pastPromptTitle}>{t('prayer.pastPrompt.title')}</Text>
-            <Text style={styles.pastPromptBody}>{t('prayer.pastPrompt.body')}</Text>
-            <TouchableOpacity
-              style={styles.pastPromptConfirm}
-              activeOpacity={0.85}
-              onPress={() => { setShowPastPrompt(false); navigation.navigate('PastVerses'); }}
-            >
-              <Text style={styles.pastPromptConfirmText}>{t('prayer.pastPrompt.confirm')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.pastPromptCancel} activeOpacity={0.7} onPress={() => setShowPastPrompt(false)}>
-              <Text style={styles.pastPromptCancelText}>{t('prayer.pastPrompt.cancel')}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      {/* Make-up sheet (owner 2026-09-13) — a past day of this week, tapped on
+          the strip. Picking a missed slot hands PrayerFlow that date: `day` is
+          the date's day-of-cycle (today's minus the calendar distance; getVerse
+          cycles negative values) so the verse matches the day, and
+          `makeupYmd` makes the completion land on that date. Conditional mount,
+          same rule as the share Modal above. */}
+      {makeupYmd != null && (
+        <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={() => setMakeupYmd(null)}>
+          <MakeupPrayerSheet
+            ymd={makeupYmd}
+            onClose={() => setMakeupYmd(null)}
+            onPick={(kind) => {
+              const ymd = makeupYmd;
+              setMakeupYmd(null);
+              const day = todayDay - (dayNumber(todayYmdStr) - dayNumber(ymd));
+              navTap(`makeup_${kind}`, () => navigation.navigate('PrayerFlow', { kind, day, makeupYmd: ymd }));
+            }}
+          />
+        </Modal>
+      )}
 
       <Modal
         visible={!!moreAnchor}
@@ -1755,23 +1743,6 @@ const styles = StyleSheet.create({
     marginBottom: 13,
     paddingHorizontal: P,
   },
-  // "See past days" dead-zone prompt (app-styled centered dialog).
-  pastPromptOverlay: {
-    flex: 1, backgroundColor: 'rgba(30,27,46,0.45)',
-    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32,
-  },
-  pastPromptCard: {
-    width: '100%', backgroundColor: '#FFFFFF', borderRadius: CARD_RADIUS,
-    paddingHorizontal: 22, paddingTop: 22, paddingBottom: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.18, shadowRadius: 18, elevation: 10,
-  },
-  pastPromptTitle: { fontSize: 19, fontWeight: '600', color: TXT, textAlign: 'center', marginBottom: 10, fontFamily: FONTS.loraBold },   // '700' makes Android drop Lora for system sans (§1)
-  pastPromptBody: { fontSize: 14.5, lineHeight: 21, color: TXTSUB, textAlign: 'center', marginBottom: 20 },
-  pastPromptConfirm: { height: 48, borderRadius: BTN_RADIUS, backgroundColor: ROSE, alignItems: 'center', justifyContent: 'center' },
-  pastPromptConfirmText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
-  pastPromptCancel: { height: 46, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
-  pastPromptCancelText: { color: TXTSUB, fontSize: 15, fontWeight: '600' },
   // (the old "Plans In Progress" empty-state styles were removed with the
   // section — replaced by components/MyReadingPlansCard.)
   seeAll: {

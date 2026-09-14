@@ -832,15 +832,18 @@ PlanScreen is the reference implementation.
   calendar day is one day.
 - `showNext` (today's Gospel & Psalm outstanding) is **frozen at mount** — the screen is
   a snapshot of the session just finished, and a midnight rollover while she lingers
-  used to morph Back into a NEXT card for the new day.
-- Current layout, top to bottom: headline → white card (Lottie, "Your Nth day of
-  prayer" line, the weekday row, the reminder CTA when reminders are off) → **Gospel &
-  Psalm banner** → **quiz card** → the way out.
-- The banner (owner 2026-08-09): 100 pt — half the old NEXT card — the bundled day/night
-  photo cover-cropped, veiled by a left→right white gradient (solid under the serif
-  title, thin on the right), the plan name only, and a breathing accent arrow. **The
-  whole strip is one target**; the arrow is decorative on purpose, because a nested
-  button would carve a dead zone out of the banner. No Continue button.
+  used to morph Back into a NEXT card for the new day. Since 2026-09-13 it only picks
+  the way-out's form (quiet "Maybe later" link vs the Back pill).
+- Current layout, top to bottom (owner 2026-09-13): headline → white card (Lottie,
+  "Your Nth day of prayer" line, the weekday row, the reminder CTA when reminders are
+  off) → **the home screen's Gospel & Psalm section verbatim** (`GospelPsalmCards`:
+  plan title over the two silk cards, either slot tappable → `replace('GospelPsalm')`)
+  → **one reading plan** (`components/NextPlanCard.tsx`: her most recently read
+  active plan as "Continue · Day N of M", else the top `recommendPlans` suggestion —
+  same `buildReadingPlansCard` model as the home card, same silk-card family,
+  `navigate('FeaturedPlanDetail')`) → **quiz card** → the way out. The 100-pt photo
+  banner that used to stand in for Gospel & Psalm is gone: two styles for one plan
+  on two screens drifted every time one was touched.
 - Day cells are **squares** (38×38, radius 11 — at radius 13 a 38×38 box reads as a
   circle) with **bold** letters. A prayed day gets a yellow fill; a fully complete day
   shows the fire glyph, a partial day the praying hands; today additionally gets an
@@ -855,11 +858,31 @@ PlanScreen is the reference implementation.
   **week fire strip** (`components/home/WeekFireStrip.tsx`): the current
   Sun–Sat week as date numbers — sapling final-frame (LottieView progress=1,
   static, per owner) for one prayer, flame for both, rose dashed ring for an
-  untouched today. Pure display: no CTA, no progress animation, no tour step
-  (the first-run tour is 2 steps now: streak → verse). The wrapper ref in
-  PrayerScreen doubles as the streak-star flight origin; QuizPromoHost's
-  afternoon `inGap` is now `mDone && !eDone && hour ∈ [12,18)` — slightly
-  wider than the old waitEvening (readings no longer gate it).
+  untouched today. No progress animation, no tour step (the first-run tour is
+  2 steps now: streak → verse). The wrapper ref in PrayerScreen doubles as the
+  streak-star flight origin; QuizPromoHost's afternoon `inGap` is now
+  `mDone && !eDone && hour ∈ [12,18)` — slightly wider than the old waitEvening
+  (readings no longer gate it).
+- **Prayer windows** (owner 2026-09-13): morning prayer is startable from
+  **00:00** and stays startable all day (`inWindow = morning || hr >= 18` in
+  PrayerScreen); evening opens at 18:00. The 06:00 gate and its "see past days"
+  dead-zone prompt are gone — See Past Days lives only in the verse card's
+  ⋯ menu now. `PrayerContext`'s initial tab (`hr < 18` → morning) and
+  `DeepLinkHandler.kindByTime` follow the same rule.
+- **Make-up prayers** (owner 2026-09-13): the PAST days of the current week on the
+  strip are tappable (a past day with a gap keeps a faint rose ring) and open
+  `components/home/MakeupPrayerSheet.tsx` — the date as title, one row per slot:
+  green check + Done, or a rose "Pray now" pill. A missed row navigates to
+  `PrayerFlow` with `{ kind, day, makeupYmd }`: `day` is that date's day-of-cycle
+  (today's minus the calendar distance — `getVerse` cycles negative values) so the
+  verse matches the day, and `makeupYmd` makes `markDone(kind, ymd)` write THAT
+  date's record (streak/totals recompute from the records, so a filled gap heals
+  the streak). Everything else runs as for today's prayer: `prayer_end` ad,
+  `prayer_complete` with `is_makeup: true`, the weekly celebration (whose
+  day-complete hero reads the made-up day via `prayedYmd`). Not offered: today
+  (the hero card), future days, and last week ("too far away" — owner). Distinct
+  from See Past Days, which is the read-only replay (`day` without `makeupYmd`,
+  `isReplay` → nothing recorded, no ad).
 - **Weekly Recap** (`components/recap/`, `services/weeklyRecap.ts`, 2026-09-05):
   Sunday-start weeks; the recap seen during week W covers all of W-1 — pure,
   jest-covered calendar/aggregation/persona logic in the service. Prompt

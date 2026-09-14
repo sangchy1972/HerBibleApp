@@ -29,7 +29,10 @@ export type TabParamList = {
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList>;
   Streak: undefined;
-  PrayerFlow: { kind: 'morning' | 'evening'; day?: number };
+  // `day` = day-of-cycle to render instead of today's (See Past Days replay,
+  // read-only). `makeupYmd` (with `day`) = a missed slot earlier THIS week,
+  // prayed for credit on that date from the home week strip.
+  PrayerFlow: { kind: 'morning' | 'evening'; day?: number; makeupYmd?: string };
   GospelPsalm: { slot: 'morning' | 'evening' };
   MoodDashboard: undefined;
   // `proactive` marks the post-ad pitch (RemoveAdsPromptHost) as opposed to the

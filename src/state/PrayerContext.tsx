@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 import { setUserProps } from '../services/firebase';
 
-type PrayerKind = 'morning' | 'evening';
+export type PrayerKind = 'morning' | 'evening';
 
 // `mAt` / `eAt` — ISO timestamps recorded the moment the user marks each
 // prayer done. Optional because pre-existing AsyncStorage records (from
@@ -33,7 +33,11 @@ interface PrayerState {
   wasCompleteOn: (dateKey: string) => boolean;
   recordOn: (dateKey: string) => DayRecord;
   setMorning: (v: boolean) => void;
-  markDone: (kind: PrayerKind) => void;
+  /** Record a completed prayer. `ymd` (local YYYY-MM-DD) is the make-up path:
+   *  a missed slot earlier in the current week, prayed from the home week
+   *  strip (owner 2026-09-13). Omitted → today. Streak/totals recompute from
+   *  the records, so a filled gap heals the streak by construction. */
+  markDone: (kind: PrayerKind, ymd?: string) => void;
 }
 
 const PrayerContext = createContext<PrayerState | null>(null);
@@ -107,9 +111,9 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
   // Initial tab follows the CALENDAR DAY, not the prayer-start window. The day
   // rolls at midnight, so from 00:00 the user is in the new day's MORNING
   // context (this matches the "Good Morning" greeting and the verse-of-the-day).
-  // Evening only takes over at 18:00. The 00:00–06:00 dead zone (morning prayer
-  // not yet startable → "see past verses") is handled separately by the start
-  // gating in PrayerScreen, so the tab can safely show morning there.
+  // Evening only takes over at 18:00. Morning prayer is startable from 00:00
+  // (owner 2026-09-13 — the old 06:00 gate left a dead zone where nothing on
+  // the home card was actionable), so the morning tab is live all day.
   // Previously `hr >= 6 && hr < 18`, which wrongly showed Evening from 00:00–06:00.
   const [morning, setMorning] = useState(hr < 18);
   const [records, setRecords] = useState<DayRecords>({});
@@ -165,8 +169,9 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
       },
       recordOn: (dateKey) => records[dateKey] || { m: false, e: false },
       setMorning,
-      markDone: (kind) => {
-        const cur = records[today] || { m: false, e: false };
+      markDone: (kind, ymd) => {
+        const key = ymd ?? today;
+        const cur = records[key] || { m: false, e: false };
         // Stamp the completion time so earlyBirdStreakOf can read it later.
         // Idempotent: if the boolean is already true we don't overwrite the
         // earlier timestamp (preserves the actual moment the prayer landed).
@@ -175,7 +180,7 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
           ? { ...cur, m: true, mAt: cur.m ? cur.mAt : nowIso }
           : { ...cur, e: true, eAt: cur.e ? cur.eAt : nowIso };
         if (next.m === cur.m && next.e === cur.e) return;
-        persist({ ...records, [today]: next });
+        persist({ ...records, [key]: next });
       },
     };
   }, [morning, records, todayYmd]);

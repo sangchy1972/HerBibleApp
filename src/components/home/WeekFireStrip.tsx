@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import LottieView from 'lottie-react-native';
 import { ROSE, TXT, TXTSUB, CARD_RADIUS, FONTS } from '../../constants/theme';
@@ -15,9 +15,17 @@ const PLANT_LOTTIE = require('../../../assets/lottie/weekly-plant.json');
 //                           (LottieView progress={1}, no animation — per owner),
 //   • today, nothing yet  → rose dashed ring,
 //   • other empty days    → faint dashed ring (future days fainter still).
-// Today's column sits on a soft rose pill, screenshot-2 style. Pure display:
-// no CTA, no progress animation, no guide anchor of its own — the streak-star
-// flight origin is the wrapper ref in PrayerScreen.
+// Today's column sits on a soft rose pill, screenshot-2 style. No progress
+// animation and no guide anchor of its own — the streak-star flight origin is
+// the wrapper ref in PrayerScreen.
+//
+// Make-ups (owner 2026-09-13): the PAST days of this week are tappable —
+// `onPressDay(ymd)` opens the make-up sheet, where a missed morning or night
+// prayer for that date can still be prayed for credit. Today has the hero
+// card, future days have nothing to fill, and last week is out of reach ("too
+// far away" — owner), so only Sunday..yesterday respond. A past day with a
+// gap keeps a faint ROSE ring rather than the grey one, so the strip hints at
+// what can still be filled without shouting.
 const SZ = 28;
 
 function DashedRing({ color, width = 1.5 }: { color: string; width?: number }) {
@@ -34,7 +42,7 @@ function DashedRing({ color, width = 1.5 }: { color: string; width?: number }) {
 
 const ymdOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export default function WeekFireStrip() {
+export default function WeekFireStrip({ onPressDay }: { onPressDay?: (ymd: string) => void }) {
   const { recordOn } = usePrayer();
 
   // Current week, Sun → Sat — the same construction StreakDailyHost renders,
@@ -54,8 +62,18 @@ export default function WeekFireStrip() {
         const half = !full && (!!rec.m || !!rec.e);
         const isToday = i === todayIdx;
         const isFuture = i > todayIdx;
+        const isPast = i < todayIdx;
+        const tappable = isPast && !!onPressDay;
+        const ymd = ymdOf(d);
         return (
-          <View key={i} style={[styles.cell, isToday && styles.todayPill]}>
+          <TouchableOpacity
+            key={i}
+            style={[styles.cell, isToday && styles.todayPill]}
+            disabled={!tappable}
+            activeOpacity={0.6}
+            onPress={() => onPressDay?.(ymd)}
+            accessibilityRole={tappable ? 'button' : undefined}
+          >
             <Text style={[styles.date, { color: isToday ? TXT : TXTSUB }, isToday && styles.dateToday]}>
               {d.getDate()}
             </Text>
@@ -74,10 +92,10 @@ export default function WeekFireStrip() {
               ) : isToday ? (
                 <DashedRing color={ROSE} width={2.5} />
               ) : (
-                <DashedRing color={isFuture ? 'rgba(30,27,46,0.12)' : 'rgba(30,27,46,0.22)'} />
+                <DashedRing color={isFuture ? 'rgba(30,27,46,0.12)' : tappable ? 'rgba(230,63,105,0.45)' : 'rgba(30,27,46,0.22)'} />
               )}
             </View>
-          </View>
+          </TouchableOpacity>
         );
       })}
     </View>

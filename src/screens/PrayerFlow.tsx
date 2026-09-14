@@ -345,7 +345,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   tallyRender('PrayerFlow');
   const insets = useSafeAreaInsets();
   const t = useT();
-  const { markDone, mDone, eDone, everPrayed } = usePrayer();
+  const { markDone, mDone, eDone, everPrayed, recordOn } = usePrayer();
   const { addNote } = useNotes();
   const { markToday } = useActivity();
   const { notifRationaleShown, markNotifRationaleShown } = useOnboarding();
@@ -358,12 +358,21 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // pure re-read — no completion recorded, no streak, no ad, no celebration.
   // The Amen button still works, it just exits without counting (per user:
   // "can re-read, just can't Amen [for credit]").
+  // Make-up (owner 2026-09-13): a slot she missed earlier THIS week, opened
+  // from the home week strip. `day` carries that date's day-of-cycle so the
+  // verse matches the calendar day, and the completion is recorded ON that
+  // date (markDone(kind, makeupYmd)) — a real prayer for credit, not a replay:
+  // ads, analytics and the weekly celebration all run as for today's prayer.
+  const makeupYmd = route.params.makeupYmd ?? null;
+  const isMakeup = makeupYmd != null;
   const replayDay = route.params.day ?? null;
-  const isReplay = replayDay != null;
+  const isReplay = replayDay != null && !isMakeup;
   // Capture whether this slot was already completed BEFORE this flow started.
   // If so (or if this is a past-day replay), it's a re-do and the celebration
   // screens (weekly progress + set reminder sheet) are skipped.
-  const isRedoRef = useRef<boolean>(isReplay || (morning ? mDone : eDone));
+  const isRedoRef = useRef<boolean>(isReplay || (makeupYmd != null
+    ? (morning ? recordOn(makeupYmd).m : recordOn(makeupYmd).e)
+    : (morning ? mDone : eDone)));
   // Capture whether this is the user's first-ever prayer of any kind. We
   // freeze the value at flow mount so markDone (which fires inside the flow)
   // doesn't flip it before we get to the Continue branch.
@@ -1088,7 +1097,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     // Skipped entirely for a past-day replay — it must not mark TODAY's slot
     // complete or touch the streak.
     if (!isReplay) {
-      markDone(kind);
+      markDone(kind, makeupYmd ?? undefined);
       markToday();
     }
 
@@ -1135,7 +1144,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       // is_redo lets BigQuery separate first-of-day completions from same-day
       // redos (which still count an ad per product decision). markDone/streak
       // are unaffected — they key on calendar day, not session.
-      logEvent('prayer_complete', { slot: morning ? 'morning' : 'evening', is_redo: isRedoRef.current });
+      logEvent('prayer_complete', { slot: morning ? 'morning' : 'evening', is_redo: isRedoRef.current, is_makeup: isMakeup });
       // Counting COMPLETED flows, not opens: opening and backing straight out says
       // nothing about whether she wanted narration (see state/listenGuide.ts).
       listenGuideRef.current = noteFlowComplete(listenGuideRef.current, usedListenRef.current);
@@ -1253,18 +1262,19 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     setTimeout(finishFlow, 200);
   };
 
-  // "Start" on the Gospel & Psalms next card — dismiss the weekly screen and
-  // open today's reader for the matching slot. replace() so the prayer flow
-  // doesn't linger under the reader.
-  const handleStartGospelPsalm = () => {
+  // A Gospel & Psalm card on the weekly screen (the home-screen pair, either
+  // slot) — dismiss the weekly screen and open that slot's reader. replace() so
+  // the prayer flow doesn't linger under the reader.
+  const handleStartGospelPsalm = (slot: 'morning' | 'evening') => {
     setShowWeekly(false);
-    navigation.replace('GospelPsalm', { slot: morning ? 'morning' : 'evening' });
+    navigation.replace('GospelPsalm', { slot });
   };
 
-  // The quiz card on the weekly screen. navigate(), NOT replace(): the weekly
-  // screen is the hub she came from, and backing out of the quiz should put her
-  // back in front of the Gospel & Psalm banner rather than dumping her home with
-  // that reading silently skipped. showWeekly stays true so it is still there.
+  // The plan and quiz cards on the weekly screen. navigate(), NOT replace():
+  // the weekly screen is the hub she came from, and backing out should put her
+  // back in front of the other cards rather than dumping her home with the
+  // rest silently skipped. showWeekly stays true so it is still there.
+  const handleOpenPlan = (slug: string) => navigation.navigate('FeaturedPlanDetail', { slug });
   const handleOpenQuiz = () => navigation.navigate('Quiz');
   const handleOpenPuzzleCollection = () => navigation.navigate('PuzzleCollection');
 
@@ -1737,9 +1747,11 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
         <View style={StyleSheet.absoluteFillObject}>
           <WeeklyProgressView
             morning={morning}
+            prayedYmd={makeupYmd ?? undefined}
             onOpenReminder={handleWeeklyOpenReminder}
             onBack={handleWeeklyBack}
-            onStartGospelPsalm={handleStartGospelPsalm}
+            onOpenGospelPsalm={handleStartGospelPsalm}
+            onOpenPlan={handleOpenPlan}
             onOpenQuiz={handleOpenQuiz}
             onOpenPuzzleCollection={handleOpenPuzzleCollection}
           />

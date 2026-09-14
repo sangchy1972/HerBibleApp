@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Image } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
@@ -8,13 +8,14 @@ import Animated, {
   FadeIn, SlideInDown, Easing, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming,
   interpolate, cancelAnimation,
 } from 'react-native-reanimated';
-import Feather from '@expo/vector-icons/Feather';
 import { ROSE, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
 import { usePrayer } from '../state/PrayerContext';
 import { useNotifications } from '../state/NotificationsContext';
 import { useT } from '../i18n/useT';
 import { useUILanguage } from '../state/UILanguageContext';
 import { useGospelsPsalms } from '../state/GospelsPsalmsContext';
+import GospelPsalmCards from './GospelPsalmCards';
+import NextPlanCard from './NextPlanCard';
 import QuizChallengeCard from './home/QuizChallengeCard';
 
 // Hero animation (replaces the old assets/weekly-jesus.png placeholder slot):
@@ -29,8 +30,6 @@ const FIRE_LOTTIE = require('../../assets/lottie/fire-streak.json');
 // pair FollowHimScreen and the prayer-background fallback use) — BUNDLED, not
 // CDN, because this banner appears the instant a prayer ends and a placeholder
 // grey box there would look broken. Cover-cropped, then veiled left→right.
-const BANNER_DAY = require('../../assets/follow_him_day.webp');
-const BANNER_NIGHT = require('../../assets/follow_him_night.webp');
 
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -104,17 +103,22 @@ const MORNING_KEYS = [
 
 interface Props {
   morning: boolean;
+  /** The calendar day just prayed when it is NOT today (a make-up from the
+   *  home week strip) — drives the day-complete hero for THAT day. */
+  prayedYmd?: string;
   onOpenReminder: () => void;
   onBack: () => void;
-  /** Open today's Gospel & Psalms reader for this slot (the banner tap). */
-  onStartGospelPsalm: () => void;
+  /** Open the Gospel & Psalm reader for a slot (the home-screen pair of cards). */
+  onOpenGospelPsalm: (slot: 'morning' | 'evening') => void;
+  /** Open a reading plan's detail page (the next-plan card). */
+  onOpenPlan: (slug: string) => void;
   /** Full-screen quiz / puzzle collection, from the quiz card at the bottom. */
   onOpenQuiz: () => void;
   onOpenPuzzleCollection: () => void;
 }
 
 export default function WeeklyProgressView({
-  morning, onOpenReminder, onBack, onStartGospelPsalm, onOpenQuiz, onOpenPuzzleCollection,
+  morning, prayedYmd, onOpenReminder, onBack, onOpenGospelPsalm, onOpenPlan, onOpenQuiz, onOpenPuzzleCollection,
 }: Props) {
   const t = useT();
   const { lang } = useUILanguage();
@@ -149,15 +153,16 @@ export default function WeeklyProgressView({
   // evening) shows the growing sapling; once BOTH are done the day is complete
   // and we switch to the streak fire (hero + calendar). markDone() already ran
   // for the just-finished slot before this screen mounts, so these are current.
-  const dayComplete = mDone && eDone;
+  // A make-up prayer reads THAT day's record instead (today's slots say nothing
+  // about the Wednesday she just filled in).
+  const prayedRec = prayedYmd ? recordOn(prayedYmd) : null;
+  const dayComplete = prayedRec ? prayedRec.m && prayedRec.e : mDone && eDone;
 
-  // Today's Gospel & Psalms — if the slot matching this prayer isn't read yet,
-  // surface a "next" card with a Continue button below the weekly card. A slot
-  // that has finished all 89 readings is never nagged. FROZEN at mount: this
-  // screen is a snapshot of the session just finished — without the freeze, a
-  // midnight rollover while the user lingers silently morphed Back into a
-  // NEXT card for the new day (and gpReady is hydrated long before anyone can
-  // finish a prayer, so freezing never hides a legitimate card).
+  // Is today's Gospel & Psalm reading for this slot still outstanding? Only
+  // picks the way-out's form now (quiet "Maybe later" link vs the Back pill) —
+  // the cards themselves are the home-screen pair and always render. FROZEN
+  // at mount: this screen is a snapshot of the session just finished, and a
+  // midnight rollover while the user lingers must not morph it.
   const { ready: gpReady, todayFor } = useGospelsPsalms();
   const [showNext] = useState(() => {
     const gpSlot = todayFor(morning ? 'morning' : 'evening');
@@ -267,39 +272,17 @@ export default function WeeklyProgressView({
         )}
       </Animated.View>
 
-      {/* Below the card, in order: the Gospel & Psalm banner (only while today's
-          reading is outstanding), the quiz card, then the way out.
-          The banner replaced a tall card whose full-width "Continue" was the
-          only way forward — per user it read as a wall she had to click
-          through. It is half that height, carries just the plan name, and the
-          WHOLE strip is the target. */}
+      {/* Below the card, in order (owner 2026-09-13): the home screen's Gospel
+          & Psalm section verbatim — the plan title over the two silk cards, so
+          the two surfaces can never drift apart — then ONE reading plan (hers
+          in progress, else the top suggestion), then the quiz card, then the
+          way out. The 16-pt gutter is the weekly card's; the quiz card
+          reconciles its own P (17) with -1. */}
       <Animated.View entering={FadeIn.duration(360).delay(360)}>
-        {showNext ? (
-          <TouchableOpacity
-            onPress={onStartGospelPsalm}
-            activeOpacity={0.88}
-            style={styles.gpBanner}
-            accessibilityRole="button"
-            accessibilityLabel={t('gp.section')}
-          >
-            <Image source={morning ? BANNER_DAY : BANNER_NIGHT} style={styles.gpBannerImg} resizeMode="cover" />
-            {/* Left→right "gradually colouring" veil (per user): near-solid white
-                under the title so serif on photo stays legible without a scrim
-                box, thinning to almost nothing on the right where the photo —
-                and the arrow — live. */}
-            <LinearGradient
-              colors={['rgba(255,255,255,0.97)', 'rgba(255,255,255,0.88)', 'rgba(255,255,255,0.30)']}
-              locations={[0, 0.5, 1]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={StyleSheet.absoluteFillObject}
-            />
-            <Text style={styles.gpBannerTitle} numberOfLines={1}>{t('gp.section')}</Text>
-            {/* Decorative, NOT its own touchable: the banner is one target, and a
-                nested button here would carve a dead zone out of it. */}
-            <PulseArrow color={accent} />
-          </TouchableOpacity>
-        ) : null}
+        <View style={styles.nextWrap}>
+          <GospelPsalmCards onOpen={onOpenGospelPsalm} />
+        </View>
+        <NextPlanCard onOpenPlan={onOpenPlan} style={styles.nextWrap} />
 
         {/* The home screen's quiz card, unchanged and in its own right — she has
             just finished praying, which is exactly when she has a minute for it
@@ -310,8 +293,8 @@ export default function WeeklyProgressView({
           <QuizChallengeCard onPress={onOpenQuiz} onOpenCollection={onOpenPuzzleCollection} />
         </View>
 
-        {/* Way out. Same two forms as before — a quiet link when the banner is
-            offering something, the white pill when it isn't. */}
+        {/* Way out. Same two forms as before — a quiet link while today's
+            reading is still being offered, the white pill once it is done. */}
         {showNext ? (
           <TouchableOpacity onPress={onBack} hitSlop={12} style={styles.laterBtn}>
             <Text style={[styles.laterText, { color: accent }]}>{t('weekly.later')}</Text>
@@ -404,32 +387,6 @@ function PrayingHandsGlyph({ color, small }: { color: string; small?: boolean })
         fill={color}
       />
     </Svg>
-  );
-}
-
-// The banner's arrow: an accent disc that breathes (1 → 1.12 → 1, ~1.7 s) so
-// the strip reads as tappable without a button label. Shared values, not a
-// layout animation — this screen is rendered inside PrayerFlow's absolute-fill
-// overlay, where `entering` has bitten us before.
-function PulseArrow({ color }: { color: string }) {
-  const s = useSharedValue(0);
-  useEffect(() => {
-    s.value = withRepeat(withSequence(
-      withTiming(1, { duration: 700, easing: Easing.inOut(Easing.cubic) }),
-      withTiming(0, { duration: 700, easing: Easing.inOut(Easing.cubic) }),
-      withTiming(0, { duration: 300 }),                                        // a beat's rest, so it pulses rather than throbs
-    ), -1, false);
-    // PrayerFlow is a route that unmounts, and every prayer mounts this screen
-    // again — an infinite repeat left running is a driver with no consumer. The
-    // repo convention (DayCircle, useTabFocusEntrance) is to
-    // cancel; these two were the only infinite loops in the app that did not.
-    return () => cancelAnimation(s);
-  }, [s]);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: 1 + s.value * 0.12 }] }));
-  return (
-    <Animated.View style={[styles.gpArrow, { backgroundColor: color }, style]} pointerEvents="none">
-      <Feather name="arrow-right" size={22} color="#FFFFFF" />
-    </Animated.View>
   );
 }
 
@@ -615,45 +572,9 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   backText: { fontSize: 18, fontWeight: '700' },                                  // color set inline (morning → ROSE / evening → LAV)
-  // Gospel & Psalm banner — replaces the old NEXT card (label + centered plan
-  // name + full-width Continue, ~200 tall). 100 is that halved, per user, which
-  // is why the label and the button are gone rather than merely tightened: at
-  // this height only one line of type fits, and the arrow carries the verb.
-  // `overflow: hidden` is load-bearing — the photo and the veil are absolute
-  // children that would otherwise square off the corners.
-  gpBanner: {
-    marginHorizontal: 16,
-    // 30 → 20 so the gap ABOVE the banner matches the gap below it. The quiz card
-    // owns that lower gap (its own paddingTop: 20), and 30-above/20-below read as
-    // a mistake even though neither number is wrong on its own.
-    marginTop: 20,
-    height: 100,
-    borderRadius: 20,
-    overflow: 'hidden',
-    backgroundColor: '#FFFFFF',                                                   // shows for the frame before the webp decodes
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-  },
-  // No width/height: the four zero insets give the Image its frame, and cover
-  // then crops the photo to it (any explicit size fights the banner's height).
-  gpBannerImg: StyleSheet.absoluteFillObject,
-  // Serif at the old nextTitle's size, left-aligned now that it shares the row
-  // with the arrow. '600' not '700': FONTS.loraBold + 700 makes Android drop
-  // Lora for system sans (project rule).
-  gpBannerTitle: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 20.24,
-    fontFamily: FONTS.loraBold,
-    fontWeight: '600',
-    color: TXT,
-  },
-  gpArrow: {
-    width: 44, height: 44, borderRadius: 22,
-    alignItems: 'center', justifyContent: 'center',
-    marginLeft: 12,
-  },
+  // The two next-step sections share the weekly card's 16-pt gutter; the 20
+  // above each matches the gap the quiz card keeps below (its own paddingTop).
+  nextWrap: { marginHorizontal: 16, marginTop: 20 },
   quizWrap: { marginHorizontal: -1 },
   laterBtn: { marginTop: 14, alignItems: 'center', paddingVertical: 6 },
   laterText: { fontSize: 15, fontWeight: '600' },

@@ -10,6 +10,7 @@ import LottieView from 'lottie-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useAudioPlayer } from 'expo-audio';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ROSE, LAV, TXT, TXTSUB, P, FONTS, BTN_RADIUS, CARD_RADIUS } from '../constants/theme';
 import { gpGospelHeroUrl, gpPsalmHeroUrl } from '../constants/gpHeroImages';
@@ -275,7 +276,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
           </ImageBackground>
 
           {sections.map((s, i) => (
-            <Animated.View key={s.caption} entering={FadeIn.duration(320).delay(i * 80)} style={styles.sectionWrap}>
+            <Animated.View key={s.caption} entering={safeEntering(FadeIn.duration(320).delay(i * 80))} style={styles.sectionWrap}>
               {/* Morning's Psalm section carries its own art piece (i === 1 is
                   the Psalm — morning sections are [gospel, psalm]). No
                   placeholder block: a failed load collapses to nothing. */}
@@ -392,18 +393,18 @@ function GPDoneCard({
         <LottieView source={LOTTIE_CONGRATS} autoPlay loop={false} style={styles.congratsLottie} />
       </View>
 
-      <Animated.Text entering={FadeInDown.duration(360).delay(120)} style={styles.doneTitle}>
+      <Animated.Text entering={safeEntering(FadeInDown.duration(360).delay(120))} style={styles.doneTitle}>
         {slot === 'morning' ? t('gpDone.morningTitle') : t('gpDone.eveningTitle')}
       </Animated.Text>
-      <Animated.Text entering={FadeInDown.duration(360).delay(200)} style={styles.doneDay}>
+      <Animated.Text entering={safeEntering(FadeInDown.duration(360).delay(200))} style={styles.doneDay}>
         {t('gpDone.dayOf', { day, total })}
       </Animated.Text>
 
-      <Animated.Text entering={FadeInDown.duration(360).delay(360)} style={styles.doneMsg}>
+      <Animated.Text entering={safeEntering(FadeInDown.duration(360).delay(360))} style={styles.doneMsg}>
         {message}
       </Animated.Text>
 
-      <Animated.View entering={FadeInDown.duration(360).delay(440)} style={styles.doneBtnWrap}>
+      <Animated.View entering={safeEntering(FadeInDown.duration(360).delay(440))} style={styles.doneBtnWrap}>
         <TouchableOpacity onPress={onContinue} activeOpacity={0.9} style={[styles.doneBtn, { backgroundColor: accent }]}>
           <Text style={styles.doneBtnText}>{t('common.continue')}</Text>
         </TouchableOpacity>

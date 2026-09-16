@@ -10,6 +10,7 @@ import Animated, {
   FadeInDown, FadeIn, FadeInUp, FadeInRight,
   useSharedValue, useAnimatedStyle, withTiming, withSpring, withRepeat, withSequence, runOnJS, Easing,
 } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { ROSE, BTN_RADIUS, LAV, TXT, TXTSUB, BG, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
@@ -498,7 +499,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
         <View style={[styles.progressTrack, { backgroundColor: 'transparent' }]} />
       )}
 
-      <Animated.View key={step} entering={FadeInDown.duration(300)} style={styles.content}>
+      <Animated.View key={step} entering={safeEntering(FadeInDown.duration(300))} style={styles.content}>
         {/* "handled" — the e-mail step has a text field, and with the default
             ('never') her first tap on Send is swallowed as a keyboard dismissal. */}
         <ScrollView
@@ -514,7 +515,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
                 <Image source={APP_ICON} style={styles.welcomeHero} resizeMode="cover" />
                 {/* Brand tagline — fades in while rising from just below its
                     resting spot over 0.7s (per user; NOT an off-screen slide). */}
-                <Animated.Text entering={FadeInUp.duration(700)} style={styles.tagline}>
+                <Animated.Text entering={safeEntering(FadeInUp.duration(700))} style={styles.tagline}>
                   {t('onboarding.welcome.tagline')}
                 </Animated.Text>
                 <Text style={[styles.sub, { textAlign: 'center', paddingHorizontal: 12 }]}>{t('onboarding.welcome.sub')}</Text>
@@ -526,7 +527,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
               {UI_LANGUAGES.map((l, i) => {
                 const sel = lang === l.code;
                 return (
-                  <Animated.View key={l.code} entering={FadeInRight.duration(500).delay(i * 70)}>
+                  <Animated.View key={l.code} entering={safeEntering(FadeInRight.duration(500).delay(i * 70))}>
                     <TouchableOpacity activeOpacity={0.85} onPress={() => setLang(l.code)} style={[styles.row, sel && styles.rowSel]}>
                       <Text style={[styles.rowText, { flex: 1 }]}>{l.nativeName}</Text>
                       {sel && <Ionicons name="checkmark" size={20.7} color={accent} style={[styles.checkBold, { textShadowColor: accent }]} />}
@@ -554,7 +555,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
               {GOAL_OPTS.map((o, i) => {
                 const sel = a.goal === o.k;
                 return (
-                  <Animated.View key={o.k} entering={FadeInRight.duration(500).delay(i * 70)}>
+                  <Animated.View key={o.k} entering={safeEntering(FadeInRight.duration(500).delay(i * 70))}>
                     <TouchableOpacity activeOpacity={0.85} onPress={() => pickSingle('goal', o.k)} style={[styles.row, sel && styles.rowSel]}>
                       <Ionicons name={o.icon as any} size={25} color={accent} style={[styles.rowIconBold, { textShadowColor: accent }]} />
                       <Text style={styles.rowText}>{t(`onboarding.goal.opt.${o.k}`)}</Text>
@@ -573,7 +574,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
               {AGE_OPTS.map((o, i) => {
                 const sel = a.age === o;
                 return (
-                  <Animated.View key={o} entering={FadeInRight.duration(500).delay(i * 70)}>
+                  <Animated.View key={o} entering={safeEntering(FadeInRight.duration(500).delay(i * 70))}>
                     <TouchableOpacity activeOpacity={0.85} onPress={() => pickSingle('age', o)} style={[styles.row, sel && styles.rowSel]}>
                       <Text style={[styles.rowText, { flex: 1 }]}>{o}</Text>
                       {sel && <Ionicons name="checkmark" size={20} color={accent} />}
@@ -591,7 +592,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
               {BIBLE_OPTS.map((o, i) => {
                 const sel = a.bibleLevel === o.k;
                 return (
-                  <Animated.View key={o.k} entering={FadeInRight.duration(500).delay(i * 70)}>
+                  <Animated.View key={o.k} entering={safeEntering(FadeInRight.duration(500).delay(i * 70))}>
                     <TouchableOpacity activeOpacity={0.85} onPress={() => pickSingle('bibleLevel', o.k)} style={[styles.card, sel && styles.rowSel]}>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.cardTitle]}>{t(`onboarding.bible.opt.${o.k}`)}</Text>
@@ -634,7 +635,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
                 {TOPIC_OPTS.map((k, i) => {
                   const sel = (a.topics ?? []).includes(k);
                   return (
-                    <Animated.View key={k} entering={FadeInRight.duration(500).delay(i * 50)}>
+                    <Animated.View key={k} entering={safeEntering(FadeInRight.duration(500).delay(i * 50))}>
                       <TouchableOpacity activeOpacity={0.85} onPress={() => toggleTopic(k)} style={[styles.chip, sel && styles.chipSel]}>
                         <Text style={[styles.chipText, sel && styles.chipTextSel]}>{t(`onboarding.topics.opt.${k}`)}</Text>
                       </TouchableOpacity>
@@ -652,7 +653,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
               {TIME_OPTS.map((min, i) => {
                 const sel = a.timeCommitment === min;
                 return (
-                  <Animated.View key={min} entering={FadeInRight.duration(500).delay(i * 70)}>
+                  <Animated.View key={min} entering={safeEntering(FadeInRight.duration(500).delay(i * 70))}>
                     <TouchableOpacity activeOpacity={0.85} onPress={() => pickSingle('timeCommitment', min)} style={[styles.card, sel && styles.rowSel]}>
                       <Text style={styles.timeNum}>{min} {t('onboarding.time.min')}</Text>
                       <Text style={[styles.timeSub, sel && { color: TXT }]}>{t(`onboarding.time.opt.${min}`)}</Text>
@@ -668,7 +669,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
             <>
               <Text style={styles.h}>{t('onboarding.remind.title')}</Text>
               <Text style={styles.sub}>{t('onboarding.remind.sub')}</Text>
-              <Animated.View entering={FadeInRight.duration(500)}>
+              <Animated.View entering={safeEntering(FadeInRight.duration(500))}>
                 <TouchableOpacity activeOpacity={0.85} onPress={() => setEditing('morning')} style={styles.timeRow}>
                   <View style={styles.timeLabel}>
                     <Ionicons name="sunny-outline" size={23} color={ROSE} />
@@ -677,7 +678,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
                   <Text style={[styles.timePill, { backgroundColor: '#FBEAF0', color: ROSE }]}>{to12h(settings.morning.hour, settings.morning.minute)}</Text>
                 </TouchableOpacity>
               </Animated.View>
-              <Animated.View entering={FadeInRight.duration(500).delay(70)}>
+              <Animated.View entering={safeEntering(FadeInRight.duration(500).delay(70))}>
                 <TouchableOpacity activeOpacity={0.85} onPress={() => setEditing('night')} style={styles.timeRow}>
                   <View style={styles.timeLabel}>
                     <Ionicons name="moon-outline" size={22} color={LAV} />
@@ -695,7 +696,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
               {/* Benefits — a few words each (per user, modeled on the reference). */}
               <View style={styles.payBenefits}>
                 {(['b1', 'b2', 'b3', 'b4'] as const).map((k, i) => (
-                  <Animated.View key={k} entering={FadeInRight.duration(500).delay(i * 60)} style={styles.payBenefitRow}>
+                  <Animated.View key={k} entering={safeEntering(FadeInRight.duration(500).delay(i * 60))} style={styles.payBenefitRow}>
                     <Feather name="check" size={19} color={ROSE} />
                     <Text style={styles.payBenefitText}>{t(`obPaywall.${k}`)}</Text>
                   </Animated.View>
@@ -705,7 +706,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
               {PAY_PLANS.map((p, i) => {
                 const sel = selectedPlan === p.id;
                 return (
-                  <Animated.View key={p.id} entering={FadeInRight.duration(500).delay(200 + i * 70)}>
+                  <Animated.View key={p.id} entering={safeEntering(FadeInRight.duration(500).delay(200 + i * 70))}>
                     <TouchableOpacity
                       activeOpacity={0.85}
                       onPress={() => setSelectedPlan(p.id)}
@@ -878,7 +879,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
       {/* Bottom CTA — varies by step. */}
       <View style={[styles.footer, { paddingBottom: insets.bottom + 14 }]}>
         {stepName === 'notify' ? (
-          <Animated.View entering={FadeIn.duration(300)}>
+          <Animated.View entering={safeEntering(FadeIn.duration(300))}>
             <PressBounce onPress={onNotifyRemind} style={styles.cta} disabled={notifyBusy}>
               {notifyBusy
                 ? <ActivityIndicator color="#FFFFFF" />
@@ -889,7 +890,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
             </TouchableOpacity>
           </Animated.View>
         ) : stepName === 'paywall' ? (
-          <Animated.View entering={FadeIn.duration(300)}>
+          <Animated.View entering={safeEntering(FadeIn.duration(300))}>
             <PressBounce onPress={() => buyPlan(selectedPlan)} style={styles.cta} disabled={payBusy}>
               {payBusy
                 ? <ActivityIndicator color="#FFFFFF" />
@@ -951,7 +952,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
               <Image source={GIFT_BOX} style={styles.trialGiftImg} resizeMode="contain" />
               <Text style={styles.trialTitle}>{t('obTrial.title')}</Text>
               {(['b1', 'b2', 'b3'] as const).map((k, i) => (
-                <Animated.View key={k} entering={FadeInRight.duration(450).delay(120 + i * 60)} style={[styles.payBenefitRow, styles.trialBenefitRow]}>
+                <Animated.View key={k} entering={safeEntering(FadeInRight.duration(450).delay(120 + i * 60))} style={[styles.payBenefitRow, styles.trialBenefitRow]}>
                   <Feather name="check" size={18} color={ROSE} />
                   <Text style={styles.payBenefitText}>{t(`obTrial.${k}`)}</Text>
                 </Animated.View>

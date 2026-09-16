@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, BackHandler, AppState, Platform, Linking } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import TimePickerSheet from './TimePickerSheet';
 import PermissionCoachOverlay, { openNotificationSettings } from './PermissionCoachOverlay';
 import {
@@ -281,7 +282,7 @@ export default function SetReminderTimeHost() {
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <TouchableOpacity style={[StyleSheet.absoluteFill, styles.backdrop]} activeOpacity={1} onPress={dismiss} />
-      <Animated.View entering={FadeIn.duration(200)} style={styles.card}>
+      <Animated.View entering={safeEntering(FadeIn.duration(200))} style={styles.card}>
         {/* bell-off, not bell: this card exists because the reminder is OFF, and
             the icon should say so before the title does. */}
         <View style={styles.icon}><Feather name="bell-off" size={26} color={ROSE} /></View>

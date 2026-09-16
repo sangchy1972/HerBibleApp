@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { TXT, TXTSUB, ROSE, GREEN_DONE } from '../constants/theme';
 
 // Unified plan accent. Per user: every plan uses the SAME palette — pink for
@@ -271,7 +272,7 @@ export default function FeaturedPlanDetail({ route, navigation }: RootStackScree
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[ds.scroll, { paddingTop: insets.top + 8 }]}
     >
-      <Animated.View entering={FadeIn.duration(220)}>{/* 360 → 220 — see audit note in useTabFocusEntrance */}
+      <Animated.View entering={safeEntering(FadeIn.duration(220))}>{/* 360 → 220 — see audit note in useTabFocusEntrance */}
         <View style={ds.nav}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={ds.backBtn} hitSlop={8}>
             <Feather name="chevron-left" size={22} color={TXT} />
@@ -297,7 +298,7 @@ export default function FeaturedPlanDetail({ route, navigation }: RootStackScree
         </Text>
       </Animated.View>
 
-      <Animated.View entering={FadeIn.delay(50).duration(260)}>{/* 140/420 → 50/260 */}
+      <Animated.View entering={safeEntering(FadeIn.delay(50).duration(260))}>{/* 140/420 → 50/260 */}
         {/* Full-width hero. We can't reuse <PlanCover> here because it
             assumes a fixed pixel width; the hero stretches to the parent
             (screen minus horizontal padding). Inline the same layered
@@ -316,7 +317,7 @@ export default function FeaturedPlanDetail({ route, navigation }: RootStackScree
         </View>
       </Animated.View>
 
-      <Animated.View entering={FadeIn.delay(100).duration(260)}>{/* 280/420 → 100/260 */}
+      <Animated.View entering={safeEntering(FadeIn.delay(100).duration(260))}>{/* 280/420 → 100/260 */}
         {/* Worker plan JSON returns identical strings for `subtitle` and
             `goal` on most plans — show only one in that case. The goal
             phrasing is the canonical one, so when they collide we keep
@@ -330,7 +331,7 @@ export default function FeaturedPlanDetail({ route, navigation }: RootStackScree
       {/* Start / Continue Reading Plan — placed BEFORE the Daily Plan list
           (per user), with 20px top + bottom margin. Always Day 1 before the
           plan is started; first incomplete day afterwards. Never confirms. */}
-      <Animated.View entering={FadeIn.delay(130).duration(260)}>
+      <Animated.View entering={safeEntering(FadeIn.delay(130).duration(260))}>
         <TouchableOpacity
           style={[ds.startReadingBtn, { backgroundColor: ac, marginTop: 20, marginBottom: 20 }, !plan && { opacity: 0.5 }]}
           onPress={onCtaPress}
@@ -341,7 +342,7 @@ export default function FeaturedPlanDetail({ route, navigation }: RootStackScree
         </TouchableOpacity>
       </Animated.View>
 
-      <Animated.View entering={FadeIn.delay(150).duration(260)}>{/* 420/420 → 150/260 */}
+      <Animated.View entering={safeEntering(FadeIn.delay(150).duration(260))}>{/* 420/420 → 150/260 */}
         <Text style={ds.dailyPlanLabel}>{t('plan.dailyPlanLabel')}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={ds.dayStrip} contentContainerStyle={ds.dayStripContent}>
           {days.map((d, i) => {
@@ -376,7 +377,7 @@ export default function FeaturedPlanDetail({ route, navigation }: RootStackScree
         </ScrollView>
       </Animated.View>
 
-      <Animated.View entering={FadeIn.delay(200).duration(260)}>{/* 560/420 → 200/260 */}
+      <Animated.View entering={safeEntering(FadeIn.delay(200).duration(260))}>{/* 560/420 → 200/260 */}
         <View style={ds.dayContent}>
           <View style={ds.dayHeader}>
             <Text style={ds.dayTitle}>{t('plan.row.dayOfTotal', { n: cur.n, total: summary.duration })}</Text>

@@ -227,6 +227,13 @@ always `blur()` first if any state mirrors "the keyboard is up".
 
 ## 3. React / RN traps that have actually bitten us
 
+- **`entering=` / `exiting=` never go on a component directly** (2026-09-16).
+  `exiting=` is gone; `entering=` only through `utils/safeEntering`, which drops
+  it on Android — reanimated's layout-animation proxy rewriting mount
+  transactions is the `Unable to find viewState for tag` crash family (§12
+  ledger 2026-08-18 and 2026-09-16). Entrances that must exist on Android are
+  shared values (`components/shared/ContentFadeIn`, the sheet pattern).
+
 - **Reanimated layout animations (`entering=`) do not reliably run inside a Modal on the
   new architecture.** Use shared values + `useAnimatedStyle`. Give every entrance a
   watchdog so a dropped timing ends visible and tappable rather than stranded
@@ -2055,6 +2062,41 @@ skipped widget refresh (stale content until the next sync), never a crash.
 any library upgrade, re-verify the patch still applies (patch-package fails the
 EAS build loudly if not — re-cut it against the new sources, or drop it if
 upstream guards the draw path).
+
+### Crash 2026-09-16 (1.6.2 (37) + 1.6.3 (43), Android) — `RetryableMountingLayerException: Unable to find viewState for tag N` in `SurfaceMountingManager.addViewAt` — 18 users / 7 days, Play "bad behaviour"
+The same family as the 2026-08-18 entry above, back at scale: two stack variants,
+the sampled one is `addViewAt` → `getViewState(tag)` on the **child** tag
+(SurfaceMountingManager.java:354) from React's own frame callback
+(`MountItemDispatcher.dispatchMountItems`). A batch mount instruction asked to
+insert a view whose Android ViewState was already deleted; the exception is
+not `ReactIgnorableMountingException`, so the dispatcher rethrows and the
+process dies. Tags in the samples are low (1056, 1164) → early in the session:
+onboarding / the home screen's hosts. Devices: Motorola, Samsung, OnePlus,
+Tecno; 39 % Android 15.
+- **Why**: reanimated implements `entering=` on Fabric Android by rewriting the
+  mount transaction (`LayoutAnimationsProxy::handleUpdatesAndEnterings`: insert,
+  then an Update to opacity 0, then UI-runtime driven updates while React may
+  already be removing the view — upstream #7493 lineage; the proxy is installed
+  UNCONDITIONALLY in `initializeFabric`, so it rewrites every transaction, but
+  only registered animations exercise its animation paths). `exiting=` was
+  removed for this crash on 2026-09-12; 83 `entering=` sites in 23 files were
+  still live, 15 of them the onboarding steps swapping keyed views on every tap.
+  The root `<LayoutAnimationConfig skipExiting>` does NOT disable descendants'
+  animations — per reanimated's source it only skips exiting when the wrapper
+  itself unmounts (and `skipEntering` only on its own mount).
+- **Fix**: `utils/safeEntering(anim)` returns `undefined` on Android, the
+  animation elsewhere; every `entering={…}` in `src/` now goes through it (the
+  rewrite was mechanical; `__tests__` pins the platform split). On Android no
+  component registers a layout animation any more, so the proxy never enters
+  `startEnteringAnimation` / opacity restore / ongoing-update paths. iOS keeps
+  its entrances. Visible cost: Android entrances appear instantly — re-add the
+  ones that matter with shared values (ContentFadeIn is the template).
+- **Rule (adds to §3/§12)**: `entering=` and `exiting=` are never passed
+  directly. Entrances are shared values; if a builder is used, it goes through
+  `safeEntering`. Watch reanimated 4.2+ (needs worklets 0.7–0.8, beyond Expo
+  54's pins) for #9660 before ever lifting this.
+- Still to confirm from Crashlytics (owner): the Keys tab's `last_screen` on
+  the 1.6.3 events and the second variant's trace (#ef22).
 
 ### Crash 2026-09-09 (1.6.2 (37), Android 10) — `NullPointerException` in `ViewGroup.dispatchVisibilityChanged` at activity stop
 Main thread, `ActivityThread.handleStopActivity → updateVisibility → DecorView.setVisibility(INVISIBLE)`,

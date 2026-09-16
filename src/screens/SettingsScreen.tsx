@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, AppState } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import Feather from '@expo/vector-icons/Feather';
 import Glass from '../components/shared/Glass';
 import LanguageBibleSheet from '../components/LanguageBibleSheet';
@@ -121,7 +122,7 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
 
       {toast && (
         <Animated.View
-          entering={FadeIn.duration(200)}
+          entering={safeEntering(FadeIn.duration(200))}
           pointerEvents="none"
           style={[styles.toast, { top: insets.top + 12 }]}
         >

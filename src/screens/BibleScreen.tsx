@@ -16,6 +16,7 @@ import Animated, {
   interpolateColor, Easing, cancelAnimation,
   FadeIn, FadeOut, SlideInUp, SlideInDown,
 } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { ROSE, BTN_RADIUS, LAV, TXT, TXTSUB, P, FONTS, SERIF_BODY, SCREEN_BG } from '../constants/theme';
 import { RECENT_SEARCHES } from '../constants/data';
 import { useTranslation, TRANSLATIONS } from '../state/TranslationsContext';
@@ -153,13 +154,13 @@ function BookDrawer({ onClose, books, currentSlug, currentChapter, onPick }: {
   return (
     <View style={styles.drawerOverlay}>
       <Animated.View
-        entering={FadeIn.duration(300)}
+        entering={safeEntering(FadeIn.duration(300))}
         style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(30,27,46,0.30)' }]}
       >
         <TouchableOpacity style={StyleSheet.absoluteFillObject} onPress={onClose} />
       </Animated.View>
       <Animated.View
-        entering={SlideInUp.duration(500).delay(100).easing(Easing.out(Easing.cubic))}
+        entering={safeEntering(SlideInUp.duration(500).delay(100).easing(Easing.out(Easing.cubic)))}
         style={[styles.drawer, { paddingTop: insets.top + 16 }]}
       >
         <View style={styles.drawerHeader}>
@@ -348,10 +349,10 @@ function SearchOverlay({
   return (
     <View style={styles.searchOverlay}>
       <Animated.View
-        entering={FadeIn.duration(300)}
+        entering={safeEntering(FadeIn.duration(300))}
         style={[StyleSheet.absoluteFillObject, { backgroundColor: '#FBF7F6' }]}
       />
-      <Animated.View entering={FadeIn.duration(500).delay(100)} style={StyleSheet.absoluteFillObject}>
+      <Animated.View entering={safeEntering(FadeIn.duration(500).delay(100))} style={StyleSheet.absoluteFillObject}>
         <View style={[styles.searchBar, { paddingTop: insets.top + 18 }]}>
           <View style={styles.searchInputWrap}>
             <Feather name="search" size={18} color={TXTSUB} style={styles.searchIcon} />
@@ -558,12 +559,12 @@ function ReaderSheet({
   return (
     <View style={styles.readerOverlay}>
       <Animated.View
-        entering={FadeIn.duration(300)}
+        entering={safeEntering(FadeIn.duration(300))}
         style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,16,28,0.55)' }]}
       >
         <TouchableOpacity style={StyleSheet.absoluteFillObject} onPress={onClose} />
       </Animated.View>
-      <Animated.View entering={SlideInDown.duration(500).delay(100).easing(Easing.out(Easing.cubic))} style={styles.readerSheet}>
+      <Animated.View entering={safeEntering(SlideInDown.duration(500).delay(100).easing(Easing.out(Easing.cubic)))} style={styles.readerSheet}>
         <View style={styles.sheetHandle} />
         <View style={styles.readerHeader}>
           <Text style={styles.readerTitle}>{t('bibleReader.reader.title')}</Text>
@@ -1865,7 +1866,7 @@ export default function BibleScreen() {
       {selVerse !== null && (
         <Animated.View
           ref={guideVerseBarRef}
-          entering={FadeIn.duration(180)}
+          entering={safeEntering(FadeIn.duration(180))}
           style={[styles.verseToolbar, { top: toolbarTop }]}
         >
           <View style={styles.toolbarColors}>
@@ -2106,7 +2107,7 @@ export default function BibleScreen() {
             // Reanimated means "enters from the bottom moving up", so the
             // banner pops up from below the tab bar. Same easing for entry,
             // straight fade on exit (no slide-down) so it dissolves in place.
-            entering={SlideInDown.duration(500).easing(Easing.out(Easing.cubic))}
+            entering={safeEntering(SlideInDown.duration(500).easing(Easing.out(Easing.cubic)))}
             pointerEvents="none"
             style={[styles.softToast, { bottom: insets.bottom + 90 }]}
           >
@@ -2118,7 +2119,7 @@ export default function BibleScreen() {
         ) : (
           // Default dark pill — for plain confirmations (Copied, Saved).
           <Animated.View
-            entering={FadeIn.duration(180)}
+            entering={safeEntering(FadeIn.duration(180))}
             pointerEvents="none"
             style={[styles.toast, { bottom: insets.bottom + 90 }]}
           >

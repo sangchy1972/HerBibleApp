@@ -5,6 +5,7 @@ import Feather from '@expo/vector-icons/Feather';
 import Animated, {
   FadeIn, Easing, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, interpolate,
 } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { useSheetSurface } from '../state/promptSurface';
 import { ROSE, TXT, BTN_RADIUS, CARD_RADIUS, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
@@ -58,11 +59,11 @@ export default function RemindersOffScreen({ onTurnOn, onSkip }: {
         contentContainerStyle={styles.scroll}
         bounces={false}
       >
-      <Animated.Text entering={FadeIn.duration(320)} style={styles.title}>
+      <Animated.Text entering={safeEntering(FadeIn.duration(320))} style={styles.title}>
         {t('remindersOff.title')}
       </Animated.Text>
 
-      <Animated.View entering={FadeIn.duration(360).delay(140)} style={styles.compareCard}>
+      <Animated.View entering={safeEntering(FadeIn.duration(360).delay(140))} style={styles.compareCard}>
         <View style={styles.bars}>
           <Bar label={t('remindersOff.without')} value={t('remindersOff.withoutValue')} fill={GREY} heightPct={0.34} />
           <Bar label={t('remindersOff.with')} value={t('remindersOff.withValue')} fill={YELLOW} heightPct={0.72} starred />
@@ -71,7 +72,7 @@ export default function RemindersOffScreen({ onTurnOn, onSkip }: {
       </Animated.View>
 
       {/* The row she is about to see, with the gesture. */}
-      <Animated.View entering={FadeIn.duration(360).delay(260)} style={styles.permRow}>
+      <Animated.View entering={safeEntering(FadeIn.duration(360).delay(260))} style={styles.permRow}>
         <Image source={APP_ICON} style={styles.icon} />
         <View style={styles.permCopy}>
           {/* Hardcoded, like PermissionCoachOverlay's mock row: a brand name is a

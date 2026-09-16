@@ -9,6 +9,7 @@ import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { FadeIn, Easing, useSharedValue, useAnimatedStyle, withTiming, type SharedValue } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import * as Clipboard from 'expo-clipboard';
 import { ROSE, TXT, TXTSUB, P, FONTS, SERIF_BODY } from '../constants/theme';
 import { maybeShowInterstitial } from '../services/ads';
@@ -331,7 +332,7 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
         }
         return (
         <Animated.View
-          entering={FadeIn.duration(160)}
+          entering={safeEntering(FadeIn.duration(160))}
           style={[styles.popup, top != null ? { top } : { bottom: insets.bottom + 78 }]}
         >
           <View style={styles.colorRow}>
@@ -483,7 +484,7 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
       )}
 
       {toast && (
-        <Animated.View entering={FadeIn.duration(160)} style={[styles.toast, { bottom: insets.bottom + 150 }]}>
+        <Animated.View entering={safeEntering(FadeIn.duration(160))} style={[styles.toast, { bottom: insets.bottom + 150 }]}>
           <Text style={styles.toastText}>{toast}</Text>
         </Animated.View>
       )}

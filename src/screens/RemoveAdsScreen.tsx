@@ -8,6 +8,7 @@ import Feather from '@expo/vector-icons/Feather';
 import Animated, {
   FadeInRight, Easing, useSharedValue, useAnimatedStyle, withTiming, runOnJS,
 } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { ROSE, BTN_RADIUS, TXT, TXTSUB, P, FONTS } from '../constants/theme';
 import Logo from '../components/shared/Logo';
@@ -264,7 +265,7 @@ export default function RemoveAdsScreen({ navigation }: RootStackScreenProps<'Re
               <Image source={GIFT_BOX} style={styles.trialGiftImg} resizeMode="contain" />
               <Text style={styles.trialTitle}>{t('obTrial.title')}</Text>
               {(['b1', 'b2', 'b3'] as const).map((k, i) => (
-                <Animated.View key={k} entering={FadeInRight.duration(450).delay(120 + i * 60)} style={styles.trialBenefitRow}>
+                <Animated.View key={k} entering={safeEntering(FadeInRight.duration(450).delay(120 + i * 60))} style={styles.trialBenefitRow}>
                   <Feather name="check" size={18} color={ROSE} />
                   <Text style={styles.trialBenefitText}>{t(`obTrial.${k}`)}</Text>
                 </Animated.View>

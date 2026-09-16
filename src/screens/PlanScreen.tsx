@@ -5,6 +5,7 @@ import Feather from '@expo/vector-icons/Feather';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, FadeIn,
 } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { useNavigation, useRoute, useFocusEffect, useIsFocused } from '@react-navigation/native';
 import type { NavigationProp, RouteProp } from '@react-navigation/native';
 import { ROSE, BTN_RADIUS, TXT, TXTSUB, P, FONTS, GREEN_DONE } from '../constants/theme';
@@ -486,7 +487,7 @@ export default function PlanScreen() {
         </TabSection>
 
         <TabSection delay={50}>{/* 140 → 50 */}
-        <Animated.View key={tab} entering={FadeIn.duration(440)}>
+        <Animated.View key={tab} entering={safeEntering(FadeIn.duration(440))}>
           {tab === 'current' && (
             <View>
               {inProgressPlanRows.length > 0 ? (

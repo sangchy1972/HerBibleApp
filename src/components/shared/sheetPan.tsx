@@ -3,6 +3,7 @@ import { StyleSheet, TouchableOpacity } from 'react-native';
 import Animated, {
   FadeIn, Easing, useSharedValue, useAnimatedStyle, withTiming, runOnJS,
 } from 'react-native-reanimated';
+import { safeEntering } from '../../utils/safeEntering';
 import { Gesture } from 'react-native-gesture-handler';
 
 // The app's bottom-sheet pan pattern — dim + slide-up, swipe-down dismiss.
@@ -48,7 +49,7 @@ export function useSheetPan(onClose: () => void, visible: boolean) {
 export function SheetBackdrop({ onClose }: { onClose: () => void }) {
   return (
     <Animated.View
-      entering={FadeIn.duration(300)}
+      entering={safeEntering(FadeIn.duration(300))}
       style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.4)' }]}
     >
       <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />

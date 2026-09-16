@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import LottieView from 'lottie-react-native';
 import Animated, { FadeIn, useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
 import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { usePlanCompletion } from '../state/PlanCompletionContext';
@@ -87,7 +88,7 @@ export default function PlanDayDone({ route, navigation }: RootStackScreenProps<
             vertically, so the Lottie + copy sit lower / visually centered
             (per user) instead of hugging the top. */}
         <View style={styles.centerBlock}>
-          <Animated.View entering={FadeIn.duration(360)} style={styles.lottieWrap}>
+          <Animated.View entering={safeEntering(FadeIn.duration(360))} style={styles.lottieWrap}>
             <LottieView
               source={planComplete ? LOTTIE_PLAN_CONGRATS : LOTTIE_DAY_DONE}
               autoPlay
@@ -100,25 +101,25 @@ export default function PlanDayDone({ route, navigation }: RootStackScreenProps<
             />
           </Animated.View>
 
-          <Animated.Text entering={FadeIn.delay(420).duration(360)} style={styles.heading}>
+          <Animated.Text entering={safeEntering(FadeIn.delay(420).duration(360))} style={styles.heading}>
             {planComplete
               ? t('plan.dayDone.congratsTitle')
               : t('plan.row.dayOfTotal', { n: day, total: summary?.duration || '?' })}
           </Animated.Text>
 
-          <Animated.Text entering={FadeIn.delay(560).duration(360)} style={styles.subtitle}>
+          <Animated.Text entering={safeEntering(FadeIn.delay(560).duration(360))} style={styles.subtitle}>
             {planComplete ? t('plan.dayDone.congratsSubtitle') : summary?.title ?? ''}
           </Animated.Text>
 
-          <Animated.View entering={FadeIn.delay(700).duration(360)} style={styles.progressTrack}>
+          <Animated.View entering={safeEntering(FadeIn.delay(700).duration(360))} style={styles.progressTrack}>
             <Animated.View style={[styles.progressFill, progressStyle, { backgroundColor: ROSE }]} />
           </Animated.View>
-          <Animated.Text entering={FadeIn.delay(700).duration(360)} style={styles.progressText}>
+          <Animated.Text entering={safeEntering(FadeIn.delay(700).duration(360))} style={styles.progressText}>
             {t('plan.daysProgress', { completed: progress.completed, total: progress.total || '?' })}
           </Animated.Text>
         </View>
 
-        <Animated.View entering={FadeIn.delay(900).duration(360)} style={styles.ctaWrap}>
+        <Animated.View entering={safeEntering(FadeIn.delay(900).duration(360))} style={styles.ctaWrap}>
           <TouchableOpacity onPress={onShare} activeOpacity={0.9} style={styles.shareBtn}>
             <Feather name="share-2" size={18} color="#FFFFFF" />
             <Text style={styles.shareBtnText}>{t('plan.dayDone.shareProgress')}</Text>

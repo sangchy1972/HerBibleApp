@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { useSheetSurface } from '../state/promptSurface';
 import { ROSE, TXT, BTN_RADIUS, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
@@ -126,7 +127,7 @@ export default function ReminderTimeScreen({
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + 34, paddingBottom: insets.bottom + 20 }]}>
-      <Animated.Text entering={FadeIn.duration(320)} style={styles.title}>
+      <Animated.Text entering={safeEntering(FadeIn.duration(320))} style={styles.title}>
         {t(slot === 'morning' ? 'reminderTime.title.morning' : 'reminderTime.title.night')}
       </Animated.Text>
 

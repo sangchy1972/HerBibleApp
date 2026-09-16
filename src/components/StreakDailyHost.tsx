@@ -7,6 +7,7 @@ import Animated, {
   FadeIn, FadeInDown, FadeInUp, ZoomIn,
   useSharedValue, useAnimatedStyle, withDelay, withTiming, Easing,
 } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { usePrayer } from '../state/PrayerContext';
 import { useNudgeCoordinator } from '../state/NudgeCoordinatorContext';
 import { NUDGE_PRIORITY } from '../state/nudgePriority';
@@ -166,20 +167,20 @@ export default function StreakDailyHost() {
   const SLOT = 90;
 
   return (
-    <Animated.View entering={FadeIn.duration(220)} style={styles.root}>
+    <Animated.View entering={safeEntering(FadeIn.duration(220))} style={styles.root}>
       <View style={[styles.content, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 30 }]}>
         <View style={styles.hero}>
           {/* 500×690 comp — width = height × 0.725 keeps its aspect (StreakScreen). */}
-          <Animated.View entering={ZoomIn.duration(420)}>
+          <Animated.View entering={safeEntering(ZoomIn.duration(420))}>
             <LottieView source={LOTTIE_FIRE} autoPlay loop style={styles.flame} />
           </Animated.View>
-          <Animated.Text entering={ZoomIn.duration(380).delay(SLOT * 1)} style={styles.big}>
+          <Animated.Text entering={safeEntering(ZoomIn.duration(380).delay(SLOT * 1))} style={styles.big}>
             {currentStreak}
           </Animated.Text>
-          <Animated.Text entering={FadeInDown.duration(400).delay(SLOT * 2)} style={styles.caption}>
+          <Animated.Text entering={safeEntering(FadeInDown.duration(400).delay(SLOT * 2))} style={styles.caption}>
             {t('streakDaily.caption')}
           </Animated.Text>
-          <Animated.Text entering={FadeInDown.duration(400).delay(SLOT * 3)} style={styles.stateLine}>
+          <Animated.Text entering={safeEntering(FadeInDown.duration(400).delay(SLOT * 3))} style={styles.stateLine}>
             {stateLine}
           </Animated.Text>
         </View>
@@ -191,7 +192,7 @@ export default function StreakDailyHost() {
         <View style={styles.lower}>
           {/* Next-level progress — the reward hook, from the ladder the app
               already owns (Spark → … → Blazing). */}
-          <Animated.View entering={FadeInUp.duration(400).delay(SLOT * 4)} style={styles.milestone}>
+          <Animated.View entering={safeEntering(FadeInUp.duration(400).delay(SLOT * 4))} style={styles.milestone}>
             <View style={styles.milestoneLabels}>
               <Text style={styles.milestoneNow}>{levelName} · {currentStreak}</Text>
               <Text style={styles.milestoneNext}>{t(LEVEL_INFO[Math.min(level + 1, 5)].nameKey)} · {next}</Text>
@@ -206,7 +207,7 @@ export default function StreakDailyHost() {
             )}
           </Animated.View>
 
-          <Animated.View entering={FadeInUp.duration(400).delay(SLOT * 5)} style={styles.weekCard}>
+          <Animated.View entering={safeEntering(FadeInUp.duration(400).delay(SLOT * 5))} style={styles.weekCard}>
             {DAYS.map((d, i) => {
               const isToday = i === TODAY_IDX;
               const done = wasCompleteOn(weekKeys[i]);
@@ -218,7 +219,7 @@ export default function StreakDailyHost() {
 
         <View style={{ flex: 0.3 }} />
 
-        <Animated.View entering={FadeInUp.duration(400).delay(SLOT * 6)}>
+        <Animated.View entering={safeEntering(FadeInUp.duration(400).delay(SLOT * 6))}>
           <TouchableOpacity onPress={onContinue} activeOpacity={0.9} style={styles.cta}>
             <Text style={styles.ctaText}>{t('common.continue')}</Text>
           </TouchableOpacity>

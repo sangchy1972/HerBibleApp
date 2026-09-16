@@ -11,6 +11,7 @@ import Animated, {
   Easing, FadeIn, useSharedValue, useAnimatedStyle, withTiming, withDelay, runOnJS, cancelAnimation,
   type SharedValue,
 } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import MoodInputCard from './mood/MoodInputCard';
 import MonthCalendar from './mood/MonthCalendar';
 import { type Mood } from './MoodEmoji';
@@ -210,7 +211,7 @@ function Sheet() {
           }}
         >
           {step === 'input' && (
-            <Animated.View key="input" entering={FadeIn.duration(220)}>
+            <Animated.View key="input" entering={safeEntering(FadeIn.duration(220))}>
               <MoodInputCard
                 dateLabel={dateLabel}
                 title={t('moodCheckIn.input.title')}
@@ -222,13 +223,13 @@ function Sheet() {
           )}
 
           {step === 'verse' && saved && (
-            <Animated.View key="verse" entering={FadeIn.duration(320)}>
+            <Animated.View key="verse" entering={safeEntering(FadeIn.duration(320))}>
               <VerseStep mood={saved} onContinue={() => setStep('done')} />
             </Animated.View>
           )}
 
           {step === 'done' && (
-            <Animated.View key="done" entering={FadeIn.duration(320)}>
+            <Animated.View key="done" entering={safeEntering(FadeIn.duration(320))}>
               <DoneStep picks={picks} onDone={dismiss} />
             </Animated.View>
           )}

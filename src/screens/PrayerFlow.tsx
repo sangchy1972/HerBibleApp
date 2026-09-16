@@ -19,6 +19,7 @@ import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withDelay, withRepeat, withSequence,
   Easing, FadeIn, runOnJS, interpolateColor,
 } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { ROSE, BTN_RADIUS, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
 import { maybeShowInterstitial } from '../services/ads';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -1307,7 +1308,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // ENTRANCE: it is set to `height` (off-screen) synchronously BEFORE the
   // visibility flag flips, so the sheet's first committed frame is already
   // below the viewport, then it slides up. This replaces the old layout
-  // `entering={SlideInDown}` — on the new architecture that painted one frame
+  // `entering={safeEntering(SlideInDown)}` — on the new architecture that painted one frame
   // at the FINAL position before the animation started (user-reported flash:
   // sheet appears → vanishes → slides in). Same class of fix as CommentsSheet.
   const noteDragY = useSharedValue(0);
@@ -2496,17 +2497,17 @@ function NotifRationaleScreen({ onDismiss }: { onDismiss: () => void }) {
 
   return (
     <View style={[rationaleStyles.root, { paddingTop: insets.top + 28 }]}>
-      <Animated.View entering={FadeIn.duration(360)}>
+      <Animated.View entering={safeEntering(FadeIn.duration(360))}>
         <Text style={rationaleStyles.heading}>{t('prayerFlow.notif.heading')}</Text>
       </Animated.View>
 
-      <Animated.View entering={FadeIn.duration(360).delay(200)}>
+      <Animated.View entering={safeEntering(FadeIn.duration(360).delay(200))}>
         <Text style={rationaleStyles.body}>
           {t('prayerFlow.notif.body')}
         </Text>
       </Animated.View>
 
-      <Animated.View entering={FadeIn.duration(360).delay(400)} style={rationaleStyles.mockupWrap}>
+      <Animated.View entering={safeEntering(FadeIn.duration(360).delay(400))} style={rationaleStyles.mockupWrap}>
         <PhoneMockup />
       </Animated.View>
 
@@ -2515,7 +2516,7 @@ function NotifRationaleScreen({ onDismiss }: { onDismiss: () => void }) {
           must not offer an escape and its CTA can't say "Allow"; the user
           always proceeds to the SYSTEM dialog, which is where she decides. */}
       <Animated.View
-        entering={FadeIn.duration(360).delay(700)}
+        entering={safeEntering(FadeIn.duration(360).delay(700))}
         style={[rationaleStyles.ctaRow, { paddingBottom: Math.max(insets.bottom, 12) + 48 }]}
       >
         <TouchableOpacity onPress={requestPermission} activeOpacity={0.9} style={rationaleStyles.allowBtn}>

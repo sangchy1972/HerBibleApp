@@ -4,6 +4,7 @@ import Svg, { Path, G } from 'react-native-svg';
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, { FadeIn, Easing, useSharedValue, useAnimatedStyle, withTiming, withSpring } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { ROSE, BTN_RADIUS, TXT, TXTSUB, P } from '../constants/theme';
 import { isConfigured } from '../constants/oauth';
 import { useAuth } from '../state/AuthContext';
@@ -354,7 +355,7 @@ function SignedIn({ user, onDone, t }: {
   // placeholder. "Signed in as undefined" is worse than no line at all.
   const who = (user?.name || '').trim() || (user?.email || '').trim();
   return (
-    <Animated.View entering={FadeIn.duration(260)} style={styles.doneWrap}>
+    <Animated.View entering={safeEntering(FadeIn.duration(260))} style={styles.doneWrap}>
       <View style={styles.doneRing}>
         <Feather name="check" size={30} color="#FFFFFF" />
       </View>

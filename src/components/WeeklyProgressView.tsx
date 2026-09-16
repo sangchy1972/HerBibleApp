@@ -8,6 +8,7 @@ import Animated, {
   FadeIn, SlideInDown, Easing, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming,
   interpolate, cancelAnimation,
 } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { ROSE, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
 import { usePrayer } from '../state/PrayerContext';
 import { useNotifications } from '../state/NotificationsContext';
@@ -208,7 +209,7 @@ export default function WeeklyProgressView({
       {/* Headline at the very top of the page (reference layout, per user) —
           the celebration title now frames the whole screen, not the card. */}
       <Animated.Text
-        entering={FadeIn.duration(360)}
+        entering={safeEntering(FadeIn.duration(360))}
         style={[styles.pageTitle, { marginTop: insets.top + 38 }]}
       >
         {headline}
@@ -217,7 +218,7 @@ export default function WeeklyProgressView({
       {/* One translucent white card holding the lottie + the "Your Nth day"
           line + the weekday calendar (reference layout, per user). */}
       <Animated.View
-        entering={SlideInDown.duration(500).delay(200).easing(Easing.out(Easing.cubic))}
+        entering={safeEntering(SlideInDown.duration(500).delay(200).easing(Easing.out(Easing.cubic)))}
         style={styles.card}
       >
         <LottieView
@@ -278,7 +279,7 @@ export default function WeeklyProgressView({
           in progress, else the top suggestion), then the quiz card, then the
           way out. The 16-pt gutter is the weekly card's; the quiz card
           reconciles its own P (17) with -1. */}
-      <Animated.View entering={FadeIn.duration(360).delay(360)}>
+      <Animated.View entering={safeEntering(FadeIn.duration(360).delay(360))}>
         <View style={styles.nextWrap}>
           <GospelPsalmCards onOpen={onOpenGospelPsalm} />
         </View>

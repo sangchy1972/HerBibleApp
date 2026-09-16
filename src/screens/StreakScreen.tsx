@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import LottieView from 'lottie-react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
 import { DAYS } from '../constants/data';
 import { useT } from '../i18n/useT';
@@ -155,7 +156,7 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
         {/* Flame + count. Count + label sit on the same row per user — big
             numeral on the left, "Days\nPrayed" wrapping to two lines on the
             right (left-aligned). */}
-        <Animated.View entering={ENTER(0)} style={styles.flameSection}>
+        <Animated.View entering={safeEntering(ENTER(0))} style={styles.flameSection}>
           <LottieView
             source={LOTTIE_FIRE}
             autoPlay
@@ -171,7 +172,7 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
           </View>
         </Animated.View>
 
-        <Animated.View entering={ENTER(1)} style={styles.statsRow}>
+        <Animated.View entering={safeEntering(ENTER(1))} style={styles.statsRow}>
           <View style={styles.statItem}>
             <View style={styles.statValueWrap}>
               <Text style={styles.statValueDate}>{splitDate(formatStreakStart(firstPrayedDate, lang))}</Text>
@@ -195,7 +196,7 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
         </Animated.View>
 
         {/* This Week */}
-        <Animated.View entering={ENTER(2)} style={styles.sectionPad}>
+        <Animated.View entering={safeEntering(ENTER(2))} style={styles.sectionPad}>
           <View style={[card, styles.weekCard]}>
             <View style={styles.weekHeader}>
               <Text style={styles.weekTitle}>{t('streak.thisWeek')}</Text>
@@ -212,7 +213,7 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
           </View>
         </Animated.View>
 
-        <Animated.View entering={ENTER(3)} style={styles.sectionPad}>
+        <Animated.View entering={safeEntering(ENTER(3))} style={styles.sectionPad}>
           <View ref={milestoneCardRef} collapsable={false} style={[card, styles.milestoneCard]}>
             <View style={styles.milestoneRow}>
               <View style={styles.milestoneFlame}>
@@ -240,7 +241,7 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
         </Animated.View>
 
         {/* Footer */}
-        <Animated.View entering={ENTER(4)} style={styles.footerCard}>
+        <Animated.View entering={safeEntering(ENTER(4))} style={styles.footerCard}>
           <Text style={styles.footerTitle}>{t('streak.footer.title')}</Text>
           <Text style={styles.footerBody}>{t('streak.footer.body')}</Text>
         </Animated.View>

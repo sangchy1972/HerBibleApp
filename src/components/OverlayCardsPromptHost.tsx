@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, Platform, BackHandler, AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import Svg, { Rect, Circle, Line } from 'react-native-svg';
 import { usePrayer } from '../state/PrayerContext';
 import { useGospelsPsalms } from '../state/GospelsPsalmsContext';
@@ -202,7 +203,7 @@ export default function OverlayCardsPromptHost() {
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <TouchableOpacity style={[StyleSheet.absoluteFill, styles.backdrop]} activeOpacity={1} onPress={dismiss} />
-      <Animated.View entering={FadeIn.duration(200)} style={styles.card}>
+      <Animated.View entering={safeEntering(FadeIn.duration(200))} style={styles.card}>
         <View style={styles.art}><MiniPopupArt /></View>
         <Text style={styles.title}>{t(shownMode === 'miui' ? 'nudge.overlay.miuiTitle' : 'nudge.overlay.title')}</Text>
         <Text style={styles.body}>{t(shownMode === 'miui' ? 'nudge.overlay.miuiBody' : 'nudge.overlay.body')}</Text>

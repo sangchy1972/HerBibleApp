@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Platform, BackHandler } from 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Feather from '@expo/vector-icons/Feather';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { useNavigation } from '@react-navigation/native';
 import type { NavigationProp } from '@react-navigation/native';
 import { usePrayer } from '../state/PrayerContext';
@@ -209,7 +210,7 @@ export default function WidgetInstallHost() {
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <TouchableOpacity style={[StyleSheet.absoluteFill, styles.backdrop]} activeOpacity={1} onPress={dismiss} />
-      <Animated.View entering={FadeIn.duration(200)} style={styles.card}>
+      <Animated.View entering={safeEntering(FadeIn.duration(200))} style={styles.card}>
         <View style={styles.icon}><Feather name="grid" size={26} color={ROSE} /></View>
         <Text style={styles.title}>{t('nudge.widget.title')}</Text>
         <Text style={styles.body}>{t('nudge.widget.body')}</Text>

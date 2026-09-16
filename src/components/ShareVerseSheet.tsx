@@ -20,6 +20,7 @@ const IS_EXPO_GO = Constants.executionEnvironment === 'storeClient';
 const SHEET_TRAVEL = 800;
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import Animated, { FadeIn, Easing } from 'react-native-reanimated';
+import { safeEntering } from '../utils/safeEntering';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { useSharedValue, useAnimatedStyle, withTiming, runOnJS } from 'react-native-reanimated';
 import VerseCardArt, { VERSE_FORMATS, type VerseFormat } from './VerseCardArt';
@@ -103,8 +104,8 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
 
   // ONE shared value drives the entrance AND the swipe-down dismiss.
   //
-  // This used to be `entering={SlideInDown}` on the sheet plus
-  // `entering={FadeIn}` on the backdrop — inside an RN <Modal>, which is the
+  // This used to be `entering={safeEntering(SlideInDown)}` on the sheet plus
+  // `entering={safeEntering(FadeIn)}` on the backdrop — inside an RN <Modal>, which is the
   // pattern this repo has banned twice (dev-guide §3): layout animations do not
   // reliably run in a Modal on the new architecture. When one dropped, the root
   // below was an alpha-1 colourless absolute-fill with the sheet 800px off-screen
@@ -505,7 +506,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
               transient confirmation INSIDE the sheet, so if the Modal drops it
               the cost is an unseen toast — never a touch shield. */}
           {toast && (
-            <Animated.View entering={FadeIn.duration(160)} style={styles.toast}>
+            <Animated.View entering={safeEntering(FadeIn.duration(160))} style={styles.toast}>
               <Text style={styles.toastText}>{toast}</Text>
             </Animated.View>
           )}

@@ -1864,7 +1864,9 @@ Receipts chain, so the next reader can re-verify in minutes:
   update" via `FabricUIManager.resolveView`), **#9660** (Jun 2026, don't resurrect
   cancelled animations — the final fix that closed #7493).
 - What we ship: **patches/react-native-reanimated+4.1.7.patch = a backport of
-  #8083 PLUS the #9649 guard** (8 files, all Android behavior `#ifdef
+  #8083 PLUS the #9649 guard, PLUS (2026-09-13) the NodesManager draw-pass
+  policy on the event path, PLUS (2026-09-16) the idle fast path in
+  `pullTransaction`** (11 files, all Android behavior `#ifdef
   ANDROID`-gated; positional struct init orders verified against 4.1.7;
   `resolveView` exists in RN 0.81.5 FabricUIManager.java:1018; `jsInvoker_`
   inherited from TurboModule). Applied by patch-package via the `postinstall`
@@ -2091,12 +2093,33 @@ Tecno; 39 % Android 15.
   `startEnteringAnimation` / opacity restore / ongoing-update paths. iOS keeps
   its entrances. Visible cost: Android entrances appear instantly — re-add the
   ones that matter with shared values (ContentFadeIn is the template).
+- **Second variant (owner's second export, same day)**: identical exception
+  via **reanimated's UI flush** — `worklets AnimationFrameQueue →
+  NativeProxy.maybeFlushUIUpdatesQueue → NodesManager.performOperations →
+  FabricUIManager.scheduleMountItem` draining React's pending batch
+  synchronously — on a brand-new Spanish user, 1 s after `tour_home_step 2`
+  (the first-run tour moving its spotlight from the streak to the verse card;
+  SpotlightCoach animates layout props through shared values, which is what
+  makes reanimated commit and flush). Same root cause: the batch it drained
+  had been rewritten.
+- **Second layer, in the reanimated patch**: `LayoutAnimationsProxy::
+  pullTransaction` now has an Android-only IDLE FAST PATH — no entering/
+  exiting/layout config registered on any tag (`LayoutAnimationsManager::
+  hasAnyLayoutAnimation`, new), no ongoing animation, no held removal
+  (`nodeForTag_` holds only childless plain nodes), no dead nodes, empty
+  update map → React's transaction is returned untouched (window dimensions
+  still tracked). The proxy is installed unconditionally and otherwise
+  re-synthesises every Remove/Delete from its own tree model even with zero
+  animations; with `safeEntering` the app never registers one on Android, so
+  the proxy now never rewrites anything there. Compiled locally with the NDK
+  (`:react-native-reanimated:externalNativeBuildRelease`, arm64) before commit.
 - **Rule (adds to §3/§12)**: `entering=` and `exiting=` are never passed
   directly. Entrances are shared values; if a builder is used, it goes through
   `safeEntering`. Watch reanimated 4.2+ (needs worklets 0.7–0.8, beyond Expo
-  54's pins) for #9660 before ever lifting this.
+  54's pins) for #9660 before ever lifting this — and drop the idle fast path
+  only together with the rest of the patch.
 - Still to confirm from Crashlytics (owner): the Keys tab's `last_screen` on
-  the 1.6.3 events and the second variant's trace (#ef22).
+  the 1.6.3 events of the first variant.
 
 ### Crash 2026-09-09 (1.6.2 (37), Android 10) — `NullPointerException` in `ViewGroup.dispatchVisibilityChanged` at activity stop
 Main thread, `ActivityThread.handleStopActivity → updateVisibility → DecorView.setVisibility(INVISIBLE)`,

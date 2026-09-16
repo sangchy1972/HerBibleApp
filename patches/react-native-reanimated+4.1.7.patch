@@ -1,8 +1,81 @@
+diff --git a/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsManager.cpp b/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsManager.cpp
+index 63ccbd7..22e0cc6 100644
+--- a/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsManager.cpp
++++ b/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsManager.cpp
+@@ -46,6 +46,12 @@ bool LayoutAnimationsManager::hasLayoutAnimation(
+   return getConfigsForType(type).contains(tag);
+ }
+ 
++bool LayoutAnimationsManager::hasAnyLayoutAnimation() {
++  auto lock = std::unique_lock<std::recursive_mutex>(animationsMutex_);
++  return !enteringAnimations_.empty() || !exitingAnimations_.empty() ||
++      !layoutAnimations_.empty();
++}
++
+ void LayoutAnimationsManager::clearLayoutAnimationConfig(const int tag) {
+   auto lock = std::unique_lock<std::recursive_mutex>(animationsMutex_);
+   enteringAnimations_.erase(tag);
+diff --git a/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsManager.h b/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsManager.h
+index 5e9d3ca..5a05917 100644
+--- a/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsManager.h
++++ b/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsManager.h
+@@ -35,6 +35,10 @@ class LayoutAnimationsManager {
+   void setShouldAnimateExiting(const int tag, const bool value);
+   bool shouldAnimateExiting(const int tag, const bool shouldAnimate);
+   bool hasLayoutAnimation(const int tag, const LayoutAnimationType type);
++  // True while ANY entering / exiting / layout config is registered on any
++  // tag — lets the proxy hand a transaction through untouched when there is
++  // nothing it could animate (Her Bible 2026-09-16, see LayoutAnimationsProxy).
++  bool hasAnyLayoutAnimation();
+   void startLayoutAnimation(
+       jsi::Runtime &rt,
+       const int tag,
 diff --git a/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsProxy.cpp b/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsProxy.cpp
-index 6574d2d..45cbd85 100644
+index 6574d2d..b613a0c 100644
 --- a/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsProxy.cpp
 +++ b/node_modules/react-native-reanimated/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsProxy.cpp
-@@ -35,6 +35,9 @@ std::optional<MountingTransaction> LayoutAnimationsProxy::pullTransaction(
+@@ -1,3 +1,4 @@
++#include <algorithm>
+ #include <reanimated/LayoutAnimations/LayoutAnimationsProxy.h>
+ #include <reanimated/NativeModules/ReanimatedModuleProxy.h>
+ 
+@@ -27,6 +28,35 @@ std::optional<MountingTransaction> LayoutAnimationsProxy::pullTransaction(
+             << surfaceId << std::endl;
+ #endif
+   auto lock = std::unique_lock<std::recursive_mutex>(mutex);
++#ifdef ANDROID
++  // Idle fast path (Her Bible 2026-09-16). This proxy is installed
++  // unconditionally and re-synthesises every Remove/Delete in every
++  // transaction from its own tree model, animations or not. When nothing is
++  // registered and nothing is in flight there is nothing it could animate, and
++  // the only thing the re-synthesis can add is a mistake — the app's
++  // "Unable to find viewState for tag" crashes (RN's addViewAt handed a tag
++  // whose view was gone) all sat behind this rewrite. So: no animation
++  // config on any tag, no ongoing animation, no removal being held, no
++  // pending update → hand React's transaction through untouched. Window
++  // dimensions are still tracked so a later animation finds them.
++  const bool idle = layoutAnimations_.empty() && deadNodes.empty() &&
++      finishedAnimationTags_.empty() &&
++      surfaceManager.getUpdateMap(surfaceId).empty() &&
++      !layoutAnimationsManager_->hasAnyLayoutAnimation() &&
++      std::all_of(
++          nodeForTag_.begin(), nodeForTag_.end(), [](const auto &entry) {
++            const auto &node = entry.second;
++            return !node->isMutationMode() && node->children.empty() &&
++                node->unflattenedChildren.empty();
++          });
++  if (idle) {
++    for (auto &mutation : mutations) {
++      maybeUpdateWindowDimensions(mutation, surfaceId);
++    }
++    return MountingTransaction{
++        surfaceId, transactionNumber, std::move(mutations), telemetry};
++  }
++#endif // ANDROID
+   PropsParserContext propsParserContext{surfaceId, *contextContainer_};
+   ShadowViewMutationList filteredMutations;
+ 
+@@ -35,6 +65,9 @@ std::optional<MountingTransaction> LayoutAnimationsProxy::pullTransaction(
  
    addOngoingAnimations(surfaceId, filteredMutations);
  
@@ -12,7 +85,7 @@ index 6574d2d..45cbd85 100644
    for (const auto tag : finishedAnimationTags_) {
      auto &updateMap = surfaceManager.getUpdateMap(surfaceId);
      layoutAnimations_.erase(tag);
-@@ -392,7 +395,36 @@ void LayoutAnimationsProxy::addOngoingAnimations(
+@@ -392,7 +425,36 @@ void LayoutAnimationsProxy::addOngoingAnimations(
      SurfaceId surfaceId,
      ShadowViewMutationList &mutations) const {
    auto &updateMap = surfaceManager.getUpdateMap(surfaceId);
@@ -49,7 +122,7 @@ index 6574d2d..45cbd85 100644
      auto layoutAnimationIt = layoutAnimations_.find(tag);
  
      if (layoutAnimationIt == layoutAnimations_.end()) {
-@@ -400,7 +432,7 @@ void LayoutAnimationsProxy::addOngoingAnimations(
+@@ -400,7 +462,7 @@ void LayoutAnimationsProxy::addOngoingAnimations(
      }
  
      auto &layoutAnimation = layoutAnimationIt->second;
@@ -58,7 +131,7 @@ index 6574d2d..45cbd85 100644
      auto newView = std::make_shared<ShadowView>(*layoutAnimation.finalView);
      newView->props = updateValues.newProps;
      updateLayoutMetrics(newView->layoutMetrics, updateValues.frame);
-@@ -625,7 +657,8 @@ void LayoutAnimationsProxy::createLayoutAnimation(
+@@ -625,7 +687,8 @@ void LayoutAnimationsProxy::createLayoutAnimation(
  
    layoutAnimations_.insert_or_assign(
        tag,
@@ -68,7 +141,7 @@ index 6574d2d..45cbd85 100644
  }
  
  void LayoutAnimationsProxy::startEnteringAnimation(
-@@ -829,7 +862,12 @@ void LayoutAnimationsProxy::maybeRestoreOpacity(
+@@ -829,7 +892,12 @@ void LayoutAnimationsProxy::maybeRestoreOpacity(
    if (layoutAnimation.opacity && !newStyle.hasProperty(uiRuntime_, "opacity")) {
      newStyle.setProperty(
          uiRuntime_, "opacity", jsi::Value(*layoutAnimation.opacity));
@@ -82,7 +155,7 @@ index 6574d2d..45cbd85 100644
    }
  }
  
-@@ -846,4 +884,76 @@ void LayoutAnimationsProxy::maybeUpdateWindowDimensions(
+@@ -846,4 +914,76 @@ void LayoutAnimationsProxy::maybeUpdateWindowDimensions(
    }
  }
  

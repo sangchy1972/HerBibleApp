@@ -324,6 +324,8 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'error.couldNotSave':            { en: 'Could not save', context: 'Alert title for save failures (image / photo library).' },
   'error.couldNotShare':           { en: 'Could not share',context: 'Alert title for share failures.' },
   'error.notReady':                { en: 'Card not ready', context: 'Error when capture fails (image not yet rendered offscreen).' },
+  'error.boundary.title':           { en: 'Something went wrong', context: 'Title of the full-screen recovery page shown when the app hits an unexpected error. Calm, no blame.' },
+  'error.boundary.body':            { en: 'The page hit a snag. Tap below to reload — your prayers, notes and progress are safe.', context: 'Body of the recovery page. Reassure: nothing is lost; one tap reloads.' },
 
   // ─── Prayer screen — additional ──────────────────────────────────────────
   'prayer.greeting.morningCap':    { en: 'Good Morning',   context: 'Title-cased greeting variant on Prayer screen header (before noon).' },

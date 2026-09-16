@@ -207,7 +207,10 @@ export default function PlanCategoryScreen({ route, navigation }: RootStackScree
           initialNumToRender={6}
           windowSize={5}
           maxToRenderPerBatch={6}
-          removeClippedSubviews
+          // No removeClippedSubviews (2026-09-16): on Fabric Android clip-culling
+          // detaches rows natively behind React's back and is the classic source
+          // of the "Unable to find viewState" / null-child-slot crash family
+          // (dev-guide §12 ledger); the list is short enough to render plainly.
         />
       )}
     </View>

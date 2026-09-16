@@ -116,7 +116,11 @@ export async function fetchTranslationIndex(code: string, baseUrl: string): Prom
 export async function fetchChapter(code: string, baseUrl: string, slug: string, chapter: number): Promise<Chapter> {
   const key = chapterKey(code, slug, chapter);
   const cached = await AsyncStorage.getItem(key);
-  if (cached) return JSON.parse(cached) as Chapter;
+  if (cached) {
+    // A corrupt cache entry (a killed write, a full disk) must not make this
+    // chapter unreadable forever — drop it and fetch afresh.
+    try { return JSON.parse(cached) as Chapter; } catch { await AsyncStorage.removeItem(key).catch(() => {}); }
+  }
   const data = await fetchJson<Chapter>(`${baseUrl}/books/${slug}/chapters/${chapter}.json`);
   await AsyncStorage.setItem(key, JSON.stringify(data)).catch(() => {});
   return data;
@@ -324,7 +328,7 @@ export interface DownloadState {
 export async function getDownloadState(code: string): Promise<DownloadState> {
   const raw = await AsyncStorage.getItem(downloadStateKey(code));
   if (!raw) return { status: 'none', fetched: 0, total: 0, updatedAt: '' };
-  return JSON.parse(raw) as DownloadState;
+  try { return JSON.parse(raw) as DownloadState; } catch { return { status: 'none', fetched: 0, total: 0, updatedAt: '' }; }
 }
 
 async function setDownloadState(code: string, state: DownloadState) {

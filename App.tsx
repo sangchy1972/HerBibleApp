@@ -38,6 +38,8 @@ const DEFAULT_FONT_STYLE = { fontFamily: 'Lato_400Regular' };
 // Requiring the exact .ttf bundles only the weights we actually use.
 // Noto Sans SC is not bundled at all — Chinese falls back to the system CJK font.
 import RootNavigator from './src/navigation/RootNavigator';
+import RootErrorBoundary from './src/components/RootErrorBoundary';
+import { setFatalRecovery, ackRecovery } from './src/services/crashDiagnostics';
 import { PrayerProvider } from './src/state/PrayerContext';
 import { NotesProvider } from './src/state/NotesContext';
 import { TranslationsProvider } from './src/state/TranslationsContext';
@@ -100,6 +102,13 @@ import { ensureAttRequested } from './src/services/att';
 import { initAdFrequency, isInstallDay, isFirstOpenUser, noteNavigation } from './src/services/adFrequency';
 import { setPromptRoute, setLaunchOverlayUp } from './src/state/promptSurface';
 import { initIap } from './src/services/iap';
+
+// Renders nothing; mounting inside the keyed tree is the proof the recovery
+// watchdog waits for (crashDiagnostics.ackRecovery). Harmless on every mount.
+function RecoveryAck() {
+  React.useEffect(() => { ackRecovery(); }, []);
+  return null;
+}
 
 export default function App() {
   // Enable Firebase Analytics + Crashlytics collection once on launch, and
@@ -227,6 +236,14 @@ export default function App() {
   // thus loadingDone — survives, so the launch overlay does not replay).
   const [treeEpoch, setTreeEpoch] = React.useState(0);
   React.useEffect(() => { setAppRemountHandler(() => setTreeEpoch(e => e + 1)); }, []);
+  // The same remount is the recovery for a JS fatal that escaped every
+  // try/catch (services/crashDiagnostics): record, remount, carry on — and
+  // RecoveryAck below tells the watchdog the new tree really rendered.
+  React.useEffect(() => {
+    setFatalRecovery(() => setTreeEpoch(e => e + 1));
+    return () => setFatalRecovery(null);
+  }, []);
+  const resetTree = React.useCallback(() => setTreeEpoch(e => e + 1), []);
   // Stable callback so LoadingOverlay's timers/effects don't reset on every
   // re-render (an inline arrow would churn its 6s safety-cap effect).
   const hideLoading = React.useCallback(() => setLoadingDone(true), []);
@@ -314,7 +331,11 @@ export default function App() {
           removed from our code; this gate makes the rule hold for libraries too. */}
       <LayoutAnimationConfig skipExiting>
       <SafeAreaProvider>
+        {/* Outside the keyed fragment on purpose: its Try-again remounts the
+            fragment (every context re-hydrates) and clears its own state. */}
+        <RootErrorBoundary onReset={resetTree}>
         <React.Fragment key={treeEpoch}>
+        <RecoveryAck />
         <UILanguageProvider>
         <AuthProvider>
           <PrayerProvider>
@@ -492,6 +513,7 @@ export default function App() {
         </AuthProvider>
         </UILanguageProvider>
         </React.Fragment>
+        </RootErrorBoundary>
       </SafeAreaProvider>
       </LayoutAnimationConfig>
     </GestureHandlerRootView>

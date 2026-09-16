@@ -1179,6 +1179,8 @@ export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
     'error.couldNotSave': '保存失败',
     'error.couldNotShare': '分享失败',
     'error.notReady': '图片尚未准备好',
+    'error.boundary.title': '出了点问题',
+    'error.boundary.body': '页面遇到了一点小状况。点下面重新加载，你的祷告、笔记和进度都还在。',
 
     // Notifications
         'notif.push.morning.title.1': '☀️ 早安',
@@ -2592,6 +2594,8 @@ export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
     'error.couldNotSave': '儲存失敗',
     'error.couldNotShare': '分享失敗',
     'error.notReady': '圖片尚未準備好',
+    'error.boundary.title': '出了點問題',
+    'error.boundary.body': '頁面遇到了一點小狀況。點下面重新載入，你的禱告、筆記和進度都還在。',
 
         'notif.push.morning.title.1': '☀️ 早安',
     'notif.push.morning.body.1': '今日金句已就緒，與神一同開啟新的一天。',
@@ -4003,6 +4007,8 @@ export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
     'error.couldNotSave': 'Konnte nicht gespeichert werden',
     'error.couldNotShare': 'Konnte nicht geteilt werden',
     'error.notReady': 'Bild ist noch nicht bereit',
+    'error.boundary.title': 'Etwas ist schiefgelaufen',
+    'error.boundary.body': 'Die Seite hat gehakt. Tippe unten zum Neuladen – deine Gebete, Notizen und dein Fortschritt sind sicher.',
 
         'notif.push.morning.title.1': '☀️ Guten Morgen',
     'notif.push.morning.body.1': 'Dein heutiger Vers ist bereit. Beginne den Tag mit Gott.',
@@ -5416,6 +5422,8 @@ export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
     'error.couldNotSave': 'Impossible d\'enregistrer',
     'error.couldNotShare': 'Impossible de partager',
     'error.notReady': 'L\'image n\'est pas prête',
+    'error.boundary.title': 'Un problème est survenu',
+    'error.boundary.body': 'La page a rencontré un accroc. Touche ci-dessous pour recharger : tes prières, tes notes et ta progression sont en sécurité.',
 
     // notif.title ("Notifications") and notif.section.plan ("Plan") already
     // exist above — identical spelling in French and English.
@@ -6829,6 +6837,8 @@ export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
     'error.couldNotSave': 'No se pudo guardar',
     'error.couldNotShare': 'No se pudo compartir',
     'error.notReady': 'La imagen aún no está lista',
+    'error.boundary.title': 'Algo salió mal',
+    'error.boundary.body': 'La página tuvo un tropiezo. Toca abajo para recargar: tus oraciones, notas y progreso están a salvo.',
 
         'notif.push.morning.title.1': '☀️ Buenos días',
     'notif.push.morning.body.1': 'Tu versículo de hoy está listo. Empieza con Dios.',
@@ -8240,6 +8250,8 @@ export const STRINGS: Record<Exclude<UILanguageCode, 'en'>, TranslationMap> = {
     'error.couldNotSave': 'Não foi possível salvar',
     'error.couldNotShare': 'Não foi possível compartilhar',
     'error.notReady': 'A imagem ainda não está pronta',
+    'error.boundary.title': 'Algo deu errado',
+    'error.boundary.body': 'A página teve um tropeço. Toque abaixo para recarregar: suas orações, notas e progresso estão seguros.',
 
         'notif.push.morning.title.1': '☀️ Bom dia',
     'notif.push.morning.body.1': 'Seu versículo de hoje está pronto. Comece com Deus.',

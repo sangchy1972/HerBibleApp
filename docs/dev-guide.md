@@ -1837,6 +1837,36 @@ below record what happened; this section is why, and what to do instead.
   it will be verified (which metric, which version, which date). Record the
   verdicts in the ledgers below so the next batch starts warm.
 
+### Two safety nets under every JS error (2026-09-16, owner: "no more of this")
+
+- **`components/RootErrorBoundary`** wraps the whole provider tree (outside the
+  `treeEpoch` fragment in App.tsx). A render error anywhere below used to have
+  no boundary above it, so RN reported it as fatal and the process died. Now it
+  is recorded to Crashlytics (non-fatal, full component stack, key
+  `js_boundary`) and a calm branded page offers one button that remounts the
+  tree — every context re-hydrates from storage, nothing is lost. The fallback
+  depends on nothing that could have failed: no contexts, no hooks, plain RN,
+  `lookupString` with the device language.
+- **JS-fatal recovery** in `services/crashDiagnostics.ts`: an error that
+  escapes every try/catch (event handler, timer, a commit-time loop like the
+  update-depth one) reaches RN's global handler as FATAL. The handler now
+  records it (non-fatal, key `js_fatal_recovered`), remounts the tree
+  (`setFatalRecovery` ← App's `treeEpoch`) and returns — the process lives.
+  It steps aside and lets RN crash when recovery cannot work: `__DEV__` (red
+  box), no recovery registered, two recoveries already inside a minute (a boot
+  loop must fail loudly), or the remounted tree never renders within 4 s
+  (`RecoveryAck` inside the keyed fragment calls `ackRecovery`; React itself
+  may be wedged, and a frozen app is worse than an honest crash). Both nets are
+  visible in Crashlytics as non-fatals — a rising `js_fatal_recovered` count
+  is a bug to fix, not a success.
+- **`removeClippedSubviews` is off** on `PlanCategoryScreen` (the only user):
+  clip-culling detaches rows natively behind React's back and was the
+  catalogued in-app suspect for the viewState / null-child-slot family. Do not
+  add it to any list; the lists here are short.
+- The chapter cache self-heals: a corrupt `bible:ch:*` entry is dropped and
+  refetched instead of throwing on every open; a corrupt download-state entry
+  reads as "none".
+
 ### Crash triage ledger (Crashlytics batch 2026-08-13, 6 issues / 17 events)
 Verdicts recorded so the next report starts here instead of from scratch. Method for
 "can a dependency patch fix it": **download the patch tarball and diff the exact class

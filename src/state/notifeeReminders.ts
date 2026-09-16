@@ -20,13 +20,13 @@
 import { Image, Platform } from 'react-native';
 import notifee, {
   AndroidImportance,
+  AndroidNotificationSetting,
   AndroidStyle,
   AndroidVisibility,
-  TriggerType,
-  RepeatFrequency,
   type Notification,
-  type TimestampTrigger,
 } from '@notifee/react-native';
+import { timestampTrigger } from './notifTrigger';
+import { stampCrashKey } from '../services/firebase';
 import { lookupString } from '../i18n/lookup';
 import type { UILanguageCode } from './UILanguageContext';
 import { pickDailyVariant, nextOccurrence, VARIANTS_PER_SLOT } from './reminderContent';
@@ -183,13 +183,31 @@ async function verseTitleBody(slot: RichSlot, lang: UILanguageCode): Promise<{ t
 // and stack with the hourly stream.
 const FIXED_TIMEOUT_MS = 3 * 60 * 60_000;   // 3h
 
-function timestampTrigger(when: number, repeat: boolean): TimestampTrigger {
-  return {
-    type: TriggerType.TIMESTAMP,
-    timestamp: when,
-    ...(repeat ? { repeatFrequency: RepeatFrequency.DAILY } : {}),
-    alarmManager: { allowWhileIdle: true },   // fire even in Doze
-  };
+// ── Exact alarms (Android 12+) ────────────────────────────────────────────────
+// SCHEDULE_EXACT_ALARM is declared; below Android 14 it is pre-granted, from 14
+// on the user must grant it (Settings → Alarms & reminders). Every trigger
+// below asks once per sync and shapes itself accordingly (state/notifTrigger):
+// exact AlarmManager with the grant, WorkManager without — never "no trigger".
+export async function exactAlarmAllowed(): Promise<boolean> {
+  if (Platform.OS !== 'android' || Number(Platform.Version) < 31) return true;
+  try {
+    const s = await notifee.getNotificationSettings();
+    // NOT_SUPPORTED (older OS) counts as allowed; only an explicit DISABLED demotes.
+    return s.android.alarm !== AndroidNotificationSetting.DISABLED;
+  } catch { return false; }
+}
+
+/** The system "Alarms & reminders" page for this app (Android 12+). */
+export async function openExactAlarmSettings(): Promise<void> {
+  try { await notifee.openAlarmPermissionSettings(); } catch { /* page unavailable on this OEM */ }
+}
+
+// A failed schedule used to vanish into `catch {}` — which is how the whole
+// reminder set could be empty on Android 14+ for months without a trace.
+// Still never throws (a reminder is not worth a crash), but leaves a
+// Crashlytics key so the next report says which trigger refused and why.
+function noteScheduleFailure(id: string, e: unknown): void {
+  try { stampCrashKey('notif_schedule_fail', `${id}: ${String(e).slice(0, 140)}`); } catch { /* diagnostics never block */ }
 }
 
 // ── Daily reminder scheduling ─────────────────────────────────────────────────
@@ -197,7 +215,7 @@ function timestampTrigger(when: number, repeat: boolean): TimestampTrigger {
 // schedule after a fast cancel (mirrors the expo completeStreakChain pattern).
 let chain: Promise<void> = Promise.resolve();
 
-async function scheduleOne(slot: RichSlot, hour: number, minute: number, enabled: boolean, granted: boolean, lang: UILanguageCode): Promise<void> {
+async function scheduleOne(slot: RichSlot, hour: number, minute: number, enabled: boolean, granted: boolean, lang: UILanguageCode, exact: boolean): Promise<void> {
   try { await notifee.cancelTriggerNotification(NOTIFEE_IDS[slot]); } catch { /* none pending */ }
   if (!enabled || !granted) return;
   const when = nextOccurrence(hour, minute).getTime();
@@ -206,9 +224,9 @@ async function scheduleOne(slot: RichSlot, hour: number, minute: number, enabled
   try {
     await notifee.createTriggerNotification(
       buildBig({ id: NOTIFEE_IDS[slot], title, body, dataSlot: slot, picture, lang, timeoutAfter: FIXED_TIMEOUT_MS }),
-      timestampTrigger(when, true),
+      timestampTrigger(when, true, exact),
     );
-  } catch { /* swallow — a failed schedule just means no rich reminder this cycle */ }
+  } catch (e) { noteScheduleFailure(NOTIFEE_IDS[slot], e); }
 }
 
 export interface RichSlotConfig { hour: number; minute: number; enabled: boolean }
@@ -226,8 +244,9 @@ export function syncNotifeeReminders(
     await ensureNotifeeIosCategory(lang);
     // Tear down the retired leave-triggered nudge ids from older installs.
     for (const id of RETIRED_NUDGE_IDS) { try { await notifee.cancelTriggerNotification(id); } catch { /* none */ } }
-    await scheduleOne('morning', cfg.morning.hour, cfg.morning.minute, cfg.morning.enabled, granted, lang);
-    await scheduleOne('night', cfg.night.hour, cfg.night.minute, cfg.night.enabled, granted, lang);
+    const exact = await exactAlarmAllowed();
+    await scheduleOne('morning', cfg.morning.hour, cfg.morning.minute, cfg.morning.enabled, granted, lang, exact);
+    await scheduleOne('night', cfg.night.hour, cfg.night.minute, cfg.night.enabled, granted, lang, exact);
   }).catch(() => {});
 }
 
@@ -252,7 +271,7 @@ const EXTRA_BIG_KEYS = Object.keys(EXTRA_BIG_CFG) as ExtraBig[];
 // upgraded install tears their pending triggers down instead of leaving them.
 const RETIRED_EXTRA_IDS = ['her-bible.notifee.gospel14', 'her-bible.notifee.afternoon16'];
 
-async function scheduleExtraBig(key: ExtraBig, granted: boolean, lang: UILanguageCode): Promise<void> {
+async function scheduleExtraBig(key: ExtraBig, granted: boolean, lang: UILanguageCode, exact: boolean): Promise<void> {
   try { await notifee.cancelTriggerNotification(EXTRA_BIG_IDS[key]); } catch { /* none pending */ }
   if (!granted) return;
   const c = EXTRA_BIG_CFG[key];
@@ -261,9 +280,9 @@ async function scheduleExtraBig(key: ExtraBig, granted: boolean, lang: UILanguag
   try {
     await notifee.createTriggerNotification(
       buildBig({ id: EXTRA_BIG_IDS[key], title, body, dataSlot: c.dataSlot, picture, lang, timeoutAfter: FIXED_TIMEOUT_MS }),
-      timestampTrigger(nextOccurrence(c.hour, c.minute).getTime(), true),
+      timestampTrigger(nextOccurrence(c.hour, c.minute).getTime(), true, exact),
     );
-  } catch { /* swallow — one missed extra is not fatal */ }
+  } catch (e) { noteScheduleFailure(EXTRA_BIG_IDS[key], e); }
 }
 
 /** Reconcile the two fixed-time big-picture extras + tear down retired ids.
@@ -273,17 +292,18 @@ export function syncNotifeeExtras(granted: boolean, lang: UILanguageCode): void 
     await ensureNotifeeChannel(lang);
     await ensureNotifeeIosCategory(lang);
     for (const id of RETIRED_EXTRA_IDS) { try { await notifee.cancelTriggerNotification(id); } catch { /* none */ } }
-    for (const k of EXTRA_BIG_KEYS) await scheduleExtraBig(k, granted, lang);
+    const exact = await exactAlarmAllowed();
+    for (const k of EXTRA_BIG_KEYS) await scheduleExtraBig(k, granted, lang, exact);
   }).catch(() => {});
 }
 
 // ── Hourly verse banner (the "keeps showing up when you open your phone") ──────
-// The compliant, reliable way to reproduce the competitor's "there's always a
-// banner when I unlock" behaviour: schedule ONE big-picture per waking hour, each
-// a DAILY-repeating trigger. We CANNOT listen for the OS unlock event in a Play-
-// compliant Expo app; instead a fresh verse banner drops from the top every hour
-// during the day and sits in the tray between fires, so it's there whenever the
-// user looks. Content = the day's VERSE (like the card).
+// The notification half of "there's always something when I pick up the
+// phone" (the other half is the unlock-driven overlay card in
+// modules/expo-overlay-cards): a big-picture verse banner every two waking
+// hours, each a DAILY-repeating trigger, sitting in the tray between fires so
+// the lock screen is never empty for long — and each expiring just before the
+// next, so nothing stacks. Content = the day's VERSE (like the card).
 //
 // NO STACKING — and note WHY this needs two different mechanisms.
 //   • Android: `timeoutAfter` makes the OS drop the banner by itself, so at most
@@ -365,6 +385,7 @@ export function syncHourlyVerseBanner(granted: boolean, lang: UILanguageCode): v
     // scheduled but would otherwise stay queued in the OS.
     for (let h = 0; h < 24; h++) { try { await notifee.cancelTriggerNotification(hourlyId(h)); } catch { /* none */ } }
     if (!granted) return;
+    const exact = await exactAlarmAllowed();
     const morningPic = (await todayBgPictureUri('morning')) ?? PICTURES.morning;
     const eveningPic = (await todayBgPictureUri('evening')) ?? PICTURES.night;
     const fallbackTitle = lookupString('notif.channel.name', lang);
@@ -387,9 +408,9 @@ export function syncHourlyVerseBanner(granted: boolean, lang: UILanguageCode): v
             dataSlot, picture, lang,
             channelId: HOURLY_CHANNEL, timeoutAfter: HOURLY_TIMEOUT_MS, threadId: HOURLY_THREAD,
           }),
-          timestampTrigger(nextOccurrence(h, HOURLY_MINUTE).getTime(), true),
+          timestampTrigger(nextOccurrence(h, HOURLY_MINUTE).getTime(), true, exact),
         );
-      } catch { /* one missed hour is not fatal */ }
+      } catch (e) { noteScheduleFailure(hourlyId(h), e); }
     }
   }).catch(() => {});
 }

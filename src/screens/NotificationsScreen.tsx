@@ -8,6 +8,7 @@ import { useNotifications, formatHHMM, type NotifKey } from '../state/Notificati
 import TimePickerSheet from '../components/TimePickerSheet';
 import WideSwitch from '../components/WideSwitch';
 import { useT } from '../i18n/useT';
+import { exactAlarmAllowed, openExactAlarmSettings } from '../state/notifeeReminders';
 import type { RootStackScreenProps } from '../navigation/types';
 import { tallyRender } from '../services/renderStorm';
 
@@ -29,12 +30,16 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
   // before we know). false = the device blocks notifications, so NONE of these
   // reminders can actually be delivered no matter what the toggles say.
   const [permGranted, setPermGranted] = useState<boolean | null>(null);
+  // Android 12+: may this app ring at an EXACT time? Denied by default from
+  // Android 14 — without it reminders slide in Doze (state/notifTrigger.ts).
+  const [alarmOk, setAlarmOk] = useState<boolean | null>(null);
   const t = useT();
 
   const refreshPermission = useCallback(() => {
     Notifications.getPermissionsAsync()
       .then(p => setPermGranted(p.granted))
       .catch(() => setPermGranted(null));
+    if (Platform.OS === 'android') exactAlarmAllowed().then(setAlarmOk).catch(() => setAlarmOk(null));
   }, []);
 
   // OEM background-restriction escape hatch. Samsung (Sleeping apps), Xiaomi
@@ -95,6 +100,28 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
               <Text style={styles.bannerBody}>{t('notif.permBanner.body')}</Text>
               <View style={styles.bannerCtaRow}>
                 <Text style={styles.bannerCta}>{t('common.openSettings')}</Text>
+                <Feather name="chevron-right" size={16} color={ROSE} />
+              </View>
+            </View>
+          </TouchableOpacity>
+        )}
+
+        {/* Exact-alarm grant (Android 12+, denied by default from 14). Without
+            it every scheduled reminder falls back to WorkManager and can wait
+            for the phone to wake — the banner is the route to the system page,
+            and the foreground re-sync re-arms everything exactly once granted. */}
+        {alarmOk === false && (
+          <TouchableOpacity
+            style={styles.banner}
+            activeOpacity={0.85}
+            onPress={() => { void openExactAlarmSettings(); }}
+          >
+            <Feather name="clock" size={20} color={ROSE} style={{ marginTop: 1 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.bannerTitle}>{t('notif.alarmBanner.title')}</Text>
+              <Text style={styles.bannerBody}>{t('notif.alarmBanner.body')}</Text>
+              <View style={styles.bannerCtaRow}>
+                <Text style={styles.bannerCta}>{t('notif.alarmBanner.cta')}</Text>
                 <Feather name="chevron-right" size={16} color={ROSE} />
               </View>
             </View>

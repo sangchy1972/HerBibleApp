@@ -10,6 +10,7 @@ import WideSwitch from './WideSwitch';
 import {
   canDrawOverlays, openOverlaySettings,
   isMiuiDevice, openMiuiPermissionEditor, miuiBackgroundPopupAllowed,
+  isIgnoringBatteryOptimizations, openBatteryOptimizationList, openMiuiAutostart,
 } from '../../modules/expo-overlay-cards';
 import {
   getOverlayCardsEnabled, setOverlayCardsEnabled, subscribeOverlayCardsEnabled,
@@ -30,29 +31,35 @@ export default function OverlayCardsSheet({ onClose }: { onClose: () => void }) 
   const enabled = useSyncExternalStore(subscribeOverlayCardsEnabled, getOverlayCardsEnabled);
   const [granted, setGranted] = useState(() => canDrawOverlays());
   const [miuiOk, setMiuiOk] = useState<boolean | null>(() => (isMiuiDevice() ? miuiBackgroundPopupAllowed() : true));
-  // Both grants happen in system settings — the return foreground is the only
+  // Keep-alive (owner 2026-09-16): the unlock listener is a foreground service
+  // that OEM battery savers kill. "No restrictions" is readable; Xiaomi's
+  // Autostart is not (null → the row reads "Check" and always opens the page).
+  const [batteryOk, setBatteryOk] = useState<boolean | null>(() => isIgnoringBatteryOptimizations());
+  // All grants happen in system settings — the return foreground is the only
   // moment we can learn the outcome and flip the status rows.
   useEffect(() => {
     const sub = AppState.addEventListener('change', s => {
       if (s === 'active') {
         setGranted(canDrawOverlays());
         if (isMiuiDevice()) setMiuiOk(miuiBackgroundPopupAllowed());
+        setBatteryOk(isIgnoringBatteryOptimizations());
       }
     });
     return () => sub.remove();
   }, []);
 
-  const stepRow = (label: string, done: boolean, onPress: () => void, last: boolean) => (
+  // done: true = on, false = off (rose, tappable), null = unknowable (tappable, "Check").
+  const stepRow = (label: string, done: boolean | null, onPress: () => void, last: boolean) => (
     <TouchableOpacity
       style={[styles.stepRow, !last && styles.stepBorder]}
-      activeOpacity={done ? 1 : 0.7}
-      onPress={() => { if (!done) onPress(); }}
+      activeOpacity={done === true ? 1 : 0.7}
+      onPress={() => { if (done !== true) onPress(); }}
     >
       <Text style={styles.stepLabel}>{label}</Text>
-      <Text style={[styles.stepState, !done && { color: ROSE }]}>
-        {t(done ? 'overlayCards.on' : 'overlayCards.off')}
+      <Text style={[styles.stepState, done !== true && { color: ROSE }]}>
+        {t(done === true ? 'overlayCards.on' : done === false ? 'overlayCards.off' : 'overlayCards.check')}
       </Text>
-      {!done && <Feather name="chevron-right" size={18} color={TXTSUB} />}
+      {done !== true && <Feather name="chevron-right" size={18} color={TXTSUB} />}
     </TouchableOpacity>
   );
 
@@ -68,11 +75,16 @@ export default function OverlayCardsSheet({ onClose }: { onClose: () => void }) 
             <Text style={styles.stepLabel}>{t('overlayCards.master')}</Text>
             <WideSwitch value={enabled} onValueChange={setOverlayCardsEnabled} />
           </View>
-          {stepRow(t('overlayCards.stepSaw'), granted, () => { openOverlaySettings(); }, !isMiuiDevice())}
+          {stepRow(t('overlayCards.stepSaw'), granted, () => { openOverlaySettings(); }, false)}
           {/* miuiOk === null (unknowable) deliberately renders as not-done: the
               worst outcome of that guess is one redundant trip to a page where
               everything is already on. */}
-          {isMiuiDevice() && stepRow(t('overlayCards.stepMiui'), miuiOk === true, () => { openMiuiPermissionEditor(); }, true)}
+          {isMiuiDevice() && stepRow(t('overlayCards.stepMiui'), miuiOk === true, () => { openMiuiPermissionEditor(); }, false)}
+          {/* Keep-alive rows: without "no restrictions" the listener that shows
+              the card at unlock is killed within hours on most OEMs; Xiaomi
+              additionally needs Autostart or nothing restarts it after a reboot. */}
+          {stepRow(t('overlayCards.stepBattery'), batteryOk, () => { openBatteryOptimizationList(); }, !isMiuiDevice())}
+          {isMiuiDevice() && stepRow(t('overlayCards.stepAutostart'), null, () => { openMiuiAutostart(); }, true)}
         </Animated.View>
       </GestureDetector>
     </View>

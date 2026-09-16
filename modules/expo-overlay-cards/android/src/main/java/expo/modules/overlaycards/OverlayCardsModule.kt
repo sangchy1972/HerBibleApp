@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -51,6 +52,61 @@ class OverlayCardsModule : Module() {
         OverlayCardService.ensure(c)
         true
       } catch (e: Throwable) { false }
+    }
+
+    // One more heartbeat for the unlock listener, from JS: the Notifee
+    // background handler calls it when a reminder is DELIVERED with the app
+    // dead (a moment the OS has just proven it will wake us for).
+    Function("ensureService") {
+      val c = ctx ?: return@Function false
+      OverlayCardService.ensure(c)
+      true
+    }
+
+    // ── Keep-alive helpers for the sheet (owner 2026-09-16) ─────────────────
+    // Battery optimisation exemption: 1 = exempt ("no restrictions"), 0 = not,
+    // -1 = unknown. Reading needs no permission; GRANTING goes through the
+    // system list (ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS), the Play-safe
+    // route that needs no REQUEST_IGNORE_BATTERY_OPTIMIZATIONS permission.
+    Function("isIgnoringBatteryOptimizations") {
+      val c = ctx ?: return@Function -1
+      try {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return@Function 1
+        val pm = c.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return@Function -1
+        if (pm.isIgnoringBatteryOptimizations(c.packageName)) 1 else 0
+      } catch (e: Throwable) { -1 }
+    }
+
+    Function("openBatteryOptimizationList") {
+      val c = ctx ?: return@Function false
+      try {
+        c.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+      } catch (e: Throwable) { false }
+    }
+
+    // MIUI/HyperOS "Autostart": without it Xiaomi drops our BOOT_COMPLETED and
+    // background service starts, so nothing restarts the unlock listener after
+    // a reboot or a kill. The state is not readable; the sheet shows the step
+    // as "Check". Falls back to the app-details page on other MIUI versions.
+    Function("openMiuiAutostart") {
+      val c = ctx ?: return@Function false
+      try {
+        c.startActivity(
+          Intent()
+            .setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        true
+      } catch (e: Throwable) {
+        try {
+          c.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}"))
+              .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+          )
+          true
+        } catch (e2: Throwable) { false }
+      }
     }
 
     Function("cancelAll") {

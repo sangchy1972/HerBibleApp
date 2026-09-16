@@ -1190,6 +1190,45 @@ zeroes that platform (config TTL 24 h).
   handler when a host actually renders an instance — that is the only reliable
   "she has one" signal.
 
+### Reminder delivery on Android — the lock-screen facts (2026-09-16)
+
+Owner report: "locked phone, no reminder; the big card should be there whenever
+she picks the phone up." Diagnosis and the rules that came out of it:
+- **Exact alarms are a user grant from Android 14** (`SCHEDULE_EXACT_ALARM`,
+  declared; pre-granted below 14, denied by default from 14, targetSdk 36).
+  Notifee REFUSES to create a timestamp trigger that names `alarmManager`
+  without it — and every trigger did, so on Android 14+ the whole set (two
+  reminders, two extras, eight verse banners) was silently empty; the failures
+  vanished into `catch {}`. Now `state/notifTrigger.ts` shapes every trigger
+  from `exactAlarmAllowed()` (Notifee `getNotificationSettings().android.alarm`):
+  exact AlarmManager with the grant, WorkManager (inexact, but it exists)
+  without. A refused schedule stamps the Crashlytics key `notif_schedule_fail`.
+  The Notifications screen shows a banner → `openAlarmPermissionSettings()` while
+  the grant is missing; the foreground re-sync re-arms everything exactly once
+  it lands. expo-notifications (win-back) already fell back to inexact on its own.
+- **The lock screen itself can only show notifications.** A
+  `TYPE_APPLICATION_OVERLAY` window never draws above the keyguard; the overlay
+  card appears at UNLOCK (service below). Putting a card ON the lock screen would
+  take a full-screen-intent activity (`USE_FULL_SCREEN_INTENT`, alarm/call apps
+  only from Android 14, Play-reviewed) — not pursued.
+- **"Always something there when she picks it up" = two halves.** Notification
+  half: the two-hourly verse banner (08:30–22:30, each expiring just before the
+  next — `HOURLY_TIMEOUT_MS`), so the tray is never empty for long even though
+  the two fixed reminders time out after 3 h (`FIXED_TIMEOUT_MS`, kept: they must
+  not pile up). Overlay half: the unlock-driven card.
+- **Keep the unlock listener alive** (it is a foreground service OEM battery
+  savers kill): `OverlayCardWatchdog` — a 15-min WorkManager periodic job that
+  calls `OverlayCardService.ensure()` (survives process death / reboot / update,
+  runs in Doze maintenance windows; cancels itself when the feature is off or
+  SAW is gone) — plus `OverlayCardPackageReplacedReceiver` (MY_PACKAGE_REPLACED:
+  re-arm alarms + ensure, like boot) plus a heartbeat from the Notifee background
+  handler on `EventType.DELIVERED` (`ensureOverlayService()`), plus two new rows
+  in the overlay sheet: "Battery: no restrictions" (readable via
+  `isIgnoringBatteryOptimizations`, opens the Play-safe system LIST) and, on
+  Xiaomi, "Autostart" (unreadable → "Check", opens MIUI's autostart page).
+  Owner 2026-09-16: every permission in the manifest has passed Play's
+  declaration forms — use them without hedging.
+
 ### Overlay cards (Android) — `modules/expo-overlay-cards`
 Daily popups drawn OVER the launcher / other apps, styled after the competitor
 screenshots the owner supplied (owner verified the policy question himself,

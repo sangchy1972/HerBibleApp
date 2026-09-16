@@ -77,3 +77,19 @@ class OverlayCardBootReceiver : BroadcastReceiver() {
     }
   }
 }
+
+// An app update kills the process, and on several OEMs takes the pending
+// alarms with it — the unlock listener was then gone until the next foreground
+// or the next (possibly deferred) alarm. MY_PACKAGE_REPLACED is delivered to
+// the freshly installed package right away: re-arm and re-ensure like boot.
+class OverlayCardPackageReplacedReceiver : BroadcastReceiver() {
+  override fun onReceive(context: Context, intent: Intent) {
+    if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+    val ctx = context.applicationContext
+    val cards = OverlayCardStore.readCards(ctx)
+    if (cards.isNotEmpty()) {
+      OverlayCardScheduler.rescheduleAll(ctx, cards)
+      OverlayCardService.ensure(ctx)
+    }
+  }
+}

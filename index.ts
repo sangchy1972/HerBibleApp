@@ -8,6 +8,7 @@ import { registerRootComponent } from 'expo';
 import { Platform } from 'react-native';
 import { registerWidgetTaskHandler } from 'react-native-android-widget';
 import notifee, { EventType } from '@notifee/react-native';
+import { ensureOverlayService } from './modules/expo-overlay-cards';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { PENDING_ROUTE_KEY } from './src/services/pendingNotifRoute';
@@ -44,6 +45,13 @@ if (Platform.OS === 'android') {
 // headless task.
 notifee.onBackgroundEvent(async ({ type, detail }) => {
   try {
+    if (type === EventType.DELIVERED) {
+      // A reminder just landed with the app dead — the OS has proven it will
+      // wake us right now, so spend the moment restarting the overlay cards'
+      // unlock listener if an OEM battery saver took it down (idempotent).
+      ensureOverlayService();
+      return;
+    }
     if (type === EventType.PRESS || type === EventType.ACTION_PRESS) {
       const slot = detail.notification?.data?.slot;
       if (slot === 'morning' || slot === 'night') {

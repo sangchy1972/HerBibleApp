@@ -29,9 +29,13 @@ import android.provider.Settings
 // (bitmap decode) to show()'s own background thread.
 //
 // Lifecycle: started by the module on configure() (master switch on + cards
-// written), by BootReceiver after reboot, and re-ensured by every alarm fire
-// (daily heartbeat against OEM kills). It stops itself whenever the feature
-// can no longer show anything (switch off → cancelAll, SAW revoked, no cards).
+// written), by BootReceiver after reboot, by the package-replaced receiver
+// after an app update, by the Notifee background handler when a reminder is
+// delivered, and re-ensured by every alarm fire AND a 15-minute WorkManager
+// watchdog (OverlayCardWatchdog — the daily alarm alone let an OEM kill take
+// the unlock path down for the rest of the day). It stops itself whenever the
+// feature can no longer show anything (switch off → cancelAll, SAW revoked,
+// no cards).
 // Background-start legality on 12+: holding SYSTEM_ALERT_WINDOW — which this
 // whole feature requires — is one of the documented exemptions for starting
 // an FGS from the background.
@@ -139,17 +143,21 @@ class OverlayCardService : Service() {
     private const val CHANNEL_ID = "overlay_cards_service"
     private const val NOTIF_ID = 2101
 
-    /** Idempotent: safe to call from configure, boot, and every alarm fire. */
+    /** Idempotent: safe to call from configure, boot, every alarm fire, the
+     *  package-replaced receiver, the Notifee delivered event and the
+     *  15-minute WorkManager watchdog it arms for itself. */
     fun ensure(ctx: Context) {
       try {
         if (OverlayCardStore.readCards(ctx).isEmpty()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(ctx)) return
+        OverlayCardWatchdog.schedule(ctx)
         val i = Intent(ctx, OverlayCardService::class.java)
         if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
       } catch (e: Throwable) { /* background-start denied → next ensure retries */ }
     }
 
     fun stop(ctx: Context) {
+      OverlayCardWatchdog.cancel(ctx)
       try { ctx.stopService(Intent(ctx, OverlayCardService::class.java)) } catch (e: Throwable) { }
     }
   }

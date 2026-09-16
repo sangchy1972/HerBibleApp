@@ -659,6 +659,9 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'overlayCards.master':           { en: 'Show daily cards', context: 'Master switch label inside the overlay-cards sheet.' },
   'overlayCards.stepSaw':          { en: 'Display over other apps', context: 'Step row: the Android "Appear on top" permission. Mirror the OS toggle wording.' },
   'overlayCards.stepMiui':         { en: 'Background pop-up (Xiaomi)', context: 'Step row shown only on MIUI devices: their extra background pop-up permission.' },
+  'overlayCards.stepBattery':       { en: 'Battery: no restrictions', context: 'Step row in the overlay-cards sheet: the Android battery-optimisation exemption ("Unrestricted"), which keeps the unlock listener alive. Mirror the OS wording where a language has one.' },
+  'overlayCards.stepAutostart':     { en: 'Autostart (Xiaomi)', context: 'Step row shown only on Xiaomi/Redmi/POCO: MIUI\'s Autostart permission, needed so the listener restarts after a reboot. Mirror MIUI\'s own wording.' },
+  'overlayCards.check':             { en: 'Check', context: 'Status text on a step whose state the app cannot read (MIUI Autostart) — tapping opens the page. One word.' },
 
   // ─── Streak screen ───────────────────────────────────────────────────────
   'streak.daysPrayed':             { en: 'Days Prayed',    context: 'Title of the Streak detail screen. Also used as the two-line caption next to the big numeral.' },
@@ -844,6 +847,9 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'notif.permission.body':         { en: 'Her Bible needs permission to send you the morning + evening reminders you just enabled. You can change this anytime in Settings.', context: 'Alert body for permission rationale.' },
   'notif.permBanner.title':        { en: 'Notifications are turned off', context: 'Banner title at the top of the Notifications screen when OS-level notification permission is NOT granted — so reminders cannot be delivered.' },
   'notif.permBanner.body':         { en: 'Turn on notifications in your phone’s Settings so your reminders can actually reach you.', context: 'Banner body explaining the user must enable notifications in system Settings for reminders to work.' },
+  'notif.alarmBanner.title':        { en: 'Reminders may arrive late', context: 'Banner title on the Notifications screen (Android 12+) when the app lacks the exact-alarm grant (SCHEDULE_EXACT_ALARM, denied by default from Android 14).' },
+  'notif.alarmBanner.body':         { en: 'Android now asks your permission before an app may ring at an exact time. Without it, reminders can wait until your phone wakes up.', context: 'Banner body explaining the exact-alarm grant in plain words. No technical terms.' },
+  'notif.alarmBanner.cta':          { en: 'Allow exact reminders', context: 'Banner button — opens the system Alarms & reminders page for this app.' },
   'notif.confirm.title':           { en: 'Reminder set ✓', context: 'Title of the immediate confirmation notification fired the moment a user turns a reminder toggle ON — so they see proof it works (the real daily reminder only fires at the scheduled time).' },
   'notif.confirm.body':            { en: 'All set — we’ll remind you each day at {time}.', context: 'Body of the immediate confirmation notification. {time} is the scheduled HH:MM, e.g. 08:00.' },
 

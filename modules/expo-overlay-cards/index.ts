@@ -75,6 +75,32 @@ export function cancelOverlayCards(): boolean {
   try { return Native?.cancelAll?.() ?? false; } catch { return false; }
 }
 
+/** Restart the unlock-listener service if it is down (idempotent). Called from
+ *  the Notifee background handler when a reminder is delivered with the app
+ *  dead — one more heartbeat against OEM kills. */
+export function ensureOverlayService(): boolean {
+  try { return Native?.ensureService?.() ?? false; } catch { return false; }
+}
+
+/** Battery optimisation exemption ("no restrictions"): true / false, or null
+ *  when unknowable. The unlock listener survives OEM battery savers only with it. */
+export function isIgnoringBatteryOptimizations(): boolean | null {
+  try {
+    const v = Native?.isIgnoringBatteryOptimizations?.() ?? -1;
+    return v === -1 ? null : v === 1;
+  } catch { return null; }
+}
+
+/** The system's battery-optimisation list (Play-safe; the user finds us there). */
+export function openBatteryOptimizationList(): boolean {
+  try { return Native?.openBatteryOptimizationList?.() ?? false; } catch { return false; }
+}
+
+/** MIUI/HyperOS Autostart management (falls back to app details). State unreadable. */
+export function openMiuiAutostart(): boolean {
+  try { return Native?.openMiuiAutostart?.() ?? false; } catch { return false; }
+}
+
 /** Take a visible card down without engaging it — called when our app comes
  *  to the foreground so a system window never sits over our own UI. */
 export function dismissOverlayCard(): boolean {

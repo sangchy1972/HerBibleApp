@@ -13,3 +13,10 @@ android {
     versionName '0.1.0'
   }
 }
+
+// WorkManager for the 15-minute unlock-listener watchdog (OverlayCardWatchdog).
+// Already on the classpath through Notifee (work-runtime 2.8.0); the -ktx
+// artifact is declared here so this module compiles on its own terms.
+dependencies {
+  implementation 'androidx.work:work-runtime-ktx:2.9.1'
+}

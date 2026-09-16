@@ -24,6 +24,15 @@
         <action android:name="android.intent.action.BOOT_COMPLETED" />
       </intent-filter>
     </receiver>
+    <!-- After an app update: re-arm the alarms and restart the unlock listener
+         (both die with the old process). System-sent, so exported=false is fine. -->
+    <receiver
+      android:name="expo.modules.overlaycards.OverlayCardPackageReplacedReceiver"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
     <service
       android:name="expo.modules.overlaycards.OverlayCardService"
       android:exported="false"

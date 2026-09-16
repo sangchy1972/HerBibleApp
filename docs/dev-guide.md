@@ -439,6 +439,28 @@ paths' own `lastShownAt` variables stay private — **if you add a fourth show p
 `noteInterstitialShown()` there too**, or every trigger gated on the clock will believe no
 ad has ever shown and fire on the spot.
 
+### Hot start must actually find an ad (2026-09-16)
+
+Owner report: "the ad on the loading page often never opens". Two causes, both
+fixed, both rules now:
+- **Every ad path drops what AdMob would refuse and re-requests on
+  foreground.** `adsOnForeground()` (ads.ts) runs first thing in adFrequency's
+  'active' handler: the Android engine evicts (50-min margin under AdMob's ~1h
+  expiry) and pumps immediately instead of on its next ticker beat; the
+  non-US simple path now stamps `loadedAt` and replaces an ad older than 50
+  min (its `loaded` flag used to stay true forever after a long background,
+  and a show that never opens never fires CLOSED, so it never reloaded); the
+  US controller already evicts on its own tickers.
+- **The hot-start opportunity may wait for its fill.** After a long time away
+  the cache is empty by construction and no load ran while the app slept, so
+  `app_open` used to die on an empty cache while the fill it had just
+  requested landed 1–5 s later. `maybeShowInterstitial('app_open', { waitForFillMs:
+  HOTSTART_FILL_WAIT_MS })` (5 s) parks one pending opportunity in the engine /
+  simple path; the first LOADED inside the window re-runs the opportunity
+  (foreground check + interval floor still apply). Natural breaks (Amen, plan
+  day, quiz) never wait — she has moved on by the time a late fill lands.
+  `__tests__/adEngineHotStartWait.test.ts` pins both behaviours.
+
 ### Settled — do not re-open
 - The `app_open` hot-start interstitial **stays**. Audits will keep flagging it under
   Play's Disruptive Ads policy. The risk is understood and accepted.
@@ -557,6 +579,24 @@ BillingClient and binding to the Play Store service. On a slow device that blew 
   wave and again whenever a painting is finished, so the reward board is
   normally served from cache. Ads are not the yardstick: the ad SDK retries and
   caches on its own; our images had neither until now.
+
+### Puzzle paintings are files on disk, not <Image> fetches (2026-09-16)
+
+- Owner report (twice): the painting stays blank in the app while the very same
+  file saves fine. RN's Android image pipeline is a black box we cannot retry
+  into; expo-file-system downloads (loading photos, prayer backgrounds) work on
+  the same phone. So `services/puzzleArtCache.ts` mirrors each painting into
+  `Paths.cache/puzzle-art/<full|thumb>/<id>.jpg` with the verified download
+  (`services/verifiedDownload.ts` — `.part` → byte count → move, shared with
+  the backgrounds), and every painting surface reads through
+  `hooks/useArtSource(art, kind)`: bundled first painting → cached file:// →
+  CDN URL only while the download is still landing (then the source flips to
+  the file; PuzzleBoard resets its failed/loaded flags on that flip, keyed on
+  the source, not just the painting). `PrefetchManager` wave C warms both
+  sizes of the painting in progress + the next one ~2.6 s after the home
+  screen is up; `components/quiz/ArtThumbImage` is the list-row form. Nothing
+  is pruned (33 × ~230 KB). `ResilientImage` stays as the CDN-path retry.
+  RN `Image.prefetch` is no longer used for paintings.
 
 ### The mystery-earn ceremony (owner 2026-08-14)
 The set that fills the bar no longer jumps to the "unlocked" pill. Sequence, ≈3 s felt:

@@ -4,10 +4,11 @@ import { useUILanguage } from '../state/UILanguageContext';
 import { useDailyVerses } from '../state/DailyVersesContext';
 import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
-import { runAudioPrefetch, runSecondaryPrefetch, prefetchPuzzleArt } from '../services/startupPrefetch';
+import { runAudioPrefetch, runSecondaryPrefetch } from '../services/startupPrefetch'
+import { prefetchArt } from '../services/puzzleArtCache';
 import { useQuiz } from '../state/QuizContext';
 import { puzzleView } from '../state/quizProgress';
-import { QUIZ_ART_COUNT, LAST_ART_TILES, FIRST_ART_ID, artworkAt, artUrl, artThumbUrl } from '../constants/quizArt';
+import { QUIZ_ART_COUNT, LAST_ART_TILES, FIRST_ART_ID, artworkAt, } from '../constants/quizArt';
 
 // Quietly warms the content the user is bound to reach soon (prayer-flow
 // narration + timestamps, plan covers + detail bodies) so slow-network users
@@ -105,16 +106,16 @@ export default function PrefetchManager({ appReady }: { appReady: boolean }) {
     if (!appReady || !backgroundsLoaded) return;
     if (puzzleDone.current.has(paintingIndex)) return;
     puzzleDone.current.add(paintingIndex);
-    const urls: string[] = [];
-    for (const i of [paintingIndex, paintingIndex + 1]) {
-      if (i < 0 || i >= QUIZ_ART_COUNT) continue;
-      const art = artworkAt(i);
-      if (art.id === FIRST_ART_ID) continue;
-      urls.push(artUrl(art), artThumbUrl(art));
-    }
-    if (urls.length === 0) return;
+    // Both sizes of the painting in progress and the next one, mirrored to
+    // disk (services/puzzleArtCache) while she is still on the home screen —
+    // the board then renders a local file, never a live CDN fetch.
+    const arts = [paintingIndex, paintingIndex + 1]
+      .filter(i => i >= 0 && i < QUIZ_ART_COUNT)
+      .map(i => artworkAt(i))
+      .filter(a => a.id !== FIRST_ART_ID);
+    if (arts.length === 0) return;
     let cancelled = false;
-    const t = setTimeout(() => { if (!cancelled) void prefetchPuzzleArt(urls); }, PUZZLE_DEFER_MS);
+    const t = setTimeout(() => { if (!cancelled) void prefetchArt(arts); }, PUZZLE_DEFER_MS);
     return () => { cancelled = true; clearTimeout(t); };
   }, [appReady, backgroundsLoaded, paintingIndex]);
 

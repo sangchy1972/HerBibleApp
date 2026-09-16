@@ -50,7 +50,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, setUserProps } from './firebase';
 import { ensureAttRequested } from './att';
 import { startUsController, stopUsController, usOnShowOpportunity, isUsControllerActive } from './usInterstitial';
-import { startAdEngine, stopAdEngine, isAdEngineActive, engineOnShowOpportunity } from './adEngine';
+import { startAdEngine, stopAdEngine, isAdEngineActive, engineOnShowOpportunity, engineOnForeground } from './adEngine';
 import { hydrateAdValueStore } from './adValueStore';
 import { setInterstitialVisible, noteInterstitialShown } from './interstitialVisibility';
 import { firstOpenGateActive, gateSignalFill, gateSignalError } from './firstOpenAdGate';
@@ -226,6 +226,14 @@ let adsRemoved = false;
 let initialized = false;
 let interstitial: any = null;
 let loaded = false;
+// When the simple-path interstitial loaded. AdMob refuses to show an ad older
+// than ~1h, and a `loaded` flag that never expired meant every show after a
+// long background failed silently, forever, until the process died — the
+// CLOSED handler that reloads never fires for a show that never opened.
+let loadedAt = 0;
+const SIMPLE_EXPIRY_MS = 50 * 60 * 1000;      // same margin as the engine / US controller
+// A simple-path opportunity waiting for the next fill (see adEngine.pendingShow).
+let pendingSimple: { placement: AdPlacement; until: number } | null = null;
 let lastShownAt = 0;
 
 // Onboarding interstitial state — independent of the regular path.
@@ -406,7 +414,15 @@ function preload(): void {
     // for users who DID consent.
     interstitial = InterstitialAdCls.createForAdRequest(INTERSTITIAL_UNIT_ID, {});
     loaded = false;
-    interstitial.addAdEventListener(AdEventTypeEnum.LOADED, () => { loaded = true; });
+    interstitial.addAdEventListener(AdEventTypeEnum.LOADED, () => {
+      loaded = true;
+      loadedAt = Date.now();
+      if (pendingSimple) {
+        const p = pendingSimple;
+        pendingSimple = null;
+        if (Date.now() <= p.until) maybeShowInterstitial(p.placement);
+      }
+    });
     // When the user closes the ad, immediately preload the next one.
     interstitial.addAdEventListener(AdEventTypeEnum.CLOSED, () => { loaded = false; setInterstitialVisible(false); preload(); });
     // A LOAD error is not a close: clearing the visible flag here lied while
@@ -520,16 +536,28 @@ export function maybeShowOnboardingInterstitial(): boolean {
 // Show an interstitial at a natural break (e.g. after Amen, after finishing a
 // plan day). Respects the remove-ads flag and the frequency cap, and silently
 // no-ops if no ad is loaded yet (a fresh one is always preloading for next time).
-export function maybeShowInterstitial(placement: AdPlacement = 'unknown'): void {
+export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?: { waitForFillMs?: number }): void {
   if (adsRemoved || !initialized) return;
+  const waitMs = opts?.waitForFillMs ?? 0;
   // ANDROID: the spec engine (own cache, shared interval floor, paid-side impression
-  // logging). Returns silently if nothing is cached yet.
-  if (isAdEngineActive()) { engineOnShowOpportunity(placement); return; }
+  // logging). Returns silently if nothing is cached yet — unless asked to wait
+  // for the next fill (hot start).
+  if (isAdEngineActive()) { engineOnShowOpportunity(placement, false, waitMs); return; }
   // iOS US: the waterfall controller (own cache, frequency cap,
   // impression-level logging). It returns silently if nothing is cached yet.
   if (isUsControllerActive()) { usOnShowOpportunity(placement); return; }
   // Non-US simple path: show the single preloaded interstitial.
-  if (!interstitial || !loaded) return;
+  if (loaded && Date.now() - loadedAt >= SIMPLE_EXPIRY_MS) {
+    // Too old for AdMob to show — replace it instead of failing the show.
+    loaded = false;
+    preload();
+  }
+  if (!interstitial || !loaded) {
+    if (!interstitial) preload();
+    pendingSimple = waitMs > 0 ? { placement, until: Date.now() + waitMs } : null;
+    return;
+  }
+  pendingSimple = null;
   if (AppState.currentState !== 'active') return;   // never show off-foreground
   const now = Date.now();
   if (now - lastShownAt < MIN_INTERVAL_MS) return;
@@ -542,4 +570,15 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown'): void 
     // (AdMob link). `placement` distinguishes the two call sites.
     logEvent('ad_impression_custom', { format: 'interstitial', placement });
   } catch { /* if show fails, the CLOSED/ERROR handlers will reload */ }
+}
+
+/** The app came to the foreground (adFrequency's AppState handler): refresh
+ *  every ad path at once — expired ads out, replacements requested — so a
+ *  hot-start opportunity a moment later finds something to show. */
+export function adsOnForeground(): void {
+  if (adsRemoved || !initialized) return;
+  if (isAdEngineActive()) { engineOnForeground(); return; }
+  if (isUsControllerActive()) return;                 // own tickers + 50-min eviction
+  if (loaded && Date.now() - loadedAt >= SIMPLE_EXPIRY_MS) { loaded = false; preload(); }
+  else if (!interstitial) preload();
 }

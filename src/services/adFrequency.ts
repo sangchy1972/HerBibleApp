@@ -37,7 +37,7 @@
 
 import { AppState, type AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { maybeShowInterstitial } from './ads';
+import { maybeShowInterstitial, adsOnForeground } from './ads';
 import { msSinceLastInterstitial, isInterstitialVisible } from './interstitialVisibility';
 import { peekPendingRoute } from './pendingNotifRoute';
 import type { AdPlacement } from '../constants/adPacing';
@@ -306,6 +306,13 @@ export function shouldFireHotStart(opts: {
 // re-backgrounding cancels the timer outright. This delays every hot-start ad
 // by 600ms and changes nothing else about the settled app_open decision.
 const HOTSTART_DECISION_DELAY_MS = 600;
+// How long a hot-start opportunity that found nothing cached may wait for the
+// fill it just requested (owner 2026-09-16: "the ad on the loading page often
+// never opens"). After a long background every cached ad has expired and no
+// load ran while the app slept, so the fill lands 1–5 s after 'active'; the
+// resume splash covers the first ~2 s of that. Bounded so a slow network never
+// pops an ad into the middle of her reading a minute later.
+const HOTSTART_FILL_WAIT_MS = 5_000;
 let hotStartDecisionTimer: ReturnType<typeof setTimeout> | null = null;
 
 async function decideHotStart(bgAtSnap: number | null, adCaused: boolean, deferred = false): Promise<void> {
@@ -358,7 +365,7 @@ async function decideHotStart(bgAtSnap: number | null, adCaused: boolean, deferr
   if (fire || shouldFireHotStart({ ...base, suppressedUntil: 0 })) {
     hotStartSuppressedUntil = 0;
   }
-  if (fire) maybeShowInterstitial('app_open');
+  if (fire) maybeShowInterstitial('app_open', { waitForFillMs: HOTSTART_FILL_WAIT_MS });
 }
 
 function onAppState(next: AppStateStatus): void {
@@ -370,6 +377,10 @@ function onAppState(next: AppStateStatus): void {
     return;
   }
   if (next === 'active') {
+    // First thing on every return: evict what AdMob would refuse to show and
+    // request replacements, so the decision 0.6–2.2 s below finds a fill —
+    // or, failing that, one lands inside its wait window.
+    try { adsOnForeground(); } catch { /* never let the ad layer break resume */ }
     const adCaused = bgCausedByAd;
     bgCausedByAd = false;                            // consumed either way
     const bgAtSnap = bgAt;

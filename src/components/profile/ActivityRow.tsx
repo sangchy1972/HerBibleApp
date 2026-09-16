@@ -9,7 +9,8 @@ import { FONTS, INK_06, ROSE, TXT, TXTSUB } from '../../constants/theme';
 import { MOOD_ART } from '../../constants/moodArt';
 import { ACHIEVEMENTS, localizedAchievementName } from '../../constants/achievements';
 import { englishBookName, localizeBookName } from '../../constants/bibleBookNames';
-import { artThumbSource, artTitle, artworkAt } from '../../constants/quizArt';
+import { artTitle, artworkAt } from '../../constants/quizArt';
+import ArtThumbImage from '../quiz/ArtThumbImage';
 import { useFeaturedPlans } from '../../state/FeaturedPlansContext';
 import { useTranslation } from '../../state/TranslationsContext';
 import { useUILanguage } from '../../state/UILanguageContext';
@@ -84,7 +85,7 @@ export default function ActivityRow({ item, trailing, border }: { item: Activity
       sub = t('profile.journey.plan');
     } else {
       const art = artworkAt(e.paintingIndex);
-      thumb = <Image source={artThumbSource(art)} style={styles.art} resizeMode="cover" />;
+      thumb = <ArtThumbImage art={art} style={styles.art} />;
       title = artTitle(art, lang);
       sub = t(e.finishedPainting ? 'profile.journey.paintingDone' : 'profile.journey.puzzle');
     }

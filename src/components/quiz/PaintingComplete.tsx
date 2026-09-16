@@ -10,7 +10,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROSE, BTN_RADIUS, FONTS } from '../../constants/theme';
 import { useT } from '../../i18n/useT';
 import { useQuiz } from '../../state/QuizContext';
-import { artworkAt, artSource, artTitle, artArtist, artCaption, artDesc, QUIZ_ART_COUNT, LAST_ART_TILES } from '../../constants/quizArt';
+import { artworkAt, artTitle, artArtist, artCaption, artDesc, QUIZ_ART_COUNT, LAST_ART_TILES } from '../../constants/quizArt';
+import { useArtSource } from '../../hooks/useArtSource';
 import { tilesOfPainting } from '../../state/quizProgress';
 import { useUILanguage } from '../../state/UILanguageContext';
 import PuzzleBoard from './PuzzleBoard';
@@ -40,6 +41,8 @@ export default function PaintingComplete({
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const art = artworkAt(paintingIndex);
+  // The share/save capture reads the cached file when the painting is on disk.
+  const shareSrc = useArtSource(art, 'full');
 
   const shotRef = useRef<View>(null);
   const [busy, setBusy] = useState(false);
@@ -177,7 +180,7 @@ export default function PaintingComplete({
       <View style={styles.offscreen} pointerEvents="none" collapsable={false}>
         <View ref={shotRef} collapsable={false}>
           <PaintingShareArt
-            source={artSource(art)}
+            source={shareSrc}
             aspect={art.aspect}
             title={artTitle(art, lang)}
             artist={artArtist(art, lang)}

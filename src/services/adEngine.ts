@@ -104,6 +104,15 @@ const units = new Map<string, UnitState>();    // keyed by unit name
 let cache: Slot[] = [];
 let lastShownAt = 0;
 let showing = false;
+// A show opportunity that found the cache empty and asked to wait for the
+// next fill (the hot-start ad over the resume splash — owner 2026-09-16: "the
+// ad often never opens on the loading page"). After a long time away every
+// cached ad has been evicted (EXPIRY_MS) and the ticker was asleep, so the
+// opportunity used to die on an empty cache while the fill it had just
+// requested landed seconds later. Consumed by the first LOADED inside the
+// window; the window, the foreground check and the interval floor still apply
+// at that moment. One slot: a newer opportunity replaces an older one.
+let pendingShow: { placement: Placement; until: number } | null = null;
 let lastPrimarySentAt = 0;
 let routeLogged = false;
 
@@ -346,6 +355,12 @@ function request(d: Desired): void {
       // First-open loading gate: signal AFTER the cache holds the fill, so
       // the gate's immediate show attempt cannot race an empty cache.
       if (firstOpenGateActive()) gateSignalFill();
+      // A show opportunity is waiting for exactly this fill.
+      if (pendingShow) {
+        const p = pendingShow;
+        pendingShow = null;
+        if (Date.now() <= p.until) engineOnShowOpportunity(p.placement);
+      }
     }));
     subs.push(ad.addAdEventListener(deps.AdEventType.ERROR, (e: any) => {
       const st = stateOf(d.unit.name);
@@ -451,6 +466,14 @@ export function isAdEngineActive(): boolean {
   return started && !adsOff();
 }
 
+/** The app came to the foreground: drop what AdMob would refuse to show
+ *  (~1h expiry, evicted at 50 min) and request replacements NOW, not on the
+ *  next ticker beat — a hot-start opportunity is 0.6–2.2 s away. */
+export function engineOnForeground(): void {
+  if (!isAdEngineActive()) return;
+  try { ensureDay(); evictExpired(); pump(); } catch { /* never throw from an AppState handler */ }
+}
+
 /**
  * Show the highest-priority cached ad. Timing gates (which placements fire,
  * the day tiers, nav counting) all stay in adFrequency.ts — this only enforces
@@ -458,14 +481,22 @@ export function isAdEngineActive(): boolean {
  * onboarding show, which still SETS lastShownAt so the next regular ad keeps
  * its distance.
  */
-export function engineOnShowOpportunity(placement: Placement, bypassInterval = false): boolean {
+export function engineOnShowOpportunity(placement: Placement, bypassInterval = false, waitForFillMs = 0): boolean {
   if (adsOff()) return false;
   ensureDay();
   if (showing) return false;
   if (AppState.currentState !== 'active') return false;
   if (!bypassInterval && Date.now() - lastShownAt < MIN_INTERVAL_MS) return false;
   evictExpired();
-  if (cache.length === 0) { pump(); return false; }
+  if (cache.length === 0) {
+    pump();
+    // Nothing cached: optionally let the next fill inside the window carry
+    // this opportunity (hot start only — a natural break like Amen has
+    // moved on by the time a late fill lands).
+    pendingShow = waitForFillMs > 0 ? { placement, until: Date.now() + waitForFillMs } : null;
+    return false;
+  }
+  pendingShow = null;
 
   cache.sort((a, b) => priorityOf(b.unit) - priorityOf(a.unit));
   const slot = cache.shift()!;

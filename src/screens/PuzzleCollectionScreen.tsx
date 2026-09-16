@@ -7,9 +7,11 @@ import { useT } from '../i18n/useT';
 import { useQuiz } from '../state/QuizContext';
 import { puzzleView } from '../state/quizProgress';
 import {
-  QUIZ_ART, QUIZ_ART_COUNT, LAST_ART_TILES, artSource, artThumbSource, artTitle, artArtist, artDesc, artCaption,
+  QUIZ_ART, QUIZ_ART_COUNT, LAST_ART_TILES, artTitle, artArtist, artDesc, artCaption,
   type QuizArtwork,
 } from '../constants/quizArt';
+import { useArtSource } from '../hooks/useArtSource';
+import ArtThumbImage from '../components/quiz/ArtThumbImage';
 import { useUILanguage } from '../state/UILanguageContext';
 import PuzzleBoard from '../components/quiz/PuzzleBoard';
 import PaintingShareArt, { PAINTING_SHARE_WIDTH } from '../components/quiz/PaintingShareArt';
@@ -142,11 +144,9 @@ export default function PuzzleCollectionScreen({ navigation }: RootStackScreenPr
                 accessibilityRole="button"
                 accessibilityLabel={`${artTitle(a, lang)}, ${artArtist(a, lang)}`}
               >
-                <ResilientImage
-                  source={artThumbSource(a)}
+                <ArtThumbImage
+                  art={a}
                   style={[styles.thumb, { width: thumb, height: Math.round(thumb / (a.aspect || 1)) }]}
-                  resizeMode="cover"
-                  accessibilityIgnoresInvertColors
                 />
                 <Text style={styles.thumbTitle} numberOfLines={1} maxFontSizeMultiplier={1.2}>
                   {artTitle(a, lang)}
@@ -167,6 +167,8 @@ export default function PuzzleCollectionScreen({ navigation }: RootStackScreenPr
 
 /** Full painting, unseamed, with share and save. */
 function PaintingDetail({ art, onClose }: { art: QuizArtwork; onClose: () => void }) {
+  // Disk-cached file:// once the painting is on the phone; CDN meanwhile.
+  const fullSrc = useArtSource(art, 'full');
   const t = useT();
   // UI language, NOT the Bible edition -- the two are chosen separately.
   const { lang } = useUILanguage();
@@ -222,7 +224,7 @@ function PaintingDetail({ art, onClose }: { art: QuizArtwork; onClose: () => voi
       {/* Shown WHOLE, with no seams. The jigsaw is how she earned it, not what
           it is. */}
       <ResilientImage
-        source={artSource(art)}
+        source={fullSrc}
         style={{ width: w, height: Math.round(w / (art.aspect || 1)), borderRadius: 12 }}
         resizeMode="cover"
         accessibilityIgnoresInvertColors
@@ -254,7 +256,7 @@ function PaintingDetail({ art, onClose }: { art: QuizArtwork; onClose: () => voi
       <View style={styles.offscreen} pointerEvents="none" collapsable={false}>
         <View ref={shotRef} collapsable={false}>
           <PaintingShareArt
-            source={artSource(art)}
+            source={fullSrc}
             aspect={art.aspect}
             title={artTitle(art, lang)}
             artist={artArtist(art, lang)}

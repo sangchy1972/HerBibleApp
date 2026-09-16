@@ -8,7 +8,8 @@ import Svg, { Line, Rect, Path } from 'react-native-svg';
 import Feather from '@expo/vector-icons/Feather';
 import { ROSE, INK_06, TXT, TXTSUB, FONTS } from '../../constants/theme';
 import { TILES_PER_PAINTING, tileRect } from '../../state/quizProgress';
-import { artworkAt, artSource, artTitle, artArtist } from '../../constants/quizArt';
+import { artworkAt, artTitle, artArtist } from '../../constants/quizArt';
+import { useArtSource } from '../../hooks/useArtSource';
 import { useUILanguage } from '../../state/UILanguageContext';
 
 // The 2x2 puzzle board.
@@ -70,7 +71,10 @@ export default function PuzzleBoard({
   const pieces = tileCount === 2 ? 2 : TILES_PER_PAINTING;
   const unlocked = Math.max(0, Math.min(pieces, Math.floor(tilesUnlocked) || 0));
 
-  const src = artSource(art);
+  // Disk-cached file:// when the painting is on the phone (services/
+  // puzzleArtCache), the CDN URL only while the download is still landing.
+  const src = useArtSource(art, 'full');
+  const srcKey = typeof src === 'number' ? 'bundled' : (src as { uri?: string }).uri ?? '';
   // A require()d asset is already in the binary. Starting it `loaded` matters
   // because a bundled source can never fire onError either, so a missed onLoad
   // would leave the board locked forever with no cloud-off icon and no retry --
@@ -78,9 +82,10 @@ export default function PuzzleBoard({
   const isLocal = typeof src === 'number';
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(isLocal);
-  // Reset when the board is recycled onto a different painting, or a single
-  // failure would stick for every later one.
-  useEffect(() => { setFailed(false); setLoaded(isLocal); }, [art.id, isLocal]);
+  // Reset when the board is recycled onto a different painting OR the source
+  // flips from the CDN URL to the cached file — a CDN failure must not stick
+  // once the painting is on disk.
+  useEffect(() => { setFailed(false); setLoaded(isLocal); }, [art.id, srcKey, isLocal]);
 
   const showArt = loaded && !failed;
   const lockSize = Math.max(30, Math.min(46, w * 0.115));

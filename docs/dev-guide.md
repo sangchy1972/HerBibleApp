@@ -1916,6 +1916,68 @@ WidgetPreview) is pixel-tuned imagery and stays unscaled. Third-party
 stylesheets are scaled too. **Never hand-scale a stylesheet size to "match
 iOS" — change the factor.** Android is untouched. Test: `__tests__/iosTypeScale.test.ts`.
 
+## 11c. Original-language lexicon — KJV word study (added 2026-09-17)
+
+Owner: "one-tap original-language dictionary like Literal Word / Accordance";
+the card must stay readable — 50–100 words — not a lexicon dump. English KJV
+only: the tagging describes that edition's words, and no other edition we
+ship has word-level Strong's alignment.
+
+**Sources (all free, all attributed in About → Acknowledgments)**: CrossWire
+KJV module 3.1 (`kjv.osis.xml`, word-level Strong's + morphology; "general
+public license to use this text for any purpose"); STEP Bible TBESH / TBESG
+brief lexicons (abridged BDB / corrected Abbott-Smith, CC BY 4.0, keyed by
+Strong's — the full Greek article IS the TBESG text); Open Scriptures
+`BrownDriverBriggs.xml` + `LexicalIndex.xml` (full BDB, CC BY 4.0 markup,
+public-domain text); the Strong's Hebrew parsing numbers 8675–8809
+(`constants/hebrewTenseCodes.ts`). Sources live in
+`pd-text-corpus-work/_work/lexicon/sources/`. Open Scriptures' Strong's
+JSON is CC BY-SA and is NOT used; the KJV renderings are counted from the
+tags instead.
+
+**Build → upload**: `node scripts/build_lexicon.mjs --sources <dir> --corpus
+<corpus> --out <dir> --version N` (lib: `scripts/lib/osis_kjv.mjs`). It
+checks every verse's tagged text against the app's own KJV chapter files —
+31,102 of 31,102 match (17 end-of-epistle subscriptions are appended as plain
+text); a verse that ever fails gets `w: null` and renders plain. Output
+`lexicon/vN/`: `kjv/<slug>/<n>.json` (1,189 chapters, ~12.5 MB),
+`entry/<id>.json` (14,023 cards, ~20 MB: lemma, transliteration, POS, gloss,
+≤ 4 senses / ≤ 60 words, KJV count + OT/NT + top renderings, first 40 refs
+with snippets), `full/<id>.json` (BDB / Abbott-Smith in a tiny markup: `<b>`,
+`<i>`, `<ref r="john 13:35">`), `refs/<id>.json` (every verse with a
+snippet, capped at 1,500 — 1,129 words need one), `index.json` (~0.9 MB,
+the key-number search), `report.json`. v1: 30,364 objects, 61.7 MB. Upload:
+`scripts/upload_lexicon_r2.sh <out> N` (the topics uploader with
+`PREFIX=lexicon/vN`; resumable). A re-cut = `--version N+1` + bump
+`LEXICON_CDN_BASE` and `LEXICON_VERSION` together; never overwrite shipped keys.
+
+**Client**: `constants/lexicon.ts` (URLs, types, `primaryStrongs` — the last
+number in a phrase that is not the article G3588 / object marker H853),
+`services/lexiconService.ts` (fetch + AsyncStorage cache under the path
+version; `searchLexiconIndex`), `services/lexiconMorph.ts` (Robinson + Strong
+parsing codes → "noun, nominative, singular, masculine" / "verb, Qal
+Perfect"), `components/bible/TaggedVerseText` (nested `<Text>` spans: tap →
+verse toolbar as before, long-press → the sheet), `LexiconSheet`
+(useSheetPan, Modal), `LexiconEntryCard` (the six blocks; "Full entry"
+streams the article in on demand), `screens/LexiconEntryScreen` (card +
+every occurrence, tap → reader focus), `screens/LexiconSearchScreen`
+(number / transliteration / lemma / gloss / rendering). BibleScreen loads a
+chapter's tags only for `translation.id === 'en'`, keys them by verse, and
+shows a one-time hint toast (`lexicon:hint:v1`). Tests: `__tests__/lexicon.test.ts`.
+
+**Rules**
+- The card is the six blocks in that order and nothing more; the full
+  article is behind the toggle. Do not add fields to the card without
+  re-checking the word budget.
+- Lemmas render with NO custom fontFamily — the Latin-subset UI faces have
+  no Hebrew / Greek glyphs; the system font does.
+- Renderings are counted from the KJV tags with function words stripped
+  from both ends and phrases of four or more words left out; a pure
+  function word (G2532 "and") therefore shows only its rarer renderings —
+  known, accepted.
+- Homonyms: STEP splits some numbers (H1254a "create" / H1254b "fatten");
+  the KJV tags carry the plain number, so the card shows the first homonym.
+
 ## 12. Release
 
 Full procedure in `docs/release-build-runbook.md`. The parts that get forgotten:

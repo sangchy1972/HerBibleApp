@@ -155,6 +155,13 @@ export const POLICIES: Record<PolicyId, PolicyDoc> = {
         paragraphKeys: ['policy.ack.editions.p'],
         bulletKeys: ['policy.ack.editions.b1', 'policy.ack.editions.b2', 'policy.ack.editions.b3', 'policy.ack.editions.b4'],
       },
+      // Original-language lexicon (KJV word study, 2026-09-17): the CrossWire
+      // tagging, STEP Bible's lexicons (CC BY 4.0) and Open Scriptures' BDB.
+      {
+        headingKey: 'policy.ack.lexicon.h',
+        paragraphKeys: ['policy.ack.lexicon.p'],
+        bulletKeys: ['policy.ack.lexicon.b1', 'policy.ack.lexicon.b2', 'policy.ack.lexicon.b3'],
+      },
     ],
   },
 };

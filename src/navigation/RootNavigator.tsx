@@ -4,6 +4,8 @@ import TabNavigator from './TabNavigator';
 import StreakScreen from '../screens/StreakScreen';
 import TopicsScreen from '../screens/TopicsScreen';
 import TopicGuideScreen from '../screens/TopicGuideScreen';
+import LexiconEntryScreen from '../screens/LexiconEntryScreen';
+import LexiconSearchScreen from '../screens/LexiconSearchScreen';
 import TopicQuestionScreen from '../screens/TopicQuestionScreen';
 import PrayerFlow from '../screens/PrayerFlow';
 import GospelPsalmReader from '../screens/GospelPsalmReader';
@@ -147,6 +149,16 @@ export default function RootNavigator() {
       <Stack.Screen
         name="TopicQuestion"
         component={TopicQuestionScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="LexiconEntry"
+        component={LexiconEntryScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="LexiconSearch"
+        component={LexiconSearchScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen

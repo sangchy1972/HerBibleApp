@@ -49,6 +49,10 @@ export type RootStackParamList = {
   Topics: undefined;
   TopicGuide: { id: string };
   TopicQuestion: { id: string; qid: string };
+  // Original-language lexicon (constants/lexicon.ts): a Strong's number's word
+  // study with every KJV occurrence, and the key-number search.
+  LexiconEntry: { id: string };
+  LexiconSearch: undefined;
   Notifications: undefined;
   OtherNotifications: undefined;
   Achievement: undefined;

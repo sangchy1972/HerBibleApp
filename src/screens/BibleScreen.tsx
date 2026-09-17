@@ -45,6 +45,10 @@ import { useAudioMini } from '../state/AudioMiniContext';
 import { applyNarrationAudioMode } from '../services/audioSession';
 import { logEvent } from '../services/firebase';
 import { setNarrationPlaying, narrationStopGen } from '../services/narrationState';
+import { LEXICON_EDITION_ID, parseLexiconRef, type TaggedChapter, type TaggedSegment } from '../constants/lexicon';
+import { loadTaggedChapter } from '../services/lexiconService';
+import TaggedVerseText, { type TaggedWord } from '../components/bible/TaggedVerseText';
+import LexiconSheet from '../components/bible/LexiconSheet';
 import { scaleFont } from '../utils/iosTypeScale';
 import { useBibleGuide } from '../state/BibleGuideContext';
 import BibleGuideTrigger from '../components/BibleGuideTrigger';
@@ -1413,6 +1417,47 @@ export default function BibleScreen() {
     toastTimerRef.current = setTimeout(() => setToast(null), opts.ms ?? 1400);
   };
   useEffect(() => () => { if (toastTimerRef.current) clearTimeout(toastTimerRef.current); }, []);
+
+  // ── Original-language lexicon (owner 2026-09-17, dev-guide §11c) ─────────
+  // KJV only — the tagging describes that edition's words. The chapter's tags
+  // (~11 KB, cached forever under the path version) load beside the chapter;
+  // a verse the build could not align falls back to plain text. Long-press a
+  // tagged word → LexiconSheet; a plain tap still opens the verse toolbar.
+  const lexiconOn = translation.id === LEXICON_EDITION_ID;
+  const [lexTags, setLexTags] = useState<TaggedChapter | null>(null);
+  useEffect(() => {
+    if (!lexiconOn) { setLexTags(null); return; }
+    let alive = true;
+    setLexTags(null);
+    loadTaggedChapter(bookSlug, chapter).then(c => { if (alive) setLexTags(c); }).catch(() => { /* plain text this chapter */ });
+    return () => { alive = false; };
+  }, [lexiconOn, bookSlug, chapter]);
+  const tagsByVerse = useMemo(() => {
+    const m = new Map<number, TaggedSegment[]>();
+    if (lexTags && lexTags.book === bookSlug && lexTags.chapter === chapter) for (const v of lexTags.verses) if (v.w) m.set(v.n, v.w);
+    return m;
+  }, [lexTags, bookSlug, chapter]);
+  const [lexWord, setLexWord] = useState<{ word: TaggedWord; verse: number } | null>(null);
+  const onWordLongPress = useCallback((word: TaggedWord, verse: number) => { setSelVerse(null); setLexWord({ word, verse }); }, []);
+  // One-time hint the first time a tagged chapter is on screen.
+  const lexTagged = tagsByVerse.size > 0;
+  useEffect(() => {
+    if (!lexTagged) return;
+    AsyncStorage.getItem('lexicon:hint:v1').then(v => {
+      if (v) return;
+      AsyncStorage.setItem('lexicon:hint:v1', '1').catch(() => {});
+      showToast(t('lexicon.hint'), { icon: 'book-open', ms: 3400 });
+    }).catch(() => {});
+    // showToast/t change identity per render; a one-shot hint only needs the current ones.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lexTagged]);
+  // A ref tapped in the card / full entry: jump the reader there.
+  const openLexiconVerse = useCallback((ref: string) => {
+    const p = parseLexiconRef(ref);
+    if (!p) return;
+    pendingScrollVerseRef.current = p.verse;
+    goToChapter(p.slug, p.chapter);
+  }, [goToChapter]);
   // Full-screen audio player (the pink listen button opens it). Reuses this
   // screen's audioPlayer so opening doesn't restart/duplicate playback, and
   // closing leaves audio running (karaoke highlight continues here).
@@ -1898,7 +1943,13 @@ export default function BibleScreen() {
                   dimmed && { opacity: 0.32 },
                 ]}>
                   <Text style={[styles.verseNum, { color: LAV, fontSize: readerFont * 0.72 }]}>{v.verse}  </Text>
-                  {v.text}
+                  {tagsByVerse.has(v.verse) ? (
+                    <TaggedVerseText
+                      segs={tagsByVerse.get(v.verse) as TaggedSegment[]}
+                      onPress={() => handleVerseTap(i)}
+                      onWordLongPress={(w) => onWordLongPress(w, v.verse)}
+                    />
+                  ) : v.text}
                 </Text>
               </TouchableOpacity>
               {exploreIdx === i && (
@@ -2196,6 +2247,16 @@ export default function BibleScreen() {
         onAutoplayMode={changeAutoplayMode}
         sleep={sleep}
         onSleep={setSleepMinutes}
+      />
+
+      {/* Original-language lexicon — long-press on a KJV word (dev-guide §11c). */}
+      <LexiconSheet
+        word={lexWord?.word ?? null}
+        verseRef={`${bookSlug} ${chapter}:${lexWord?.verse ?? 0}`}
+        onClose={() => setLexWord(null)}
+        onOpenEntry={(id) => navigation.navigate('LexiconEntry', { id })}
+        onOpenSearch={() => navigation.navigate('LexiconSearch')}
+        onOpenVerse={openLexiconVerse}
       />
 
       {/* Takes the coordinator slot and starts the first-visit reader guide.

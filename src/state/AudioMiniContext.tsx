@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { AudioPlayer } from 'expo-audio';
 import { applyMixAudioMode } from '../services/audioSession';
+import { noteNarrationStopped } from '../services/narrationState';
 
 // Registry for the ONE piece of audio that can outlive the screen that started
 // it: Bible chapter narration.
@@ -135,6 +136,7 @@ export function AudioMiniProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => () => { applyMixAudioMode(); }, []);
 
   const stopNarration = useCallback(() => {
+    noteNarrationStopped();
     const p = playerRef.current;
     if (p) {
       try { p.pause(); } catch { /* player released — nothing left to stop */ }

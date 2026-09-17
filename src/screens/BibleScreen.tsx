@@ -37,14 +37,15 @@ import { useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-aud
 import { bibleAudioUrl } from '../constants/bibleAudioCdn';
 import { loadTimestamps, verseAtTime, hasAudio, type ChapterTimestamps } from '../services/bibleAudioService';
 import {
-  loadAutoplayMode, saveAutoplayMode, nextChapterPos, decideAtChapterEnd,
+  loadAutoplayMode, saveAutoplayMode, nextChapterPos, decideAtChapterEnd, sleepDeadlinePassed,
   DEFAULT_AUTOPLAY_MODE, MAX_MISSING_SKIP, type AutoplayMode, type ChapterPos, type SleepTimer,
 } from '../services/bibleAutoplay';
 import BibleAudioPlayer from '../components/BibleAudioPlayer';
 import { useAudioMini } from '../state/AudioMiniContext';
 import { applyNarrationAudioMode } from '../services/audioSession';
 import { logEvent } from '../services/firebase';
-import { setNarrationPlaying } from '../services/narrationState';
+import { setNarrationPlaying, narrationStopGen } from '../services/narrationState';
+import { scaleFont } from '../utils/iosTypeScale';
 import { useBibleGuide } from '../state/BibleGuideContext';
 import BibleGuideTrigger from '../components/BibleGuideTrigger';
 import { adjustFocus } from '../constants/versification';
@@ -381,7 +382,7 @@ function SearchOverlay({
             <View style={styles.recentHeader}>
               <Text style={styles.recentLabel}>{t('bibleReader.search.recent')}</Text>
               <TouchableOpacity onPress={() => setRecents([])} hitSlop={10}>
-                <Text style={{ fontSize: 15, color: TXTSUB, fontFamily: FONTS.lato, letterSpacing: 0.4 }}>{t('bibleReader.search.clear')}</Text>
+                <Text style={{ fontSize: scaleFont(15), color: TXTSUB, fontFamily: FONTS.lato, letterSpacing: 0.4 }}>{t('bibleReader.search.clear')}</Text>
               </TouchableOpacity>
             </View>
             {recents.map(term => (
@@ -694,7 +695,7 @@ function SpinningNote() {
   );
 }
 
-function AudioStatusBridge({ player, timestamps, onPlayingChange, onVerseChange, onFinished }: {
+function AudioStatusBridge({ player, timestamps, onPlayingChange, onVerseChange, onFinished, onTick }: {
   player: AudioPlayer;
   timestamps: ChapterTimestamps | null;
   onPlayingChange: (playing: boolean) => void;
@@ -703,15 +704,22 @@ function AudioStatusBridge({ player, timestamps, onPlayingChange, onVerseChange,
    *  didJustFinish, Android reports the ended state on every update until
    *  the next source loads — keying the effect on the boolean fires once. */
   onFinished: () => void;
+  /** Every status update while playing (~2 Hz). The ONE clock that keeps
+   *  running with the screen off on Android — RN pauses JS timers when the
+   *  host activity pauses (JavaTimerManager.onHostPause), so a wall-clock
+   *  deadline like the sleep timer must be enforced from here. */
+  onTick: () => void;
 }) {
   tallyRender('AudioStatusBridge');
   const status = useAudioPlayerStatus(player);
   const playing = !!status.playing;
   const finished = !!status.didJustFinish;
-  const verse = playing && timestamps ? verseAtTime(timestamps, status.currentTime || 0) : null;
+  const currentTime = status.currentTime || 0;
+  const verse = playing && timestamps ? verseAtTime(timestamps, currentTime) : null;
   useEffect(() => { onPlayingChange(playing); }, [playing, onPlayingChange]);
   useEffect(() => { onVerseChange(verse); }, [verse, onVerseChange]);
   useEffect(() => { if (finished) onFinished(); }, [finished, onFinished]);
+  useEffect(() => { if (playing) onTick(); }, [playing, currentTime, onTick]);
   return null;
 }
 
@@ -891,6 +899,10 @@ export default function BibleScreen() {
   // spacing. (Existing installs keep whatever they persisted — see hydration
   // below; these initial values only apply on a fresh install.)
   const [fontSize, setFontSize] = useState(18);
+  // What the reader RENDERS: the chosen size, +5% on iOS (utils/iosTypeScale —
+  // inline sizes are not covered by the StyleSheet.create wrap). The settings
+  // sheet keeps showing the chosen number.
+  const readerFont = scaleFont(fontSize);
   const [lineH, setLineH] = useState(1.8);
   const [paragraphSpacing, setParagraphSpacing] = useState(24);
   // Merriweather is the default reader font — purpose-built for on-screen
@@ -1544,7 +1556,10 @@ export default function BibleScreen() {
     if (loadedSrcRef.current === audioSrc) return;
     loadedSrcRef.current = audioSrc;
     try {
-      if (!resume) audioPlayer.pause();
+      // Android: unconditionally — an ENDED chapter leaves playWhenReady true.
+      // iOS: only while playing — its pause() also deactivates the audio
+      // session, needless churn on an idle chapter flip.
+      if (!resume && (Platform.OS === 'android' || audioPlayer.playing)) audioPlayer.pause();
       if (!audioSrc) return;                       // edition without narration — Listen is hidden
       audioPlayer.replace(audioSrc);
       if (resume) audioPlayer.play();
@@ -1566,7 +1581,12 @@ export default function BibleScreen() {
     saveAutoplayMode(m);
     try { logEvent('bible_autoplay_mode', { mode: m }); } catch {}
   }, []);
-  useEffect(() => { try { audioPlayer.loop = autoplayMode === 'repeat'; } catch { /* released */ } }, [audioPlayer, autoplayMode]);
+  // Android loops natively (gapless, keeps the speed). iOS's native loop
+  // restarts with AVPlayer.play() at 1.0× and loses the chosen speed, so iOS
+  // repeats from the chapter-end event instead (onChapterFinished below).
+  useEffect(() => {
+    try { audioPlayer.loop = autoplayMode === 'repeat' && Platform.OS === 'android'; } catch { /* released */ }
+  }, [audioPlayer, autoplayMode]);
 
   const [sleep, setSleep] = useState<SleepTimer | null>(null);
   const sleepRef = useRef(sleep);
@@ -1575,21 +1595,32 @@ export default function BibleScreen() {
     setSleep(minutes ? { until: Date.now() + minutes * 60_000, minutes } : null);
     try { logEvent('bible_sleep_timer', { minutes: minutes ?? 0 }); } catch {}
   }, []);
-  // The deadline pauses whatever is playing. The narration keeps the process
-  // alive in the background on both platforms, so the timer fires on time; a
-  // late firing (iOS resumed after a suspend) still just pauses.
+  // The deadline pauses whatever is playing. Two clocks, because RN Android
+  // stops dispatching JS timers while the activity is paused (screen locked —
+  // the sleep timer's whole use case): the setTimeout covers the foreground
+  // and iOS (which keeps timers alive under background audio), and the status
+  // bridge's onTick (every ~500 ms while playing, driven by native events)
+  // covers a locked Android phone. fireSleep is idempotent — whichever lands
+  // first wins, the other finds `sleep` already null.
+  const fireSleep = useCallback(() => {
+    const s = sleepRef.current;
+    if (!s) return;
+    sleepRef.current = null;
+    setSleep(null);
+    try { if (audioPlayer.playing) audioPlayer.pause(); } catch { /* released */ }
+    showToast(t('bibleAudio.sleep.ended'), { icon: 'moon', ms: 2200 });
+    try { logEvent('bible_sleep_fired', { minutes: s.minutes }); } catch {}
+    // showToast/t change identity per render; the callback only needs the current ones.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [audioPlayer]);
   useEffect(() => {
     if (!sleep) return;
-    const tm = setTimeout(() => {
-      try { if (audioPlayer.playing) audioPlayer.pause(); } catch { /* released */ }
-      setSleep(null);
-      showToast(t('bibleAudio.sleep.ended'), { icon: 'moon', ms: 2200 });
-      try { logEvent('bible_sleep_fired', { minutes: sleep.minutes }); } catch {}
-    }, Math.max(0, sleep.until - Date.now()));
+    const tm = setTimeout(fireSleep, Math.max(0, sleep.until - Date.now()));
     return () => clearTimeout(tm);
-    // showToast/t are stable enough for a one-shot timer; only the timer identity matters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sleep, audioPlayer]);
+  }, [sleep, fireSleep]);
+  const onAudioTick = useCallback(() => {
+    if (sleepDeadlinePassed(sleepRef.current?.until ?? null, Date.now())) fireSleep();
+  }, [fireSleep]);
 
   const posRef = useRef<ChapterPos>({ bookSlug, chapter });
   posRef.current = { bookSlug, chapter };
@@ -1600,35 +1631,49 @@ export default function BibleScreen() {
   const advancingRef = useRef(false);
   const PROBE_TIMEOUT_MS = 1500;
   const onChapterFinished = useCallback(() => {
-    const next = nextChapterPos(bookListRef.current, posRef.current);
+    const from = posRef.current;
+    const next = nextChapterPos(bookListRef.current, from);
     const sleepUntil = sleepRef.current?.until ?? null;
     const decision = decideAtChapterEnd({ mode: autoplayModeRef.current, sleepUntil, now: Date.now(), hasNext: next != null });
-    if (decision === 'stop' && sleepUntil != null && Date.now() >= sleepUntil) setSleep(null);
+    if (decision === 'stop' && sleepDeadlinePassed(sleepUntil, Date.now())) fireSleep();
+    if (decision === 'repeat') {
+      // iOS only in practice (Android loops natively and never ends). The
+      // explicit play() keeps the chosen speed and re-registers the end observer.
+      try { void audioPlayer.seekTo(0); audioPlayer.play(); } catch { /* released */ }
+      return;
+    }
     if (decision !== 'advance' || !next || advancingRef.current) return;
     advancingRef.current = true;
+    const stopGen = narrationStopGen();
     void (async () => {
       // A chapter the narration catalog is missing (EN/ES/PT gaps) is skipped,
       // bounded, so a hole never turns into a HEAD-request storm. The probe is
       // time-boxed: past PROBE_TIMEOUT_MS the chapter is assumed present and
       // played — a slow network must never stall a crossing (in the background
       // a silent app is soon suspended by iOS), and a 404 there only means the
-      // chapter stays silent, as it would on a manual tap.
+      // chapter stays silent, as it would on a manual tap. (On a locked
+      // Android phone the time-box timer sleeps with the activity; the HEAD
+      // itself still resolves.)
       const present = (pos: ChapterPos) => Promise.race([
         hasAudio(narrationLangRef.current, pos.bookSlug, pos.chapter),
         new Promise<boolean>(r => setTimeout(() => r(true), PROBE_TIMEOUT_MS)),
       ]);
       let target: ChapterPos | null = next;
-      let probes = 0;
+      let skipped = 0;
       while (target && !(await present(target))) {
-        target = ++probes < MAX_MISSING_SKIP ? nextChapterPos(bookListRef.current, target) : null;
+        target = ++skipped <= MAX_MISSING_SKIP ? nextChapterPos(bookListRef.current, target) : null;
       }
       advancingRef.current = false;
       if (!target) return;
-      try { logEvent('bible_autoplay_next', { book: target.bookSlug, chapter: target.chapter, skipped: probes }); } catch {}
+      // She moved on while the probe ran — a manual turn, the drawer, or the
+      // pill's X — so this advance no longer describes her session.
+      const now = posRef.current;
+      if (now.bookSlug !== from.bookSlug || now.chapter !== from.chapter || narrationStopGen() !== stopGen) return;
+      try { logEvent('bible_autoplay_next', { book: target.bookSlug, chapter: target.chapter, skipped }); } catch {}
       resumeOnChapterLoadRef.current = true;
       goToChapter(target.bookSlug, target.chapter);
     })();
-  }, [goToChapter]);
+  }, [goToChapter, audioPlayer, fireSleep]);
 
   // ── First-visit reader guide ──────────────────────────────────────────────
   // This screen owns the five anchors and the two effects the tour needs from
@@ -1774,7 +1819,7 @@ export default function BibleScreen() {
           <View style={{ paddingVertical: 40, alignItems: 'center' }}>
             {/* Friendly line only — raw fetch errors ("Aborted", HTTP codes)
                 must never reach the user (owner 2026-09-06). */}
-            <Text style={{ fontSize: 15, color: TXTSUB, textAlign: 'center', paddingHorizontal: 24, lineHeight: 22 }}>
+            <Text style={{ fontSize: scaleFont(15), color: TXTSUB, textAlign: 'center', paddingHorizontal: 24, lineHeight: scaleFont(22) }}>
               {t('bibleReader.chapterLoadError')}
             </Text>
             <TouchableOpacity
@@ -1782,7 +1827,7 @@ export default function BibleScreen() {
               activeOpacity={0.9}
               style={{ marginTop: 18, height: 46, paddingHorizontal: 28, borderRadius: BTN_RADIUS, backgroundColor: ROSE, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 15.5, fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 0.4 }}>
+              <Text style={{ color: '#FFFFFF', fontSize: scaleFont(15.5), fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 0.4 }}>
                 {t('bibleReader.chapterRetry')}
               </Text>
             </TouchableOpacity>
@@ -1829,8 +1874,8 @@ export default function BibleScreen() {
                   styles.verse,
                   {
                     fontFamily: FONT_FAMILY[font],
-                    fontSize,
-                    lineHeight: fontSize * lineH,
+                    fontSize: readerFont,
+                    lineHeight: readerFont * lineH,
                     color: TH.txt,
                     // Source Serif 4 only: pin opsz/wght to the SERIF_BODY
                     // master (35 / 500) so the chapter body shape stays
@@ -1852,7 +1897,7 @@ export default function BibleScreen() {
                   },
                   dimmed && { opacity: 0.32 },
                 ]}>
-                  <Text style={[styles.verseNum, { color: LAV, fontSize: fontSize * 0.72 }]}>{v.verse}  </Text>
+                  <Text style={[styles.verseNum, { color: LAV, fontSize: readerFont * 0.72 }]}>{v.verse}  </Text>
                   {v.text}
                 </Text>
               </TouchableOpacity>
@@ -1874,13 +1919,13 @@ export default function BibleScreen() {
                   {commentaryState === 'loading' && (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 }}>
                       <ActivityIndicator size="small" color={ROSE} />
-                      <Text style={{ fontFamily: FONT_FAMILY[font], fontSize: fontSize - 2, color: TXTSUB }}>
+                      <Text style={{ fontFamily: FONT_FAMILY[font], fontSize: readerFont - 2, color: TXTSUB }}>
                         Loading commentary…
                       </Text>
                     </View>
                   )}
                   {commentaryState === 'error' && (
-                    <Text style={{ fontFamily: FONT_FAMILY[font], fontSize: fontSize - 2, color: TXTSUB }}>
+                    <Text style={{ fontFamily: FONT_FAMILY[font], fontSize: readerFont - 2, color: TXTSUB }}>
                       Network error. Tap Explore again to retry.
                     </Text>
                   )}
@@ -1888,8 +1933,8 @@ export default function BibleScreen() {
                     <Text
                       style={{
                         fontFamily: FONT_FAMILY[font],
-                        fontSize: fontSize - 1,
-                        lineHeight: (fontSize - 1) * lineH,
+                        fontSize: readerFont - 1,
+                        lineHeight: (readerFont - 1) * lineH,
                         color: ROSE,
                       }}
                     >
@@ -2134,6 +2179,7 @@ export default function BibleScreen() {
         onPlayingChange={onAudioPlayingChange}
         onVerseChange={onAudioVerseChange}
         onFinished={onChapterFinished}
+        onTick={onAudioTick}
       />
       <BibleAudioPlayer
         visible={showPlayer}

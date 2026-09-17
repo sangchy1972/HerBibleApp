@@ -3,6 +3,9 @@
 // has a chance to call `toLocaleDateString` or `new Intl.DateTimeFormat`.
 // See src/i18n/intlPolyfill.ts for the why.
 import './src/i18n/intlPolyfill';
+// Second: wraps StyleSheet.create so every iOS text size is +5% (owner
+// 2026-09-17). Must precede App — module-scope stylesheets run at import.
+import './src/utils/iosTypeScale';
 
 import { registerRootComponent } from 'expo';
 import { Platform } from 'react-native';

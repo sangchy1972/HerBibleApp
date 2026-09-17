@@ -4,7 +4,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  decideAtChapterEnd, nextChapterPos, sleepMinutesLeft, loadAutoplayMode, saveAutoplayMode,
+  decideAtChapterEnd, nextChapterPos, sleepMinutesLeft, sleepDeadlinePassed, loadAutoplayMode, saveAutoplayMode,
   DEFAULT_AUTOPLAY_MODE, SLEEP_STEPS_MIN,
 } from '../src/services/bibleAutoplay';
 
@@ -33,8 +33,12 @@ describe('decideAtChapterEnd', () => {
   it('off: the chapter simply ends', () => {
     expect(decideAtChapterEnd({ mode: 'off', sleepUntil: null, now, hasNext: true })).toBe('none');
   });
-  it('repeat: nothing to decide — the player loops natively', () => {
-    expect(decideAtChapterEnd({ mode: 'repeat', sleepUntil: null, now, hasNext: true })).toBe('none');
+  it('repeat: loops from the chapter end (iOS runs the loop in JS; Android never gets here)', () => {
+    expect(decideAtChapterEnd({ mode: 'repeat', sleepUntil: null, now, hasNext: true })).toBe('repeat');
+    expect(decideAtChapterEnd({ mode: 'repeat', sleepUntil: now + 60_000, now, hasNext: false })).toBe('repeat');
+  });
+  it('repeat: stops once the sleep deadline has passed', () => {
+    expect(decideAtChapterEnd({ mode: 'repeat', sleepUntil: now - 1, now, hasNext: true })).toBe('stop');
   });
   it('next: advances while a next chapter exists', () => {
     expect(decideAtChapterEnd({ mode: 'next', sleepUntil: null, now, hasNext: true })).toBe('advance');
@@ -52,6 +56,11 @@ describe('decideAtChapterEnd', () => {
 describe('sleep timer', () => {
   it('offers 10 to 60 minutes in 10-minute steps', () => {
     expect([...SLEEP_STEPS_MIN]).toEqual([10, 20, 30, 40, 50, 60]);
+  });
+  it('knows when the deadline has passed', () => {
+    expect(sleepDeadlinePassed(null, 10)).toBe(false);
+    expect(sleepDeadlinePassed(11, 10)).toBe(false);
+    expect(sleepDeadlinePassed(10, 10)).toBe(true);
   });
   it('counts whole minutes left, rounded up, never below zero', () => {
     const now = 5_000_000;

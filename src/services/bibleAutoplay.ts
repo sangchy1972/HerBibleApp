@@ -5,8 +5,10 @@
 // the one persistent expo-audio player (dev-guide §8b):
 //   • mode 'next'   — at the chapter's end play straight on into the next
 //                     chapter, across book boundaries, up to Revelation 22;
-//   • mode 'repeat' — loop the current chapter (the player's native `loop`,
-//                     gapless, no JS in the loop);
+//   • mode 'repeat' — loop the current chapter: Android through the player's
+//                     native `loop` (gapless, never reaches the chapter end),
+//                     iOS in JS from the chapter-end event (its native loop
+//                     restarts at 1.0× and drops the chosen speed);
 //   • mode 'off'    — stop at the chapter end, the pre-2026-09-16 behaviour.
 // The sleep timer is a wall-clock deadline (10–60 min in 10-min steps) that
 // pauses the narration whatever the mode; at a chapter end past the deadline
@@ -61,7 +63,7 @@ export function sleepMinutesLeft(until: number | null, now: number): number | nu
   return Math.max(0, Math.ceil((until - now) / 60_000));
 }
 
-export type ChapterEndDecision = 'advance' | 'stop' | 'none';
+export type ChapterEndDecision = 'advance' | 'repeat' | 'stop' | 'none';
 
 /** PURE: what happens when the narration reaches the end of a chapter. */
 export function decideAtChapterEnd(opts: {
@@ -70,9 +72,13 @@ export function decideAtChapterEnd(opts: {
   now: number;
   hasNext: boolean;
 }): ChapterEndDecision {
-  // 'repeat' never reaches here in practice (the player loops natively) and
-  // 'off' is the old behaviour: the chapter just ends.
-  if (opts.mode !== 'next') return 'none';
+  if (opts.mode === 'off') return 'none';                  // the old behaviour: the chapter just ends
   if (opts.sleepUntil != null && opts.now >= opts.sleepUntil) return 'stop';
+  if (opts.mode === 'repeat') return 'repeat';             // Android's native loop never gets here
   return opts.hasNext ? 'advance' : 'stop';
+}
+
+/** Whole minutes of a sleep timer already spent — true once the deadline passed. */
+export function sleepDeadlinePassed(until: number | null, now: number): boolean {
+  return until != null && now >= until;
 }

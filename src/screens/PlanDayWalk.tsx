@@ -30,6 +30,7 @@ import type { FullPlan, PlanSection, PlanVerseRef } from '../services/featuredPl
 import type { RootStackScreenProps } from '../navigation/types';
 import { useT } from '../i18n/useT';
 import { tallyRender } from '../services/renderStorm';
+import { scaleFont } from '../utils/iosTypeScale';
 
 // Daily reader for a single plan day. Each plan day is a sequence of
 // "pages" the user swipes through. Sections present in the day's content
@@ -599,7 +600,7 @@ function PageContent({
   }, [active, anim]);
   const base = isFirstPage ? 1 : 0;          // dayTitle occupies stagger slot 0 on the first page
   // Body copy mirrors the Bible reader's typography, in Merriweather.
-  const bodyType = { fontFamily: FONTS.merriweather, fontSize: readPrefs.fontSize, lineHeight: readPrefs.fontSize * readPrefs.lineH };
+  const bodyType = { fontFamily: FONTS.merriweather, fontSize: scaleFont(readPrefs.fontSize), lineHeight: scaleFont(readPrefs.fontSize) * readPrefs.lineH };
 
   if (page.kind === 'scripture_focus') {
     const v = page.section.verse;
@@ -733,7 +734,7 @@ function VersePage({
   );
 
   // Verse body matches the Bible reader: Merriweather at the reader's size + line-height.
-  const bodyType = { fontFamily: FONTS.merriweather, fontSize: readPrefs.fontSize, lineHeight: readPrefs.fontSize * readPrefs.lineH };
+  const bodyType = { fontFamily: FONTS.merriweather, fontSize: scaleFont(readPrefs.fontSize), lineHeight: scaleFont(readPrefs.fontSize) * readPrefs.lineH };
 
   if (loadErr) {
     return (
@@ -820,21 +821,21 @@ function VersePage({
                 {commentaryState === 'loading' && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 }}>
                     <ActivityIndicator size="small" color={ROSE} />
-                    <Text style={{ fontFamily: FONTS.merriweather, fontSize: readPrefs.fontSize - 2, color: TXTSUB }}>
+                    <Text style={{ fontFamily: FONTS.merriweather, fontSize: scaleFont(readPrefs.fontSize) - 2, color: TXTSUB }}>
                       {t('bible.explanation.loading')}
                     </Text>
                   </View>
                 )}
                 {commentaryState === 'error' && (
-                  <Text style={{ fontFamily: FONTS.merriweather, fontSize: readPrefs.fontSize - 2, color: TXTSUB }}>
+                  <Text style={{ fontFamily: FONTS.merriweather, fontSize: scaleFont(readPrefs.fontSize) - 2, color: TXTSUB }}>
                     {t('bible.explanation.error')}
                   </Text>
                 )}
                 {commentaryState === 'ready' && (
                   <Text style={{
                     fontFamily: FONTS.merriweather,
-                    fontSize: readPrefs.fontSize - 1,
-                    lineHeight: (readPrefs.fontSize - 1) * readPrefs.lineH,
+                    fontSize: scaleFont(readPrefs.fontSize) - 1,
+                    lineHeight: (scaleFont(readPrefs.fontSize) - 1) * readPrefs.lineH,
                     color: ROSE,
                   }}>
                     {commentaryByVerse[v.verse] || t('bible.explanation.none')}

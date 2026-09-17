@@ -30,6 +30,7 @@ import PlanSearchField from '../components/plan/PlanSearchField';
 import PlanSearchResults from '../components/plan/PlanSearchResults';
 import { logEvent } from '../services/firebase';
 import { tallyRender } from '../services/renderStorm';
+import { scaleFont } from '../utils/iosTypeScale';
 
 const TABS = ['current', 'explore', 'completed'] as const;
 type TabId = typeof TABS[number];
@@ -540,7 +541,7 @@ export default function PlanScreen() {
                     style={[styles.exploreCta, { backgroundColor: ROSE, alignSelf: 'center' }]}
                     activeOpacity={0.85}
                   >
-                    <Text style={{ color: '#fff', fontSize: 15.1, fontWeight: '700' }}>{t('plan.exploreMore.cta')}</Text>
+                    <Text style={{ color: '#fff', fontSize: scaleFont(15.1), fontWeight: '700' }}>{t('plan.exploreMore.cta')}</Text>
                   </TouchableOpacity>
                 </>
               ) : (
@@ -548,7 +549,7 @@ export default function PlanScreen() {
                   <Text style={styles.emptyTitle}>{t('plan.empty.notStarted.title')}</Text>
                   <Text style={styles.emptyDesc}>{t('plan.empty.notStarted.desc')}</Text>
                   <TouchableOpacity onPress={() => setTab('explore')} style={[styles.exploreCta, { backgroundColor: ROSE }]}>
-                    <Text style={{ color: '#fff', fontSize: 15.1, fontWeight: '700' }}>{t('plan.empty.notStarted.cta')}</Text>
+                    <Text style={{ color: '#fff', fontSize: scaleFont(15.1), fontWeight: '700' }}>{t('plan.empty.notStarted.cta')}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -715,7 +716,7 @@ export default function PlanScreen() {
                   <Text style={styles.emptyTitle}>{t('plan.empty.completed.title')}</Text>
                   <Text style={styles.emptyDesc}>{t('plan.empty.completed.desc')}</Text>
                   <TouchableOpacity onPress={() => setTab('explore')} style={[styles.exploreCta, { backgroundColor: ROSE }]}>
-                    <Text style={{ color: '#fff', fontSize: 15.1, fontWeight: '700' }}>{t('plan.empty.completed.cta')}</Text>
+                    <Text style={{ color: '#fff', fontSize: scaleFont(15.1), fontWeight: '700' }}>{t('plan.empty.completed.cta')}</Text>
                   </TouchableOpacity>
                 </View>
               )}

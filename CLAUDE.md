@@ -26,6 +26,9 @@ commit.
 - **Adaptive layouts** must work iPhone SE → Pro Max. No fixed widths that break small screens.
 - **Sheet pattern**: dim + slide-up from bottom, swipe-down dismiss (see `useSheetPan`).
 - Titles use Roboto Serif; body uses Noto Sans (CJK-capable).
+- **iOS text is +5%** via `utils/iosTypeScale` (every stylesheet `fontSize`/`lineHeight`
+  scaled at `StyleSheet.create`; inline sizes use `scaleFont()`). Never hand-scale a
+  size to match iOS; Android sizes are the design sizes.
 - Respect deliberate tweaks already in components (e.g. `RatePromptSheet` emoji sizing,
   no-shadow CTAs) — don't revert them.
 

@@ -29,6 +29,7 @@ import { deviceRegion } from '../services/deviceRegion';
 import { flushPendingRemount } from '../services/cloudBackup';
 import { maybeShowOnboardingInterstitial } from '../services/ads';
 import { initIap, fetchPrices, purchasePlan, restorePurchases, type PlanId } from '../services/iap';
+import { scaleFont } from '../utils/iosTypeScale';
 
 // New-user onboarding (first launch only — gated in RootNavigator). Flow v4:
 // welcome + language picker → short intro interstitial → questionnaire →
@@ -740,7 +741,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
 
           {stepName === 'notify' && (
             <>
-              <Text style={[styles.h, { fontSize: 27 }]}>{t('onboarding.notify.title')}</Text>
+              <Text style={[styles.h, { fontSize: scaleFont(27) }]}>{t('onboarding.notify.title')}</Text>
               {/* The "2.5×" multiplier is pulled out via a {highlight} token so
                   it renders bigger/bold/rose in EVERY language (word order +
                   decimal separator differ per locale). Missing token → one

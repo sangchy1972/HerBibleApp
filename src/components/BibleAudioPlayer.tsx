@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Modal, Share, Dimensions, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Modal, Share, Dimensions, ActivityIndicator, ScrollView } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
@@ -25,11 +25,13 @@ import { tallyRender } from '../services/renderStorm';
 
 const { height: SCREEN_H } = Dimensions.get('window');
 // Bottom sheet (per user 2026-07-09 — was full-screen with a big placeholder
-// cover; the cover is gone so the controls fit comfortably). Half the screen
-// held the transport alone; the autoplay + sleep-timer rows (2026-09-16) need
-// ~500 px on the smallest phones, so the height is clamped rather than a
-// bare ratio — an iPhone SE gets 500 of its 667, a Pro Max ~0.62.
-const SHEET_H = Math.min(SCREEN_H - 90, Math.max(Math.round(SCREEN_H * 0.62), 500));
+// cover; the cover is gone so the controls fit comfortably). It SIZES TO ITS
+// CONTENT under a ceiling and the body scrolls past it: a fixed height put
+// the last sleep-timer chips below the screen on an SE / a 360-pt Android
+// with a nav bar once the two option rows (2026-09-16) wrapped in ES/PT/FR/DE
+// (review 2026-09-17). PARK_Y is only the off-screen slide offset.
+const SHEET_MAX_H = SCREEN_H - 90;
+const PARK_Y = SCREEN_H;
 const SPEEDS = [1.0, 1.25, 1.5, 2.0, 0.75];
 
 function fmt(sec: number): string {
@@ -125,13 +127,13 @@ export default function BibleAudioPlayer({
   // as ProfileScreen's useSheetPan — every bottom sheet must be swipe-down
   // dismissible). The pan gesture is attached ONLY to the handle/top-bar zone
   // so it can never fight the horizontal progress slider below.
-  const slideY = useSharedValue(SHEET_H);
+  const slideY = useSharedValue(PARK_Y);
   useEffect(() => {
     if (visible) {
-      slideY.value = SHEET_H;
+      slideY.value = PARK_Y;
       slideY.value = withTiming(0, { duration: 450, easing: Easing.out(Easing.cubic) });
     } else {
-      slideY.value = SHEET_H;      // park below for the next open
+      slideY.value = PARK_Y;       // park below for the next open
     }
   }, [visible, slideY]);
   const pan = Gesture.Pan()
@@ -143,7 +145,7 @@ export default function BibleAudioPlayer({
     .onEnd((e) => {
       'worklet';
       if (e.translationY > 120 || e.velocityY > 800) {
-        slideY.value = withTiming(SHEET_H, { duration: 260 }, (f) => { if (f) runOnJS(onClose)(); });
+        slideY.value = withTiming(PARK_Y, { duration: 260 }, (f) => { if (f) runOnJS(onClose)(); });
       } else {
         slideY.value = withTiming(0, { duration: 220 });
       }
@@ -200,7 +202,7 @@ export default function BibleAudioPlayer({
             </View>
           </GestureDetector>
 
-        <View style={styles.body}>
+        <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} bounces={false} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <Text style={styles.chapterName}>{bookName} {chapter}</Text>
 
           <TouchableOpacity onPress={onClose} style={styles.readBtn} activeOpacity={0.85}>
@@ -310,7 +312,7 @@ export default function BibleAudioPlayer({
               </View>
             </View>
           </View>
-        </View>
+        </ScrollView>
         </Animated.View>
       </View>
     </Modal>
@@ -323,7 +325,7 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(20,16,28,0.38)' },
   sheet: {
-    height: SHEET_H,
+    maxHeight: SHEET_MAX_H,
     backgroundColor: '#FBF7F6',
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
@@ -348,7 +350,8 @@ const styles = StyleSheet.create({
   },
   topBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   topTitle: { fontSize: 22, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT },
-  body: { flex: 1, alignItems: 'center', paddingHorizontal: 32 },
+  body: { flexShrink: 1 },
+  bodyContent: { alignItems: 'center', paddingHorizontal: 32 },
   chapterName: {
     fontSize: 26,
     fontWeight: '600',

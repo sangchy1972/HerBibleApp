@@ -626,7 +626,7 @@ export function usOnShowOpportunity(placement: AdPlacement = 'unknown'): boolean
       } catch { /* never throw out of an ad callback */ }
     });
     showing = true;
-    setInterstitialVisible(true);
+    setInterstitialVisible(true, placement);
     const r = slot.ad.show();                            // throws synchronously if not loaded
     if (r && typeof r.then === 'function') {
       r.then(() => {}).catch(() => { showing = false; setInterstitialVisible(false); cleanup(); pump(); });   // C1: never unhandled

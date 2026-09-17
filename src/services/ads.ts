@@ -58,6 +58,7 @@ import { deviceRegion } from './deviceRegion';
 import { initAdRevenue, onAdPaid } from './adRevenue';
 import { hydrateAdRevenueConfig, refreshAdRevenueConfig, isFirstRun } from './adRevenueConfig';
 import { MIN_AD_INTERVAL_MS, type AdPlacement } from '../constants/adPacing';
+import { installAdWatchdog, checkAdDeathOnLaunch } from './adWatchdog';
 
 let mobileAdsFn: any = null;
 let InterstitialAdCls: any = null;
@@ -185,12 +186,88 @@ export function ensureUmpConsentGathered(): Promise<void> {
   if (!umpGathered) {
     umpGathered = (async () => {
       try {
-        await bounded(AdsConsentObj.requestInfoUpdate(), CONSENT_TIMEOUT_MS, null, 'ump_info');
+        const info = await bounded(AdsConsentObj.requestInfoUpdate(), CONSENT_TIMEOUT_MS, null, 'ump_info');
+        // A timed-out / failed info update is NOT "no consent needed": the
+        // form stays owed and is retried on the next foreground
+        // (retryUmpConsentIfNeeded) — the owner in the EEA saw the GDPR
+        // sheet "skipped by code" on a slow first launch (2026-09-17).
+        umpInfoFailed = info == null;
         await bounded(AdsConsentObj.loadAndShowConsentFormIfRequired(), UMP_FORM_TIMEOUT_MS, null, 'ump_form');
-      } catch { /* consent failure → SDK serves per-region defaults */ }
+      } catch { umpInfoFailed = true; }
+      await refreshConsentInfo();
     })();
   }
   return umpGathered;
+}
+
+// ── Consent state (UMP) ──────────────────────────────────────────────────────
+// What the SDK knows after the last info update — read, never guessed. On
+// iOS the whole ad stack is HELD until `canRequestAds` (Google's UMP
+// contract: no ad request before consent is resolved; outside consent regions
+// the first successful info update says NOT_REQUIRED and ads flow at once).
+// Android keeps the owner's parallel-UMP trade-off (ad-request spec v1.0).
+interface ConsentInfo { status: string; canRequestAds: boolean; privacyOptionsRequirementStatus: string }
+let consentInfo: ConsentInfo | null = null;
+let umpInfoFailed = false;                       // retried on the next foreground
+let umpRetryInFlight: Promise<void> | null = null;
+let adsHeldForConsent = false;                   // iOS: initAds stopped before initialize()
+
+async function refreshConsentInfo(): Promise<void> {
+  if (!AdsConsentObj) return;
+  try {
+    const i = await AdsConsentObj.getConsentInfo();
+    consentInfo = {
+      status: String(i?.status ?? 'UNKNOWN'),
+      canRequestAds: i?.canRequestAds === true,
+      privacyOptionsRequirementStatus: String(i?.privacyOptionsRequirementStatus ?? 'UNKNOWN'),
+    };
+    logEvent('ump_consent', {
+      status: consentInfo.status,
+      can_request: consentInfo.canRequestAds ? '1' : '0',
+      privacy_options: consentInfo.privacyOptionsRequirementStatus,
+      info_failed: umpInfoFailed ? '1' : '0',
+    });
+  } catch { umpInfoFailed = true; /* the retry re-reads it */ }
+}
+
+function consentAllowsAds(): boolean {
+  if (Platform.OS !== 'ios' || !AdsConsentObj) return true;
+  return consentInfo?.canRequestAds === true;
+}
+
+/** Every foreground (adsOnForeground): a consent info update that failed at
+ *  launch is retried; the form shows if it is owed; a held iOS ad stack
+ *  starts once requests are allowed. */
+export function retryUmpConsentIfNeeded(): void {
+  if (!AdsConsentObj || !umpInfoFailed || umpRetryInFlight) return;
+  umpRetryInFlight = (async () => {
+    try {
+      const info = await bounded(AdsConsentObj.requestInfoUpdate(), CONSENT_TIMEOUT_MS, null, 'ump_info_retry');
+      if (info == null) return;
+      umpInfoFailed = false;
+      await bounded(AdsConsentObj.loadAndShowConsentFormIfRequired(), UMP_FORM_TIMEOUT_MS, null, 'ump_form_retry');
+      await refreshConsentInfo();
+      if (adsHeldForConsent && consentAllowsAds()) {
+        adsHeldForConsent = false;
+        await startAdStack();
+      }
+    } catch { /* next foreground */ } finally { umpRetryInFlight = null; }
+  })();
+}
+
+/** Google's EU consent policy: a way to revisit the choice. Profile shows the
+ *  row only while the SDK says privacy options are REQUIRED. */
+export function privacyOptionsRequired(): boolean {
+  return consentInfo?.privacyOptionsRequirementStatus === 'REQUIRED';
+}
+export async function showPrivacyOptionsForm(): Promise<boolean> {
+  if (!AdsConsentObj) return false;
+  try {
+    await AdsConsentObj.showPrivacyOptionsForm();
+    await refreshConsentInfo();
+    logEvent('ump_privacy_options', { status: consentInfo?.status ?? 'UNKNOWN' });
+    return true;
+  } catch { return false; }
 }
 
 /** Per-adapter init result, flattened for a Firebase event (params are limited
@@ -286,6 +363,9 @@ export async function initAds(): Promise<void> {
     if (stored === '1') adsRemoved = true;
   } catch { /* default: ads on */ }
   if (adsRemoved) { initialized = true; return; }
+  // Before the first ad can show: was the last process killed under one?
+  installAdWatchdog();
+  void checkAdDeathOnLaunch();
   // Impression-level revenue plumbing. BOTH must be in memory before the first
   // ad can serve: the accumulators (so a mid-day relaunch resumes instead of
   // re-firing today's LTV tiers) and the config (so the very first impression
@@ -336,7 +416,22 @@ export async function initAds(): Promise<void> {
       try { await bounded(ensureAttRequested(), ATT_TIMEOUT_MS, 'unknown', 'att'); }
       catch { /* never block ads/app on ATT */ }
     }
+    // iOS: no SDK init and no request until consent allows it (see the
+    // consent block above). retryUmpConsentIfNeeded starts the stack later.
+    if (!consentAllowsAds()) {
+      adsHeldForConsent = true;
+      logEvent('ads_held_for_consent', { status: consentInfo?.status ?? 'none' });
+      return;
+    }
+    await startAdStack();
+  } catch { /* never crash on ads init */ }
+}
 
+// SDK initialize + the per-platform routes. Split from initAds so a held iOS
+// stack can start later, once consent allows requests.
+async function startAdStack(): Promise<void> {
+  if (initialized || !mobileAdsFn) return;
+  try {
     // The mediation-adapter hazard lives here — see the note on INIT_TIMEOUT_MS.
     // `statuses` is one entry per adapter the SDK found and tried to bring up.
     const statuses = await bounded(mobileAdsFn().initialize(), INIT_TIMEOUT_MS, null, 'gma_init');
@@ -524,7 +619,7 @@ export function maybeShowOnboardingInterstitial(): boolean {
   if (AppState.currentState !== 'active') return false;
   try {
     onboardingInterstitial.show();
-    setInterstitialVisible(true);
+    setInterstitialVisible(true, 'onboarding_first');
     onboardingShown = true;
     lastShownAt = Date.now();
     noteInterstitialShown();
@@ -563,7 +658,7 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
   if (now - lastShownAt < MIN_INTERVAL_MS) return;
   try {
     interstitial.show();
-    setInterstitialVisible(true);
+    setInterstitialVisible(true, placement);
     lastShownAt = now;
     noteInterstitialShown();
     // NOT `ad_impression` — that's a Firebase auto-collected reserved event
@@ -576,7 +671,9 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
  *  every ad path at once — expired ads out, replacements requested — so a
  *  hot-start opportunity a moment later finds something to show. */
 export function adsOnForeground(): void {
-  if (adsRemoved || !initialized) return;
+  if (adsRemoved) return;
+  retryUmpConsentIfNeeded();
+  if (!initialized) return;
   if (isAdEngineActive()) { engineOnForeground(); return; }
   if (isUsControllerActive()) return;                 // own tickers + 50-min eviction
   if (loaded && Date.now() - loadedAt >= SIMPLE_EXPIRY_MS) { loaded = false; preload(); }

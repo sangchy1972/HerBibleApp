@@ -522,6 +522,47 @@ Rules, all pinned by `__tests__/launchReplay.test.ts` (15 cases) and
   ad shows only when something is already cached — same as its hot start.
 - Analytics: `resume_replay { ad: shown|skipped|cancelled, away_s }`.
 
+### Consent (UMP / GDPR) — what the code guarantees (2026-09-17)
+
+Owner, from the EEA: "the GDPR sheet felt skipped by code", plus "iOS ads
+crash the app before they finish". Crashlytics (iOS, 90 days, all event
+types) shows NO crash on 1.6.2 (32) — 100% crash-free sessions — so the ad
+deaths are jetsam / watchdog terminations Crashlytics cannot see. Rules now:
+- **Order on iOS is unchanged and load-bearing**: UMP info update → consent
+  form if required → ATT → SDK init (two App Review rejections behind it,
+  see the comments in App.tsx / ads.ts).
+- **A failed / timed-out info update is not "no consent needed."**
+  `umpInfoFailed` is set and `retryUmpConsentIfNeeded()` runs on EVERY
+  foreground (from `adsOnForeground`): info update again, form if owed.
+  Before, a slow first launch (15 s bound) skipped the form for the whole
+  session and showed it on a later launch AFTER ATT — the "skipped by code"
+  optics.
+- **iOS requests no ads until `canRequestAds`** (`consentAllowsAds()`):
+  initAds stops before `initialize()` (`adsHeldForConsent`,
+  `ads_held_for_consent` event) and the retry starts `startAdStack()` once
+  consent allows. Outside consent regions the first successful info update
+  says NOT_REQUIRED and nothing changes. **Android keeps the owner's
+  parallel-UMP trade-off** (ad-request spec v1.0) — no gate there.
+- `ump_consent { status, can_request, privacy_options, info_failed }` is
+  logged after every info update, so the real-world consent picture is in
+  Firebase, not guessed.
+- **Privacy options entry** (Google's EU consent policy): Profile → Account
+  shows "Privacy options" (`profile.account.privacyOptions`) only while the
+  SDK reports `privacyOptionsRequirementStatus === 'REQUIRED'`; it reopens
+  the consent form (`showPrivacyOptionsForm`).
+- **Ad watchdog** (`services/adWatchdog.ts`, `__tests__/adWatchdog.test.ts`):
+  `setInterstitialVisible(true, placement)` — every show site passes its
+  placement — stamps `ads:interstitialUp:v1` to disk and the Crashlytics key
+  `ad_up`; close clears both. `checkAdDeathOnLaunch()` (initAds, before any
+  ad can show) turns a stamp found at launch into `ad_show_died { placement,
+  age_s, platform }` + a Crashlytics non-fatal. That is the instrument for
+  the owner's iOS report; a force-quit under an ad counts too (its age tells).
+- Permissions at first run, for the record: iOS UMP → ATT at app root as
+  soon as the UI is interactive; notifications at onboarding step `notify`
+  (`requestPermissionAndEnableDefaults`); photos on demand. There is no
+  "Wi-Fi" permission on iOS outside mainland China, where the system shows
+  its own Wireless Data dialog on the first request.
+
 ### Settled — do not re-open
 - The `app_open` hot-start interstitial **stays**. Audits will keep flagging it under
   Play's Disruptive Ads policy. The risk is understood and accepted.
@@ -1180,12 +1221,36 @@ Notes. Removing the key would mute the audio Bible at screen-lock.
   loop-vs-sequential choice must be clear).
 - **Sleep timer** (same request): Off / 10 / 20 / 30 / 40 / 50 / 60 min chips
   in the player sheet, remaining minutes beside the label. A wall-clock
-  deadline (`SleepTimer { until, minutes }`, per session, not persisted):
-  a `setTimeout` pauses the narration and toasts `bibleAudio.sleep.ended`;
-  a chapter end past the deadline never advances. Works in the background
-  because the narration keeps the process alive; a late firing after an iOS
-  suspend still just pauses. Analytics: `bible_autoplay_mode`,
-  `bible_autoplay_next`, `bible_sleep_timer`, `bible_sleep_fired`.
+  deadline (`SleepTimer { until, minutes }`, per session, not persisted)
+  enforced by TWO clocks (review 2026-09-17): a `setTimeout` for the
+  foreground and iOS, and the status bridge's `onTick` (every ~500 ms while
+  playing, native-event driven) for a locked Android phone — **RN Android
+  stops dispatching JS timers while the host activity is paused**
+  (`JavaTimerManager.onHostPause`), so a `setTimeout` alone would have fired
+  only when she unlocked. `fireSleep` is idempotent; a chapter end past the
+  deadline never advances. The same fact makes the advance's 1.5 s probe
+  time-box inert on a locked Android phone (the HEAD itself still resolves).
+  Analytics: `bible_autoplay_mode`, `bible_autoplay_next`, `bible_sleep_timer`,
+  `bible_sleep_fired`.
+- **Repeat is native on Android, JS on iOS** (review 2026-09-17): iOS's
+  native loop restarts with `AVPlayer.play()` at 1.0× and drops the chosen
+  speed (`AudioPlayer.swift` loop branch), so `player.loop` is set on Android
+  only and iOS repeats from the `didJustFinish` edge (`seekTo(0)` + `play()`,
+  `decideAtChapterEnd` → `'repeat'`).
+- **An advance that was mid-probe when she moved on stands down**: it
+  snapshots the position and `narrationStopGen()` (bumped by the pill's X via
+  `AudioMiniContext.stopNarration`) before the HEAD probe and bails if either
+  changed — otherwise a manual turn or an explicit stop during the probe was
+  overridden, or the resume flag leaked into her next manual turn.
+- **Player sheet sizes to its content** (`maxHeight: SCREEN_H − 90`, body
+  in a `ScrollView`): a fixed height put the last sleep chips below the
+  screen on an SE / a 360-pt Android once the option rows wrapped in
+  ES/PT/FR/DE.
+- **Accepted, owner-visible**: every autoplay crossing releases and re-takes
+  audio focus (Android) / the audio session (iOS), so a music app playing
+  underneath blips between chapters. iOS's constructor-only
+  `keepAudioSessionActive` would suppress it but also stop a manual pause
+  from handing the session back — not taken.
 - The karaoke status bridge keeps ticking (~250 ms) while backgrounded —
   battery cost accepted while a session is live; it dies with the player.
 - **Content gap, not code**: human voice exists for EN/ES/PT only
@@ -1836,6 +1901,20 @@ on topic pages; a per-edition re-cut is a follow-up, not a bug.
   RN, reduce-motion aware, replayed for a new page via `key`. Never
   `entering` here (layout animation = the Android crash family); the native
   stack keeps its 240 ms slide.
+
+### iOS type scale (owner 2026-09-17: every text size +5%)
+
+`utils/iosTypeScale.ts`, imported in `index.ts` right after the Intl polyfill
+(before App, so before any module-scope stylesheet), wraps `StyleSheet.create`
+on iOS and multiplies every numeric `fontSize` and `lineHeight` by
+`IOS_TYPE_SCALE` (1.05). ~760 of the app's ~790 text sizes live in
+stylesheets and need nothing; the INLINE ones — the Bible / plan readers'
+user-chosen size (`readerFont = scaleFont(fontSize)`, the settings sheet still
+shows the chosen number), a few `style={{ fontSize }}` — call `scaleFont()`.
+Share-card art (VerseCardArt, BadgeCardArt, MysteryCardArt, PaintingShareArt,
+WidgetPreview) is pixel-tuned imagery and stays unscaled. Third-party
+stylesheets are scaled too. **Never hand-scale a stylesheet size to "match
+iOS" — change the factor.** Android is untouched. Test: `__tests__/iosTypeScale.test.ts`.
 
 ## 12. Release
 

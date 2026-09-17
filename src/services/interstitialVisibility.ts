@@ -7,7 +7,8 @@
 // underneath the native ad overlay.
 
 let visible = false;
-const subs = new Set<(v: boolean) => void>();
+let placementUp: string | null = null;
+const subs = new Set<(v: boolean, placement?: string) => void>();
 let stuckTimer: ReturnType<typeof setTimeout> | null = null;
 // No interstitial legitimately stays up this long. If CLOSED never arrives —
 // show() was called but the ad never actually presented, the event was missed,
@@ -16,12 +17,17 @@ let stuckTimer: ReturnType<typeof setTimeout> | null = null;
 // its nudge-coordinator slot is never released, which blocks every later prompt.
 const MAX_VISIBLE_MS = 45_000;
 
-export function setInterstitialVisible(v: boolean): void {
+/** `placement` (the show sites pass theirs) rides along to subscribers — the
+ *  ad watchdog stamps it to disk so a process that dies under an ad can be
+ *  told apart at the next launch. */
+export function setInterstitialVisible(v: boolean, placement?: string): void {
   if (stuckTimer) { clearTimeout(stuckTimer); stuckTimer = null; }
   if (v) stuckTimer = setTimeout(() => setInterstitialVisible(false), MAX_VISIBLE_MS);
   if (v === visible) return;
   visible = v;
-  subs.forEach(fn => { try { fn(v); } catch { /* listener errors never propagate */ } });
+  placementUp = v ? (placement ?? 'unknown') : null;
+  const p = placementUp ?? undefined;
+  subs.forEach(fn => { try { fn(v, p); } catch { /* listener errors never propagate */ } });
 }
 
 export function isInterstitialVisible(): boolean {
@@ -52,7 +58,7 @@ export function msSinceLastInterstitial(): number {
 }
 
 /** Subscribe to visibility flips. Returns the unsubscribe function. */
-export function onInterstitialVisibility(fn: (v: boolean) => void): () => void {
+export function onInterstitialVisibility(fn: (v: boolean, placement?: string) => void): () => void {
   subs.add(fn);
   return () => { subs.delete(fn); };
 }

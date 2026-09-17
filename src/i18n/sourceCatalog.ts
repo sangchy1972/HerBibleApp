@@ -178,6 +178,7 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'profile.account.settings':       { en: 'Settings',                        context: 'Settings row. Opens app settings.' },
   'profile.account.helpCenter':     { en: 'Help Center',                     context: 'Settings row. Opens FAQ / help screen.' },
   'profile.account.aboutUs':        { en: 'About Us',                        context: 'Settings row. Opens About / legal screen.' },
+  'profile.account.privacyOptions': { en: 'Privacy options',                 context: 'Settings row shown only in the EEA/UK: opens the Google consent (GDPR) form again so the user can change her ad-consent choices.' },
   'profile.notes.tile.notes':       { en: 'Notes',                           context: 'Quick-tile label. Reflections written by the user.' },
   'profile.notes.tile.bookmarks':   { en: 'Bookmarks',                       context: 'Quick-tile label. Saved chapter bookmarks.' },
   'profile.notes.tile.highlight':   { en: 'Highlight',                       context: 'Quick-tile label. Highlighted verses.' },

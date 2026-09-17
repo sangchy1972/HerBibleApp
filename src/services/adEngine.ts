@@ -534,7 +534,7 @@ export function engineOnShowOpportunity(placement: Placement, bypassInterval = f
       } catch { /* never throw out of an ad callback */ }
     });
     showing = true;
-    setInterstitialVisible(true);
+    setInterstitialVisible(true, placement);
     // Stamped here AND in OPENED. OPENED is the accurate moment, but if the SDK
     // ever drops it the shared clock would believe no ad had shown and every
     // trigger gated on it (adFrequency's churn rule) would fire again immediately.

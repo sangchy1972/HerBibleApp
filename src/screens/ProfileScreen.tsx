@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
-import { areAdsRemoved } from '../services/ads';
+import { areAdsRemoved, privacyOptionsRequired, showPrivacyOptionsForm } from '../services/ads';
 import { useTabFocusScrollReset } from '../components/shared/useTabFocusEntrance';
 import TabSection from '../components/shared/TabSection';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, StyleSheet, Alert, Share, Platform, Keyboard, Dimensions } from 'react-native';
@@ -69,6 +69,7 @@ try {
 } catch { /* row shows the error alert */ }
 import type { TabScreenProps } from '../navigation/types';
 import { tallyRender } from '../services/renderStorm';
+import { scaleFont } from '../utils/iosTypeScale';
 
 type FeatherIcon = keyof typeof Feather.glyphMap;
 
@@ -166,7 +167,7 @@ function SheetSearchEmpty({ query }: { query: string }) {
   return (
     <View style={{ paddingTop: 36, alignItems: 'center' }}>
       <Feather name="search" size={22} color={TXTSUB} />
-      <Text style={{ marginTop: 8, color: TXTSUB, fontSize: 14 }}>
+      <Text style={{ marginTop: 8, color: TXTSUB, fontSize: scaleFont(14) }}>
         {t('profile.sheet.noMatches', { query })}
       </Text>
     </View>
@@ -283,6 +284,9 @@ function CalendarSheet({ activityDates, onClose }: { activityDates: Set<string>;
 }
 
 export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>) {
+  // Ad-consent privacy options (EEA/UK): re-read on every focus, cheap.
+  const [privacyRow, setPrivacyRow] = useState(false);
+  useFocusEffect(React.useCallback(() => { setPrivacyRow(privacyOptionsRequired()); }, []));
   tallyRender('ProfileScreen');
   const insets = useSafeAreaInsets();
   // Re-read on every focus rather than once on mount: the flag is flipped by a
@@ -811,7 +815,12 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
             only navigation and identity rows. */}
         <SettingRow icon="settings"      label={t('profile.account.settings')}     onPress={() => navigation.navigate('Settings')} />
         <SettingRow icon="message-circle" label={t('profile.account.helpCenter')} onPress={() => navigation.navigate('HelpCenter')} />
-        <SettingRow icon="info"          label={t('profile.account.aboutUs')}     isLast onPress={() => navigation.navigate('AboutUs')} />
+        <SettingRow icon="info"          label={t('profile.account.aboutUs')}     isLast={!privacyRow} onPress={() => navigation.navigate('AboutUs')} />
+        {/* Google's EU consent policy: a way to revisit the ad-consent choice.
+            Only while the UMP SDK says privacy options are REQUIRED (EEA/UK). */}
+        {privacyRow && (
+          <SettingRow icon="shield" label={t('profile.account.privacyOptions')} isLast onPress={() => { void showPrivacyOptionsForm(); }} />
+        )}
       </Glass>
 
       {user && (

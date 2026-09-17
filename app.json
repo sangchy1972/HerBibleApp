@@ -29,10 +29,7 @@
         "UIBackgroundModes": [
           "audio"
         ]
-      },
-      "associatedDomains": [
-        "applinks:email.everlandapps.com"
-      ]
+      }
     },
     "android": {
       "package": "com.holy.bible.kjv.audio.prayer",

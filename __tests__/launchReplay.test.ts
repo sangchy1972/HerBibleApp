@@ -22,6 +22,7 @@ import {
 } from '../src/services/launchReplay';
 import { setLaunchOverlayUp, __resetPromptSurfaceForTest } from '../src/state/promptSurface';
 import { setInterstitialVisible } from '../src/services/interstitialVisibility';
+import { setNarrationPlaying } from '../src/services/narrationState';
 
 const fire = (s: string) => { for (const fn of [...mockListeners]) fn(s); };
 const MIN = 60_000;
@@ -33,6 +34,7 @@ beforeEach(() => {
   __resetPromptSurfaceForTest();
   setLaunchOverlayUp(false);        // the cold start is over
   setInterstitialVisible(false);
+  setNarrationPlaying(false);
 });
 afterEach(() => { __resetLaunchReplayForTest(); jest.useRealTimers(); });
 
@@ -57,6 +59,9 @@ describe('shouldReplayLaunch (pure)', () => {
   });
   it('not while the launch overlay (or a replay) is still up', () => {
     expect(shouldReplayLaunch({ ...base, bgAt: now - 2 * REPLAY_AWAY_MS, launchUp: true })).toBe(false);
+  });
+  it('not into a listening session — narration kept playing while the phone was locked', () => {
+    expect(shouldReplayLaunch({ ...base, bgAt: now - 2 * REPLAY_AWAY_MS, listening: true })).toBe(false);
   });
 });
 
@@ -133,6 +138,18 @@ describe('the listener', () => {
     setLaunchReplayHandler(handler);
     installLaunchReplay();
     fire('background'); jest.advanceTimersByTime(REPLAY_AWAY_MS); fire('active');
+    fire('background'); jest.advanceTimersByTime(REPLAY_AWAY_MS); fire('active');
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it('a return with Bible narration playing is not a replay', () => {
+    const handler = jest.fn();
+    setLaunchReplayHandler(handler);
+    installLaunchReplay();
+    setNarrationPlaying(true);
+    fire('background'); jest.advanceTimersByTime(REPLAY_AWAY_MS); fire('active');
+    expect(handler).not.toHaveBeenCalled();
+    setNarrationPlaying(false);
     fire('background'); jest.advanceTimersByTime(REPLAY_AWAY_MS); fire('active');
     expect(handler).toHaveBeenCalledTimes(1);
   });

@@ -84,11 +84,27 @@ describe('the replay owns the hot-start ad', () => {
     expect(show).toHaveBeenCalledTimes(1);
   });
 
-  it('a replay cancelled before the ask (destination she chose) shows no ad', async () => {
+  it('a replay cancelled for a destination she chose hands the episode back to the classic decision', async () => {
     await returnAfter(REPLAY_AWAY_MS);
-    launchReplayEnded(true);
-    await expect(requestReplayAd()).resolves.toBe('skipped');
     expect(show).not.toHaveBeenCalled();
+    launchReplayEnded(true);                                      // the overlay bailed out
+    await jest.advanceTimersByTimeAsync(0);                       // the classic decision's stash read
+    expect(show).toHaveBeenCalledTimes(1);
+    expect(show).toHaveBeenCalledWith('app_open', { waitForFillMs: 5_000 });
+    await expect(requestReplayAd()).resolves.toBe('skipped');   // the episode is spent
+    expect(show).toHaveBeenCalledTimes(1);
+  });
+
+  it('a replay that ran to its end hands nothing back', async () => {
+    await returnAfter(REPLAY_AWAY_MS);
+    const p = requestReplayAd();
+    await jest.advanceTimersByTimeAsync(0);
+    setInterstitialVisible(true);
+    await expect(p).resolves.toBe('shown');
+    setInterstitialVisible(false);
+    launchReplayEnded(false);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(show).toHaveBeenCalledTimes(1);
   });
 });
 

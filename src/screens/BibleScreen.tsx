@@ -44,6 +44,7 @@ import BibleAudioPlayer from '../components/BibleAudioPlayer';
 import { useAudioMini } from '../state/AudioMiniContext';
 import { applyNarrationAudioMode } from '../services/audioSession';
 import { logEvent } from '../services/firebase';
+import { setNarrationPlaying } from '../services/narrationState';
 import { useBibleGuide } from '../state/BibleGuideContext';
 import BibleGuideTrigger from '../components/BibleGuideTrigger';
 import { adjustFocus } from '../constants/versification';
@@ -1261,7 +1262,7 @@ export default function BibleScreen() {
   // playing flips on user action, the verse advances every few seconds.
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [activeAudioVerse, setActiveAudioVerse] = useState<number | null>(null);
-  const onAudioPlayingChange = useCallback((p: boolean) => setAudioPlaying(p), []);
+  const onAudioPlayingChange = useCallback((p: boolean) => { setAudioPlaying(p); setNarrationPlaying(p); }, []);
   const onAudioVerseChange = useCallback((v: number | null) => setActiveAudioVerse(v), []);
 
   // Narration deliberately KEEPS PLAYING in the background (owner 2026-08-24).

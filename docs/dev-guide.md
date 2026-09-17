@@ -480,12 +480,20 @@ Rules, all pinned by `__tests__/launchReplay.test.ts` (15 cases) and
   'inactive'/'background' of the episode), one flag `isLaunchReplayUp()`.
   App.tsx registers the handler that remounts `LoadingOverlay` (fresh `key`,
   `mode='resume'`); the flag never rises without a handler.
-- **Same exemptions as the hot-start ad and the cover splash**: an episode our
-  own interstitial caused, an overlay-card entry (15 s grace), a return while
-  the cold-start overlay (or a replay) is still up. A notification / deep-link
-  tap is delivered AFTER 'active', so the overlay itself bails out one beat
-  later (`REPLAY_BAIL_BEAT_MS` 600 ms, reading `resumeSplashSuppressed()` +
-  the PRAY stash) with a 220 ms fade — no ad, no pitch, `launchReplayEnded(true)`.
+- **Same exemptions as the hot-start ad and the cover splash, plus one**: an
+  episode our own interstitial caused, an overlay-card entry (15 s grace), a
+  return while the cold-start overlay (or a replay) is still up, and a return
+  INTO a listening session (`services/narrationState` — BibleScreen's status
+  bridge stamps it; she locked the phone with the narration running and never
+  really left, review 2026-09-17). A notification / deep-link tap is delivered
+  AFTER 'active', so the overlay itself bails out one beat later
+  (`REPLAY_BAIL_BEAT_MS` 600 ms, reading `resumeSplashSuppressed()`, the PRAY
+  stash, then the suppression AGAIN — DeepLinkHandler stamps it only after its
+  own AsyncStorage round trip) with a 220 ms fade — no replay ad, no pitch,
+  `launchReplayEnded(true)`. A cancelled replay hands its episode BACK to the
+  classic decision (`adFrequency.watchReplayEnd`): a plan or widget tap after
+  15 min away keeps the `app_open` it would have had after 20 s, a prayer-bound
+  tap is still refused by the suppress flag, and the flag is consumed either way.
 - **The replay is the cold-start overlay, not a sibling.** Every resume-only
   branch in `LoadingOverlay` is guarded by `mode === 'resume'`; the launch
   timeline is byte-for-byte the same. Resume differences: `pointerEvents='auto'`
@@ -503,8 +511,8 @@ Rules, all pinned by `__tests__/launchReplay.test.ts` (15 cases) and
   or `'skipped'` after the window + 600 ms slack. Shown → the overlay holds
   under the ad, settles 500 ms after CLOSED, fades. Skipped → leaves at the
   normal stage-2 dwell (a no-inventory return is ~1.5 s longer than a cold
-  start). The resume safety cap (10 s) re-arms while an ad is visible — never
-  hide out from under the ad.
+  start). The resume safety cap (10 s) re-arms while an ad is visible and
+  through the post-ad settle — never hide out from under the ad.
 - **3–15 min is unchanged**: `ResumeRitualHost` still shows the ~1.9 s cover
   splash. For a replay-owned return it computes the SAME pure rule on the same
   inputs (so listener order can't make the two disagree), skips the cover, and
@@ -1796,7 +1804,10 @@ on topic pages; a per-edition re-cut is a follow-up, not a bug.
   de-duplicated per language) and stamps `topics:prefetched:v<N>:<lang>`
   after a clean pass, so later launches cost one read; a pass cut short
   resumes on the next foreground / launch from `getAllKeys` (once), and the
-  first sweep of a new version drops pages cached under the old one.
+  first sweep of a new version drops pages cached under the old one. A dead
+  link stops a sweep after 3 consecutive fetch failures and holds off for
+  10 min (`SWEEP_RETRY_MS`) — never 161 hanging requests per foreground; a
+  backgrounding interruption is not a failure and retries at once.
   `PrefetchManager` wave D: today's + tomorrow's chips 3.4 s after the app
   is ready, the sweep at 12 s; `TopicGuideScreen` warms a page's `related`
   as soon as the page lands. Android AsyncStorage is 50 MB

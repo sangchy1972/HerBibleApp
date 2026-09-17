@@ -11,7 +11,7 @@ jest.mock('react-native', () => ({
 
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { prefetchAllTopics, prefetchTopicPages, cachedTopicPage } from '../src/services/topicsService';
+import { prefetchAllTopics, prefetchTopicPages, cachedTopicPage, __resetTopicsPrefetchForTest } from '../src/services/topicsService';
 import { TOPIC_PAGE_VERSION } from '../src/constants/topics';
 
 type Stub = typeof AsyncStorage & { __store: Map<string, string> };
@@ -33,6 +33,8 @@ beforeEach(() => {
   store.clear();
   failing = new Set();
   fetchMock.mockClear();
+  __resetTopicsPrefetchForTest();
+  jest.restoreAllMocks();
   (AppState as { currentState: string }).currentState = 'active';
 });
 
@@ -78,6 +80,29 @@ describe('prefetchAllTopics', () => {
     await expect(prefetchAllTopics('pt', ['a'])).resolves.toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
     expect(store.has(`topics:prefetched:v${TOPIC_PAGE_VERSION}:pt`)).toBe(false);
+  });
+
+  it('a dead link stops the sweep after three consecutive failures and backs off ten minutes', async () => {
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    failing = new Set(ids);
+    await expect(prefetchAllTopics('en', ids)).resolves.toBe(false);
+    // two workers: the first three failures stop both; never all eight
+    expect(fetchMock.mock.calls.length).toBeLessThanOrEqual(4);
+    fetchMock.mockClear();
+    failing = new Set();
+    await expect(prefetchAllTopics('en', ids)).resolves.toBe(false);   // inside the back-off window
+    expect(fetchMock).not.toHaveBeenCalled();
+    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 11 * 60_000);
+    await expect(prefetchAllTopics('en', ids)).resolves.toBe(true);    // window over → sweeps and completes
+    expect(fetchMock).toHaveBeenCalledTimes(ids.length);
+  });
+
+  it('a backgrounding interruption does not back off — the next call sweeps again', async () => {
+    (AppState as { currentState: string }).currentState = 'background';
+    await expect(prefetchAllTopics('de', ['a', 'b'])).resolves.toBe(false);
+    (AppState as { currentState: string }).currentState = 'active';
+    await expect(prefetchAllTopics('de', ['a', 'b'])).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('de-duplicates a sweep already running for the language', async () => {

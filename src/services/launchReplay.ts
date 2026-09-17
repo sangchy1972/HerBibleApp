@@ -23,13 +23,16 @@
 // splash apply: an episode our own interstitial caused (the ad activity
 // backgrounds the app on Android), an overlay-card entry (she tapped a
 // devotional card; the content she asked for must not hide behind a loading
-// screen), and a return while the cold-start overlay (or a replay) is still
-// up. A notification / deep-link tap is delivered AFTER 'active', so it cannot
+// screen), a return while the cold-start overlay (or a replay) is still up,
+// and a return INTO a listening session (Bible narration kept playing while
+// the phone was locked — she never left; review 2026-09-17). A notification /
+// deep-link tap is delivered AFTER 'active', so it cannot
 // be known here: the overlay itself bails out one beat later, reading the same
 // two signals the cover splash does (LoadingOverlay's REPLAY_BAIL_BEAT_MS).
 // ─────────────────────────────────────────────────────────────────────────────
 import { AppState, type AppStateStatus } from 'react-native';
 import { isInterstitialVisible } from './interstitialVisibility';
+import { isNarrationPlaying } from './narrationState';
 import { isLaunchOverlayUp } from '../state/promptSurface';
 
 export const REPLAY_AWAY_MS = 15 * 60_000;
@@ -43,8 +46,9 @@ export function shouldReplayLaunch(opts: {
   adCausedBg: boolean;     // the episode began under our own interstitial
   overlayEntry: boolean;   // the return began on an overlay-card tap
   launchUp: boolean;       // the cold-start overlay (or a replay) is still up
+  listening?: boolean;     // Bible narration is playing — she never really left
 }): boolean {
-  if (opts.adCausedBg || opts.overlayEntry || opts.launchUp) return false;
+  if (opts.adCausedBg || opts.overlayEntry || opts.launchUp || opts.listening) return false;
   return opts.bgAt != null && opts.now - opts.bgAt >= REPLAY_AWAY_MS;
 }
 
@@ -110,6 +114,7 @@ function onAppState(next: AppStateStatus): void {
     bgAt: snap, now, adCausedBg: wasAdCaused,
     overlayEntry: msSinceOverlayTap() < OVERLAY_ENTRY_GRACE_MS,
     launchUp: isLaunchOverlayUp(),
+    listening: isNarrationPlaying(),
   });
   if (!replay) return;
   up = true;

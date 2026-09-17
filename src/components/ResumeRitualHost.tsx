@@ -13,6 +13,7 @@ import { isInterstitialVisible } from '../services/interstitialVisibility';
 import { setResumeSplashUp, resumeSplashSuppressed, isLaunchOverlayUp } from '../state/promptSurface';
 import { suppressNextHotStart } from '../services/adFrequency';
 import { shouldReplayLaunch, onLaunchReplayEnd } from '../services/launchReplay';
+import { isNarrationPlaying } from '../services/narrationState';
 import { peekPendingRoute } from '../services/pendingNotifRoute';
 import { logEvent } from '../services/firebase';
 
@@ -104,7 +105,7 @@ export default function ResumeRitualHost() {
       // Same pure rule, same inputs as services/launchReplay's own listener,
       // so the two can never disagree about who owns this return — whichever
       // of the two AppState listeners runs first.
-      if (shouldReplayLaunch({ bgAt: since, now, adCausedBg: false, overlayEntry, launchUp: isLaunchOverlayUp() })) {
+      if (shouldReplayLaunch({ bgAt: since, now, adCausedBg: false, overlayEntry, launchUp: isLaunchOverlayUp(), listening: isNarrationPlaying() })) {
         pitchAfterReplayRef.current = true;
         return;
       }

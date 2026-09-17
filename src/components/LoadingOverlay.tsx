@@ -172,6 +172,8 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
 
   const opacity = useSharedValue(1);          // whole-overlay fade at the very end
   const hidingRef = useRef(false);
+  // Resume replay: the post-ad settle window the safety cap must not cut into.
+  const settleUntilRef = useRef(0);
   const contentStartRef = useRef<number | null>(null);  // when stage 2 began
 
   // Stage-1 choreography. The icon starts EXACTLY where/how big the native
@@ -340,6 +342,10 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
       void (async () => {
         let chosen = resumeSplashSuppressed();
         if (!chosen) { try { chosen = (await peekPendingRoute()) != null; } catch { chosen = false; } }
+        // DeepLinkHandler drains the same stash on 'active' and stamps the
+        // suppression only after its own AsyncStorage round trip — re-read
+        // after ours so a slow queue cannot hide a destination she chose.
+        if (!chosen) chosen = resumeSplashSuppressed();
         if (!live || !chosen || hidingRef.current) return;
         cancelledRef.current = true;
         logEvent('resume_replay', { ad: 'cancelled', away_s: String(Math.round(lastReplayAwayMs() / 1000)) });
@@ -371,7 +377,11 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
           tm = setTimeout(() => leave('skipped'), Math.max(0, CONTENT_HOLD_MS - (Date.now() - started)));
           return;
         }
-        const closed = () => { offAd(); tm = setTimeout(() => leave('shown'), REPLAY_SETTLE_MS); };
+        const closed = () => {
+          offAd();
+          settleUntilRef.current = Date.now() + REPLAY_SETTLE_MS + 900;
+          tm = setTimeout(() => leave('shown'), REPLAY_SETTLE_MS);
+        };
         // interstitialVisibility's own 45 s failsafe bounds a CLOSED that never arrives.
         if (!isInterstitialVisible()) { closed(); return; }
         offAd = onInterstitialVisibility((v) => { if (!v) closed(); });
@@ -386,7 +396,7 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
     if (!resume) return;
     let tm: ReturnType<typeof setTimeout>;
     const cap = () => {
-      if (isInterstitialVisible()) { tm = setTimeout(cap, 5000); return; }
+      if (isInterstitialVisible() || Date.now() < settleUntilRef.current) { tm = setTimeout(cap, 5000); return; }
       fadeOut();
     };
     tm = setTimeout(cap, REPLAY_MAX_VISIBLE_MS);

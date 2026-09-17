@@ -91,7 +91,13 @@ export async function loadTopicPage(lang: UILanguageCode, id: string): Promise<T
 //     foreground / launch picks up the missing pages (getAllKeys, once).
 const doneKey = (lang: string) => `topics:prefetched:v${TOPIC_PAGE_VERSION}:${lang}`;
 const SWEEP_CONCURRENCY = 2;
+// A dead link must not turn into 161 hanging requests (12 s each) on every
+// foreground: the sweep stops after a few consecutive fetch failures and is
+// not retried for a while. A backgrounding interruption is not a failure.
+const SWEEP_MAX_CONSECUTIVE_FAILURES = 3;
+const SWEEP_RETRY_MS = 10 * 60_000;
 const inflight = new Map<string, Promise<boolean>>();
+const lastNetFailAt = new Map<string, number>();
 
 export async function prefetchTopicPages(lang: UILanguageCode, ids: readonly string[]): Promise<void> {
   for (const id of ids) {
@@ -107,6 +113,7 @@ export async function prefetchTopicPages(lang: UILanguageCode, ids: readonly str
 export function prefetchAllTopics(lang: UILanguageCode, ids: readonly string[] = TOPICS_INDEX.map(t => t.id)): Promise<boolean> {
   const running = inflight.get(lang);
   if (running) return running;
+  if (Date.now() - (lastNetFailAt.get(lang) ?? 0) < SWEEP_RETRY_MS) return Promise.resolve(false);
   const p = sweep(lang, ids).finally(() => { inflight.delete(lang); });
   inflight.set(lang, p);
   return p;
@@ -122,19 +129,24 @@ async function sweep(lang: UILanguageCode, ids: readonly string[]): Promise<bool
     if (stale.length) AsyncStorage.multiRemove(stale).catch(() => {});
     const todo = ids.filter(id => !keys.has(cacheKey(lang, id)));
     let failed = false;
+    let netFailures = 0;      // consecutive — reset by any success
     let next = 0;
     const worker = async () => {
       while (next < todo.length) {
         if (AppState.currentState !== 'active') { failed = true; return; }
+        if (netFailures >= SWEEP_MAX_CONSECUTIVE_FAILURES) return;
         const id = todo[next++];
-        try { await fetchAndStore(lang, id, false); } catch { failed = true; }
+        try { await fetchAndStore(lang, id, false); netFailures = 0; } catch { failed = true; netFailures += 1; }
       }
     };
     await Promise.all(Array.from({ length: SWEEP_CONCURRENCY }, worker));
+    if (netFailures >= SWEEP_MAX_CONSECUTIVE_FAILURES) lastNetFailAt.set(lang, Date.now());
     if (!failed) await AsyncStorage.setItem(doneKey(lang), '1').catch(() => {});
     return !failed;
   } catch { return false; }
 }
+
+export function __resetTopicsPrefetchForTest(): void { inflight.clear(); lastNetFailAt.clear(); }
 
 export async function __clearTopicCacheForTest(lang: UILanguageCode, id: string): Promise<void> {
   memory.delete(cacheKey(lang, id));

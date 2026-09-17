@@ -31,7 +31,7 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'touchpoints.seeAll':   { en: 'See all', context: 'Home card footer pill → the all-topics screen. Short, uppercase in the UI.' },
   'topics.title':         { en: 'Topics', context: 'Header of the all-topics screen.' },
   'topics.search':        { en: 'Search topics', context: 'Placeholder of the search box on the all-topics screen.' },
-  'topics.section.guided': { en: 'Questions answered', context: 'All-topics screen: card title for the 60 topics that have a question guide.' },
+  'topics.section.guided': { en: 'Questions answered', context: 'All-topics screen: card title for the topics that have a question guide (all 161 since 2026-09-16).' },
   'topics.section.more':  { en: 'More topics', context: 'All-topics screen: card title for the topics that only have a verse list.' },
   'topics.empty':         { en: 'No topics match that.', context: 'All-topics screen: shown when the search matches nothing.' },
   'topic.questions':      { en: 'Questions', context: 'Topic page: section title above the question rows.' },

@@ -347,13 +347,37 @@ function hotStartVerdict(bgAt: number | null, adCaused: boolean): boolean {
 // The episode decideHotStart handed to the launch replay (services/launchReplay):
 // the overlay asks for its ad later, with THESE facts, through requestReplayAd.
 let replayEpisode: { bgAt: number | null; adCaused: boolean } | null = null;
+let replayEndSub: (() => void) | null = null;
+
+// A replay CANCELLED for a destination she chose (widget / plan / deep-link
+// tap — LoadingOverlay's bail-out beat) never asked for its ad. Hand the
+// episode back to the classic decision, whose own narrower vetoes decide: a
+// prayer-bound tap is still refused by the suppress flag, a plan or widget tap
+// keeps the app_open it would have had after a 20-second absence (review
+// 2026-09-17). Re-subscribed on every hand-over: one live listener, and a
+// test reset of the replay module cannot strand it.
+function watchReplayEnd(): void {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const mod = require('./launchReplay') as { onLaunchReplayEnd?: (fn: (cancelled: boolean) => void) => () => void };
+    replayEndSub?.();
+    replayEndSub = mod.onLaunchReplayEnd?.((cancelled) => {
+      replayEndSub?.();
+      replayEndSub = null;
+      const ep = replayEpisode;
+      replayEpisode = null;
+      if (!cancelled || !ep) return;
+      void decideHotStart(ep.bgAt, ep.adCaused, true);
+    }) ?? null;
+  } catch { /* no replay module in this build */ }
+}
 
 async function decideHotStart(bgAtSnap: number | null, adCaused: boolean, deferred = false): Promise<void> {
   // The ≥15-min launch replay owns this return's app_open (owner 2026-09-16):
   // the overlay shows it ON its verse scene through requestReplayAd, with this
   // episode's facts. Never fire here as well — one return, one ad. The
   // exemptions are re-applied there, so handing over drops nothing.
-  if (isLaunchReplayUpSafe()) { replayEpisode = { bgAt: bgAtSnap, adCaused }; return; }
+  if (isLaunchReplayUpSafe()) { replayEpisode = { bgAt: bgAtSnap, adCaused }; watchReplayEnd(); return; }
   // The >3-min resume cover splash owns the first ~1.9s of a long-away return
   // (swarm review 2026-08-21): firing app_open at +600ms cut the cover moment
   // in half on Android and hid it entirely on iOS. Defer the decision ONE beat

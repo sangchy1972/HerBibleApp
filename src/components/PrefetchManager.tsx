@@ -1,11 +1,13 @@
 import React, { useEffect, useRef } from 'react';
-import { InteractionManager } from 'react-native';
+import { AppState, InteractionManager } from 'react-native';
 import { useUILanguage } from '../state/UILanguageContext';
 import { useDailyVerses } from '../state/DailyVersesContext';
 import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { runAudioPrefetch, runSecondaryPrefetch } from '../services/startupPrefetch'
 import { prefetchArt } from '../services/puzzleArtCache';
+import { prefetchAllTopics, prefetchTopicPages } from '../services/topicsService';
+import { dayNumberOf, featuredTopicIds } from '../constants/topics';
 import { useQuiz } from '../state/QuizContext';
 import { puzzleView } from '../state/quizProgress';
 import { QUIZ_ART_COUNT, LAST_ART_TILES, FIRST_ART_ID, artworkAt, } from '../constants/quizArt';
@@ -42,6 +44,13 @@ const SECONDARY_DEFER_MS = 1200;
 // WAVE C (puzzle art) — after the secondary wave has had its turn; also re-runs
 // the moment a painting is finished so the next board is already on disk.
 const PUZZLE_DEFER_MS = 2600;
+// WAVE D (topic pages, owner 2026-09-16) — the home card's chips for today and
+// tomorrow once the puzzle art is on its way, then the WHOLE language set at
+// low priority (≈4 MB once per language per content version, two fetches at
+// a time, foreground only). A sweep cut short by a backgrounding resumes on
+// the next return; a completed one costs later launches a single storage read.
+const TOPICS_FEATURED_DEFER_MS = 3400;
+const TOPICS_ALL_DEFER_MS = 12_000;
 
 export default function PrefetchManager({ appReady }: { appReady: boolean }) {
   const { lang } = useUILanguage();
@@ -118,6 +127,36 @@ export default function PrefetchManager({ appReady }: { appReady: boolean }) {
     const t = setTimeout(() => { if (!cancelled) void prefetchArt(arts); }, PUZZLE_DEFER_MS);
     return () => { cancelled = true; clearTimeout(t); };
   }, [appReady, backgroundsLoaded, paintingIndex]);
+
+  // ── WAVE D: topic pages — the chips she sees, then the whole language ──────
+  const topicsDone = useRef<Set<string>>(new Set());   // languages whose sweep completed
+  useEffect(() => {
+    if (!appReady || !backgroundsLoaded) return;
+    if (topicsDone.current.has(lang)) return;
+    let cancelled = false;
+    let sweepTimer: ReturnType<typeof setTimeout> | null = null;
+    const today = dayNumberOf();
+    const featured = [...new Set([...featuredTopicIds(today), ...featuredTopicIds(today + 1)])];
+    const sweep = () => {
+      if (cancelled) return;
+      void prefetchAllTopics(lang).then(complete => { if (complete) topicsDone.current.add(lang); });
+    };
+    const t = setTimeout(() => {
+      if (cancelled) return;
+      void prefetchTopicPages(lang, featured).finally(() => {
+        if (cancelled) return;
+        sweepTimer = setTimeout(sweep, TOPICS_ALL_DEFER_MS - TOPICS_FEATURED_DEFER_MS);
+      });
+    }, TOPICS_FEATURED_DEFER_MS);
+    // Resume an interrupted sweep on the next foreground (prefetchAllTopics
+    // de-duplicates a sweep already running).
+    const sub = AppState.addEventListener('change', s => {
+      if (s !== 'active' || cancelled || topicsDone.current.has(lang)) return;
+      if (sweepTimer) clearTimeout(sweepTimer);
+      sweepTimer = setTimeout(sweep, TOPICS_ALL_DEFER_MS);
+    });
+    return () => { cancelled = true; clearTimeout(t); if (sweepTimer) clearTimeout(sweepTimer); sub.remove(); };
+  }, [appReady, backgroundsLoaded, lang]);
 
   return null;
 }

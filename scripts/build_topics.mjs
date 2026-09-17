@@ -8,7 +8,7 @@
 //
 // Outputs:
 //   src/constants/topicsIndex.ts             161 topics × 7 names + guided flag (bundled in the app)
-//   <out>/topics/v1/<lang>/<topic>.json      ONE fetch per topic page: title, intro, Q&A with
+//   <out>/topics/v<N>/<lang>/<topic>.json    ONE fetch per topic page: title, intro, Q&A with
 //                                            verse text inlined, related topics, and the
 //                                            topic's verse list (relevance-selected, canonical
 //                                            order, adjacent verses merged, ≤ MAX_VERSES)
@@ -17,7 +17,7 @@
 // language; the tag list is converted here with versification-map (MISSING → skip).
 //
 // Usage:
-//   node scripts/build_topics.mjs --work <dir> --guides <dir> --corpus <dir> --out <dir>
+//   node scripts/build_topics.mjs --work <dir> --guides <dir> --corpus <dir> --out <dir> [--version 2]
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { makeLocalRef } from './lib/local_ref.mjs';
@@ -27,6 +27,9 @@ const WORK = resolve(args.work ?? '/Users/liwencao/pd-text-corpus-work/_work/top
 const GUIDES = resolve(args.guides ?? join(WORK, 'touchpoints'));
 const CORPUS = resolve(args.corpus ?? '');
 const OUT = resolve(args.out ?? 'build/topics');
+// Path version of the CDN prefix (topics/v<N>): a re-cut after a release goes to
+// the next number together with TOPICS_CDN_BASE — never overwrite shipped keys.
+const VERSION = String(args.version ?? '1');
 const REPO = resolve(new URL('..', import.meta.url).pathname);
 if (!CORPUS || !existsSync(join(CORPUS, 'bibles'))) { console.error('need --corpus <dir containing bibles/>'); process.exit(1); }
 
@@ -162,7 +165,7 @@ const questionCounts = Object.fromEntries(guides.en.topics.map(t => [t.topic, t.
 const verseCounts = {};
 
 for (const lang of LANGS) {
-  const dir = join(OUT, 'topics', 'v1', lang);
+  const dir = join(OUT, 'topics', `v${VERSION}`, lang);
   mkdirSync(dir, { recursive: true });
   const guideByTopic = new Map(guides[lang].topics.map(t => [t.topic, t]));
   for (const t of TOPICS) {

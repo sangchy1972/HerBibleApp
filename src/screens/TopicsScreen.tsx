@@ -10,9 +10,11 @@ import { logEvent } from '../services/firebase';
 import type { RootStackScreenProps } from '../navigation/types';
 import ContentFadeIn from '../components/shared/ContentFadeIn';
 
-// All 161 topics: the 60 with question guides first, the rest below, one
-// search box over both. Chips, not rows — a topic is a word she recognises,
-// and a wall of words scans faster than a list.
+// All 161 topics under one search box. Chips, not rows — a topic is a word
+// she recognises, and a wall of words scans faster than a list. Since the
+// 2026-09-16 batch every topic has a question guide, so the "More topics"
+// card (verse-list-only topics) is empty and simply does not render; it
+// stays in the code for a future batch that adds topics faster than guides.
 export default function TopicsScreen({ navigation }: RootStackScreenProps<'Topics'>) {
   const insets = useSafeAreaInsets();
   const t = useT();

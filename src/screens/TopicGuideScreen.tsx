@@ -4,7 +4,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROSE, INK_10, TXT, TXTSUB, BG, P, CARD_RADIUS, BTN_RADIUS, FONTS } from '../constants/theme';
 import { bibleFocusFor, formatRef, topicName, type TopicPage, type TopicScripture } from '../constants/topics';
-import { loadTopicPage } from '../services/topicsService';
+import { loadTopicPage, prefetchTopicPages } from '../services/topicsService';
 import { useUILanguage } from '../state/UILanguageContext';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
@@ -32,7 +32,12 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
     setFailed(false);
     setPage(null);   // a language switch must not leave the old language's page up behind a silent failure
     loadTopicPage(lang, id)
-      .then(p => { if (alive) setPage(p); })
+      .then(p => {
+        if (!alive) return;
+        setPage(p);
+        // The related chips below must open instantly too.
+        void prefetchTopicPages(lang, p.related);
+      })
       .catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };
   }, [lang, id, attempt]);

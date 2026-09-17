@@ -7,6 +7,10 @@ const AsyncStorage = {
   setItem: async (k: string, v: string): Promise<void> => { store.set(k, v); },
   removeItem: async (k: string): Promise<void> => { store.delete(k); },
   clear: async (): Promise<void> => { store.clear(); },
+  getAllKeys: async (): Promise<string[]> => [...store.keys()],
+  multiGet: async (keys: string[]): Promise<[string, string | null][]> => keys.map(k => [k, store.has(k) ? store.get(k)! : null]),
+  multiSet: async (pairs: [string, string][]): Promise<void> => { for (const [k, v] of pairs) store.set(k, v); },
+  multiRemove: async (keys: string[]): Promise<void> => { for (const k of keys) store.delete(k); },
   /** Test helper — not part of the real API. */
   __store: store,
 };

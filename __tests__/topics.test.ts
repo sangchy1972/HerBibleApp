@@ -4,14 +4,14 @@ import { GUIDED_TOPICS, featuredTopicIds, filterTopics, formatRef, sortedTopics,
 const LANGS = ['en', 'zh-Hans', 'zh-Hant', 'de', 'fr', 'es', 'pt'] as const;
 
 describe('topics index (generated)', () => {
-  test('161 frozen ids, unique, each named in all seven languages, 90 guided', () => {
+  test('161 frozen ids, unique, each named in all seven languages, all 161 guided', () => {
     expect(TOPICS_INDEX).toHaveLength(161);
     expect(new Set(TOPICS_INDEX.map(t => t.id)).size).toBe(161);
     for (const t of TOPICS_INDEX) {
       for (const l of LANGS) expect(t.names[l]?.trim().length).toBeGreaterThan(0);
       expect(t.verses).toBeGreaterThan(0);
     }
-    expect(GUIDED_TOPICS).toHaveLength(90);
+    expect(GUIDED_TOPICS).toHaveLength(161);
     for (const g of GUIDED_TOPICS) expect(g.questions).toBeGreaterThanOrEqual(4);
     expect(GUIDED_TOPICS.map(t => t.id)).toEqual(expect.arrayContaining(['worry', 'anger', 'forgiveness', 'joy']));
   });
@@ -48,7 +48,7 @@ describe('formatRef + names', () => {
     expect(topicName('nope', 'de')).toBe('nope');
   });
   test('page urls are path-versioned per language', () => {
-    expect(topicPageUrl('zh-Hant', 'self-control')).toBe('https://verses.everlandapps.com/topics/v1/zh-Hant/self-control.json');
+    expect(topicPageUrl('zh-Hant', 'self-control')).toBe('https://verses.everlandapps.com/topics/v2/zh-Hant/self-control.json');
   });
 });
 

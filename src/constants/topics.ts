@@ -3,14 +3,16 @@
 // (topicsIndex.ts, generated); each topic PAGE is one CDN JSON per language
 // with the verse text already inlined, built by scripts/build_topics.mjs and
 // uploaded by scripts/upload_topics_r2.sh. Path-versioned: re-cut content
-// goes to /v2 together with TOPICS_CDN_BASE — never overwrite v1 keys.
+// goes to the next /vN together with TOPICS_CDN_BASE + TOPIC_PAGE_VERSION —
+// never overwrite shipped keys. v2 (2026-09-16): all 161 topics guided, 800
+// questions; v1 stays for 1.6.2–1.6.4 readers.
 import { TOPICS_INDEX, type TopicIndexEntry } from './topicsIndex';
 export { TOPICS_INDEX, type TopicIndexEntry };
 import { englishBookName, localizeBookName } from './bibleBookNames';
 import type { UILanguageCode } from '../state/UILanguageContext';
 
-export const TOPICS_CDN_BASE = 'https://verses.everlandapps.com/topics/v1';
-export const TOPIC_PAGE_VERSION = 1;
+export const TOPICS_CDN_BASE = 'https://verses.everlandapps.com/topics/v2';
+export const TOPIC_PAGE_VERSION = 2;
 
 export function topicPageUrl(lang: UILanguageCode, id: string): string {
   return `${TOPICS_CDN_BASE}/${lang}/${encodeURIComponent(id)}.json`;

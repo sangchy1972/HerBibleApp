@@ -1721,16 +1721,17 @@ now exposes its `records` read-only for this.
 The home card "I'm wondering about…" → a topic page (meaning, the five
 questions people ask, the verses the tag library gathered) → a question page
 (passages with the edition's own notes, answer, takeaway). Data contract of
-record: `docs/handoff-topic-tags-engineering.md` (161 frozen topic ids, 90
-with guides after batch 3 on 2026-09-06 — 446 questions, 4–5 per topic; KJV
-coordinates + `refs_local` per language; versification map for de/fr/es/pt).
-Guides live in `pd-text-corpus-work/_work/topic-tags/touchpoints/bundle/`
-(the previous batch kept beside it as `bundle-batch1-2`); a new batch = copy
-the 7 `topics-<lang>.json` there, rebuild, upload only the pages that changed
-(pre-fill the upload script's done-list with the unchanged ones), commit the
-regenerated index. Until 1.6.2 ships, overwriting `topics/v1` is safe — no
-reader has a cached page yet; after it ships a re-cut goes to `topics/v2` +
-`TOPIC_PAGE_VERSION` together.
+record: `docs/handoff-topic-tags-engineering.md` (161 frozen topic ids —
+ALL guided since batches 4–6 landed on 2026-09-16: 800 questions, 4–5 per
+topic, identical question ids and KJV refs in all 7 languages, `refs_local`
+per language; versification map for de/fr/es/pt). Guides live in
+`pd-text-corpus-work/_work/topic-tags/touchpoints/bundle/` (earlier batches
+kept beside it as `bundle-batch1-2` and `bundle-batch3`); a new batch = copy
+the 7 `topics-<lang>.json` + manifest there, rebuild with the NEXT
+`--version`, upload under the new prefix, bump `TOPICS_CDN_BASE` +
+`TOPIC_PAGE_VERSION` together, commit the regenerated index. Shipped prefixes
+are never overwritten (Cloudflare caches by key): `topics/v1` serves
+1.6.2–1.6.4, `topics/v2` (the 2026-09-16 cut) serves 1.6.5+.
 
 **Files**: `constants/topicsIndex.ts` (GENERATED — 161 × 7 names, bundled),
 `constants/topics.ts` (CDN url, types, `featuredTopicIds`, `formatRef`,
@@ -1740,11 +1741,15 @@ under the path version), `components/home/TouchPointsCard.tsx`,
 Tests: `__tests__/topics.test.ts`.
 
 **Build → upload**: `node scripts/build_topics.mjs --guides <7 topics-*.json>
---corpus <corpus mirror> --out <dir>` writes the index AND `<dir>/topics/v1/
-<lang>/<topic>.json` (1,127 files, ≈20 MB, avg 18 KB, max 41 KB) with verse
-TEXT inlined — a topic page is one request, never a chapter fetch. Then
-`scripts/upload_topics_r2.sh <dir>` → `herbible-verses-7languages/topics/v1/`
-(resumable). Re-cut content = `topics/v2` + `TOPICS_CDN_BASE` together.
+--corpus <corpus mirror> --out <dir> --version N` writes the index AND
+`<dir>/topics/vN/<lang>/<topic>.json` (v2: 1,127 files, ≈28.6 MB, avg 25 KB,
+max 47 KB; `noText` must be 0 — every guide ref resolved in every language)
+with verse TEXT inlined — a topic page is one request, never a chapter fetch.
+Then `PREFIX=topics/vN scripts/upload_topics_r2.sh <dir>` →
+`herbible-verses-7languages/topics/vN/` (resumable, done-list per prefix).
+The pages quote the CLASSIC editions (KJV / RVR1909 / Almeida / Luther 1912 /
+Segond 1910 / CUV) — a reader on a modern edition (§11) sees the classic text
+on topic pages; a per-edition re-cut is a follow-up, not a bug.
 
 **Rules**
 - Verse text comes from the corpus mirror at BUILD time, per language, with
@@ -1758,6 +1763,20 @@ TEXT inlined — a topic page is one request, never a chapter fetch. Then
   canonical order, adjacent verses merged into one card.
 - References are formatted on the client with the reader's book names
   (`formatRef` → `localizeBookName`), never baked into the payload.
+- **Prefetch (owner 2026-09-16: the page must be there before the tap).**
+  `services/topicsService`: `prefetchTopicPages(lang, ids)` warms a short
+  list (skips stored pages, foreground only, storage-only — the session map
+  is for the pages she is reading); `prefetchAllTopics(lang)` sweeps the
+  WHOLE language (161 × ~25 KB ≈ 4 MB, two at a time, foreground only,
+  de-duplicated per language) and stamps `topics:prefetched:v<N>:<lang>`
+  after a clean pass, so later launches cost one read; a pass cut short
+  resumes on the next foreground / launch from `getAllKeys` (once), and the
+  first sweep of a new version drops pages cached under the old one.
+  `PrefetchManager` wave D: today's + tomorrow's chips 3.4 s after the app
+  is ready, the sweep at 12 s; `TopicGuideScreen` warms a page's `related`
+  as soon as the page lands. Android AsyncStorage is 50 MB
+  (`plugins/withAsyncStorageMaxSize.js`), so the sweep fits with room.
+  Tests: `__tests__/topicsPrefetch.test.ts`.
 - Home chips = 9 GUIDED topics, the window slides 3 a day
   (`featuredTopicIds(dayNumber)`) — a chip must open a page with something
   to say. Topic ids are frozen; never rename. The card's "N topics, M

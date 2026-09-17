@@ -6,4 +6,4 @@
 set -uo pipefail
 SRC_DIR="${1:?usage: upload_lexicon_r2.sh <build-out-dir> [version]}"
 VER="${2:-1}"
-PREFIX="lexicon/v${VER}" exec "$(dirname "$0")/upload_topics_r2.sh" "$SRC_DIR"
+PREFIX="lexicon/v${VER}" exec bash "$(dirname "$0")/upload_topics_r2.sh" "$SRC_DIR"

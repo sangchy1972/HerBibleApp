@@ -38,7 +38,7 @@
 import { AppState, type AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { maybeShowInterstitial, adsOnForeground } from './ads';
-import { msSinceLastInterstitial, isInterstitialVisible } from './interstitialVisibility';
+import { msSinceLastInterstitial, isInterstitialVisible, onInterstitialVisibility } from './interstitialVisibility';
 import { peekPendingRoute } from './pendingNotifRoute';
 import type { AdPlacement } from '../constants/adPacing';
 
@@ -273,6 +273,15 @@ function isFirstOpenGateActiveSafe(): boolean {
 }
 
 // Lazy + guarded for the same jest-import-graph reason as above.
+function isLaunchReplayUpSafe(): boolean {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const mod = require('./launchReplay') as { isLaunchReplayUp?: () => boolean };
+    return mod.isLaunchReplayUp?.() ?? false;
+  } catch { return false; }
+}
+
+// Lazy + guarded for the same jest-import-graph reason as above.
 function isResumeSplashUpSafe(): boolean {
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -315,7 +324,36 @@ const HOTSTART_DECISION_DELAY_MS = 600;
 const HOTSTART_FILL_WAIT_MS = 5_000;
 let hotStartDecisionTimer: ReturnType<typeof setTimeout> | null = null;
 
+/** The hot-start rule on one episode. Consumes the store-review suppress flag
+ *  ONLY when it decided the outcome: the decision fired (flag absent/expired —
+ *  clearing is a no-op) or the flag was the one veto. A decision that dies on
+ *  its own merits — short flap, ad-caused episode, overlay entry, no episode
+ *  at all — must NOT burn a flag armed for an excursion still in flight: an
+ *  iOS control-center flap during the ~4s TestFlight fallback URL fetch was
+ *  eating the store-review protection (swarm review 2026-08-17). A flag left
+ *  armed by a handoff that never leaves still expires on its own
+ *  (HOTSTART_SUPPRESS_WINDOW_MS). Shared by the +600ms decision and the
+ *  launch replay's request so the two can never disagree. */
+function hotStartVerdict(bgAt: number | null, adCaused: boolean): boolean {
+  const base = {
+    bgAt, now: Date.now(), adCausedBg: adCaused,
+    overlayEntry: msSinceOverlayTap() < OVERLAY_ENTRY_GRACE_MS,
+  };
+  const fire = shouldFireHotStart({ ...base, suppressedUntil: hotStartSuppressedUntil });
+  if (fire || shouldFireHotStart({ ...base, suppressedUntil: 0 })) hotStartSuppressedUntil = 0;
+  return fire;
+}
+
+// The episode decideHotStart handed to the launch replay (services/launchReplay):
+// the overlay asks for its ad later, with THESE facts, through requestReplayAd.
+let replayEpisode: { bgAt: number | null; adCaused: boolean } | null = null;
+
 async function decideHotStart(bgAtSnap: number | null, adCaused: boolean, deferred = false): Promise<void> {
+  // The ≥15-min launch replay owns this return's app_open (owner 2026-09-16):
+  // the overlay shows it ON its verse scene through requestReplayAd, with this
+  // episode's facts. Never fire here as well — one return, one ad. The
+  // exemptions are re-applied there, so handing over drops nothing.
+  if (isLaunchReplayUpSafe()) { replayEpisode = { bgAt: bgAtSnap, adCaused }; return; }
   // The >3-min resume cover splash owns the first ~1.9s of a long-away return
   // (swarm review 2026-08-21): firing app_open at +600ms cut the cover moment
   // in half on Android and hid it entirely on iOS. Defer the decision ONE beat
@@ -344,28 +382,58 @@ async function decideHotStart(bgAtSnap: number | null, adCaused: boolean, deferr
   if (isFirstOpenGateActiveSafe()) return;
   if (bgAtSnap != null && (await peekPendingRoute()) != null) return;
 
-  const suppressedUntil = hotStartSuppressedUntil;
   // NO day gate (owner 2026-08-08): a hot start monetizes from day 0. The
   // interval floor, the foreground check and the remove-ads flag all still
   // apply inside maybeShowInterstitial, and a first-open session can't reach
   // here at all — bgAt is only set once the app has actually backgrounded.
-  const base = {
-    bgAt: bgAtSnap, now: Date.now(), adCausedBg: adCaused,
-    overlayEntry: msSinceOverlayTap() < OVERLAY_ENTRY_GRACE_MS,
-  };
-  const fire = shouldFireHotStart({ ...base, suppressedUntil });
-  // Consume the suppress flag ONLY when it decided the outcome: the decision
-  // fired (flag absent/expired — clearing is a no-op) or the flag was the one
-  // veto. A decision that dies on its own merits — short flap, ad-caused
-  // episode, overlay entry, no episode at all — must NOT burn a flag armed
-  // for an excursion still in flight: an iOS control-center flap during the
-  // ~4s TestFlight fallback URL fetch was eating the store-review protection
-  // (swarm review 2026-08-17). A flag left armed by a handoff that never
-  // leaves still expires on its own (HOTSTART_SUPPRESS_WINDOW_MS).
-  if (fire || shouldFireHotStart({ ...base, suppressedUntil: 0 })) {
-    hotStartSuppressedUntil = 0;
+  if (hotStartVerdict(bgAtSnap, adCaused)) {
+    maybeShowInterstitial('app_open', { waitForFillMs: HOTSTART_FILL_WAIT_MS });
   }
-  if (fire) maybeShowInterstitial('app_open', { waitForFillMs: HOTSTART_FILL_WAIT_MS });
+}
+
+// ── The launch replay's ad (owner 2026-09-16) ────────────────────────────────
+// How long the replay's opportunity waits for the fill adsOnForeground()
+// requested at 'active'. The overlay asks ~2.75 s after 'active' (brand card
+// 2 s + the verse scene's rise), so the window reaches ~5.9 s after 'active'
+// — where nearly every fill has landed — while a no-inventory return leaves
+// the loading screen only ~1.5 s later than the cold start would.
+export const REPLAY_FILL_WAIT_MS = 2_500;
+// A fill that lands at the very end of the window still needs a beat to
+// present before the visibility flag flips.
+const REPLAY_SHOW_SLACK_MS = 600;
+
+/**
+ * LoadingOverlay (mode='resume'), once its verse scene is on screen: show the
+ * hot-start interstitial ON the loading screen. Same vetoes as decideHotStart
+ * — the notification stash, the overlay-card grace, the store-review
+ * suppression — applied to the episode decideHotStart handed over. Resolves
+ * 'shown' the moment an interstitial presents and 'skipped' when nothing did
+ * inside the window; the overlay waits for the close itself.
+ */
+export async function requestReplayAd(): Promise<'shown' | 'skipped'> {
+  const ep = replayEpisode;
+  replayEpisode = null;
+  if (!ep || !isLaunchReplayUpSafe()) return 'skipped';
+  if (await peekPendingRoute()) return 'skipped';
+  if (!hotStartVerdict(ep.bgAt, ep.adCaused) || isInterstitialVisible()) return 'skipped';
+  return new Promise(resolve => {
+    let done = false;
+    let off: () => void = () => {};
+    let tm: ReturnType<typeof setTimeout> | null = null;
+    const finish = (r: 'shown' | 'skipped') => {
+      if (done) return;
+      done = true;
+      off();
+      if (tm) clearTimeout(tm);
+      resolve(r);
+    };
+    off = onInterstitialVisibility(v => { if (v) finish('shown'); });
+    tm = setTimeout(() => finish('skipped'), REPLAY_FILL_WAIT_MS + REPLAY_SHOW_SLACK_MS);
+    maybeShowInterstitial('app_open', { waitForFillMs: REPLAY_FILL_WAIT_MS });
+    // The simple path and the engine present synchronously when a fill is
+    // already cached — the flag is up before the subscription could see a flip.
+    if (isInterstitialVisible()) finish('shown');
+  });
 }
 
 function onAppState(next: AppStateStatus): void {

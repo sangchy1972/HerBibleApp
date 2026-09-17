@@ -94,6 +94,7 @@ import DeepLinkHandler from './src/navigation/DeepLinkHandler';
 import PrefetchManager from './src/components/PrefetchManager';
 import WidgetSync from './src/components/WidgetSync';
 import LoadingOverlay from './src/components/LoadingOverlay';
+import { installLaunchReplay, setLaunchReplayHandler } from './src/services/launchReplay';
 import { applyMixAudioMode } from './src/services/audioSession';
 import { initFirebase, logScreenView, setCrashScreen } from './src/services/firebase';
 import { setAppRemountHandler, initCloudBackup } from './src/services/cloudBackup';
@@ -247,6 +248,22 @@ export default function App() {
   // Stable callback so LoadingOverlay's timers/effects don't reset on every
   // re-render (an inline arrow would churn its 6s safety-cap effect).
   const hideLoading = React.useCallback(() => setLoadingDone(true), []);
+  // The long-away launch replay (owner 2026-09-16, services/launchReplay): a
+  // return after ≥15 min in the background starts from the loading screen
+  // again — the SAME overlay, remounted (fresh key) in mode='resume', which
+  // shows the hot-start ad on its verse scene. `replay` never flips back: after
+  // the cold start every later mount is a replay.
+  const [overlayEpoch, setOverlayEpoch] = React.useState(0);
+  const [replay, setReplay] = React.useState(false);
+  React.useEffect(() => {
+    setLaunchReplayHandler(() => {
+      setReplay(true);
+      setOverlayEpoch(e => e + 1);
+      setLoadingDone(false);
+    });
+    installLaunchReplay();
+    return () => setLaunchReplayHandler(null);
+  }, []);
   // The launch overlay is pointerEvents="none", so a prompt granted underneath it
   // is invisible-but-live. Report its state to the prompt-surface gate.
   React.useEffect(() => { setLaunchOverlayUp(!loadingDone); }, [loadingDone]);
@@ -476,7 +493,12 @@ export default function App() {
                                               overlay above everything; hides once
                                               the nav is ready + the 2s floor passes. */}
                                           {!loadingDone && (
-                                            <LoadingOverlay appReady={appReady} onHide={hideLoading} />
+                                            <LoadingOverlay
+                                              key={overlayEpoch}
+                                              mode={replay ? 'resume' : 'launch'}
+                                              appReady={appReady}
+                                              onHide={hideLoading}
+                                            />
                                           )}
                                         </NavigationContainer>
                                         </QuizPromoProvider>

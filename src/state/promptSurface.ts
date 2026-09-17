@@ -62,6 +62,9 @@ export function setLaunchOverlayUp(v: boolean): void {
   launchUp = v;
   notify();
 }
+/** Read by services/launchReplay: a return while the cold-start overlay (or a
+ *  replay) is still up must not start another replay. */
+export function isLaunchOverlayUp(): boolean { return launchUp; }
 
 // The >3-min resume cover splash (ResumeCoverSplash). A dedicated flag, NOT
 // folded into promptSurfaceQuiet's sheetDepth alone, because adFrequency's

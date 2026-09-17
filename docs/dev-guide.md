@@ -363,7 +363,7 @@ tree out mid-session.
 |---|---|
 | `moodCheckIn` | daily, 8 h re-ask window, opens 1.8 s after mount |
 | `streakDaily` | full-screen ritual, FIRST open of each local day, only while `currentStreak ≥ 1` (day-1 users → streak guide owns that moment; broken-streak users are spared the big "0"); `ignoresBudget`; back key = Continue. Keys everything off the CONSECUTIVE streak — StreakScreen keys off lifetime `totalComplete`; the two share the level ladder (`constants/streakLevels`) on purpose and must NOT be "unified" |
-| `resumeReminders` | the >3-min-away **resume ritual** (owner 2026-08-21, `ResumeRitualHost`): a ~1.9s replay of the launch cover (`ResumeCoverSplash` — SAME photo/line via `peekRotation`, registers `useSheetSurface` + `setResumeSplashUp`; adFrequency defers the app_open decision one beat past it so the cover isn't cut at 600ms), then — notification-less users only — the standalone `RemindersOffScreen` pitch. Splash skips: ad-caused episodes, overlay-card entries (15s), stashed notification routes (`peekPendingRoute`), cold starts. Pitch bounds (swarm r2): **once per app-day** (makes the skip-copy's "again tomorrow" literally true; owner can lift via `PITCH_YMD_KEY`), skipped when the FollowHim gate owns the window, queued request self-releases after 30s un-granted (never a cold pop later). CTA: `canAskAgain` snapshotted BEFORE the request — soft deny closes quietly; only hard-denied goes to system settings, with `suppressNextHotStart()` so the return is ad-free |
+| `resumeReminders` | the >3-min-away **resume ritual** (owner 2026-08-21, `ResumeRitualHost`): a ~1.9s replay of the launch cover (`ResumeCoverSplash` — SAME photo/line via `peekRotation`, registers `useSheetSurface` + `setResumeSplashUp`; adFrequency defers the app_open decision one beat past it so the cover isn't cut at 600ms), then — notification-less users only — the standalone `RemindersOffScreen` pitch. Splash skips: ad-caused episodes, overlay-card entries (15s), stashed notification routes (`peekPendingRoute`), cold starts. Pitch bounds (swarm r2): **once per app-day** (makes the skip-copy's "again tomorrow" literally true; owner can lift via `PITCH_YMD_KEY`), skipped when the FollowHim gate owns the window, queued request self-releases after 30s un-granted (never a cold pop later). CTA: `canAskAgain` snapshotted BEFORE the request — soft deny closes quietly; only hard-denied goes to system settings, with `suppressNextHotStart()` so the return is ad-free **≥ 15 min away (2026-09-16)**: the launch replay (`services/launchReplay`, the same `LoadingOverlay` in `mode='resume'`) owns the cover moment and the ad; this host skips its cover splash and queues the pitch on `onLaunchReplayEnd` (nothing after a cancelled replay) |
 | `login` | one-time triggers (`first_highlight`, `day1`) + a global 1-per-3-days cap; arms 3 s after boot |
 | `setReminderTime` | first ask ~20 h after becoming eligible, then **once per local calendar day** (owner: the old escalating gap was too long); disappears when permission is granted |
 | `widgetInstall` | from day 1, needs **≥ 1** core feature used (`FEATURES_REQUIRED = 0`, strictly greater); repeats daily; after 3 unacted asks backs off to every 3 days; silent once `WIDGET_PRESENT_KEY` exists |
@@ -427,7 +427,7 @@ Next-Gen" emails are marketing aimed at native Android apps, not at us.
 | `nav` | every 3rd qualifying transition, **day ≥ 3 only**. A run of consecutive tab↔tab switches collapses to +1. Flow/utility screens never count and never trigger (`EXCLUDED` in `adFrequency.ts`) |
 | `nav_churn` | **more than 5** screen switches **and** ≥ 60 s since an ad actually presented (owner 2026-08-09). Counts **every** switch — no tab-run collapsing, **no day gate**. Fires on the transition that crosses the threshold |
 | `first_open_loading` | **first-open loading-ad gate** (owner 2026-08-22, `services/firstOpenAdGate.ts`, 10 unit tests): a brand-new user's LoadingOverlay HOLDS until the GMA SDK initialized and the first-open interstitial resolved — goal: one ad DURING loading. Shows through `maybeShowOnboardingInterstitial` (same once-latch as the onboarding flow — never double-fires; the flow's own step-transition attempts stay as catch-up). Exits: fill→shown→ad-close; real no-fill→**3s grace** (a late fill inside it still shows); NETWORK error→a house-styled centered dialog (white card, Try-again rose pill — the button re-kicks the iOS unit; automatic retries continue) and an unbounded hold (the engine retries forever; the iOS onboarding unit's 3× retry cap is LIFTED while the gate is active — swarm: capped retries made iOS a dead end); 12s silent watchdog for a stalled init/ATT. The overlay's 11s cap is suspended while the gate holds; the hot-start decision defers to an active gate (back-to-back double-interstitial race); a purchaser hydrating late releases on the next 400ms poll; the Android 6s init-deferral exemption widened from install-day to **onboarding-incomplete**. Progress bar persists into stage 2 (bottom) with "This process may contain ads." ⚠️ Play policy: an interstitial over the app's own loading screen sits near AdMob's ads-at-launch guidance — owner-decided risk, same family as `app_open`; do not re-open. |
-| `app_open` | hot start after ≥ 15 s backgrounded, **every user from day 0** (owner 2026-08-08). `suppressNextHotStart()` exempts the store-review excursion for 10 min — and, since 2026-08-17, **any notification/widget tap that routes into PrayerFlow** (`suppressHotStartIfPrayer` in DeepLinkHandler, all three arrival paths): she answered our own reminder to pray, so the ad waits for the `prayer_end` PrayerFlow already fires on completion. To make that suppression win the warm-tap race ('active' fires before the notification listeners deliver), the decision now runs **600 ms after 'active'** (`HOTSTART_DECISION_DELAY_MS`; timer cancelled on re-backgrounding, suppress flag consumed at decision time, foreground re-checked at fire time). Overlay-card entries have their own veto (`overlayEntry`, native tap stamp). **A backgrounding caused by our own interstitial never counts** (fix 2026-08-14): on Android showing an ad backgrounds the app and closing it foregrounds it, so a ≥30s creative chained `app_open` off every ad close — "three ads in a row after night prayer". The cause is stamped at 'background' time (`bgCausedByAd`), because at 'active' time CLOSED has already cleared the visibility flag. Rule is the pure `shouldFireHotStart()`, 5 tests |
+| `app_open` | hot start after ≥ 15 s backgrounded, **every user from day 0** (owner 2026-08-08). `suppressNextHotStart()` exempts the store-review excursion for 10 min — and, since 2026-08-17, **any notification/widget tap that routes into PrayerFlow** (`suppressHotStartIfPrayer` in DeepLinkHandler, all three arrival paths): she answered our own reminder to pray, so the ad waits for the `prayer_end` PrayerFlow already fires on completion. To make that suppression win the warm-tap race ('active' fires before the notification listeners deliver), the decision now runs **600 ms after 'active'** (`HOTSTART_DECISION_DELAY_MS`; timer cancelled on re-backgrounding, suppress flag consumed at decision time, foreground re-checked at fire time). Overlay-card entries have their own veto (`overlayEntry`, native tap stamp). **A backgrounding caused by our own interstitial never counts** (fix 2026-08-14): on Android showing an ad backgrounds the app and closing it foregrounds it, so a ≥30s creative chained `app_open` off every ad close — "three ads in a row after night prayer". The cause is stamped at 'background' time (`bgCausedByAd`), because at 'active' time CLOSED has already cleared the visibility flag. Rule is the pure `shouldFireHotStart()`, 5 tests **≥ 15 min away → the launch replay owns it** (owner 2026-09-16, `services/launchReplay`): the return remounts `LoadingOverlay` in `mode='resume'` and the same `app_open` is shown ON its verse scene through `requestReplayAd()`; `decideHotStart` hands the episode over instead of firing — one return, one ad. See *The ≥15-min return replays the launch screen* below |
 | `quiz_retry` | every tap of "Try those again", **uncapped** by design, 400 ms delay |
 
 Why two nav rules and not one tuned rule: `nav`'s tab-run collapse means pure
@@ -467,6 +467,52 @@ fixed, both rules now:
   (foreground check + interval floor still apply). Natural breaks (Amen, plan
   day, quiz) never wait — she has moved on by the time a late fill lands.
   `__tests__/adEngineHotStartWait.test.ts` pins both behaviours.
+
+### The ≥15-min return replays the launch screen, ad on it (2026-09-16)
+
+Owner: "when she has not looked at the app for 15 minutes, coming back starts
+from the very first loading screen again — and that loading screen must show
+an ad. The ad meets her at the door, before she is in the middle of anything."
+Rules, all pinned by `__tests__/launchReplay.test.ts` (15 cases) and
+`__tests__/adFrequencyReplayAd.test.ts` (6):
+- **One decision point: `services/launchReplay.ts`.** One AppState listener,
+  the pure `shouldReplayLaunch()` (≥ `REPLAY_AWAY_MS` = 15 min from the FIRST
+  'inactive'/'background' of the episode), one flag `isLaunchReplayUp()`.
+  App.tsx registers the handler that remounts `LoadingOverlay` (fresh `key`,
+  `mode='resume'`); the flag never rises without a handler.
+- **Same exemptions as the hot-start ad and the cover splash**: an episode our
+  own interstitial caused, an overlay-card entry (15 s grace), a return while
+  the cold-start overlay (or a replay) is still up. A notification / deep-link
+  tap is delivered AFTER 'active', so the overlay itself bails out one beat
+  later (`REPLAY_BAIL_BEAT_MS` 600 ms, reading `resumeSplashSuppressed()` +
+  the PRAY stash) with a 220 ms fade — no ad, no pitch, `launchReplayEnded(true)`.
+- **The replay is the cold-start overlay, not a sibling.** Every resume-only
+  branch in `LoadingOverlay` is guarded by `mode === 'resume'`; the launch
+  timeline is byte-for-byte the same. Resume differences: `pointerEvents='auto'`
+  until the fade begins (the app underneath is LIVE — the swallow that was a
+  bug on the cold start is the feature here), hardware BACK swallowed, no
+  first-run progress bar, `advanceRotation()` still burns (she sees the next
+  line/photo), and the dismiss is owned by the ad effect.
+- **The ad, on the verse scene.** `adsOnForeground()` still requests fills at
+  'active'. At +600 ms `decideHotStart` sees the flag, stores the episode in
+  `replayEpisode` and returns. The overlay asks at stage-2 + `RISE_MS`
+  (~2.75 s): `requestReplayAd()` re-applies the vetoes on that episode
+  (stash, overlay grace, store-review suppression via the shared
+  `hotStartVerdict()`), calls `maybeShowInterstitial('app_open', { waitForFillMs:
+  REPLAY_FILL_WAIT_MS })` (2.5 s) and resolves `'shown'` on the visibility flip
+  or `'skipped'` after the window + 600 ms slack. Shown → the overlay holds
+  under the ad, settles 500 ms after CLOSED, fades. Skipped → leaves at the
+  normal stage-2 dwell (a no-inventory return is ~1.5 s longer than a cold
+  start). The resume safety cap (10 s) re-arms while an ad is visible — never
+  hide out from under the ad.
+- **3–15 min is unchanged**: `ResumeRitualHost` still shows the ~1.9 s cover
+  splash. For a replay-owned return it computes the SAME pure rule on the same
+  inputs (so listener order can't make the two disagree), skips the cover, and
+  queues the reminders pitch on `onLaunchReplayEnd` (not after a cancelled one).
+- **15 s – 15 min is unchanged**: the settled `app_open` at +600 ms over the
+  home screen. iOS-US (`usOnShowOpportunity`) has no fill wait, so its replay
+  ad shows only when something is already cached — same as its hot start.
+- Analytics: `resume_replay { ad: shown|skipped|cancelled, away_s }`.
 
 ### Settled — do not re-open
 - The `app_open` hot-start interstitial **stays**. Audits will keep flagging it under

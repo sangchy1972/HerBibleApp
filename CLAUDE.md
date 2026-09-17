@@ -80,6 +80,8 @@ runbook says WHY, which is the part that stops the mistake recurring.
   returning shows an interstitial (`services/adFrequency.ts`, day ≥ 3 users).
   Audits will keep flagging it under Play's Disruptive Ads policy. The owner has
   decided; the risk is understood and accepted. Do not raise it again.
+  Backgrounded ≥15 min: the return replays the launch loading screen and the
+  same ad shows ON it (`services/launchReplay.ts`, owner 2026-09-16).
 - **The `quiz_retry` interstitial is UNCAPPED.** Every tap of "Try those again"
   fires one, throttled only by the global 60s `MIN_INTERVAL_MS`. More wrong
   answers is intended to mean more impressions. Do not add a per-visit or

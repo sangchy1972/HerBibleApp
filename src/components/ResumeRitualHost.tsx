@@ -10,8 +10,9 @@ import { NUDGE_PRIORITY } from '../state/nudgePriority';
 import { useNotifications } from '../state/NotificationsContext';
 import { useReminderInterstitial } from '../state/ReminderInterstitialContext';
 import { isInterstitialVisible } from '../services/interstitialVisibility';
-import { setResumeSplashUp, resumeSplashSuppressed } from '../state/promptSurface';
+import { setResumeSplashUp, resumeSplashSuppressed, isLaunchOverlayUp } from '../state/promptSurface';
 import { suppressNextHotStart } from '../services/adFrequency';
+import { shouldReplayLaunch, onLaunchReplayEnd } from '../services/launchReplay';
 import { peekPendingRoute } from '../services/pendingNotifRoute';
 import { logEvent } from '../services/firebase';
 
@@ -32,7 +33,11 @@ import { logEvent } from '../services/firebase';
 //   • a notification-tap entry with a stashed route (peekPendingRoute — the
 //     prayer flow she asked for opens unobscured; same source adFrequency's
 //     ad veto reads),
-//   • a cold start (bgAt is null; the real LoadingOverlay owns that moment).
+//   • a cold start (bgAt is null; the real LoadingOverlay owns that moment),
+//   • a ≥15-min return (owner 2026-09-16): the launch replay (services/
+//     launchReplay — the SAME LoadingOverlay, remounted) owns that cover
+//     moment and shows the hot-start ad on it; this host only queues the
+//     reminders pitch once the replay ends. 3–15 min keeps the cover splash.
 //
 // The pitch is additionally bounded (swarm r2): once per app-day — which also
 // makes the screen's own "we'll ask again tomorrow" skip-copy TRUE — skipped
@@ -70,6 +75,9 @@ export default function ResumeRitualHost() {
   const gateRef = useRef(reminderGate.shouldShow);
   gateRef.current = reminderGate.shouldShow;
   const busyRef = useRef(false);
+  // A ≥15-min return handed its cover moment to the launch replay; the pitch
+  // follows the replay instead of the cover splash.
+  const pitchAfterReplayRef = useRef(false);
 
   useEffect(() => {
     let bgAt: number | null = null;
@@ -85,13 +93,23 @@ export default function ResumeRitualHost() {
         return;
       }
       if (s !== 'active') return;
-      const away = bgAt == null ? 0 : Date.now() - bgAt;
+      const now = Date.now();
+      const since = bgAt;
+      const away = since == null ? 0 : now - since;
       const wasAdCaused = adCaused;
       bgAt = null;
       adCaused = false;
       if (wasAdCaused) return;
+      const overlayEntry = msSinceOverlayTap() < OVERLAY_ENTRY_GRACE_MS;
+      // Same pure rule, same inputs as services/launchReplay's own listener,
+      // so the two can never disagree about who owns this return — whichever
+      // of the two AppState listeners runs first.
+      if (shouldReplayLaunch({ bgAt: since, now, adCausedBg: false, overlayEntry, launchUp: isLaunchOverlayUp() })) {
+        pitchAfterReplayRef.current = true;
+        return;
+      }
       if (away < AWAY_THRESHOLD_MS) return;
-      if (msSinceOverlayTap() < OVERLAY_ENTRY_GRACE_MS) return;
+      if (overlayEntry) return;
       // Claim the surface SYNCHRONOUSLY: the coordinator's same-tick
       // arbitration (streakDaily) and the ad's +600ms sample both read this
       // flag, and the splash component itself mounts too late to win either
@@ -123,6 +141,15 @@ export default function ResumeRitualHost() {
   // Splash finished → for a notification-less user, queue the pitch through
   // the coordinator — unless today already had one, or the FollowHim gate
   // (a coordinator-EXTERNAL notif-off fullscreen) is about to own this window.
+  // The launch replay's end takes the same road; a replay CANCELLED for a
+  // destination she chose (notification / deep-link tap) queues nothing, the
+  // same as the cover splash's own bail-out.
+  const onSplashHideRef = useRef<() => void>(() => {});
+  useEffect(() => onLaunchReplayEnd((cancelled) => {
+    if (!pitchAfterReplayRef.current) return;
+    pitchAfterReplayRef.current = false;
+    if (!cancelled) onSplashHideRef.current();
+  }), []);
   const onSplashHide = () => {
     setSplash(false);
     if (grantedRef.current || gateRef.current) return;
@@ -140,6 +167,7 @@ export default function ResumeRitualHost() {
       }, PITCH_TTL_MS);
     })();
   };
+  onSplashHideRef.current = onSplashHide;
 
   const active = coord.isActive('resumeReminders');
   const activeRef = useRef(active);

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, ImageBackground, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
+import { View, Text, ImageBackground, StyleSheet, Dimensions, TouchableOpacity, BackHandler } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withDelay, runOnJS, Easing, interpolateColor,
@@ -16,6 +16,12 @@ import { LOADING_IMAGE_FILES } from '../constants/loadingImages';
 import {
   advanceRotation, lineIndexFor, imageFileFor, cachedLoadingImage, warmLoadingPool,
 } from '../services/loadingCache';
+import { requestReplayAd } from '../services/adFrequency';
+import { launchReplayEnded, lastReplayAwayMs } from '../services/launchReplay';
+import { isInterstitialVisible, onInterstitialVisibility } from '../services/interstitialVisibility';
+import { peekPendingRoute } from '../services/pendingNotifRoute';
+import { resumeSplashSuppressed } from '../state/promptSurface';
+import { logEvent } from '../services/firebase';
 
 const { height } = Dimensions.get('window');
 // The SAME asset + size the native splash shows (app.json expo-splash-screen:
@@ -97,6 +103,18 @@ const BRAND_MIN_MS = 2000;      // brand-card floor (per user 2026-07-18: → 2s
 const CONTENT_HOLD_MS = 2400;  // stage-2 dwell (4000 → 3000 → 2400, owner 2026-09-06: get her in faster)
 const MAX_VISIBLE_MS = 11000;  // hard safety cap — never hang the launch
 
+// ── Resume replay (owner 2026-09-16, services/launchReplay) ─────────────────
+// A return after ≥15 min away remounts this overlay in mode='resume': the SAME
+// brand card → verse scene, but it BLOCKS touches (the app underneath is live),
+// swallows BACK, and the hot-start interstitial is shown ON the verse scene —
+// the overlay leaves only once that ad has closed. Everything below is
+// resume-only; the cold-start machinery above is untouched.
+const REPLAY_BAIL_BEAT_MS = 600;      // notification / deep-link taps deliver AFTER 'active'
+const REPLAY_AD_DELAY_MS = RISE_MS;   // ask once the brand has docked and the photo is in
+const REPLAY_SETTLE_MS = 500;         // the verse scene after the ad closes, then the fade
+const REPLAY_MAX_VISIBLE_MS = 10000;  // safety cap; re-armed while an ad is on screen
+const CANCEL_FADE_MS = 220;           // bail-out for a destination she chose
+
 // English ordinal suffix ("July 17th"); other locales use their own date format.
 function enOrdinal(d: number): string {
   if (d >= 11 && d <= 13) return `${d}th`;
@@ -130,9 +148,13 @@ interface Props {
   appReady: boolean;
   /** Called after the overlay finishes fading out. */
   onHide: () => void;
+  /** 'launch' (default): the cold start. 'resume': the ≥15-min-away replay —
+   *  see the constants block above and services/launchReplay. */
+  mode?: 'launch' | 'resume';
 }
 
-export default function LoadingOverlay({ appReady, onHide }: Props) {
+export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Props) {
+  const resume = mode === 'resume';
   const { lang } = useUILanguage();
   const t = useT();
   const reminder = useReminderInterstitial();
@@ -143,6 +165,10 @@ export default function LoadingOverlay({ appReady, onHide }: Props) {
   const [rot, setRot] = useState<number | null>(null);
   const [brandElapsed, setBrandElapsed] = useState(false);
   const [imgBroken, setImgBroken] = useState(false);
+  // State twin of hidingRef: the resume replay's touch block and BACK swallow
+  // must lift the moment the fade begins, which needs a render.
+  const [hiding, setHiding] = useState(false);
+  const cancelledRef = useRef(false);
 
   const opacity = useSharedValue(1);          // whole-overlay fade at the very end
   const hidingRef = useRef(false);
@@ -235,7 +261,7 @@ export default function LoadingOverlay({ appReady, onHide }: Props) {
   // start. The app-ready wait now lives on the DISMISS side instead — the user
   // watches the verse scene (not a static logo) while the app finishes loading.
   useEffect(() => {
-    if (phase !== 'brand' || !brandElapsed || !contentReady) return;
+    if (phase !== 'brand' || !brandElapsed || !contentReady || hidingRef.current) return;
     setPhase('content');
     contentStartRef.current = Date.now();
     const soft = Easing.out(Easing.cubic);
@@ -253,10 +279,14 @@ export default function LoadingOverlay({ appReady, onHide }: Props) {
 
   // Single-shot fade-out → onHide. Guarded so the dismiss effect and the safety
   // cap can't restart the animation or call onHide twice.
-  const fadeOut = useCallback(() => {
+  const fadeOut = useCallback((duration = 700) => {
     if (hidingRef.current) return;
     hidingRef.current = true;
-    opacity.value = withTiming(0, { duration: 700, easing: Easing.in(Easing.quad) }, (fin) => {
+    setHiding(true);
+    // The replay's flag comes down as the fade begins; the reminders pitch it
+    // may queue is coordinator-gated behind the launch-overlay surface anyway.
+    if (resume) launchReplayEnded(cancelledRef.current);
+    opacity.value = withTiming(0, { duration, easing: Easing.in(Easing.quad) }, (fin) => {
       if (fin) runOnJS(onHide)();
     });
     // Belt to the animation's braces. `hidingRef` makes this function single-shot,
@@ -265,8 +295,8 @@ export default function LoadingOverlay({ appReady, onHide }: Props) {
     // `loadingDone` stays false, setLaunchOverlayUp(true) is never cleared and
     // promptSurfaceSafe() refuses every blocking prompt for the whole session.
     // onHide is an idempotent setState, so calling it twice is free.
-    setTimeout(onHide, 900);
-  }, [opacity, onHide]);
+    setTimeout(onHide, duration + 200);
+  }, [opacity, onHide, resume]);
 
   // Stage 2 → app: play the verse for at least CONTENT_HOLD_MS, then leave — but
   // never dismiss INTO a half-built app, so also wait for `contextsReady`. On a
@@ -274,19 +304,101 @@ export default function LoadingOverlay({ appReady, onHide }: Props) {
   // the verse a beat longer is far nicer than the pink logo. The dwell is counted
   // from when stage 2 actually began, so a slow-to-ready app adds no extra time
   // beyond what it genuinely needs. MAX_VISIBLE_MS still hard-caps everything.
+  // (Resume replay: the ad effect below owns the dismiss instead.)
   useEffect(() => {
-    if (phase !== 'content' || !contextsReady) return;
+    if (resume || phase !== 'content' || !contextsReady) return;
     const started = contentStartRef.current ?? Date.now();
     const remaining = Math.max(0, CONTENT_HOLD_MS - (Date.now() - started));
     const tm = setTimeout(fadeOut, remaining);
     return () => clearTimeout(tm);
-  }, [phase, contextsReady, fadeOut]);
+  }, [resume, phase, contextsReady, fadeOut]);
 
   // Hard safety cap — force away even if something never signals ready.
   useEffect(() => {
+    if (resume) return;
     const cap = setTimeout(fadeOut, MAX_VISIBLE_MS);
     return () => clearTimeout(cap);
-  }, [fadeOut]);
+  }, [resume, fadeOut]);
+
+  // ── Resume replay only ──────────────────────────────────────────────────
+  // The app underneath is LIVE: hardware BACK would act on the covered stack.
+  useEffect(() => {
+    if (!resume) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => !hidingRef.current);
+    return () => back.remove();
+  }, [resume]);
+
+  // Bail out for a destination she chose. A notification / deep-link tap is
+  // delivered AFTER 'active' (the same beat the cover splash and the hot-start
+  // ad take); DeepLinkHandler's resetTo stamps suppressResumeSplash when it
+  // routes, and the background PRAY stash is read directly. A cancelled replay
+  // shows no ad and queues no pitch (launchReplayEnded(true) via fadeOut).
+  useEffect(() => {
+    if (!resume) return;
+    let live = true;
+    const beat = setTimeout(() => {
+      void (async () => {
+        let chosen = resumeSplashSuppressed();
+        if (!chosen) { try { chosen = (await peekPendingRoute()) != null; } catch { chosen = false; } }
+        if (!live || !chosen || hidingRef.current) return;
+        cancelledRef.current = true;
+        logEvent('resume_replay', { ad: 'cancelled', away_s: String(Math.round(lastReplayAwayMs() / 1000)) });
+        fadeOut(CANCEL_FADE_MS);
+      })();
+    }, REPLAY_BAIL_BEAT_MS);
+    return () => { live = false; clearTimeout(beat); };
+  }, [resume, fadeOut]);
+
+  // The ad, ON the verse scene: ask once the brand has docked and the photo is
+  // in, ride the fill adsOnForeground() requested at 'active', hold under the
+  // ad, settle for a beat after it closes, then leave. No ad (nothing filled,
+  // ad-free, floor, veto) → leave at the normal stage-2 dwell.
+  useEffect(() => {
+    if (!resume || phase !== 'content' || !contextsReady) return;
+    let live = true;
+    let offAd: () => void = () => {};
+    let tm: ReturnType<typeof setTimeout> | null = null;
+    const leave = (ad: 'shown' | 'skipped') => {
+      if (!live || hidingRef.current) return;
+      logEvent('resume_replay', { ad, away_s: String(Math.round(lastReplayAwayMs() / 1000)) });
+      fadeOut();
+    };
+    tm = setTimeout(() => {
+      void requestReplayAd().then((outcome) => {
+        if (!live) return;
+        if (outcome !== 'shown') {
+          const started = contentStartRef.current ?? Date.now();
+          tm = setTimeout(() => leave('skipped'), Math.max(0, CONTENT_HOLD_MS - (Date.now() - started)));
+          return;
+        }
+        const closed = () => { offAd(); tm = setTimeout(() => leave('shown'), REPLAY_SETTLE_MS); };
+        // interstitialVisibility's own 45 s failsafe bounds a CLOSED that never arrives.
+        if (!isInterstitialVisible()) { closed(); return; }
+        offAd = onInterstitialVisibility((v) => { if (!v) closed(); });
+      });
+    }, REPLAY_AD_DELAY_MS);
+    return () => { live = false; offAd(); if (tm) clearTimeout(tm); };
+  }, [resume, phase, contextsReady, fadeOut]);
+
+  // Safety cap — but never out from under an ad: the ad closing is what ends a
+  // replay, and hiding beneath it would drop her on the home screen unannounced.
+  useEffect(() => {
+    if (!resume) return;
+    let tm: ReturnType<typeof setTimeout>;
+    const cap = () => {
+      if (isInterstitialVisible()) { tm = setTimeout(cap, 5000); return; }
+      fadeOut();
+    };
+    tm = setTimeout(cap, REPLAY_MAX_VISIBLE_MS);
+    return () => clearTimeout(tm);
+  }, [resume, fadeOut]);
+
+  // Whichever way this instance goes (tree remount, cancel, cap), the flag
+  // adFrequency and ResumeRitualHost read comes down with it.
+  useEffect(() => {
+    if (!resume) return;
+    return () => launchReplayEnded(cancelledRef.current);
+  }, [resume]);
 
   // Stage-2 content (only computed/shown once resolved).
   const idx = rot != null ? lineIndexFor(rot) : 0;
@@ -328,13 +440,15 @@ export default function LoadingOverlay({ appReady, onHide }: Props) {
   const onContent = phase === 'content';
 
   return (
-    // pointerEvents: ALWAYS "none" — nothing here is interactive (the network
-    // dialog that once needed taps is retired, owner 2026-09-06), and a
-    // full-screen 'auto' View with no responder SWALLOWS touches (taps during
-    // the 700ms fade-out used to die).
+    // pointerEvents: "none" on the cold start — nothing here is interactive
+    // (the network dialog that once needed taps is retired, owner 2026-09-06),
+    // and a full-screen 'auto' View with no responder SWALLOWS touches (taps
+    // during the 700ms fade-out used to die). The resume replay wants exactly
+    // that swallow: the app underneath is live, so it is 'auto' until the fade
+    // begins, then 'none' so taps during the fade reach the app again.
     <Animated.View
       style={[StyleSheet.absoluteFillObject, styles.root, fade]}
-      pointerEvents="none"
+      pointerEvents={resume && !hiding ? 'auto' : 'none'}
     >
       {/* BACKDROP — fades in under the rising brand and pushes in 100 % → 110 %. */}
       {onContent && (
@@ -377,7 +491,7 @@ export default function LoadingOverlay({ appReady, onHide }: Props) {
       {/* FIRST-RUN PROGRESS — new users only, BOTH stages (owner 2026-08-22):
           bottom-anchored so it rides under the pink card AND the photo scene.
           The ads notice sits ABOVE the bar (owner 2026-09-06). */}
-      {isNewUser && (
+      {isNewUser && !resume && (
         <View style={styles.progressWrap} pointerEvents="none">
           <View style={[styles.progressTrack, onContent && onPhoto && styles.progressTrackOnPhoto]}>
             <View style={[styles.progressFill, { width: `${progress}%` }]} />

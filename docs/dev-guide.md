@@ -1115,18 +1115,25 @@ Notes. Removing the key would mute the audio Bible at screen-lock.
   so a session restart on the same chapter puts the controls back up.
   Pausing does NOT end the session — the media notification stays so she
   can resume from the lock screen.
-- **Lock-screen assert is per PLAYER INSTANCE, on first real play of that
-  instance** (guard reset by `openPlayer` for same-instance session
-  restarts). `useAudioPlayer` creates a new native player per (translation,
-  book, chapter), so the re-assert IS the chapter-crossing metadata update.
-  Background-safety, stated precisely (swarm F5 corrected the first
-  wording): a release runs clearSession → stopForeground FIRST; a re-assert
-  re-promotes the STILL-RUNNING service via `startForeground` from inside
-  it — never `Context.startForegroundService`, the call Android 12+
-  restricts from the background. And today every chapter change is
-  foreground-only anyway (reader UI / transport Modal; lock-screen commands
-  are play/pause/seek only; no auto-advance). ⚠️ If auto-advance is ever
-  added, background crossing becomes real — re-verify first. Every call is
+- **ONE persistent player per screen, sources swapped with `replace()`**
+  (2026-09-16, for autoplay). `useAudioPlayer(null)` once; the source-sync
+  effect in BibleScreen pauses, `replace(audioSrc)`s, and `play()`s only
+  when `resumeOnChapterLoadRef` was set (transport prev/next, autoplay
+  advance). Why not a player per chapter any more: each `setActiveForLockScreen`
+  on iOS adds six remote-command CLOSURE targets that `disableRemoteCommands`'
+  `removeTarget(self)` cannot remove (expo-audio 1.1.1 MediaController), so a
+  crossing-per-chapter design leaked a set per chapter and one lock-screen
+  +10 s tap would seek N×10 s after N chapters; and on Android a release ran
+  clearSession → stopForeground and the re-assert had to re-promote the
+  service from the background. Now the assert is once per SESSION (guard reset
+  by `openPlayer` for a restart after the pill's X), a crossing calls
+  `updateLockScreenMetadata` (Android `notify()`, iOS Now Playing refresh —
+  no service start, native no-op while the controls are down), and the
+  Android MediaSessionService stays foregrounded across the swap (media3
+  keeps it up while paused). The explicit `play()` after `replace()` is
+  load-bearing on iOS: `replaceCurrentSource` leaves the end-of-item
+  observer bound to the OLD item and `play(at:)` re-registers it — never
+  rely on replace's own "resume if it was playing". Every call is
   try/caught: no controls beats a crash.
 - **Focus behavior** (the owner's ask) — and the trap that nearly shipped
   (swarm F1): Android requests focus ONLY inside `play()`, and skips the
@@ -1140,20 +1147,37 @@ Notes. Removing the key would mute the audio Bible at screen-lock.
   AVAudioSession interruption on iOS — handled inside expo-audio). The same
   compensation heals lock-screen resumes, which drive the raw player
   through the media session and never request focus themselves.
-- **Instance release tears the media session down natively on BOTH
-  platforms** (`sharedObjectDidRelease → clearSession` on Android,
-  `sharedObjectWillRelease → setActivePlayer(nil)` on iOS). Combined with
-  the native-playing guard in the assert effect (`!audioPlayer.playing` —
-  the coarse audioPlaying lags an instance swap by one bridge tick and
-  briefly reports the RELEASED player's true), a manual chapter turn or
-  translation switch while listening reads as an implicit stop: audio
-  stops, controls drop, they return on the next real play. The transport's
-  own prev/next crossing auto-resumes and re-asserts (pre-existing flag).
-- **No auto-advance at chapter end** — the chapter finishes and playback
-  stops; continuous-book playback was NOT requested. The paused media
-  notification lingers until she swipes it away (Android) or the system
-  reclaims it (iOS) — the pill is hidden once playing=false, so the
-  notification is the visible remnant; accepted.
+- **Instance release** (screen unmount / tree remount only, now) tears the
+  media session down natively on BOTH platforms (`sharedObjectDidRelease →
+  clearSession` on Android, `sharedObjectWillRelease → setActivePlayer(nil)`
+  on iOS). A manual chapter turn or translation switch while listening still
+  reads as an implicit stop — the source-sync effect pauses before the swap;
+  paused controls linger, playback returns on the next real play. The
+  transport's own prev/next crossing auto-resumes (pre-existing flag).
+- **Autoplay at chapter end** (user request 2026-09-16, `services/bibleAutoplay.ts`,
+  `__tests__/bibleAutoplay.test.ts`): the status bridge reports
+  `didJustFinish` edge-triggered (iOS sends it once; Android reports the
+  ended state on every update until the next source loads); BibleScreen's
+  `onChapterFinished` runs the pure `decideAtChapterEnd`: mode `next`
+  (DEFAULT) → the next chapter in canonical order across books
+  (`nextChapterPos`; Revelation 22 stops), skipping up to `MAX_MISSING_SKIP`
+  (3) chapters the catalog lacks via `hasAudio` HEAD probes, then
+  `resumeOnChapterLoadRef = true; goToChapter(...)` (last-read follows —
+  she listened through it); mode `repeat` → the player's native `loop`
+  (gapless, no JS); mode `off` → the old behaviour. The reader on the
+  Bible tab follows along (next chapter, karaoke from verse 1); on another
+  tab the pill blinks once at the crossing (playing false → true). Mode is
+  persisted (`bible:autoplay:v1`) and chosen in the player sheet's chip row
+  — Off / Next chapter / Repeat chapter, explicit on purpose (owner: the
+  loop-vs-sequential choice must be clear).
+- **Sleep timer** (same request): Off / 10 / 20 / 30 / 40 / 50 / 60 min chips
+  in the player sheet, remaining minutes beside the label. A wall-clock
+  deadline (`SleepTimer { until, minutes }`, per session, not persisted):
+  a `setTimeout` pauses the narration and toasts `bibleAudio.sleep.ended`;
+  a chapter end past the deadline never advances. Works in the background
+  because the narration keeps the process alive; a late firing after an iOS
+  suspend still just pauses. Analytics: `bible_autoplay_mode`,
+  `bible_autoplay_next`, `bible_sleep_timer`, `bible_sleep_fired`.
 - The karaoke status bridge keeps ticking (~250 ms) while backgrounded —
   battery cost accepted while a session is live; it dies with the player.
 - **Content gap, not code**: human voice exists for EN/ES/PT only
@@ -1165,13 +1189,14 @@ Notes. Removing the key would mute the audio Bible at screen-lock.
   release runbook §5.
 - **Upstream watch (expo-audio 1.1.1, swarm 2026-08-24)**: (a) iOS
   `MediaController.enableRemoteCommands` adds 6 CLOSURE targets per assert
-  and `removeTarget(self)` cannot remove closures — every chapter crossing
-  leaks a set; if MPRemoteCommandCenter dispatches to all targets, one
-  lock-screen +10s tap seeks N×10s after N crossings. DEVICE TEST: listen
-  across 3+ crossings, tap +10s once — a ~30s jump confirms it; then
-  patch-package MediaController to store and remove the returned targets
-  (do NOT patch blind before a failing device test — the Swift compiles
-  only on EAS). (b) Android keeps the mediaPlayback FGS foregrounded while
+  and `removeTarget(self)` cannot remove closures. Since 2026-09-16 the
+  assert is once per SESSION (persistent player, see above), so the leak
+  is one set per session start instead of per chapter; if MPRemoteCommandCenter
+  dispatches to all targets, one lock-screen +10s tap seeks N×10s after N
+  sessions. DEVICE TEST: start 3+ sessions (pill X between them), tap +10s
+  once — a ~30s jump confirms it; then patch-package MediaController to
+  store and remove the returned targets (do NOT patch blind before a
+  failing device test — the Swift compiles only on EAS). (b) Android keeps the mediaPlayback FGS foregrounded while
   PAUSED until the X (upstream media3 default) — battery-attribution
   optics, no policy violation. Both recorded, neither app-fixable cleanly
   today.

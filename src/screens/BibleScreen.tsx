@@ -35,7 +35,11 @@ import { fetchTranslationIndex, fetchChapter, fetchCommentaryChapter, streamingS
 import { CORPUS_CDN_ROOT } from '../constants/corpus';
 import { useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
 import { bibleAudioUrl } from '../constants/bibleAudioCdn';
-import { loadTimestamps, verseAtTime, type ChapterTimestamps } from '../services/bibleAudioService';
+import { loadTimestamps, verseAtTime, hasAudio, type ChapterTimestamps } from '../services/bibleAudioService';
+import {
+  loadAutoplayMode, saveAutoplayMode, nextChapterPos, decideAtChapterEnd,
+  DEFAULT_AUTOPLAY_MODE, MAX_MISSING_SKIP, type AutoplayMode, type ChapterPos, type SleepTimer,
+} from '../services/bibleAutoplay';
 import BibleAudioPlayer from '../components/BibleAudioPlayer';
 import { useAudioMini } from '../state/AudioMiniContext';
 import { applyNarrationAudioMode } from '../services/audioSession';
@@ -689,18 +693,24 @@ function SpinningNote() {
   );
 }
 
-function AudioStatusBridge({ player, timestamps, onPlayingChange, onVerseChange }: {
+function AudioStatusBridge({ player, timestamps, onPlayingChange, onVerseChange, onFinished }: {
   player: AudioPlayer;
   timestamps: ChapterTimestamps | null;
   onPlayingChange: (playing: boolean) => void;
   onVerseChange: (verse: number | null) => void;
+  /** The chapter played to its end. Edge-triggered: iOS sends one
+   *  didJustFinish, Android reports the ended state on every update until
+   *  the next source loads — keying the effect on the boolean fires once. */
+  onFinished: () => void;
 }) {
   tallyRender('AudioStatusBridge');
   const status = useAudioPlayerStatus(player);
   const playing = !!status.playing;
+  const finished = !!status.didJustFinish;
   const verse = playing && timestamps ? verseAtTime(timestamps, status.currentTime || 0) : null;
   useEffect(() => { onPlayingChange(playing); }, [playing, onPlayingChange]);
   useEffect(() => { onVerseChange(verse); }, [verse, onVerseChange]);
+  useEffect(() => { if (finished) onFinished(); }, [finished, onFinished]);
   return null;
 }
 
@@ -1220,8 +1230,14 @@ export default function BibleScreen() {
 
   // Chapter narration — streamed from the `herbible-audio-7languages` R2
   // bucket via expo-audio. Source URL is keyed by (translation lang, book
-  // slug, chapter); we pass it directly to useAudioPlayer so the player
-  // auto-reloads when any of those change. Errors (chapter not yet
+  // slug, chapter). ONE native player lives for the whole screen and the
+  // source is SWAPPED with player.replace() (the sync effect below) — it used
+  // to be a new player per chapter, which tore the media session down and
+  // re-asserted it on every crossing: on iOS each assert leaks a set of
+  // remote-command targets (expo-audio 1.1.1 MediaController.enableRemoteCommands
+  // adds closures its disable never removes — one lock-screen +10 s then seeks
+  // N×10 s), and continuous playback (2026-09-16 autoplay) would have crossed
+  // dozens of chapters per session. Errors (chapter not yet
   // recorded → 404 from the CDN) are swallowed by expo-audio — the
   // play button stays clickable but silent, which is the right
   // degradation while the narration backlog is being filled.
@@ -1229,7 +1245,7 @@ export default function BibleScreen() {
   // modern texts, constants/editions.ts): words that don't match the page are
   // worse than no Listen button, which the header hides for the same reason.
   const audioSrc = translation.audio ? bibleAudioUrl(translation.code, bookSlug, chapter) : null;
-  const audioPlayer = useAudioPlayer(audioSrc);
+  const audioPlayer = useAudioPlayer(null);
 
   // Hand this player to the app-root floating pill so narration stays
   // controllable after the user leaves this tab. Registration is by reference
@@ -1420,22 +1436,20 @@ export default function BibleScreen() {
   // never posts a dead media notification.
   //
   // The doNotMix mode re-applies on every rising edge (idempotent, cheap);
-  // the lock-screen assert is once per PLAYER INSTANCE. useAudioPlayer
-  // creates a NEW native player for every (translation, book, chapter) — so
-  // re-asserting on instance change IS the metadata update for a chapter
-  // crossing; there is no separate updateLockScreenMetadata call to drift.
-  // openPlayer resets the guard so a session RESTART on the same chapter
-  // (pill X off-tab, back, FAB again) re-asserts controls the X tore down.
-  // Background-safety, stated precisely: releasing an instance runs
-  // clearSession → stopForeground FIRST, and a re-assert re-promotes the
-  // STILL-RUNNING service via startForeground from inside it — never a
-  // Context.startForegroundService, which is the call Android 12+ restricts
-  // from the background. And today every chapter change is foreground-only
-  // anyway (reader UI or the transport Modal; lock-screen commands are
-  // play/pause/seek only, and chapter end does not auto-advance). ⚠️ If
-  // auto-advance at chapter end is ever added, background crossing becomes
-  // real — re-verify this whole block first. The try/catch is the "keep
-  // playing without lock-screen controls rather than crash" floor.
+  // the lock-screen assert is once per SESSION on the one persistent player
+  // instance. A chapter crossing on that instance (transport prev/next, or
+  // the 2026-09-16 autoplay advancing in the background) only needs the
+  // title changed — updateLockScreenMetadata in the effect below: a notify()
+  // on Android, a Now Playing refresh on iOS, no service start, no
+  // re-assert (each assert leaks remote-command targets on iOS, see the
+  // player note above). openPlayer resets the guard so a session RESTART on
+  // the same instance (pill X off-tab, back, FAB again) re-asserts controls
+  // the X tore down. Background-safety of the crossing itself: the Android
+  // MediaSessionService stays foregrounded across the swap (the player is
+  // never released mid-session; media3 keeps it up while paused), so no
+  // Context.startForegroundService ever runs from the background. The
+  // try/catch is the "keep playing without lock-screen controls rather than
+  // crash" floor.
   const lockAssertedFor = useRef<object | null>(null);
   useEffect(() => {
     if (!audioPlaying) return;
@@ -1475,6 +1489,15 @@ export default function BibleScreen() {
       );
     } catch { /* controls unavailable — playback itself is unaffected */ }
   }, [audioPlaying, audioPlayer, currentBook?.name, bookSlug, chapter]);
+  // Chapter crossing on the asserted instance → retitle the controls. Native
+  // no-op while the controls are down (after the pill's X), so nothing
+  // resurrects a session she ended.
+  useEffect(() => {
+    if (lockAssertedFor.current !== audioPlayer) return;
+    try {
+      audioPlayer.updateLockScreenMetadata({ title: `${currentBook?.name || bookSlug} ${chapter}`, artist: 'Her Bible' });
+    } catch { /* controls unavailable */ }
+  }, [audioPlayer, currentBook?.name, bookSlug, chapter]);
 
   const openPlayer = () => {
     setShowPlayer(true);
@@ -1493,37 +1516,107 @@ export default function BibleScreen() {
   // to auto-resume — the chapter-change effect below pauses on the swap, and
   // the resume effect re-plays once the new chapter's source is in.
   const resumeOnChapterLoadRef = useRef(false);
-  const playerPrevChapter = () => { resumeOnChapterLoadRef.current = true; goToPrevChapter(); };
-  const playerNextChapter = () => { resumeOnChapterLoadRef.current = true; goToNextChapter(); };
+  // Guarded on canPrev/canNext: at the ends of the Bible nothing changes, and
+  // a flag left armed there would auto-resume the NEXT manual chapter turn.
+  const playerPrevChapter = () => { if (!canPrev) return; resumeOnChapterLoadRef.current = true; goToPrevChapter(); };
+  const playerNextChapter = () => { if (!canNext) return; resumeOnChapterLoadRef.current = true; goToNextChapter(); };
 
-  // Pause the narration when the user navigates to a different chapter.
-  // Without this the previous chapter's audio keeps playing in the
-  // background even though the source URL has changed — expo-audio
-  // doesn't auto-stop on source swap.
+  // Source sync — the one place the persistent player learns about a new
+  // (translation, book, chapter). Always pause first: a manual chapter turn
+  // or translation switch while listening reads as an implicit stop (dev-guide
+  // §8b, unchanged), and pausing before replace() also keeps both platforms'
+  // "resume if it was playing" inside replace from deciding for us. A
+  // transport crossing or an autoplay advance sets resumeOnChapterLoadRef, and
+  // the explicit play() after the swap is what re-registers iOS's end-of-item
+  // observer for the NEW item (replaceCurrentSource alone leaves it bound to
+  // the old one) — so never rely on replace's own auto-resume.
   //
-  // This does NOT cover tab-away, despite what this comment used to claim: the
-  // bottom tabs never unmount (no unmountOnBlur) and a tab switch changes
-  // neither bookSlug nor chapter, so this effect simply doesn't re-run. That
-  // left narration playing across the whole app with its stop button stranded
-  // on a screen the user couldn't see. Tab-away is handled deliberately now —
-  // the audio keeps playing (she may want it) and the CONTROL travels with her
-  // via <AudioMiniHost>; see the registration effect below.
+  // Tab-away is NOT this effect's job: the bottom tabs never unmount and a tab
+  // switch changes nothing here. Narration keeps playing on purpose and the
+  // CONTROL travels with her via <AudioMiniHost> (registration effect above).
+  const loadedSrcRef = useRef<string | null>(null);
   useEffect(() => {
-    if (audioPlayer.playing) audioPlayer.pause();
-    // Intentional: react to slug/chapter changes only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bookSlug, chapter, translation.code]);
-
-  // Auto-resume after a player-initiated chapter crossing. Runs AFTER the
-  // pause effect above (definition order) on the same chapter change, so the
-  // net result is: pause the old, then play the new. play() before the new
-  // source finishes loading is fine — expo-audio starts it once ready.
-  useEffect(() => {
-    if (!resumeOnChapterLoadRef.current) return;
+    const resume = resumeOnChapterLoadRef.current;
     resumeOnChapterLoadRef.current = false;
-    try { audioPlayer.play(); } catch {}
+    if (loadedSrcRef.current === audioSrc) return;
+    loadedSrcRef.current = audioSrc;
+    try {
+      if (audioPlayer.playing) audioPlayer.pause();
+      if (!audioSrc) return;                       // edition without narration — Listen is hidden
+      audioPlayer.replace(audioSrc);
+      if (resume) audioPlayer.play();
+    } catch { /* released by a tree remount — the next mount owns its own player */ }
+  }, [audioSrc, audioPlayer]);
+
+  // ── Autoplay + sleep timer (user request 2026-09-16) ─────────────────────
+  // 'next' plays straight on into the next chapter (across books, up to
+  // Revelation 22), 'repeat' loops this chapter natively, 'off' stops at the
+  // chapter end as before. The sleep timer pauses the narration at a
+  // wall-clock deadline whatever the mode. What the chapter-end handler needs
+  // lives in refs so the status bridge's callback stays stable.
+  const [autoplayMode, setAutoplayMode] = useState<AutoplayMode>(DEFAULT_AUTOPLAY_MODE);
+  const autoplayModeRef = useRef(autoplayMode);
+  autoplayModeRef.current = autoplayMode;
+  useEffect(() => { loadAutoplayMode().then(setAutoplayMode); }, []);
+  const changeAutoplayMode = useCallback((m: AutoplayMode) => {
+    setAutoplayMode(m);
+    saveAutoplayMode(m);
+    try { logEvent('bible_autoplay_mode', { mode: m }); } catch {}
+  }, []);
+  useEffect(() => { try { audioPlayer.loop = autoplayMode === 'repeat'; } catch { /* released */ } }, [audioPlayer, autoplayMode]);
+
+  const [sleep, setSleep] = useState<SleepTimer | null>(null);
+  const sleepRef = useRef(sleep);
+  sleepRef.current = sleep;
+  const setSleepMinutes = useCallback((minutes: number | null) => {
+    setSleep(minutes ? { until: Date.now() + minutes * 60_000, minutes } : null);
+    try { logEvent('bible_sleep_timer', { minutes: minutes ?? 0 }); } catch {}
+  }, []);
+  // The deadline pauses whatever is playing. The narration keeps the process
+  // alive in the background on both platforms, so the timer fires on time; a
+  // late firing (iOS resumed after a suspend) still just pauses.
+  useEffect(() => {
+    if (!sleep) return;
+    const tm = setTimeout(() => {
+      try { if (audioPlayer.playing) audioPlayer.pause(); } catch { /* released */ }
+      setSleep(null);
+      showToast(t('bibleAudio.sleep.ended'), { icon: 'moon', ms: 2200 });
+      try { logEvent('bible_sleep_fired', { minutes: sleep.minutes }); } catch {}
+    }, Math.max(0, sleep.until - Date.now()));
+    return () => clearTimeout(tm);
+    // showToast/t are stable enough for a one-shot timer; only the timer identity matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bookSlug, chapter]);
+  }, [sleep, audioPlayer]);
+
+  const posRef = useRef<ChapterPos>({ bookSlug, chapter });
+  posRef.current = { bookSlug, chapter };
+  const bookListRef = useRef(bookList);
+  bookListRef.current = bookList;
+  const narrationLangRef = useRef(translation.code);
+  narrationLangRef.current = translation.code;
+  const advancingRef = useRef(false);
+  const onChapterFinished = useCallback(() => {
+    const next = nextChapterPos(bookListRef.current, posRef.current);
+    const sleepUntil = sleepRef.current?.until ?? null;
+    const decision = decideAtChapterEnd({ mode: autoplayModeRef.current, sleepUntil, now: Date.now(), hasNext: next != null });
+    if (decision === 'stop' && sleepUntil != null && Date.now() >= sleepUntil) setSleep(null);
+    if (decision !== 'advance' || !next || advancingRef.current) return;
+    advancingRef.current = true;
+    void (async () => {
+      // A chapter the narration catalog is missing (EN/ES/PT gaps) is skipped,
+      // bounded, so a hole never turns into a HEAD-request storm.
+      let target: ChapterPos | null = next;
+      let probes = 0;
+      while (target && !(await hasAudio(narrationLangRef.current, target.bookSlug, target.chapter))) {
+        target = ++probes < MAX_MISSING_SKIP ? nextChapterPos(bookListRef.current, target) : null;
+      }
+      advancingRef.current = false;
+      if (!target) return;
+      try { logEvent('bible_autoplay_next', { book: target.bookSlug, chapter: target.chapter, skipped: probes }); } catch {}
+      resumeOnChapterLoadRef.current = true;
+      goToChapter(target.bookSlug, target.chapter);
+    })();
+  }, [goToChapter]);
 
   // ── First-visit reader guide ──────────────────────────────────────────────
   // This screen owns the five anchors and the two effects the tour needs from
@@ -2028,6 +2121,7 @@ export default function BibleScreen() {
         timestamps={audioTimestamps}
         onPlayingChange={onAudioPlayingChange}
         onVerseChange={onAudioVerseChange}
+        onFinished={onChapterFinished}
       />
       <BibleAudioPlayer
         visible={showPlayer}
@@ -2040,6 +2134,10 @@ export default function BibleScreen() {
         onPrevChapter={playerPrevChapter}
         onNextChapter={playerNextChapter}
         onQueue={() => { setShowPlayer(false); setDrawer(true); }}
+        autoplayMode={autoplayMode}
+        onAutoplayMode={changeAutoplayMode}
+        sleep={sleep}
+        onSleep={setSleepMinutes}
       />
 
       {/* Takes the coordinator slot and starts the first-visit reader guide.

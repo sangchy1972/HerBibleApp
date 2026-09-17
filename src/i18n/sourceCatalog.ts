@@ -1646,4 +1646,15 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   // ProfileScreen photo permission alert
   'profile.photo.permission.title': { en: 'Photo access is off',                                   context: 'Alert title when user tries to set a profile photo without photo-library access.' },
   'profile.photo.permission.body':  { en: 'Allow access to Photos in Settings to change your profile picture.', context: 'Alert body explaining how to grant photo access.' },
+
+  // Bible narration player — autoplay + sleep timer (user request 2026-09-16)
+  'bibleAudio.autoplay':        { en: 'Autoplay',        context: 'Narration player option-row label: what happens when a chapter finishes. Followed by three chips.' },
+  'bibleAudio.autoplay.off':    { en: 'Off',             context: 'Autoplay chip: playback stops at the end of the chapter.' },
+  'bibleAudio.autoplay.next':   { en: 'Next chapter',    context: 'Autoplay chip: play straight on into the next chapter (sequential, through the whole Bible). Short — a chip.' },
+  'bibleAudio.autoplay.repeat': { en: 'Repeat chapter',  context: 'Autoplay chip: loop the current chapter over and over. Short — a chip.' },
+  'bibleAudio.sleep':           { en: 'Sleep timer',     context: 'Narration player option-row label: pause the narration after N minutes. Followed by chips Off / 10 min … 60 min.' },
+  'bibleAudio.sleep.off':       { en: 'Off',             context: 'Sleep-timer chip: no timer.' },
+  'bibleAudio.sleep.min':       { en: '{n} min',         context: 'Sleep-timer chip, {n} = 10, 20 … 60 minutes. Keep it short (abbreviate minutes).' },
+  'bibleAudio.sleep.left':      { en: '{n} min left',    context: 'Small countdown next to the Sleep timer label while a timer is running. {n} = whole minutes remaining.' },
+  'bibleAudio.sleep.ended':     { en: 'Sleep timer ended — narration paused', context: 'Toast in the Bible reader when the sleep timer pauses the narration.' },
 };

@@ -9,6 +9,7 @@ import { useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
 import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
 import { verseAtTime, type ChapterTimestamps } from '../services/bibleAudioService';
+import { AUTOPLAY_MODES, SLEEP_STEPS_MIN, sleepMinutesLeft, type AutoplayMode, type SleepTimer } from '../services/bibleAutoplay';
 import { tallyRender } from '../services/renderStorm';
 
 // Half-screen Bible-narration bottom sheet. A Modal (so it covers the tab bar)
@@ -23,9 +24,12 @@ import { tallyRender } from '../services/renderStorm';
 // dead-end.
 
 const { height: SCREEN_H } = Dimensions.get('window');
-// Half-screen bottom sheet (per user 2026-07-09 — was full-screen with a big
-// placeholder cover; the cover is gone so the controls fit comfortably).
-const SHEET_H = Math.round(SCREEN_H * 0.5);
+// Bottom sheet (per user 2026-07-09 — was full-screen with a big placeholder
+// cover; the cover is gone so the controls fit comfortably). Half the screen
+// held the transport alone; the autoplay + sleep-timer rows (2026-09-16) need
+// ~500 px on the smallest phones, so the height is clamped rather than a
+// bare ratio — an iPhone SE gets 500 of its 667, a Pro Max ~0.62.
+const SHEET_H = Math.min(SCREEN_H - 90, Math.max(Math.round(SCREEN_H * 0.62), 500));
 const SPEEDS = [1.0, 1.25, 1.5, 2.0, 0.75];
 
 function fmt(sec: number): string {
@@ -52,16 +56,48 @@ interface Props {
   onPrevChapter: () => void;
   onNextChapter: () => void;
   onQueue: () => void;            // open the book/chapter drawer
+  /** What happens at the chapter's end (services/bibleAutoplay) — owned by
+   *  the reader, which also persists it. */
+  autoplayMode: AutoplayMode;
+  onAutoplayMode: (mode: AutoplayMode) => void;
+  /** Running sleep timer, or null. `onSleep(null)` cancels. */
+  sleep: SleepTimer | null;
+  onSleep: (minutes: number | null) => void;
+}
+
+function Chip({ active, label, onPress }: { active: boolean; label: string; onPress: () => void }) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.8}
+      style={[styles.chip, active && styles.chipActive]}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+    >
+      <Text style={[styles.chipText, active && styles.chipTextActive]} numberOfLines={1}>{label}</Text>
+    </TouchableOpacity>
+  );
 }
 
 export default function BibleAudioPlayer({
   visible, bookName, chapter, narrationLang, player, timestamps,
   onClose, onPrevChapter, onNextChapter, onQueue,
+  autoplayMode, onAutoplayMode, sleep, onSleep,
 }: Props) {
   tallyRender('BibleAudioPlayer');
   const insets = useSafeAreaInsets();
   const t = useT();
   const status = useAudioPlayerStatus(player);
+  // The sleep countdown only needs a minute's resolution, and only while the
+  // sheet is open with a timer running.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!visible || !sleep) return;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(id);
+  }, [visible, sleep]);
+  const sleepLeft = sleepMinutesLeft(sleep?.until ?? null, now);
   const [speedIdx, setSpeedIdx] = useState(0);     // index into SPEEDS (1.0 default)
   const [seeking, setSeeking] = useState(false);
   const [seekValue, setSeekValue] = useState(0);
@@ -241,6 +277,39 @@ export default function BibleAudioPlayer({
               <Feather name="list" size={24} color={TXT} />
             </TouchableOpacity>
           </View>
+
+          {/* Autoplay + sleep timer (user request 2026-09-16). Two labelled
+              chip rows so the choice is explicit: sequential ("Next chapter")
+              vs loop ("Repeat chapter") vs off; and a wall-clock timer in
+              10-minute steps, its remaining minutes shown beside the label. */}
+          <View style={styles.options}>
+            <View style={styles.optionRow}>
+              <View style={styles.optionHead}>
+                <Feather name="repeat" size={15} color={TXTSUB} />
+                <Text style={styles.optionLabel}>{t('bibleAudio.autoplay')}</Text>
+              </View>
+              <View style={styles.chips}>
+                {AUTOPLAY_MODES.map(m => (
+                  <Chip key={m} active={autoplayMode === m} label={t(`bibleAudio.autoplay.${m}`)} onPress={() => onAutoplayMode(m)} />
+                ))}
+              </View>
+            </View>
+            <View style={styles.optionRow}>
+              <View style={styles.optionHead}>
+                <Feather name="moon" size={15} color={TXTSUB} />
+                <Text style={styles.optionLabel}>{t('bibleAudio.sleep')}</Text>
+                {sleep && sleepLeft != null ? (
+                  <Text style={styles.optionMeta}>{t('bibleAudio.sleep.left', { n: sleepLeft })}</Text>
+                ) : null}
+              </View>
+              <View style={styles.chips}>
+                <Chip active={!sleep} label={t('bibleAudio.sleep.off')} onPress={() => onSleep(null)} />
+                {SLEEP_STEPS_MIN.map(m => (
+                  <Chip key={m} active={sleep?.minutes === m} label={t('bibleAudio.sleep.min', { n: m })} onPress={() => onSleep(m)} />
+                ))}
+              </View>
+            </View>
+          </View>
         </View>
         </Animated.View>
       </View>
@@ -332,6 +401,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Option rows — full width under the transport, left-aligned like a form.
+  options: { alignSelf: 'stretch', marginTop: 4, gap: 10 },
+  optionRow: { gap: 8 },
+  optionHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  optionLabel: { fontSize: 13, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXTSUB, letterSpacing: 0.4 },
+  optionMeta: { fontSize: 13, fontFamily: FONTS.lato, color: ROSE, marginLeft: 4 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: { backgroundColor: 'rgba(30,27,46,0.06)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  chipActive: { backgroundColor: ROSE },
+  chipText: { fontSize: 13, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT, letterSpacing: 0.2 },
+  chipTextActive: { color: '#FFFFFF' },
   // Optical centering for Feather's `play` glyph — the triangle's geometric
   // bounding box centers, but its visual mass sits ~3 px left of that, so a
   // dead-center triangle reads as "shifted left". 3 px on the icon (NOT the

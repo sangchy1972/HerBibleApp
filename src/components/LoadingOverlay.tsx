@@ -364,7 +364,7 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
       fadeOut();
     };
     tm = setTimeout(() => {
-      void requestReplayAd().then((outcome) => {
+      void requestReplayAd().catch((): 'skipped' => 'skipped').then((outcome) => {
         if (!live) return;
         if (outcome !== 'shown') {
           const started = contentStartRef.current ?? Date.now();

@@ -62,10 +62,14 @@ export async function loadTimestamps(
 /**
  * Probe whether narration exists for the given lang+book+chapter. Issues a
  * HEAD request so we don't pay the cost of downloading an MP3 just to ask
- * "does this file exist?" — useful for showing/hiding the play button on
- * chapters that haven't been recorded yet.
+ * "does this file exist?" — the autoplay advance uses it to step over the
+ * chapters the catalog lacks (EN/ES/PT gaps).
  *
- * Results are memoised per-process; a fresh app launch will re-probe.
+ * Only DEFINITIVE answers are memoised per-process (200 → yes, 404 → no); a
+ * network failure or an odd status answers `true` without memoising — an
+ * unknown is not a miss, the caller simply tries to play (a real 404 there
+ * just stays silent, as it would on a manual tap), and an offline moment must
+ * never brand a recorded chapter as missing for the rest of the session.
  */
 const existenceMemo = new Map<string, boolean>();
 export async function hasAudio(
@@ -77,12 +81,11 @@ export async function hasAudio(
   if (existenceMemo.has(key)) return existenceMemo.get(key)!;
   try {
     const res = await fetch(bibleAudioUrl(lang, bookSlug, chapter), { method: 'HEAD' });
-    const ok = res.ok;
-    existenceMemo.set(key, ok);
-    return ok;
+    if (res.ok) { existenceMemo.set(key, true); return true; }
+    if (res.status === 404) { existenceMemo.set(key, false); return false; }
+    return true;
   } catch {
-    existenceMemo.set(key, false);
-    return false;
+    return true;
   }
 }
 

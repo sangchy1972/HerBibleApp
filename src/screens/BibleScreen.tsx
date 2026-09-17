@@ -1522,14 +1522,16 @@ export default function BibleScreen() {
   const playerNextChapter = () => { if (!canNext) return; resumeOnChapterLoadRef.current = true; goToNextChapter(); };
 
   // Source sync — the one place the persistent player learns about a new
-  // (translation, book, chapter). Always pause first: a manual chapter turn
-  // or translation switch while listening reads as an implicit stop (dev-guide
-  // §8b, unchanged), and pausing before replace() also keeps both platforms'
-  // "resume if it was playing" inside replace from deciding for us. A
-  // transport crossing or an autoplay advance sets resumeOnChapterLoadRef, and
-  // the explicit play() after the swap is what re-registers iOS's end-of-item
-  // observer for the NEW item (replaceCurrentSource alone leaves it bound to
-  // the old one) — so never rely on replace's own auto-resume.
+  // (translation, book, chapter). A MANUAL turn or translation switch while
+  // listening reads as an implicit stop (dev-guide §8b, unchanged): pause()
+  // first, unconditionally — on Android an ENDED chapter leaves ExoPlayer's
+  // playWhenReady true, and a bare replace() would then start the new chapter
+  // on its own. A transport crossing or an autoplay advance (resumeOnChapterLoadRef)
+  // skips that pause: iOS's pause() schedules an audio-session deactivation
+  // that would race the play() 100 ms later; replace() pauses the old item
+  // natively itself. The explicit play() after the swap is what re-registers
+  // iOS's end-of-item observer for the NEW item (replaceCurrentSource alone
+  // leaves it bound to the old one) — never rely on replace's own auto-resume.
   //
   // Tab-away is NOT this effect's job: the bottom tabs never unmount and a tab
   // switch changes nothing here. Narration keeps playing on purpose and the
@@ -1541,7 +1543,7 @@ export default function BibleScreen() {
     if (loadedSrcRef.current === audioSrc) return;
     loadedSrcRef.current = audioSrc;
     try {
-      if (audioPlayer.playing) audioPlayer.pause();
+      if (!resume) audioPlayer.pause();
       if (!audioSrc) return;                       // edition without narration — Listen is hidden
       audioPlayer.replace(audioSrc);
       if (resume) audioPlayer.play();
@@ -1595,6 +1597,7 @@ export default function BibleScreen() {
   const narrationLangRef = useRef(translation.code);
   narrationLangRef.current = translation.code;
   const advancingRef = useRef(false);
+  const PROBE_TIMEOUT_MS = 1500;
   const onChapterFinished = useCallback(() => {
     const next = nextChapterPos(bookListRef.current, posRef.current);
     const sleepUntil = sleepRef.current?.until ?? null;
@@ -1604,10 +1607,18 @@ export default function BibleScreen() {
     advancingRef.current = true;
     void (async () => {
       // A chapter the narration catalog is missing (EN/ES/PT gaps) is skipped,
-      // bounded, so a hole never turns into a HEAD-request storm.
+      // bounded, so a hole never turns into a HEAD-request storm. The probe is
+      // time-boxed: past PROBE_TIMEOUT_MS the chapter is assumed present and
+      // played — a slow network must never stall a crossing (in the background
+      // a silent app is soon suspended by iOS), and a 404 there only means the
+      // chapter stays silent, as it would on a manual tap.
+      const present = (pos: ChapterPos) => Promise.race([
+        hasAudio(narrationLangRef.current, pos.bookSlug, pos.chapter),
+        new Promise<boolean>(r => setTimeout(() => r(true), PROBE_TIMEOUT_MS)),
+      ]);
       let target: ChapterPos | null = next;
       let probes = 0;
-      while (target && !(await hasAudio(narrationLangRef.current, target.bookSlug, target.chapter))) {
+      while (target && !(await present(target))) {
         target = ++probes < MAX_MISSING_SKIP ? nextChapterPos(bookListRef.current, target) : null;
       }
       advancingRef.current = false;

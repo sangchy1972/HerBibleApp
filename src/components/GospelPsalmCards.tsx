@@ -96,9 +96,10 @@ export default function GospelPsalmCards({ onOpen }: { onOpen: (slot: Slot) => v
 }
 
 const styles = StyleSheet.create({
-  // The section title, in the TouchPoints title face, above the cards.
-  title: { fontSize: 20, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, marginBottom: 2 },
-  completeNote: { fontSize: 12.5, color: GREEN, fontFamily: FONTS.latoBold, letterSpacing: 0.4, marginTop: 4 },
+  // The section title, in the TouchPoints title face, centred above the cards
+  // (owner 2026-09-18); its plan-complete caption sits centred under it.
+  title: { fontSize: 20, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, marginBottom: 2, textAlign: 'center' },
+  completeNote: { fontSize: 12.5, color: GREEN, fontFamily: FONTS.latoBold, letterSpacing: 0.4, marginTop: 4, textAlign: 'center' },
   card: {
     borderRadius: CARD_RADIUS, overflow: 'hidden', marginTop: 12,
     flexDirection: 'row', alignItems: 'center', gap: 14,

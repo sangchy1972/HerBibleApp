@@ -35,7 +35,7 @@
 
 ## 2. 构建前：内容资产必须先上线
 
-题库、拼图画作、计划封面、法律页都走 CDN，**不进包**。构建前它们必须已经在线，
+题库、拼图画作、计划封面、法律页、主题页、原文词典都走 CDN，**不进包**。构建前它们必须已经在线，
 否则新功能在包里是死的。
 
 | 资产 | 脚本 | 桶 / 域名 |
@@ -43,6 +43,8 @@
 | 题库 7 语种 | `scripts/upload_quiz_r2.sh` | `herbible-quiz` → quiz.everlandapps.com |
 | 拼图画作 | `scripts/upload_puzzle_art_r2.sh` | 同上，`v1/art/` |
 | 计划封面 / 徽章 / 祷告音频 / 法律页 | `upload_*_r2.sh` | `herbible-plans-7languages` → covers.everlandapps.com |
+| 主题页 7 语种（TouchPoints） | `PREFIX=topics/vN scripts/upload_topics_r2.sh <build-out>` | `herbible-verses-7languages` → verses.everlandapps.com，`topics/v2`（1,127 个文件） |
+| KJV 原文词典 | `scripts/upload_lexicon_r2.sh <build-out> 1` | 同上，`lexicon/v1`（30,365 个对象，可续传：失败后重跑同一命令直到 `remaining after pass: 0`） |
 
 ### 🔴 wrangler 的环境变量陷阱
 

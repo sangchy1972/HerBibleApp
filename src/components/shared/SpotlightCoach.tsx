@@ -95,11 +95,19 @@ export interface SpotlightCoachProps {
   onSkip: () => void;
   /** The anchor never produced a usable rect (~3s of retries). */
   onUnmeasurable: () => void;
+  /**
+   * The hole exists: two samples agreed and the rect is on screen — the moment
+   * the step is actually VISIBLE. A guide that burns a lifetime counter should
+   * burn it here, not when it asked to start: an anchor that never settles
+   * (chapter scrolled away, narration auto-scroll) bails through
+   * onUnmeasurable and must not have spent a show on nothing.
+   */
+  onArmed?: () => void;
 }
 
 export default function SpotlightCoach({
   focused, measure, pad, radius, counter, title, body, primaryLabel, skipLabel,
-  interactiveHole, onPrimary, onSkip, onUnmeasurable,
+  interactiveHole, onPrimary, onSkip, onUnmeasurable, onArmed,
 }: SpotlightCoachProps) {
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
@@ -151,7 +159,7 @@ export default function SpotlightCoach({
       if (raw && raw.w > 0 && raw.h > 0) {
         const o = origin ?? { x: 0, y: 0, w: 0, h: 0 };
         const r = inflate({ x: raw.x - o.x, y: raw.y - o.y, w: raw.w, h: raw.h }, pad);
-        if (prev && agree(prev, r) && inViewport(r)) { setTarget(r); return; }
+        if (prev && agree(prev, r) && inViewport(r)) { setTarget(r); onArmed?.(); return; }
         prev = r;
       } else {
         prev = null;                    // gaps must not let two distant samples "agree"

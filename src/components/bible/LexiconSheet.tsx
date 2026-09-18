@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView, ActivityIndicator, Dimensions } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import Animated from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSheetPan, SheetBackdrop } from '../shared/sheetPan';
-import { ROSE, TXT, TXTSUB, P, FONTS, BG } from '../../constants/theme';
+import { useSheetSurface } from '../../state/promptSurface';
+import { useLexiconGuide } from '../../state/LexiconGuideContext';
+import { ROSE, ROSE_WASH, TXT, TXTSUB, P, FONTS, BG, CARD_RADIUS } from '../../constants/theme';
 import { primaryStrongs, isParticle, type LexiconEntry } from '../../constants/lexicon';
 import { loadLexiconEntry } from '../../services/lexiconService';
 import { describeForm } from '../../services/lexiconMorph';
@@ -18,6 +20,9 @@ import type { TaggedWord } from './TaggedVerseText';
 // Modal so it covers the tab bar. A phrase tagged with several numbers
 // ("the Word" → G3588 G3056) opens on the content word; the others sit in a
 // chip row and swap the card in place.
+//
+// Step two of the lexicon guide (§7) is the callout above the card: shown on
+// at most two openings, gone for good once she taps "Got it".
 const { height: SCREEN_H } = Dimensions.get('window');
 
 export default function LexiconSheet({ word, verseRef, onClose, onOpenEntry, onOpenSearch, onOpenVerse }: {
@@ -31,6 +36,9 @@ export default function LexiconSheet({ word, verseRef, onClose, onOpenEntry, onO
   const t = useT();
   const visible = word != null;
   const pan = useSheetPan(onClose, visible);
+  // A Modal is its own native window: register it, or a root-mounted prompt
+  // could be granted on top of it (dev-guide §2 rule 4, §4).
+  useSheetSurface(visible);
   const ids = useMemo(() => (word ? word[1].split(' ').filter(Boolean) : []), [word]);
   const [id, setId] = useState<string | null>(null);
   const [entry, setEntry] = useState<LexiconEntry | null>(null);
@@ -53,11 +61,34 @@ export default function LexiconSheet({ word, verseRef, onClose, onOpenEntry, onO
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, attempt]);
 
+  // ── Step two of the lexicon guide ─────────────────────────────────────────
+  // Latched per opening: the display burns a lifetime show, so the callout
+  // must not vanish the moment the count reaches the cap — she is still
+  // looking at it. Counted only once the card is on screen (a failed load
+  // teaches nothing).
+  const guide = useLexiconGuide();
+  const [hintUp, setHintUp] = useState(false);
+  const hintCountedRef = useRef(false);
+  useEffect(() => { if (!visible) { setHintUp(false); hintCountedRef.current = false; } }, [visible]);
+  const hintEligible = guide.sheetHintEligible;
+  const noteHintShown = guide.noteSheetHintShown;
+  useEffect(() => {
+    if (!visible || state !== 'ready' || hintCountedRef.current || !hintEligible) return;
+    hintCountedRef.current = true;
+    setHintUp(true);
+    noteHintShown();
+  }, [visible, state, hintEligible, noteHintShown]);
+  const ackHint = guide.ackSheetHint;
+
   const form = word && id ? describeForm(word[2], ids, id) : null;
   const others = ids.filter(x => x !== id);
 
+  // Mounted only while open (dev-guide §2 rules 1 and 5): a kept-mounted Modal
+  // with visible=false can strand its native window on iOS.
+  if (!visible) return null;
+
   return (
-    <Modal visible={visible} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
+    <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <SheetBackdrop onClose={onClose} />
         <GestureDetector gesture={pan.gesture}>
@@ -90,12 +121,26 @@ export default function LexiconSheet({ word, verseRef, onClose, onOpenEntry, onO
                 </View>
               )}
               {state === 'ready' && entry && (
-                <LexiconEntryCard
-                  entry={entry}
-                  form={form}
-                  onOpenVerse={(ref) => { onClose(); onOpenVerse(ref); }}
-                  onSeeAll={() => { onClose(); onOpenEntry(entry.id); }}
-                />
+                <>
+                  {hintUp && (
+                    <View style={styles.hint}>
+                      <Feather name="book-open" size={18} color={ROSE} style={styles.hintIcon} />
+                      <View style={styles.hintText}>
+                        <Text style={styles.hintTitle}>{t('lexiconGuide.sheet.title')}</Text>
+                        <Text style={styles.hintBody}>{t('lexiconGuide.sheet.body')}</Text>
+                        <TouchableOpacity onPress={() => { setHintUp(false); ackHint(); }} style={styles.hintBtn} activeOpacity={0.85} accessibilityRole="button">
+                          <Text style={styles.hintBtnText}>{t('lexiconGuide.gotIt')}</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  )}
+                  <LexiconEntryCard
+                    entry={entry}
+                    form={form}
+                    onOpenVerse={(ref) => { onClose(); onOpenVerse(ref); }}
+                    onSeeAll={() => { onClose(); onOpenEntry(entry.id); }}
+                  />
+                </>
               )}
               <TouchableOpacity onPress={() => { onClose(); onOpenSearch(); }} style={styles.searchLink} activeOpacity={0.8} accessibilityRole="button">
                 <Feather name="search" size={15} color={TXTSUB} />
@@ -130,6 +175,14 @@ const styles = StyleSheet.create({
   failedText: { fontSize: 15, color: TXTSUB, fontFamily: FONTS.lato },
   retry: { backgroundColor: ROSE, borderRadius: 999, paddingHorizontal: 20, paddingVertical: 9 },
   retryText: { color: '#FFFFFF', fontSize: 14.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3 },
+  // The guide's step-two callout: a rose wash, the section face, one small pill.
+  hint: { flexDirection: 'row', gap: 10, backgroundColor: ROSE_WASH, borderRadius: CARD_RADIUS, paddingHorizontal: 12, paddingVertical: 11, marginBottom: 12 },
+  hintIcon: { marginTop: 2 },
+  hintText: { flex: 1 },
+  hintTitle: { fontSize: 14.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT, letterSpacing: 0.2 },
+  hintBody: { fontSize: 13.5, lineHeight: 19.5, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.2, marginTop: 2 },
+  hintBtn: { alignSelf: 'flex-start', backgroundColor: ROSE, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6, marginTop: 8 },
+  hintBtnText: { color: '#FFFFFF', fontSize: 13, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3 },
   searchLink: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 18, alignSelf: 'center', paddingVertical: 6 },
   searchLinkText: { fontSize: 13.5, color: TXTSUB, fontFamily: FONTS.lato, letterSpacing: 0.3 },
 });

@@ -19,6 +19,7 @@ export type NudgeId =
   | 'streakGuide'
   | 'planGuide'
   | 'bibleGuide'
+  | 'lexiconGuide'
   | 'moodCheckIn'
   | 'emailSoftAsk'
   | 'login'
@@ -64,6 +65,10 @@ export const NUDGE_PRIORITY: Record<NudgeId, number> = {
   // both of the plan guide's paths only ask from Home or the Plan tab.
   bibleGuide:        39,
   moodCheckIn:       40,
+  // The word-study spotlight (owner 2026-09-18): the KJV reader's second
+  // tutorial, offered twice. Only ever asks from the Bible tab and only after
+  // the reader tour has been seen — it cannot collide with anything above.
+  lexiconGuide:      41,
   // Email soft-ask after her first plan day (1.6.2): a real ask, budgeted,
   // once in a lifetime — components/EmailSoftAskHost.tsx.
   emailSoftAsk:      45,

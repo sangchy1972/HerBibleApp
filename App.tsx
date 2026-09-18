@@ -76,6 +76,8 @@ import { PlanGuideProvider } from './src/state/PlanGuideContext';
 import PlanGuideHost from './src/components/PlanGuideHost';
 import { BibleGuideProvider } from './src/state/BibleGuideContext';
 import BibleGuideHost from './src/components/BibleGuideHost';
+import { LexiconGuideProvider } from './src/state/LexiconGuideContext';
+import LexiconGuideHost from './src/components/LexiconGuideHost';
 import { AudioMiniProvider } from './src/state/AudioMiniContext';
 import { SetReminderTimeProvider } from './src/state/SetReminderTimeContext';
 import { QuizPromoProvider } from './src/state/QuizPromoContext';
@@ -385,6 +387,7 @@ export default function App() {
                                 <StreakGuideProvider>
                                 <PlanGuideProvider>
                                 <BibleGuideProvider>
+                                <LexiconGuideProvider>
                                 <AudioMiniProvider>
                                   <RatePromptProvider>
                                     <MoodCheckInProvider>
@@ -470,6 +473,7 @@ export default function App() {
                                               Root-mounted for the same reason:
                                               the scrim must cover the tab bar. */}
                                           <BibleGuideHost />
+                                          <LexiconGuideHost />
                                           {/* Mirrors today's verse + the card's
                                               background image to the home-screen
                                               widget. Null render; needs DailyVerses
@@ -510,6 +514,7 @@ export default function App() {
                                     </MoodCheckInProvider>
                                   </RatePromptProvider>
                                 </AudioMiniProvider>
+                                </LexiconGuideProvider>
                                 </BibleGuideProvider>
                                 </PlanGuideProvider>
                                 </StreakGuideProvider>

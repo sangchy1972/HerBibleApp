@@ -52,6 +52,10 @@ import LexiconSheet from '../components/bible/LexiconSheet';
 import { scaleFont } from '../utils/iosTypeScale';
 import { useBibleGuide } from '../state/BibleGuideContext';
 import BibleGuideTrigger from '../components/BibleGuideTrigger';
+import { useLexiconGuide } from '../state/LexiconGuideContext';
+import LexiconGuideTrigger from '../components/LexiconGuideTrigger';
+import { pickGuideWord } from '../state/lexiconGuide';
+import { measureRefInWindow } from '../state/FirstRunTourContext';
 import { adjustFocus } from '../constants/versification';
 import { HL_COLORS, getHighlightColor } from '../constants/highlightColors';
 import type { BibleFocus, TabParamList } from '../navigation/types';
@@ -968,6 +972,17 @@ export default function BibleScreen() {
     };
   }, [fontSize, lineH, paragraphSpacing, font, theme, settingsHydrated]);
   const [selVerse, setSelVerse] = useState<number | null>(null);
+  // The lexicon guide (dev-guide §7): a spotlight on one word of the first
+  // verse, then a callout in the sheet. This screen picks the word, lends the
+  // verse row's measurer and reports what ends the spotlight; the stage
+  // machine is LexiconGuideContext, the slot LexiconGuideTrigger, the overlay
+  // LexiconGuideHost, the callout LexiconSheet. Declared up here because the
+  // scroll handler below is one of the things that ends it.
+  const lexGuide = useLexiconGuide();
+  const lexGuideStageRef = useRef(lexGuide.stage);
+  lexGuideStageRef.current = lexGuide.stage;
+  const lexGuideDismissRef = useRef(lexGuide.dismiss);
+  lexGuideDismissRef.current = lexGuide.dismiss;
   const [toolbarTop, setToolbarTop] = useState(120);
   const scrollRef = useRef<ScrollView>(null);
   const verseRefs = useRef<Record<number, View | null>>({});
@@ -1331,6 +1346,9 @@ export default function BibleScreen() {
     const y = e.nativeEvent.contentOffset.y;
     const dy = y - lastYRef.current;
     lastYRef.current = y;
+    // A drag inside the spotlight's interactive hole scrolls the chapter and
+    // leaves the hole framing some other verse: the step ends instead.
+    if (lexGuideStageRef.current === 'word' && Math.abs(dy) > 6) lexGuideDismissRef.current('scrolled');
     if (y <= 24) { setTabBarHidden(false); return; }      // chapter top → always visible
     if (dy > 6) setTabBarHidden(true);                    // reading forward → immerse
     else if (dy < -6) setTabBarHidden(false);             // pulling back → resurface
@@ -1438,19 +1456,38 @@ export default function BibleScreen() {
     return m;
   }, [lexTags, bookSlug, chapter]);
   const [lexWord, setLexWord] = useState<{ word: TaggedWord; verse: number } | null>(null);
-  const onWordLongPress = useCallback((word: TaggedWord, verse: number) => { setSelVerse(null); setLexWord({ word, verse }); }, []);
-  // One-time hint the first time a tagged chapter is on screen.
-  const lexTagged = tagsByVerse.size > 0;
+  const lexGuideSheetOpened = lexGuide.noteSheetOpened;
+  const onWordLongPress = useCallback((word: TaggedWord, verse: number) => {
+    setSelVerse(null);
+    setLexWord({ word, verse });
+    lexGuideSheetOpened();          // the spotlight's success; also "she knows the gesture"
+  }, [lexGuideSheetOpened]);
+  // The word the spotlight marks: the first content word in the first tagged
+  // verse among the top three rows (row = index into verseRefs).
+  const lexGuideTarget = useMemo(() => {
+    for (let row = 0; row < Math.min(3, verses.length); row++) {
+      const pick = pickGuideWord(tagsByVerse.get(verses[row].verse));
+      if (pick) return { row, verse: verses[row].verse, index: pick.index, text: pick.text.replace(/[.,;:!?]+$/, '') };
+    }
+    return null;
+  }, [verses, tagsByVerse]);
+  const setLexGuideTarget = lexGuide.setTarget;
+  const setLexGuideMeasurer = lexGuide.setMeasurer;
   useEffect(() => {
-    if (!lexTagged) return;
-    AsyncStorage.getItem('lexicon:hint:v1').then(v => {
-      if (v) return;
-      AsyncStorage.setItem('lexicon:hint:v1', '1').catch(() => {});
-      showToast(t('lexicon.hint'), { icon: 'book-open', ms: 3400 });
-    }).catch(() => {});
-    // showToast/t change identity per render; a one-shot hint only needs the current ones.
+    setLexGuideTarget(lexGuideTarget ? { verse: lexGuideTarget.verse, index: lexGuideTarget.index, text: lexGuideTarget.text } : null);
+    setLexGuideMeasurer(lexGuideTarget
+      ? () => measureRefInWindow({ current: verseRefs.current[lexGuideTarget.row] ?? null })
+      : null);
+    return () => setLexGuideMeasurer(null);
+  }, [lexGuideTarget, setLexGuideTarget, setLexGuideMeasurer]);
+  // Only when the spotlight could not be placed: the plain hint toast instead.
+  const setLexGuideFallback = lexGuide.setFallbackHint;
+  useEffect(() => {
+    setLexGuideFallback(() => showToast(t('lexicon.hint'), { icon: 'book-open', ms: 3400 }));
+    return () => setLexGuideFallback(null);
+    // showToast/t change identity per render; the fallback only needs the current ones.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lexTagged]);
+  }, [setLexGuideFallback]);
   // A ref tapped in the card / full entry: jump the reader there.
   const openLexiconVerse = useCallback((ref: string) => {
     const p = parseLexiconRef(ref);
@@ -1462,6 +1499,21 @@ export default function BibleScreen() {
   // screen's audioPlayer so opening doesn't restart/duplicate playback, and
   // closing leaves audio running (karaoke highlight continues here).
   const [showPlayer, setShowPlayer] = useState(false);
+  // What ends the spotlight: the drawer or the player painting over it, or the
+  // verse toolbar opening under it (a plain tap in the hole selects the verse).
+  // The sheet opening is reported by onWordLongPress — that one is the success.
+  const lexGuideStage = lexGuide.stage;
+  const lexGuideDismiss = lexGuide.dismiss;
+  useEffect(() => {
+    if (lexGuideStage !== 'word') return;
+    if (drawer) lexGuideDismiss('drawer');
+    else if (showPlayer) lexGuideDismiss('player');
+    else if (searchOpen) lexGuideDismiss('search');
+    else if (fontMenu) lexGuideDismiss('font_menu');
+    else if (selVerse != null) lexGuideDismiss('verse_tapped');
+    else if (audioPlaying) lexGuideDismiss('narration');       // karaoke auto-scroll moves the anchor
+    else if (focusRange) lexGuideDismiss('focus');             // a one-shot focus scrolls the reader away
+  }, [lexGuideStage, drawer, showPlayer, searchOpen, fontMenu, selVerse, audioPlaying, focusRange, lexGuideDismiss]);
 
   // ── Keep the floating audio pill in sync ──────────────────────────────────
   // Register the player + what it's playing. Re-runs when the chapter changes so
@@ -1904,6 +1956,10 @@ export default function BibleScreen() {
             <View
               key={i}
               ref={(r) => { verseRefs.current[i] = r; }}
+              // A real native view: the lexicon guide measures the first row for
+              // its spotlight, and Android would otherwise flatten a wrapper that
+              // only lays out (same reason the header tools anchor sets it).
+              collapsable={false}
               onLayout={(e) => {
                 const y = e.nativeEvent.layout.y;
                 verseYRef.current[v.verse] = y;
@@ -1948,6 +2004,7 @@ export default function BibleScreen() {
                       segs={tagsByVerse.get(v.verse) as TaggedSegment[]}
                       onPress={() => handleVerseTap(i)}
                       onWordLongPress={(w) => onWordLongPress(w, v.verse)}
+                      highlightIndex={lexGuideStage === 'word' && lexGuideTarget?.verse === v.verse ? lexGuideTarget.index : undefined}
                     />
                   ) : v.text}
                 </Text>
@@ -2262,6 +2319,12 @@ export default function BibleScreen() {
       {/* Takes the coordinator slot and starts the first-visit reader guide.
           Null render; the overlay itself is root-mounted (BibleGuideHost). */}
       <BibleGuideTrigger />
+      {/* The lexicon guide's slot: the word-study spotlight, after the reader tour. */}
+      <LexiconGuideTrigger
+        tagged={lexGuideTarget != null}
+        blocked={drawer || showPlayer || searchOpen || fontMenu || selVerse != null || lexWord != null
+          || audioPlaying || focusRange != null}
+      />
 
       {/* Drawers/overlays */}
       {drawer && (

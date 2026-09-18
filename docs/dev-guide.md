@@ -323,7 +323,7 @@ when it goes ineligible.
 
 ### Priorities (lower = first)
 `firstRunTour 5` · `achievementUnlock 10` · `streakDaily 12` · `followHimOptin 20` · `setReminderTime 30` ·
-`streakGuide 35` · `planGuide 38` · `bibleGuide 39` · `moodCheckIn 40` · `login 50` · `widgetInstall 60` ·
+`streakGuide 35` · `planGuide 38` · `bibleGuide 39` · `moodCheckIn 40` · `lexiconGuide 41` · `login 50` · `widgetInstall 60` ·
 `overlayCards 62` ·
 `quizPromo 65` · `streakCongrats 70` · `rate 80` · `adInterstitial 90`.
 
@@ -838,7 +838,8 @@ low ranks mean the weights are wrong) · `plan_search_suggestion_tap`. One event
 `streakGuide.ts` / `StreakGuideContext.tsx` / `StreakGuideHost.tsx` / `…Trigger.tsx`,
 `planGuide.ts` / `PlanGuideContext.tsx` / `PlanGuideHost.tsx` / `…Trigger.tsx` /
 `PlanGuideSelfTrigger.tsx`,
-`bibleGuide.ts` / `BibleGuideContext.tsx` / `BibleGuideHost.tsx` / `BibleGuideTrigger.tsx`.
+`bibleGuide.ts` / `BibleGuideContext.tsx` / `BibleGuideHost.tsx` / `BibleGuideTrigger.tsx`,
+`lexiconGuide.ts` / `LexiconGuideContext.tsx` / `LexiconGuideHost.tsx` / `LexiconGuideTrigger.tsx`.
 
 ### SpotlightCoach — the pattern every guide uses
 No `Modal`. Shared values, not `entering`. Own-root normalisation for the measure
@@ -940,6 +941,53 @@ scroll the remaining delta → wait for the animated scroll to land → re-check
 returning in-band), not fire one scroll and resolve on faith — clamps, late mounts
 and language-length reflows all leave a single blind scroll short. `revealMood` in
 PlanScreen is the reference implementation.
+
+### Lexicon guide (2 steps, each at most twice) — owner 2026-09-18
+The long-press behind the KJV word study (§11c) is invisible until someone
+says so. Rules in `state/lexiconGuide.ts`; the stage machine is
+`LexiconGuideContext`, the slot `LexiconGuideTrigger` (hosted by BibleScreen,
+`surfaceRoutes: ['bible']`, `ignoresBudget`, priority 41), the overlay
+`LexiconGuideHost` (root-mounted), and step two lives in `LexiconSheet` itself.
+
+- **Step 1 — the spotlight.** SpotlightCoach with an **interactive hole over
+  the first verse**; the word it names is marked in rose inside the verse
+  (`TaggedVerseText highlightIndex` — colour + underline only, no weight
+  change, so the measured row never reflows). `pickGuideWord` takes the first
+  content word (not H853 / G3588) of three or more letters in the first tagged
+  verse among the top three rows; a phrase like "In the beginning" is the
+  fallback. One button, "Got it". **The lifetime show burns when the overlay
+  ARMS** (`SpotlightCoach onArmed` → `noteArmed`), not at `begin()`, which
+  spends only the session's one attempt: an anchor that never settles bails
+  through `onUnmeasurable` without costing a show; after arming, the 30 s
+  watchdog is reported as `timeout`, not as unmeasurable (no fallback toast).
+  **The long-press IS the step succeeding**:
+  `onWordLongPress` calls `noteSheetOpened()`, which ends the step and records
+  `longPressed` — and the sheet (a Modal) paints over the overlay anyway. A
+  plain tap in the hole opens the verse toolbar UNDER the scrim, so BibleScreen
+  ends the step on `selVerse`, and likewise on the drawer, the player, the
+  search overlay, the font menu, narration starting, a one-shot focus, a
+  chapter change, a scroll of more than 6 px (a drag inside the hole scrolls
+  the chapter) or leaving the tab. `onUnmeasurable` before arming → the old
+  hint toast (`lexicon.hint`) as the fallback.
+- **Step 2 — the sheet callout.** A rose-wash box above the word card, counted
+  once per opening and only once the card is on screen; latched per opening so
+  reaching the cap does not remove a callout she is reading. "Got it" →
+  `acknowledged` and the whole guide retires.
+- **Gating.** Step 1 needs: a target word, the reader tour idle AND already
+  seen (never both tours in one visit — the trigger also remembers the reader
+  tour running this session), at most one ATTEMPT per app session (module-level
+  flag, survives a provider remount), nothing up on the reader (`blocked` =
+  drawer / player / search / font menu / verse toolbar / sheet / narration
+  playing / a one-shot focus — the last two scroll the first verse away),
+  1.5 s of settle after the tagged chapter lands, and lifetime `wordShown < 2`.
+  Storage writes wait for hydration (a long-press in the first few hundred
+  milliseconds must not persist the "fully seen" placeholder). It never shows to a user who has already
+  long-pressed on her own. Step 2 needs `sheetShown < 2` and not acknowledged.
+  Counters burn on display; an unreadable record behaves as fully seen.
+- `begin()` returns false when its own re-check refuses; the trigger hands the
+  slot back at once, and likewise when a grant lands on a frame where the
+  reader has just stopped being eligible (a granted slot with nothing on screen
+  is the dead-code failure BibleGuideTrigger's comment describes).
 
 ---
 
@@ -1963,7 +2011,10 @@ streams the article in on demand), `screens/LexiconEntryScreen` (card +
 every occurrence, tap → reader focus), `screens/LexiconSearchScreen`
 (number / transliteration / lemma / gloss / rendering). BibleScreen loads a
 chapter's tags only for `translation.id === 'en'`, keys them by verse, and
-shows a one-time hint toast (`lexicon:hint:v1`). Tests: `__tests__/lexicon.test.ts`.
+runs the two-step lexicon guide (§7); the hint toast (`lexicon.hint`) is now
+only its fallback for an unmeasurable first verse. `LexiconSheet` registers
+`useSheetSurface` and mounts its Modal only while open (§2 rules 1, 4, 5).
+Tests: `__tests__/lexicon.test.ts`, `__tests__/lexiconGuide.test.ts`.
 
 **Rules**
 - The card is the six blocks in that order and nothing more; the full

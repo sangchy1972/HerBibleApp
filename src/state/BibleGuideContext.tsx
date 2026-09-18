@@ -26,6 +26,9 @@ interface BibleGuideState {
   ready: boolean;
   stage: BibleGuideStage;
   eligible: boolean;
+  /** The once-ever tour has been shown (or storage was unreadable). Read by
+   *  the lexicon guide, which waits for the reader tour before its own turn. */
+  seen: boolean;
   begin: () => void;
   next: () => void;
   dismiss: (how: string) => void;
@@ -186,14 +189,15 @@ export function BibleGuideProvider({ children }: { children: React.ReactNode }) 
   }, [enter, finish]);
 
   const eligible = ready && stage === 'idle' && bibleGuideEligible(done, chapterReady);
+  const seen = ready && done;
 
   const value = useMemo<BibleGuideState>(() => ({
-    ready, stage, eligible, begin, next, dismiss: finish,
+    ready, stage, eligible, seen, begin, next, dismiss: finish,
     setBibleFocused, bibleFocused, setChapterReady, setDrawerOpen, drawerOpen,
     registerToolsMeasurer, registerBooksMeasurer, registerAudioMeasurer,
     registerVerseBarMeasurer, registerCompleteMeasurer, measureFor,
     setRevealVerseBarHandler, setHideVerseBarHandler, setScrollToCompleteHandler,
-  }), [ready, stage, eligible, begin, next, finish, bibleFocused, setDrawerOpen, drawerOpen,
+  }), [ready, stage, eligible, seen, begin, next, finish, bibleFocused, setDrawerOpen, drawerOpen,
        registerToolsMeasurer, registerBooksMeasurer, registerAudioMeasurer,
        registerVerseBarMeasurer, registerCompleteMeasurer, measureFor,
        setRevealVerseBarHandler, setHideVerseBarHandler, setScrollToCompleteHandler]);

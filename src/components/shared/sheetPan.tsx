@@ -1,9 +1,8 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Animated, {
-  FadeIn, Easing, useSharedValue, useAnimatedStyle, withTiming, runOnJS,
+  Easing, useSharedValue, useAnimatedStyle, withTiming, runOnJS,
 } from 'react-native-reanimated';
-import { safeEntering } from '../../utils/safeEntering';
 import { Gesture } from 'react-native-gesture-handler';
 
 // The app's bottom-sheet pan pattern — dim + slide-up, swipe-down dismiss.
@@ -46,13 +45,23 @@ export function useSheetPan(onClose: () => void, visible: boolean) {
   return { gesture: pan, sheetStyle };
 }
 
+// The dim fades in on a shared value — never `entering=`: this backdrop is
+// hosted inside Modals too, where a dropped layout animation left the dismiss
+// target at opacity 0 and untappable (dev-guide §2 rules 2–3). The tap target
+// is a SIBLING of the animated dim, so it is hit-testable from the first
+// frame whatever the animation does, and a watchdog snaps the dim in.
 export function SheetBackdrop({ onClose }: { onClose: () => void }) {
+  const dim = useSharedValue(0);
+  useEffect(() => {
+    dim.value = withTiming(1, { duration: 300, easing: Easing.out(Easing.quad) });
+    const wd = setTimeout(() => { dim.value = 1; }, 450);
+    return () => clearTimeout(wd);
+  }, [dim]);
+  const dimStyle = useAnimatedStyle(() => ({ opacity: dim.value }));
   return (
-    <Animated.View
-      entering={safeEntering(FadeIn.duration(300))}
-      style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.4)' }]}
-    >
+    <View style={StyleSheet.absoluteFillObject}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.4)' }, dimStyle]} />
       <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
-    </Animated.View>
+    </View>
   );
 }

@@ -1,6 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+// Progress writes go through the storage guard: a full Android disk drops the
+// re-fetchable caches and retries instead of losing the write silently.
+import { setItemCritical } from '../services/storageBudget';
 import { QUIZ_BANK_VERSION, type QuizQuestion } from '../constants/bibleQuiz';
 import { loadBank } from '../services/quizBank';
 import { questionsForSet, SET_SIZE } from '../services/quizSets';
@@ -311,28 +314,28 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
   // ── Persist ───────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!hydrated.current) return;
-    if (session) AsyncStorage.setItem(SESSION_KEY, JSON.stringify(session)).catch(() => {});
+    if (session) setItemCritical(SESSION_KEY, JSON.stringify(session)).catch(() => {});
     else AsyncStorage.removeItem(SESSION_KEY).catch(() => {});
   }, [session]);
 
   useEffect(() => {
     if (!hydrated.current) return;
-    AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)).catch(() => {});
+    setItemCritical(PROGRESS_KEY, JSON.stringify(progress)).catch(() => {});
   }, [progress]);
 
   useEffect(() => {
     if (!hydrated.current) return;
-    AsyncStorage.setItem(CARDS_KEY, JSON.stringify(cards)).catch(() => {});
+    setItemCritical(CARDS_KEY, JSON.stringify(cards)).catch(() => {});
   }, [cards]);
 
   useEffect(() => {
     if (!hydrated.current) return;
-    AsyncStorage.setItem(LIKES_KEY, JSON.stringify(likes)).catch(() => {});
+    setItemCritical(LIKES_KEY, JSON.stringify(likes)).catch(() => {});
   }, [likes]);
 
   useEffect(() => {
     if (!hydrated.current) return;
-    AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(history)).catch(() => {});
+    setItemCritical(HISTORY_KEY, JSON.stringify(history)).catch(() => {});
   }, [history]);
 
   // ── Derived ───────────────────────────────────────────────────────────────

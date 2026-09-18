@@ -51,6 +51,26 @@ export interface LexiconIndex { v: number; entries: LexiconIndexRow[] }
 // Untranslatable grammar the KJV phrase also carries: the Hebrew object marker
 // and the Greek article. When a phrase has several numbers, the LAST one that
 // is not a particle is the word she meant ("the Word" → G3056, not G3588).
+// STEP's short part-of-speech codes for the function words the build's table
+// did not map (audit 2026-09-18: "G846 · p" on the card). lexicon/v1 is
+// immutable, so the client decodes them; the next cut maps them at build time.
+const POS_CODES: Record<string, string> = {
+  p: 'pronoun', s: 'possessive pronoun', t: 'article', r: 'relative pronoun', x: 'indefinite pronoun',
+  d: 'demonstrative pronoun', q: 'interrogative pronoun', k: 'correlative pronoun', f: 'reflexive pronoun',
+  c: 'reciprocal pronoun', i: 'interrogative', inj: 'interjection', relp: 'relative particle', part: 'particle',
+  prt: 'particle', pron: 'pronoun', intj: 'interjection', art: 'article', adv: 'adverb', prep: 'preposition',
+  conj: 'conjunction', adj: 'adjective', num: 'numeral', n: 'noun', v: 'verb',
+};
+/** "p" → "pronoun"; "noun, feminine" stays as it is. */
+export function humanizePos(pos: string | null | undefined): string {
+  const p = (pos ?? '').trim();
+  if (!p) return '';
+  const m = /^([A-Za-z]+)(.*)$/.exec(p);
+  if (!m) return p;
+  const mapped = POS_CODES[m[1].toLowerCase()];
+  return mapped ? `${mapped}${m[2]}` : p;
+}
+
 const PARTICLES = new Set(['H853', 'G3588']);
 export function primaryStrongs(ids: string[]): string {
   for (let i = ids.length - 1; i >= 0; i--) if (!PARTICLES.has(ids[i])) return ids[i];

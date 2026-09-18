@@ -130,3 +130,19 @@ describe('prefetchTopicPages', () => {
     expect(store.has(key('en', 'b'))).toBe(true);
   });
 });
+
+describe('one language on disk', () => {
+  it('the sweep drops the other languages\' pages and stale done stamps, keeps its own', async () => {
+    store.set(key('de', 'anxiety'), JSON.stringify(page('de', 'anxiety')));
+    store.set('topics:prefetched:v' + TOPIC_PAGE_VERSION + ':de', '1');
+    store.set('topics:prefetched:v1:en', '1');
+    store.set(key('en', 'anxiety'), JSON.stringify(page('en', 'anxiety')));
+    await prefetchAllTopics('en', ['anxiety', 'fear']);
+    expect(store.has(key('de', 'anxiety'))).toBe(false);
+    expect(store.has('topics:prefetched:v' + TOPIC_PAGE_VERSION + ':de')).toBe(false);
+    expect(store.has('topics:prefetched:v1:en')).toBe(false);
+    expect(store.has(key('en', 'anxiety'))).toBe(true);
+    expect(store.has(key('en', 'fear'))).toBe(true);
+    expect(store.get('topics:prefetched:v' + TOPIC_PAGE_VERSION + ':en')).toBe('1');
+  });
+});

@@ -1,5 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+// Progress writes go through the storage guard: a full Android disk drops the
+// re-fetchable caches and retries instead of losing the write silently.
+import { setItemCritical } from '../services/storageBudget';
 import { logEvent, setUserProps } from '../services/firebase';
 import { SOFT_ASK_PENDING_KEY } from '../services/emailProfile';
 import { recordJourneyEvent } from './journeyLog';
@@ -82,7 +85,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
 
   const persist = (next: PlanRecords) => {
     setRecords(next);
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+    setItemCritical(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
   };
 
   const value = useMemo<State>(() => ({
@@ -112,7 +115,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
       if (isNewPlan) recordJourneyEvent({ id: `plan:${slug}`, kind: 'plan', at: Date.now(), slug });
       // Her FIRST plan day ever → the email soft-ask becomes eligible
       // (EmailSoftAskHost reads the flag on a later app open; spec §2).
-      if (isNewPlan && Object.keys(records).length === 0) AsyncStorage.setItem(SOFT_ASK_PENDING_KEY, '1').catch(() => {});
+      if (isNewPlan && Object.keys(records).length === 0) setItemCritical(SOFT_ASK_PENDING_KEY, '1').catch(() => {});
       logEvent('plan_day_complete', { slug, day });
       if (justFinished) logEvent('plan_complete', { slug, total });
     },

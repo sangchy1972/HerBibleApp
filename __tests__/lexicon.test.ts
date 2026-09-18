@@ -11,7 +11,7 @@ jest.mock('react-native', () => ({
 import { describeRobinson, describeHebrewTense, describeForm } from '../src/services/lexiconMorph';
 import { parseLexiconMarkup } from '../src/components/bible/lexiconMarkup';
 import { searchLexiconIndex } from '../src/services/lexiconService';
-import { primaryStrongs, parseLexiconRef, type LexiconIndexRow } from '../src/constants/lexicon';
+import { primaryStrongs, parseLexiconRef, humanizePos, type LexiconIndexRow } from '../src/constants/lexicon';
 
 describe('Robinson codes', () => {
   it('decodes nouns, articles and pronouns', () => {
@@ -109,5 +109,18 @@ describe('searchLexiconIndex', () => {
   });
   it('an empty query returns nothing', () => {
     expect(searchLexiconIndex(rows, '  ')).toEqual([]);
+  });
+});
+
+describe('humanizePos', () => {
+  it('decodes the raw STEP codes v1 shipped for function words and leaves prose alone', () => {
+    expect(humanizePos('p')).toBe('pronoun');
+    expect(humanizePos('t')).toBe('article');
+    expect(humanizePos('relp')).toBe('relative particle');
+    expect(humanizePos('inj')).toBe('interjection');
+    expect(humanizePos('noun, feminine')).toBe('noun, feminine');
+    expect(humanizePos('name, masculine (person)')).toBe('name, masculine (person)');
+    expect(humanizePos('')).toBe('');
+    expect(humanizePos(undefined)).toBe('');
   });
 });

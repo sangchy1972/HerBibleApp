@@ -1,16 +1,25 @@
 // Lexicon data access (dev-guide §11c): chapter tags, entries, full entries,
 // occurrence lists and the key-number index — one CDN fetch each, cached
-// forever under the path version (the content is immutable by contract), the
-// same posture as topics and the quiz bank. Nothing here throws into the UI
+// under the path version (the content is immutable by contract), the same
+// posture as topics and the quiz bank. Nothing here throws into the UI
 // without a retry path: loaders reject, callers show their retry state.
+//
+// The durable cache is BOUNDED (storageBudget.ts): the whole lexicon is
+// 61.7 MB and Android's AsyncStorage is a 50 MB disk shared with her
+// progress. An LRU ledger keeps the lexicon's share at LEXICON_CACHE_BUDGET —
+// hundreds of chapters and thousands of entries — and a re-fetch is 5–11 KB.
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createCacheBudget, approxBytes } from './storageBudget';
 import {
   LEXICON_VERSION, lexiconChapterUrl, lexiconEntryUrl, lexiconFullUrl, lexiconRefsUrl, lexiconIndexUrl,
   type TaggedChapter, type LexiconEntry, type LexiconFull, type LexiconRefs, type LexiconIndex, type LexiconIndexRow,
 } from '../constants/lexicon';
 
 const FETCH_TIMEOUT_MS = 12_000;
-const key = (kind: string, id: string) => `lexicon:${kind}:v${LEXICON_VERSION}:${id}`;
+const KEY_PREFIX = 'lexicon:';
+const key = (kind: string, id: string) => `${KEY_PREFIX}${kind}:v${LEXICON_VERSION}:${id}`;
+export const LEXICON_CACHE_BUDGET = 8 * 1024 * 1024;
+const budget = createCacheBudget(KEY_PREFIX, LEXICON_CACHE_BUDGET);
 
 // Session maps, bounded — AsyncStorage is the durable copy.
 const memChapters = new Map<string, TaggedChapter>();
@@ -41,12 +50,13 @@ async function cached<T>(k: string, url: string, check: (x: unknown) => x is T, 
     const raw = await AsyncStorage.getItem(k);
     if (raw) {
       const parsed = JSON.parse(raw) as unknown;
-      if (check(parsed)) { mem?.set(k, parsed); return parsed; }
+      if (check(parsed)) { mem?.set(k, parsed); budget.touch(k); return parsed; }
     }
   } catch { /* fall through to the network */ }
   const json = await fetchJson(url, check);
   if (mem) remember(mem, k, json);
-  AsyncStorage.setItem(k, JSON.stringify(json)).catch(() => {});
+  const s = JSON.stringify(json);
+  AsyncStorage.setItem(k, s).then(() => budget.put(k, approxBytes(s))).catch(() => {});
   return json;
 }
 
@@ -116,3 +126,4 @@ export function searchLexiconIndex(rows: readonly LexiconIndexRow[], query: stri
 }
 
 export function __resetLexiconForTest(): void { memChapters.clear(); memEntries.clear(); memIndex = null; }
+export function __flushLexiconBudgetForTest(): Promise<void> { return budget.flush(); }

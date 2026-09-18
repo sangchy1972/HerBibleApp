@@ -44,7 +44,7 @@ import BibleAudioPlayer from '../components/BibleAudioPlayer';
 import { useAudioMini } from '../state/AudioMiniContext';
 import { applyNarrationAudioMode } from '../services/audioSession';
 import { logEvent } from '../services/firebase';
-import { setNarrationPlaying, narrationStopGen } from '../services/narrationState';
+import { setNarrationPlaying, setNarrationAdvancing, narrationStopGen } from '../services/narrationState';
 import { LEXICON_EDITION_ID, parseLexiconRef, type TaggedChapter, type TaggedSegment } from '../constants/lexicon';
 import { loadTaggedChapter } from '../services/lexiconService';
 import TaggedVerseText, { type TaggedWord } from '../components/bible/TaggedVerseText';
@@ -1294,6 +1294,10 @@ export default function BibleScreen() {
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [activeAudioVerse, setActiveAudioVerse] = useState<number | null>(null);
   const onAudioPlayingChange = useCallback((p: boolean) => { setAudioPlaying(p); setNarrationPlaying(p); }, []);
+  // A tree remount (cloud restore, the root error boundary) releases the
+  // player natively before any `playing: false` status can arrive — the
+  // process-wide flag must not outlive this screen (audit 2026-09-18).
+  useEffect(() => () => { setNarrationPlaying(false); setNarrationAdvancing(false); }, []);
   const onAudioVerseChange = useCallback((v: number | null) => setActiveAudioVerse(v), []);
 
   // Narration deliberately KEEPS PLAYING in the background (owner 2026-08-24).
@@ -1492,9 +1496,17 @@ export default function BibleScreen() {
   const openLexiconVerse = useCallback((ref: string) => {
     const p = parseLexiconRef(ref);
     if (!p) return;
+    if (p.slug === bookSlug && p.chapter === chapter) {
+      // Same chapter: goToChapter would be a no-op setState and the row's
+      // onLayout never fires again — a pending verse left armed here would
+      // land the NEXT chapter she opens on that verse (audit 2026-09-18).
+      const y = verseYRef.current[p.verse];
+      if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 16), animated: true });
+      return;
+    }
     pendingScrollVerseRef.current = p.verse;
     goToChapter(p.slug, p.chapter);
-  }, [goToChapter]);
+  }, [goToChapter, bookSlug, chapter]);
   // Full-screen audio player (the pink listen button opens it). Reuses this
   // screen's audioPlayer so opening doesn't restart/duplicate playback, and
   // closing leaves audio running (karaoke highlight continues here).
@@ -1741,6 +1753,7 @@ export default function BibleScreen() {
     }
     if (decision !== 'advance' || !next || advancingRef.current) return;
     advancingRef.current = true;
+    setNarrationAdvancing(true);
     const stopGen = narrationStopGen();
     void (async () => {
       // A chapter the narration catalog is missing (EN/ES/PT gaps) is skipped,
@@ -1751,21 +1764,30 @@ export default function BibleScreen() {
       // chapter stays silent, as it would on a manual tap. (On a locked
       // Android phone the time-box timer sleeps with the activity; the HEAD
       // itself still resolves.)
-      const present = (pos: ChapterPos) => Promise.race([
-        hasAudio(narrationLangRef.current, pos.bookSlug, pos.chapter),
-        new Promise<boolean>(r => setTimeout(() => r(true), PROBE_TIMEOUT_MS)),
-      ]);
+      // On a locked Android phone neither the time-box timer nor a stalled
+      // socket (RN's OkHttp client has no read timeout) is guaranteed to
+      // resolve, so in the background the probe is skipped: the chapter is
+      // assumed present, and a missing one only stays silent.
+      const present = (pos: ChapterPos) => (AppState.currentState !== 'active'
+        ? Promise.resolve(true)
+        : Promise.race([
+          hasAudio(narrationLangRef.current, pos.bookSlug, pos.chapter),
+          new Promise<boolean>(r => setTimeout(() => r(true), PROBE_TIMEOUT_MS)),
+        ]));
       let target: ChapterPos | null = next;
       let skipped = 0;
       while (target && !(await present(target))) {
         target = ++skipped <= MAX_MISSING_SKIP ? nextChapterPos(bookListRef.current, target) : null;
       }
       advancingRef.current = false;
-      if (!target) return;
+      if (!target) { setNarrationAdvancing(false); return; }
       // She moved on while the probe ran — a manual turn, the drawer, or the
       // pill's X — so this advance no longer describes her session.
       const now = posRef.current;
-      if (now.bookSlug !== from.bookSlug || now.chapter !== from.chapter || narrationStopGen() !== stopGen) return;
+      if (now.bookSlug !== from.bookSlug || now.chapter !== from.chapter || narrationStopGen() !== stopGen) { setNarrationAdvancing(false); return; }
+      // The next chapter's play() flips `playing` back on; the advance flag
+      // only had to bridge the gap.
+      setNarrationAdvancing(false);
       try { logEvent('bible_autoplay_next', { book: target.bookSlug, chapter: target.chapter, skipped }); } catch {}
       resumeOnChapterLoadRef.current = true;
       goToChapter(target.bookSlug, target.chapter);
@@ -2028,13 +2050,13 @@ export default function BibleScreen() {
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 }}>
                       <ActivityIndicator size="small" color={ROSE} />
                       <Text style={{ fontFamily: FONT_FAMILY[font], fontSize: readerFont - 2, color: TXTSUB }}>
-                        Loading commentary…
+                        {t('bible.explanation.loading')}
                       </Text>
                     </View>
                   )}
                   {commentaryState === 'error' && (
                     <Text style={{ fontFamily: FONT_FAMILY[font], fontSize: readerFont - 2, color: TXTSUB }}>
-                      Network error. Tap Explore again to retry.
+                      {t('bible.explanation.error')}
                     </Text>
                   )}
                   {commentaryState === 'ready' && (
@@ -2046,7 +2068,7 @@ export default function BibleScreen() {
                         color: ROSE,
                       }}
                     >
-                      {commentaryByVerse[v.verse] || 'No commentary available for this verse.'}
+                      {commentaryByVerse[v.verse] || t('bible.explanation.none')}
                     </Text>
                   )}
                 </View>
@@ -2098,7 +2120,10 @@ export default function BibleScreen() {
 
       {/* Mark-as-unread confirmation — app-styled centered dialog (not the OS
           Alert) so the user can revert an accidentally-completed chapter. */}
-      <Modal visible={!!unreadConfirm} transparent animationType="fade" onRequestClose={() => setUnreadConfirm(null)}>
+      {/* Mounted only while open (dev-guide §2 rules 1, 5): a kept-mounted Modal
+          with visible=false can strand its native window on iOS. */}
+      {!!unreadConfirm && (
+      <Modal visible transparent animationType="fade" onRequestClose={() => setUnreadConfirm(null)}>
         <View style={styles.unreadOverlay}>
           <View style={styles.unreadCard}>
             <Text style={styles.unreadTitle}>{t('bibleReader.unread.title')}</Text>
@@ -2119,6 +2144,7 @@ export default function BibleScreen() {
           </View>
         </View>
       </Modal>
+      )}
 
       {/* Verse toolbar */}
       {selVerse !== null && (

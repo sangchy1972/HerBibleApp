@@ -916,7 +916,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
                 <SheetSearch
                   value={savedVersesQuery}
                   onChangeText={setSavedVersesQuery}
-                  placeholder="Search saved verses"
+                  placeholder={t('profile.search.saved')}
                 />
                 <ScrollView showsVerticalScrollIndicator={false} style={styles.savedSheetScroll}>
                   {filteredSavedVerses.length === 0 ? (
@@ -964,7 +964,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
                 <SheetSearch
                   value={notesQuery}
                   onChangeText={setNotesQuery}
-                  placeholder="Search notes"
+                  placeholder={t('profile.search.notes')}
                 />
                 <ScrollView showsVerticalScrollIndicator={false} style={styles.savedSheetScroll}>
                   {filteredNotes.length === 0 ? (
@@ -1027,7 +1027,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
                 <SheetSearch
                   value={bookmarksQuery}
                   onChangeText={setBookmarksQuery}
-                  placeholder="Search bookmarks"
+                  placeholder={t('profile.search.bookmarks')}
                 />
                 <ScrollView showsVerticalScrollIndicator={false} style={styles.savedSheetScroll}>
                   {filteredBookmarks.length === 0 ? (
@@ -1077,7 +1077,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
                 <SheetSearch
                   value={highlightsQuery}
                   onChangeText={setHighlightsQuery}
-                  placeholder="Search highlights"
+                  placeholder={t('profile.search.highlights')}
                 />
                 <ScrollView showsVerticalScrollIndicator={false} style={styles.savedSheetScroll}>
                   {filteredHighlights.length === 0 ? (

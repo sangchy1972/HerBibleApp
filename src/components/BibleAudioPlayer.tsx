@@ -4,6 +4,7 @@ import Slider from '@react-native-community/slider';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing, runOnJS } from 'react-native-reanimated';
+import { useSheetSurface } from '../state/promptSurface';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
 import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
@@ -151,6 +152,9 @@ export default function BibleAudioPlayer({
       }
     });
   const slideStyle = useAnimatedStyle(() => ({ transform: [{ translateY: slideY.value }] }));
+  // A Modal is its own native window: register it, or a root-mounted prompt
+  // could be granted on top of it (dev-guide §2 rule 4, §4).
+  useSheetSurface(visible);
 
   const cycleSpeed = () => setSpeedIdx(i => (i + 1) % SPEEDS.length);
   const togglePlay = () => { try { playing ? player.pause() : player.play(); } catch {} };
@@ -178,8 +182,12 @@ export default function BibleAudioPlayer({
 
   const onShare = () => { Share.share({ message: `${bookName} ${chapter}` }).catch(() => {}); };
 
+  // Mounted only while open (dev-guide §2 rules 1, 5): a kept-mounted Modal
+  // with visible=false can strand its native window on iOS (the Share button
+  // above is exactly the app-switch path the ledger describes).
+  if (!visible) return null;
   return (
-    <Modal visible={visible} animationType="none" transparent onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible animationType="none" transparent onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.overlay}>
         {/* Backdrop — tap anywhere above the sheet to dismiss. */}
         <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={onClose} />

@@ -68,7 +68,9 @@ function readStep(file) {
 
 // STEP morph "H:N-F" / "G:V" / "N:N-M-P" (a name) / "A:V" (Aramaic) → a short
 // English part of speech: "noun, feminine", "name, masculine (person)".
-const POS = { N: 'noun', V: 'verb', A: 'adjective', ADV: 'adverb', PREP: 'preposition', CONJ: 'conjunction', PRT: 'particle', PRON: 'pronoun', PRO: 'pronoun', INTJ: 'interjection', INTG: 'interrogative', ART: 'article', NUM: 'numeral', D: 'demonstrative', COND: 'conditional particle' };
+const POS = { N: 'noun', V: 'verb', A: 'adjective', ADV: 'adverb', PREP: 'preposition', CONJ: 'conjunction', PRT: 'particle', PRON: 'pronoun', PRO: 'pronoun', INTJ: 'interjection', INTG: 'interrogative', ART: 'article', NUM: 'numeral', D: 'demonstrative', COND: 'conditional particle',
+  // v1 shipped these raw ("G846 · p"); the client decodes them (constants/lexicon.ts humanizePos). Mapped here for the next cut.
+  P: 'pronoun', S: 'possessive pronoun', T: 'article', R: 'relative pronoun', X: 'indefinite pronoun', Q: 'interrogative pronoun', K: 'correlative pronoun', F: 'reflexive pronoun', C: 'reciprocal pronoun', I: 'interrogative', INJ: 'interjection', RELP: 'relative particle', PART: 'particle' };
 const GENDER = { M: 'masculine', F: 'feminine', N: 'neuter', C: 'common', 'M/F': 'masculine or feminine' };
 const EXTRA = { P: '(person)', L: '(place)', LG: '(people)', PG: '(people)', T: '(title)', PRI: '(proper, indeclinable)', LI: '(letter)', NUI: '(numeral, indeclinable)', G: '(people)' };
 function humanPos(code) {

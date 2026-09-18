@@ -89,6 +89,7 @@ export async function loadTopicPage(lang: UILanguageCode, id: string): Promise<T
 //     at a time, foreground only; a full clean pass stamps DONE so later
 //     launches cost one getItem and nothing else. Cut short → the next
 //     foreground / launch picks up the missing pages (getAllKeys, once).
+//     Only ONE language's set stays on disk (the sweep drops the others).
 const doneKey = (lang: string) => `topics:prefetched:v${TOPIC_PAGE_VERSION}:${lang}`;
 const SWEEP_CONCURRENCY = 2;
 // A dead link must not turn into 161 hanging requests (12 s each) on every
@@ -125,7 +126,13 @@ async function sweep(lang: UILanguageCode, ids: readonly string[]): Promise<bool
     const keys = new Set(await AsyncStorage.getAllKeys());
     // Pages cached under an older path version are dead weight — drop them
     // the first time the new version sweeps.
-    const stale = [...keys].filter(k => k.startsWith('topics:page:v') && !k.startsWith(PAGE_PREFIX));
+    // … and so are the pages of OTHER languages: she switched, and every
+    // language set is ~4 MB of a 50 MB Android disk shared with her progress
+    // (storageBudget.ts). A switch back re-sweeps within 12 s of the launch.
+    const mine = `${PAGE_PREFIX}${lang}:`;
+    const stale = [...keys].filter(k =>
+      (k.startsWith('topics:page:v') && !k.startsWith(mine)) ||
+      (k.startsWith('topics:prefetched:') && k !== doneKey(lang)));
     if (stale.length) AsyncStorage.multiRemove(stale).catch(() => {});
     const todo = ids.filter(id => !keys.has(cacheKey(lang, id)));
     let failed = false;

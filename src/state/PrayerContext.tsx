@@ -1,5 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+// Progress writes go through the storage guard: a full Android disk drops the
+// re-fetchable caches and retries instead of losing the write silently.
+import { setItemCritical } from '../services/storageBudget';
 import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 import { setUserProps } from '../services/firebase';
 
@@ -130,7 +133,7 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
 
   const persist = (next: DayRecords) => {
     setRecords(next);
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+    setItemCritical(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
   };
 
   const value = useMemo<PrayerState>(() => {

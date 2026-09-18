@@ -192,7 +192,13 @@ export function ensureUmpConsentGathered(): Promise<void> {
         // (retryUmpConsentIfNeeded) — the owner in the EEA saw the GDPR
         // sheet "skipped by code" on a slow first launch (2026-09-17).
         umpInfoFailed = info == null;
-        await bounded(AdsConsentObj.loadAndShowConsentFormIfRequired(), UMP_FORM_TIMEOUT_MS, null, 'ump_form');
+        const form = AdsConsentObj.loadAndShowConsentFormIfRequired();
+        // A form answered AFTER the bound (a slow reader on a long form) must
+        // still release an iOS ad stack that initAds meanwhile held — without
+        // waiting for a foreground (audit 2026-09-18). Before the bound the
+        // hold does not exist yet, so this is a no-op on the normal path.
+        form.then(async () => { if (adsHeldForConsent) { await refreshConsentInfo(); await releaseConsentHold(); } }).catch(() => {});
+        await bounded(form, UMP_FORM_TIMEOUT_MS, null, 'ump_form');
       } catch { umpInfoFailed = true; }
       await refreshConsentInfo();
     })();
@@ -238,8 +244,18 @@ function consentAllowsAds(): boolean {
 /** Every foreground (adsOnForeground): a consent info update that failed at
  *  launch is retried; the form shows if it is owed; a held iOS ad stack
  *  starts once requests are allowed. */
+/** iOS: the ad stack initAds held starts the moment requests are allowed. */
+async function releaseConsentHold(): Promise<void> {
+  if (!adsHeldForConsent || !consentAllowsAds()) return;
+  adsHeldForConsent = false;
+  await startAdStack();
+}
+
 export function retryUmpConsentIfNeeded(): void {
-  if (!AdsConsentObj || !umpInfoFailed || umpRetryInFlight) return;
+  // Runs for a failed info update AND for a held stack: a held stack whose
+  // info update had succeeded (the form outlived its bound) was never
+  // released before — zero iOS ads for the session (audit 2026-09-18).
+  if (!AdsConsentObj || (!umpInfoFailed && !adsHeldForConsent) || umpRetryInFlight) return;
   umpRetryInFlight = (async () => {
     try {
       const info = await bounded(AdsConsentObj.requestInfoUpdate(), CONSENT_TIMEOUT_MS, null, 'ump_info_retry');
@@ -247,10 +263,7 @@ export function retryUmpConsentIfNeeded(): void {
       umpInfoFailed = false;
       await bounded(AdsConsentObj.loadAndShowConsentFormIfRequired(), UMP_FORM_TIMEOUT_MS, null, 'ump_form_retry');
       await refreshConsentInfo();
-      if (adsHeldForConsent && consentAllowsAds()) {
-        adsHeldForConsent = false;
-        await startAdStack();
-      }
+      await releaseConsentHold();
     } catch { /* next foreground */ } finally { umpRetryInFlight = null; }
   })();
 }

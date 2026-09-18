@@ -524,6 +524,13 @@ Rules, all pinned by `__tests__/launchReplay.test.ts` (15 cases) and
 
 ### Consent (UMP / GDPR) — what the code guarantees (2026-09-17)
 
+Audit 2026-09-18: a held iOS ad stack (`adsHeldForConsent`) is released by
+`releaseConsentHold()` from TWO places — the foreground retry (which now runs
+for a held stack even when the info update had succeeded) and a continuation
+on the UNBOUNDED form promise, so a form answered after its 90 s bound starts
+ads without waiting for a foreground. Before that, a slow reader on a long EEA
+form meant zero iOS ads for the session.
+
 Owner, from the EEA: "the GDPR sheet felt skipped by code", plus "iOS ads
 crash the app before they finish". Crashlytics (iOS, 90 days, all event
 types) shows NO crash on 1.6.2 (32) — 100% crash-free sessions — so the ad
@@ -562,6 +569,10 @@ deaths are jetsam / watchdog terminations Crashlytics cannot see. Rules now:
   (`requestPermissionAndEnableDefaults`); photos on demand. There is no
   "Wi-Fi" permission on iOS outside mainland China, where the system shows
   its own Wireless Data dialog on the first request.
+Read `age_s` before reading the count: an Android `app_open` that backgrounds
+the app pauses JS timers, so the 45 s failsafe does not run and an OS kill
+hours later still reports `ad_show_died` with a large age — that is not a
+process dying under an ad.
 
 ### Settled — do not re-open
 - The `app_open` hot-start interstitial **stays**. Audits will keep flagging it under
@@ -1650,9 +1661,11 @@ now exposes its `records` read-only for this.
 
 - Static content (verses, plans, book lists) lives in `src/constants/`; shared
   primitives in `src/components/shared/`.
-- **Two R2 buckets, on purpose**: `herbible-plans-7languages` →
-  `covers.everlandapps.com` (plan covers, badge art, prayer audio, legal pages) and
-  `herbible-quiz` → `quiz.everlandapps.com` (`/v1/quiz-<lang>.json`).
+- **Four R2 buckets, on purpose** (the full list is in CLAUDE.md): `herbible-plans-7languages` →
+  `covers.everlandapps.com` (plan covers, badge art, prayer audio, legal pages),
+  `herbible-quiz` → `quiz.everlandapps.com` (`/v1/quiz-<lang>.json`),
+  `herbible-verses-7languages` → `verses.everlandapps.com` (daily verses, corpus mirror,
+  editions, topics, lexicon) and `herbible-audio-7languages` → `audio.everlandapps.com`.
 - Both are **path-versioned**. A custom domain puts Cloudflare's cache in front, so
   re-cut content under the same key can serve stale for a long time — **bump the `/v1/`
   segment, never purge, never per-file SHAs**.
@@ -1877,7 +1890,9 @@ the 7 `topics-<lang>.json` + manifest there, rebuild with the NEXT
 `--version`, upload under the new prefix, bump `TOPICS_CDN_BASE` +
 `TOPIC_PAGE_VERSION` together, commit the regenerated index. Shipped prefixes
 are never overwritten (Cloudflare caches by key): `topics/v1` serves
-1.6.2–1.6.4, `topics/v2` (the 2026-09-16 cut) serves 1.6.5+.
+1.6.2–1.6.4, `topics/v2` (the 2026-09-16 cut) serves 1.7.0+. Only ONE
+language's set stays on disk — the sweep drops the other languages' pages
+(each set is ~4 MB of Android's 50 MB AsyncStorage; see §12 "Storage budget").
 
 **Files**: `constants/topicsIndex.ts` (GENERATED — 161 × 7 names, bundled),
 `constants/topics.ts` (CDN url, types, `featuredTopicIds`, `formatRef`,
@@ -1960,7 +1975,7 @@ stylesheets and need nothing; the INLINE ones — the Bible / plan readers'
 user-chosen size (`readerFont = scaleFont(fontSize)`, the settings sheet still
 shows the chosen number), a few `style={{ fontSize }}` — call `scaleFont()`.
 Share-card art (VerseCardArt, BadgeCardArt, MysteryCardArt, PaintingShareArt,
-WidgetPreview) is pixel-tuned imagery and stays unscaled. Third-party
+WidgetPreview — Android-only, so moot) is pixel-tuned imagery and stays unscaled. Third-party
 stylesheets are scaled too. **Never hand-scale a stylesheet size to "match
 iOS" — change the factor.** Android is untouched. Test: `__tests__/iosTypeScale.test.ts`.
 
@@ -2014,7 +2029,14 @@ chapter's tags only for `translation.id === 'en'`, keys them by verse, and
 runs the two-step lexicon guide (§7); the hint toast (`lexicon.hint`) is now
 only its fallback for an unmeasurable first verse. `LexiconSheet` registers
 `useSheetSurface` and mounts its Modal only while open (§2 rules 1, 4, 5).
-Tests: `__tests__/lexicon.test.ts`, `__tests__/lexiconGuide.test.ts`.
+Tests: `__tests__/lexicon.test.ts`, `__tests__/lexiconGuide.test.ts`,
+`__tests__/storageBudget.test.ts`.
+
+**Storage**: the durable cache is bounded — `LEXICON_CACHE_BUDGET` (8 MB) via
+the LRU ledger in `services/storageBudget.ts` (see §12 "Storage budget"); the
+session maps stay at `MEMORY_MAX`. `entry.pos` can be a raw STEP code in v1
+(`p`, `t`, `relp` …) — `humanizePos` decodes it at render; the next cut maps
+them in `build_lexicon.mjs`.
 
 **Rules**
 - The card is the six blocks in that order and nothing more; the full
@@ -2129,6 +2151,19 @@ below record what happened; this section is why, and what to do instead.
   third — no fix without a named mechanism, and every claimed fix states how
   it will be verified (which metric, which version, which date). Record the
   verdicts in the ledgers below so the next batch starts warm.
+- **Storage budget (audit 2026-09-18).** Android's AsyncStorage is ONE SQLite
+  file capped at 50 MB (`plugins/withAsyncStorageMaxSize.js`); when it is full
+  every `setItem` rejects, and the progress writers all `.catch(() => {})` —
+  the streak, read chapters, badges, plan days and quiz then silently roll
+  back on the next cold start (cloud backup snapshots the same stale rows).
+  Rules: (1) every RE-FETCHABLE cache is bounded — the lexicon by the LRU
+  ledger in `services/storageBudget.ts` (`createCacheBudget`), topic pages by
+  keeping one language on disk; (2) every progress write goes through
+  `setItemCritical` (same file): on rejection it drops the re-fetchable
+  prefixes (`RE_FETCHABLE_PREFIXES`), retries once and records
+  `storage_write_failed` + a Crashlytics non-fatal once per session. A new
+  cache = a new budget; a new progress key = `setItemCritical`. Downloaded
+  Bible editions (`bible:ch:`) are deliberately NOT droppable — she chose them.
 
 ### Two safety nets under every JS error (2026-09-16, owner: "no more of this")
 

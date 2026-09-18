@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'rea
 import Feather from '@expo/vector-icons/Feather';
 import { ROSE, TXT, TXTSUB, BG, FONTS } from '../../constants/theme';
 import { englishBookName, localizeBookName } from '../../constants/bibleBookNames';
-import { parseLexiconRef, type LexiconEntry } from '../../constants/lexicon';
+import { parseLexiconRef, humanizePos, type LexiconEntry } from '../../constants/lexicon';
 import { loadLexiconFull } from '../../services/lexiconService';
 import { parseLexiconMarkup, type MarkupRun } from './lexiconMarkup';
 import { useUILanguage } from '../../state/UILanguageContext';
@@ -84,7 +84,7 @@ export default function LexiconEntryCard({ entry, form, onOpenVerse, onSeeAll, c
         <Text style={styles.lemma}>{entry.lemma ?? entry.id}</Text>
         <View style={styles.wordMeta}>
           {entry.translit ? <Text style={styles.translit}>{entry.translit}</Text> : null}
-          <Text style={styles.idPos}>{entry.id}{entry.pos ? ` · ${entry.pos}` : ''}</Text>
+          <Text style={styles.idPos}>{entry.id}{entry.pos ? ` · ${humanizePos(entry.pos)}` : ''}</Text>
         </View>
       </View>
       {form ? (
@@ -105,7 +105,7 @@ export default function LexiconEntryCard({ entry, form, onOpenVerse, onSeeAll, c
       <View style={styles.block}>
         <Text style={styles.label}>{t('lexicon.inKjv')}</Text>
         <Text style={styles.value}>{t('lexicon.count', { n: entry.kjv.count, v: entry.kjv.verses })} · {testament}</Text>
-        {renderings ? <Text style={styles.value}><Text style={styles.valueDim}>{t('lexicon.translated')}: </Text>{renderings}</Text> : null}
+        {renderings ? <Text style={styles.value}><Text style={styles.valueDim}>{t('lexicon.translated')} </Text>{renderings}</Text> : null}
       </View>
 
       {/* Occurrences */}

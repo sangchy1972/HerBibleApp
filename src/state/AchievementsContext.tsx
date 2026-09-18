@@ -1,5 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+// Progress writes go through the storage guard: a full Android disk drops the
+// re-fetchable caches and retries instead of losing the write silently.
+import { setItemCritical } from '../services/storageBudget';
 import { ACHIEVEMENTS, type Achievement } from '../constants/achievements';
 import { evaluateAchievements } from '../services/achievementsEvaluator';
 import { logEvent } from '../services/firebase';
@@ -131,7 +134,7 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
         const backfill = new Set(Object.keys(parsedEarned));
         seenRef.current = backfill;
         setSeen(backfill);
-        AsyncStorage.setItem(SEEN_KEY, JSON.stringify([...backfill])).catch(() => {});
+        setItemCritical(SEEN_KEY, JSON.stringify([...backfill])).catch(() => {});
       } else {
         try {
           const s = new Set(JSON.parse(rawSeen) as string[]);
@@ -154,7 +157,7 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
     const timer = setTimeout(() => {
       if (migrationModeRef.current) {
         migrationModeRef.current = false;
-        AsyncStorage.setItem(SCHEMA_KEY, CURRENT_SCHEMA).catch(() => {});
+        setItemCritical(SCHEMA_KEY, CURRENT_SCHEMA).catch(() => {});
       }
     }, MIGRATION_WINDOW_MS);
     return () => clearTimeout(timer);
@@ -162,13 +165,13 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
 
   const persistEarned = (next: EarnedMap) => {
     setEarned(next);
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+    setItemCritical(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
   };
 
   const persistSeen = useCallback((next: Set<string>) => {
     seenRef.current = next;
     setSeen(next);
-    AsyncStorage.setItem(SEEN_KEY, JSON.stringify([...next])).catch(() => {});
+    setItemCritical(SEEN_KEY, JSON.stringify([...next])).catch(() => {});
   }, []);
 
   // Distinct books with at least one highlight — derive from the highlight map keys.
@@ -274,7 +277,7 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
       }
       if (passingNow.size !== wasPassing.size || [...passingNow].some(x => !wasPassing.has(x))) {
         prevPassingRef.current = passingNow;
-        AsyncStorage.setItem(PREV_PASSING_KEY, JSON.stringify([...passingNow])).catch(() => {});
+        setItemCritical(PREV_PASSING_KEY, JSON.stringify([...passingNow])).catch(() => {});
       }
       return;
     }
@@ -310,7 +313,7 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
     // Persist passing-set so the next session can detect leading edges.
     if (passingNow.size !== wasPassing.size || [...passingNow].some(x => !wasPassing.has(x))) {
       prevPassingRef.current = passingNow;
-      AsyncStorage.setItem(PREV_PASSING_KEY, JSON.stringify([...passingNow])).catch(() => {});
+      setItemCritical(PREV_PASSING_KEY, JSON.stringify([...passingNow])).catch(() => {});
     }
 
     if (newAwards.length > 0) {

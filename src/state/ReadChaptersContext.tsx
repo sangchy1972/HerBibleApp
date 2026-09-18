@@ -1,5 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+// Progress writes go through the storage guard: a full Android disk drops the
+// re-fetchable caches and retries instead of losing the write silently.
+import { setItemCritical } from '../services/storageBudget';
 
 export const TOTAL_BIBLE_CHAPTERS = 1189;
 export const TOTAL_BIBLE_BOOKS = 66;
@@ -97,11 +100,11 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
 
   const persistRead = (next: Set<string>) => {
     setRead(next);
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify([...next])).catch(() => {});
+    setItemCritical(STORAGE_KEY, JSON.stringify([...next])).catch(() => {});
   };
   const persistDates = (next: Set<string>) => {
     setReadDates(next);
-    AsyncStorage.setItem(DATES_STORAGE_KEY, JSON.stringify([...next])).catch(() => {});
+    setItemCritical(DATES_STORAGE_KEY, JSON.stringify([...next])).catch(() => {});
   };
   const persistCounts = (next: Record<string, number>) => {
     // Prune anything older than the keep window so the map stays tiny.
@@ -111,7 +114,7 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
     const pruned: Record<string, number> = {};
     for (const [k, v] of Object.entries(next)) if (k >= floor && v > 0) pruned[k] = v;
     setDailyCounts(pruned);
-    AsyncStorage.setItem(DAILY_COUNTS_KEY, JSON.stringify(pruned)).catch(() => {});
+    setItemCritical(DAILY_COUNTS_KEY, JSON.stringify(pruned)).catch(() => {});
   };
 
   const persistChapters = (next: Record<string, string[]>) => {
@@ -121,7 +124,7 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
     const pruned: Record<string, string[]> = {};
     for (const [k, v] of Object.entries(next)) if (k >= floor && v.length) pruned[k] = v;
     setDailyChapters(pruned);
-    AsyncStorage.setItem(DAILY_CHAPTERS_KEY, JSON.stringify(pruned)).catch(() => {});
+    setItemCritical(DAILY_CHAPTERS_KEY, JSON.stringify(pruned)).catch(() => {});
   };
 
   const value = useMemo<ReadChaptersState>(() => {

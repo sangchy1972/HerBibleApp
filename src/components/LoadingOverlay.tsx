@@ -220,6 +220,10 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
   // instant we enter — never a blank/placeholder that fills in a beat later.
   const dailyVerseReady = getVerse(todayDay, 'morning') != null && getVerse(todayDay, 'evening') != null;
   const contextsReady = appReady && reminder.ready && onboarding.ready && dailyVerseReady;
+  // The replay lands in an app that is already up; today's verse is not part
+  // of its scene, and offline past midnight it never arrives — gating the ad
+  // on it left only the safety cap to end the replay (audit 2026-09-18).
+  const resumeReady = appReady && reminder.ready && onboarding.ready;
   const contentReady = rot != null;
 
   // First-run progress bar. New users cold-start every time and can read the
@@ -360,7 +364,7 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
   // ad, settle for a beat after it closes, then leave. No ad (nothing filled,
   // ad-free, floor, veto) → leave at the normal stage-2 dwell.
   useEffect(() => {
-    if (!resume || phase !== 'content' || !contextsReady) return;
+    if (!resume || phase !== 'content' || !resumeReady) return;
     let live = true;
     let offAd: () => void = () => {};
     let tm: ReturnType<typeof setTimeout> | null = null;
@@ -388,7 +392,7 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
       });
     }, REPLAY_AD_DELAY_MS);
     return () => { live = false; offAd(); if (tm) clearTimeout(tm); };
-  }, [resume, phase, contextsReady, fadeOut]);
+  }, [resume, phase, resumeReady, fadeOut]);
 
   // Safety cap — but never out from under an ad: the ad closing is what ends a
   // replay, and hiding beneath it would drop her on the home screen unannounced.

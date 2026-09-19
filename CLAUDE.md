@@ -112,7 +112,9 @@ runbook says WHY, which is the part that stops the mistake recurring.
   `herbible-quiz` → `quiz.everlandapps.com` (quiz banks at `/v1/quiz-<lang>.json`).
   `herbible-verses-7languages` → `verses.everlandapps.com` (daily verses at `/v4/`,
   corpus mirror at `/corpus/<commit>/`, modern Bible editions at `/editions/v1/<id>/`,
-  the KJV original-language lexicon at `/lexicon/v1/`). `herbible-audio-7languages` →
+  the KJV original-language lexicon at `/lexicon/v1/`, the Her Story articles at
+  `/stories/v1/` — its `index.json` is the one same-key overwrite, purge it after each batch).
+  `herbible-audio-7languages` →
   `audio.everlandapps.com` (audio-Bible `bible_audio_7languages/` + legacy `audio/`
   — zh still serves from legacy; narration folders deleted 2026-09-05). All are
   path-versioned: a custom domain puts Cloudflare's cache in front, so re-cut content

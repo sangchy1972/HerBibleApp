@@ -32,6 +32,8 @@ import { dayNumber } from '../state/backgroundPick';
 import SharePromoCard from '../components/home/SharePromoCard';
 import TouchPointsCard from '../components/home/TouchPointsCard';
 import GospelPsalmCards from '../components/GospelPsalmCards';
+import StoryCard from '../components/home/StoryCard';
+import { useStories } from '../state/StoriesContext';
 import { dailyLabels } from '../constants/dailyVersesLabels';
 import { localizeBookName, englishBookName, chaptersInBook } from '../constants/bibleBookNames';
 import { parseReference, localizeReference } from '../services/parseReference';
@@ -574,6 +576,8 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   const { user } = useAuth();
   const initials = user?.name?.trim().slice(0, 1).toUpperCase() || 'H';
   const { getVerse, todayDay } = useDailyVerses();
+  // "Her Story" (dev-guide §11d): the card sits directly under the verse hero.
+  const { current: currentStory, ready: storiesReady } = useStories();
   const { read: readChapterSet } = useReadChapters();
   // Plans In Progress — up to 2 active reading plans, sorted by most-recent
   // day-completion timestamp (we approximate via `firstStartedAt` since the
@@ -1154,6 +1158,20 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
           and doesn't trigger a "regression" re-add. */}
 
       </TabSection>
+
+      {/* Her Story — a three-day story, straight under the verse card (owner
+          2026-09-19). Its own TabSection: the card is a fixed 320 pt photo
+          block, and a block of its own keeps the hero's touch regions stable. */}
+      {storiesReady && currentStory && (
+        <TabSection delay={40}>
+          <View style={[styles.section, { paddingTop: 24 }]}>
+            <StoryCard
+              onOpen={(id) => navTap('story', () => { try { logEvent('story_card_tap', { id, source: 'home' }); } catch {} navigation.navigate('Story', { id }); })}
+              onArchive={() => navTap('story_archive', () => navigation.navigate('StoryArchive'))}
+            />
+          </View>
+        </TabSection>
+      )}
 
       {/* Gospel & Psalm — 89-day plan entry. Two cards (Morning + Evening)
           sit directly below the Start prayer CTA, above Plans In Progress. */}

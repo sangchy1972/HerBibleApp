@@ -10,6 +10,8 @@ import { prefetchAllTopics, prefetchTopicPages } from '../services/topicsService
 import { dayNumberOf, featuredTopicIds } from '../constants/topics';
 import { useQuiz } from '../state/QuizContext';
 import { puzzleView } from '../state/quizProgress';
+import { useStories } from '../state/StoriesContext';
+import { prefetchStory } from '../services/storiesService';
 import { QUIZ_ART_COUNT, LAST_ART_TILES, FIRST_ART_ID, artworkAt, } from '../constants/quizArt';
 
 // Quietly warms the content the user is bound to reach soon (prayer-flow
@@ -51,6 +53,9 @@ const PUZZLE_DEFER_MS = 2600;
 // the next return; a completed one costs later launches a single storage read.
 const TOPICS_FEATURED_DEFER_MS = 3400;
 const TOPICS_ALL_DEFER_MS = 12_000;
+// WAVE E ("Her Story", dev-guide §11d) — the current story's article and
+// photo, and the next one's on the eve of its opening; foreground only.
+const STORIES_DEFER_MS = 5000;
 
 export default function PrefetchManager({ appReady }: { appReady: boolean }) {
   const { lang } = useUILanguage();
@@ -157,6 +162,24 @@ export default function PrefetchManager({ appReady }: { appReady: boolean }) {
     });
     return () => { cancelled = true; clearTimeout(t); if (sweepTimer) clearTimeout(sweepTimer); sub.remove(); };
   }, [appReady, backgroundsLoaded, lang]);
+
+  // ── WAVE E: the story she will see on the home card ────────────────────────
+  const stories = useStories();
+  const currentId = stories.current?.id ?? null;
+  const nextEve = stories.position.daysLeft <= 1;
+  const storiesRef = useRef(stories);
+  storiesRef.current = stories;
+  useEffect(() => {
+    if (!appReady || !backgroundsLoaded || !stories.ready || !currentId) return;
+    const t = setTimeout(() => {
+      if (AppState.currentState !== 'active') return;
+      const s = storiesRef.current;
+      if (s.current) prefetchStory(lang, s.current);
+      const next = s.index.pieces[s.position.current];
+      if (next && nextEve) prefetchStory(lang, next);
+    }, STORIES_DEFER_MS);
+    return () => clearTimeout(t);
+  }, [appReady, backgroundsLoaded, lang, stories.ready, currentId, nextEve]);
 
   return null;
 }

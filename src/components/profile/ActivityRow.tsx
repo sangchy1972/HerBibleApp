@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import BadgeIcon from '../BadgeIcon';
 import PlanCover from '../PlanCover';
+import { isStorySlug, storyIdFromSlug, storyPhotoUrl, storyText } from '../../constants/stories';
+import { useStories } from '../../state/StoriesContext';
 import FireFlame from '../shared/FireFlame';
 import { FONTS, INK_06, ROSE, TXT, TXTSUB } from '../../constants/theme';
 import { MOOD_ART } from '../../constants/moodArt';
@@ -28,11 +30,18 @@ function Disc({ children, warm }: { children: React.ReactNode; warm?: boolean })
   return <View style={[styles.disc, warm && styles.discWarm]}>{children}</View>;
 }
 
+const STORY_FALLBACK = require('../../../assets/follow_him_day.webp');
+function StoryThumb({ file }: { file: string }) {
+  const [broken, setBroken] = useState(false);
+  return <Image source={broken ? STORY_FALLBACK : { uri: storyPhotoUrl(file) }} style={styles.storyThumb} resizeMode="cover" onError={() => setBroken(true)} />;
+}
+
 export default function ActivityRow({ item, trailing, border }: { item: ActivityItem; trailing: 'time' | 'date'; border?: boolean }) {
   const t = useT();
   const { lang } = useUILanguage();
   const { current: translation } = useTranslation();
   const { getSummary } = useFeaturedPlans();
+  const { pieceById } = useStories();
 
   let thumb: React.ReactNode = null;
   let title = '';
@@ -59,6 +68,13 @@ export default function ActivityRow({ item, trailing, border }: { item: Activity
       return `${localizeBookName(translation.code, slug, englishBookName(slug))} ${ch}`;
     });
     sub = names.length ? names.join(' · ') + (item.chapters.length > 3 ? ' …' : '') : t('activity.chaptersSub');
+  } else if ((item.kind === 'planDay' || item.kind === 'planFinished') && isStorySlug(item.slug)) {
+    // A finished story (dev-guide §11d): its photo and title, not a plan cover.
+    const piece = pieceById(storyIdFromSlug(item.slug));
+    if (!piece) return null;
+    thumb = <StoryThumb file={piece.photo} />;
+    title = storyText(piece.title, lang);
+    sub = t('story.activity.sub');
   } else if (item.kind === 'planDay' || item.kind === 'planFinished') {
     const plan = getSummary(item.slug);
     if (!plan) return null;
@@ -110,6 +126,7 @@ export default function ActivityRow({ item, trailing, border }: { item: Activity
 }
 
 const styles = StyleSheet.create({
+  storyThumb: { width: ROW_THUMB, height: ROW_THUMB, borderRadius: 10, backgroundColor: INK_06 },
   row: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 13, paddingHorizontal: 14 },
   rowBorder: { borderTopWidth: 1, borderTopColor: 'rgba(30,27,46,0.05)' },
   thumbBox: { width: ROW_THUMB, height: ROW_THUMB, alignItems: 'center', justifyContent: 'center' },

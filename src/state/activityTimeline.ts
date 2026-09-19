@@ -84,6 +84,12 @@ export function buildActivityTimeline(input: TimelineInput, opts: { maxDays?: nu
 
   for (const [slug, rec] of Object.entries(input.plans)) {
     if (!rec) continue;
+    // A finished "Her Story" piece (dev-guide §11d) is one row — its finish —
+    // never a "day 1" row as well.
+    if (slug.startsWith('story:')) {
+      if (rec.finishedAt && Number.isFinite(rec.finishedAt)) push(ymdOf(rec.finishedAt), { key: `planDone:${slug}`, kind: 'planFinished', slug, at: rec.finishedAt, timed: true });
+      continue;
+    }
     for (const day of rec.completedDays ?? []) {
       const ymd = rec.dayDates?.[day];
       if (typeof ymd !== 'string') continue;   // pre-timeline completions have no honest date

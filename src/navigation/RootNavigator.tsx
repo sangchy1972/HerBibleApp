@@ -27,6 +27,8 @@ import AchievementScreen from '../screens/AchievementScreen';
 import ReflectionsScreen from '../screens/ReflectionsScreen';
 import PastVersesScreen from '../screens/PastVersesScreen';
 import ActivityLogScreen from '../screens/ActivityLogScreen';
+import StoryScreen from '../screens/StoryScreen';
+import StoryArchiveScreen from '../screens/StoryArchiveScreen';
 import FeaturedPlanDetail from '../screens/FeaturedPlanDetail';
 import PlanCategoryScreen from '../screens/PlanCategoryScreen';
 import PlanDayWalk from '../screens/PlanDayWalk';
@@ -159,6 +161,16 @@ export default function RootNavigator() {
       <Stack.Screen
         name="LexiconSearch"
         component={LexiconSearchScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="Story"
+        component={StoryScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="StoryArchive"
+        component={StoryArchiveScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen

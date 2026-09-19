@@ -27,6 +27,9 @@ type PlanRecords = Record<string, PlanRecord>;   // slug → record
 
 interface State {
   records: PlanRecords;
+  /** Storage has been read: a write before this is dropped (below), so a
+   *  Complete button must wait for it. */
+  hydrated: boolean;
   // True if `day` has been marked complete on `slug`.
   isDayComplete: (slug: string, day: number) => boolean;
   // Idempotent — calling twice for the same (slug, day) is a no-op. The
@@ -57,6 +60,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
   // an un-hydrated markDayComplete would persist a one-plan map over the whole
   // store (and stamp a false plan-start into the journey log).
   const hydrated = useRef(false);
+  const [hydratedState, setHydratedState] = useState(false);
 
   // Hydrate.
   useEffect(() => {
@@ -80,7 +84,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
         } catch { /* unparseable → start empty rather than crash */ }
       })
       .catch(() => {})
-      .finally(() => { hydrated.current = true; });
+      .finally(() => { hydrated.current = true; setHydratedState(true); });
   }, []);
 
   const persist = (next: PlanRecords) => {
@@ -90,6 +94,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
 
   const value = useMemo<State>(() => ({
     records,
+    hydrated: hydratedState,
     isDayComplete: (slug, day) => !!records[slug]?.completedDays.includes(day),
     markDayComplete: (slug, day, total) => {
       if (!hydrated.current) return;
@@ -112,12 +117,19 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
         lastDayYmd: ymd,
       };
       persist({ ...records, [slug]: next });
-      if (isNewPlan) recordJourneyEvent({ id: `plan:${slug}`, kind: 'plan', at: Date.now(), slug });
+      // A finished "Her Story" piece (`story:` slug, dev-guide §11d) is a plan
+      // for the badge counters and the Activity list, and nothing else: no
+      // "Started a new plan" milestone (one sitting is not a start), no email
+      // soft-ask trigger, no plan analytics — StoriesContext logs story_complete.
+      const isStory = slug.startsWith('story:');
+      if (isNewPlan && !isStory) recordJourneyEvent({ id: `plan:${slug}`, kind: 'plan', at: Date.now(), slug });
       // Her FIRST plan day ever → the email soft-ask becomes eligible
       // (EmailSoftAskHost reads the flag on a later app open; spec §2).
-      if (isNewPlan && Object.keys(records).length === 0) setItemCritical(SOFT_ASK_PENDING_KEY, '1').catch(() => {});
-      logEvent('plan_day_complete', { slug, day });
-      if (justFinished) logEvent('plan_complete', { slug, total });
+      if (isNewPlan && !isStory && Object.keys(records).every(s => s.startsWith('story:'))) setItemCritical(SOFT_ASK_PENDING_KEY, '1').catch(() => {});
+      if (!isStory) {
+        logEvent('plan_day_complete', { slug, day });
+        if (justFinished) logEvent('plan_complete', { slug, total });
+      }
     },
     planProgress: (slug, total) => {
       const r = records[slug];
@@ -136,11 +148,11 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
         return t != null && r.completedDays.length > t;
       }),
     totalDayCompletions: Object.values(records).reduce((sum, r) => sum + r.completedDays.length, 0),
-  }), [records]);
+  }), [records, hydratedState]);
 
   // Durable analytics dimension — has the user engaged any plan (retention Q).
   useEffect(() => {
-    setUserProps({ has_started_plan: Object.keys(records).length > 0 ? 'yes' : 'no' });
+    setUserProps({ has_started_plan: Object.keys(records).some(s => !s.startsWith('story:')) ? 'yes' : 'no' });
   }, [records]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

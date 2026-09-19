@@ -1774,7 +1774,7 @@ now exposes its `records` read-only for this.
   the reading (18 Lora), a rose chevron pill on the right (green check + a
   green "done for today" suffix once the slot is read; "all 89 done" when the
   series is). The full-bleed painting banners with scrims are gone. Home
-  order: verse hero → G&P → My Reading Plans → TouchPoints → Quiz. Convert+upload:
+  order: verse hero → Her Story (§11d) → G&P → My Reading Plans → TouchPoints → Quiz. Convert+upload:
   `scripts/upload_gp_heroes.sh` (sips 1280px q72 JPEG from the owner's PNG
   set). Re-cut art bumps /v1/ → /v2/ in BOTH the script and gpHeroImages.ts —
   never same-name overwrites.
@@ -2050,6 +2050,95 @@ them in `build_lexicon.mjs`.
   known, accepted.
 - Homonyms: STEP splits some numbers (H1254a "create" / H1254b "fatten");
   the KJV tags carry the plain number, so the card shows the first homonym.
+
+## 11d. Her Story — a story every three days (added 2026-09-19)
+
+Owner: "an article every 3 days, a 300–350 pt photo card under the daily
+verse, a Read button, text reading, an end button that is not Amen, and a
+finished read counts as a completed plan for the badges and the Activity
+list." Planned by a content strategist pass (name, cadence, anatomy, copy);
+the pieces are the email team's first-person devotionals re-delivered in-app.
+
+**Identity**: "Her Story" (`story.eyebrow`, uppercased on the card and the
+reader header). Not called "devotional" anywhere in code — that word is the
+daily prayer flow. Voice: second person, gentle, no author persona.
+
+**Cadence — per device** (`services/storySchedule.ts`, pure, tested):
+`story:start-ymd:v1` = the local date the feature first ran on this install
+(StoriesContext writes it once through `setItemCritical`; `progressMerge`
+merges it by `minYmd`, so a cloud restore may jump forward — correct).
+`elapsed = max(0, daysBetweenYmd(start, today))`, `n = floor(elapsed / 3) + 1`,
+`current = min(n, count)`, `daysLeft = 3 − elapsed % 3`. Ymd string arithmetic
+only — never Date millis (DST). Everyone starts at story 1: an install after
+thirty stories still meets the first. Days 1–3 of a story look identical; a
+finished story stays on the card (green pill + "Next story in n days" /
+"tomorrow" / "More stories coming soon" — the caption never promises a story
+the catalogue does not hold); no early unlock. Catalogue exhausted → the last
+story stays up, never a hidden or dead card. The archive
+(`StoryArchiveScreen`) lists only OPEN stories, newest first.
+
+**Progress = one PlanCompletion record under the reserved slug
+`story:<id>`** (`markDayComplete(storySlug(id), 1, 1)`): `completedPlans` and
+`completedPlanFinishedDates` grow, so every `planCount` / `planInWindow`
+badge counts it with no evaluator change; `planRepeated` cannot fire (totals
+come from plan summaries). Counted once — `markDayComplete` early-returns on
+a repeated day. Inside `markDayComplete` a `story:` slug skips the journey
+"Started a new plan" milestone, the email soft-ask flag and the plan
+analytics (StoriesContext logs `story_complete`). `buildActivityTimeline`
+emits ONE `planFinished` row for a story (never a day-1 row) and
+`ActivityRow` renders it with the story photo + localized title +
+`story.activity.sub`. Home "My Reading Plans" ignores story records (they
+are finished); the email Worker's `planStarted` filters `story:`
+(`workers/herbible-email/src/backup.ts` — deploy with the release).
+`PlanCompletionContext` now exposes `hydrated`; the Complete button and the
+card's pill wait for it (a write before hydration is dropped by design).
+
+**Card** (`components/home/StoryCard`): its own `<TabSection delay={40}>`
+right under the hero; 320 pt fixed height (the frozen-touch-region rule of
+§8), loading-set photo (`storyPhotoUrl`, bundled `follow_him_day.webp` on
+error — never a grey box), flat BLACK veil 0.40 + bottom 45 % gradient,
+eyebrow top-left, intro (14 Lato, left, ≤ 2 lines) 20 pt above the centred
+title (26/32 Lora 600), Read pill (rose, 47 pt) at the foot; completed = green
+pill + caption row + "All stories ›". No `entering=`, no shadow, iOS +5 %
+through `StyleSheet.create` only.
+
+**Reader** (`screens/StoryScreen`): title 28/36 Lora, "Story n · m min
+read", paragraphs 17/28 Lato, the scripture block after `verseAfter`
+(`INK_06`, reference in rose caps — tap opens the Bible at the KJV
+coordinate — verse in Merriweather, source line), `ContentFadeIn`, then
+**Complete** (rose, 52 pt; green static "Completed" once read; disabled until
+hydrated). Complete → `StoryDoneSheet` (in-screen, `useSheetPan` +
+`useSheetSurface`, mounted only while open) → on dismiss
+`maybeShowInterstitial('plan_end')` → back. The verse text is the app's own
+edition, never the pack's: the writers' clause ships only when it sits inside
+the corpus verse (`excerpt: true`), otherwise the full verse.
+
+**Content pipeline**: `node scripts/build_stories.mjs --batch <pack.json>
+--meta <meta.json> --out <dir> --version 1 --bundle src/constants/storiesBundled.ts`
+(pack = the email team's `devotional-weekly-v1` JSON; meta = per-piece
+`intro` ×7 + `photo` until packs carry them; verse text via
+`scripts/lib/local_ref.mjs` from the corpus, `--published <previous
+index.json>` for an append-only batch). Validation is hard: id shape and
+uniqueness, paragraph ids 1…N (10–16), `verse_after` ∈ ids, all seven
+languages with title + intro + every paragraph, the verse resolving in every
+language (a MISSING one needs an approved `verse_override`), `photo` ∈
+`LOADING_IMAGE_FILES`; warnings for lengths, photo repeats within six and
+pack-vs-corpus verse differences. Output `stories/v1/index.json` (the one
+mutable key — purge after upload) + `stories/v1/<lang>/<id>.json`
+(immutable; a correction is a NEW id). Upload:
+`scripts/upload_stories_r2.sh <out> 1` (articles resume, the index always
+re-uploads). The bundled floor (`storiesBundled.ts`, the first three pieces
+×7 ≈ 76 KB) is the offline first paint; `storiesService` layers stored copy
+→ CDN over it, refreshes the index once per local day (grow-only: a shorter
+index never removes stories), caches articles under a 2 MB `storageBudget`,
+and falls back to English (`story_lang_fallback`) when a language is missing.
+PrefetchManager wave E (+5 s) warms the current story and, on the eve, the
+next. Runway is the owner's constraint: batch 1 is 3 pieces = 9 days.
+
+**Open on the owner**: French Genesis 16:13 (piece 3) ships Segond's full
+verse ("Atta-El-roï…"); the pack recommends Ostervald ("Tu es le Dieu qui
+voit") via `verse_override` + `approved: true` — his call. No push
+notification for a new story (12 a day already).
 
 ## 12. Release
 

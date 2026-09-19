@@ -299,6 +299,8 @@ export const MERGERS: Record<string, Merger> = {
   'mood:v2': mergeMood,
   'shares:count': maxNumeric,
   'daily-verses:first-launch-date': minYmd,
+  // "Her Story" anchor (dev-guide §11d): a restored device may jump forward in the series — correct.
+  'story:start-ymd:v1': minYmd,
   // Settings & onboarding (device's current choice wins; empty device restores)
   'onboarding:answers:v1': preferLocal,
   'onboarding:done:v1': sticky1,

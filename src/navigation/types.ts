@@ -79,6 +79,10 @@ export type RootStackParamList = {
   // accidentally navigating to a dead screen.
   PlanVerseRead: { focus: BibleFocus; planSlug: string; day: number };
   PlanDayDone: { slug: string; day: number; firstOfDay?: boolean };
+  /** "Her Story" reader — one story by id (dev-guide §11d). */
+  Story: { id: string };
+  /** Every story that has opened on this device, newest first. */
+  StoryArchive: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

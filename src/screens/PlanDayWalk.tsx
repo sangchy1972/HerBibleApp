@@ -220,8 +220,10 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
       // day's progress lands in front of the user.
       const d = new Date();
       const todayYmd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      // Story records (`story:`, dev-guide §11d) are plans for the badges only —
+      // a story read this morning must not make this the day's second plan day.
       const firstOfDay = !records[slug]?.completedDays.includes(day)
-        && !Object.values(records).some(r => !!r && r.lastDayYmd === todayYmd);
+        && !Object.entries(records).some(([s, r]) => !s.startsWith('story:') && !!r && r.lastDayYmd === todayYmd);
       markDayComplete(slug, day, plan.duration);
       navigation.replace('PlanDayDone', { slug, day, firstOfDay });
       // Interstitial at the end of a plan day's reading — shows over the

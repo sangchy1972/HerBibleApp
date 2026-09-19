@@ -1,0 +1,39 @@
+{
+  "note": "Per-piece additions the W01 pack did not carry: the card's one-line intro (first person, ≤45 Latin / ≤20 CJK) and the loading photo (constants/loadingImages.ts). Later packs carry `intro` and `photo` themselves.",
+  "w01-01-loneliness": {
+    "photo": "loading-09.jpg",
+    "intro": {
+      "en": "I wasn't short of people. I was still alone.",
+      "zh-Hans": "身边不缺人，可屋里还是只有我一个。",
+      "zh-Hant": "身邊不缺人，可家裡還是只有我一個。",
+      "es": "No me faltaba gente. Y seguía sola.",
+      "pt": "Não me faltava gente. E eu seguia sozinha.",
+      "fr": "Je ne manquais pas de monde. J'étais seule.",
+      "de": "Menschen genug. Und doch allein."
+    }
+  },
+  "w01-02-prayer": {
+    "photo": "loading-03.jpg",
+    "intro": {
+      "en": "I prayed three days, then called it moving on.",
+      "zh-Hans": "我祷告了三天，然后管这叫翻篇。",
+      "zh-Hant": "我禱告了三天，然後說這叫翻篇。",
+      "es": "Oré tres días y lo llamé pasar página.",
+      "pt": "Três dias de oração. Depois, segui em frente.",
+      "fr": "J'ai prié trois jours, puis j'ai laissé tomber.",
+      "de": "Drei Tage gebetet. Dann nannte ich es abgehakt."
+    }
+  },
+  "w01-03-seen": {
+    "photo": "loading-06.jpg",
+    "intro": {
+      "en": "I knew everyone's news. Nobody knew mine.",
+      "zh-Hans": "谁家的事我都知道，我的事没人知道。",
+      "zh-Hant": "誰家的事我都知道，我的事沒有人知道。",
+      "es": "Sabía de todos. Nadie sabía de mí.",
+      "pt": "Eu sabia de todo mundo. Ninguém sabia de mim.",
+      "fr": "Je savais tout d'eux. Eux, rien de moi.",
+      "de": "Ich kannte alle. Mich kannte keiner."
+    }
+  }
+}

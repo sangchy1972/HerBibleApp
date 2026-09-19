@@ -64,6 +64,7 @@ import { BadgesProvider } from './src/state/BadgesContext';
 import { FeaturedPlansProvider } from './src/state/FeaturedPlansContext';
 import { PlanCompletionProvider } from './src/state/PlanCompletionContext';
 import { GospelsPsalmsProvider } from './src/state/GospelsPsalmsContext';
+import { StoriesProvider } from './src/state/StoriesContext';
 import AchievementUnlockSheet from './src/components/AchievementUnlockSheet';
 import WeeklyRecapHost from './src/components/recap/WeeklyRecapHost';
 import EmailSoftAskHost from './src/components/EmailSoftAskHost';
@@ -367,6 +368,7 @@ export default function App() {
                         <TranslationsProvider>
                           <FeaturedPlansProvider>
                             <PlanCompletionProvider>
+                          <StoriesProvider>
                           <GospelsPsalmsProvider>
                           <DailyVersesProvider>
                             <PrayerBackgroundsProvider>
@@ -527,6 +529,7 @@ export default function App() {
                             </PrayerBackgroundsProvider>
                           </DailyVersesProvider>
                           </GospelsPsalmsProvider>
+                          </StoriesProvider>
                             </PlanCompletionProvider>
                           </FeaturedPlansProvider>
                         </TranslationsProvider>

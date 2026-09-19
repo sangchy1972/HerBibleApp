@@ -65,3 +65,23 @@ describe('buildActivityTimeline', () => {
     expect(ymdOf(at(2026, 1, 2, 3))).toBe('2026-01-02');
   });
 });
+
+describe('Her Story rows (dev-guide §11d)', () => {
+  it('a finished story is ONE row — its finish — never a day-1 row as well', () => {
+    const at = Date.UTC(2026, 8, 20, 12);
+    const days = buildActivityTimeline({
+      prayers: {}, moods: {}, dailyChapters: {}, dailyCounts: {}, quizDays: [], journey: [],
+      plans: { 'story:w01-01-loneliness': { completedDays: [1], dayDates: { 1: '2026-09-20' }, finishedAt: at } },
+    });
+    const items = days.flatMap(d => d.items);
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ kind: 'planFinished', slug: 'story:w01-01-loneliness', at, timed: true });
+  });
+  it('an unfinished story record (impossible today, but a future field) adds nothing', () => {
+    const days = buildActivityTimeline({
+      prayers: {}, moods: {}, dailyChapters: {}, dailyCounts: {}, quizDays: [], journey: [],
+      plans: { 'story:w01-02-prayer': { completedDays: [], dayDates: {} } },
+    });
+    expect(days.flatMap(d => d.items)).toHaveLength(0);
+  });
+});

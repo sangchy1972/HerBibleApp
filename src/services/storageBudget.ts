@@ -19,7 +19,7 @@ import { logEvent, recordError } from './firebase';
 /** Key prefixes the app may drop at any moment — every one is a CDN mirror
  *  that the next tap re-fetches. Downloaded Bible editions (`bible:ch:`) are
  *  NOT here: she chose those for offline reading. */
-export const RE_FETCHABLE_PREFIXES: readonly string[] = ['lexicon:', 'topics:page:', 'topics:prefetched:', 'bible:commentary:'];
+export const RE_FETCHABLE_PREFIXES: readonly string[] = ['lexicon:', 'topics:page:', 'topics:prefetched:', 'bible:commentary:', 'stories:'];
 
 export async function dropReFetchableCaches(): Promise<number> {
   const keys = await AsyncStorage.getAllKeys();

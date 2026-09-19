@@ -82,7 +82,9 @@ export function parseBackupPayload(payloadJson: string | null | undefined): Read
     activityDates: dates,
     lastActiveYmd: dates.length ? dates[dates.length - 1] : null,
     plans,
-    planStarted: plans.some(pl => pl.completedDays.length > 0),
+    // "Her Story" pieces ride in the same records under `story:` (app 1.7.0) — a
+    // finished story is not a started reading plan.
+    planStarted: plans.some(pl => pl.completedDays.length > 0 && !(pl.slug ?? '').startsWith('story:')),
     badges,
     lastRead: lr && typeof lr.bookSlug === 'string' && typeof lr.chapter === 'number' ? { bookSlug: lr.bookSlug, chapter: lr.chapter } : null,
     notificationsOn: typeof notif?.enabled === 'boolean' ? notif.enabled : null,

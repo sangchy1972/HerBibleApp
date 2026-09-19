@@ -1,0 +1,39 @@
+{
+  "note": "W02 additions the pack did not carry: the card intro (first person, ≤45 Latin / ≤20 CJK) and the loading photo, chosen by eye: 21 = a pen on an open Bible in the dark (after the interview), 13 = two travellers on a harbour bench (the trip, waiting), 14 = two young women walking hand in hand (seat 14C became family). W01 used 09, 03, 06.",
+  "w02-01-blank": {
+    "photo": "loading-21.jpg",
+    "intro": {
+      "en": "I went blank in the interview. Grace didn't.",
+      "zh-Hans": "面试时我脑子一片空白，恩典没有。",
+      "zh-Hant": "面試時我腦子一片空白，恩典沒有。",
+      "es": "Me quedé en blanco. La gracia, no.",
+      "pt": "Deu branco na entrevista. A graça não falhou.",
+      "fr": "J'ai eu un blanc. Sa grâce, jamais.",
+      "de": "Ich hatte einen Blackout. Seine Gnade nicht."
+    }
+  },
+  "w02-02-greytick": {
+    "photo": "loading-13.jpg",
+    "intro": {
+      "en": "One grey tick, and nothing I could do.",
+      "zh-Hans": "一个灰色的勾，我什么也做不了。",
+      "zh-Hant": "一個灰色的勾，我什麼也做不了。",
+      "es": "Una sola marca gris y nada que hacer.",
+      "pt": "Um tique cinza só, e nada a fazer.",
+      "fr": "Une seule coche grise, et rien à faire.",
+      "de": "Ein grauer Haken, und ich konnte nichts tun."
+    }
+  },
+  "w02-03-seat": {
+    "photo": "loading-14.jpg",
+    "intro": {
+      "en": "I didn't choose her. She became family.",
+      "zh-Hans": "不是我选的她，她却成了家人。",
+      "zh-Hant": "不是我選的她，她卻成了家人。",
+      "es": "No la elegí yo. Se volvió familia.",
+      "pt": "Eu não a escolhi. Ela virou família.",
+      "fr": "Je ne l'ai pas choisie. Elle est ma famille.",
+      "de": "Ich hab sie nicht gewählt. Sie wurde Familie."
+    }
+  }
+}

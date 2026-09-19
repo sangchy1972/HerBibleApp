@@ -71,13 +71,18 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
   useEffect(() => {
     if (!card || !stage) return;
     if (!viewedRef.current && !review) { viewedRef.current = true; event('card_view', id, { rank: card.rank }); }
-    return () => {
-      const at = stageRef.current;
-      if (!reviewRef.current && at && at !== 'S4') event('card_abandoned', id, { last_state: at });
-    };
-    // the view fires once the stage is latched; the abandon reads refs on unmount
+    // the view fires once the stage is latched
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, stage]);
+  // The abandon fires on UNMOUNT only (an effect with no deps): a cleanup tied
+  // to the stage would report every reveal as an abandonment.
+  const eventRef = useRef(event);
+  eventRef.current = event;
+  useEffect(() => () => {
+    const at = stageRef.current;
+    if (!reviewRef.current && at && at !== 'S4') eventRef.current('card_abandoned', id, { last_state: at });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ── reveal: scroll to the top of the block that just appeared ─────────────
   const scrollRef = useRef<ScrollView>(null);

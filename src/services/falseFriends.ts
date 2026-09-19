@@ -51,11 +51,15 @@ const SCRIPT_RUN = /([\u0590-\u05FF\u2068](?:[\u0590-\u05FF\u200F\u200E \u2068\u
 export function splitScripts(text: string): ScriptRun[] {
   const out: ScriptRun[] = [];
   let last = 0;
-  for (const m of text.matchAll(SCRIPT_RUN)) {
-    const at = m.index ?? 0;
+  // An exec loop rather than matchAll: the plainest regex API the Hermes
+  // engine offers, with a zero-length guard so a bad pattern can never spin.
+  const re = new RegExp(SCRIPT_RUN.source, 'g');
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const at = m.index;
     if (at > last) out.push({ text: text.slice(last, at), script: 'latin' });
     out.push({ text: m[0], script: m[1] ? 'hebrew' : 'greek' });
     last = at + m[0].length;
+    if (m[0].length === 0) re.lastIndex += 1;
   }
   if (last < text.length) out.push({ text: text.slice(last), script: 'latin' });
   return out;

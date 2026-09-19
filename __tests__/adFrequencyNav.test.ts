@@ -208,3 +208,21 @@ describe('hot start: when a foreground-return may show app_open', () => {
     expect(shouldFireHotStart({ bgAt: null, now: T, suppressedUntil: 0, adCausedBg: false })).toBe(false);
   });
 });
+
+describe('reading flows never count (Her Story, False Friends — dev-guide §11d/§11e)', () => {
+  const opts = { aggressive: true, msSinceAd: 10 * 60_000 };
+  const zero: NavCounters = { navCount: 0, churnCount: 0, lastWasTabSwitch: false };
+  it('entering or leaving the story reader and the deck card advances no counter', () => {
+    for (const [from, to] of [['prayer', 'Story'], ['Story', 'prayer'], ['FalseFriends', 'FalseFriendsCard'], ['FalseFriendsCard', 'FalseFriends'], ['FalseFriendsCard', 'FalseFriendsDone']]) {
+      const r = reduceNavigation({ ...zero, navCount: 2, churnCount: 9 }, from, to, opts);
+      expect(r.show).toBeNull();
+      expect(r.next.navCount).toBe(2);
+      expect(r.next.churnCount).toBe(9);
+    }
+  });
+  it('the browse surfaces still count', () => {
+    const r = reduceNavigation({ ...zero, navCount: 2 }, 'prayer', 'FalseFriends', opts);
+    expect(r.show).toBe('nav');
+    expect(reduceNavigation(zero, 'prayer', 'StoryArchive', opts).next.navCount).toBe(1);
+  });
+});

@@ -69,6 +69,11 @@ const EXCLUDED = new Set([
   // every-3rd-navigation ad within seconds of the one the retry just fired, and
   // the global floor (constants/adPacing) would silently drop one of the two.
   'Quiz', 'QuizProgress', 'PuzzleCollection', 'CardCollection',
+  // Her Story's reader fires its own plan_end ad on Complete (dev-guide §11d),
+  // exactly like PlanDayDone; the False Friends card is a quiz-before-answer
+  // flow that must not be interrupted on the way in (§11e, spec §3). Their
+  // browse surfaces (StoryArchive, the deck index) stay countable.
+  'Story', 'FalseFriendsCard', 'FalseFriendsDone',
 ]);
 
 let installYmd = '';

@@ -149,7 +149,9 @@ npm run submit:ios
 
 ## 5. 上架资料
 
-- **release notes**：`docs/release-notes-this-version.md`，7 语种，每条 ≤500 字符。
+- **release notes**：`docs/release-notes-this-version.md`，7 语种，每条 **≤430 字符**（本地按 UTF-16 长度、含换行计）。
+  上限名义上是 500，但 1.6.4 的 491–495 字在 owner 的控制台里显示超限（2026-09-19），
+  所以只用到 430；写文案的脚本要断言这个数并把每条的字数一起交给 owner。
   Play 用文件末尾的「Play Console 粘贴版」（带 `<lang>` 标签）；
   **只填商店列表里实际启用的语言，填了没启用的会报错**。
 - **应用图标**：Play Console 要 512×512 PNG。

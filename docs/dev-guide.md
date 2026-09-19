@@ -2140,6 +2140,80 @@ verse ("Atta-El-roï…"); the pack recommends Ostervald ("Tu es le Dieu qui
 voit") via `verse_override` + `approved: true` — his call. No push
 notification for a new story (12 a day already).
 
+## 11e. KJV False Friends — the word deck (added 2026-09-19)
+
+Owner: "a plan on the home screen in the same form (as Her Story): the KJV has
+many false-friend words; the first batch is 100." The content team's handoff
+spec (`~/Downloads/KJV-False-Friends-Handoff-Spec.md`, v1.1) is the
+product contract; this section records how the app meets it and where it
+deliberately differs.
+
+**What it is**: 100 cards, one KJV word each that modern readers silently
+misread. Conflict before correction: the anchor verse with the word marked →
+a two-option quiz she must commit to → the verdict (BOTH options resolve in
+the same frame; answers are final; a wrong answer says "Not quite", never
+"Wrong") → the explanation (no heading) → "What it meant in 1611" (3–5
+bullets, ⚠️/🔗/🪤/📌 markers are content). Forward only, single screen,
+each reveal scrolls to the TOP of the new block; the action button is inline,
+never pinned. English-only content, bundled, no network in the flow.
+
+**Files**: `scripts/data/kjv-false-friends-100.json` (the delivery — never
+hand-edited; the team's `build_deck.py`/`validate_deck.py` generate it
+from their markdown), `scripts/build_false_friends.mjs` (re-validates every
+anchor against the APP's KJV, resolves the reference to the reader's slug,
+emits `constants/falseFriendsDeck.ts`; a psalm superscription the deck
+folds into the verse is dropped in favour of the reader's text), `constants/
+falseFriends.ts` (types, `FALSE_FRIENDS_PLAN_SLUG`, the photo), `services/
+falseFriends.ts` (pure: FNV-1a option order, markdown-lite parser with
+Hebrew bidi isolates, script splitter, highlight slicer, resume rules,
+progress bookkeeping, backup merge — tested), `services/remoteFlags.ts`
+(the kill switch), `state/FalseFriendsContext.tsx`, `components/
+falseFriends/LiteText`, `components/home/FalseFriendsCard`, screens
+`FalseFriendsIndexScreen` / `FalseFriendsCardScreen` /
+`FalseFriendsDoneScreen`, `constants/planSlugs.ts` (shared with Her Story).
+
+**Rules the code enforces (spec §2–§5)**
+- `card_id` is the identity for progress, analytics and links — never
+  `rank`. Option order is DERIVED: `(fnv1a32(installId + ':' + cardId) & 1)
+  === 0` → 1611 first; the install id (`falseFriends:install:v1`, a UUID from
+  expo-crypto, not backed up) is minted on first use. Tested to land in 40–60 %.
+- Highlights use the precomputed `[start, end)` offsets into `display`;
+  a bad range renders the verse unmarked and records a non-fatal — never a
+  throw, never a runtime string match. "Show whole verse" exists only when
+  `display !== full` (67 cards show the full verse).
+- Resume: a finished card opens in review (all blocks, quiz read-only, the
+  original order and answer); an answered-but-unfinished card fast-forwards to
+  S2 with the stored answer — never re-askable; a stored answer under an
+  older `content_rev` is discarded, completion kept. Backgrounding keeps the
+  state; `ms_to_answer` / `total_ms` exclude backgrounded time.
+- Progress (`falseFriends:progress:v1`, per card: answered / rev /
+  completed / at) is written once per (card, rev) — the `quiz_answered`
+  idempotency key; backup merge keeps completion sticky and the EARLIER
+  answer. Nothing is gated; Continue = the lowest unfinished rank.
+- The whole deck = ONE PlanCompletion record `deck:kjv-false-friends`
+  (badges + Activity row with the deck photo), fired once
+  (`falseFriends:deck-done:v1`). Side-plan guards live in
+  `constants/planSlugs.ts` for both Her Story and the deck.
+- Events (spec §9): `card_view`, `quiz_answered` (chose_modern,
+  ms_to_answer, content_rev), `explanation_opened`, `deep_note_opened`,
+  `card_completed`, `card_abandoned`, `deck_progress`, `deck_completed`,
+  all with `deck_version` + `install_id`; plus `verse_opened`.
+- Home card: English UI only (the content is English), `TabSection
+  delay={42}` right under Her Story, the remote flag `falseFriends` hides it
+  (`config/flags.json` on the covers domain — the file does not exist until
+  the owner needs it; fail-open; the cached copy is read at hydration and the
+  fetch waits 9 s; it is a non-versioned key, so purge it after every edit and
+  allow the 12 h TTL: a kill takes up to half a day to reach every device).
+  A second flag, `falseFriendsModernQuotes: false`, drops the sentences that
+  name ESV / NIV / CSB / NASB in the six explanations (spec §10.2 fallback)
+  without hiding the cards.
+
+**Deliberate differences from the spec**: Hebrew/Greek glyphs come from the
+system font (the lexicon precedent, §11c) — no bundled fonts; the verdict
+amber is the theme `GOLD`; the "modern-version quotation" licence pass and
+the UK Crown-copyright question are the owner's (spec §10), and the per-card
+`chose_modern` dashboard is a Firebase/BigQuery job, not app code.
+
 ## 12. Release
 
 Full procedure in `docs/release-build-runbook.md`. The parts that get forgotten:

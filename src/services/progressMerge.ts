@@ -13,6 +13,8 @@
 export type Snapshot = Record<string, string>;
 
 import { mergeEmailProfile, type EmailProfile } from './emailProfile';
+import { mergeFalseFriendsProgress } from './falseFriends';
+import type { FalseFriendsProgress } from '../constants/falseFriends';
 
 type Merger = (local: string | undefined, remote: string | undefined) => string | undefined;
 
@@ -301,6 +303,8 @@ export const MERGERS: Record<string, Merger> = {
   'daily-verses:first-launch-date': minYmd,
   // "Her Story" anchor (dev-guide §11d): a restored device may jump forward in the series — correct.
   'story:start-ymd:v1': minYmd,
+  // False Friends deck progress (§11e): completion sticky, the earlier answer stands.
+  'falseFriends:progress:v1': jsonMerger<FalseFriendsProgress>((l, r) => mergeFalseFriendsProgress(l, r)),
   // Settings & onboarding (device's current choice wins; empty device restores)
   'onboarding:answers:v1': preferLocal,
   'onboarding:done:v1': sticky1,

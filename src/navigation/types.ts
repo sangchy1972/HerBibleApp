@@ -83,6 +83,10 @@ export type RootStackParamList = {
   Story: { id: string };
   /** Every story that has opened on this device, newest first. */
   StoryArchive: undefined;
+  /** The KJV False Friends deck (dev-guide §11e): the index, one card, the completion screen. */
+  FalseFriends: undefined;
+  FalseFriendsCard: { id: string };
+  FalseFriendsDone: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

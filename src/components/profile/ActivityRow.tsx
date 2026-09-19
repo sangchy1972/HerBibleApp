@@ -5,6 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import BadgeIcon from '../BadgeIcon';
 import PlanCover from '../PlanCover';
 import { isStorySlug, storyIdFromSlug, storyPhotoUrl, storyText } from '../../constants/stories';
+import { FALSE_FRIENDS_PLAN_SLUG, falseFriendsPhotoUrl } from '../../constants/falseFriends';
 import { useStories } from '../../state/StoriesContext';
 import FireFlame from '../shared/FireFlame';
 import { FONTS, INK_06, ROSE, TXT, TXTSUB } from '../../constants/theme';
@@ -31,9 +32,9 @@ function Disc({ children, warm }: { children: React.ReactNode; warm?: boolean })
 }
 
 const STORY_FALLBACK = require('../../../assets/follow_him_day.webp');
-function StoryThumb({ file }: { file: string }) {
+function StoryThumb({ file, uri }: { file: string; uri?: string }) {
   const [broken, setBroken] = useState(false);
-  return <Image source={broken ? STORY_FALLBACK : { uri: storyPhotoUrl(file) }} style={styles.storyThumb} resizeMode="cover" onError={() => setBroken(true)} />;
+  return <Image source={broken ? STORY_FALLBACK : { uri: uri ?? storyPhotoUrl(file) }} style={styles.storyThumb} resizeMode="cover" onError={() => setBroken(true)} />;
 }
 
 export default function ActivityRow({ item, trailing, border }: { item: ActivityItem; trailing: 'time' | 'date'; border?: boolean }) {
@@ -68,6 +69,11 @@ export default function ActivityRow({ item, trailing, border }: { item: Activity
       return `${localizeBookName(translation.code, slug, englishBookName(slug))} ${ch}`;
     });
     sub = names.length ? names.join(' · ') + (item.chapters.length > 3 ? ' …' : '') : t('activity.chaptersSub');
+  } else if ((item.kind === 'planDay' || item.kind === 'planFinished') && item.slug === FALSE_FRIENDS_PLAN_SLUG) {
+    // The finished word deck (dev-guide §11e): its photo, the deck's name.
+    thumb = <StoryThumb file="" uri={falseFriendsPhotoUrl()} />;
+    title = t('ff.title');
+    sub = t('ff.activity.sub');
   } else if ((item.kind === 'planDay' || item.kind === 'planFinished') && isStorySlug(item.slug)) {
     // A finished story (dev-guide §11d): its photo and title, not a plan cover.
     const piece = pieceById(storyIdFromSlug(item.slug));

@@ -8,6 +8,7 @@
 // plan days, quiz sets, plus the milestone log (badges, plan starts, puzzle
 // pieces). Days without a trustworthy date are left out rather than invented.
 import type { JourneyEntry } from './journeyLog';
+import { isSidePlanSlug } from '../constants/planSlugs';
 
 export interface TimelineInput {
   prayers: Readonly<Record<string, { m: boolean; e: boolean; mAt?: string; eAt?: string }>>;
@@ -84,9 +85,9 @@ export function buildActivityTimeline(input: TimelineInput, opts: { maxDays?: nu
 
   for (const [slug, rec] of Object.entries(input.plans)) {
     if (!rec) continue;
-    // A finished "Her Story" piece (dev-guide §11d) is one row — its finish —
-    // never a "day 1" row as well.
-    if (slug.startsWith('story:')) {
+    // A finished "Her Story" piece or "False Friends" deck (constants/planSlugs)
+    // is one row — its finish — never a "day 1" row as well.
+    if (isSidePlanSlug(slug)) {
       if (rec.finishedAt && Number.isFinite(rec.finishedAt)) push(ymdOf(rec.finishedAt), { key: `planDone:${slug}`, kind: 'planFinished', slug, at: rec.finishedAt, timed: true });
       continue;
     }

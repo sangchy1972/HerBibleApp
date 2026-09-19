@@ -4,6 +4,7 @@ import {
   useWindowDimensions, Platform, type NativeSyntheticEvent, type NativeScrollEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { isSidePlanSlug } from '../constants/planSlugs';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -220,10 +221,11 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
       // day's progress lands in front of the user.
       const d = new Date();
       const todayYmd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      // Story records (`story:`, dev-guide §11d) are plans for the badges only —
-      // a story read this morning must not make this the day's second plan day.
+      // Side records (a story, a word deck — constants/planSlugs) are plans for
+      // the badges only: one read this morning must not make this the day's
+      // second plan day.
       const firstOfDay = !records[slug]?.completedDays.includes(day)
-        && !Object.entries(records).some(([s, r]) => !s.startsWith('story:') && !!r && r.lastDayYmd === todayYmd);
+        && !Object.entries(records).some(([s, r]) => !isSidePlanSlug(s) && !!r && r.lastDayYmd === todayYmd);
       markDayComplete(slug, day, plan.duration);
       navigation.replace('PlanDayDone', { slug, day, firstOfDay });
       // Interstitial at the end of a plan day's reading — shows over the

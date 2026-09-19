@@ -162,6 +162,13 @@ export const POLICIES: Record<PolicyId, PolicyDoc> = {
         paragraphKeys: ['policy.ack.lexicon.p'],
         bulletKeys: ['policy.ack.lexicon.b1', 'policy.ack.lexicon.b2', 'policy.ack.lexicon.b3'],
       },
+      // The KJV False Friends deck (dev-guide §11e): the attribution line its
+      // handoff spec requires — the glosses are the authors' own, no lexicon text.
+      {
+        headingKey: 'policy.ack.falseFriends.h',
+        paragraphKeys: ['policy.ack.falseFriends.p'],
+        bulletKeys: [],
+      },
     ],
   },
 };

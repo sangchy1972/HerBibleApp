@@ -29,6 +29,9 @@ import PastVersesScreen from '../screens/PastVersesScreen';
 import ActivityLogScreen from '../screens/ActivityLogScreen';
 import StoryScreen from '../screens/StoryScreen';
 import StoryArchiveScreen from '../screens/StoryArchiveScreen';
+import FalseFriendsIndexScreen from '../screens/FalseFriendsIndexScreen';
+import FalseFriendsCardScreen from '../screens/FalseFriendsCardScreen';
+import FalseFriendsDoneScreen from '../screens/FalseFriendsDoneScreen';
 import FeaturedPlanDetail from '../screens/FeaturedPlanDetail';
 import PlanCategoryScreen from '../screens/PlanCategoryScreen';
 import PlanDayWalk from '../screens/PlanDayWalk';
@@ -172,6 +175,21 @@ export default function RootNavigator() {
         name="StoryArchive"
         component={StoryArchiveScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="FalseFriends"
+        component={FalseFriendsIndexScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="FalseFriendsCard"
+        component={FalseFriendsCardScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="FalseFriendsDone"
+        component={FalseFriendsDoneScreen}
+        options={{ animation: 'fade', animationDuration: 240 }}
       />
       <Stack.Screen
         name="Notifications"

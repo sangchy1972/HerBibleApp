@@ -1,0 +1,3540 @@
+{
+ "deck": "kjv-false-friends",
+ "version": "1.1",
+ "card_count": 100,
+ "source_text": "King James Version (1611; 1769 standard spelling)",
+ "markup": {
+  "fields_with_markdown_lite": [
+   "explanation",
+   "sense_1611_bullets"
+  ],
+  "grammar": "**bold** and *italic* only; no links, lists or headings",
+  "plain_text_fields": [
+   "word",
+   "quiz.question",
+   "quiz.option_modern",
+   "quiz.option_1611",
+   "anchor.display_text",
+   "anchor.full_verse"
+  ]
+ },
+ "cards": [
+  {
+   "card_id": "meat",
+   "rank": 1,
+   "word": "meat",
+   "kjv_occurrences": "298",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Genesis 1:29",
+    "display_text": "And God said, Behold, I have given you every herb bearing seed… and every tree, in the which is the fruit of a tree yielding seed; to you it shall be for meat.",
+    "full_verse": "And God said, Behold, I have given you every herb bearing seed, which is upon the face of all the earth, and every tree, in the which is the fruit of a tree yielding seed; to you it shall be for meat.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      154,
+      158
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "God is handing out something and calling it meat. What is it?",
+    "option_modern": "Animal flesh — something to eat off the bone",
+    "option_1611": "Food of any kind — grain, fruit, anything edible",
+    "correct": "option_1611"
+   },
+   "explanation": "Look at what God just listed: herbs, seed, fruit, trees. Not one animal. If *meat* meant flesh, the verse contradicts its own last clause. The KJV uses both words in one breath: *\"if **meat** make my brother to offend, I will eat no **flesh**\"* (1 Corinthians 8:13). Meat = food; flesh = what we now call meat. ESV, NIV and CSB all read *\"for food.\"*",
+   "sense_1611_bullets": [
+    "*Meat* was food of any kind (Old English *mete*). The narrowing to animal flesh came later — we still say *nut meat*, *sweetmeats*.",
+    "Hebrew לְאָכְלָה *ləʼoklâh*, \"food, eating\" (HALOT). Greek βρῶμα *brōma*, \"anything eaten\" (BDAG); at John 4:32, *\"I have **meat** to eat that ye know not of,\"* it is the kindred βρῶσις *brōsis*, \"food, eating.\"",
+    "**Ripple:** the **meat offering** (133×, Leviticus 2) is a *grain* offering — flour, oil, frankincense. No meat in it at all."
+   ],
+   "related": [],
+   "content_rev": "ad65bc79"
+  },
+  {
+   "card_id": "strange",
+   "rank": 2,
+   "word": "strange / stranger",
+   "kjv_occurrences": "≈200",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Leviticus 10:1",
+    "display_text": "And Nadab and Abihu… took either of them his censer, and put fire therein, and put incense thereon, and offered strange fire before the Lord, which he commanded them not.",
+    "full_verse": "And Nadab and Abihu, the sons of Aaron, took either of them his censer, and put fire therein, and put incense thereon, and offered strange fire before the Lord, which he commanded them not.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      112,
+      119
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What was wrong with the fire?",
+    "option_modern": "It looked odd — a weird, unnatural flame",
+    "option_1611": "It came from the wrong source — unauthorized",
+    "correct": "option_1611"
+   },
+   "explanation": "Nothing in the text describes how the fire looked. The verse explains itself in its final clause: *\"which he commanded them not.\"* The offence is jurisdiction, not appearance. Modern versions read *\"unauthorized fire.\"* The same word governs *stranger* throughout the Old Testament: not a person you haven't met, but a foreigner, someone outside the covenant household.",
+   "sense_1611_bullets": [
+    "*Strange* = foreign, belonging to another, not one's own. The sense \"odd\" existed but was secondary.",
+    "Hebrew זָר *zār*, \"strange, foreign, unauthorized\"; נָכְרִי *nokrî*, \"foreign\" (HALOT). Greek ξένος *xenos*, \"foreign, alien\" (BDAG).",
+    "**Ripple:** *\"strange women\"* (1 Kings 11:1) = foreign wives, a covenant problem, not a comment on their character. *\"A stranger in a strange land\"* (Exodus 2:22) = a foreigner in a foreign country.",
+    "⚠️ Verse-level: the KJV also uses *strange* for \"astonishing\" — and the *\"**strange** woman\"* of Proverbs (2:16; 5:3; 7:5) is the adulteress, where the moral charge is the whole point. Tag per occurrence."
+   ],
+   "related": [],
+   "content_rev": "3f850b5a"
+  },
+  {
+   "card_id": "spoil",
+   "rank": 3,
+   "word": "spoil",
+   "kjv_occurrences": "≈170",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Isaiah 53:12",
+    "display_text": "Therefore will I divide him a portion with the great, and he shall divide the spoil with the strong; because he hath poured out his soul unto death…",
+    "full_verse": "Therefore will I divide him a portion with the great, and he shall divide the spoil with the strong; because he hath poured out his soul unto death: and he was numbered with the transgressors; and he bare the sin of many, and made intercession for the transgressors.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      78,
+      83
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What does the Servant divide with the strong?",
+    "option_modern": "Something ruined — the wreckage left behind",
+    "option_1611": "Plunder — the captured goods of a defeated enemy",
+    "correct": "option_1611"
+   },
+   "explanation": "This is a victory parade, not a disaster scene. The suffering Servant is handed a conqueror's share of the loot. The modern verb *spoil* (\"ruin,\" \"over-indulge\") points the reader in exactly the wrong direction — toward loss instead of triumph. The noun survives intact in *\"the spoils of war.\"*",
+   "sense_1611_bullets": [
+    "*Spoil*, noun and verb = plunder, booty; to strip an enemy of goods (Latin *spolium*, \"hide stripped from an animal\").",
+    "Hebrew שָׁלָל *shālāl*, \"plunder, spoil\" (HALOT). Greek σκῦλα *skyla*, \"spoils.\"",
+    "**Ripple:** *\"they **spoiled** the Egyptians\"* (Exodus 12:36) — Israel plundered Egypt; nothing was ruined. *\"Beware lest any man **spoil** you through philosophy\"* (Colossians 2:8) = carry you off as plunder.",
+    "⚠️ Verse-level: a handful of KJV uses do mean \"go bad.\""
+   ],
+   "related": [],
+   "content_rev": "a5cbb0f4"
+  },
+  {
+   "card_id": "minister",
+   "rank": 4,
+   "word": "minister",
+   "kjv_occurrences": "≈155",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Matthew 20:26",
+    "display_text": "But it shall not be so among you: but whosoever will be great among you, let him be your minister;",
+    "full_verse": "But it shall not be so among you: but whosoever will be great among you, let him be your minister;",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      89,
+      97
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Jesus telling the ambitious disciple to become?",
+    "option_modern": "The ordained leader of the congregation",
+    "option_1611": "The servant — the one who waits on the rest",
+    "correct": "option_1611"
+   },
+   "explanation": "Read it as \"clergyman\" and Jesus is handing out a promotion, which reverses the whole point of the passage. The next verse removes all doubt: *\"whosoever will be chief among you, let him be your servant.\"* Modern versions read *\"servant\"* in both lines. The English word later hardened into an office; in 1611 it was still a job description.",
+   "sense_1611_bullets": [
+    "*Minister* = a servant, an attendant; to *minister* = to wait on, to serve (Latin *minister*, \"servant, underling\" — from *minus*, \"less\").",
+    "Greek διάκονος *diakonos*, \"servant, helper, agent\" (BDAG) — the root of *deacon*.",
+    "**Ripple:** *\"he… went after Elijah, and **ministered** unto him\"* (1 Kings 19:21); *\"the angels **ministered** unto him\"* (Mark 1:13). A government \"minister\" preserves the old sense, too."
+   ],
+   "related": [],
+   "content_rev": "a3618990"
+  },
+  {
+   "card_id": "suffer",
+   "rank": 5,
+   "word": "suffer",
+   "kjv_occurrences": "≈120",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Matthew 19:14",
+    "display_text": "But Jesus said, Suffer little children, and forbid them not, to come unto me: for of such is the kingdom of heaven.",
+    "full_verse": "But Jesus said, Suffer little children, and forbid them not, to come unto me: for of such is the kingdom of heaven.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      16,
+      22
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Jesus telling the disciples to do with the children?",
+    "option_modern": "Let them endure hardship — it builds them",
+    "option_1611": "Let them through — allow them to come",
+    "correct": "option_1611"
+   },
+   "explanation": "The tell is the next clause: *\"and forbid them not.\"* It restates the same command, and it only works if *suffer* means *permit*. Jesus isn't prescribing pain; he's removing a gatekeeper. ESV, NIV and CSB: *\"Let the little children come to me.\"*",
+   "sense_1611_bullets": [
+    "*Suffer* = to allow, permit, tolerate (Latin *sufferre*, \"to bear with\"). The sense survives today only in fossils like *\"does not suffer fools gladly.\"*",
+    "Greek ἀφίημι *aphiēmi*, imperative ἄφετε — \"let go, permit\" (BDAG). The same verb elsewhere means *forgive*, i.e. release.",
+    "⚠️ **Verse-level.** The KJV also uses *suffer* for enduring pain (*\"suffered under Pontius Pilate\"*). Flag per occurrence, never per word.",
+    "**Ripple:** Acts 16:7, *\"the Spirit **suffered** them not\"*; 1 Corinthians 10:13."
+   ],
+   "related": [],
+   "content_rev": "6274f4be"
+  },
+  {
+   "card_id": "suburbs",
+   "rank": 6,
+   "word": "suburbs",
+   "kjv_occurrences": "115",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Numbers 35:3",
+    "display_text": "And the cities shall they have to dwell in; and the suburbs of them shall be for their cattle, and for their goods, and for all their beasts.",
+    "full_verse": "And the cities shall they have to dwell in; and the suburbs of them shall be for their cattle, and for their goods, and for all their beasts.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      52,
+      59
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What are the Levites being given along with their cities?",
+    "option_modern": "Outlying residential districts — the commuter belt",
+    "option_1611": "Open pasture land ringing the city wall",
+    "correct": "option_1611"
+   },
+   "explanation": "The verse says what they are for: cattle, goods, beasts. This is grazing land, a measured green belt outside the wall — not housing. Numbers 35:5 even gives its dimensions: two thousand cubits on each side. Modern versions read *\"pasturelands.\"* Picture a subdivision and the entire Levitical land settlement stops making sense.",
+   "sense_1611_bullets": [
+    "*Suburb* = the open ground just outside a town wall (Latin *sub* + *urbs*, \"below/near the city\"). The modern sense — a residential ring, a way of life — is a 19th-to-20th-century development.",
+    "Hebrew מִגְרָשׁ *migrāš*, \"pasture ground, open land attached to a city\" (HALOT), from a root meaning \"to drive out\" — the land you drive the herds onto.",
+    "**Ripple:** the word governs Joshua 21 and 1 Chronicles 6 almost line by line — dozens of cities *\"with their suburbs.\"*"
+   ],
+   "related": [],
+   "content_rev": "77a3be29"
+  },
+  {
+   "card_id": "coast",
+   "rank": 7,
+   "word": "coast / coasts",
+   "kjv_occurrences": "113",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Matthew 2:16",
+    "display_text": "…and slew all the children that were in Bethlehem, and in all the coasts thereof, from two years old and under…",
+    "full_verse": "Then Herod, when he saw that he was mocked of the wise men, was exceeding wroth, and sent forth, and slew all the children that were in Bethlehem, and in all the coasts thereof, from two years old and under, according to the time which he had diligently enquired of the wise men.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      66,
+      72
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "Where did Herod's soldiers go?",
+    "option_modern": "Bethlehem and the shoreline nearby",
+    "option_1611": "Bethlehem and the surrounding territory",
+    "correct": "option_1611"
+   },
+   "explanation": "Bethlehem has no coast. It sits in the Judean hills, about 2,500 feet up and some 35 miles inland, over a ridge from the Mediterranean. Same collision in Exodus 10:14: locusts settle *\"in all the **coasts** of Egypt\"* — deep desert included. ESV: *\"in all that region\"*; NIV: *\"in its vicinity.\"*",
+   "sense_1611_bullets": [
+    "*Coast* = a border or frontier, and so the territory it encloses (Old French *coste*, Latin *costa*, \"rib, side\"). A shoreline was the *sea-coast*; the sea sense later swallowed the word.",
+    "Hebrew גְּבוּל *gəbûl*, \"border; the territory inside it\" (HALOT) — the word dividing the tribal land in Joshua. Greek ὅριον *horion*, plural \"district, region\" (BDAG).",
+    "🪤 **Trap inside the trap:** *\"the **coasts** of Tyre and Sidon\"* (Matthew 15:21) — those cities really are coastal, so the wrong reading seems to work and gets reinforced."
+   ],
+   "related": [],
+   "content_rev": "97d1c806"
+  },
+  {
+   "card_id": "ghost",
+   "rank": 8,
+   "word": "ghost",
+   "kjv_occurrences": "109",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Genesis 25:8",
+    "display_text": "Then Abraham gave up the ghost, and died in a good old age, an old man, and full of years; and was gathered to his people.",
+    "full_verse": "Then Abraham gave up the ghost, and died in a good old age, an old man, and full of years; and was gathered to his people.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      13,
+      30
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What did Abraham give up?",
+    "option_modern": "A spectre — the haunting kind",
+    "option_1611": "His breath, his living spirit",
+    "correct": "option_1611"
+   },
+   "explanation": "\"Gave up the ghost\" is one Hebrew verb: he breathed out and expired. No apparition leaves the body. The same word choice produces *Holy Ghost* — not a phantom, but the Spirit of God. Modern versions read *\"breathed his last\"* and *\"Holy Spirit.\"* The KJV is using the ordinary English of its day; *ghost* only drifted toward the haunted-house sense later.",
+   "sense_1611_bullets": [
+    "*Ghost* = spirit, breath, the animating life (Old English *gāst*; cf. German *Geist*).",
+    "Hebrew גָּוַע *gāvaʻ*, \"to expire, breathe out one's last\" (HALOT). Greek πνεῦμα *pneuma*, \"breath, spirit\" (BDAG) — the word behind *Holy Ghost*.",
+    "**Ripple:** every *\"gave up the ghost\"* in the KJV (15 verses, counting *\"yielded up the ghost\"*), including Mark 15:37 at the crucifixion, plus every *\"Holy Ghost\"* (≈90×)."
+   ],
+   "related": [],
+   "content_rev": "00770782"
+  },
+  {
+   "card_id": "corn",
+   "rank": 9,
+   "word": "corn",
+   "kjv_occurrences": "102",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Matthew 12:1",
+    "display_text": "At that time Jesus went on the sabbath day through the corn; and his disciples were an hungred, and began to pluck the ears of corn, and to eat.",
+    "full_verse": "At that time Jesus went on the sabbath day through the corn; and his disciples were an hungred, and began to pluck the ears of corn, and to eat.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      55,
+      59
+     ],
+     [
+      127,
+      131
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What were the disciples eating as they walked?",
+    "option_modern": "Maize — corn on the cob",
+    "option_1611": "Grain — wheat or barley, rubbed from the head",
+    "correct": "option_1611"
+   },
+   "explanation": "Maize is a New World crop. It reached Europe after 1492 and was not growing in first-century Galilee under any name. In British English of 1611 — and still today — *corn* means the grain crop of the region; in England that is wheat, in Scotland oats. American English narrowed it to maize, which is why this trap is invisible to North American readers and obvious to British ones.",
+   "sense_1611_bullets": [
+    "*Corn* = cereal grain in general; the leading crop of a place (Old English *corn*, \"grain, seed\").",
+    "Hebrew דָּגָן *dāgān*, \"grain, cereal\" (HALOT). Greek σῖτος *sitos*, \"wheat, grain\" (BDAG); in this verse, στάχυς *stachys*, \"head of grain.\"",
+    "**Ripple:** *\"a corn of wheat\"* (John 12:24) = a single grain. Joseph's granaries, Ruth's gleaning, the *\"corn and wine\"* blessings — all grain, never maize."
+   ],
+   "related": [],
+   "content_rev": "00ac16fa"
+  },
+  {
+   "card_id": "evil",
+   "rank": 10,
+   "word": "evil",
+   "kjv_occurrences": "≈100",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Isaiah 45:7",
+    "display_text": "I form the light, and create darkness: I make peace, and create evil: I the Lord do all these things.",
+    "full_verse": "I form the light, and create darkness: I make peace, and create evil: I the Lord do all these things.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      64,
+      68
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What does God say he creates?",
+    "option_modern": "Moral wickedness — sin itself",
+    "option_1611": "Calamity — disaster, hardship, adversity",
+    "correct": "option_1611"
+   },
+   "explanation": "The line is built on opposites: light/darkness, peace/**evil**. The counterpart of *peace* (שָׁלוֹם *shālôm*, well-being) is not sin but ruin — war, famine, exile. Modern versions read *\"calamity\"* (ESV, NASB) or *\"disaster\"* (NIV). The Hebrew word covers the whole range from moral wrong to physical harm, and the context decides which; English *evil* has kept only the moral end.",
+   "sense_1611_bullets": [
+    "*Evil* = anything bad — harm, misfortune, injury, trouble — as well as moral wrong (Old English *yfel*, \"bad, harmful\").",
+    "Hebrew רַע *raʻ*, \"bad, harmful; calamity, disaster\" (HALOT). Greek κακός *kakos* has the same breadth.",
+    "**Ripple:** *\"God repented of the **evil**, that he had said that he would do unto them\"* (Jonah 3:10) = the disaster threatened; *\"sufficient unto the day is the evil thereof\"* (Matthew 6:34) = its trouble.",
+    "⚠️ Verse-level, and doctrinally sensitive — tag conservatively and let the note do the work."
+   ],
+   "related": [],
+   "content_rev": "69f098de"
+  },
+  {
+   "card_id": "sore",
+   "rank": 11,
+   "word": "sore",
+   "kjv_occurrences": "≈85",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Luke 2:9",
+    "display_text": "And, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid.",
+    "full_verse": "And, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      111,
+      115
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "How were the shepherds afraid?",
+    "option_modern": "Painfully — a physical ache of dread",
+    "option_1611": "Greatly — terrified, to a severe degree",
+    "correct": "option_1611"
+   },
+   "explanation": "*Sore* here is an adverb, not a description of pain: it intensifies whatever follows. The Greek is blunt — *\"they feared a great fear.\"* The KJV uses the same intensifier everywhere: *sore afraid*, *sore displeased*, *sore vexed*, *wept sore*. Read it as bodily soreness and the shepherds sound bruised rather than terrified.",
+   "sense_1611_bullets": [
+    "*Sore* as adverb = severely, grievously, greatly (Old English *sār*, \"painful\" — the intensifier grew out of the adjective).",
+    "Greek here: φόβον μέγαν *phobon megan*, \"a great fear.\" Hebrew equivalents are usually מְאֹד *mᵉʼōd*, \"very, exceedingly.\"",
+    "**Ripple:** *\"they pressed **sore** upon the man\"* (Genesis 19:9); *\"he was **sore** athirst\"* (Judges 15:18); *\"the famine was **sore** in the land\"* (Genesis 43:1).",
+    "⚠️ Verse-level: the KJV also uses *sore* as a noun for an actual wound."
+   ],
+   "related": [],
+   "content_rev": "aac7386e"
+  },
+  {
+   "card_id": "abroad",
+   "rank": 12,
+   "word": "abroad",
+   "kjv_occurrences": "≈78",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Genesis 11:4",
+    "display_text": "And they said, Go to, let us build us a city and a tower, whose top may reach unto heaven… lest we be scattered abroad upon the face of the whole earth.",
+    "full_verse": "And they said, Go to, let us build us a city and a tower, whose top may reach unto heaven; and let us make us a name, lest we be scattered abroad upon the face of the whole earth.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      112,
+      118
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What were the builders trying to avoid?",
+    "option_modern": "Being sent overseas — to foreign countries",
+    "option_1611": "Being scattered far and wide over the open earth",
+    "correct": "option_1611"
+   },
+   "explanation": "The verse itself supplies the boundary: *\"upon the face of the whole earth.\"* There is no foreign country yet in the chapter — there is only one people and one language. *Abroad* in 1611 means out of doors, over the surface, in every direction. The modern \"overseas\" reading imports passports into Genesis 11.",
+   "sense_1611_bullets": [
+    "*Abroad* = out in the open, away from home, widely dispersed (*a-* + *broad*, \"at large\"). The \"in a foreign country\" sense is a later narrowing.",
+    "Hebrew פּוּץ *pûts*, \"to scatter, disperse\" (HALOT); Greek expressions use διασπείρω *diaspeirō*, the root of *diaspora*.",
+    "**Ripple:** *\"the fame hereof went **abroad** into all that land\"* (Matthew 9:26) = spread widely; *\"the love of God is shed **abroad** in our hearts\"* (Romans 5:5) = poured out across them."
+   ],
+   "related": [],
+   "content_rev": "c97a21d3"
+  },
+  {
+   "card_id": "visit",
+   "rank": 13,
+   "word": "visit",
+   "kjv_occurrences": "≈70",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Exodus 20:5",
+    "display_text": "…for I the Lord thy God am a jealous God, visiting the iniquity of the fathers upon the children unto the third and fourth generation of them that hate me;",
+    "full_verse": "Thou shalt not bow down thyself to them, nor serve them: for I the Lord thy God am a jealous God, visiting the iniquity of the fathers upon the children unto the third and fourth generation of them that hate me;",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      42,
+      50
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is God doing to the iniquity of the fathers?",
+    "option_modern": "Paying it a social call — dropping in on it",
+    "option_1611": "Attending to it officially — calling it to account",
+    "correct": "option_1611"
+   },
+   "explanation": "A modern *visit* is optional and pleasant. The biblical word is an inspection with consequences: an official comes, examines, and acts — for rescue or for judgment. NIV renders it *\"punishing.\"* The same verb turns up on the other side of the ledger: *\"the Lord God of Israel… hath **visited** and redeemed his people\"* (Luke 1:68). Same action, opposite outcome.",
+   "sense_1611_bullets": [
+    "*Visit* = to come to someone in authority, to inspect, to deal with — favourably or in judgment (Latin *visitare*, \"to go to see\").",
+    "Hebrew פָּקַד *pāqad*, \"to attend to, muster, appoint, call to account\" (HALOT) — one of the hardest-working verbs in the Old Testament. Greek ἐπισκέπτομαι *episkeptomai*, \"to look after, care for, examine\" (BDAG) — the root of *bishop*.",
+    "**Ripple:** *\"the day of **visitation**\"* (1 Peter 2:12); *\"I will **visit** you, and perform my good word\"* (Jeremiah 29:10)."
+   ],
+   "related": [],
+   "content_rev": "99ae05b8"
+  },
+  {
+   "card_id": "offend",
+   "rank": 14,
+   "word": "offend",
+   "kjv_occurrences": "≈70",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Matthew 5:29",
+    "display_text": "And if thy right eye offend thee, pluck it out, and cast it from thee: for it is profitable for thee that one of thy members should perish…",
+    "full_verse": "And if thy right eye offend thee, pluck it out, and cast it from thee: for it is profitable for thee that one of thy members should perish, and not that thy whole body should be cast into hell.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      21,
+      27
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What has the eye done?",
+    "option_modern": "Insulted you — hurt your feelings",
+    "option_1611": "Tripped you up — caused you to fall into sin",
+    "correct": "option_1611"
+   },
+   "explanation": "An eye cannot be rude to you. The Greek is a stumbling-block word: the eye is the bait-stick of a trap, the thing that trips the walker. Modern versions read *\"causes you to sin\"* or *\"causes you to stumble.\"* Read it as hurt feelings and one of the sharpest warnings in the Sermon on the Mount becomes incoherent — nobody removes an eye over an insult.",
+   "sense_1611_bullets": [
+    "*Offend* = to cause to stumble, to trip up, to be a snare to (Latin *offendere*, \"to strike against\").",
+    "Greek σκανδαλίζω *skandalizō*, \"to cause to stumble or fall away\" (BDAG); the noun σκάνδαλον *skandalon* is the trap itself — the source of English *scandal*.",
+    "**Ripple:** *\"Blessed is he, whosoever shall not be **offended** in me\"* (Matthew 11:6) — not \"whoever isn't insulted by me,\" but \"whoever doesn't trip over me.\" Also Matthew 13:21 and Romans 14:21."
+   ],
+   "related": [],
+   "content_rev": "c7e1533d"
+  },
+  {
+   "card_id": "tempt",
+   "rank": 15,
+   "word": "tempt",
+   "kjv_occurrences": "≈56",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Genesis 22:1",
+    "display_text": "And it came to pass after these things, that God did tempt Abraham, and said unto him, Abraham: and he said, Behold, here I am.",
+    "full_verse": "And it came to pass after these things, that God did tempt Abraham, and said unto him, Abraham: and he said, Behold, here I am.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      53,
+      58
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is God doing to Abraham?",
+    "option_modern": "Enticing him toward sin",
+    "option_1611": "Testing him — putting him to the proof",
+    "correct": "option_1611"
+   },
+   "explanation": "The KJV's own pages forbid the modern reading: *\"God cannot be tempted with evil, neither **tempteth** he any man\"* (James 1:13). The two verses only conflict if *tempt* means one thing in both places. It doesn't. In 1611 the word covered the neutral act of testing — assaying metal, trying a person's loyalty. Modern versions read *\"God tested Abraham.\"*",
+   "sense_1611_bullets": [
+    "*Tempt* = to test, try, put to the proof (Latin *temptare*, \"to feel, try, test\"); enticement to evil was one possible motive, not the meaning.",
+    "Hebrew נָסָה *nāsâ*, \"to test, try\" (HALOT). Greek πειράζω *peirazō*, \"to test, make trial of\" — context supplies whether the aim is proof or seduction (BDAG).",
+    "**Ripple:** *\"the Lord your God **proveth** you\"* (Deuteronomy 13:3) is the same idea in a different English word; *\"ye shall not **tempt** the Lord your God\"* (Deuteronomy 6:16) = do not put him to the test."
+   ],
+   "related": [],
+   "content_rev": "ea75351c"
+  },
+  {
+   "card_id": "terrible",
+   "rank": 16,
+   "word": "terrible",
+   "kjv_occurrences": "≈55",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Deuteronomy 7:21",
+    "display_text": "Thou shalt not be affrighted at them: for the Lord thy God is among you, a mighty God and terrible.",
+    "full_verse": "Thou shalt not be affrighted at them: for the Lord thy God is among you, a mighty God and terrible.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      90,
+      98
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is the verse saying about God?",
+    "option_modern": "He is dreadful in the modern sense — awful, of poor quality",
+    "option_1611": "He inspires terror and awe — he is awesome",
+    "correct": "option_1611"
+   },
+   "explanation": "The sentence is an encouragement: *don't be afraid of them* — because your God is the one who causes fear. Modern versions read *\"a great and awesome God.\"* English *terrible* has slid from \"producing terror\" to a throwaway word for anything bad, and it now sits awkwardly in nearly every place the KJV uses it as praise.",
+   "sense_1611_bullets": [
+    "*Terrible* = causing terror, awe-inspiring, formidable (Latin *terribilis*, from *terrēre*, \"to frighten\").",
+    "Hebrew יָרֵא *yārēʼ* (niphal participle נוֹרָא *nôrāʼ*), \"to be feared, awesome\" (HALOT) — the same root as the fear of the Lord.",
+    "**Ripple:** *\"the great and the **terrible** day of the Lord\"* (Joel 2:31); *\"he is **terrible** in his doing toward the children of men\"* (Psalm 66:5) — awe, not disapproval.",
+    "🔗 Related drift: *awful* travelled the same road, from \"full of awe\" to \"bad.\""
+   ],
+   "related": [],
+   "content_rev": "4171de02"
+  },
+  {
+   "card_id": "hell",
+   "rank": 17,
+   "word": "hell",
+   "kjv_occurrences": "≈54",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Psalm 16:10",
+    "display_text": "For thou wilt not leave my soul in hell; neither wilt thou suffer thine Holy One to see corruption.",
+    "full_verse": "For thou wilt not leave my soul in hell; neither wilt thou suffer thine Holy One to see corruption.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      35,
+      39
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is the psalmist confident of?",
+    "option_modern": "That he will not be sent to the place of final punishment",
+    "option_1611": "That he will not be abandoned to the realm of the dead",
+    "correct": "option_1611"
+   },
+   "explanation": "The second line interprets the first: *\"neither wilt thou suffer thine Holy One to see corruption\"* — this is about a body in a tomb. The KJV uses one English word, *hell*, for four different originals. Modern versions distinguish them: *Sheol* or *\"the realm of the dead\"* here, *Hades* elsewhere, *Gehenna* in the judgment sayings.",
+   "sense_1611_bullets": [
+    "*Hell* in older English was the covered, hidden place of the dead (from a root meaning \"to cover\" — cf. *hole*). Wider than the modern sense, though by 1611 it carried the place of punishment too.",
+    "The four originals: Hebrew שְׁאוֹל *Sheʼôl*, \"the grave, the underworld\" (≈31×); Greek ᾅδης *hadēs* (≈10×); γέεννα *gehenna*, the valley-of-Hinnom image used in the judgment sayings (≈12×, e.g. Matthew 5:29); ταρταρόω *tartaroō* (once, 2 Peter 2:4).",
+    "**Note:** this card is about translation scope, not about what Scripture teaches concerning judgment; the *Gehenna* passages are a separate word and are not affected."
+   ],
+   "related": [],
+   "content_rev": "a162b937"
+  },
+  {
+   "card_id": "vex",
+   "rank": 18,
+   "word": "vex",
+   "kjv_occurrences": "≈51",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "2 Peter 2:7",
+    "display_text": "And delivered just Lot, vexed with the filthy conversation of the wicked:",
+    "full_verse": "And delivered just Lot, vexed with the filthy conversation of the wicked:",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      24,
+      29
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "How was Lot affected by the life of Sodom?",
+    "option_modern": "Mildly annoyed — irritated by his neighbours",
+    "option_1611": "Worn down and tormented — oppressed to the breaking point",
+    "correct": "option_1611"
+   },
+   "explanation": "Modern *vex* is a small word for a small irritation. The Greek is a heavy one: to wear down, to grind under, to oppress. Lot was not exasperated; he was being crushed. Modern versions read *\"greatly distressed.\"* 🪤 Double trap in one verse: *conversation* here means **conduct**, not talk (card 43).",
+   "sense_1611_bullets": [
+    "*Vex* = to afflict, harass, torment, distress severely (Latin *vexare*, \"to shake, disturb violently\").",
+    "Greek καταπονέω *kataponeō*, \"to wear down, oppress\" (BDAG). Hebrew equivalents include עָנָה *ʻānâ*, \"to afflict.\"",
+    "**Ripple:** *\"Thou shalt neither **vex** a stranger, nor oppress him\"* (Exodus 22:21) is a law against oppression, not rudeness; *\"his soul was **vexed** unto death\"* (Judges 16:16)."
+   ],
+   "related": [
+    "conversation"
+   ],
+   "content_rev": "eef3fa92"
+  },
+  {
+   "card_id": "want",
+   "rank": 19,
+   "word": "want",
+   "kjv_occurrences": "≈49",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Psalm 23:1",
+    "display_text": "The Lord is my shepherd; I shall not want.",
+    "full_verse": "A Psalm of David. The Lord is my shepherd; I shall not want.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      37,
+      41
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is David saying?",
+    "option_modern": "He will stop desiring things",
+    "option_1611": "He will lack nothing — he will not go without",
+    "correct": "option_1611"
+   },
+   "explanation": "Read as \"desire,\" the line turns the psalm into a promise of contentment through wanting less. It is the opposite: the shepherd supplies, so the sheep never goes short. The verses that follow are all provision — green pastures, still waters, a spread table. NIV makes it explicit: *\"I lack nothing.\"*",
+   "sense_1611_bullets": [
+    "*Want*, noun and verb = lack, absence, need. The \"desire\" sense existed but was secondary; it took over later.",
+    "Hebrew חָסֵר *ḥāsēr*, \"to lack, be without\" (HALOT). Greek ὑστερέω *hystereō*, \"to fall short, lack\" (BDAG).",
+    "**Ripple:** *\"The young lions do lack, and suffer hunger\"* (Psalm 34:10) pairs the ideas; *\"in **want** of all things\"* (Deuteronomy 28:48); *\"one thing thou **lackest**\"* (Mark 10:21) — the KJV's other word for the same idea.",
+    "⚠️ Verse-level: a few KJV uses do mean \"wish.\""
+   ],
+   "related": [],
+   "content_rev": "01c01a1c"
+  },
+  {
+   "card_id": "jealous",
+   "rank": 20,
+   "word": "jealous",
+   "kjv_occurrences": "≈45",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Exodus 34:14",
+    "display_text": "For thou shalt worship no other god: for the Lord, whose name is Jealous, is a jealous God:",
+    "full_verse": "For thou shalt worship no other god: for the Lord, whose name is Jealous, is a jealous God:",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      65,
+      72
+     ],
+     [
+      79,
+      86
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is being said about God?",
+    "option_modern": "He is insecure and envious of rivals",
+    "option_1611": "He is fiercely protective of an exclusive relationship",
+    "correct": "option_1611"
+   },
+   "explanation": "Modern *jealousy* is a vice — the resentment of someone else's good. The biblical word is covenant-marriage language: a husband's rightful refusal to share his wife. The sentence sets the terms itself — *\"thou shalt worship no other god\"* — so the jealousy is not about God's insecurity but about the exclusivity he has every right to claim. English *zealous* is the same word by another route.",
+   "sense_1611_bullets": [
+    "*Jealous* = zealous, ardently protective of what rightfully belongs to one (from Greek ζῆλος *zēlos* via Latin *zelosus* — *jealous* and *zealous* are doublets).",
+    "Hebrew קַנָּא *qannāʼ*, \"jealous, zealous,\" used in the Old Testament only of God (HALOT). Greek ζηλόω *zēloō* (BDAG).",
+    "**Ripple:** *\"I am **jealous** over you with godly jealousy\"* (2 Corinthians 11:2) — Paul says it of himself, immediately adding the marriage image."
+   ],
+   "related": [],
+   "content_rev": "c410b469"
+  },
+  {
+   "card_id": "comfort",
+   "rank": 21,
+   "word": "comfort",
+   "kjv_occurrences": "≈45",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Psalm 23:4",
+    "display_text": "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+    "full_verse": "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      132,
+      139
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What do the rod and staff do?",
+    "option_modern": "Soothe him — make him feel better emotionally",
+    "option_1611": "Strengthen and steady him — brace him to keep walking",
+    "correct": "option_1611"
+   },
+   "explanation": "A rod is a club for driving off predators and a staff is a hooked pole for hauling sheep out of trouble. Neither is a soft object. The English word itself carries the original idea: *comfort* is built on Latin *fortis*, **strong** — to comfort is to put strength into someone. The modern sense drifted toward consolation and soft furnishings, and the shepherd's hardware now sounds like a cushion.",
+   "sense_1611_bullets": [
+    "*Comfort* = to strengthen, fortify, give courage (Latin *confortare*, \"to strengthen greatly\"). *Comfortable* meant \"strengthening.\"",
+    "Hebrew נָחַם *nāḥam*, \"to comfort, console\" (HALOT). Greek παρακαλέω *parakaleō*, \"to call alongside, encourage, exhort\" (BDAG) — the verb behind *Comforter* in John 14:16.",
+    "**Ripple:** *\"**comfort** the feebleminded\"* (1 Thessalonians 5:14) = put strength into the fainthearted — a double false friend (card 98)."
+   ],
+   "related": [
+    "feebleminded"
+   ],
+   "content_rev": "077f05ec"
+  },
+  {
+   "card_id": "prove",
+   "rank": 22,
+   "word": "prove",
+   "kjv_occurrences": "≈43",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Thessalonians 5:21",
+    "display_text": "Prove all things; hold fast that which is good.",
+    "full_verse": "Prove all things; hold fast that which is good.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      0,
+      5
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Paul telling the church to do with all things?",
+    "option_modern": "Demonstrate that they are true",
+    "option_1611": "Test them — examine them to see what they are",
+    "correct": "option_1611"
+   },
+   "explanation": "You cannot prove something true before you have examined it, and the second half of the verse shows the order: test first, then keep what survives. The Greek is an assayer's word — the test a metalworker runs on silver. Modern versions read *\"test everything.\"* The old sense still hides in a *proving* ground — a place where equipment is tested to destruction.",
+   "sense_1611_bullets": [
+    "*Prove* = to test, try, examine (Latin *probare*, \"to test, judge\"). Establishing truth was the *result* of proving, not its meaning.",
+    "Greek δοκιμάζω *dokimazō*, \"to put to the test; to approve after testing\" (BDAG). Hebrew בָּחַן *bāḥan* and נָסָה *nāsâ* carry the same idea.",
+    "**Ripple:** *\"**Prove** me now herewith\"* (Malachi 3:10) = put me to the test; *\"let a man **examine** himself\"* (1 Corinthians 11:28) is the same verb family.",
+    "🔗 Related: *tempt* (card 15) is the other English word the KJV uses for testing."
+   ],
+   "related": [
+    "tempt"
+   ],
+   "content_rev": "5e6b0ef1"
+  },
+  {
+   "card_id": "generation",
+   "rank": 23,
+   "word": "generation",
+   "kjv_occurrences": "≈40",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Matthew 3:7",
+    "display_text": "But when he saw many of the Pharisees and Sadducees come to his baptism, he said unto them, O generation of vipers, who hath warned you to flee from the wrath to come?",
+    "full_verse": "But when he saw many of the Pharisees and Sadducees come to his baptism, he said unto them, O generation of vipers, who hath warned you to flee from the wrath to come?",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      94,
+      104
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is John the Baptist calling them?",
+    "option_modern": "An age group — the viper cohort of their era",
+    "option_1611": "A brood — offspring hatched from vipers",
+    "correct": "option_1611"
+   },
+   "explanation": "He is not dating them; he is naming their parentage. The Greek word means *offspring, what is begotten* — a nest of snake hatchlings, with all the venom bred in. Modern versions read *\"brood of vipers.\"* \"Generation\" as a demographic slice (*the younger generation*) is a modern idea that turns a family insult into a statistic.",
+   "sense_1611_bullets": [
+    "*Generation* = begetting, offspring, family line, kind or class of people. The \"cohort of people born about the same time\" sense was present but not primary.",
+    "Greek γέννημα *gennēma*, \"that which is produced, offspring\" (BDAG). Hebrew תּוֹלְדוֹת *tôlᵉdôt*, \"generations, family history\" (HALOT).",
+    "**Ripple:** *\"ye are a chosen **generation**\"* (1 Peter 2:9) = a chosen race or family — not a chosen age bracket (card 65).",
+    "⚠️ Verse-level: the KJV also uses *generation* in the modern sense."
+   ],
+   "related": [
+    "peculiar"
+   ],
+   "content_rev": "88806bed"
+  },
+  {
+   "card_id": "bowels",
+   "rank": 24,
+   "word": "bowels",
+   "kjv_occurrences": "≈39",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Philippians 1:8",
+    "display_text": "For God is my record, how greatly I long after you all in the bowels of Jesus Christ.",
+    "full_verse": "For God is my record, how greatly I long after you all in the bowels of Jesus Christ.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      62,
+      68
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Paul appealing to?",
+    "option_modern": "The digestive organs — literally, the intestines",
+    "option_1611": "The seat of deep feeling — tenderness, compassion",
+    "correct": "option_1611"
+   },
+   "explanation": "Ancient anatomy located emotion in the gut, not the heart. When Paul says *bowels*, an English reader of 1611 heard what we hear in \"I felt it in my gut\" — the deepest, least-controllable layer of feeling. Modern versions read *\"with the affection of Christ Jesus.\"* Read it anatomically and one of the warmest sentences in Paul becomes a medical remark.",
+   "sense_1611_bullets": [
+    "*Bowels* = the inward parts, understood as the place where compassion and tenderness live.",
+    "Greek σπλάγχνα *splanchna*, \"inward parts; hence, affection, compassion\" (BDAG). Hebrew רַחֲמִים *raḥămîm*, \"compassion\" — built on the word for *womb*.",
+    "**Ripple:** *\"**bowels** of mercies\"* (Colossians 3:12) = heartfelt compassion; *\"shutteth up his **bowels** of compassion\"* (1 John 3:17) = closes his heart.",
+    "🔗 The modern English equivalent of the metaphor is *heart* — which is why every modern version uses it."
+   ],
+   "related": [],
+   "content_rev": "a23879ee"
+  },
+  {
+   "card_id": "quick",
+   "rank": 25,
+   "word": "quick",
+   "kjv_occurrences": "≈36",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Hebrews 4:12",
+    "display_text": "For the word of God is quick, and powerful, and sharper than any twoedged sword…",
+    "full_verse": "For the word of God is quick, and powerful, and sharper than any twoedged sword, piercing even to the dividing asunder of soul and spirit, and of the joints and marrow, and is a discerner of the thoughts and intents of the heart.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      23,
+      28
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is being said about the word of God?",
+    "option_modern": "It works fast",
+    "option_1611": "It is alive",
+    "correct": "option_1611"
+   },
+   "explanation": "Speed is not the claim — life is. The Greek is *zōn*, \"living,\" the root of *zoology*. Modern versions read *\"living and active.\"* The old sense survives in a handful of fossils: *the quick and the dead*, cutting someone *to the quick* (the living flesh under a nail), and the *quickening* a mother feels when the child first stirs.",
+   "sense_1611_bullets": [
+    "*Quick* = alive, living (Old English *cwic*, \"living\"). The \"rapid\" sense grew out of it — the living move, the dead do not.",
+    "Greek ζῶν *zōn*, \"living\" (BDAG); *quicken* renders ζωοποιέω *zōopoieō*, \"to make alive.\"",
+    "**Ripple:** *\"the **quick** and the dead\"* (2 Timothy 4:1) = the living and the dead; *\"**quickened** us together with Christ\"* (Ephesians 2:5) = made us alive.",
+    "🔗 Related: *lively* (card 75) is the same idea in a different English word."
+   ],
+   "related": [
+    "lively"
+   ],
+   "content_rev": "4d5d337b"
+  },
+  {
+   "card_id": "discover",
+   "rank": 26,
+   "word": "discover",
+   "kjv_occurrences": "≈36",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Proverbs 25:9",
+    "display_text": "Debate thy cause with thy neighbour himself; and discover not a secret to another:",
+    "full_verse": "Debate thy cause with thy neighbour himself; and discover not a secret to another:",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      49,
+      57
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What must you not do with a secret?",
+    "option_modern": "Find it out — go looking for it",
+    "option_1611": "Uncover it — expose what was covered",
+    "correct": "option_1611"
+   },
+   "explanation": "Nothing here forbids learning a secret; it forbids *publishing* one. The English word is transparent once you see it: **dis-cover**, to take the cover off. Modern versions read *\"do not reveal another's secret.\"* The modern sense — to be the first to find something — makes the proverb sound like a warning against curiosity rather than against betrayal.",
+   "sense_1611_bullets": [
+    "*Discover* = to uncover, lay bare, expose to view (Old French *descovrir*, \"to uncover\").",
+    "Hebrew גָּלָה *gālâ*, \"to uncover, reveal; to go into exile\" (HALOT) — the same verb behind *revelation* language. Greek ἀποκαλύπτω *apokalyptō*, \"to unveil.\"",
+    "**Ripple:** *\"the voice of the Lord… **discovereth** the forests\"* (Psalm 29:9) = strips them bare; *\"he **discovered** the covering of Judah\"* (Isaiah 22:8)."
+   ],
+   "related": [],
+   "content_rev": "3b51c7a9"
+  },
+  {
+   "card_id": "ward",
+   "rank": 27,
+   "word": "ward",
+   "kjv_occurrences": "≈35",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Genesis 40:3",
+    "display_text": "And he put them in ward in the house of the captain of the guard, into the prison, the place where Joseph was bound.",
+    "full_verse": "And he put them in ward in the house of the captain of the guard, into the prison, the place where Joseph was bound.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      19,
+      23
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What happened to Pharaoh's butler and baker?",
+    "option_modern": "They were placed in someone's legal guardianship",
+    "option_1611": "They were put under guard — into custody",
+    "correct": "option_1611"
+   },
+   "explanation": "The verse explains itself twice over: *the captain of the guard*, *the prison*. A *ward* in 1611 is custody, a watch, a guard post — the same root that gives *warden*, *warder*, and *to ward off*. Hospital wards and legal wards are later specializations of the same idea: a space or person under watch.",
+   "sense_1611_bullets": [
+    "*Ward* = guard, watch, custody; a body of men keeping watch, or the confinement they keep (Old English *weard*, \"watchman, guardian\").",
+    "Hebrew מִשְׁמָר *mishmār*, \"guard, guard post, custody\" (HALOT), from שָׁמַר *shāmar*, \"to keep, watch.\"",
+    "**Ripple:** *\"the **wards**\"* of the temple gatekeepers (1 Chronicles 26:12) = duty stations; *\"When they were past the first and the second **ward**\"* (Acts 12:10) = guard posts."
+   ],
+   "related": [],
+   "content_rev": "15bca308"
+  },
+  {
+   "card_id": "strait",
+   "rank": 28,
+   "word": "strait",
+   "kjv_occurrences": "≈34",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Matthew 7:13",
+    "display_text": "Enter ye in at the strait gate: for wide is the gate, and broad is the way, that leadeth to destruction…",
+    "full_verse": "Enter ye in at the strait gate: for wide is the gate, and broad is the way, that leadeth to destruction, and many there be which go in thereat:",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      19,
+      25
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What kind of gate is it?",
+    "option_modern": "A straight gate — direct, not crooked",
+    "option_1611": "A narrow gate — tight, hard to squeeze through",
+    "correct": "option_1611"
+   },
+   "explanation": "*Strait* and *straight* are different words that sound identical, and almost every modern reader hears the wrong one. The verse is built on a contrast of **width**: the gate is narrow, the way is *\"wide\"* and *\"broad.\"* Nothing in the sentence is about crookedness. Modern versions read *\"the narrow gate.\"* The old word survives in *the Strait of Gibraltar*, *straitjacket*, and *dire straits*.",
+   "sense_1611_bullets": [
+    "*Strait* = narrow, confined, tight (Latin *strictus*, \"drawn tight\" — the source of *strict* and *restrict*).",
+    "Greek στενός *stenos*, \"narrow\" (BDAG); the related verb θλίβω describes a road pressed in on both sides.",
+    "**Ripple:** *\"he **straitly** charged him\"* (Mark 1:43) = charged him strictly; *\"I am in a **strait** betwixt two\"* (Philippians 1:23) = hemmed in, under pressure from both sides."
+   ],
+   "related": [],
+   "content_rev": "7e043488"
+  },
+  {
+   "card_id": "cunning",
+   "rank": 29,
+   "word": "cunning",
+   "kjv_occurrences": "≈33",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Genesis 25:27",
+    "display_text": "And the boys grew: and Esau was a cunning hunter, a man of the field; and Jacob was a plain man, dwelling in tents.",
+    "full_verse": "And the boys grew: and Esau was a cunning hunter, a man of the field; and Jacob was a plain man, dwelling in tents.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      34,
+      41
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What kind of hunter was Esau?",
+    "option_modern": "A crafty one — he hunted by deception",
+    "option_1611": "A skilled one — expert at the work",
+    "correct": "option_1611"
+   },
+   "explanation": "The sentence is a neutral pair of portraits: one brother worked the field, the other stayed by the tents. Calling Esau *sly* adds a moral charge the verse never makes — and it lands the irony backwards, since the deceiver in this story turns out to be the brother at home. Modern versions read *\"a skillful hunter.\"*",
+   "sense_1611_bullets": [
+    "*Cunning* = knowing, skillful, expert (from *can*/*ken*, \"to know\" — literally \"knowing how\"). The dishonest sense came later.",
+    "Hebrew here: יָדַע צַיִד *yādaʻ ṣayid*, \"knowing (in) hunting\" (HALOT); the tabernacle craftsman of Exodus 38:23 is חֹשֵׁב *ḥōshēb*, \"designer, skilled weaver\" — the same root as the *curious* girdle of card 54.",
+    "**Ripple:** *\"a **cunning** workman\"* (Exodus 38:23) = a master craftsman of the tabernacle; *\"let my right hand forget her **cunning**\"* (Psalm 137:5) = her skill."
+   ],
+   "related": [
+    "curious"
+   ],
+   "content_rev": "7a686280"
+  },
+  {
+   "card_id": "reprove",
+   "rank": 30,
+   "word": "reprove",
+   "kjv_occurrences": "≈31",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "John 16:8",
+    "display_text": "And when he is come, he will reprove the world of sin, and of righteousness, and of judgment:",
+    "full_verse": "And when he is come, he will reprove the world of sin, and of righteousness, and of judgment:",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      29,
+      36
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What will the Spirit do to the world?",
+    "option_modern": "Scold it — express disapproval",
+    "option_1611": "Convict it — expose and prove it guilty",
+    "correct": "option_1611"
+   },
+   "explanation": "Scolding leaves the accused free to disagree. The Greek is a courtroom and cross-examination word: to expose the facts so thoroughly that the case is proved and the accused knows it. Modern versions read *\"convict the world concerning sin.\"* Read it as a telling-off and the Spirit's work shrinks to disapproval instead of the inward verdict it describes.",
+   "sense_1611_bullets": [
+    "*Reprove* = to convict, refute, prove wrong, expose (Latin *reprobare*, \"to disapprove, reject\" — the source of *reprobate*).",
+    "Greek ἐλέγχω *elenchō*, \"to expose, convict, prove guilty\" (BDAG) — the verb behind *elenchus*, Socratic cross-examination.",
+    "**Ripple:** *\"all things that are **reproved** are made manifest by the light\"* (Ephesians 5:13) = exposed.",
+    "🔗 Related: *convince* (card 66) renders the very same Greek verb."
+   ],
+   "related": [
+    "convince"
+   ],
+   "content_rev": "95fa9635"
+  },
+  {
+   "card_id": "room",
+   "rank": 31,
+   "word": "room",
+   "kjv_occurrences": "≈30",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Luke 14:8",
+    "display_text": "When thou art bidden of any man to a wedding, sit not down in the highest room; lest a more honourable man than thou be bidden of him;",
+    "full_verse": "When thou art bidden of any man to a wedding, sit not down in the highest room; lest a more honourable man than thou be bidden of him;",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      74,
+      78
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What must the guest not take?",
+    "option_modern": "The best chamber in the house",
+    "option_1611": "The top seat — the place of honour at the table",
+    "correct": "option_1611"
+   },
+   "explanation": "A wedding hall is one room; you cannot sit down in a room within it. The word means *place, seat, position* — and the parable is about where you put yourself in the pecking order, not about real estate. Modern versions read *\"the place of honor.\"* The old sense still lives in *\"make room,\"* *\"in his room\"* (= in his place), and *roomy*.",
+   "sense_1611_bullets": [
+    "*Room* = space, place, a position or office held (Old English *rūm*, \"space\"). The \"walled chamber\" sense was one use among several.",
+    "Greek πρωτοκλισία *prōtoklisia*, \"the place of honour at a banquet\" (BDAG).",
+    "**Ripple:** *\"the king put Benaiah… in his **room** over the host\"* (1 Kings 2:35) = in his position; *\"there was no **room** for them in the inn\"* (Luke 2:7) is the modern-sounding sense: no space.",
+    "🔗 Related: *mansions* (card 96) is the same misreading at a larger scale."
+   ],
+   "related": [
+    "mansions"
+   ],
+   "content_rev": "06878cf3"
+  },
+  {
+   "card_id": "record",
+   "rank": 32,
+   "word": "record",
+   "kjv_occurrences": "≈30",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "John 1:32",
+    "display_text": "And John bare record, saying, I saw the Spirit descending from heaven like a dove, and it abode upon him.",
+    "full_verse": "And John bare record, saying, I saw the Spirit descending from heaven like a dove, and it abode upon him.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      14,
+      20
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What did John do?",
+    "option_modern": "Wrote it down — kept a record of it",
+    "option_1611": "Bore witness — testified aloud to what he saw",
+    "correct": "option_1611"
+   },
+   "explanation": "Nobody is writing. *To bear record* is a courtroom act — to give testimony — and the whole opening of John's Gospel is built on it: witnesses, testimony, light attested. Modern versions read *\"John bore witness.\"* A modern *record* is a stored document, which quietly converts a living testimony into paperwork.",
+   "sense_1611_bullets": [
+    "*Record* = testimony, witness borne (Latin *recordari*, \"to call to mind\"); *to bear record* = to testify.",
+    "Greek μαρτυρέω *martyreō*, \"to bear witness\" (BDAG) — the root of *martyr*, one whose witness cost his life.",
+    "**Ripple:** *\"God is my **record**\"* (Philippians 1:8) = God is my witness; *\"this is the **record** of John\"* (John 1:19) = this is his testimony."
+   ],
+   "related": [],
+   "content_rev": "aabc9d57"
+  },
+  {
+   "card_id": "wealth",
+   "rank": 33,
+   "word": "wealth",
+   "kjv_occurrences": "≈29",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Corinthians 10:24",
+    "display_text": "Let no man seek his own, but every man another’s wealth.",
+    "full_verse": "Let no man seek his own, but every man another’s wealth.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      49,
+      55
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What should each person seek for others?",
+    "option_modern": "Their financial prosperity",
+    "option_1611": "Their good — their welfare and well-being",
+    "correct": "option_1611"
+   },
+   "explanation": "Read as money, the verse becomes a strange command to build other people's bank balances. The context is food offered to idols and whether to eat it — a question of conscience, not finance. *Wealth* in 1611 is *weal* + *-th*: the state of being well, exactly as *health* is the state of being hale. Modern versions read *\"the good of his neighbor.\"*",
+   "sense_1611_bullets": [
+    "*Wealth* = well-being, welfare, prosperity in the broadest sense (from *weal*, \"well-being\"). Money was one form of it, not the definition.",
+    "Greek here: τὸ τοῦ ἑτέρου, \"the thing of the other\" — his benefit. 📌 In most KJV editions *wealth* is printed in italics here: there is no separate Greek word behind it, and the italics are the translators' own signal.",
+    "**Ripple:** *\"seeking the **wealth** of his people\"* (Esther 10:3) = seeking their welfare; *\"the **commonwealth** of Israel\"* (Ephesians 2:12) renders πολιτεία *politeia*, the body politic — a shared *weal*."
+   ],
+   "related": [],
+   "content_rev": "386fafef"
+  },
+  {
+   "card_id": "charity",
+   "rank": 34,
+   "word": "charity",
+   "kjv_occurrences": "≈28",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Corinthians 13:13",
+    "display_text": "And now abideth faith, hope, charity, these three; but the greatest of these is charity.",
+    "full_verse": "And now abideth faith, hope, charity, these three; but the greatest of these is charity.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      29,
+      36
+     ],
+     [
+      80,
+      87
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is the greatest of the three?",
+    "option_modern": "Charitable giving — generosity to the needy",
+    "option_1611": "Love",
+    "correct": "option_1611"
+   },
+   "explanation": "Faith and hope are not fundraising activities, and the chapter's own definition settles it: patient, kind, not envious, not easily provoked. That is a description of love, not of donations. Modern versions read *\"love.\"* The English word narrowed to almsgiving, then to the nonprofit sector — so the most famous chapter in the KJV now points readers toward philanthropy.",
+   "sense_1611_bullets": [
+    "*Charity* = love, especially self-giving love (Latin *caritas*, \"dearness, love\" — the Vulgate's word here).",
+    "Greek ἀγάπη *agapē*, \"love; the concern of one person for another\" (BDAG). The KJV translates the same Greek word as *love* elsewhere in the same letters.",
+    "**Ripple:** *\"**Charity** never faileth\"* (v. 8); *\"above all things have fervent **charity**\"* (1 Peter 4:8).",
+    "**Note for readers:** the KJV's inconsistency is itself the clue — *agapē* becomes *love* in 1 John and *charity* in 1 Corinthians."
+   ],
+   "related": [],
+   "content_rev": "0128c3cf"
+  },
+  {
+   "card_id": "lust",
+   "rank": 35,
+   "word": "lust",
+   "kjv_occurrences": "≈25",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Deuteronomy 12:15",
+    "display_text": "Notwithstanding thou mayest kill and eat flesh in all thy gates, whatsoever thy soul lusteth after, according to the blessing of the Lord thy God…",
+    "full_verse": "Notwithstanding thou mayest kill and eat flesh in all thy gates, whatsoever thy soul lusteth after, according to the blessing of the Lord thy God which he hath given thee: the unclean and the clean may eat thereof, as of the roebuck, and as of the hart.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      85,
+      98
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is God permitting here?",
+    "option_modern": "Indulging a sinful craving",
+    "option_1611": "Eating whatever you genuinely want",
+    "correct": "option_1611"
+   },
+   "explanation": "This is a food-permission law, given *\"according to the blessing of the Lord.\"* God is not licensing sin; he is releasing his people to eat meat freely wherever they live. In 1611 *lust* was a neutral word for strong desire — the context decided whether the desire was good or evil. Modern versions read *\"whatever you desire.\"*",
+   "sense_1611_bullets": [
+    "*Lust* = desire, longing, appetite of any kind (Old English *lust*, \"pleasure, desire\"; cf. German *Lust*, still neutral today).",
+    "Hebrew here: the noun אַוָּה *ʼawwâ*, \"desire\" (HALOT). Greek ἐπιθυμία *epithymia*, \"desire\" — positive in Luke 22:15, *\"With desire I have desired to eat this passover.\"*",
+    "**Ripple:** *\"my **lust** shall be satisfied upon them\"* (Exodus 15:9) is the enemy's intent; *\"the **lust** of the flesh\"* (1 John 2:16) is the sinful sense. Both sit in the same Bible.",
+    "⚠️ Verse-level: tag each occurrence."
+   ],
+   "related": [],
+   "content_rev": "312914d4"
+  },
+  {
+   "card_id": "wonderful",
+   "rank": 36,
+   "word": "wonderful",
+   "kjv_occurrences": "≈25",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Isaiah 9:6",
+    "display_text": "For unto us a child is born… and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace.",
+    "full_verse": "For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      58,
+      67
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What does the title claim about him?",
+    "option_modern": "He is delightful — very nice indeed",
+    "option_1611": "He is a wonder — beyond ordinary understanding",
+    "correct": "option_1611"
+   },
+   "explanation": "Modern English spends *wonderful* on weather and weekends. The Hebrew word names something that breaks the categories: a miracle, an act only God can do. The surrounding titles are all weight-bearing — *mighty God*, *everlasting Father* — and this one belongs with them. Many modern versions join the first two words: *\"Wonderful Counselor,\"* a counsellor whose counsel is itself a marvel.",
+   "sense_1611_bullets": [
+    "*Wonderful* = full of wonder, causing astonishment; marvellous in the strong sense.",
+    "Hebrew פֶּלֶא *peleʼ*, \"wonder, miracle, extraordinary thing\" (HALOT) — the noun used of the plagues and the Red Sea.",
+    "**Ripple:** *\"such knowledge is too **wonderful** for me\"* (Psalm 139:6) = beyond my reach, not \"very pleasant\"; *\"thy testimonies are **wonderful**\"* (Psalm 119:129).",
+    "🔗 Related drift: *terrible* (card 16) lost its force in the opposite direction."
+   ],
+   "related": [
+    "terrible"
+   ],
+   "content_rev": "dd66d68e"
+  },
+  {
+   "card_id": "simple",
+   "rank": 37,
+   "word": "simple",
+   "kjv_occurrences": "≈25",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Romans 16:19",
+    "display_text": "…I would have you wise unto that which is good, and simple concerning evil.",
+    "full_verse": "For your obedience is come abroad unto all men. I am glad therefore on your behalf: but yet I would have you wise unto that which is good, and simple concerning evil.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      52,
+      58
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What does Paul want them to be regarding evil?",
+    "option_modern": "Simple-minded about it — not clever enough to grasp it",
+    "option_1611": "Unmixed with it — innocent, uncontaminated",
+    "correct": "option_1611"
+   },
+   "explanation": "The verse is a deliberate pair: *wise* toward good, *simple* toward evil. Paul is not recommending stupidity; the Greek means *unmixed, unadulterated* — pure metal with nothing blended in. Modern versions read *\"innocent as to what is evil.\"* Elsewhere the KJV's *simple* means the untaught and gullible — the Proverbs sense — which is a lack of instruction, not of intelligence.",
+   "sense_1611_bullets": [
+    "*Simple* = unmixed, single, without duplicity; also inexperienced, easily led (Latin *simplex*, \"single-fold\").",
+    "Greek ἀκέραιος *akeraios*, \"unmixed, pure, innocent\" (BDAG). Hebrew פֶּתִי *pethî*, \"naive, open to persuasion\" (HALOT) — the Proverbs word.",
+    "**Ripple:** *\"to give subtilty to the **simple**\"* (Proverbs 1:4) = to give shrewdness to the naive — a promise of instruction, not an insult."
+   ],
+   "related": [],
+   "content_rev": "e48734b2"
+  },
+  {
+   "card_id": "usury",
+   "rank": 38,
+   "word": "usury",
+   "kjv_occurrences": "≈24",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Matthew 25:27",
+    "display_text": "Thou oughtest therefore to have put my money to the exchangers, and then at my coming I should have received mine own with usury.",
+    "full_verse": "Thou oughtest therefore to have put my money to the exchangers, and then at my coming I should have received mine own with usury.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      123,
+      128
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What does the master say he should have received?",
+    "option_modern": "Exploitative, illegal interest",
+    "option_1611": "Ordinary interest on a bank deposit",
+    "correct": "option_1611"
+   },
+   "explanation": "The master is describing the most conventional financial act in the story: deposit the money, collect the interest. If *usury* meant loan-sharking, the parable would have the master rebuking his servant for failing to commit a crime. Modern versions read *\"with interest.\"* The English word only later acquired its \"excessive, predatory\" charge.",
+   "sense_1611_bullets": [
+    "*Usury* = interest on a loan, at any rate (Latin *usura*, \"use, interest for the use of money\").",
+    "Greek τόκος *tokos*, \"interest\" (BDAG) — literally \"offspring,\" money bearing young. Hebrew נֶשֶׁךְ *neshek*, \"interest,\" literally \"a bite.\"",
+    "**Ripple:** *\"thou shalt not lend upon **usury** to thy brother\"* (Deuteronomy 23:19) — a much-debated law, but its subject is plainly interest as such, not extortion alone."
+   ],
+   "related": [],
+   "content_rev": "3a1024ff"
+  },
+  {
+   "card_id": "publican",
+   "rank": 39,
+   "word": "publican",
+   "kjv_occurrences": "≈23",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Luke 18:13",
+    "display_text": "And the publican, standing afar off, would not lift up so much as his eyes unto heaven, but smote upon his breast, saying, God be merciful to me a sinner.",
+    "full_verse": "And the publican, standing afar off, would not lift up so much as his eyes unto heaven, but smote upon his breast, saying, God be merciful to me a sinner.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      8,
+      16
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is this man's job?",
+    "option_modern": "He keeps a public house — a pub landlord",
+    "option_1611": "He collects taxes for Rome",
+    "correct": "option_1611"
+   },
+   "explanation": "British readers in particular hear *publican* as the man behind the bar. The Greek names a toll and tax collector working for the occupying power and its client rulers — a collaborator, and one whose standing temptation was to overcharge his own people (Luke 3:13). That is why the crowd pairs *\"publicans and sinners.\"* Modern versions read *\"tax collector.\"*",
+   "sense_1611_bullets": [
+    "*Publican* = a collector of public revenue (Latin *publicanus*, from *publicum*, \"public revenue\"). Matthew sat at a toll booth in Capernaum, under Herod Antipas rather than Rome directly.",
+    "Greek τελώνης *telōnēs*, \"tax collector, revenue officer\" (BDAG).",
+    "**Ripple:** Matthew/Levi *\"sitting at the receipt of custom\"* (Matthew 9:9) is the same trade; Zacchaeus is *\"chief among the **publicans**\"* (Luke 19:2).",
+    "**Why it matters:** the parable's shock is not that a barman prayed better than a Pharisee, but that a traitor did."
+   ],
+   "related": [],
+   "content_rev": "169eb41e"
+  },
+  {
+   "card_id": "tables",
+   "rank": 40,
+   "word": "tables",
+   "kjv_occurrences": "≈22",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Luke 1:63",
+    "display_text": "And he asked for a writing table, and wrote, saying, His name is John. And they marvelled all.",
+    "full_verse": "And he asked for a writing table, and wrote, saying, His name is John. And they marvelled all.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      19,
+      32
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What did Zacharias ask for?",
+    "option_modern": "A desk to write at",
+    "option_1611": "A writing tablet — a small waxed board",
+    "correct": "option_1611"
+   },
+   "explanation": "He is mute, surrounded by people, and needs to answer immediately; nobody carries in furniture. The Greek names a small wax-coated writing tablet, the notepad of the ancient world. Modern versions read *\"a writing tablet.\"* The same word makes sense of Moses at Sinai: the *\"**tables** of stone\"* are stone tablets, not furniture.",
+   "sense_1611_bullets": [
+    "*Table* = a flat slab or board for writing on; a tablet (Latin *tabula*, \"board, plank\"). Furniture was one of its uses, not the core meaning.",
+    "Greek πινακίδιον *pinakidion*, \"a small writing tablet\" (BDAG). Hebrew לוּחַ *lûaḥ*, \"tablet, board\" (HALOT).",
+    "**Ripple:** *\"**tables** of stone\"* (Exodus 31:18); *\"write the vision, and make it plain upon **tables**\"* (Habakkuk 2:2); *\"fleshy **tables** of the heart\"* (2 Corinthians 3:3).",
+    "⚠️ Verse-level: the KJV also uses *table* for furniture — Jesus overturns the moneychangers' *tables*."
+   ],
+   "related": [],
+   "content_rev": "d5b6e668"
+  },
+  {
+   "card_id": "lewd",
+   "rank": 41,
+   "word": "lewd",
+   "kjv_occurrences": "≈21",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Acts 17:5",
+    "display_text": "But the Jews which believed not, moved with envy, took unto them certain lewd fellows of the baser sort, and gathered a company, and set all the city on an uproar…",
+    "full_verse": "But the Jews which believed not, moved with envy, took unto them certain lewd fellows of the baser sort, and gathered a company, and set all the city on an uproar, and assaulted the house of Jason, and sought to bring them out to the people.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      73,
+      77
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What kind of men were recruited for the riot?",
+    "option_modern": "Sexually crude men",
+    "option_1611": "Worthless, wicked men — street toughs",
+    "correct": "option_1611"
+   },
+   "explanation": "The charge is thuggery, not obscenity: these men were hired to start a riot. In 1611 *lewd* meant base, wicked, good-for-nothing — its older sense was simply \"lay, unlearned,\" which drifted through \"vulgar\" to \"wicked\" and only later to \"sexually coarse.\" Modern versions read *\"wicked men of the rabble.\"* 🪤 *Baser sort* is a second false friend in the same line: it means \"from the marketplace crowd,\" not \"morally lower.\"",
+   "sense_1611_bullets": [
+    "*Lewd* = wicked, worthless, base (Old English *lǣwede*, \"lay, not clergy\" → \"unlearned\" → \"vulgar\" → \"wicked\").",
+    "Greek πονηρός *ponēros*, \"wicked, evil\" (BDAG), here of the loiterers in the agora.",
+    "**Ripple:** *\"**lewdness**\"* in Acts 18:14 means a crime or piece of villainy, and the magistrate uses it of a legal matter."
+   ],
+   "related": [],
+   "content_rev": "4f1a5f3a"
+  },
+  {
+   "card_id": "vile",
+   "rank": 42,
+   "word": "vile",
+   "kjv_occurrences": "≈20",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Philippians 3:21",
+    "display_text": "Who shall change our vile body, that it may be fashioned like unto his glorious body, according to the working whereby he is able even to subdue all things unto himself.",
+    "full_verse": "Who shall change our vile body, that it may be fashioned like unto his glorious body, according to the working whereby he is able even to subdue all things unto himself.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      21,
+      25
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Paul calling the body?",
+    "option_modern": "Morally disgusting — filthy, repulsive",
+    "option_1611": "Lowly — humble, weak, of little present glory",
+    "correct": "option_1611"
+   },
+   "explanation": "The Greek is literally *\"the body of our humiliation\"* — set against *\"the body of his glory.\"* The contrast is low versus exalted, not dirty versus clean. Modern versions read *\"our lowly body.\"* The modern sense of *vile* has done real pastoral damage here, since it reads as though Scripture calls the physical body disgusting — which this verse, promising its transformation rather than its disposal, does not.",
+   "sense_1611_bullets": [
+    "*Vile* = of low worth or rank, humble, cheap (Latin *vilis*, \"cheap, of little value\").",
+    "Greek ταπείνωσις *tapeinōsis*, \"humiliation, lowliness\" (BDAG) — the same root as the *humility* Christ displays in Philippians 2.",
+    "**Ripple:** *\"a man… in **vile** raiment\"* (James 2:2) = shabby clothes; *\"I am **vile**\"* (Job 40:4) = I am of no account."
+   ],
+   "related": [],
+   "content_rev": "8d820763"
+  },
+  {
+   "card_id": "conversation",
+   "rank": 43,
+   "word": "conversation",
+   "kjv_occurrences": "≈20",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Philippians 1:27",
+    "display_text": "Only let your conversation be as it becometh the gospel of Christ: that whether I come and see you, or else be absent, I may hear of your affairs…",
+    "full_verse": "Only let your conversation be as it becometh the gospel of Christ: that whether I come and see you, or else be absent, I may hear of your affairs, that ye stand fast in one spirit, with one mind striving together for the faith of the gospel;",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      14,
+      26
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What must be worthy of the gospel?",
+    "option_modern": "Their speech — how they talk",
+    "option_1611": "Their whole way of life — their conduct as citizens",
+    "correct": "option_1611"
+   },
+   "explanation": "Paul cannot mean talk: he adds that he wants to hear how they *stand fast* and *strive together*, which is behaviour, not chat. The Greek verb is civic — *live as citizens* — and Philippi was a Roman colony proud of its citizenship. Modern versions read *\"let your manner of life be worthy.\"* This is the most-cited false friend in the KJV, and the reason 1 Peter 1:15's *\"holy in all manner of conversation\"* is not about clean language.",
+   "sense_1611_bullets": [
+    "*Conversation* = conduct, behaviour, manner of life (Latin *conversari*, \"to live among, associate with\"). Talk was a small part of it.",
+    "Greek πολιτεύομαι *politeuomai*, \"to live as a citizen, conduct oneself\" (BDAG); elsewhere ἀναστροφή *anastrophē*, \"way of life.\"",
+    "**Ripple:** *\"our **conversation** is in heaven\"* (Philippians 3:20) = our citizenship is in heaven; 2 Peter 2:7 (card 18)."
+   ],
+   "related": [
+    "vex"
+   ],
+   "content_rev": "21797f95"
+  },
+  {
+   "card_id": "charger",
+   "rank": 44,
+   "word": "charger",
+   "kjv_occurrences": "≈20",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Matthew 14:8",
+    "display_text": "And she, being before instructed of her mother, said, Give me here John Baptist’s head in a charger.",
+    "full_verse": "And she, being before instructed of her mother, said, Give me here John Baptist’s head in a charger.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      92,
+      99
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is she asking for the head to be brought on?",
+    "option_modern": "A warhorse",
+    "option_1611": "A large serving dish — a platter",
+    "correct": "option_1611"
+   },
+   "explanation": "The scene is a banquet, and the request is grotesque precisely because the head is to arrive like a course at dinner. A *charger* in 1611 is a big flat dish — something *charged*, i.e. loaded, with food. Modern versions read *\"on a platter.\"* Two modern senses interfere here: the warhorse, and the thing that powers a phone.",
+   "sense_1611_bullets": [
+    "*Charger* = a large flat dish or platter (from *charge*, \"to load\" — a dish you load up).",
+    "Greek πίναξ *pinax*, \"platter, dish\" (BDAG). Hebrew קְעָרָה *qᵉʻārâ*, \"bowl, dish\" (HALOT).",
+    "**Ripple:** the tabernacle offerings of Numbers 7 are counted in *\"silver **chargers**\"* — twelve of them, each weighed in shekels, obviously vessels rather than horses."
+   ],
+   "related": [],
+   "content_rev": "c3f38dfd"
+  },
+  {
+   "card_id": "prevent",
+   "rank": 45,
+   "word": "prevent",
+   "kjv_occurrences": "≈17",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Thessalonians 4:15",
+    "display_text": "…that we which are alive and remain unto the coming of the Lord shall not prevent them which are asleep.",
+    "full_verse": "For this we say unto you by the word of the Lord, that we which are alive and remain unto the coming of the Lord shall not prevent them which are asleep.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      74,
+      81
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What will the living not do to those who have died?",
+    "option_modern": "Stop them — hinder them from rising",
+    "option_1611": "Precede them — go ahead of them",
+    "correct": "option_1611"
+   },
+   "explanation": "The next verse answers it outright: *\"the dead in Christ shall rise first.\"* Paul is comforting a church worried that their dead had missed out; nobody was worried about the living *obstructing* them. The English word is Latin *prae-venire*, \"to come before.\" Modern versions read *\"will not precede those who have fallen asleep.\"*",
+   "sense_1611_bullets": [
+    "*Prevent* = to go before, precede, anticipate — often to come first in order to help (Latin *praevenire*, \"to come before\").",
+    "Greek φθάνω *phthanō*, \"to come before, precede\" (BDAG).",
+    "**Ripple:** *\"I **prevented** the dawning of the morning\"* (Psalm 119:147) = I was up before dawn; *\"in the morning shall my prayer **prevent** thee\"* (Psalm 88:13) = come before you."
+   ],
+   "related": [],
+   "content_rev": "e3156376"
+  },
+  {
+   "card_id": "reins",
+   "rank": 46,
+   "word": "reins",
+   "kjv_occurrences": "≈15",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Psalm 7:9",
+    "display_text": "…but establish the just: for the righteous God trieth the hearts and reins.",
+    "full_verse": "Oh let the wickedness of the wicked come to an end; but establish the just: for the righteous God trieth the hearts and reins.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      69,
+      74
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What does God test along with the heart?",
+    "option_modern": "The reins — the straps used to steer a horse",
+    "option_1611": "The kidneys — the seat of the deepest, hidden self",
+    "correct": "option_1611"
+   },
+   "explanation": "Ancient Hebrew anatomy put the innermost thoughts and conscience in the kidneys, as it put compassion in the bowels (card 24). The pairing is fixed: *heart and reins* = everything a person is, inside and out. Modern versions render it *\"the minds and hearts.\"* The horse-tack reading turns a searching God into a driving instructor.",
+   "sense_1611_bullets": [
+    "*Reins* = the kidneys (Latin *renes*, \"kidneys\" — the source of *renal*), understood as the seat of affection, conscience and secret thought.",
+    "Hebrew כְּלָיוֹת *kᵉlāyôt*, \"kidneys; the inmost being\" (HALOT).",
+    "**Ripple:** *\"I am he which searcheth the **reins** and hearts\"* (Revelation 2:23); *\"my **reins** shall rejoice\"* (Proverbs 23:16); *\"thou hast possessed my **reins**\"* (Psalm 139:13)."
+   ],
+   "related": [
+    "bowels"
+   ],
+   "content_rev": "26b25ab5"
+  },
+  {
+   "card_id": "damnation",
+   "rank": 47,
+   "word": "damnation",
+   "kjv_occurrences": "≈15",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Corinthians 11:29",
+    "display_text": "For he that eateth and drinketh unworthily, eateth and drinketh damnation to himself, not discerning the Lord’s body.",
+    "full_verse": "For he that eateth and drinketh unworthily, eateth and drinketh damnation to himself, not discerning the Lord’s body.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      64,
+      73
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What does the careless communicant eat and drink?",
+    "option_modern": "Eternal damnation — final condemnation to hell",
+    "option_1611": "Judgment — a verdict, here a fatherly chastening",
+    "correct": "option_1611"
+   },
+   "explanation": "Paul explains himself three verses later: *\"when we are judged, we are chastened of the Lord, that we should not be condemned with the world\"* (v. 32). The judgment in view is corrective discipline within the family — discipline severe enough that verse 30 says *\"many sleep\"* — but explicitly distinguished from the world's condemnation. The Greek is the ordinary word for a verdict. Modern versions read *\"eats and drinks judgment on himself.\"* Few false friends have frightened more people away from the Lord's Table.",
+   "sense_1611_bullets": [
+    "*Damnation* = condemnation, an adverse judgment or sentence of any kind (Latin *damnare*, \"to condemn, fine\"). It was not reserved for eternal ruin.",
+    "Greek κρίμα *krima*, \"judgment, verdict, sentence\" (BDAG).",
+    "**Ripple:** *\"receive to themselves **damnation**\"* (Romans 13:2) = judgment, here through the civil magistrate."
+   ],
+   "related": [],
+   "content_rev": "28ec8711"
+  },
+  {
+   "card_id": "careful",
+   "rank": 48,
+   "word": "careful",
+   "kjv_occurrences": "≈15",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Philippians 4:6",
+    "display_text": "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.",
+    "full_verse": "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      3,
+      10
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Paul forbidding?",
+    "option_modern": "Caution — being careful about anything",
+    "option_1611": "Anxiety — being full of care, worried",
+    "correct": "option_1611"
+   },
+   "explanation": "Read the modern way, Scripture is telling you to be reckless. The word is literal: *care-full*, full of care — and 1611 *care* meant grief, burden, anxiety. The remedy in the second half — prayer instead of worry — only fits the anxious reading. Modern versions read *\"do not be anxious about anything.\"*",
+   "sense_1611_bullets": [
+    "*Careful* = anxious, burdened with care; *carefulness* = anxiety (Old English *caru*, \"sorrow, grief\").",
+    "Greek μεριμνάω *merimnaō*, \"to be anxious, worried\" (BDAG) — the verb Jesus uses of Martha, and of the worried in the Sermon on the Mount.",
+    "**Ripple:** *\"Martha, Martha, thou art **careful** and troubled about many things\"* (Luke 10:41) — she is worried, not meticulous.",
+    "🔗 Related: *take no thought* (card 49) is the same Greek verb in a different English disguise."
+   ],
+   "related": [
+    "take-no-thought"
+   ],
+   "content_rev": "562a9988"
+  },
+  {
+   "card_id": "take-no-thought",
+   "rank": 49,
+   "word": "take no thought",
+   "kjv_occurrences": "≈14",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Matthew 6:25",
+    "display_text": "Therefore I say unto you, Take no thought for your life, what ye shall eat, or what ye shall drink; nor yet for your body, what ye shall put on…",
+    "full_verse": "Therefore I say unto you, Take no thought for your life, what ye shall eat, or what ye shall drink; nor yet for your body, what ye shall put on. Is not the life more than meat, and the body than raiment?",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      26,
+      41
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Jesus forbidding?",
+    "option_modern": "Planning ahead — thinking about the future at all",
+    "option_1611": "Anxiety — being consumed with worry",
+    "correct": "option_1611"
+   },
+   "explanation": "Taken as a ban on planning, this contradicts the rest of Scripture — Proverbs sends the sluggard to the ant, who *\"provideth her meat in the summer.\"* The idiom *to take thought* in 1611 English means to fret, exactly as *careful* means anxious (card 48). Modern versions read *\"do not be anxious about your life.\"* 🪤 Same verse, second trap: *\"the life more than **meat**\"* — food, not flesh (card 1).",
+   "sense_1611_bullets": [
+    "*To take thought* = to be anxious, to worry (the idiom is attested throughout Tudor English; *thought* itself could mean anxiety).",
+    "Greek μεριμνάω *merimnaō*, \"to be anxious\" (BDAG) — the same verb as Philippians 4:6.",
+    "**Ripple:** *\"**Take** therefore **no thought** for the morrow\"* (Matthew 6:34); *\"lest my father leave caring for the asses, and **take thought** for us\"* (1 Samuel 9:5) — worrying, not planning."
+   ],
+   "related": [
+    "careful",
+    "meat"
+   ],
+   "content_rev": "51a857a2"
+  },
+  {
+   "card_id": "several",
+   "rank": 50,
+   "word": "several",
+   "kjv_occurrences": "≈13",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Matthew 25:15",
+    "display_text": "And unto one he gave five talents, to another two, and to another one; to every man according to his several ability; and straightway took his journey.",
+    "full_verse": "And unto one he gave five talents, to another two, and to another one; to every man according to his several ability; and straightway took his journey.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      101,
+      108
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What does \"his several ability\" mean?",
+    "option_modern": "His many abilities — a few different skills",
+    "option_1611": "His own individual ability — each man's respective capacity",
+    "correct": "option_1611"
+   },
+   "explanation": "The parable is about differing amounts given to differing men: five, two, one. *Several* here means *separate, individual, respective* — the same root as *sever*, to cut apart. Modern versions read *\"each according to his ability.\"* The modern sense (\"a few\") sounds close enough to pass, which is exactly what makes it a false friend.",
+   "sense_1611_bullets": [
+    "*Several* = separate, distinct, belonging to each individually (Anglo-French *several*, from Latin *separare*, \"to separate\").",
+    "Greek ἴδιος *idios*, \"one's own, pertaining to the individual\" (BDAG).",
+    "**Ripple:** *\"every **several** gate was of one pearl\"* (Revelation 21:21) = each individual gate; *\"a **several** house\"* (2 Chronicles 26:21) = a separate house.",
+    "🔗 The legal phrase *joint and several* still preserves the 1611 meaning exactly."
+   ],
+   "related": [],
+   "content_rev": "32e5022e"
+  },
+  {
+   "card_id": "audience",
+   "rank": 51,
+   "word": "audience",
+   "kjv_occurrences": "≈12",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Luke 7:1",
+    "display_text": "Now when he had ended all his sayings in the audience of the people, he entered into Capernaum.",
+    "full_verse": "Now when he had ended all his sayings in the audience of the people, he entered into Capernaum.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      45,
+      53
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What does \"in the audience of the people\" mean?",
+    "option_modern": "In front of an audience — a crowd of listeners",
+    "option_1611": "In their hearing — within earshot",
+    "correct": "option_1611"
+   },
+   "explanation": "In 1611, *audience* is the act of hearing, not the group who hears — as it still is in *\"an audience with the king,\"* where one person grants another a hearing. Modern versions read *\"in the hearing of the people.\"* The modern sense is close enough that the verse still makes rough sense, which is why the shift goes unnoticed and quietly turns listeners into spectators.",
+   "sense_1611_bullets": [
+    "*Audience* = the act or opportunity of hearing (Latin *audientia*, from *audire*, \"to hear\").",
+    "Greek ἀκοή *akoē*, \"hearing\" (BDAG). Hebrew אֹזֶן *ʼōzen*, \"ear,\" in the idiom \"in the ears of.\"",
+    "**Ripple:** *\"in the **audience** of the people of the land\"* (Genesis 23:13) = so that they could hear it; *\"read in the **audience** of the people\"* (Exodus 24:7)."
+   ],
+   "related": [],
+   "content_rev": "a70fd3d7"
+  },
+  {
+   "card_id": "affect",
+   "rank": 52,
+   "word": "affect",
+   "kjv_occurrences": "≈12",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Galatians 4:17",
+    "display_text": "They zealously affect you, but not well; yea, they would exclude you, that ye might affect them.",
+    "full_verse": "They zealously affect you, but not well; yea, they would exclude you, that ye might affect them.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      15,
+      21
+     ],
+     [
+      84,
+      90
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What are Paul's opponents doing to the Galatians?",
+    "option_modern": "Influencing them — having an effect on them",
+    "option_1611": "Courting them — making a show of devotion to win them",
+    "correct": "option_1611"
+   },
+   "explanation": "The verse is about flattery and possessiveness: they court the Galatians so that the Galatians will court them back. The Greek is the *zeal* word — to be ardent about someone. Modern versions read *\"they make much of you.\"* The modern *affect* (\"to influence\") flattens a picture of manipulative courtship into vague causality.",
+   "sense_1611_bullets": [
+    "*Affect* = to seek after eagerly, to court, to aspire to (Latin *affectare*, \"to strive after\"). Cognate with *affection* in its old sense: a settled disposition toward something.",
+    "Greek ζηλόω *zēloō*, \"to be zealous for, to court\" (BDAG) — the same root as *jealous* (card 20).",
+    "**Ripple:** *\"it is good to be zealously **affected** always in a good thing\"* (Galatians 4:18) — the same verb, redeemed."
+   ],
+   "related": [
+    "jealous"
+   ],
+   "content_rev": "3349f1d6"
+  },
+  {
+   "card_id": "halt",
+   "rank": 53,
+   "word": "halt",
+   "kjv_occurrences": "≈11",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Kings 18:21",
+    "display_text": "And Elijah came unto all the people, and said, How long halt ye between two opinions? if the Lord be God, follow him: but if Baal, then follow him.",
+    "full_verse": "And Elijah came unto all the people, and said, How long halt ye between two opinions? if the Lord be God, follow him: but if Baal, then follow him. And the people answered him not a word.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      56,
+      60
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Elijah accusing Israel of?",
+    "option_modern": "Stopping — standing still between two options",
+    "option_1611": "Limping — hobbling along on both sides at once",
+    "correct": "option_1611"
+   },
+   "explanation": "The image is a cripple's gait, not a standstill: Israel is trying to walk on two legs, one planted with the Lord and one with Baal, and lurching between them. Modern versions read *\"how long will you go limping between two different opinions?\"* The picture matters — a person stopped is undecided, a person limping is committed to both and moving badly.",
+   "sense_1611_bullets": [
+    "*Halt* = to limp, to be lame, to waver (Old English *healt*, \"lame\"). The military \"stop!\" sense entered English later, from German.",
+    "Hebrew פָּסַח *pāsaḥ*, \"to limp, to hobble\" (HALOT) — the same verb family as *Passover*, where God \"passes over.\"",
+    "**Ripple:** the prophets of Baal *\"leaped upon the altar\"* in v. 26 using this same verb — their hobbling dance answers Elijah's taunt. Also *\"the poor, and the maimed, and the **halt**, and the blind\"* (Luke 14:21) = the lame."
+   ],
+   "related": [],
+   "content_rev": "3f84bee3"
+  },
+  {
+   "card_id": "curious",
+   "rank": 54,
+   "word": "curious",
+   "kjv_occurrences": "≈11",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Exodus 28:8",
+    "display_text": "And the curious girdle of the ephod, which is upon it, shall be of the same… of gold, of blue, and purple, and scarlet, and fine twined linen.",
+    "full_verse": "And the curious girdle of the ephod, which is upon it, shall be of the same, according to the work thereof; even of gold, of blue, and purple, and scarlet, and fine twined linen.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      8,
+      15
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What sort of girdle is it?",
+    "option_modern": "A strange, odd-looking sash",
+    "option_1611": "A skilfully, intricately woven band",
+    "correct": "option_1611"
+   },
+   "explanation": "The verse lists the materials — gold thread, dyed yarns, fine linen — which is a description of craftsmanship, not oddity. *Curious* in 1611 describes something made with care and skill; the maker was *curious* (painstaking) and so is the work. Modern versions read *\"the skillfully woven band.\"* The word later migrated from the maker's care to the onlooker's interest.",
+   "sense_1611_bullets": [
+    "*Curious* = made with care, skilful, elaborate (Latin *curiosus*, \"careful, painstaking,\" from *cura*, \"care\").",
+    "Hebrew חֵשֶׁב *ḥēsheb*, \"skilfully woven band\" (HALOT).",
+    "**Ripple:** *\"**curious** works\"* (Exodus 35:32) = artistic designs; *\"**curiously** wrought in the lowest parts of the earth\"* (Psalm 139:15) = intricately made.",
+    "🪤 One exception proves the rule: *\"**curious** arts\"* (Acts 19:19) means magic — meddling in what should be left alone."
+   ],
+   "related": [],
+   "content_rev": "f3f9e2af"
+  },
+  {
+   "card_id": "occupy",
+   "rank": 55,
+   "word": "occupy",
+   "kjv_occurrences": "≈10",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Luke 19:13",
+    "display_text": "And he called his ten servants, and delivered them ten pounds, and said unto them, Occupy till I come.",
+    "full_verse": "And he called his ten servants, and delivered them ten pounds, and said unto them, Occupy till I come.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      83,
+      89
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What are the servants told to do with the money?",
+    "option_modern": "Hold the position — sit tight until he returns",
+    "option_1611": "Trade with it — do business and make a return",
+    "correct": "option_1611"
+   },
+   "explanation": "The whole parable turns on profit: the servants are judged on what their pounds *gained*. \"Sit tight\" is exactly what the condemned servant did — he wrapped his pound in a napkin. Modern versions read *\"engage in business until I come.\"* The modern senses of *occupy* — to fill space, to hold territory — both describe inactivity, which is the error the parable punishes.",
+   "sense_1611_bullets": [
+    "*Occupy* = to employ, to put to use, to trade with (Latin *occupare*, \"to take possession of, employ\"). An *occupier* was a merchant.",
+    "Greek πραγματεύομαι *pragmateuomai*, \"to do business, trade\" (BDAG).",
+    "**Ripple:** *\"they **occupied** in thy fairs\"* (Ezekiel 27:16) = traded; *\"all the ships of the sea… to **occupy** thy merchandise\"* (Ezekiel 27:9)."
+   ],
+   "related": [],
+   "content_rev": "5372bdf1"
+  },
+  {
+   "card_id": "instant",
+   "rank": 56,
+   "word": "instant",
+   "kjv_occurrences": "≈10",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Romans 12:12",
+    "display_text": "Rejoicing in hope; patient in tribulation; continuing instant in prayer;",
+    "full_verse": "Rejoicing in hope; patient in tribulation; continuing instant in prayer;",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      54,
+      61
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What kind of praying is commanded?",
+    "option_modern": "Instant prayer — immediate, on the spot",
+    "option_1611": "Persistent, urgent prayer — pressing on and not letting up",
+    "correct": "option_1611"
+   },
+   "explanation": "*Continuing instant* would be a contradiction if *instant* meant momentary: you cannot continue in an instant. The Latin behind it is *instare*, to press upon — hence urgency and persistence. Modern versions read *\"be constant in prayer.\"* The modern word has been captured by immediacy — instant coffee, instant messaging — so the KJV's call to dogged persistence now sounds like a call to speed.",
+   "sense_1611_bullets": [
+    "*Instant* = urgent, pressing, insistent; *instantly* = urgently, earnestly (Latin *instans*, \"pressing upon\").",
+    "Greek προσκαρτερέω *proskartereō*, \"to persist in, be devoted to\" (BDAG).",
+    "**Ripple:** *\"they were **instant** with loud voices\"* (Luke 23:23) = they pressed him urgently; *\"be **instant** in season, out of season\"* (2 Timothy 4:2); *\"besought him **instantly**\"* (Luke 7:4) = earnestly."
+   ],
+   "related": [],
+   "content_rev": "b7bef62c"
+  },
+  {
+   "card_id": "convenient",
+   "rank": 57,
+   "word": "convenient",
+   "kjv_occurrences": "≈10",
+   "count_is_estimate": true,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Ephesians 5:4",
+    "display_text": "Neither filthiness, nor foolish talking, nor jesting, which are not convenient: but rather giving of thanks.",
+    "full_verse": "Neither filthiness, nor foolish talking, nor jesting, which are not convenient: but rather giving of thanks.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      68,
+      78
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "Why does Paul rule these things out?",
+    "option_modern": "They are inconvenient — awkward, not handy",
+    "option_1611": "They are not fitting — improper, out of place",
+    "correct": "option_1611"
+   },
+   "explanation": "Nothing about coarse talk is *inconvenient*; it is usually all too easy. The Greek asks what *befits* a saint. Modern versions read *\"which are out of place.\"* English *convenient* slid from \"suitable, becoming\" to \"easy for me,\" which is why the KJV's moral vocabulary here now sounds like a remark about logistics.",
+   "sense_1611_bullets": [
+    "*Convenient* = fitting, proper, becoming, suitable (Latin *convenire*, \"to come together, agree, be suitable\").",
+    "Greek ἀνήκω *anēkō* (here the imperfect ἀνῆκεν), \"to be fitting, proper\" (BDAG).",
+    "**Ripple:** *\"to enjoin thee that which is **convenient**\"* (Philemon 8) = what is proper; *\"feed me with food **convenient** for me\"* (Proverbs 30:8) = my proper portion, neither too much nor too little."
+   ],
+   "related": [],
+   "content_rev": "e2cf2f0e"
+  },
+  {
+   "card_id": "unicorn",
+   "rank": 58,
+   "word": "unicorn",
+   "kjv_occurrences": "9",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Numbers 23:22",
+    "display_text": "God brought them out of Egypt; he hath as it were the strength of an unicorn.",
+    "full_verse": "God brought them out of Egypt; he hath as it were the strength of an unicorn.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      69,
+      76
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What animal is the image borrowed from?",
+    "option_modern": "A mythical one-horned horse",
+    "option_1611": "A wild ox — a huge, untameable bull",
+    "correct": "option_1611"
+   },
+   "explanation": "The point of the comparison is raw power, and the Hebrew settles the species: at Deuteronomy 33:17 a single רְאֵם carries two horns — impossible for a one-horned animal, though the KJV's plural *\"unicorns\"* hides it in English. The Hebrew names the aurochs, the extinct wild ox of the ancient Near East, an animal Job describes as impossible to harness. Modern versions read *\"wild ox.\"*",
+   "sense_1611_bullets": [
+    "*Unicorn* entered the English Bible through the Greek Septuagint's μονόκερως *monokerōs* and the Latin *unicornis*, both of which guessed at an unfamiliar animal name. In 1611 the word simply meant \"the one-horned beast of Scripture.\"",
+    "Hebrew רְאֵם *rᵉʼēm*, \"wild ox, aurochs\" (HALOT).",
+    "**Ripple:** *\"Will the **unicorn** be willing to serve thee…?\"* (Job 39:9) — the joke is that this animal cannot be domesticated, which fits an aurochs precisely."
+   ],
+   "related": [],
+   "content_rev": "e6260599"
+  },
+  {
+   "card_id": "prefer",
+   "rank": 59,
+   "word": "prefer",
+   "kjv_occurrences": "8",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "John 1:15",
+    "display_text": "John bare witness of him… He that cometh after me is preferred before me: for he was before me.",
+    "full_verse": "John bare witness of him, and cried, saying, This was he of whom I spake, He that cometh after me is preferred before me: for he was before me.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      53,
+      62
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is John the Baptist saying about Jesus?",
+    "option_modern": "People like Jesus better than they like him",
+    "option_1611": "Jesus ranks above him — he has been placed ahead",
+    "correct": "option_1611"
+   },
+   "explanation": "This is not a popularity contest but a statement of rank and precedence, and the reason given is chronological priority: *\"for he was before me.\"* Modern versions read *\"ranks before me.\"* The English word has moved from *placing* something ahead (Latin *prae-ferre*, to carry before) to merely *liking* it more.",
+   "sense_1611_bullets": [
+    "*Prefer* = to set before, to advance in rank or position (Latin *praeferre*, \"to carry in front\").",
+    "Greek ἔμπροσθέν μου γέγονεν, \"has come to be ahead of me\" (BDAG).",
+    "**Ripple:** *\"in honour **preferring** one another\"* (Romans 12:10) = giving each other the higher place — not \"liking each other more\"; *\"the king… **preferred** her\"* (Esther 2:9) = advanced her."
+   ],
+   "related": [],
+   "content_rev": "8f059021"
+  },
+  {
+   "card_id": "hardly",
+   "rank": 60,
+   "word": "hardly",
+   "kjv_occurrences": "8",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Matthew 19:23",
+    "display_text": "Then said Jesus unto his disciples, Verily I say unto you, That a rich man shall hardly enter into the kingdom of heaven.",
+    "full_verse": "Then said Jesus unto his disciples, Verily I say unto you, That a rich man shall hardly enter into the kingdom of heaven.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      81,
+      87
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Jesus saying about the rich man?",
+    "option_modern": "He will scarcely enter — he almost certainly will not",
+    "option_1611": "He will enter with difficulty — it is hard, not impossible",
+    "correct": "option_1611"
+   },
+   "explanation": "The two readings are close, and that is the danger. The Greek adverb means *with difficulty*; the camel-and-needle image that follows raises the difficulty to the point where the disciples ask *\"who then can be saved?\"* — and Jesus answers that with God it is possible. Modern versions read *\"only with difficulty.\"* The modern *hardly* (\"almost not\") quietly removes the possibility that the next verses restore.",
+   "sense_1611_bullets": [
+    "*Hardly* = with hardship, with difficulty. The \"scarcely\" sense came later.",
+    "Greek δυσκόλως *dyskolōs*, \"with difficulty\" (BDAG).",
+    "**Ripple:** *\"Sarai dealt **hardly** with her\"* (Genesis 16:6) = treated her harshly; *\"bruising him **hardly** departeth from him\"* (Luke 9:39) = with violence."
+   ],
+   "related": [],
+   "content_rev": "a783d24d"
+  },
+  {
+   "card_id": "furniture",
+   "rank": 61,
+   "word": "furniture",
+   "kjv_occurrences": "8",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Genesis 31:34",
+    "display_text": "Now Rachel had taken the images, and put them in the camel’s furniture, and sat upon them. And Laban searched all the tent, but found them not.",
+    "full_verse": "Now Rachel had taken the images, and put them in the camel’s furniture, and sat upon them. And Laban searched all the tent, but found them not.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      61,
+      70
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "Where did Rachel hide the household gods?",
+    "option_modern": "Among the furnishings — the household goods the camel carried",
+    "option_1611": "In the camel's saddle gear — the padded saddle-basket she sat on",
+    "correct": "option_1611"
+   },
+   "explanation": "She is sitting on it in a tent, so it is portable equipment: the cushioned saddle and basket a camel carries. *Furniture* in 1611 means whatever furnishes or equips something — gear, fittings, tackle. Modern versions read *\"the camel's saddle.\"*",
+   "sense_1611_bullets": [
+    "*Furniture* = equipment, fittings, gear (Old French *fourniture*, \"a supplying, provision\").",
+    "Hebrew כַּר *kar*, \"saddle-basket, palanquin\" (HALOT).",
+    "**Ripple:** *\"the **furniture** of the tabernacle\"* (Exodus 31:7) = its equipment and utensils; *\"the table and his **furniture**\"* (Exodus 31:8) = the table with its utensils."
+   ],
+   "related": [],
+   "content_rev": "39be0387"
+  },
+  {
+   "card_id": "communicate",
+   "rank": 62,
+   "word": "communicate",
+   "kjv_occurrences": "≈7",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Galatians 6:6",
+    "display_text": "Let him that is taught in the word communicate unto him that teacheth in all good things.",
+    "full_verse": "Let him that is taught in the word communicate unto him that teacheth in all good things.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      35,
+      46
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What must the student do for the teacher?",
+    "option_modern": "Talk with him — keep the lines of communication open",
+    "option_1611": "Share his material goods with him",
+    "correct": "option_1611"
+   },
+   "explanation": "The phrase *\"in all good things\"* gives it away: you do not exchange conversation *in good things*. This is a plain instruction about supporting a teacher financially and materially. Modern versions read *\"share all good things with the one who teaches.\"* The modern narrowing of *communicate* to \"transmit information\" hides an entire New Testament theme of material partnership.",
+   "sense_1611_bullets": [
+    "*Communicate* = to share, to give a share of, to have in common (Latin *communicare*, \"to make common\").",
+    "Greek κοινωνέω *koinōneō*, \"to share, participate\" (BDAG) — the verb behind κοινωνία *koinōnia*, fellowship.",
+    "**Ripple:** *\"to do good and to **communicate** forget not\"* (Hebrews 13:16) = to be generous; *\"ye did **communicate** with my affliction\"* (Philippians 4:14) = you shared in it.",
+    "⚠️ Verse-level: the noun *communication* usually does mean speech — *\"let your **communication** be, Yea, yea\"* (Matthew 5:37)."
+   ],
+   "related": [],
+   "content_rev": "7e4a69d1"
+  },
+  {
+   "card_id": "temperance",
+   "rank": 63,
+   "word": "temperance",
+   "kjv_occurrences": "7",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Galatians 5:23",
+    "display_text": "Meekness, temperance: against such there is no law.",
+    "full_verse": "Meekness, temperance: against such there is no law.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      10,
+      20
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is the last fruit of the Spirit?",
+    "option_modern": "Temperance — abstaining from alcohol",
+    "option_1611": "Self-control — mastery over all one's appetites",
+    "correct": "option_1611"
+   },
+   "explanation": "The nineteenth-century Temperance Movement captured this word so thoroughly that modern readers hear a single issue where Paul names a whole capacity. The Greek is self-mastery in general: appetite, anger, speech, desire. Modern versions read *\"self-control.\"* Felix, hearing Paul reason of *\"righteousness, **temperance**, and judgment to come\"* (Acts 24:25), trembled at rather more than the drinks cabinet.",
+   "sense_1611_bullets": [
+    "*Temperance* = self-restraint, moderation in all things (Latin *temperantia*, \"moderation\").",
+    "Greek ἐγκράτεια *enkrateia*, \"self-control, mastery of oneself\" (BDAG) — literally holding power over oneself.",
+    "**Ripple:** *\"every man that striveth for the mastery is **temperate** in all things\"* (1 Corinthians 9:25) — an athlete's discipline, the image Paul chooses to explain it."
+   ],
+   "related": [],
+   "content_rev": "d17ed3c6"
+  },
+  {
+   "card_id": "replenish",
+   "rank": 64,
+   "word": "replenish",
+   "kjv_occurrences": "7",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Genesis 1:28",
+    "display_text": "And God blessed them, and God said unto them, Be fruitful, and multiply, and replenish the earth, and subdue it…",
+    "full_verse": "And God blessed them, and God said unto them, Be fruitful, and multiply, and replenish the earth, and subdue it: and have dominion over the fish of the sea, and over the fowl of the air, and over every living thing that moveth upon the earth.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      77,
+      86
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is the command to Adam and Eve?",
+    "option_modern": "Re-fill the earth — fill it again, after something emptied it",
+    "option_1611": "Fill the earth",
+    "correct": "option_1611"
+   },
+   "explanation": "There is no *again* in the Hebrew: the verb simply means *fill*. In 1611 English the *re-* in *replenish* carried no repetition either — it meant to fill completely, as *refresh* and *renew* could mean simply to make fresh or new. Modern versions read *\"fill the earth.\"* This single prefix has been read as evidence of a previous, destroyed creation needing re-population, a weight the word cannot bear.",
+   "sense_1611_bullets": [
+    "*Replenish* = to fill, to stock fully (Old French *repleniss-*, from Latin *replere*, \"to fill up\").",
+    "Hebrew מָלֵא *mālēʼ*, \"to be full, to fill\" (HALOT) — the ordinary verb for filling anything.",
+    "**Ripple:** Genesis 9:1 gives Noah the identical command, where *\"replenish\"* is at least chronologically apt — and uses the same Hebrew verb, which proves the prefix carries no meaning of its own."
+   ],
+   "related": [],
+   "content_rev": "0c8311be"
+  },
+  {
+   "card_id": "peculiar",
+   "rank": 65,
+   "word": "peculiar",
+   "kjv_occurrences": "7",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Peter 2:9",
+    "display_text": "But ye are a chosen generation, a royal priesthood, an holy nation, a peculiar people; that ye should shew forth the praises of him who hath called you…",
+    "full_verse": "But ye are a chosen generation, a royal priesthood, an holy nation, a peculiar people; that ye should shew forth the praises of him who hath called you out of darkness into his marvellous light:",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      70,
+      78
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What does \"a peculiar people\" mean?",
+    "option_modern": "An odd people — strange, eccentric",
+    "option_1611": "A people belonging exclusively to God — his own possession",
+    "correct": "option_1611"
+   },
+   "explanation": "Every other title in the list is about belonging and office: chosen, royal, holy. *Peculiar* completes the set — from Latin *peculium*, a man's own private property. The Greek phrase is literally *\"a people for his own possession.\"* Modern versions read exactly that. The modern sense turns a statement about ownership into a licence to be eccentric.",
+   "sense_1611_bullets": [
+    "*Peculiar* = belonging exclusively to one owner, one's own (Latin *peculiaris*, from *peculium*, \"private property\"). The \"odd\" sense grew from \"distinctive.\"",
+    "Greek λαὸς εἰς περιποίησιν *laos eis peripoiēsin*, \"a people for (God's) possession\" (BDAG). Hebrew סְגֻלָּה *sᵉgullâ*, \"treasured possession\" (Exodus 19:5).",
+    "**Ripple:** *\"a **peculiar** people, zealous of good works\"* (Titus 2:14) — owned, and therefore eager."
+   ],
+   "related": [],
+   "content_rev": "d76bdfcd"
+  },
+  {
+   "card_id": "convince",
+   "rank": 66,
+   "word": "convince",
+   "kjv_occurrences": "7",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "John 8:46",
+    "display_text": "Which of you convinceth me of sin? And if I say the truth, why do ye not believe me?",
+    "full_verse": "Which of you convinceth me of sin? And if I say the truth, why do ye not believe me?",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      13,
+      23
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Jesus challenging his opponents to do?",
+    "option_modern": "Persuade him that he has sinned",
+    "option_1611": "Convict him — prove a charge of sin against him",
+    "correct": "option_1611"
+   },
+   "explanation": "This is a legal challenge, not a debate: he is daring them to produce evidence. Modern versions read *\"which one of you convicts me of sin?\"* The modern *convince* (\"bring someone round to your view\") makes it sound as though Jesus doubted his own record and invited opinions.",
+   "sense_1611_bullets": [
+    "*Convince* = to convict, to prove guilty, to refute (Latin *convincere*, \"to overcome, prove wrong\"). *Convince* and *convict* were the same word taking two roads.",
+    "Greek ἐλέγχω *elenchō*, \"to expose, convict\" (BDAG) — the same verb the KJV renders *reprove* in John 16:8 (card 30).",
+    "**Ripple:** *\"**convinced** of all, he is judged of all\"* (1 Corinthians 14:24); *\"the law… **convinced** of the law as transgressors\"* (James 2:9)."
+   ],
+   "related": [
+    "reprove"
+   ],
+   "content_rev": "3e6c4feb"
+  },
+  {
+   "card_id": "conceit",
+   "rank": 67,
+   "word": "conceit",
+   "kjv_occurrences": "7",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Proverbs 26:5",
+    "display_text": "Answer a fool according to his folly, lest he be wise in his own conceit.",
+    "full_verse": "Answer a fool according to his folly, lest he be wise in his own conceit.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      65,
+      72
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What must be prevented?",
+    "option_modern": "The fool becoming vain — developing a big ego",
+    "option_1611": "The fool being wise in his own estimation",
+    "correct": "option_1611"
+   },
+   "explanation": "*Conceit* here is simply what a person *conceives* — his own opinion or estimate of a matter. The Hebrew is blunter still: *\"wise in his own eyes.\"* Modern versions read exactly that. The modern *conceit* (\"vanity\") is a near miss that still lands wrong: the danger is not that the fool becomes proud, but that he goes on being certain he is right.",
+   "sense_1611_bullets": [
+    "*Conceit* = conception, notion, personal opinion or judgment (from *conceive*, Latin *concipere*, \"to take in\"). Vanity was a later specialization.",
+    "Hebrew: the idiom בְּעֵינָיו, \"in his own eyes,\" from עַיִן *ʻayin*, \"eye\" (HALOT).",
+    "**Ripple:** *\"Be not wise in your own **conceits**\"* (Romans 12:16) — in the same verse as *condescend* (card 97); *\"the sluggard is wiser in his own **conceit** than seven men that can render a reason\"* (Proverbs 26:16)."
+   ],
+   "related": [
+    "condescend"
+   ],
+   "content_rev": "50fc8e04"
+  },
+  {
+   "card_id": "target",
+   "rank": 68,
+   "word": "target",
+   "kjv_occurrences": "6",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Kings 10:16",
+    "display_text": "And king Solomon made two hundred targets of beaten gold: six hundred shekels of gold went to one target.",
+    "full_verse": "And king Solomon made two hundred targets of beaten gold: six hundred shekels of gold went to one target.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      34,
+      41
+     ],
+     [
+      98,
+      104
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What did Solomon make two hundred of?",
+    "option_modern": "Targets for archery practice",
+    "option_1611": "Shields — large ceremonial shields of gold",
+    "correct": "option_1611"
+   },
+   "explanation": "Gold is far too soft and far too costly for archery butts, and the next verse pairs these with *\"three hundred shields of beaten gold.\"* A *target* in 1611 is a shield — usually a small round one, a *targe*. Modern versions read *\"shields.\"* The modern sense (the thing aimed at) is the exact opposite: the shield is what stops the shot.",
+   "sense_1611_bullets": [
+    "*Target* = a shield (Old French *targe*). In 1 Kings 10 the KJV uses *target* for the **larger** body shield and *shield* for the smaller one — the reverse of what a modern \"targe\" suggests.",
+    "Hebrew צִנָּה *ṣinnâ*, \"large shield\" (HALOT); the archery sense of English *target* is not attested until the eighteenth century, long after 1611.",
+    "**Ripple:** *\"an army of men that bare **targets** and spears\"* (2 Chronicles 14:8) = shield-bearers; *\"they hanged the shield and helmet in thee\"* (Ezekiel 27:10) — shields hung up as display pieces, as Solomon used his.",
+    "📌 Goliath's *\"**target** of brass between his shoulders\"* (1 Samuel 17:6) renders a different Hebrew word, כִּידוֹן *kîdôn*, now usually read as a javelin or scimitar — a doubtful example, so it is not used here."
+   ],
+   "related": [],
+   "content_rev": "4b053e38"
+  },
+  {
+   "card_id": "naughty",
+   "rank": 69,
+   "word": "naughty",
+   "kjv_occurrences": "6",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Proverbs 6:12",
+    "display_text": "A naughty person, a wicked man, walketh with a froward mouth.",
+    "full_verse": "A naughty person, a wicked man, walketh with a froward mouth.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      2,
+      9
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What kind of person is this?",
+    "option_modern": "A naughty one — mischievous, badly behaved",
+    "option_1611": "A worthless, wicked one — good for nothing",
+    "correct": "option_1611"
+   },
+   "explanation": "The line answers itself: *\"a naughty person, **a wicked man**.\"* The two phrases are in apposition — the second defines the first. *Naughty* is *naught*-y: belonging to nothing, worth nothing. Modern versions read *\"a worthless person.\"* The word has since been demoted to describing children and comic mischief, which drains a serious moral judgment of all its weight.",
+   "sense_1611_bullets": [
+    "*Naughty* = wicked, worthless, good-for-nothing (from *naught*, \"nothing\").",
+    "Hebrew בְּלִיַּעַל *bᵉliyyaʻal*, \"worthlessness, wickedness\" (HALOT) — the word behind *Belial*.",
+    "**Ripple:** *\"the other basket had very **naughty** figs\"* (Jeremiah 24:2) = rotten, inedible; *\"superfluity of **naughtiness**\"* (James 1:21) = overflow of wickedness."
+   ],
+   "related": [],
+   "content_rev": "3a38daf7"
+  },
+  {
+   "card_id": "carriage",
+   "rank": 70,
+   "word": "carriage",
+   "kjv_occurrences": "6",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Samuel 17:22",
+    "display_text": "And David left his carriage in the hand of the keeper of the carriage, and ran into the army, and came and saluted his brethren.",
+    "full_verse": "And David left his carriage in the hand of the keeper of the carriage, and ran into the army, and came and saluted his brethren.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      19,
+      27
+     ],
+     [
+      61,
+      69
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What did David leave behind before running to the battle line?",
+    "option_modern": "His cart — the vehicle he arrived in",
+    "option_1611": "His baggage — the supplies he was carrying",
+    "correct": "option_1611"
+   },
+   "explanation": "David has walked in with bread and cheese for his brothers; there is no vehicle in the story. A *carriage* in 1611 is what is carried — luggage, baggage, gear — and a camp would post a man to guard the heap of it. Modern versions read *\"the things… in charge of the keeper of the baggage.\"*",
+   "sense_1611_bullets": [
+    "*Carriage* = that which is carried; baggage, load (from *carry*). The \"wheeled vehicle\" sense came later, then the \"bearing/posture\" sense later still.",
+    "Hebrew כְּלִי *kᵉlî*, \"vessel, equipment, gear\" (HALOT).",
+    "**Ripple:** *\"we took up our **carriages**, and went up to Jerusalem\"* (Acts 21:15) = we packed our bags; *\"your **carriages** were heavy loaden\"* (Isaiah 46:1) = your baggage."
+   ],
+   "related": [],
+   "content_rev": "695d1cb6"
+  },
+  {
+   "card_id": "mean",
+   "rank": 71,
+   "word": "mean",
+   "kjv_occurrences": "≈5",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Proverbs 22:29",
+    "display_text": "Seest thou a man diligent in his business? he shall stand before kings; he shall not stand before mean men.",
+    "full_verse": "Seest thou a man diligent in his business? he shall stand before kings; he shall not stand before mean men.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      98,
+      102
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "Who will the diligent man not stand before?",
+    "option_modern": "Cruel, unkind men",
+    "option_1611": "Men of low rank — the obscure and undistinguished",
+    "correct": "option_1611"
+   },
+   "explanation": "The proverb is a contrast of status, not of temperament: kings on one side, *mean men* on the other. Nothing suggests the second group is nasty. Modern versions read *\"obscure men.\"* Read it as \"unkind\" and the proverb turns into a promise that hard work protects you from bad bosses, which is not what it says.",
+   "sense_1611_bullets": [
+    "*Mean* = low in rank, common, ordinary (Old English *gemǣne*, \"common, shared\"). The \"unkind\" sense is a later development of \"low.\"",
+    "Hebrew חָשֹׁךְ *ḥāshōk*, \"obscure, insignificant\" (HALOT).",
+    "**Ripple:** *\"a citizen of no **mean** city\"* (Acts 21:39) — Paul is boasting that Tarsus is *not insignificant*; *\"the **mean** man boweth down\"* (Isaiah 2:9) = the common man.",
+    "⚠️ Verse-level: the KJV also uses *mean* for \"signify\" and \"intend.\""
+   ],
+   "related": [],
+   "content_rev": "ba516b57"
+  },
+  {
+   "card_id": "sincere",
+   "rank": 72,
+   "word": "sincere",
+   "kjv_occurrences": "≈5",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "1 Peter 2:2",
+    "display_text": "As newborn babes, desire the sincere milk of the word, that ye may grow thereby:",
+    "full_verse": "As newborn babes, desire the sincere milk of the word, that ye may grow thereby:",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      29,
+      36
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What kind of milk is it?",
+    "option_modern": "Heartfelt milk — offered with honest intentions",
+    "option_1611": "Pure milk — unwatered, unadulterated",
+    "correct": "option_1611"
+   },
+   "explanation": "Milk cannot be honest. The Greek word is a merchant's term: milk with nothing added — not thinned, not cut with anything. Modern versions read *\"pure spiritual milk.\"* English *sincere* moved from describing substances to describing feelings, so the image of undiluted nourishment now reads as an emotional compliment.",
+   "sense_1611_bullets": [
+    "*Sincere* = pure, unmixed, unadulterated (Latin *sincerus*, \"clean, pure, whole\"). It applied to things as readily as to people.",
+    "Greek ἄδολος *adolos*, \"unadulterated, without deceit\" (BDAG) — literally \"without bait.\"",
+    "**Ripple:** *\"that ye may be **sincere** and without offence\"* (Philippians 1:10) renders εἰλικρινής *eilikrinēs*, \"pure, unmixed\"; *\"unleavened bread of **sincerity** and truth\"* (1 Corinthians 5:8) = purity.",
+    "⚠️ Verse-level: *\"the **sincerity** of your love\"* (2 Corinthians 8:8) is a different Greek word (γνήσιος *gnēsios*, \"genuine\"), and several KJV uses read naturally in the modern sense.",
+    "⚠️ Note: the popular \"*sine cera*, without wax\" story about this word's origin is folk etymology and should not be used."
+   ],
+   "related": [],
+   "content_rev": "7804b553"
+  },
+  {
+   "card_id": "turtle",
+   "rank": 73,
+   "word": "turtle",
+   "kjv_occurrences": "5",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Song of Solomon 2:12",
+    "display_text": "The flowers appear on the earth; the time of the singing of birds is come, and the voice of the turtle is heard in our land;",
+    "full_verse": "The flowers appear on the earth; the time of the singing of birds is come, and the voice of the turtle is heard in our land;",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      96,
+      102
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "Whose voice is heard?",
+    "option_modern": "A turtle's — the shelled reptile",
+    "option_1611": "A turtledove's",
+    "correct": "option_1611"
+   },
+   "explanation": "The sentence has already told you: flowers, birdsong, spring. Turtles are silent; turtledoves are the sound of the season returning. *Turtle* is simply the older short form of *turtledove* — from Latin *turtur*, a word made in imitation of the bird's call. Modern versions read *\"turtledove.\"*",
+   "sense_1611_bullets": [
+    "*Turtle* = the turtledove (Latin *turtur*, echoic of its cooing). The reptile borrowed the name later, by confusion with another word.",
+    "Hebrew תּוֹר *tôr*, \"turtledove\" (HALOT) — also echoic. Greek τρυγών *trygōn*.",
+    "**Ripple:** *\"a pair of **turtledoves**\"* (Luke 2:24) is the poor family's offering Mary and Joseph bring; Leviticus 12:8 sets that concession in law. The KJV alternates *turtle* and *turtledove* for the same bird."
+   ],
+   "related": [],
+   "content_rev": "1631490d"
+  },
+  {
+   "card_id": "translate",
+   "rank": 74,
+   "word": "translate",
+   "kjv_occurrences": "5",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Hebrews 11:5",
+    "display_text": "By faith Enoch was translated that he should not see death; and was not found, because God had translated him…",
+    "full_verse": "By faith Enoch was translated that he should not see death; and was not found, because God had translated him: for before his translation he had this testimony, that he pleased God.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      19,
+      29
+     ],
+     [
+      95,
+      105
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What happened to Enoch?",
+    "option_modern": "He was translated — rendered into another language",
+    "option_1611": "He was carried across — transferred bodily to another place",
+    "correct": "option_1611"
+   },
+   "explanation": "Nothing linguistic is happening. *Translate* is Latin *translatus*, \"carried across\" — the word for moving a thing from one place or state to another; putting a text into another language is only one instance of that. Modern versions read *\"Enoch was taken up so that he should not see death.\"*",
+   "sense_1611_bullets": [
+    "*Translate* = to transfer, carry over, remove from one place or condition to another (Latin *transferre / translatus*).",
+    "Greek μετατίθημι *metatithēmi*, \"to transfer, take up, change\" (BDAG).",
+    "**Ripple:** *\"hath **translated** us into the kingdom of his dear Son\"* (Colossians 1:13) = transferred us; *\"to **translate** the kingdom from the house of Saul\"* (2 Samuel 3:10) = to transfer the throne."
+   ],
+   "related": [],
+   "content_rev": "4b0f0be9"
+  },
+  {
+   "card_id": "lively",
+   "rank": 75,
+   "word": "lively",
+   "kjv_occurrences": "5",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Peter 2:5",
+    "display_text": "Ye also, as lively stones, are built up a spiritual house, an holy priesthood, to offer up spiritual sacrifices…",
+    "full_verse": "Ye also, as lively stones, are built up a spiritual house, an holy priesthood, to offer up spiritual sacrifices, acceptable to God by Jesus Christ.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      12,
+      18
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What kind of stones are believers?",
+    "option_modern": "Lively ones — energetic, full of fun",
+    "option_1611": "Living ones — alive, as Christ the cornerstone is",
+    "correct": "option_1611"
+   },
+   "explanation": "The paradox is the point: stone is the deadest material there is, and Peter has just called Christ *\"a living stone\"* in the previous verse. Believers are living stones in a living house. Modern versions read *\"like living stones.\"* Read as \"lively\" and a startling image of shared resurrection life becomes a compliment about church atmosphere.",
+   "sense_1611_bullets": [
+    "*Lively* = living, alive (*life* + *-ly*). The \"spirited, energetic\" sense took over later.",
+    "Greek ζῶν *zōn*, \"living\" (BDAG) — the same participle as *quick* in Hebrews 4:12 (card 25).",
+    "**Ripple:** *\"the **lively** oracles\"* (Acts 7:38) = the living words of God; *\"begotten us again unto a **lively** hope\"* (1 Peter 1:3) = a living hope, not an upbeat one."
+   ],
+   "related": [
+    "quick"
+   ],
+   "content_rev": "a9384682"
+  },
+  {
+   "card_id": "grudge",
+   "rank": 76,
+   "word": "grudge",
+   "kjv_occurrences": "5",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "James 5:9",
+    "display_text": "Grudge not one against another, brethren, lest ye be condemned: behold, the judge standeth before the door.",
+    "full_verse": "Grudge not one against another, brethren, lest ye be condemned: behold, the judge standeth before the door.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      0,
+      6
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What are the brethren told not to do?",
+    "option_modern": "Hold grudges — nurse long resentments",
+    "option_1611": "Grumble against each other — groan and complain",
+    "correct": "option_1611"
+   },
+   "explanation": "The Greek is the sound of a sigh: to groan, to mutter under strain. James is writing to people under pressure who are taking it out on each other in complaints. Modern versions read *\"do not grumble against one another.\"* The modern *grudge* names a buried, long-term resentment, which is a different sin with a different remedy.",
+   "sense_1611_bullets": [
+    "*Grudge* = to murmur, grumble, complain (Old French *grouchier*, \"to murmur\" — the source of *grouch*).",
+    "Greek στενάζω *stenazō*, \"to groan, sigh\" (BDAG).",
+    "**Ripple:** *\"use hospitality one to another without **grudging**\"* (1 Peter 4:9) = without grumbling about the cost; *\"let them wander… and **grudge** if they be not satisfied\"* (Psalm 59:15)."
+   ],
+   "related": [],
+   "content_rev": "933b2389"
+  },
+  {
+   "card_id": "allow",
+   "rank": 77,
+   "word": "allow",
+   "kjv_occurrences": "5",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Romans 7:15",
+    "display_text": "For that which I do I allow not: for what I would, that do I not; but what I hate, that do I.",
+    "full_verse": "For that which I do I allow not: for what I would, that do I not; but what I hate, that do I.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      22,
+      27
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What does Paul say about what he does?",
+    "option_modern": "He does not permit it — he tries to stop himself",
+    "option_1611": "He does not approve of it — he cannot commend it",
+    "correct": "option_1611"
+   },
+   "explanation": "Read as \"permit,\" the sentence collapses: he does the thing, so plainly he permitted it. In 1611 *allow* means to approve, commend, accept — from Latin *allaudare*, to praise. Paul is describing a divided will that does what it refuses to endorse. Modern versions render it *\"I do not understand my own actions.\"*",
+   "sense_1611_bullets": [
+    "*Allow* = to approve, commend, accept as good (Latin *allaudare*, \"to praise,\" blended in English with *allocare*, \"to assign\" — the source of the modern \"permit\" sense).",
+    "Greek γινώσκω *ginōskō*, \"to know, recognize, acknowledge\" (BDAG) — the KJV renders it here in the sense of owning something as one's own.",
+    "**Ripple:** *\"ye **allow** the deeds of your fathers\"* (Luke 11:48) = you approve them; *\"as we were **allowed** of God to be put in trust with the gospel\"* (1 Thessalonians 2:4) = approved by God."
+   ],
+   "related": [],
+   "content_rev": "9e3935a8"
+  },
+  {
+   "card_id": "prick",
+   "rank": 78,
+   "word": "prick",
+   "kjv_occurrences": "5",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Acts 26:14",
+    "display_text": "…I heard a voice speaking unto me… Saul, Saul, why persecutest thou me? it is hard for thee to kick against the pricks.",
+    "full_verse": "And when we were all fallen to the earth, I heard a voice speaking unto me, and saying in the Hebrew tongue, Saul, Saul, why persecutest thou me? it is hard for thee to kick against the pricks.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      112,
+      118
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Saul kicking against?",
+    "option_modern": "Small stabs of conscience — pricks of guilt",
+    "option_1611": "The ox-goads — the pointed sticks that drive the team",
+    "correct": "option_1611"
+   },
+   "explanation": "The image is a ploughing team: a goad is a long pole with an iron point. A stubborn animal kicks back at it and only drives the spike deeper. Christ pictures Saul as a beast fighting the one already directing him. Modern versions read *\"to kick against the goads.\"* 📌 **Textual note:** this clause stands here in all manuscript traditions; the KJV also prints it at Acts 9:5, where it follows the Textus Receptus and is absent from modern critical texts. Use 26:14 as the anchor.",
+   "sense_1611_bullets": [
+    "*Prick* = a sharp point, a goad, a spur (Old English *prica*, \"point, dot\").",
+    "Greek κέντρον *kentron*, \"goad, sting\" (BDAG) — the same word as the *\"sting\"* of death in 1 Corinthians 15:55.",
+    "**Ripple:** *\"they were **pricked** in their heart\"* (Acts 2:37) = stabbed, pierced — the crowd at Pentecost."
+   ],
+   "related": [],
+   "content_rev": "4dafa8a0"
+  },
+  {
+   "card_id": "fret",
+   "rank": 79,
+   "word": "fret",
+   "kjv_occurrences": "4",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Leviticus 13:55",
+    "display_text": "…thou shalt burn it in the fire; it is fret inward, whether it be bare within or without.",
+    "full_verse": "And the priest shall look on the plague, after that it is washed: and, behold, if the plague have not changed his colour, and the plague be not spread; it is unclean; thou shalt burn it in the fire; it is fret inward, whether it be bare within or without.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      39,
+      43
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is happening to the garment?",
+    "option_modern": "It is fraying — worn thin from use",
+    "option_1611": "It is being eaten away — a rot consuming it from within",
+    "correct": "option_1611"
+   },
+   "explanation": "The ruling is not about wear and tear: a frayed garment could be patched, but this one must be burned. *Fret* here names a rot eating the cloth from the inside. Modern versions describe a corroding or malignant decay. The modern sense — to worry — grew out of this one: anxiety is something that eats at you.",
+   "sense_1611_bullets": [
+    "*Fret* = to eat away, gnaw, consume, corrode (Old English *fretan*, \"to devour\"; cf. German *fressen*).",
+    "Hebrew here: the noun פְּחֶתֶת *pᵉḥetet*, an eaten-in, corroding spot (HALOT). The *\"fretting leprosy\"* of 13:51 and 14:44 is a different word again, מַמְאֶרֶת *mamʼeret*, \"malignant.\"",
+    "⚠️ Verse-level: *\"**Fret** not thyself because of evildoers\"* (Psalm 37:1) is a different Hebrew verb, חָרָה *ḥārâ*, \"to burn with anger,\" and reads close to the modern sense. Only the four Leviticus occurrences carry the \"eaten away\" meaning."
+   ],
+   "related": [],
+   "content_rev": "95afaee3"
+  },
+  {
+   "card_id": "tale",
+   "rank": 80,
+   "word": "tale",
+   "kjv_occurrences": "4",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Exodus 5:8",
+    "display_text": "And the tale of the bricks, which they did make heretofore, ye shall lay upon them; ye shall not diminish ought thereof…",
+    "full_verse": "And the tale of the bricks, which they did make heretofore, ye shall lay upon them; ye shall not diminish ought thereof: for they be idle; therefore they cry, saying, Let us go and sacrifice to our God.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      8,
+      12
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What must not be reduced?",
+    "option_modern": "The story told about the bricks",
+    "option_1611": "The count — the daily quota of bricks",
+    "correct": "option_1611"
+   },
+   "explanation": "Pharaoh is setting production targets, not literature. *Tale* here is a number, a tally — the older English sense that survives in a bank *teller* (one who counts) and in German *Zahl*, \"number.\" Modern versions read *\"the number of bricks.\"* The modern *tale* (\"story\") turns an oppression narrative into a curiously literary demand.",
+   "sense_1611_bullets": [
+    "*Tale* = a reckoning, a number counted out (Old English *talu*, \"number, account, narrative\" — both senses from the start).",
+    "Hebrew מַתְכֹּנֶת *matkōnet*, \"measured quantity, fixed amount\" (HALOT).",
+    "**Ripple:** *\"they should bring them in and out by **tale**\"* (1 Chronicles 9:28) = by count; *\"they gave them in full **tale** to the king\"* (1 Samuel 18:27).",
+    "⚠️ Verse-level: *\"we spend our years as a **tale** that is told\"* (Psalm 90:9) and *\"idle **tales**\"* (Luke 24:11) are the story sense."
+   ],
+   "related": [],
+   "content_rev": "8d492c19"
+  },
+  {
+   "card_id": "study",
+   "rank": 81,
+   "word": "study",
+   "kjv_occurrences": "4",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "2 Timothy 2:15",
+    "display_text": "Study to shew thyself approved unto God, a workman that needeth not to be ashamed, rightly dividing the word of truth.",
+    "full_verse": "Study to shew thyself approved unto God, a workman that needeth not to be ashamed, rightly dividing the word of truth.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      0,
+      5
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Timothy told to do?",
+    "option_modern": "Study — read and research diligently",
+    "option_1611": "Make every effort — be diligent, do your utmost",
+    "correct": "option_1611"
+   },
+   "explanation": "The verse is not, in the first place, about hours in a book. The Greek means *be eager, make every effort, do your best*, and the image that follows is a *workman* — a labourer whose finished work stands inspection. Modern versions read *\"Do your best to present yourself to God.\"* The modern *study* is one way to obey the verse, not what it says.",
+   "sense_1611_bullets": [
+    "*Study* = to be zealous, to strive, to give diligence (Latin *studere*, \"to be eager, devote oneself\"); academic reading was one application.",
+    "Greek σπουδάζω *spoudazō*, \"to be zealous, make every effort\" (BDAG).",
+    "**Ripple:** *\"**study** to be quiet, and to do your own business\"* (1 Thessalonians 4:11) — the modern sense makes that sentence absurd.",
+    "⚠️ Verse-level: *\"much **study** is a weariness of the flesh\"* (Ecclesiastes 12:12) reads naturally in the modern sense."
+   ],
+   "related": [],
+   "content_rev": "f6db7aa5"
+  },
+  {
+   "card_id": "let",
+   "rank": 82,
+   "word": "let",
+   "kjv_occurrences": "4",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "2 Thessalonians 2:7",
+    "display_text": "For the mystery of iniquity doth already work: only he who now letteth will let, until he be taken out of the way.",
+    "full_verse": "For the mystery of iniquity doth already work: only he who now letteth will let, until he be taken out of the way.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      63,
+      70
+     ],
+     [
+      76,
+      79
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is the one who \"letteth\" doing?",
+    "option_modern": "Permitting it — allowing the mystery of iniquity to work",
+    "option_1611": "Restraining it — holding it back",
+    "correct": "option_1611"
+   },
+   "explanation": "This is the most complete reversal in the KJV: the archaic *let* means the exact opposite of the modern one. Two different Old English verbs, *lǣtan* (to allow) and *lettan* (to hinder), both wore down to the same three letters; one survived, the other died. Modern versions read *\"he who now restrains it.\"* Read the modern way, the verse says the opposite of what Paul wrote.",
+   "sense_1611_bullets": [
+    "*Let* = to hinder, obstruct, delay (Old English *lettan*, \"to make late\").",
+    "Greek κατέχω *katechō*, \"to hold back, restrain\" (BDAG).",
+    "**Ripple:** *\"but was **let** hitherto\"* (Romans 1:13) = was prevented; *\"who shall **let** it?\"* (Isaiah 43:13) = who can hinder it. The sense survives in tennis, where a *let* ball is an obstructed one.",
+    "⚠️ Verse-level, and a rare sense — all the KJV's other thousand-plus *lets* are the ordinary one."
+   ],
+   "related": [],
+   "content_rev": "dc3f2949"
+  },
+  {
+   "card_id": "nephew",
+   "rank": 83,
+   "word": "nephew",
+   "kjv_occurrences": "4",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Timothy 5:4",
+    "display_text": "But if any widow have children or nephews, let them learn first to shew piety at home, and to requite their parents…",
+    "full_verse": "But if any widow have children or nephews, let them learn first to shew piety at home, and to requite their parents: for that is good and acceptable before God.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      34,
+      41
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "Who is expected to support the widow?",
+    "option_modern": "Her nephews — her siblings' sons",
+    "option_1611": "Her grandchildren",
+    "correct": "option_1611"
+   },
+   "explanation": "The verse pairs *children* with this word and then speaks of requiting *parents* — a straight line of descent, not a sideways branch. Modern versions read *\"children or grandchildren.\"* English *nephew* comes from Latin *nepos*, which meant grandson first; the meaning shifted after 1611, quietly moving an obligation from one branch of the family to another.",
+   "sense_1611_bullets": [
+    "*Nephew* = a grandson or descendant (Latin *nepos*, \"grandson, descendant\" — cf. *nepotism*).",
+    "Greek ἔκγονος *ekgonos*, \"descendant, grandchild\" (BDAG).",
+    "**Ripple:** *\"he had forty sons and thirty **nephews**\"* (Judges 12:14) — a patriarch counting descendants; *\"son nor **nephew** among his people\"* (Job 18:19) = no offspring at all."
+   ],
+   "related": [],
+   "content_rev": "cba5457e"
+  },
+  {
+   "card_id": "by-and-by",
+   "rank": 84,
+   "word": "by and by",
+   "kjv_occurrences": "4",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Matthew 13:21",
+    "display_text": "Yet hath he not root in himself, but dureth for a while: for when tribulation or persecution ariseth because of the word, by and by he is offended.",
+    "full_verse": "Yet hath he not root in himself, but dureth for a while: for when tribulation or persecution ariseth because of the word, by and by he is offended.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      122,
+      131
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "When does the shallow-soil hearer fall away?",
+    "option_modern": "Eventually — after a while, in due course",
+    "option_1611": "Immediately — the moment trouble comes",
+    "correct": "option_1611"
+   },
+   "explanation": "Another straight reversal. The parable's whole contrast is speed: this seed springs up *\"forthwith\"* and dies just as fast, because it has no root. Modern versions read *\"immediately he falls away.\"* Read as \"eventually,\" the hearer looks resilient — the exact opposite of Jesus' warning. 🪤 Second trap in the same clause: *offended* means \"tripped up,\" not \"insulted\" (card 14).",
+   "sense_1611_bullets": [
+    "*By and by* = at once, immediately (from *by* in the sense of \"in order, one by one\" — the phrase drifted from \"in due sequence\" to \"soon\" to \"later\").",
+    "Greek εὐθύς *euthys*, \"immediately, at once\" (BDAG).",
+    "**Ripple:** *\"give me **by and by** in a charger the head of John the Baptist\"* (Mark 6:25) — she wants it on the spot; *\"the end is not **by and by**\"* (Luke 21:9) = not immediately.",
+    "🔗 The KJV's *presently* works the same way: *\"**presently** the fig tree withered away\"* (Matthew 21:19) means at once."
+   ],
+   "related": [
+    "offend"
+   ],
+   "content_rev": "16c816ba"
+  },
+  {
+   "card_id": "earnest",
+   "rank": 85,
+   "word": "earnest",
+   "kjv_occurrences": "3",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "2 Corinthians 1:22",
+    "display_text": "Who hath also sealed us, and given the earnest of the Spirit in our hearts.",
+    "full_verse": "Who hath also sealed us, and given the earnest of the Spirit in our hearts.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      39,
+      46
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What has God given?",
+    "option_modern": "The sincere, heartfelt Spirit",
+    "option_1611": "A deposit — a down payment guaranteeing the rest",
+    "correct": "option_1611"
+   },
+   "explanation": "This is commercial language, not emotional language. The Greek word is a legal deposit: money handed over now that both binds the deal and is part of the final payment. So the Spirit is not merely a token of God's good intentions — he is the first instalment of the inheritance itself. Modern versions read *\"as a guarantee.\"*",
+   "sense_1611_bullets": [
+    "*Earnest* (noun) = a pledge, a part-payment securing a contract. A different word from the adjective *earnest*, \"serious.\"",
+    "Greek ἀρραβών *arrabōn*, \"first instalment, down payment, pledge\" (BDAG) — a Semitic loanword, Hebrew עֵרָבוֹן *ʻērābôn* (Genesis 38:17, Judah's pledge). In modern Greek αρραβώνας still means both a deposit and a betrothal.",
+    "**Ripple:** *\"the **earnest** of our inheritance\"* (Ephesians 1:14); *\"the **earnest** of the Spirit\"* again at 2 Corinthians 5:5.",
+    "⚠️ Verse-level: *earnest* is also the ordinary adjective in the KJV — *\"the **earnest** expectation of the creature\"* (Romans 8:19)."
+   ],
+   "related": [],
+   "content_rev": "4e56effb"
+  },
+  {
+   "card_id": "virtue",
+   "rank": 86,
+   "word": "virtue",
+   "kjv_occurrences": "3",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Mark 5:30",
+    "display_text": "And Jesus, immediately knowing in himself that virtue had gone out of him, turned him about in the press, and said, Who touched my clothes?",
+    "full_verse": "And Jesus, immediately knowing in himself that virtue had gone out of him, turned him about in the press, and said, Who touched my clothes?",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      47,
+      53
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What went out of Jesus?",
+    "option_modern": "Moral goodness — some of his righteousness",
+    "option_1611": "Power — healing energy",
+    "correct": "option_1611"
+   },
+   "explanation": "Moral goodness does not leak out of a person when a sick woman touches their cloak. The Greek is *dynamis*, the word for power and miracle. Modern versions read *\"that power had gone out from him.\"* English *virtue* kept only the moral branch of the Latin *virtus*, which originally meant strength — the sense preserved in *\"by virtue of\"* and in the *virtue* of a medicine.",
+   "sense_1611_bullets": [
+    "*Virtue* = power, force, efficacy (Latin *virtus*, \"strength, manliness, excellence\").",
+    "Greek δύναμις *dynamis*, \"power, might, miracle\" (BDAG) — the root of *dynamite* and *dynamic*.",
+    "**Ripple:** *\"there went **virtue** out of him, and healed them all\"* (Luke 6:19).",
+    "⚠️ Verse-level: *\"if there be any **virtue**\"* (Philippians 4:8) and 2 Peter 1:5 do carry the moral sense."
+   ],
+   "related": [],
+   "content_rev": "453967dc"
+  },
+  {
+   "card_id": "doctor",
+   "rank": 87,
+   "word": "doctor",
+   "kjv_occurrences": "3",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Luke 2:46",
+    "display_text": "…they found him in the temple, sitting in the midst of the doctors, both hearing them, and asking them questions.",
+    "full_verse": "And it came to pass, that after three days they found him in the temple, sitting in the midst of the doctors, both hearing them, and asking them questions.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      59,
+      66
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "Who was the twelve-year-old Jesus sitting among?",
+    "option_modern": "Physicians — the temple's medical men",
+    "option_1611": "Teachers — the learned expounders of the law",
+    "correct": "option_1611"
+   },
+   "explanation": "A temple is not a hospital. *Doctor* is Latin *doctor*, \"teacher,\" from *docere*, \"to teach\" — the original sense, still intact in a *Doctor of Philosophy* and in the *doctors of the Church*. Modern versions read *\"sitting among the teachers.\"* The medical sense captured the word so completely that readers now picture a boy loose in a clinic.",
+   "sense_1611_bullets": [
+    "*Doctor* = a teacher, a learned authority (Latin *doctor*, \"teacher\").",
+    "Greek διδάσκαλος *didaskalos*, \"teacher\" (BDAG).",
+    "**Ripple:** *\"there were Pharisees and **doctors** of the law sitting by\"* (Luke 5:17); Gamaliel is *\"a **doctor** of the law, had in reputation among all the people\"* (Acts 5:34)."
+   ],
+   "related": [],
+   "content_rev": "773caf50"
+  },
+  {
+   "card_id": "mess",
+   "rank": 88,
+   "word": "mess",
+   "kjv_occurrences": "3",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Genesis 43:34",
+    "display_text": "And he took and sent messes unto them from before him: but Benjamin’s mess was five times so much as any of theirs.",
+    "full_verse": "And he took and sent messes unto them from before him: but Benjamin’s mess was five times so much as any of theirs. And they drank, and were merry with him.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      21,
+      27
+     ],
+     [
+      70,
+      74
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What did Joseph send to his brothers?",
+    "option_modern": "Messes — untidy heaps of food",
+    "option_1611": "Portions — servings sent from the host's own table",
+    "correct": "option_1611"
+   },
+   "explanation": "This is a courtesy, not a muddle: the host honours a guest by sending him a portion from his own place, and Benjamin's fivefold portion is a deliberate, testing extravagance. Modern versions read *\"portions were taken to them.\"* The military *mess* (mess hall, mess kit) preserves the original sense exactly; the \"disorder\" sense came from the look of mixed food.",
+   "sense_1611_bullets": [
+    "*Mess* = a portion or serving of food; a dish sent to table (Old French *mes*, \"dish,\" from Latin *mittere*, \"to send\").",
+    "Hebrew מַשְׂאֵת *masʼēt*, \"a portion carried (to someone)\" (HALOT).",
+    "**Myth check:** the famous phrase *\"a mess of pottage\"* for Esau's bargain does **not** appear in the KJV text. It comes from earlier English Bibles and their chapter summaries; Genesis 25:34 reads *\"bread and pottage of lentiles.\"*"
+   ],
+   "related": [],
+   "content_rev": "3b7c76eb"
+  },
+  {
+   "card_id": "admiration",
+   "rank": 89,
+   "word": "admiration",
+   "kjv_occurrences": "3",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Revelation 17:6",
+    "display_text": "And I saw the woman drunken with the blood of the saints… and when I saw her, I wondered with great admiration.",
+    "full_verse": "And I saw the woman drunken with the blood of the saints, and with the blood of the martyrs of Jesus: and when I saw her, I wondered with great admiration.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      100,
+      110
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What was John feeling?",
+    "option_modern": "Admiration — respect for the woman",
+    "option_1611": "Astonishment — stunned amazement, even horror",
+    "correct": "option_1611"
+   },
+   "explanation": "John has just described a woman drunk on the blood of the martyrs. He is not impressed with her. *Admiration* in 1611 is simply wonder — the state of being struck by something, good or appalling (Latin *admirari*, \"to wonder at\"). Modern versions read *\"I marveled greatly.\"* The word's drift into approval makes the apostle appear to admire the persecutor of the saints.",
+   "sense_1611_bullets": [
+    "*Admiration* = wonder, astonishment (Latin *admiratio*). Esteem is a later narrowing.",
+    "Greek ἐθαύμασα θαῦμα μέγα *ethaumasa thauma mega*, \"I marvelled with a great marvel\" (BDAG).",
+    "**Ripple:** *\"having men's persons in **admiration** because of advantage\"* (Jude 16) — here it *is* flattery, but the sense is still \"marvelling at,\" used of currying favour."
+   ],
+   "related": [],
+   "content_rev": "b12c4c83"
+  },
+  {
+   "card_id": "science",
+   "rank": 90,
+   "word": "science",
+   "kjv_occurrences": "2",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Timothy 6:20",
+    "display_text": "O Timothy, keep that which is committed to thy trust, avoiding profane and vain babblings, and oppositions of science falsely so called:",
+    "full_verse": "O Timothy, keep that which is committed to thy trust, avoiding profane and vain babblings, and oppositions of science falsely so called:",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      110,
+      117
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Timothy told to avoid?",
+    "option_modern": "Science — the empirical study of the natural world",
+    "option_1611": "So-called knowledge — pretended higher wisdom",
+    "correct": "option_1611"
+   },
+   "explanation": "The verse is often read as a warning about the natural sciences, on the strength of a word that did not mean them in 1611. *Science* is simply Latin *scientia*, knowledge — and the Greek is *gnōsis*, the term the early esoteric teachers used for their secret insight. Modern versions read *\"the contradictions of what is falsely called 'knowledge'.\"*",
+   "sense_1611_bullets": [
+    "*Science* = knowledge, learning of any kind (Latin *scientia*, \"knowledge\"). The restriction to natural science is a nineteenth-century development.",
+    "Greek γνῶσις *gnōsis*, \"knowledge\" (BDAG) — the root of *gnostic*.",
+    "**Ripple:** *\"understanding **science**\"* (Daniel 1:4) describes Daniel's education in Babylon — literature and learning, not laboratories."
+   ],
+   "related": [],
+   "content_rev": "7ce91dbd"
+  },
+  {
+   "card_id": "incontinent",
+   "rank": 91,
+   "word": "incontinent",
+   "kjv_occurrences": "2",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "2 Timothy 3:3",
+    "display_text": "Without natural affection, trucebreakers, false accusers, incontinent, fierce, despisers of those that are good,",
+    "full_verse": "Without natural affection, trucebreakers, false accusers, incontinent, fierce, despisers of those that are good,",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      58,
+      69
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What vice sits in this list of the last days?",
+    "option_modern": "Incontinence — loss of bladder control",
+    "option_1611": "Lack of self-control — unrestrained appetite",
+    "correct": "option_1611"
+   },
+   "explanation": "A medical condition has no place on a list of moral failings — that mismatch is the reader's first clue that something is wrong. *Incontinent* is Latin *in-continens*, \"not holding in\": unable to restrain oneself. Modern versions read *\"without self-control.\"* Few false friends are quoted more often than this one, because the modern sense is so vivid that the reader never questions it.",
+   "sense_1611_bullets": [
+    "*Incontinent* = lacking self-restraint, especially in appetite (Latin *continere*, \"to hold in, contain\"). The medical narrowing is modern.",
+    "Greek ἀκρατής *akratēs*, \"without self-control\" (BDAG) — the negative of ἐγκράτεια *enkrateia*, the *temperance* of card 63.",
+    "**Ripple:** *\"that Satan tempt you not for your **incontinency**\"* (1 Corinthians 7:5) = for your lack of self-control."
+   ],
+   "related": [
+    "temperance"
+   ],
+   "content_rev": "21a7ed01"
+  },
+  {
+   "card_id": "cousin",
+   "rank": 92,
+   "word": "cousin",
+   "kjv_occurrences": "2",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Luke 1:36",
+    "display_text": "And, behold, thy cousin Elisabeth, she hath also conceived a son in her old age: and this is the sixth month with her, who was called barren.",
+    "full_verse": "And, behold, thy cousin Elisabeth, she hath also conceived a son in her old age: and this is the sixth month with her, who was called barren.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      17,
+      23
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Elisabeth to Mary?",
+    "option_modern": "Her cousin — a specific, traceable relation",
+    "option_1611": "A kinswoman — a relative, degree unstated",
+    "correct": "option_1611"
+   },
+   "explanation": "The Greek says only *relative*. Modern versions read *\"your relative Elizabeth.\"* The precision of the modern English word has generated a great deal of confident genealogy — Mary's tribe, her priestly descent — from a text that declines to specify. In 1611, *cousin* covered any kinsman or kinswoman outside the immediate household.",
+   "sense_1611_bullets": [
+    "*Cousin* = a kinsman or kinswoman generally; any relative (Old French *cosin*, from Latin *consobrinus*, originally \"mother's sister's child,\" already loosened in use).",
+    "Greek συγγενίς *syngenis*, \"kinswoman, female relative\" (BDAG).",
+    "**Ripple:** *\"her neighbours and her **cousins** heard how the Lord had shewed great mercy upon her\"* (Luke 1:58) = her relatives."
+   ],
+   "related": [],
+   "content_rev": "0f78beb5"
+  },
+  {
+   "card_id": "wink",
+   "rank": 93,
+   "word": "wink",
+   "kjv_occurrences": "1",
+   "count_is_estimate": true,
+   "sense_scope": "verse_level",
+   "anchor": {
+    "ref": "Acts 17:30",
+    "display_text": "And the times of this ignorance God winked at; but now commandeth all men every where to repent:",
+    "full_verse": "And the times of this ignorance God winked at; but now commandeth all men every where to repent:",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      36,
+      45
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What did God do about the times of ignorance?",
+    "option_modern": "Gave a knowing wink — quietly approved",
+    "option_1611": "Overlooked them — passed over them without acting",
+    "correct": "option_1611"
+   },
+   "explanation": "A wink of complicity would make God a party to idolatry, which is the opposite of Paul's argument on the Areopagus. *To wink at* in 1611 means to shut the eyes to something, to let it pass — an English idiom for deliberate overlooking. Modern versions read *\"The times of ignorance God overlooked.\"*",
+   "sense_1611_bullets": [
+    "*To wink at* = to close the eyes to, to connive at, to overlook (Old English *wincian*, \"to close the eyes\").",
+    "Greek ὑπεροράω *hyperoraō*, \"to overlook, disregard\" (BDAG).",
+    "⚠️ Verse-level, and rare: Acts 17:30 is the **only** KJV occurrence of the \"overlook\" sense. The other four are the literal gesture — *\"he that **winketh** with the eye causeth sorrow\"* (Proverbs 10:10)."
+   ],
+   "related": [],
+   "content_rev": "552bee0c"
+  },
+  {
+   "card_id": "unction",
+   "rank": 94,
+   "word": "unction",
+   "kjv_occurrences": "1",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 John 2:20",
+    "display_text": "But ye have an unction from the Holy One, and ye know all things.",
+    "full_verse": "But ye have an unction from the Holy One, and ye know all things.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      15,
+      22
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What do believers have from the Holy One?",
+    "option_modern": "The last rites — the anointing given to the dying",
+    "option_1611": "An anointing now — oil poured out, marking them as God's",
+    "correct": "option_1611"
+   },
+   "explanation": "*Unction* is Latin *unctio*, an anointing — the physical act of being oiled. The Greek noun is *chrisma*, from the same root as *Christos*, \"the anointed one\": John is saying that those who belong to the Anointed have themselves been anointed. Modern versions read *\"you have been anointed by the Holy One.\"* In later English *unction* drifted to the manner of preachers, then to the insincere warmth of *unctuous*.",
+   "sense_1611_bullets": [
+    "*Unction* = an anointing, the act or the oil itself (Latin *unguere*, \"to anoint\" — cf. *unguent*).",
+    "Greek χρῖσμα *chrisma*, \"anointing\" (BDAG).",
+    "**Ripple:** the same word returns at 1 John 2:27, *\"the **anointing** which ye have received\"* — the KJV's own switch to *anointing* three verses later is the clue."
+   ],
+   "related": [],
+   "content_rev": "163f1c0e"
+  },
+  {
+   "card_id": "shambles",
+   "rank": 95,
+   "word": "shambles",
+   "kjv_occurrences": "1",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Corinthians 10:25",
+    "display_text": "Whatsoever is sold in the shambles, that eat, asking no question for conscience sake:",
+    "full_verse": "Whatsoever is sold in the shambles, that eat, asking no question for conscience sake:",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      26,
+      34
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "Where is this food being sold?",
+    "option_modern": "In a shambles — a place of chaos and ruin",
+    "option_1611": "In the meat market — the butchers' stalls",
+    "correct": "option_1611"
+   },
+   "explanation": "Paul is answering a practical question: may a Christian buy meat that may have been sacrificed to an idol? The *shambles* is the butchers' quarter — many English towns still have a street called The Shambles. Modern versions read *\"whatever is sold in the meat market.\"* The modern sense came by a grim route: butcher's stall → slaughterhouse → scene of carnage → any mess.",
+   "sense_1611_bullets": [
+    "*Shambles* = a meat market, a butcher's stall or table (Old English *sceamol*, \"bench, stool,\" from Latin *scamellum*).",
+    "Greek μάκελλον *makellon*, \"meat market, food market\" (BDAG) — a Latin loanword, *macellum*, the Roman provision market.",
+    "**Ripple:** none in the KJV — this is the word's only appearance, which is why nothing in the text can correct a wrong first reading."
+   ],
+   "related": [],
+   "content_rev": "a984f521"
+  },
+  {
+   "card_id": "mansions",
+   "rank": 96,
+   "word": "mansions",
+   "kjv_occurrences": "1",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "John 14:2",
+    "display_text": "In my Father’s house are many mansions: if it were not so, I would have told you. I go to prepare a place for you.",
+    "full_verse": "In my Father’s house are many mansions: if it were not so, I would have told you. I go to prepare a place for you.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      30,
+      38
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Jesus promising?",
+    "option_modern": "Many mansions — large, luxurious houses",
+    "option_1611": "Many dwelling places — rooms in one house",
+    "correct": "option_1611"
+   },
+   "explanation": "The verse says *\"in my Father's **house**\"* — the rooms are inside one dwelling, not an estate of separate villas. The Greek noun comes from the verb *to remain*: these are abiding places, and the comfort on offer is permanence in the Father's presence, not square footage. Modern versions read *\"many rooms.\"* In 1611 a *mansion* was simply a place to stay — Latin *mansio*, a stopping place on a road.",
+   "sense_1611_bullets": [
+    "*Mansion* = a dwelling place, an abode, a lodging (Latin *mansio*, \"a staying, a station,\" from *manere*, \"to remain\").",
+    "Greek μονή *monē*, \"dwelling place, abiding place\" (BDAG) — from μένω *menō*, \"to remain,\" the same verb as *\"abide in me\"* in John 15.",
+    "**Ripple:** the noun's only other appearance in the New Testament is John 14:23 — *\"we will come unto him, and make our **abode** with him\"* — the same word, translated plainly.",
+    "🔗 Related: *room* (card 31) is the same error at table-scale."
+   ],
+   "related": [
+    "room"
+   ],
+   "content_rev": "cf31cf4b"
+  },
+  {
+   "card_id": "condescend",
+   "rank": 97,
+   "word": "condescend",
+   "kjv_occurrences": "1",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Romans 12:16",
+    "display_text": "Be of the same mind one toward another. Mind not high things, but condescend to men of low estate. Be not wise in your own conceits.",
+    "full_verse": "Be of the same mind one toward another. Mind not high things, but condescend to men of low estate. Be not wise in your own conceits.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      66,
+      76
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What is Paul commanding?",
+    "option_modern": "Talk down to the lowly — stoop graciously to them",
+    "option_1611": "Associate with them — let yourself be carried along in their company",
+    "correct": "option_1611"
+   },
+   "explanation": "The modern word makes the verse self-defeating: patronising the poor is precisely the pride Paul is attacking, and the next clause — *\"be not wise in your own conceits\"* — proves it. The Greek means to be carried along with, to go where others go. Modern versions read *\"associate with the lowly.\"* This card is worth a second look for what English itself has done: our only word for stooping to another's level now implies contempt.",
+   "sense_1611_bullets": [
+    "*Condescend* = to come down willingly to another's level, to accommodate oneself, to consent (Latin *condescendere*, \"to descend together\").",
+    "Greek συναπάγω *synapagō*, \"to be led along with, associate with\" (BDAG).",
+    "**Ripple:** *\"**condescend**\"* appears only here in the KJV; *conceits* in the same verse is card 67."
+   ],
+   "related": [
+    "conceit"
+   ],
+   "content_rev": "813e5330"
+  },
+  {
+   "card_id": "feebleminded",
+   "rank": 98,
+   "word": "feebleminded",
+   "kjv_occurrences": "1",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Thessalonians 5:14",
+    "display_text": "Now we exhort you, brethren, warn them that are unruly, comfort the feebleminded, support the weak, be patient toward all men.",
+    "full_verse": "Now we exhort you, brethren, warn them that are unruly, comfort the feebleminded, support the weak, be patient toward all men.",
+    "display_is_full_verse": true,
+    "highlight_ranges": [
+     [
+      56,
+      80
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "Who is the church told to care for here?",
+    "option_modern": "The intellectually disabled",
+    "option_1611": "The fainthearted — those whose courage has run out",
+    "correct": "option_1611"
+   },
+   "explanation": "The Greek is *oligopsychos*, \"small-souled\" — the person whose heart has gone small under pressure, not the person of low intelligence. Modern versions read *\"encourage the fainthearted.\"* In 1611 *feeble-minded* meant weak in spirit; the term later became a clinical label and then an insult, so a verse about discouragement now appears to be about disability. 🪤 *Comfort* in the same clause means **strengthen** (card 21): the instruction is *put courage back into the discouraged*.",
+   "sense_1611_bullets": [
+    "*Feebleminded* = fainthearted, lacking in courage (*feeble* + *mind*, where *mind* meant spirit or disposition).",
+    "Greek ὀλιγόψυχος *oligopsychos*, \"fainthearted, discouraged\" (BDAG).",
+    "**Ripple:** the Greek adjective appears only here in the New Testament, but its Old Testament relatives describe the *\"discouraged\"* people of Numbers 21:4."
+   ],
+   "related": [
+    "comfort"
+   ],
+   "content_rev": "7390ccf1"
+  },
+  {
+   "card_id": "addicted",
+   "rank": 99,
+   "word": "addicted",
+   "kjv_occurrences": "1",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "1 Corinthians 16:15",
+    "display_text": "…ye know the house of Stephanas, that it is the firstfruits of Achaia, and that they have addicted themselves to the ministry of the saints,",
+    "full_verse": "I beseech you, brethren, (ye know the house of Stephanas, that it is the firstfruits of Achaia, and that they have addicted themselves to the ministry of the saints,)",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      90,
+      98
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What have the household of Stephanas done?",
+    "option_modern": "Become addicted — compulsively dependent on serving",
+    "option_1611": "Devoted themselves — deliberately assigned themselves to the work",
+    "correct": "option_1611"
+   },
+   "explanation": "This is praise, and the verb is a deliberate act: they *addicted themselves*. In Roman law *addicere* meant to assign or make over — a person could be *addicted* to a cause the way property is assigned to an owner. Modern versions read *\"they have devoted themselves to the service of the saints.\"* The modern sense describes something done *to* a person against their will; the KJV describes something they chose.",
+   "sense_1611_bullets": [
+    "*Addict* = to devote, dedicate, give oneself over to (Latin *addicere*, \"to assign, award, deliver over\").",
+    "Greek ἔταξαν ἑαυτούς *etaxan heautous*, \"they appointed/set themselves\" (BDAG) — a military word for taking up a post.",
+    "**Ripple:** the only KJV occurrence; note that Paul immediately asks the church to *\"submit yourselves unto such\"* — devotion recognised, not dependence treated."
+   ],
+   "related": [],
+   "content_rev": "831bf297"
+  },
+  {
+   "card_id": "outlandish",
+   "rank": 100,
+   "word": "outlandish",
+   "kjv_occurrences": "1",
+   "count_is_estimate": false,
+   "sense_scope": "word_level",
+   "anchor": {
+    "ref": "Nehemiah 13:26",
+    "display_text": "Did not Solomon king of Israel sin by these things?… nevertheless even him did outlandish women cause to sin.",
+    "full_verse": "Did not Solomon king of Israel sin by these things? yet among many nations was there no king like him, who was beloved of his God, and God made him king over all Israel: nevertheless even him did outlandish women cause to sin.",
+    "display_is_full_verse": false,
+    "highlight_ranges": [
+     [
+      79,
+      89
+     ]
+    ]
+   },
+   "quiz": {
+    "question": "What kind of women led Solomon astray?",
+    "option_modern": "Outlandish ones — bizarre, outrageous women",
+    "option_1611": "Foreign ones — women from outside the land",
+    "correct": "option_1611"
+   },
+   "explanation": "The word is transparent once seen: *out-land-ish*, from another land. Nehemiah's entire complaint in this chapter is about marriage outside the covenant people, not about eccentric behaviour. Modern versions read *\"foreign women.\"* The drift from \"foreign\" to \"bizarre\" is a small lesson in itself — what is foreign came to mean what is absurd.",
+   "sense_1611_bullets": [
+    "*Outlandish* = foreign, from another country (Old English *ūtlendisc*, \"of a foreign land\").",
+    "Hebrew נָכְרִי *nokrî*, \"foreign, alien\" (HALOT) — the same family as the *strange* of card 2.",
+    "**Ripple:** the only KJV occurrence, but the theme runs through the chapter: *\"saw I Jews that had married wives of Ashdod, of Ammon, and of Moab\"* (Nehemiah 13:23).",
+    "🔗 Related: *strange / stranger* (card 2), the same idea at 200 times the frequency."
+   ],
+   "related": [
+    "strange"
+   ],
+   "content_rev": "5c010612"
+  }
+ ]
+}

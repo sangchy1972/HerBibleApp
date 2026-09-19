@@ -34,6 +34,8 @@ import TouchPointsCard from '../components/home/TouchPointsCard';
 import GospelPsalmCards from '../components/GospelPsalmCards';
 import StoryCard from '../components/home/StoryCard';
 import { useStories } from '../state/StoriesContext';
+import FalseFriendsCard from '../components/home/FalseFriendsCard';
+import { useFalseFriends } from '../state/FalseFriendsContext';
 import { dailyLabels } from '../constants/dailyVersesLabels';
 import { localizeBookName, englishBookName, chaptersInBook } from '../constants/bibleBookNames';
 import { parseReference, localizeReference } from '../services/parseReference';
@@ -578,6 +580,10 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   const { getVerse, todayDay } = useDailyVerses();
   // "Her Story" (dev-guide §11d): the card sits directly under the verse hero.
   const { current: currentStory, ready: storiesReady } = useStories();
+  // False Friends (dev-guide §11e): English-only content, so the card shows in
+  // the English UI (checked at render, below the language hook); the remote
+  // flag is the kill switch.
+  const { enabled: falseFriendsOn } = useFalseFriends();
   const { read: readChapterSet } = useReadChapters();
   // Plans In Progress — up to 2 active reading plans, sorted by most-recent
   // day-completion timestamp (we approximate via `firstStartedAt` since the
@@ -1169,6 +1175,16 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
               onOpen={(id) => navTap('story', () => { try { logEvent('story_card_tap', { id, source: 'home' }); } catch {} navigation.navigate('Story', { id }); })}
               onArchive={() => navTap('story_archive', () => navigation.navigate('StoryArchive'))}
             />
+          </View>
+        </TabSection>
+      )}
+
+      {/* False Friends — the KJV word deck, the same photo card as Her Story,
+          right under it (owner 2026-09-19). */}
+      {falseFriendsOn && lang === 'en' && (
+        <TabSection delay={42}>
+          <View style={[styles.section, { paddingTop: 24 }]}>
+            <FalseFriendsCard onOpen={() => navTap('false_friends', () => navigation.navigate('FalseFriends'))} />
           </View>
         </TabSection>
       )}

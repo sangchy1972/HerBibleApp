@@ -1,0 +1,315 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  View, Text, TouchableOpacity, StyleSheet, ScrollView, AppState, AccessibilityInfo, ActivityIndicator, type LayoutChangeEvent,
+} from 'react-native';
+import Feather from '@expo/vector-icons/Feather';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ROSE, ROSE_WASH, GOLD, GREEN_DONE, GREEN_WASH, GOLD_WASH, VERDICT_GREEN, VERDICT_AMBER, INK_06, TXT, TXTSUB, BG, P, CARD_RADIUS, BTN_RADIUS, FONTS } from '../constants/theme';
+import type { QuizOption } from '../constants/falseFriends';
+import { highlightRuns, optionOrder, resumeStage, stripModernVersionSentences, NEXT_STAGE, type CardStage } from '../services/falseFriends';
+import { getRemoteFlag } from '../services/remoteFlags';
+import { useFalseFriends } from '../state/FalseFriendsContext';
+import { useT } from '../i18n/useT';
+import { recordError } from '../services/firebase';
+import type { RootStackScreenProps } from '../navigation/types';
+import LiteText from '../components/falseFriends/LiteText';
+
+// One False Friends card (spec §3): a single screen that reveals forward only —
+// S0 the marked verse → S1 the quiz → S2 the verdict (both options resolve in
+// the same frame, answers are final) → S3 the explanation (no heading) →
+// S4 "What it meant in 1611". Earlier blocks stay on screen; each reveal
+// scrolls to the TOP of the new block. A completed card opens in review with
+// everything shown and the quiz read-only; an answered-but-unfinished card
+// fast-forwards to S2 with its stored answer — never re-askable.
+const AMBER = GOLD;
+
+export default function FalseFriendsCardScreen({ navigation, route }: RootStackScreenProps<'FalseFriendsCard'>) {
+  const { id } = route.params;
+  const insets = useSafeAreaInsets();
+  const t = useT();
+  const ff = useFalseFriends();
+  const card = ff.cardById(id);
+
+  // An unknown id (a stale link) opens the index, never an error dialog.
+  useEffect(() => { if (!card) navigation.popTo('FalseFriends'); }, [card, navigation]);
+
+  // Latched once the records are in: the stage machine lives here and
+  // survives re-renders; the option order is derived, so it survives everything.
+  const resume = useMemo(() => (ff.hydrated && card ? resumeStage(ff.progress[id], card.rev) : null), [ff.hydrated, card, id, ff.progress]);
+  const [stage, setStage] = useState<CardStage | null>(() => resume?.stage ?? null);
+  const [answered, setAnswered] = useState<QuizOption | null>(() => resume?.answered ?? null);
+  const [review, setReview] = useState(() => resume?.review ?? false);
+  useEffect(() => {
+    if (!resume || stage != null) return;
+    setStage(resume.stage); setAnswered(resume.answered); setReview(resume.review);
+  }, [resume, stage]);
+  const order = useMemo(() => optionOrder(ff.installId, id), [ff.installId, id]);
+  const [showFull, setShowFull] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(v => setReduceMotion(!!v)).catch(() => {}); }, []);
+
+  // ── the active clock: backgrounded time never counts (spec §3.3) ─────────
+  const accumRef = useRef(0);
+  const sinceRef = useRef<number | null>(Date.now());
+  const nowActive = useCallback(() => accumRef.current + (sinceRef.current != null ? Date.now() - sinceRef.current : 0), []);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', s => {
+      if (s === 'active') { if (sinceRef.current == null) sinceRef.current = Date.now(); }
+      else if (sinceRef.current != null) { accumRef.current += Date.now() - sinceRef.current; sinceRef.current = null; }
+    });
+    return () => sub.remove();
+  }, []);
+  const quizAtRef = useRef<number | null>(null);
+
+  // ── analytics: view once, abandon on leaving before S4 ────────────────────
+  const stageRef = useRef<CardStage | null>(null);
+  stageRef.current = stage;
+  const reviewRef = useRef(false);
+  reviewRef.current = review;
+  const event = ff.event;
+  const viewedRef = useRef(false);
+  useEffect(() => {
+    if (!card || !stage) return;
+    if (!viewedRef.current && !review) { viewedRef.current = true; event('card_view', id, { rank: card.rank }); }
+    return () => {
+      const at = stageRef.current;
+      if (!reviewRef.current && at && at !== 'S4') event('card_abandoned', id, { last_state: at });
+    };
+    // the view fires once the stage is latched; the abandon reads refs on unmount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, stage]);
+
+  // ── reveal: scroll to the top of the block that just appeared ─────────────
+  const scrollRef = useRef<ScrollView>(null);
+  const pendingRef = useRef<CardStage | null>(null);
+  const onBlockLayout = useCallback((s: CardStage) => (e: LayoutChangeEvent) => {
+    if (pendingRef.current !== s) return;
+    pendingRef.current = null;
+    const y = Math.max(0, e.nativeEvent.layout.y - 10);
+    scrollRef.current?.scrollTo({ y, animated: !reduceMotion });
+    if (s === 'S1') quizAtRef.current = nowActive();      // ms_to_answer starts once the quiz is on screen
+  }, [reduceMotion, nowActive]);
+
+  const complete = ff.complete;
+  const advance = useCallback(() => {
+    if (!card || !stage) return;
+    const next = NEXT_STAGE[stage];
+    if (!next || next === 'S2') return;                    // S1 → S2 is the tap on an option, nothing else
+    pendingRef.current = next;
+    setStage(next);
+    if (next === 'S3') event('explanation_opened', id);
+    if (next === 'S4') { event('deep_note_opened', id); complete(id, nowActive()); }
+  }, [card, stage, event, id, complete, nowActive]);
+
+  const answerFn = ff.answer;
+  const onPick = useCallback((option: QuizOption) => {
+    if (!card || stage !== 'S1' || answered) return;
+    const ms = quizAtRef.current != null ? nowActive() - quizAtRef.current : 0;
+    setAnswered(option);
+    pendingRef.current = 'S2';
+    setStage('S2');
+    answerFn(id, option, ms);
+    const verdict = option === card.correct ? t('ff.correct') : t('ff.notQuite');
+    try { AccessibilityInfo.announceForAccessibility(verdict); } catch { /* optional */ }
+  }, [card, stage, answered, nowActive, answerFn, id, t]);
+
+  const openVerse = useCallback(() => {
+    if (!card) return;
+    event('verse_opened', id);
+    navigation.navigate('Tabs', { screen: 'bible', params: { focus: { bookSlug: card.book, chapter: card.chapter, verseStart: card.verse, verseEnd: card.verse } } });
+  }, [card, navigation, event, id]);
+
+  const isLast = !!card && card.rank >= ff.cards.length;
+  const deckDone = ff.stats.done;
+  const goNext = useCallback(() => {
+    if (!card) return;
+    // The last card ends in the completion screen only when every card is done;
+    // a reader who jumped straight to it goes back to the index.
+    if (isLast) { if (deckDone) navigation.replace('FalseFriendsDone'); else navigation.popTo('FalseFriends'); return; }
+    const next = ff.cards[card.rank];                       // rank is 1-based: the next card by rank
+    if (next) navigation.replace('FalseFriendsCard', { id: next.id });
+    else navigation.replace('FalseFriends');
+  }, [card, isLast, deckDone, ff.cards, navigation]);
+
+  const verseRuns = useMemo(() => {
+    if (!card) return [];
+    const runs = highlightRuns(card.display, card.ranges);
+    if (!runs.some(r => r.hl)) recordError(new Error(`false friends: bad highlight ranges on ${card.id}`), 'ff_highlight');
+    return runs;
+  }, [card]);
+
+  const explanation = getRemoteFlag('falseFriendsModernQuotes', true) ? card?.explanation ?? '' : stripModernVersionSentences(card?.explanation ?? '');
+
+  if (!card) return <View style={styles.root} />;
+  if (!stage) return <View style={styles.root}><ActivityIndicator size="large" color={ROSE} style={{ marginTop: 80 }} /></View>;
+
+  const show = (s: CardStage) => review || stage >= s;   // stage ids sort lexically S0 < S1 < … < S4
+  const optionLabel = (o: QuizOption) => (o === 'option_modern' ? card.modern : card.sense1611);
+  const verdictFor = (o: QuizOption): { text: string; ok: boolean } | null => {
+    if (!answered) return null;
+    if (o === card.correct) return { text: t('ff.correct'), ok: true };
+    if (o === answered) return { text: t('ff.notQuite'), ok: false };
+    return null;
+  };
+  const actionLabel = stage === 'S0' ? t('ff.next') : stage === 'S2' ? t('ff.explanation') : stage === 'S3' ? t('ff.meant1611') : null;
+
+  return (
+    <View style={styles.root}>
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')}>
+          <Feather name="chevron-left" size={26} color={TXT} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle} maxFontSizeMultiplier={1.3}>{t('ff.progress', { n: card.rank, total: ff.cards.length })}</Text>
+        <TouchableOpacity onPress={() => navigation.popTo('FalseFriends')} style={styles.headerBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('ff.title')}>
+          <Feather name="list" size={22} color={TXT} />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false}>
+        {/* S0 — the marked verse */}
+        <View onLayout={onBlockLayout('S0')}>
+          <Text style={styles.word} maxFontSizeMultiplier={1.3}>{card.word}</Text>
+          <Text style={styles.meta} maxFontSizeMultiplier={1.3}>
+            {t(card.occurrences === '1' ? 'ff.occurrence' : 'ff.occurrences', { n: card.occurrences })}{card.estimate ? ` · ${t('ff.inThisSense')}` : ''}
+          </Text>
+          <Text style={styles.heading} maxFontSizeMultiplier={1.3}>{t('ff.readInContext')}</Text>
+          <View style={styles.verseBlock}>
+            <Text style={styles.verse} maxFontSizeMultiplier={1.3}>
+              {verseRuns.map((r, i) => (r.hl ? <Text key={i} style={styles.mark}>{r.text}</Text> : r.text))}
+            </Text>
+            {showFull && !card.fullShown && <Text style={styles.fullVerse} maxFontSizeMultiplier={1.3}>{card.full}</Text>}
+            <View style={styles.verseFoot}>
+              <TouchableOpacity onPress={openVerse} hitSlop={12} style={styles.refRow} accessibilityRole="button">
+                <Text style={styles.ref} maxFontSizeMultiplier={1.3}>{card.ref.toUpperCase()} · KJV</Text>
+                <Feather name="chevron-right" size={16} color={ROSE} />
+              </TouchableOpacity>
+              {!card.fullShown && (
+                <TouchableOpacity onPress={() => setShowFull(v => !v)} hitSlop={12} accessibilityRole="button">
+                  <Text style={styles.link} maxFontSizeMultiplier={1.3}>{t(showFull ? 'ff.hideWholeVerse' : 'ff.showWholeVerse')}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+        </View>
+
+        {/* S1 — the quiz; S2 — both verdicts, same frame */}
+        {show('S1') && (
+          <View onLayout={onBlockLayout('S1')} style={styles.block}>
+            <Text style={styles.heading} maxFontSizeMultiplier={1.3}>{t('ff.quickQuiz')}</Text>
+            <Text style={styles.question} maxFontSizeMultiplier={1.3}>{card.question}</Text>
+            <View accessibilityRole="radiogroup">
+              {order.map(o => {
+                const v = verdictFor(o);
+                const chosen = answered === o;
+                return (
+                  <TouchableOpacity
+                    key={o}
+                    onPress={() => onPick(o)}
+                    disabled={!!answered || review}
+                    activeOpacity={0.8}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: chosen, disabled: !!answered || review }}
+                    style={[styles.option, v?.ok && styles.optionRight, v && !v.ok && styles.optionWrong, answered && !v && styles.optionMuted]}
+                  >
+                    <Text style={styles.optionText} maxFontSizeMultiplier={1.3}>{optionLabel(o)}</Text>
+                    {v && (
+                      <Text style={[styles.verdict, v.ok ? styles.verdictRight : styles.verdictWrong]} accessibilityLiveRegion="polite" maxFontSizeMultiplier={1.3}>
+                        {v.ok ? '✓ ' : '✗ '}{v.text}
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
+        {/* S3 — the explanation, no heading */}
+        {show('S3') && (
+          <View onLayout={onBlockLayout('S3')} style={styles.block}>
+            <LiteText text={explanation} style={styles.body} />
+          </View>
+        )}
+
+        {/* S4 — what it meant in 1611 */}
+        {show('S4') && (
+          <View onLayout={onBlockLayout('S4')} style={styles.block}>
+            <Text style={styles.heading} maxFontSizeMultiplier={1.3}>{t('ff.meant1611')}</Text>
+            {card.bullets.map((b, i) => (
+              <View key={i} style={styles.bulletRow}>
+                <Text style={styles.bulletDot} maxFontSizeMultiplier={1.3}>•</Text>
+                <LiteText text={b} style={styles.bullet} />
+              </View>
+            ))}
+            {card.related.length > 0 && (
+              <View style={styles.relatedRow}>
+                <Text style={styles.relatedLabel} maxFontSizeMultiplier={1.3}>{t('ff.related')}</Text>
+                {card.related.map(rid => {
+                  const rc = ff.cardById(rid);
+                  return rc ? (
+                    <TouchableOpacity key={rid} onPress={() => navigation.push('FalseFriendsCard', { id: rid })} style={styles.chip} hitSlop={6} activeOpacity={0.8} accessibilityRole="button">
+                      <Text style={styles.chipText} maxFontSizeMultiplier={1.3}>{rc.word}</Text>
+                    </TouchableOpacity>
+                  ) : null;
+                })}
+              </View>
+            )}
+          </View>
+        )}
+
+        {/* the one action, inline below the content (never pinned) */}
+        {!review && actionLabel && (
+          <TouchableOpacity onPress={advance} style={styles.cta} activeOpacity={0.85} accessibilityRole="button">
+            <Text style={styles.ctaText} maxFontSizeMultiplier={1.2}>{actionLabel}</Text>
+          </TouchableOpacity>
+        )}
+        {(review || stage === 'S4') && (
+          <TouchableOpacity onPress={goNext} style={styles.cta} activeOpacity={0.85} accessibilityRole="button">
+            <Text style={styles.ctaText} maxFontSizeMultiplier={1.2}>{isLast ? t('ff.finishDeck') : t('ff.nextWord')}</Text>
+            {!isLast && <Feather name="arrow-right" size={18} color="#FFFFFF" />}
+          </TouchableOpacity>
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: BG },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: P - 6, paddingBottom: 6 },
+  headerBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 15, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXTSUB, letterSpacing: 0.6 },
+  scroll: { paddingHorizontal: P, paddingTop: 8 },
+  word: { fontSize: 30, lineHeight: 38, fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT },
+  meta: { fontSize: 14, fontFamily: FONTS.lato, color: TXTSUB, letterSpacing: 0.2, marginTop: 4 },
+  heading: { fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase', color: TXTSUB, marginTop: 22, marginBottom: 10 },
+  verseBlock: { backgroundColor: INK_06, borderRadius: CARD_RADIUS, padding: 18 },
+  // Merriweather is for scripture only (dev-guide §1). The mark is a wash, not a glyph colour.
+  verse: { fontSize: 18, lineHeight: 29, fontFamily: FONTS.merriweather, color: TXT },
+  mark: { backgroundColor: ROSE_WASH },
+  fullVerse: { fontSize: 15.5, lineHeight: 25, fontFamily: FONTS.merriweather, color: TXTSUB, marginTop: 12 },
+  verseFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 12 },
+  refRow: { flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 1 },
+  ref: { fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.8, color: ROSE, flexShrink: 1 },
+  link: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXTSUB, letterSpacing: 0.2 },
+  block: { marginTop: 4 },
+  question: { fontSize: 17.5, lineHeight: 26, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT, marginBottom: 12 },
+  option: { minHeight: 56, borderRadius: CARD_RADIUS, backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 14, marginBottom: 10, borderWidth: 1.5, borderColor: 'transparent' },
+  optionRight: { borderColor: GREEN_DONE, backgroundColor: GREEN_WASH },
+  optionWrong: { borderColor: AMBER, backgroundColor: GOLD_WASH },
+  optionMuted: { opacity: 0.6 },
+  optionText: { fontSize: 16, lineHeight: 23, fontFamily: FONTS.lato, color: TXT },
+  verdict: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3, marginTop: 6 },
+  verdictRight: { color: VERDICT_GREEN },
+  verdictWrong: { color: VERDICT_AMBER },
+  body: { fontSize: 16.5, lineHeight: 26, fontFamily: FONTS.lato, color: TXT, marginTop: 18 },
+  bulletRow: { flexDirection: 'row', gap: 10, marginBottom: 10 },
+  bulletDot: { fontSize: 16, lineHeight: 25, color: ROSE, fontFamily: FONTS.latoBold },
+  bullet: { flex: 1, fontSize: 15.5, lineHeight: 25, fontFamily: FONTS.lato, color: TXT },
+  relatedRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 8 },
+  relatedLabel: { fontSize: 12.5, fontFamily: FONTS.lato, color: TXTSUB, letterSpacing: 0.3 },
+  chip: { backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 14, minHeight: 38, justifyContent: 'center' },
+  chipText: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
+  cta: { height: 52, borderRadius: BTN_RADIUS, backgroundColor: ROSE, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 24 },
+  ctaText: { color: '#FFFFFF', fontSize: 17.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.2 },
+});

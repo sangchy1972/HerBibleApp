@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // Progress writes go through the storage guard: a full Android disk drops the
 // re-fetchable caches and retries instead of losing the write silently.
 import { setItemCritical } from '../services/storageBudget';
+import { isSidePlanSlug } from '../constants/planSlugs';
 import { logEvent, setUserProps } from '../services/firebase';
 import { SOFT_ASK_PENDING_KEY } from '../services/emailProfile';
 import { recordJourneyEvent } from './journeyLog';
@@ -117,15 +118,15 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
         lastDayYmd: ymd,
       };
       persist({ ...records, [slug]: next });
-      // A finished "Her Story" piece (`story:` slug, dev-guide §11d) is a plan
-      // for the badge counters and the Activity list, and nothing else: no
-      // "Started a new plan" milestone (one sitting is not a start), no email
-      // soft-ask trigger, no plan analytics — StoriesContext logs story_complete.
-      const isStory = slug.startsWith('story:');
+      // A finished "Her Story" piece or "False Friends" deck (constants/planSlugs,
+      // dev-guide §11d/§11e) is a plan for the badge counters and the Activity
+      // list, and nothing else: no "Started a new plan" milestone, no email
+      // soft-ask trigger, no plan analytics — their own contexts log their events.
+      const isStory = isSidePlanSlug(slug);
       if (isNewPlan && !isStory) recordJourneyEvent({ id: `plan:${slug}`, kind: 'plan', at: Date.now(), slug });
       // Her FIRST plan day ever → the email soft-ask becomes eligible
       // (EmailSoftAskHost reads the flag on a later app open; spec §2).
-      if (isNewPlan && !isStory && Object.keys(records).every(s => s.startsWith('story:'))) setItemCritical(SOFT_ASK_PENDING_KEY, '1').catch(() => {});
+      if (isNewPlan && !isStory && Object.keys(records).every(isSidePlanSlug)) setItemCritical(SOFT_ASK_PENDING_KEY, '1').catch(() => {});
       if (!isStory) {
         logEvent('plan_day_complete', { slug, day });
         if (justFinished) logEvent('plan_complete', { slug, total });
@@ -152,7 +153,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
 
   // Durable analytics dimension — has the user engaged any plan (retention Q).
   useEffect(() => {
-    setUserProps({ has_started_plan: Object.keys(records).some(s => !s.startsWith('story:')) ? 'yes' : 'no' });
+    setUserProps({ has_started_plan: Object.keys(records).some(s => !isSidePlanSlug(s)) ? 'yes' : 'no' });
   }, [records]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

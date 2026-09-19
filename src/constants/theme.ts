@@ -15,6 +15,11 @@ export const INK_28 = 'rgba(30,27,46,0.28)';
 // a badge disc. Derived from GREEN_DONE and ROSE respectively.
 export const GREEN_WASH = 'rgba(125,184,125,0.14)';
 export const ROSE_WASH = 'rgba(230,63,105,0.10)';
+// Quiz verdicts (False Friends, dev-guide §11e): text colours that pass 4.5:1
+// on their own washes — green 4.7:1, amber 5.3:1 (audit 2026-09-19).
+export const VERDICT_GREEN = '#3E7A3E';
+export const VERDICT_AMBER = '#8A5E00';
+export const GOLD_WASH = 'rgba(240,182,64,0.14)';
 export const BG = '#FBF7F6';
 // The app's "done" green. Was hardcoded in five places (plan covers' check
 // badge, FeaturedPlanDetail, three spots in ProfileScreen) before being given a

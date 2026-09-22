@@ -2101,13 +2101,18 @@ are finished); the email Worker's `planStarted` filters `story:`
 card's pill wait for it (a write before hydration is dropped by design).
 
 **Card** (`components/home/StoryCard`): its own `<TabSection delay={40}>`
-right under the hero; 272 pt fixed height (320 until 1.7.1, owner −15% 2026-09-22) (the frozen-touch-region rule of
-§8), loading-set photo (`storyPhotoUrl`, bundled `follow_him_day.webp` on
-error — never a grey box), flat BLACK veil 0.40 + bottom 45 % gradient,
-eyebrow top-left, intro (14 Lato, left, ≤ 2 lines) 20 pt above the centred
-title (26/32 Lora 600), Read pill (rose, 47 pt) at the foot; completed = green
-pill + caption row + "All stories ›". No `entering=`, no shadow, iOS +5 %
-through `StyleSheet.create` only.
+right under the hero; two FIXED heights (the frozen-touch-region rule of §8).
+UNREAD = 272 pt (320 until 1.7.1, owner −15 % 2026-09-22): loading-set photo
+(`storyPhotoUrl`, bundled `follow_him_day.webp` on error — never a grey box),
+flat BLACK veil 0.40 + bottom 45 % gradient, eyebrow top-left, intro (14 Lato,
+left, ≤ 2 lines) 20 pt above the centred title (22/27 Lora 600, ≤ 2 lines —
+three would reach the foot), Read pill (rose, 47 pt) at the foot. READ = the
+card folds to 136 pt (owner 2026-09-22, "a finished story must not own the
+home screen"): one row — eyebrow, title 17/22 left-aligned, caption + "All
+stories ›" on the left, a 44 pt GREEN_DONE circle with a white tick on the
+right; the whole card still opens the story. The fold waits for
+`PlanCompletionContext.hydrated` like the pill did. No `entering=`, no
+shadow, iOS +5 % through `StyleSheet.create` only.
 
 **Reader** (`screens/StoryScreen`): title 28/36 Lora, "Story n · m min
 read", paragraphs 17/28 Lato, the scripture block after `verseAfter`

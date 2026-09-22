@@ -2101,7 +2101,7 @@ are finished); the email Worker's `planStarted` filters `story:`
 card's pill wait for it (a write before hydration is dropped by design).
 
 **Card** (`components/home/StoryCard`): its own `<TabSection delay={40}>`
-right under the hero; 320 pt fixed height (the frozen-touch-region rule of
+right under the hero; 272 pt fixed height (320 until 1.7.1, owner −15% 2026-09-22) (the frozen-touch-region rule of
 §8), loading-set photo (`storyPhotoUrl`, bundled `follow_him_day.webp` on
 error — never a grey box), flat BLACK veil 0.40 + bottom 45 % gradient,
 eyebrow top-left, intro (14 Lato, left, ≤ 2 lines) 20 pt above the centred

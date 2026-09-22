@@ -17,7 +17,7 @@ import { useT } from '../../i18n/useT';
 // frozen-touch-region rule), no entrance animation, no shadow. Once she has
 // finished the story the pill turns green and a caption says when the next
 // one opens.
-const CARD_H = 320;
+const CARD_H = 272;
 const FALLBACK = require('../../../assets/follow_him_day.webp');
 
 export default function StoryCard({ onOpen, onArchive }: { onOpen: (id: string) => void; onArchive: () => void }) {
@@ -57,7 +57,7 @@ export default function StoryCard({ onOpen, onArchive }: { onOpen: (id: string) 
 
       <View style={styles.center} pointerEvents="none">
         <Text style={styles.intro} numberOfLines={2} maxFontSizeMultiplier={1.3}>{storyText(current.intro, lang)}</Text>
-        <Text style={styles.title} numberOfLines={3} maxFontSizeMultiplier={1.3}>{storyText(current.title, lang)}</Text>
+        <Text style={styles.title} numberOfLines={2} maxFontSizeMultiplier={1.3}>{storyText(current.title, lang)}</Text>
       </View>
 
       <View style={styles.foot}>
@@ -91,10 +91,12 @@ const styles = StyleSheet.create({
     position: 'absolute', top: 18, left: 20, right: 20,
     fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.8, color: 'rgba(255,255,255,0.75)',
   },
-  // Between the eyebrow (top 18 + one line) and the foot (pill + caption).
+  // Between the eyebrow (top 18 + one line) and the foot (pill + caption):
+  // 120 pt at CARD_H 272 — a 2-line intro + 20 + a 2-line title is 114, which
+  // is why the title is capped at two lines (three would reach the caption row).
   center: { position: 'absolute', left: 20, right: 20, top: 56, bottom: 96, justifyContent: 'center' },
   intro: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.lato, color: 'rgba(255,255,255,0.85)', textAlign: 'left', marginBottom: 20 },
-  title: { fontSize: 26, lineHeight: 32, fontFamily: FONTS.loraBold, fontWeight: '600', color: '#FFFFFF', textAlign: 'center' },
+  title: { fontSize: 22, lineHeight: 27, fontFamily: FONTS.loraBold, fontWeight: '600', color: '#FFFFFF', textAlign: 'center' },
   foot: { position: 'absolute', left: 20, right: 20, bottom: 18 },
   captionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 8 },
   caption: { flexShrink: 1, fontSize: 12.5, fontFamily: FONTS.lato, color: 'rgba(255,255,255,0.65)', letterSpacing: 0.2 },

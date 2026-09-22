@@ -1314,8 +1314,10 @@ Notes. Removing the key would mute the audio Bible at screen-lock.
   battery cost accepted while a session is live; it dies with the player.
 - **Content gap, not code**: human voice exists for EN/ES/PT only
   (`bibleAudioCdn.ts` allowlist); zh-Hans/zh-Hant/de/fr fall to the legacy
-  TTS path and 404 silently where absent. Filling the bucket is a content
-  task; the allowlist grows one line per language when files land.
+  path, where ONLY zh-Hans has files (the full TTS set + timestamps under
+  `audio/zh-Hans/`, verified 2026-09-22) — zh-Hant/de/fr 404. Filling the
+  bucket is a content task; the allowlist grows one line per language when
+  files land, and `constants/editions.ts` `audio` must flip with it.
 - Play declaration: `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (from expo-audio's
   manifest) is now genuinely used — declaration + demo-video script in the
   release runbook §5.
@@ -1718,7 +1720,12 @@ now exposes its `records` read-only for this.
   forces a full corpus re-mirror; re-cutting one = `/v2/`. jsDelivr fallback per
   request at `EDITIONS_COMMIT` (bibleService `FALLBACK_ROOTS`).
 - **Narration**: `Edition.audio` — only the texts the recordings were read from
-  (KJV, RV1909, Almeida). For a modern edition the reader passes a null source
+  (KJV, RV1909, Almeida, and 和合本 simplified via the legacy TTS set). It is the
+  ONLY switch for the headphones button and therefore for the floating mini
+  player: 1.6.4 set zh-Hans to false ("no human-read set" is not "no
+  narration") and every Simplified-Chinese reader lost Listen until 1.7.1 —
+  before flipping a text to false, HEAD its legacy URL first
+  (`__tests__/editions.test.ts` pins the table). For a modern edition the reader passes a null source
   to `useAudioPlayer` and hides the headphones button; the reader guide skips
   its audio step when that ref is empty and its "n of total" counter shrinks
   to match (`bibleGuideCounter(step, skip)`). Free recordings exist for BSB
@@ -2957,6 +2964,7 @@ reading" row finally uses `prayer.continueReading.line`.
 | `<QuizSegmentBar … />   {/* note */}` — three spaces before a same-line JSX comment are a TEXT child (JSX only trims whitespace that contains a newline) → "Text strings must be rendered within a <Text>" on the home card | Never put a `{/* */}` after an element on the same line; the grep `(/>|</\w+>)[ \t]+\{/\*` finds the pattern |
 | Chased a "fixed" bug for an hour on the emulator: Metro's file watcher had died (disk-full aftermath) AND the dev client caches lazily-split modules on device (`files/app_bridgeless_dev_js_split_bundles`), so cold starts ran stale code while HMR showed the fix | When a fix "doesn't take", prove which code runs (a `console.warn` marker) before touching the source again; restart Metro `--clear` and `adb shell run-as <pkg> rm -rf files/app_bridgeless_dev_js_split_bundles` |
 | `useAudioPlayerStatus(player)` reads a native getter during render; a player expo had already released threw through `PlayingProbe` into its boundary on every Bible-tab entry | Native reads belong in effects behind try/catch; a dead handle is a callback, not an exception |
+| 1.6.4 hid the Bible Listen button — and with it the floating mini player — for every Simplified-Chinese reader: the new editions table set `audio: false` for zh-Hans because it has no *human-read* set, while the full legacy TTS set was live under `audio/zh-Hans/` | A flag that switches a feature off per text must be derived from what is actually on the CDN (HEAD one URL per text) and pinned by a test (`__tests__/editions.test.ts`), not from which content pipeline produced it |
 
 Longer-standing patterns (CDN/slug curl-verify, layout container traces, shared-value
 reset at OPEN, real-data audits, audit-before-fix, never touching the owner's tree,

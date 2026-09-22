@@ -29,9 +29,13 @@ export interface Edition {
   source: string;         // chapter-JSON root (…/<id>)
   fallback?: string;      // jsDelivr root for the same tree (per-request failover)
   modern: boolean;        // contemporary wording — the default for a fresh install
-  /** The narration on audio.everlandapps.com was read from THIS text. The
-   *  modern editions have none yet, so the reader hides Listen for them
-   *  rather than play words that don't match the page. */
+  /** Narration on audio.everlandapps.com exists for THIS text: the human-read
+   *  EN/ES/PT sets and the legacy Simplified-Chinese TTS set (`audio/zh-Hans/`,
+   *  every chapter + timestamps, verified 2026-09-22). The modern editions have
+   *  none yet, and zh-Hant/de/fr never had any, so the reader hides Listen for
+   *  them rather than play words that don't match the page. 1.6.4 wrongly set
+   *  zh-Hans to false — "no human-read set" is not "no narration" — and every
+   *  Simplified-Chinese reader lost the button until 1.7.1. */
   audio: boolean;
 }
 
@@ -48,7 +52,7 @@ const modern = (id: Exclude<EditionId, LanguageCode>, code: LanguageCode, langua
 export const EDITIONS: readonly Edition[] = [
   modern('en-bsb', 'en', 'English', 'English', 'Berean Standard Bible'),
   classic('en', 'English', 'English', 'King James Version 1769', true),
-  classic('zh-Hans', 'Simplified Chinese', '简体中文', '圣经和合本 1919（简体）', false),
+  classic('zh-Hans', 'Simplified Chinese', '简体中文', '圣经和合本 1919（简体）', true),
   classic('zh-Hant', 'Traditional Chinese', '繁體中文', '聖經和合本 1919（繁體）', false),
   classic('de', 'German', 'Deutsch', 'Lutherbibel 1912', false),
   classic('fr', 'French', 'Français', 'Louis Segond 1910', false),

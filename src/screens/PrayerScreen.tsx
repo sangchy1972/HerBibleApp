@@ -1166,8 +1166,9 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       </TabSection>
 
       {/* Her Story — a three-day story, straight under the verse card (owner
-          2026-09-19). Its own TabSection: the card is a fixed 320 pt photo
-          block, and a block of its own keeps the hero's touch regions stable. */}
+          2026-09-19). Its own TabSection: the card is a fixed-height photo
+          block (272 pt, folding to 136 once the story is read), and a block of
+          its own keeps the hero's touch regions stable. */}
       {storiesReady && currentStory && (
         <TabSection delay={40}>
           <View style={[styles.section, { paddingTop: 24 }]}>

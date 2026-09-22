@@ -35,6 +35,28 @@ export interface ChapterTimestamps {
 const cacheKey = (lang: string, bookSlug: string, chapter: number) =>
   `bible-audio:ts:v2:${lang}:${bookSlug}:${chapter}`;
 
+/** Shape-check a sidecar before anyone binary-searches it. `verseAtTime` and
+ *  the player's tick run in RENDER, so a null entry or a string `start` in a
+ *  bad file would be a render error, not a silent miss — keep only entries
+ *  that are numbers, in play order; an empty result reads as "no sidecar". */
+export function sanitizeTimestamps(raw: unknown): ChapterTimestamps | null {
+  const r = raw as Partial<ChapterTimestamps> | null;
+  if (!r || !Array.isArray(r.verses)) return null;
+  const verses = r.verses
+    .filter((v): v is VerseTimestamp =>
+      !!v && typeof v === 'object'
+      && Number.isFinite((v as VerseTimestamp).verse)
+      && Number.isFinite((v as VerseTimestamp).start)
+      && Number.isFinite((v as VerseTimestamp).end))
+    .sort((a, b) => a.start - b.start);
+  if (!verses.length) return null;
+  return {
+    ...(typeof r.audio_file === 'string' ? { audio_file: r.audio_file } : {}),
+    ...(Number.isFinite(r.audio_duration_sec) ? { audio_duration_sec: r.audio_duration_sec } : {}),
+    verses,
+  };
+}
+
 /** Cache-first fetch of per-verse timestamps for a chapter. */
 export async function loadTimestamps(
   lang: string,
@@ -45,14 +67,16 @@ export async function loadTimestamps(
   try {
     const cached = await AsyncStorage.getItem(key);
     if (cached) {
-      try { return JSON.parse(cached) as ChapterTimestamps; } catch {}
+      // Sanitized on the way OUT too: an older build cached whatever the CDN
+      // sent, and the cache never revalidates.
+      try { const ts = sanitizeTimestamps(JSON.parse(cached)); if (ts) return ts; } catch {}
     }
   } catch {}
   try {
     const res = await fetch(bibleAudioTimestampsUrl(lang, bookSlug, chapter));
     if (!res.ok) return null;
-    const data = (await res.json()) as ChapterTimestamps;
-    AsyncStorage.setItem(key, JSON.stringify(data)).catch(() => {});
+    const data = sanitizeTimestamps(await res.json());
+    if (data) AsyncStorage.setItem(key, JSON.stringify(data)).catch(() => {});
     return data;
   } catch {
     return null;

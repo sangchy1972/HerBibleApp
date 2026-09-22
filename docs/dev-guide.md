@@ -2115,7 +2115,9 @@ right; the whole card still opens the story. The fold waits for
 shadow, iOS +5 % through `StyleSheet.create` only.
 
 **Reader** (`screens/StoryScreen`): title 28/36 Lora, "Story n · m min
-read", paragraphs 17/28 Lato, the scripture block after `verseAfter`
+read" 15, paragraphs 18.5/30 Lato, verse 19.5/31, reference 14, source 13.5
+(every content size +8 % on the owner's 2026-09-22 call; the title stays 28/36),
+the scripture block after `verseAfter`
 (`INK_06`, reference in rose caps — tap opens the Bible at the KJV
 coordinate — verse in Merriweather, source line), `ContentFadeIn`, then
 **Complete** (rose, 52 pt; green static "Completed" once read; disabled until

@@ -1,0 +1,118 @@
+diff --git a/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm b/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm
+index 067f92e..c69911a 100644
+--- a/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm
++++ b/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm
+@@ -93,13 +93,43 @@ - (void)mountChildComponentView:(UIView<RCTComponentViewProtocol> *)childCompone
+     [self goTo:_currentIndex animated:NO];
+ }
+ 
++// HerBible patch (Crashlytics 5644a0ad, iOS 1.7.0 build 39): UIKit throws
++// NSInternalInconsistencyException from -[UIPageViewController
++// queuingScrollView:didEndManualScroll:...] when setViewControllers: lands
++// while a finger-driven page scroll is still settling. The page controller's
++// only UIScrollView subview is that queuing scroll view.
++- (BOOL)isUserScrollInFlight {
++    for (UIView *sub in _nativePageViewController.view.subviews) {
++        if ([sub isKindOfClass:[UIScrollView class]]) {
++            UIScrollView *sv = (UIScrollView *)sub;
++            if (sv.isDragging || sv.isDecelerating || sv.isTracking) {
++                return YES;
++            }
++        }
++    }
++    return NO;
++}
++
+ - (void)unmountChildComponentView:(UIView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index {
+     [childComponentView removeFromSuperview];
+-    [_nativeChildrenViewControllers removeObjectAtIndex:index];
++    if (index >= 0 && index < (NSInteger)_nativeChildrenViewControllers.count) {
++        [_nativeChildrenViewControllers removeObjectAtIndex:index];
++    }
+ 
+-    NSInteger maxPage = _nativeChildrenViewControllers.count - 1;
++    NSInteger maxPage = (NSInteger)_nativeChildrenViewControllers.count - 1;
++    if (maxPage < 0) {
++        return;
++    }
+ 
+     if (self.currentIndex >= maxPage) {
++        // The page set shrinking under a manual scroll (the whole pager
++        // unmounting on the last page while the last swipe settles) must not
++        // reposition synchronously — that is the assertion path above. The
++        // teardown completes without it; a surviving pager settles on its own
++        // through the delegate's didFinishAnimating.
++        if ([self isUserScrollInFlight]) {
++            return;
++        }
+         [self goTo:maxPage animated:NO];
+     }
+ }
+@@ -224,24 +254,37 @@ - (void)setPagerViewControllers:(NSInteger)index
+         return;
+     }
+   
++    if (index < 0 || index >= (NSInteger)_nativeChildrenViewControllers.count) {
++        [self enableSwipe];
++        return;
++    }
++
+     transitioning = YES;
+ 
+     __weak RNCPagerViewComponentView *weakSelf = self;
+-    [_nativePageViewController setViewControllers:@[[_nativeChildrenViewControllers objectAtIndex:index]]
+-                                        direction:direction
+-                                         animated:animated
+-                                       completion:^(BOOL finished) {
+-        self->transitioning = NO;
+-        __strong RNCPagerViewComponentView *strongSelf = weakSelf;
+-        [strongSelf enableSwipe];
+-        if (strongSelf->_eventEmitter != nullptr ) {
+-            const auto strongEventEmitter = *std::dynamic_pointer_cast<const RNCViewPagerEventEmitter>(strongSelf->_eventEmitter);
+-            int position = (int) index;
+-            strongEventEmitter.onPageSelected(RNCViewPagerEventEmitter::OnPageSelected{.position =  static_cast<double>(position)});
+-            strongSelf->_currentIndex = index;
+-        }
+-        [strongSelf updateLayoutMetrics:strongSelf->_layoutMetrics oldLayoutMetrics:strongSelf->_oldLayoutMetrics];
+-    }];
++    @try {
++        [_nativePageViewController setViewControllers:@[[_nativeChildrenViewControllers objectAtIndex:index]]
++                                            direction:direction
++                                             animated:animated
++                                           completion:^(BOOL finished) {
++            self->transitioning = NO;
++            __strong RNCPagerViewComponentView *strongSelf = weakSelf;
++            [strongSelf enableSwipe];
++            if (strongSelf->_eventEmitter != nullptr ) {
++                const auto strongEventEmitter = *std::dynamic_pointer_cast<const RNCViewPagerEventEmitter>(strongSelf->_eventEmitter);
++                int position = (int) index;
++                strongEventEmitter.onPageSelected(RNCViewPagerEventEmitter::OnPageSelected{.position =  static_cast<double>(position)});
++                strongSelf->_currentIndex = index;
++            }
++            [strongSelf updateLayoutMetrics:strongSelf->_layoutMetrics oldLayoutMetrics:strongSelf->_oldLayoutMetrics];
++        }];
++    } @catch (NSException *exception) {
++        // HerBible patch: the belt under isUserScrollInFlight — a page
++        // reposition is never worth the app. Reset what the completion
++        // block would have reset so the pager is not left frozen.
++        transitioning = NO;
++        [self enableSwipe];
++    }
+ }
+ 
+ 
+@@ -383,6 +426,14 @@ - (void)pageViewController:(UIPageViewController *)pageViewController
+     if (completed) {
+         UIViewController* currentVC = [self currentlyDisplayed];
+         NSUInteger currentIndex = [_nativeChildrenViewControllers indexOfObject:currentVC];
++        // HerBible patch: a page removed while the scroll was settling (see
++        // unmountChildComponentView) is no longer in the list — keep the -1
++        // sentinel the rest of this file already uses, and never report a
++        // position of -1 to JS. Also never dereference a null event emitter.
++        if (currentIndex == NSNotFound || _eventEmitter == nullptr) {
++            _currentIndex = -1;
++            return;
++        }
+         _currentIndex = currentIndex;
+         int position = (int) currentIndex;
+         const auto strongEventEmitter = *std::dynamic_pointer_cast<const RNCViewPagerEventEmitter>(_eventEmitter);

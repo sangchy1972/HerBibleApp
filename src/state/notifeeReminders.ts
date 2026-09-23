@@ -32,6 +32,7 @@ import type { UILanguageCode } from './UILanguageContext';
 import { pickDailyVariant, nextOccurrence, VARIANTS_PER_SLOT } from './reminderContent';
 import { todayBgPictureUri, type BgSlot } from './notifBackgroundImage';
 import { todayVerseForNotif, bannerVerseForSlot } from './notifVerse';
+import { overlayCardsSupported, FULL_SCREEN_REMINDER_ACTIVITY } from '../../modules/expo-overlay-cards';
 
 export type RichSlot = 'morning' | 'night';
 
@@ -126,6 +127,14 @@ interface BigOpts {
   /** iOS grouping key so a repeating stream collapses into ONE expandable group
    *  in Notification Center instead of N separate rows. */
   threadId?: string;
+  /** Android: attach the call-style FullScreenReminderActivity as the
+   *  notification's full-screen intent (owner 2026-09-23). On a locked or idle
+   *  phone the OS launches it over the keyguard with the screen on; in use, it
+   *  shows the heads-up banner instead. Android 14+ honours it only after the
+   *  user's own "Full-screen notifications" toggle; before that the banner is
+   *  all she sees. Only the four FIXED reminders carry it — never the hourly
+   *  stream. Silently absent on a binary without the native module. */
+  fullScreen?: boolean;
 }
 function buildBig(o: BigOpts): Notification {
   const pray = lookupString('notif.push.prayAction', o.lang);
@@ -152,6 +161,9 @@ function buildBig(o: BigOpts): Notification {
       visibility: AndroidVisibility.PUBLIC,
       importance: AndroidImportance.HIGH,   // heads-up banner from the top
       ...(o.timeoutAfter ? { timeoutAfter: o.timeoutAfter } : {}),
+      ...(o.fullScreen && overlayCardsSupported()
+        ? { fullScreenAction: { id: 'fullscreen', launchActivity: FULL_SCREEN_REMINDER_ACTIVITY } }
+        : {}),
     },
     ios: {
       categoryId: IOS_CATEGORY,
@@ -223,7 +235,7 @@ async function scheduleOne(slot: RichSlot, hour: number, minute: number, enabled
   const { title, body } = await verseTitleBody(slot, lang);
   try {
     await notifee.createTriggerNotification(
-      buildBig({ id: NOTIFEE_IDS[slot], title, body, dataSlot: slot, picture, lang, timeoutAfter: FIXED_TIMEOUT_MS }),
+      buildBig({ id: NOTIFEE_IDS[slot], title, body, dataSlot: slot, picture, lang, timeoutAfter: FIXED_TIMEOUT_MS, fullScreen: true }),
       timestampTrigger(when, true, exact),
     );
   } catch (e) { noteScheduleFailure(NOTIFEE_IDS[slot], e); }
@@ -279,7 +291,7 @@ async function scheduleExtraBig(key: ExtraBig, granted: boolean, lang: UILanguag
   const { title, body } = await verseTitleBody(c.dataSlot, lang);
   try {
     await notifee.createTriggerNotification(
-      buildBig({ id: EXTRA_BIG_IDS[key], title, body, dataSlot: c.dataSlot, picture, lang, timeoutAfter: FIXED_TIMEOUT_MS }),
+      buildBig({ id: EXTRA_BIG_IDS[key], title, body, dataSlot: c.dataSlot, picture, lang, timeoutAfter: FIXED_TIMEOUT_MS, fullScreen: true }),
       timestampTrigger(nextOccurrence(c.hour, c.minute).getTime(), true, exact),
     );
   } catch (e) { noteScheduleFailure(EXTRA_BIG_IDS[key], e); }

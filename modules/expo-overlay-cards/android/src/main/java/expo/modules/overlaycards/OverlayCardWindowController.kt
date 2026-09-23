@@ -520,7 +520,8 @@ object OverlayCardWindowController {
     return panel
   }
 
-  private fun decodeSampled(path: String, targetW: Int): Bitmap? {
+  // internal: BootGreeting and FullScreenReminderActivity decode with it too.
+  internal fun decodeSampled(path: String, targetW: Int): Bitmap? {
     if (path.isEmpty() || targetW <= 0) return null
     return try {
       val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

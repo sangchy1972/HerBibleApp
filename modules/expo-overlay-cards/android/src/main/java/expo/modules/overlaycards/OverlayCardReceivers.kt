@@ -75,6 +75,9 @@ class OverlayCardBootReceiver : BroadcastReceiver() {
       OverlayCardScheduler.rescheduleAll(ctx, cards)
       OverlayCardService.ensure(ctx)
     }
+    // Today's verse in the tray right away — the reminders that were due
+    // while the phone was off are gone for good (BootGreeting header).
+    BootGreeting.post(ctx, "boot")
   }
 }
 
@@ -91,5 +94,6 @@ class OverlayCardPackageReplacedReceiver : BroadcastReceiver() {
       OverlayCardScheduler.rescheduleAll(ctx, cards)
       OverlayCardService.ensure(ctx)
     }
+    BootGreeting.post(ctx, "update")
   }
 }

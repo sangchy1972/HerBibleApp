@@ -16,8 +16,10 @@ import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import {
   overlayCardsSupported, canDrawOverlays, configureOverlayCards, cancelOverlayCards,
-  drainOverlayEvents, dismissOverlayCard, type OverlayCardPayload,
+  drainOverlayEvents, dismissOverlayCard, setBootGreeting, clearBootGreeting,
+  type OverlayCardPayload, type BootGreetingPayload,
 } from '../../modules/expo-overlay-cards';
+import { NOTIFEE_CHANNEL } from '../state/notifeeReminders';
 
 // Mirrors today's content into the native overlay-card store, the same way
 // WidgetSync feeds the home-screen widget: the native side shows cards from a
@@ -36,7 +38,7 @@ export default function OverlayCardsSync() {
   const { getVerse, todayDay } = useDailyVerses();
   const { imageFor, loaded } = usePrayerBackgrounds();
   const quiz = useQuiz();
-  const { settings } = useNotifications();
+  const { settings, permissionGranted } = useNotifications();
   const { mDone, eDone } = usePrayer();
   const { records: planRecords } = usePlanCompletion();
   const { getSummary, summary: planSummaries } = useFeaturedPlans();
@@ -208,6 +210,44 @@ export default function OverlayCardsSync() {
     }, state);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getVerse, todayDay, imageFor, loaded, quiz.ready, quiz.bank, quiz.questions, settings, t, fgTick, enabled, hydrated, mDone, eDone, planRecords, planSummaries, getSummary]);
+
+  // ── Boot greeting (owner 2026-09-23) ────────────────────────────────────────
+  // Today's two verses + art paths, mirrored for the native boot / update
+  // receivers (BootGreeting.kt) so the tray is not empty after a restart.
+  // Independent of the overlay-card switch: any reminder on + OS permission is
+  // enough. Cleared when neither holds, so a switched-off user never gets one.
+  const lastGreeting = useRef('');
+  useEffect(() => {
+    if (!overlayCardsSupported()) return;
+    const anyOn = settings.morning.enabled || settings.night.enabled;
+    if (!permissionGranted || !anyOn) {
+      if (lastGreeting.current !== 'off') { lastGreeting.current = 'off'; clearBootGreeting(); }
+      return;
+    }
+    const seg = (slot: 'morning' | 'evening'): BootGreetingPayload['morning'] => {
+      const v = getVerse(todayDay, slot);
+      if (!v) return undefined;
+      const img = imageFor(slot) as { uri?: string } | number;
+      const uri = typeof img === 'object' && typeof img?.uri === 'string' ? img.uri : '';
+      return {
+        title: v.reference.full_reference,
+        body: v.modernText,
+        imagePath: uri.startsWith('file://') ? uri.slice('file://'.length) : '',
+      };
+    };
+    const payload: BootGreetingPayload = {
+      channelId: NOTIFEE_CHANNEL,
+      channelName: t('notif.channel.name'),
+      deepLink: 'herbible://verse-of-day?src=boot',
+      morning: seg('morning'),
+      evening: seg('evening'),
+    };
+    if (!payload.morning && !payload.evening) return;
+    const ser = JSON.stringify(payload);
+    if (ser === lastGreeting.current) return;
+    lastGreeting.current = ser;
+    setBootGreeting(payload);
+  }, [settings.morning.enabled, settings.night.enabled, permissionGranted, getVerse, todayDay, imageFor, loaded, t, fgTick]);
 
   return null;
 }

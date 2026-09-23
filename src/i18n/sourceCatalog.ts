@@ -909,6 +909,12 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'notif.reliability.title': { en: "Reminders arriving late or not at all?", context: 'Title of the OEM background-restriction helper card on the Notifications screen (Android). Shown because Samsung/Xiaomi/Huawei/OPPO/vivo background limits can delay or drop scheduled reminders.' },
   'notif.reliability.body': { en: "Some phones (Samsung, Xiaomi, Huawei, OPPO, vivo and others) limit apps running in the background, which can delay or silence your reminders. Allow Her Bible to run without restrictions so they arrive on time.", context: 'Body of the reliability helper card - explains background limits and asks the user to allow the app to run unrestricted.' },
   'notif.reliability.cta': { en: "Open battery settings", context: 'Button on the reliability card - opens the battery-optimization settings list.' },
+  'notif.fsiBanner.title':          { en: 'Show reminders on the lock screen', context: 'Banner title on the Notifications screen (Android 14+) while the app lacks the "Full-screen notifications" toggle (USE_FULL_SCREEN_INTENT).' },
+  'notif.fsiBanner.body':           { en: 'Android now asks before an app may fill the screen with a reminder. Allow it and your morning and evening verse will light up the phone like a call.', context: 'Banner body — plain words, no technical terms. "Like a call" describes the full-screen wake-up.' },
+  'notif.fsiBanner.cta':            { en: 'Allow full-screen reminders', context: 'Banner button — opens the system page with this app\'s full-screen notifications toggle.' },
+  'notif.reliability.stale.title':  { en: 'No reminder has reached you for {n} hours', context: 'Replaces the reliability card title once the app has seen no delivered reminder for {n} hours (30+) although reminders are on. {n} is a whole number.' },
+  'notif.reliability.samsung':      { en: 'On Samsung: Settings → Battery → Background usage limits — remove Her Bible from Sleeping apps and Deep sleeping apps.', context: 'One extra line on the reliability card on Samsung phones. Keep the Samsung menu names recognisable in the target language (One UI wording).' },
+  'notif.reliability.xiaomi':       { en: 'On Xiaomi: enable Autostart for Her Bible and set Battery saver to No restrictions.', context: 'One extra line on the reliability card on Xiaomi/Redmi/POCO phones (MIUI / HyperOS wording).' },
 
   // ─── Mood flow / mood check-in ───────────────────────────────────────────
 

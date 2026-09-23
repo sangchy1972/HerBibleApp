@@ -163,7 +163,7 @@ async function notifPermissionGranted(): Promise<boolean> {
 
 // (Re)schedule the rich Notifee morning/night reminders to match settings.
 // Reads permission first (Notifee never prompts — prompting stays on expo).
-function syncRichReminders(settings: NotifMap, lang: UILanguageCode): void {
+export function syncRichReminders(settings: NotifMap, lang: UILanguageCode): void {
   notifPermissionGranted().then(granted => {
     syncNotifeeReminders(
       {
@@ -346,7 +346,8 @@ function requestExtraSync(settings: NotifMap, lang: UILanguageCode, debounceMs =
   return extraSyncChain;
 }
 
-function hydrateFromStorage(raw: string | null): NotifMap {
+/** Exported for the headless re-bake (state/notifRebake) — same parser the provider uses. */
+export function hydrateFromStorage(raw: string | null): NotifMap {
   if (!raw) return DEFAULTS;
   let parsed: Partial<NotifMap>;
   try {

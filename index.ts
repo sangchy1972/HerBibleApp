@@ -16,6 +16,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { PENDING_ROUTE_KEY } from './src/services/pendingNotifRoute';
 import { installCrashDiagnostics } from './src/services/crashDiagnostics';
+import { stampDelivered } from './src/state/notifDelivery';
+import { rebakeRemindersIfStale } from './src/state/notifRebake';
 
 import App from './App';
 import { widgetTaskHandler } from './widgets/widget-task-handler';
@@ -46,13 +48,25 @@ if (Platform.OS === 'android') {
 // notification. MUST be registered at the entry (not inside a component) so it
 // survives a cold start. The whole body is guarded — a throw here crashes the
 // headless task.
+// Deliveries while the app is open stamp the same key (foreground events
+// never reach the background handler). Registered at the entry for the same
+// reason as the handler below. Guarded: a stamp must never throw into RN.
+notifee.onForegroundEvent(({ type }) => {
+  try { if (type === EventType.DELIVERED) void stampDelivered(); } catch { /* never throw */ }
+});
+
 notifee.onBackgroundEvent(async ({ type, detail }) => {
   try {
     if (type === EventType.DELIVERED) {
       // A reminder just landed with the app dead — the OS has proven it will
       // wake us right now, so spend the moment restarting the overlay cards'
-      // unlock listener if an OEM battery saver took it down (idempotent).
+      // unlock listener if an OEM battery saver took it down (idempotent),
+      // stamp the delivery (the Notifications screen's "nothing has reached
+      // you for N hours" reads it), and once a day re-bake tomorrow's
+      // content so a reader who never opens the app still gets a new verse.
       ensureOverlayService();
+      void stampDelivered();
+      void rebakeRemindersIfStale();
       return;
     }
     if (type === EventType.PRESS || type === EventType.ACTION_PRESS) {

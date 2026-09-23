@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking, AppState, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
@@ -9,6 +9,8 @@ import TimePickerSheet from '../components/TimePickerSheet';
 import WideSwitch from '../components/WideSwitch';
 import { useT } from '../i18n/useT';
 import { exactAlarmAllowed, openExactAlarmSettings } from '../state/notifeeReminders';
+import { canUseFullScreenIntent, openFullScreenIntentSettings } from '../../modules/expo-overlay-cards';
+import { hoursSinceDelivered, isStale } from '../state/notifDelivery';
 import type { RootStackScreenProps } from '../navigation/types';
 import { tallyRender } from '../services/renderStorm';
 
@@ -33,14 +35,38 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
   // Android 12+: may this app ring at an EXACT time? Denied by default from
   // Android 14 — without it reminders slide in Doze (state/notifTrigger.ts).
   const [alarmOk, setAlarmOk] = useState<boolean | null>(null);
+  // Android 14+: may our fixed reminders take the whole screen (the call-style
+  // verse over the lock screen, owner 2026-09-23)? null = unknown / not Android.
+  const [fsiOk, setFsiOk] = useState<boolean | null>(null);
+  // Whole hours since a reminder last reached the phone, only once that is
+  // long enough to mean the phone is blocking us (state/notifDelivery).
+  const [staleHours, setStaleHours] = useState<number | null>(null);
   const t = useT();
 
   const refreshPermission = useCallback(() => {
     Notifications.getPermissionsAsync()
       .then(p => setPermGranted(p.granted))
       .catch(() => setPermGranted(null));
-    if (Platform.OS === 'android') exactAlarmAllowed().then(setAlarmOk).catch(() => setAlarmOk(null));
+    if (Platform.OS === 'android') {
+      exactAlarmAllowed().then(setAlarmOk).catch(() => setAlarmOk(null));
+      setFsiOk(canUseFullScreenIntent());
+      hoursSinceDelivered()
+        .then(h => setStaleHours(isStale(h) ? Math.floor(h as number) : null))
+        .catch(() => setStaleHours(null));
+    }
   }, []);
+
+  // One brand-specific line under the generic battery advice: Samsung's
+  // Sleeping-apps list and MIUI's Autostart are the two switches that actually
+  // silence us on those phones, and neither is on the generic battery page.
+  const oemHint = useMemo(() => {
+    if (Platform.OS !== 'android') return null;
+    const c = (Platform as unknown as { constants?: { Manufacturer?: unknown; Brand?: unknown } }).constants;
+    const brand = `${String(c?.Manufacturer ?? '')} ${String(c?.Brand ?? '')}`.toLowerCase();
+    if (brand.includes('samsung')) return t('notif.reliability.samsung');
+    if (brand.includes('xiaomi') || brand.includes('redmi') || brand.includes('poco')) return t('notif.reliability.xiaomi');
+    return null;
+  }, [t]);
 
   // OEM background-restriction escape hatch. Samsung (Sleeping apps), Xiaomi
   // (MIUI/HyperOS autostart + battery saver), Huawei, OPPO/vivo (ColorOS) etc.
@@ -128,20 +154,48 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
           </TouchableOpacity>
         )}
 
+        {/* Full-screen reminders (Android 14+, owner 2026-09-23). The four fixed
+            daily reminders carry a full-screen intent that turns the screen on
+            over the keyguard like a call; from Android 14 that needs the user's
+            own toggle, and until she flips it the OS shows plain banners. */}
+        {fsiOk === false && (
+          <TouchableOpacity
+            style={styles.banner}
+            activeOpacity={0.85}
+            onPress={() => { void openFullScreenIntentSettings(); }}
+          >
+            <Feather name="smartphone" size={20} color={ROSE} style={{ marginTop: 1 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.bannerTitle}>{t('notif.fsiBanner.title')}</Text>
+              <Text style={styles.bannerBody}>{t('notif.fsiBanner.body')}</Text>
+              <View style={styles.bannerCtaRow}>
+                <Text style={styles.bannerCta}>{t('notif.fsiBanner.cta')}</Text>
+                <Feather name="chevron-right" size={16} color={ROSE} />
+              </View>
+            </View>
+          </TouchableOpacity>
+        )}
+
         {/* OEM background-restriction helper (Android only). Even with the OS
             permission granted, Samsung/Xiaomi/Huawei/OPPO/vivo background limits
             can delay or drop reminders — surface a one-tap route to mark the app
             "unrestricted" so the pull-back flow actually fires on time. */}
         {Platform.OS === 'android' && (
           <TouchableOpacity
-            style={styles.reliabilityCard}
+            // Once no reminder has reached the phone for 30+ hours the card
+            // turns rose and leads with the count: at that point it is no
+            // longer guidance, it is the diagnosis.
+            style={staleHours != null ? styles.banner : styles.reliabilityCard}
             activeOpacity={0.85}
             onPress={openBatterySettings}
           >
             <Feather name="battery-charging" size={20} color={ROSE} style={{ marginTop: 1 }} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.bannerTitle}>{t('notif.reliability.title')}</Text>
+              <Text style={styles.bannerTitle}>
+                {staleHours != null ? t('notif.reliability.stale.title', { n: staleHours }) : t('notif.reliability.title')}
+              </Text>
               <Text style={styles.bannerBody}>{t('notif.reliability.body')}</Text>
+              {oemHint != null && <Text style={styles.bannerBody}>{oemHint}</Text>}
               <View style={styles.bannerCtaRow}>
                 <Text style={styles.bannerCta}>{t('notif.reliability.cta')}</Text>
                 <Feather name="chevron-right" size={16} color={ROSE} />

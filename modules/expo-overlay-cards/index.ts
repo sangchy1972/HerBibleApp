@@ -101,6 +101,50 @@ export function openMiuiAutostart(): boolean {
   try { return Native?.openMiuiAutostart?.() ?? false; } catch { return false; }
 }
 
+// ── Boot greeting + full-screen reminder (owner 2026-09-23) ──────────────────
+
+/** Fully-qualified class Notifee launches as the fixed reminders' full-screen
+ *  intent (the call-style verse card over the lock screen). */
+export const FULL_SCREEN_REMINDER_ACTIVITY = 'expo.modules.overlaycards.FullScreenReminderActivity';
+
+export interface BootGreetingPayload {
+  channelId: string;
+  channelName: string;
+  deepLink: string;
+  morning?: { title: string; body: string; imagePath: string };
+  evening?: { title: string; body: string; imagePath: string };
+}
+
+/** Mirror today's verse so the boot / update receivers can post it natively
+ *  the moment the phone restarts. Independent of the overlay-card switch. */
+export function setBootGreeting(payload: BootGreetingPayload): boolean {
+  try { return Native?.setBootGreeting?.(JSON.stringify(payload)) ?? false; } catch { return false; }
+}
+
+export function clearBootGreeting(): boolean {
+  try { return Native?.clearBootGreeting?.() ?? false; } catch { return false; }
+}
+
+/** Android 14+: may our notifications take the whole screen? true / false, or
+ *  null when unknowable (no module, older binary). Below 14 always true. */
+export function canUseFullScreenIntent(): boolean | null {
+  try {
+    const v = Native?.canUseFullScreenIntent?.() ?? -1;
+    return v === -1 ? null : v === 1;
+  } catch { return null; }
+}
+
+/** The system page with our "Full-screen notifications" toggle (Android 14+;
+ *  app details below). */
+export function openFullScreenIntentSettings(): boolean {
+  try { return Native?.openFullScreenIntentSettings?.() ?? false; } catch { return false; }
+}
+
+/** Show the full-screen reminder right now (dev/demo). */
+export function previewFullScreenReminder(slot: 'morning' | 'evening'): boolean {
+  try { return Native?.previewFullScreenReminder?.(slot) ?? false; } catch { return false; }
+}
+
 /** Take a visible card down without engaging it — called when our app comes
  *  to the foreground so a system window never sits over our own UI. */
 export function dismissOverlayCard(): boolean {

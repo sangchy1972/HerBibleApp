@@ -1,5 +1,6 @@
 package expo.modules.overlaycards
 
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -117,6 +118,57 @@ class OverlayCardsModule : Module() {
         OverlayCardWindowController.dismiss()
         true
       } catch (e: Throwable) { false }
+    }
+
+    // ── Boot greeting (owner 2026-09-23) ─────────────────────────────────────
+    // Today's verse, mirrored so the boot / update receivers can post it from
+    // a cold process (BootGreeting). Independent of the overlay-card switch.
+    Function("setBootGreeting") { json: String ->
+      val c = ctx ?: return@Function false
+      try { BootGreeting.store(c, json); true } catch (e: Throwable) { false }
+    }
+
+    Function("clearBootGreeting") {
+      val c = ctx ?: return@Function false
+      try { BootGreeting.clear(c); true } catch (e: Throwable) { false }
+    }
+
+    // ── Full-screen reminder (owner 2026-09-23) ──────────────────────────────
+    // Android 14+ gates fullScreenIntent behind a per-app toggle: 1 = allowed,
+    // 0 = denied, -1 = unknown. Below 14 the manifest permission is enough.
+    Function("canUseFullScreenIntent") {
+      val c = ctx ?: return@Function -1
+      try {
+        if (Build.VERSION.SDK_INT < 34) return@Function 1
+        val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return@Function -1
+        if (nm.canUseFullScreenIntent()) 1 else 0
+      } catch (e: Throwable) { -1 }
+    }
+
+    Function("openFullScreenIntentSettings") {
+      val c = ctx ?: return@Function false
+      try {
+        val i = if (Build.VERSION.SDK_INT >= 34)
+          Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${c.packageName}"))
+        else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}"))
+        c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+      } catch (e: Throwable) {
+        try {
+          c.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}"))
+              .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+          )
+          true
+        } catch (e2: Throwable) { false }
+      }
+    }
+
+    // Show the full-screen reminder right now (dev/demo; needs a configured
+    // verse card in the store).
+    Function("previewFullScreenReminder") { slot: String ->
+      val c = ctx ?: return@Function false
+      FullScreenReminderActivity.preview(c, slot)
     }
 
     // ── MIUI extras ──────────────────────────────────────────────────────────

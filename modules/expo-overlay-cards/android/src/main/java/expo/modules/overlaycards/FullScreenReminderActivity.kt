@@ -62,8 +62,14 @@ class FullScreenReminderActivity : Activity() {
     val wanted = intent?.getStringExtra("slot")?.takeIf { it == "morning" || it == "evening" }
       ?: if (hour < 16) "morning" else "evening"
     val other = if (wanted == "morning") "evening" else "morning"
+    // The overlay card when she has "Appear on top", else the boot-greeting
+    // mirror every reminders-on reader has (BootGreeting.cardFor) — without
+    // this fallback the Activity would light the screen and finish empty for
+    // most readers (crash review 2026-09-23).
     val picked = OverlayCardStore.cardForSlot(ctx, wanted)?.takeIf { it.kind == "verse" }
+      ?: BootGreeting.cardFor(ctx, wanted)
       ?: OverlayCardStore.cardForSlot(ctx, other)?.takeIf { it.kind == "verse" }
+      ?: BootGreeting.cardFor(ctx, other)
     if (picked == null) { finish(); return }
     card = picked
 

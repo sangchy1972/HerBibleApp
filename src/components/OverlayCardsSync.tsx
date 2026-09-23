@@ -239,6 +239,7 @@ export default function OverlayCardsSync() {
       channelId: NOTIFEE_CHANNEL,
       channelName: t('notif.channel.name'),
       deepLink: 'herbible://verse-of-day?src=boot',
+      ctaLabel: t('widget.amen'),
       morning: seg('morning'),
       evening: seg('evening'),
     };

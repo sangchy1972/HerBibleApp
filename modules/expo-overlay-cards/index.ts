@@ -111,6 +111,8 @@ export interface BootGreetingPayload {
   channelId: string;
   channelName: string;
   deepLink: string;
+  /** The pill label when this content backs the full-screen reminder. */
+  ctaLabel: string;
   morning?: { title: string; body: string; imagePath: string };
   evening?: { title: string; body: string; imagePath: string };
 }

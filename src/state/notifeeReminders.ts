@@ -227,6 +227,14 @@ function noteScheduleFailure(id: string, e: unknown): void {
 // schedule after a fast cancel (mirrors the expo completeStreakChain pattern).
 let chain: Promise<void> = Promise.resolve();
 
+/** Resolves once every sync queued so far has finished (or failed). The
+ *  headless re-bake awaits this so Notifee keeps the background task alive
+ *  until the triggers are really re-created — a cancel-then-recreate chain cut
+ *  short by process death would leave reminders silently missing. */
+export function whenNotifeeIdle(): Promise<void> {
+  return chain.then(() => undefined, () => undefined);
+}
+
 async function scheduleOne(slot: RichSlot, hour: number, minute: number, enabled: boolean, granted: boolean, lang: UILanguageCode, exact: boolean): Promise<void> {
   try { await notifee.cancelTriggerNotification(NOTIFEE_IDS[slot]); } catch { /* none pending */ }
   if (!enabled || !granted) return;

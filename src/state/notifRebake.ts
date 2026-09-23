@@ -22,19 +22,32 @@ function asLang(raw: string | null): UILanguageCode {
   return UI_LANGUAGES.some(l => l.code === raw) ? (raw as UILanguageCode) : 'en';
 }
 
-/** True when a re-bake ran. Never throws — a refresh is not worth a headless crash. */
-export async function rebakeRemindersIfStale(now: Date = new Date()): Promise<boolean> {
-  try {
-    const today = localYmd(now);
-    if ((await AsyncStorage.getItem(STAMP_KEY)) === today) return false;
-    await AsyncStorage.setItem(STAMP_KEY, today);
-    const [rawSettings, rawLang] = await Promise.all([
-      AsyncStorage.getItem(SETTINGS_KEY),
-      AsyncStorage.getItem(LANG_KEY),
-    ]);
-    syncRichReminders(hydrateFromStorage(rawSettings), asLang(rawLang));
-    return true;
-  } catch {
-    return false;
-  }
+// One re-bake at a time: two deliveries landing together (a Doze batch) share
+// the same run instead of queueing a second full cancel-and-recreate pass.
+let inflight: Promise<boolean> | null = null;
+
+/** True when a re-bake ran. Never throws — a refresh is not worth a headless
+ *  crash. Resolves only after the triggers are re-created, and the day stamp
+ *  is written AFTER that, so a run cut short by process death is retried by
+ *  the next delivery instead of being counted as done. */
+export function rebakeRemindersIfStale(now: Date = new Date()): Promise<boolean> {
+  if (inflight) return inflight;
+  inflight = (async () => {
+    try {
+      const today = localYmd(now);
+      if ((await AsyncStorage.getItem(STAMP_KEY)) === today) return false;
+      const [rawSettings, rawLang] = await Promise.all([
+        AsyncStorage.getItem(SETTINGS_KEY),
+        AsyncStorage.getItem(LANG_KEY),
+      ]);
+      await syncRichReminders(hydrateFromStorage(rawSettings), asLang(rawLang));
+      await AsyncStorage.setItem(STAMP_KEY, today);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      inflight = null;
+    }
+  })();
+  return inflight;
 }

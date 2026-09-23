@@ -65,8 +65,11 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
       // you for N hours" reads it), and once a day re-bake tomorrow's
       // content so a reader who never opens the app still gets a new verse.
       ensureOverlayService();
-      void stampDelivered();
-      void rebakeRemindersIfStale();
+      await stampDelivered();
+      // Awaited on purpose: Notifee keeps this headless task alive (60 s
+      // budget) only as long as the returned promise is pending, and the
+      // re-bake cancels triggers before re-creating them.
+      await rebakeRemindersIfStale();
       return;
     }
     if (type === EventType.PRESS || type === EventType.ACTION_PRESS) {

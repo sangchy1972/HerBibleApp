@@ -1493,8 +1493,9 @@ Four pieces, all local, all policy-safe except where marked:
   carry `android.fullScreenAction` → on a LOCKED or idle phone Android
   launches the Activity over the keyguard with the screen turned on (call
   style); in use, the OS shows the heads-up banner instead. Content = the
-  mirrored verse card from `OverlayCardStore` for the current half-day (so
-  it only appears once OverlayCardsSync has written a card); tap → deep link
+  overlay verse card when she has "Appear on top", else the boot-greeting
+  mirror (`BootGreeting.cardFor`) that every reminders-on reader has — the
+  Activity finishes silently only when neither exists yet; tap → deep link
   through `requestDismissKeyguard`; ✕ / 45 s / leaving the screen → finish.
   `USE_FULL_SCREEN_INTENT` is declared in the module manifest. **Android 14+
   honours it only after the user's own "Full-screen notifications" toggle**
@@ -1507,7 +1508,8 @@ Four pieces, all local, all policy-safe except where marked:
   timeout, `herbible://verse-of-day?src=boot`). Content comes from
   `setBootGreeting` (OverlayCardsSync, whenever a reminder is on + permission
   granted; cleared otherwise) — independent of the overlay-card switch. It
-  needs POST_NOTIFICATIONS at fire time and simply does nothing without it.
+  needs POST_NOTIFICATIONS at fire time and simply does nothing without it,
+  and stays quiet before 07:00 (a 03:00 restart must not buzz).
   Notifee re-arms only FUTURE triggers after a reboot; anything due while the
   phone was off is gone — this is what fills that gap.
 - **Delivery health** (`state/notifDelivery.ts`): every Notifee DELIVERED
@@ -1519,8 +1521,11 @@ Four pieces, all local, all policy-safe except where marked:
 - **Headless re-bake** (`state/notifRebake.ts`): the first delivery of each
   local day re-runs `syncRichReminders` from the persisted settings + UI
   language, so a reader who never opens the app still gets a new verse
-  daily. The day stamp is written BEFORE the syncs so a re-scheduled trigger
-  can never re-enter the same day.
+  daily. The handler AWAITS the sync (Notifee's 60 s headless budget keeps
+  the process alive only while the promise is pending — the chain cancels
+  triggers before re-creating them) and writes the day stamp AFTER it, so a
+  run cut short is retried by the next delivery; one in-flight run is shared
+  by deliveries that land together.
 The owner's test phone is a Samsung Ultra on Android 16: no autostart gate
 (boot receivers run), but "Sleeping apps" can still silence us — the
 reliability card's Samsung line is the route.

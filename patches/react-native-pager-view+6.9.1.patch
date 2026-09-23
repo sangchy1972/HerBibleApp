@@ -1,5 +1,5 @@
 diff --git a/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm b/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm
-index 067f92e..c69911a 100644
+index 067f92e..e5049f1 100644
 --- a/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm
 +++ b/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm
 @@ -93,13 +93,43 @@ - (void)mountChildComponentView:(UIView<RCTComponentViewProtocol> *)childCompone
@@ -48,7 +48,16 @@ index 067f92e..c69911a 100644
          [self goTo:maxPage animated:NO];
      }
  }
-@@ -224,24 +254,37 @@ - (void)setPagerViewControllers:(NSInteger)index
+@@ -202,6 +232,8 @@ - (void)goTo:(NSInteger)index animated:(BOOL)animated {
+     
+     
+     if (numberOfPages == 0 || index < 0 || index > numberOfPages - 1) {
++        // HerBible patch: an out-of-range target must not leave swiping disabled.
++        [self enableSwipe];
+         return;
+     }
+     
+@@ -224,24 +256,37 @@ - (void)setPagerViewControllers:(NSInteger)index
          return;
      }
    
@@ -101,7 +110,54 @@ index 067f92e..c69911a 100644
  }
  
  
-@@ -383,6 +426,14 @@ - (void)pageViewController:(UIPageViewController *)pageViewController
+@@ -270,12 +315,22 @@ - (UIViewController *)currentlyDisplayed {
+ #pragma mark - UIScrollViewDelegate
+ 
+ - (void)scrollViewWillBeginDragging:(UIScrollView *)scrollView {
++    // HerBible patch: RN resets _eventEmitter in prepareForRecycle while the
++    // queuing scroll view still has us as delegate — never dereference null.
++    if (_eventEmitter == nullptr) {
++        return;
++    }
+     const auto strongEventEmitter = *std::dynamic_pointer_cast<const RNCViewPagerEventEmitter>(_eventEmitter);
+     strongEventEmitter.onPageScrollStateChanged(RNCViewPagerEventEmitter::OnPageScrollStateChanged{.pageScrollState =  RNCViewPagerEventEmitter::OnPageScrollStateChangedPageScrollState::Dragging });
+ }
+ 
+ - (void)scrollViewWillEndDragging:(UIScrollView *)scrollView withVelocity:(CGPoint)velocity targetContentOffset:(inout CGPoint *)targetContentOffset {
+     
++    // HerBible patch: RN resets _eventEmitter in prepareForRecycle while the
++    // queuing scroll view still has us as delegate — never dereference null.
++    if (_eventEmitter == nullptr) {
++        return;
++    }
+     const auto strongEventEmitter = *std::dynamic_pointer_cast<const RNCViewPagerEventEmitter>(_eventEmitter);
+     strongEventEmitter.onPageScrollStateChanged(RNCViewPagerEventEmitter::OnPageScrollStateChanged{.pageScrollState =  RNCViewPagerEventEmitter::OnPageScrollStateChangedPageScrollState::Settling });
+     
+@@ -298,6 +353,11 @@ - (void)scrollViewWillEndDragging:(UIScrollView *)scrollView withVelocity:(CGPoi
+ }
+ 
+ - (void)scrollViewDidEndDecelerating:(UIScrollView *)scrollView {
++    // HerBible patch: RN resets _eventEmitter in prepareForRecycle while the
++    // queuing scroll view still has us as delegate — never dereference null.
++    if (_eventEmitter == nullptr) {
++        return;
++    }
+     const auto strongEventEmitter = *std::dynamic_pointer_cast<const RNCViewPagerEventEmitter>(_eventEmitter);
+     strongEventEmitter.onPageScrollStateChanged(RNCViewPagerEventEmitter::OnPageScrollStateChanged{.pageScrollState =  RNCViewPagerEventEmitter::OnPageScrollStateChangedPageScrollState::Idle });
+ }
+@@ -360,6 +420,11 @@ - (void)scrollViewDidScroll:(UIScrollView *)scrollView {
+     
+     float interpolatedOffset = absoluteOffset * labs(_destinationIndex - _currentIndex);
+     
++    // HerBible patch: RN resets _eventEmitter in prepareForRecycle while the
++    // queuing scroll view still has us as delegate — never dereference null.
++    if (_eventEmitter == nullptr) {
++        return;
++    }
+     const auto strongEventEmitter = *std::dynamic_pointer_cast<const RNCViewPagerEventEmitter>(_eventEmitter);
+     int eventPosition = (int) position;
+     strongEventEmitter.onPageScroll(RNCViewPagerEventEmitter::OnPageScroll{.position =  static_cast<double>(eventPosition), .offset = interpolatedOffset});
+@@ -383,6 +448,14 @@ - (void)pageViewController:(UIPageViewController *)pageViewController
      if (completed) {
          UIViewController* currentVC = [self currentlyDisplayed];
          NSUInteger currentIndex = [_nativeChildrenViewControllers indexOfObject:currentVC];

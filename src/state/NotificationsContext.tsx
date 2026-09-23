@@ -8,7 +8,7 @@ import { logEvent, setUserProps } from '../services/firebase';
 import { usePrayer } from './PrayerContext';
 import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 import { NOTIF_IDS, SLOTS, pickDailyVariant, type NotifKey } from './reminderContent';
-import { syncNotifeeReminders, syncNotifeeExtras, syncHourlyVerseBanner, clearDeliveredBanners } from './notifeeReminders';
+import { syncNotifeeReminders, syncNotifeeExtras, syncHourlyVerseBanner, clearDeliveredBanners, whenNotifeeIdle } from './notifeeReminders';
 
 // ─── Public types ─────────────────────────────────────────────────────────
 
@@ -163,8 +163,10 @@ async function notifPermissionGranted(): Promise<boolean> {
 
 // (Re)schedule the rich Notifee morning/night reminders to match settings.
 // Reads permission first (Notifee never prompts — prompting stays on expo).
-export function syncRichReminders(settings: NotifMap, lang: UILanguageCode): void {
-  notifPermissionGranted().then(granted => {
+// Returns once the Notifee chain has drained — callers in the React tree
+// ignore it; the headless re-bake (state/notifRebake) awaits it.
+export function syncRichReminders(settings: NotifMap, lang: UILanguageCode): Promise<void> {
+  return notifPermissionGranted().then(granted => {
     syncNotifeeReminders(
       {
         morning: { hour: settings.morning.hour, minute: settings.morning.minute, enabled: settings.morning.enabled },
@@ -181,7 +183,7 @@ export function syncRichReminders(settings: NotifMap, lang: UILanguageCode): voi
     // I open my phone" experience, showing the day's verse. Single non-stacking
     // stream (auto-timeout on Android, grouped on iOS).
     syncHourlyVerseBanner(granted, lang);
-  }).catch(() => {});
+  }).then(() => whenNotifeeIdle()).catch(() => {});
 }
 
 // ─── Always-on "Other notifications" (no user toggle / time picker) ─────────

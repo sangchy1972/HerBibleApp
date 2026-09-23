@@ -34,11 +34,33 @@ object BootGreeting {
     OverlayCardStore.prefs(ctx).edit().remove(KEY).apply()
   }
 
+  /** The mirrored verse as a card, so the full-screen reminder has content for
+   *  every reader with reminders on — the overlay store only exists once she
+   *  has granted "Appear on top", which most never do. Null when nothing was
+   *  mirrored yet (first launch before the sync ran). */
+  fun cardFor(ctx: Context, slot: String): OverlayCard? = try {
+    val raw = OverlayCardStore.prefs(ctx).getString(KEY, null)
+    val root = if (raw == null) null else JSONObject(raw)
+    val seg = root?.optJSONObject(slot)
+    if (seg == null || (seg.optString("body", "").isEmpty() && seg.optString("title", "").isEmpty())) null
+    else OverlayCard(
+      slot = slot, hour = 0, minute = 0, kind = "verse",
+      deepLink = root.optString("deepLink", "herbible://verse-of-day?src=boot"),
+      verseText = seg.optString("body", ""), verseRef = seg.optString("title", ""),
+      ctaLabel = root.optString("ctaLabel", "Amen"), imagePath = seg.optString("imagePath", ""),
+      badge = "", question = "", options = emptyList(), linkYes = "", linkNo = "",
+    )
+  } catch (e: Throwable) { null }
+
   fun post(ctx: Context, reason: String) {
     try {
       val raw = OverlayCardStore.prefs(ctx).getString(KEY, null) ?: return
       val root = JSONObject(raw)
-      val am = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 16
+      val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+      // Quiet hours: a phone that restarts at 03:00 must not buzz (the channel
+      // is HIGH importance). The morning slot fires on its own at her time.
+      if (hour < 7) return
+      val am = hour < 16
       val seg = root.optJSONObject(if (am) "morning" else "evening")
         ?: root.optJSONObject(if (am) "evening" else "morning")
         ?: return
@@ -79,7 +101,8 @@ object BootGreeting {
         .setColor(0xFFE63F69.toInt())
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) b.setTimeoutAfter(TIMEOUT_MS)
 
-      val bmp: Bitmap? = OverlayCardWindowController.decodeSampled(seg.optString("imagePath", ""), 1024)
+      // 512 wide is plenty for a tray picture and actually halves 1080-px art.
+      val bmp: Bitmap? = OverlayCardWindowController.decodeSampled(seg.optString("imagePath", ""), 512)
       if (bmp != null) {
         b.setLargeIcon(bmp)
         b.setStyle(Notification.BigPictureStyle().bigPicture(bmp).setSummaryText(body))

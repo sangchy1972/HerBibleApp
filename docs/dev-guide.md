@@ -1484,6 +1484,47 @@ she picks the phone up." Diagnosis and the rules that came out of it:
   Owner 2026-09-16: every permission in the manifest has passed Play's
   declaration forms — use them without hedging.
 
+### Local reminders 2.0 (owner 2026-09-23: "系统的 notification 弹窗还是不够猛烈…开机根本看不到提醒")
+
+Four pieces, all local, all policy-safe except where marked:
+- **Hourly verse banner** — 15/day (see above).
+- **Full-screen reminder** (`FullScreenReminderActivity`, native, in the
+  overlay-cards module): the two prayer reminders + the 10:00 / 21:00 verses
+  carry `android.fullScreenAction` → on a LOCKED or idle phone Android
+  launches the Activity over the keyguard with the screen turned on (call
+  style); in use, the OS shows the heads-up banner instead. Content = the
+  mirrored verse card from `OverlayCardStore` for the current half-day (so
+  it only appears once OverlayCardsSync has written a card); tap → deep link
+  through `requestDismissKeyguard`; ✕ / 45 s / leaving the screen → finish.
+  `USE_FULL_SCREEN_INTENT` is declared in the module manifest. **Android 14+
+  honours it only after the user's own "Full-screen notifications" toggle**
+  (`canUseFullScreenIntent` / `openFullScreenIntentSettings`; the
+  Notifications screen banner leads there). **Play: the full-screen-intent
+  declaration form is the owner's** — he chose this knowing (2026-09-23).
+  Never put it on the hourly stream. `previewFullScreenReminder(slot)` demos it.
+- **Boot greeting** (`BootGreeting.kt`): `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`
+  post today's verse natively (big picture when the art is cached, 3 h
+  timeout, `herbible://verse-of-day?src=boot`). Content comes from
+  `setBootGreeting` (OverlayCardsSync, whenever a reminder is on + permission
+  granted; cleared otherwise) — independent of the overlay-card switch. It
+  needs POST_NOTIFICATIONS at fire time and simply does nothing without it.
+  Notifee re-arms only FUTURE triggers after a reboot; anything due while the
+  phone was off is gone — this is what fills that gap.
+- **Delivery health** (`state/notifDelivery.ts`): every Notifee DELIVERED
+  event (foreground handler + headless handler in `index.ts`) stamps
+  `notif:lastDeliveredAt:v1`. After **30 h** of silence with reminders on, the
+  Notifications screen's reliability card turns rose, leads with the hour
+  count and adds the Samsung (Sleeping apps) or Xiaomi (Autostart) steps
+  (`Platform.constants.Manufacturer`). No stamp yet = no verdict.
+- **Headless re-bake** (`state/notifRebake.ts`): the first delivery of each
+  local day re-runs `syncRichReminders` from the persisted settings + UI
+  language, so a reader who never opens the app still gets a new verse
+  daily. The day stamp is written BEFORE the syncs so a re-scheduled trigger
+  can never re-enter the same day.
+The owner's test phone is a Samsung Ultra on Android 16: no autostart gate
+(boot receivers run), but "Sleeping apps" can still silence us — the
+reliability card's Samsung line is the route.
+
 ### Overlay cards (Android) — `modules/expo-overlay-cards`
 Daily popups drawn OVER the launcher / other apps, styled after the competitor
 screenshots the owner supplied (owner verified the policy question himself,

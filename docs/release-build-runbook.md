@@ -149,6 +149,11 @@ npm run submit:ios
 
 ## 5. 上架资料
 
+- **Play 声明表（1.7.1 起新增）**：`USE_FULL_SCREEN_INTENT`（锁屏全屏提醒，owner 2026-09-23 拍板）。
+  Android 14+ 用户还要在系统「全屏通知」开关里自己打开，App 内通知页有引导横幅。
+- **patch-package**：`patches/react-native-pager-view+6.9.1.patch` 修 iOS 1.7.0 的翻页崩溃
+  （Crashlytics 5644a0ad）。升级该库时先看上游是否已守卫 `unmountChildComponentView`，
+  否则把补丁挪到新版本号上；`postinstall` 会在 EAS 上自动应用。
 - **release notes**：`docs/release-notes-this-version.md`，7 语种，每条 **≤430 字符**（本地按 UTF-16 长度、含换行计）。
   上限名义上是 500，但 1.6.4 的 491–495 字在 owner 的控制台里显示超限（2026-09-19），
   所以只用到 430；写文案的脚本要断言这个数并把每条的字数一起交给 owner。

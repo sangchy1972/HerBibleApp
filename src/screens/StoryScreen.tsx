@@ -15,6 +15,7 @@ import { maybeShowInterstitial } from '../services/ads';
 import type { RootStackScreenProps } from '../navigation/types';
 import ContentFadeIn from '../components/shared/ContentFadeIn';
 import StoryDoneSheet from '../components/story/StoryDoneSheet';
+import { parseMarkdownLite } from '../services/falseFriends';
 
 // The story reader (dev-guide §11d): title, "Story n · m min read", the
 // paragraphs, the scripture block at the turn (after `verseAfter`, reference
@@ -104,7 +105,14 @@ export default function StoryScreen({ navigation, route }: RootStackScreenProps<
             </Text>
             {article.paragraphs.map(p => (
               <React.Fragment key={p.id}>
-                <Text style={styles.para} maxFontSizeMultiplier={1.3}>{p.text}</Text>
+                {/* Writers mark the insight with **bold** (2-3 per piece, never
+                    on the story itself — schema devotional-weekly-v2-bold);
+                    the same lite parser the False Friends cards use. */}
+                <Text style={styles.para} maxFontSizeMultiplier={1.3}>
+                  {parseMarkdownLite(p.text).map((r, k) => (
+                    <Text key={k} style={[r.b && styles.paraBold, r.i && styles.paraItalic]}>{r.text}</Text>
+                  ))}
+                </Text>
                 {p.id === article.verseAfter && (
                   <View style={styles.verseBlock}>
                     <TouchableOpacity onPress={openVerse} hitSlop={6} accessibilityRole="button" style={styles.refRow}>
@@ -141,10 +149,13 @@ const styles = StyleSheet.create({
   headerBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   eyebrow: { flex: 1, textAlign: 'center', fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.8, color: ROSE },
   body: { flex: 1 },
-  scroll: { paddingHorizontal: P, paddingTop: 10 },
+  // Owner 2026-09-23: +5 pt each side over the screen gutter.
+  scroll: { paddingHorizontal: P + 5, paddingTop: 10 },
   title: { fontSize: 28, lineHeight: 36, fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT },
   meta: { fontSize: 15, fontFamily: FONTS.lato, color: TXTSUB, letterSpacing: 0.2, marginTop: 8, marginBottom: 22 },
   para: { fontSize: 18.5, lineHeight: 30, fontFamily: FONTS.lato, color: TXT, marginBottom: 18 },
+  paraBold: { fontFamily: FONTS.latoBold, fontWeight: '700' },
+  paraItalic: { fontStyle: 'italic' },
   verseBlock: { backgroundColor: INK_06, borderRadius: CARD_RADIUS, padding: 18, marginBottom: 22, marginTop: 4 },
   refRow: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginBottom: 8 },
   ref: { fontSize: 14, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.8, color: ROSE },

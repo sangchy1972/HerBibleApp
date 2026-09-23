@@ -98,7 +98,7 @@ const normalize = (s) => String(s).replace(/[\s　]+/g, ' ').replace(/[“”"«
 
 // ── inputs ───────────────────────────────────────────────────────────────────
 const pack = json(BATCH);
-if (!/^devotional-weekly-v\d+$/.test(String(pack.schema))) fail(`unrecognised schema ${pack.schema}`);
+if (!/^devotional-weekly-v\d+(-[a-z]+)?$/.test(String(pack.schema))) fail(`unrecognised schema ${pack.schema}`);
 const meta = META ? json(META) : {};
 const published = PUBLISHED && existsSync(PUBLISHED) ? json(PUBLISHED) : { v: 1, pieces: [] };
 const pieces = [...(published.pieces ?? [])];

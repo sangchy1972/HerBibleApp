@@ -15,7 +15,7 @@ import {
   isStoryIndex, isStoryArticle, cachedStoryIndex, refreshStoryIndex, loadStoryArticle, __resetStoriesForTest,
 } from '../src/services/storiesService';
 import { STORIES_BUNDLED_INDEX, STORIES_BUNDLED_ARTICLES } from '../src/constants/storiesBundled';
-import type { StoryIndex } from '../src/constants/stories';
+import { STORIES_CDN_BASE, type StoryIndex } from '../src/constants/stories';
 
 type Stub = typeof AsyncStorage & { __store: Map<string, string> };
 const store = (AsyncStorage as Stub).__store;
@@ -61,15 +61,15 @@ describe('guards', () => {
 describe('the index', () => {
   it('starts from the bundled floor and only ever grows', async () => {
     expect((await cachedStoryIndex()).count).toBe(STORIES_BUNDLED_INDEX.count);
-    responses.set('https://verses.everlandapps.com/stories/v1/index.json', indexOf(1));   // a stale edge
+    responses.set(`${STORIES_CDN_BASE}/index.json`, indexOf(1));   // a stale edge
     expect((await refreshStoryIndex('2026-09-19', true)).count).toBe(STORIES_BUNDLED_INDEX.count);
-    responses.set('https://verses.everlandapps.com/stories/v1/index.json', indexOf(12));
+    responses.set(`${STORIES_CDN_BASE}/index.json`, indexOf(12));
     expect((await refreshStoryIndex('2026-09-19', true)).count).toBe(12);
     __resetStoriesForTest();
     expect((await cachedStoryIndex()).count).toBe(12);                                   // stored copy survives a restart
   });
   it('fetches at most once per local day', async () => {
-    responses.set('https://verses.everlandapps.com/stories/v1/index.json', indexOf(12));
+    responses.set(`${STORIES_CDN_BASE}/index.json`, indexOf(12));
     await refreshStoryIndex('2026-09-19');
     await refreshStoryIndex('2026-09-19');
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -89,11 +89,11 @@ describe('articles', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
   it('a later story comes from the CDN, is cached, and falls back to English when its language is missing', async () => {
-    responses.set('https://verses.everlandapps.com/stories/v1/de/w09-01-x.json', article('de', 'w09-01-x'));
+    responses.set(`${STORIES_CDN_BASE}/de/w09-01-x.json`, article('de', 'w09-01-x'));
     expect((await loadStoryArticle('de', 'w09-01-x')).lang).toBe('de');
     responses.clear();
     expect((await loadStoryArticle('de', 'w09-01-x')).lang).toBe('de');                 // the stored copy
-    responses.set('https://verses.everlandapps.com/stories/v1/en/w09-02-y.json', article('en', 'w09-02-y'));
+    responses.set(`${STORIES_CDN_BASE}/en/w09-02-y.json`, article('en', 'w09-02-y'));
     expect((await loadStoryArticle('pt', 'w09-02-y')).lang).toBe('en');
     expect(logEvent).toHaveBeenCalledWith('story_lang_fallback', { id: 'w09-02-y', lang: 'pt' });
     await expect(loadStoryArticle('pt', 'w09-03-z')).rejects.toThrow();

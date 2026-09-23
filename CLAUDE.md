@@ -113,7 +113,8 @@ runbook says WHY, which is the part that stops the mistake recurring.
   `herbible-verses-7languages` → `verses.everlandapps.com` (daily verses at `/v4/`,
   corpus mirror at `/corpus/<commit>/`, modern Bible editions at `/editions/v1/<id>/`,
   the KJV original-language lexicon at `/lexicon/v1/`, the Her Story articles at
-  `/stories/v1/` — its `index.json` is the one same-key overwrite, purge it after each batch).
+  `/stories/v2/` (bold text, 1.7.1+) with `/stories/v1/` kept for 1.7.0 clients — each
+  version's `index.json` is the one same-key overwrite, purge it after each batch).
   `herbible-audio-7languages` →
   `audio.everlandapps.com` (audio-Bible `bible_audio_7languages/` + legacy `audio/`
   — zh still serves from legacy; narration folders deleted 2026-09-05). All are

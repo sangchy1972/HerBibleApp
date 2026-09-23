@@ -2172,8 +2172,11 @@ edition, never the pack's: the writers' clause ships only when it sits inside
 the corpus verse (`excerpt: true`), otherwise the full verse.
 
 **Content pipeline**: `node scripts/build_stories.mjs --batch <pack.json>
---meta <meta.json> --out <dir> --version 1 --bundle src/constants/storiesBundled.ts`
-(pack = the email team's `devotional-weekly-v1` JSON; meta = per-piece
+--meta <meta.json> --out <dir> --version 2 --bundle src/constants/storiesBundled.ts`
+(pack = the email team's `devotional-weekly-v1` / `-v2-bold` JSON — the
+`-bold` packs mark the insight with `**…**`, which the reader renders through
+`parseMarkdownLite` (bold = Lato 700; the pipeline passes the asterisks
+through untouched); meta = per-piece
 `intro` ×7 + `photo` until packs carry them; verse text via
 `scripts/lib/local_ref.mjs` from the corpus, `--published <previous
 index.json>` for an append-only batch). Validation is hard: id shape and
@@ -2181,11 +2184,19 @@ uniqueness, paragraph ids 1…N (10–16), `verse_after` ∈ ids, all seven
 languages with title + intro + every paragraph, the verse resolving in every
 language (a MISSING one needs an approved `verse_override`), `photo` ∈
 `LOADING_IMAGE_FILES`; warnings for lengths, photo repeats within six and
-pack-vs-corpus verse differences. Output `stories/v1/index.json` (the one
-mutable key — purge after upload) + `stories/v1/<lang>/<id>.json`
+pack-vs-corpus verse differences. Output `stories/v<N>/index.json` (the one
+mutable key — purge after upload) + `stories/v<N>/<lang>/<id>.json`
 (immutable; a correction is a NEW id). Upload:
-`scripts/upload_stories_r2.sh <out> 1` (articles resume, the index always
-re-uploads). The bundled floor (`storiesBundled.ts`, the first three pieces
+`scripts/upload_stories_r2.sh <out> <N>` (articles resume, the index always
+re-uploads). **Versions live**: `v1` = the plain text 1.7.0 reads (its
+reader prints `p.text` raw, so it must NEVER receive `**` — that is why the
+bold re-cut went to `v2` instead of overwriting), `v2` = the bold text 1.7.1
+reads (`STORIES_CDN_BASE` / `STORIES_VERSION`, which also re-keys the
+AsyncStorage cache). Delete `v1` only once no 1.7.0 client is left; until
+then both are served. The verse rule stands on every re-cut: the corpus has
+no Elberfelder / Ostervald, so DE Psalm 68:7 and FR Genesis 16:13 ship
+Luther 1912 / Segond 1910 and the German paragraph 11 stays anchored on
+Luther's "gibt" (owner 2026-09-23, "对一下比我说了算可靠"). The bundled floor (`storiesBundled.ts`, the first three pieces
 ×7 ≈ 76 KB) is the offline first paint; `storiesService` layers stored copy
 → CDN over it, refreshes the index once per local day (grow-only: a shorter
 index never removes stories), caches articles under a 2 MB `storageBudget`,

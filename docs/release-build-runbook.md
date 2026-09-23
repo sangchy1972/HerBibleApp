@@ -45,6 +45,7 @@
 | 计划封面 / 徽章 / 祷告音频 / 法律页 | `upload_*_r2.sh` | `herbible-plans-7languages` → covers.everlandapps.com |
 | 主题页 7 语种（TouchPoints） | `PREFIX=topics/vN scripts/upload_topics_r2.sh <build-out>` | `herbible-verses-7languages` → verses.everlandapps.com，`topics/v2`（1,127 个文件） |
 | KJV 原文词典 | `scripts/upload_lexicon_r2.sh <build-out> 1` | 同上，`lexicon/v1`（30,365 个对象，可续传：失败后重跑同一命令直到 `remaining after pass: 0`） |
+| 她的故事 7 语种（Her Story） | `WRANGLER_BIN="env -u CLOUDFLARE_API_TOKEN -u CF_API_TOKEN -u CLOUDFLARE_API_KEY npx --yes wrangler@latest" scripts/upload_stories_r2.sh <build-out> 2` | 同上，`stories/v2`（1.7.1 起，加粗文本；`v1` 给 1.7.0 保留，二者都不能删到还有旧客户端为止；每版 `index.json` 是唯一同名覆盖键，传完要 purge） |
 
 ### 🔴 wrangler 的环境变量陷阱
 

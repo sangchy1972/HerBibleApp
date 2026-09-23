@@ -7,8 +7,8 @@
 // (immutable). A shape change goes to the next /vN with STORIES_VERSION.
 import { LOADING_IMG_BASE } from './loadingImages';
 
-export const STORIES_CDN_BASE = 'https://verses.everlandapps.com/stories/v1';
-export const STORIES_VERSION = 1;
+export const STORIES_CDN_BASE = 'https://verses.everlandapps.com/stories/v2';
+export const STORIES_VERSION = 2;
 export const STORY_CADENCE_DAYS = 3;
 /** Progress key: a finished story is one PlanCompletion record under this prefix. */
 export const STORY_SLUG_PREFIX = 'story:';

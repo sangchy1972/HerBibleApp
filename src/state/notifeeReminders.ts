@@ -300,8 +300,8 @@ export function syncNotifeeExtras(granted: boolean, lang: UILanguageCode): void 
 // ── Hourly verse banner (the "keeps showing up when you open your phone") ──────
 // The notification half of "there's always something when I pick up the
 // phone" (the other half is the unlock-driven overlay card in
-// modules/expo-overlay-cards): a big-picture verse banner every two waking
-// hours, each a DAILY-repeating trigger, sitting in the tray between fires so
+// modules/expo-overlay-cards): a big-picture verse banner every waking hour,
+// each a DAILY-repeating trigger, sitting in the tray between fires so
 // the lock screen is never empty for long — and each expiring just before the
 // next, so nothing stacks. Content = the day's VERSE (like the card).
 //
@@ -319,16 +319,19 @@ export function syncNotifeeExtras(granted: boolean, lang: UILanguageCode): void 
 // Fired at :30 past the hour so it never coincides with the :00 fixed reminders.
 const HOURLY_CHANNEL = 'her-bible.verse.hourly';
 const HOURLY_THREAD = 'her-bible.verse.hourly';
-// EVERY TWO HOURS, not every hour (per user 2026-07-13). The first cut of this
-// fired 08:30–22:30 hourly = 15 banners a day. On a real device that reads as
-// harassment, and the damage was worse than the count: each banner carried the
-// DAY's verse, of which there are only two (morning + evening segment), so the
-// tray filled with seven identical copies of the same sentence. Both halves are
-// fixed here — 8 banners instead of 15, and each one pulls a DIFFERENT verse
-// (see bannerVerseForSlot).
-const HOURLY_HOURS = [8, 10, 12, 14, 16, 18, 20, 22];   // :30 past each → 8/day
+// EVERY HOUR, 08:30–22:30 = 15 banners a day (owner 2026-09-23: "改为每 1 小时
+// 提醒一次"). History, because this has flipped once already: the first cut was
+// hourly, the owner cut it to two-hourly on 2026-07-13 — not for the count
+// alone but because every banner carried the DAY's verse, so the tray was
+// seven copies of one sentence. That half is gone for good (each slot pulls a
+// DIFFERENT verse — bannerVerseForSlot walks the library by slot index, 15
+// slots stay distinct while a segment pool has ≥ 15 verses), so the density
+// is now purely his call. On Android at most ONE banner is ever in the tray
+// (timeoutAfter below); on iOS they collapse into one thread and are cleared
+// on the next foreground (clearDeliveredBanners).
+const HOURLY_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];   // :30 past each → 15/day
 const HOURLY_MINUTE = 30;       // :30 → never collides with the :00 fixed slots
-const HOURLY_TIMEOUT_MS = 115 * 60_000;   // Android: auto-clear just before the next one
+const HOURLY_TIMEOUT_MS = 55 * 60_000;    // Android: auto-clear just before the next one
 
 async function ensureHourlyChannel(lang: UILanguageCode): Promise<void> {
   if (Platform.OS !== 'android') return;

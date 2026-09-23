@@ -1464,8 +1464,11 @@ she picks the phone up." Diagnosis and the rules that came out of it:
   take a full-screen-intent activity (`USE_FULL_SCREEN_INTENT`, alarm/call apps
   only from Android 14, Play-reviewed) — not pursued.
 - **"Always something there when she picks it up" = two halves.** Notification
-  half: the two-hourly verse banner (08:30–22:30, each expiring just before the
-  next — `HOURLY_TIMEOUT_MS`), so the tray is never empty for long even though
+  half: the HOURLY verse banner (15/day, 08:30–22:30 at :30, each expiring just
+  before the next — `HOURLY_TIMEOUT_MS` 55 min; it was two-hourly from
+  2026-07-13 until the owner's 2026-09-23 "改为每 1 小时" — the duplicate-verse
+  problem that drove the cut is gone, so density is his call alone), so the
+  tray is never empty for long even though
   the two fixed reminders time out after 3 h (`FIXED_TIMEOUT_MS`, kept: they must
   not pile up). Overlay half: the unlock-driven card.
 - **Keep the unlock listener alive** (it is a foreground service OEM battery

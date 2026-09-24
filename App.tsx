@@ -92,6 +92,7 @@ import OverlayCardsSync from './src/components/OverlayCardsSync';
 import StreakDailyHost from './src/components/StreakDailyHost';
 import ResumeRitualHost from './src/components/ResumeRitualHost';
 import RemoveAdsPromptHost from './src/components/RemoveAdsPromptHost';
+import AccountSwitchHost from './src/components/AccountSwitchHost';
 import FirstRunTourHost from './src/components/FirstRunTourHost';
 import AudioMiniHost from './src/components/AudioMiniHost';
 import DeepLinkHandler from './src/navigation/DeepLinkHandler';
@@ -433,6 +434,11 @@ export default function App() {
                                               frequency-capped). Inside the nav so
                                               SignInSheet's legal links work. */}
                                           <LoginPromptHost />
+                                          {/* Sign-in as a different account than
+                                              the one last restored here: asks
+                                              whether this phone's progress joins
+                                              the new account (owner 2026-09-24). */}
+                                          <AccountSwitchHost />
                                           {/* Daily mood check-in bottom sheet.
                                               Self-triggers once/day off the
                                               MoodCheckInProvider flag; renders

@@ -1465,6 +1465,11 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   // screen she left, with no way to know it worked.
   'signIn.email.sent.spamHint':    { en: "Can't find it? Check your spam or promotions folder.", context: 'Small hint under the "check your email" body. Magic-link mail lands in spam often enough that not saying this costs sign-ups.' },
   'signIn.email.verifying':        { en: 'Signing you in…', context: 'Shown while the tapped magic link is being redeemed. Brief.' },
+  'accountSwitch.title': { en: 'Progress from another account is on this phone', context: 'Title of the alert shown when she signs in with a different account than the one whose progress was last restored on this phone. Neutral, not alarming.' },
+  'accountSwitch.body': { en: 'Prayers, notes and progress from the account you used before are saved on this phone. Add them to this account, or use only this account\'s own saved copy?', context: 'Body of that alert. Two choices follow: merge this phone\'s progress into the new account, or start from the new account\'s cloud copy (which may be empty).' },
+  'accountSwitch.merge': { en: 'Add to this account', context: 'Alert button: merge this phone\'s local progress into the account she just signed in with.' },
+  'accountSwitch.fresh': { en: 'Use this account\'s copy', context: 'Alert button: discard this phone\'s local progress and use only what the signed-in account has saved in the cloud.' },
+  'accountSwitch.offline': { en: 'Couldn\'t reach your saved copy. Check your connection — we\'ll ask again next time.', context: 'Alert body when resolving the account switch failed (offline). The question is asked again at the next launch.' },
   'signIn.email.linkFailed.title': { en: "That link didn't work", context: 'Title when redeeming the magic link failed — usually expired, already used, or opened on a different device. Not her fault; do not blame her.' },
   'signIn.email.linkFailed.body':  { en: 'Sign-in links expire, and each one only works once. Send yourself a fresh one and it will go through.', context: 'Body under signIn.email.linkFailed.title. Explains why without jargon and says what to do.' },
   'signIn.email.linkFailed.retry': { en: 'Send a new link', context: 'Button that returns to the email-entry form to request another link.' },

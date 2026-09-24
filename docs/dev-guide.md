@@ -365,6 +365,17 @@ always `blur()` first if any state mirrors "the keyboard is up".
 
 ---
 
+### Saving a card to the gallery (2026-09-24)
+
+`saveToLibraryAsync` needs **WRITE_EXTERNAL_STORAGE on Android 10–12** (API 29–32:
+`requireSystemPermissions()` in expo-media-library) — from e09bee5 (2026-07-18)
+to 2026-09-24 the permission was in `blockedPermissions`, so every "Save" on those
+versions threw, invisibly on the Android 13+ phones we test on. Now:
+`plugins/withWriteStorageMaxSdk.js` declares it with `maxSdkVersion="32"`, and
+`services/cardShare.ensureGalleryWriteAccess()` asks write-only right before a
+save on API < 33 (`showGalleryDenied` offers Settings). READ_* stay blocked —
+Play's Photo & Video policy. iOS is untouched (add-only Photos prompt).
+
 ## 4. Prompt / nudge system
 
 **Files** — `src/state/nudgePriority.ts` (pure rules + arbiter),
@@ -859,6 +870,14 @@ BillingClient and binding to the Play Store service. On a slow device that blew 
 ---
 
 ## 6. Quiz
+
+**Analytics never fire inside a state updater (review 2026-09-24).** An updater
+may be replayed (StrictMode, a rebase) and a `logEvent` in it double-counts. The
+four that still did (`quiz_set_start`, `quiz_retry_round`,
+`quiz_session_dropped_bank_drift`, `quiz_draw_earned`) now stage by KEY into
+`stagedEvents` (idempotent — a replay overwrites the same entry) and a drain
+effect keyed on `[session, cards]` sends each once the state it describes has
+committed; `card_collect` / `card_like` log outside their updaters.
 
 **Files** — `src/screens/QuizChallengeScreen.tsx` (the full screen),
 `src/components/home/QuizChallengeCard.tsx` (the preview card),
@@ -2028,6 +2047,20 @@ that is not `{ verses: [] }` (and drops such a cached copy) — every consumer
 maps `verses` in render.
 
 ## 10d. Cloud backup — what syncs (audit 2026-09-24)
+
+**Account switch asks her (owner 2026-09-24).** `restoreDecision(latchedUid, uid)`:
+same uid → upload; never restored here → first sign-in merges this phone into the
+account (unchanged); a DIFFERENT uid → the sign-in is parked (`pendingSwitch`):
+no restore, no upload (`backupNow` also re-reads the latch every run so a
+backgrounding cannot race the sign-in's storage read), and `AccountSwitchHost`
+(app root, native Alert, waits out the launch overlay) asks "Add to this
+account" (`restoreAndMerge`, the old behaviour) or "Use this account's copy"
+(`restoreReplace`: every BACKUP_KEY becomes the remote value or is removed —
+`onboarding:done:v1` stays, it is about this phone — remount, then upload).
+Offline → the switch stays parked, `accountSwitch.offline`, and the next auth
+replay (every launch) asks again. `signOut` flushes a last `backupNow(true)`
+(3 s cap) first, so either answer starts from a complete copy of the previous
+account. Events: `cloud_restore_switch`, `cloud_restore_switch_resolved {mode}`.
 
 `services/progressMerge.MERGERS` is the whole list; `cloudBackup` restores
 + merges once per uid per device at sign-in (then remounts the tree) and

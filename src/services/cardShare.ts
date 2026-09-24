@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { Alert, Linking, Platform } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import * as MediaLibrary from 'expo-media-library';
 import { captureRef } from 'react-native-view-shot';
@@ -61,15 +61,47 @@ export async function shareCard(node: unknown, dialogTitle?: string): Promise<Sh
  * Requesting READ_MEDIA_IMAGES is what a naive implementation does, and Google
  * Play's Photo & Video Permissions policy rejects it as non-core for a Bible
  * app — the manifest entry is actively stripped by android.blockedPermissions
- * in app.json (there is no withRemoveMediaPermissions plugin; that name was
- * wrong). Do not add a permission request here.
+ * in app.json. Do not add a READ request here.
+ *
+ * WRITE is another matter (owner 2026-09-24): expo-media-library's
+ * saveToLibraryAsync requires WRITE_EXTERNAL_STORAGE on Android 10–12 (API
+ * 29–32) and throws PermissionsException without it — every save on those
+ * versions failed from the day the permission was stripped, invisibly on the
+ * Android 13+ phones we test on. plugins/withWriteStorageMaxSdk.js declares it
+ * capped at API 32, and ensureGalleryWriteAccess() below asks for it, write-
+ * only, right before a save on those versions. Android 13+ and iOS never see
+ * a prompt from it (iOS keeps its add-only Photos prompt).
  */
+export async function ensureGalleryWriteAccess(): Promise<boolean> {
+  if (Platform.OS !== 'android' || Number(Platform.Version) >= 33) return true;
+  try {
+    const r = await MediaLibrary.requestPermissionsAsync(true);
+    return r.granted || r.status === 'granted';
+  } catch {
+    return true;   // an odd module state: let the save itself decide, as before
+  }
+}
+
+/** The denial alert: the platform's own wording never reaches her, and the
+ *  one useful action — Settings — is one tap away. */
+export function showGalleryDenied(strings: { failTitle: string; tryAgain: string; openSettings?: string; cancel?: string }): void {
+  if (strings.openSettings) {
+    Alert.alert(strings.failTitle, strings.tryAgain, [
+      { text: strings.cancel ?? strings.tryAgain, style: 'cancel' },
+      { text: strings.openSettings, onPress: () => { Linking.openSettings().catch(() => {}); } },
+    ]);
+  } else {
+    Alert.alert(strings.failTitle, strings.tryAgain);
+  }
+}
+
 export async function saveCard(
   node: unknown,
   onOk: () => void,
-  strings: { failTitle: string; tryAgain: string },
+  strings: { failTitle: string; tryAgain: string; openSettings?: string; cancel?: string },
 ): Promise<boolean> {
   try {
+    if (!(await ensureGalleryWriteAccess())) { showGalleryDenied(strings); return false; }
     const uri = await captureCard(node);
     await MediaLibrary.saveToLibraryAsync(uri);
     onOk();

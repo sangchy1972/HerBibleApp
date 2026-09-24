@@ -50,6 +50,12 @@ ASSET_BASE = "https://covers.everlandapps.com/email"
 FIREBASE_PROJECT_ID = "herbible-d1cc7"
 # Brevo free tier: 300 sends per UTC day. The scheduler never plans past this.
 DAILY_SEND_BUDGET = "300"
+# /.well-known/assetlinks.json (routes.ts) serves 404 until this is set: the
+# SHA-256 of the Play **App signing key certificate** (Play Console → Test and
+# release → Setup → App signing), colon-separated uppercase; add the upload key
+# after a comma if internal-testing builds should verify too. Without it
+# Android 12+ opens every email link in the browser (2026-09-24 review).
+# ANDROID_CERT_SHA256 = "AA:BB:..."
 # Owner 2026-09-05: start conservative on a fresh sending domain; spec default is 3.
 WEEKLY_CAP = "2"
 # Per-invocation work caps (Workers free plan: 10 ms CPU per run).

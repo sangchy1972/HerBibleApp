@@ -208,7 +208,7 @@ function PaintingDetail({ art, onClose }: { art: QuizArtwork; onClose: () => voi
     await saveCard(
       shotRef.current,
       () => showToast(t('shareVerse.saveAlert.title')),
-      { failTitle: t('error.couldNotSave'), tryAgain: t('common.tryAgain') },
+      { failTitle: t('error.couldNotSave'), tryAgain: t('common.tryAgain'), openSettings: t('common.openSettings'), cancel: t('common.cancel') },
     );
     setBusy(false);
   };

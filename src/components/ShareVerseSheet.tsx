@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, G } from 'react-native-svg';
 import * as Sharing from 'expo-sharing';
 import * as MediaLibrary from 'expo-media-library';
+import { ensureGalleryWriteAccess, showGalleryDenied } from '../services/cardShare';
 import Constants from 'expo-constants';
 import RNShare, { Social } from 'react-native-share';
 
@@ -369,13 +370,17 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
     if (busy) return;
     setBusy(true);
     try {
+      // No READ permission, ever: saveToLibraryAsync writes through MediaStore
+      // and Google Play's Photo & Video Permissions policy rejects a broad read
+      // as non-core for a Bible app (READ_* stay in android.blockedPermissions).
+      // WRITE on Android 10–12 is the one the library insists on — asked for
+      // write-only, right here, since 2026-09-24 (services/cardShare); iOS
+      // keeps its add-only Photos prompt (NSPhotoLibraryAddUsageDescription).
+      if (!(await ensureGalleryWriteAccess())) {
+        showGalleryDenied({ failTitle: t('error.couldNotSave'), tryAgain: t('common.tryAgain'), openSettings: t('common.openSettings'), cancel: t('common.cancel') });
+        return;
+      }
       const url = await captureCard();
-      // No media permission request: saveToLibraryAsync writes the image via
-      // Android MediaStore (needs NO read permission on Android 10+) and, on iOS,
-      // triggers the add-only Photos prompt (NSPhotoLibraryAddUsageDescription).
-      // We deliberately no longer request READ_MEDIA_IMAGES — Google Play's Photo
-      // & Video Permissions policy rejects it as non-core for a Bible app (the
-      // manifest entry is stripped by android.blockedPermissions in app.json).
       await MediaLibrary.saveToLibraryAsync(url);
       showToast(t('shareVerse.saveAlert.title'));
     } catch (e) {

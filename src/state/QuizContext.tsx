@@ -182,6 +182,12 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
   const hydrated = useRef(false);
   /** Set finished by finish(), waiting for the commit effect to drain it. */
   const pendingCommit = useRef<QuizSessionV1 | null>(null);
+  // Analytics staged from inside updaters (review 2026-09-24): an updater may
+  // be replayed (StrictMode, a rebase), so a `logEvent` in it double-counts.
+  // Staging by KEY is idempotent — a replay overwrites the same entry — and
+  // the drain effect below sends each once when the state it belongs to lands.
+  const stagedEvents = useRef<Map<string, { name: string; params: Record<string, string | number> }>>(new Map());
+  const stage = (key: string, name: string, params: Record<string, string | number>) => { stagedEvents.current.set(key, { name, params }); };
 
   // ── Hydrate ───────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -306,7 +312,7 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
       if (!prev) return prev;
       const qs = questionsForSet(prev.setIndex, b);
       if (sessionAlignsWith(prev, qs.map(q => q.id))) return prev;
-      logEvent('quiz_session_dropped_bank_drift', { set_index: prev.setIndex });
+      stage(`drift:${prev.setIndex}`, 'quiz_session_dropped_bank_drift', { set_index: prev.setIndex });
       return null;
     });
   }, []);
@@ -401,7 +407,7 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
       if (lifecycle.retired) return prev;
       const qs = questionsForSet(progress.setIndex, bank);
       if (qs.length < SET_SIZE) return prev;
-      logEvent('quiz_set_start', { set_index: progress.setIndex });
+      stage(`start:${progress.setIndex}`, 'quiz_set_start', { set_index: progress.setIndex });
       return initialSession(progress.setIndex, qs.map(q => q.id), QUIZ_BANK_VERSION);
     });
   }, [bank, progress.setIndex, daily.reached, lifecycle.retired]);
@@ -458,7 +464,7 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
   const retry = useCallback(() => setSession(prev => {
     if (!prev) return prev;
     const s = startRetryRound(prev);
-    if (s !== prev) logEvent('quiz_retry_round', { set_index: prev.setIndex, round: s.round });
+    if (s !== prev) stage(`retry:${prev.setIndex}:${s.round}`, 'quiz_retry_round', { set_index: prev.setIndex, round: s.round });
     return s;
   }), []);
 
@@ -545,11 +551,19 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
     setCards(prev => {
       const next = grantDrawsThrough(prev, progress.completedSets, MYSTERY_EVERY, totalSets);
       if (next !== prev && next.pendingDraw && !prev.pendingDraw) {
-        logEvent('quiz_draw_earned', { completed_sets: progress.completedSets });
+        stage(`draw:${progress.completedSets}`, 'quiz_draw_earned', { completed_sets: progress.completedSets });
       }
       return next;
     });
   }, [progress.completedSets, totalSets]);
+
+  // Drain the staged analytics once the state they describe has committed.
+  useEffect(() => {
+    if (!stagedEvents.current.size) return;
+    const batch = [...stagedEvents.current.values()];
+    stagedEvents.current.clear();
+    for (const e of batch) logEvent(e.name, e.params);
+  }, [session, cards]);
 
   // ── Mystery cards ─────────────────────────────────────────────────────────
   const cardIds = useMemo(() => MYSTERY_CARDS.map(c => c.id), []);

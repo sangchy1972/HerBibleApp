@@ -36,6 +36,32 @@ const MIN_BACKUP_INTERVAL_MS = 60_000;
 
 let initialized = false;
 let currentUid: string | null = null;
+
+// An account switch parked for her answer (owner 2026-09-24: "ask her"). The
+// phone was last restored for another uid: until she chooses, nothing is
+// restored for the new uid and nothing local is uploaded to it — see
+// backupNow's guard and components/AccountSwitchHost.
+export type AccountSwitchMode = 'merge' | 'replace';
+let pendingSwitch: { uid: string; wasOnboardingDone: boolean } | null = null;
+const switchListeners = new Set<(p: { uid: string } | null) => void>();
+export function pendingAccountSwitch(): { uid: string } | null {
+  return pendingSwitch ? { uid: pendingSwitch.uid } : null;
+}
+export function onAccountSwitch(fn: (p: { uid: string } | null) => void): () => void {
+  switchListeners.add(fn);
+  return () => { switchListeners.delete(fn); };
+}
+function notifySwitch(): void {
+  const p = pendingAccountSwitch();
+  for (const fn of switchListeners) { try { fn(p); } catch { /* a listener must never break the auth path */ } }
+}
+
+/** What a sign-in means for this phone: the latched uid is the one whose
+ *  cloud copy was last restored here. Pure (cloudBackupDecision.test). */
+export function restoreDecision(latchedUid: string | null | undefined, uid: string): 'upload' | 'first' | 'switch' {
+  if (latchedUid === uid) return 'upload';
+  return latchedUid ? 'switch' : 'first';
+}
 let lastBackupAt = 0;
 let backupInFlight = false;
 let pendingRemount = false;
@@ -71,11 +97,16 @@ async function collectLocal(): Promise<Snapshot> {
 // Upload the current local snapshot. Throttled unless `force`. Fire-and-forget
 // safe — never throws.
 export async function backupNow(force = false): Promise<void> {
-  if (!fsMod || !currentUid) return;
+  if (!fsMod || !currentUid || pendingSwitch) return;
   const now = Date.now();
   if (backupInFlight || (!force && now - lastBackupAt < MIN_BACKUP_INTERVAL_MS)) return;
   backupInFlight = true;
   try {
+    // Never another account's data: the latch is re-read here (not only in
+    // the auth handler) so a backgrounding that races the sign-in's own
+    // storage read cannot upload what is still the previous user's progress.
+    const latched = await AsyncStorage.getItem(RESTORED_UID_KEY);
+    if (latched && latched !== currentUid) return;
     const snap = await collectLocal();
     await withTimeout(
       fsMod.setDoc(userDoc(currentUid), {
@@ -121,6 +152,44 @@ async function restoreAndMerge(uid: string, wasOnboardingDone: boolean): Promise
   void backupNow(true);
 }
 
+// The other answer to an account switch: this phone takes the new account's
+// own copy and nothing else. Every backed-up key becomes the remote value or
+// is removed — except the device's onboarding-done flag, which is about THIS
+// phone, not an account (re-running onboarding for a sign-in would be wrong).
+// Same remount-before-upload rule as the merge.
+const KEEP_ON_REPLACE = new Set(['onboarding:done:v1']);
+async function restoreReplace(uid: string, wasOnboardingDone: boolean): Promise<void> {
+  const snapDoc: any = await withTimeout(fsMod.getDoc(userDoc(uid)), 20000);
+  const exists = typeof snapDoc.exists === 'function' ? snapDoc.exists() : !!snapDoc.exists;
+  const remote: Snapshot = exists ? (JSON.parse(snapDoc.data()?.payload ?? '{}') as Snapshot) : {};
+  const local = await collectLocal();
+  const toSet = BACKUP_KEYS.filter(k => typeof remote[k] === 'string' && remote[k] !== local[k]).map(k => [k, remote[k]] as [string, string]);
+  const toRemove = BACKUP_KEYS.filter(k => typeof remote[k] !== 'string' && local[k] != null && !KEEP_ON_REPLACE.has(k));
+  if (toSet.length) await AsyncStorage.multiSet(toSet);
+  if (toRemove.length) await AsyncStorage.multiRemove(toRemove);
+  await AsyncStorage.setItem(RESTORED_UID_KEY, uid);
+  if (toSet.length || toRemove.length) requestRemount(wasOnboardingDone);
+  void backupNow(true);
+}
+
+/** Her answer to the parked switch. Resolves false when the cloud copy could
+ *  not be reached (offline) — the switch stays parked and the next auth
+ *  replay (every launch) asks again. */
+export async function resolveAccountSwitch(mode: AccountSwitchMode): Promise<boolean> {
+  const p = pendingSwitch;
+  if (!p || p.uid !== currentUid) { pendingSwitch = null; notifySwitch(); return true; }
+  try {
+    if (mode === 'merge') await restoreAndMerge(p.uid, p.wasOnboardingDone);
+    else await restoreReplace(p.uid, p.wasOnboardingDone);
+  } catch {
+    return false;
+  }
+  logEvent('cloud_restore_switch_resolved', { mode });
+  pendingSwitch = null;
+  notifySwitch();
+  return true;
+}
+
 // Remount immediately when the app is past onboarding; otherwise hold it until
 // OnboardingFlow.finishAll → flushPendingRemount(), so the user is never thrown
 // out of a flow she's mid-way through. `wasOnboardingDone` is the flag as it
@@ -158,19 +227,24 @@ export function initCloudBackup(): void {
 
   onAuthChanged(async (user) => {
     currentUid = user?.uid ?? null;
-    if (!currentUid) return;
+    if (!currentUid) { if (pendingSwitch) { pendingSwitch = null; notifySwitch(); } return; }
     try {
       const restoredUid = await AsyncStorage.getItem(RESTORED_UID_KEY);
-      if (restoredUid === currentUid) { backupNow(); return; }
-      // An install that already restored uid A is now signed in as B: the
-      // merge below folds A's local progress into B's document (union/max).
-      // Whether a switch should MERGE like this or start B from B's own cloud
-      // copy is the owner's OPEN decision (review 2026-09-24) — until he makes
-      // it, count how often a switch actually happens. AuthContext.signOut
-      // uploads A's last session to A's document first, so the switch at least
-      // starts from a complete copy.
-      if (restoredUid) logEvent('cloud_restore_switch', {});
+      const decision = restoreDecision(restoredUid, currentUid);
+      if (decision === 'upload') { backupNow(); return; }
       const wasOnboardingDone = (await AsyncStorage.getItem('onboarding:done:v1')) === '1';
+      if (decision === 'switch') {
+        // An install that already restored uid A is now signed in as B. She
+        // decides (owner 2026-09-24): AccountSwitchHost asks whether this
+        // phone's progress joins B or B starts from B's own copy — nothing
+        // merges or uploads until she answers (AuthContext.signOut uploaded
+        // A's last session to A's document first, so either answer starts
+        // from a complete copy).
+        logEvent('cloud_restore_switch', {});
+        pendingSwitch = { uid: currentUid, wasOnboardingDone };
+        notifySwitch();
+        return;
+      }
       await restoreAndMerge(currentUid, wasOnboardingDone);
     } catch { /* offline — retry next auth event / launch */ }
   });

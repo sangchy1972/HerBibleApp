@@ -1468,6 +1468,11 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'signIn.email.linkFailed.title': { en: "That link didn't work", context: 'Title when redeeming the magic link failed — usually expired, already used, or opened on a different device. Not her fault; do not blame her.' },
   'signIn.email.linkFailed.body':  { en: 'Sign-in links expire, and each one only works once. Send yourself a fresh one and it will go through.', context: 'Body under signIn.email.linkFailed.title. Explains why without jargon and says what to do.' },
   'signIn.email.linkFailed.retry': { en: 'Send a new link', context: 'Button that returns to the email-entry form to request another link.' },
+  // Magic link opened on a phone that never requested it (2026-09-24 review):
+  // Firebase needs the email the request stashed, this device has none, and
+  // without these two lines she simply lands on home with nothing said.
+  'auth.emailLink.otherDevice.title': { en: 'Open the link on your first device', context: 'Alert title when a sign-in magic link is opened on a phone that never requested it. "First device" = the phone she typed her email on. Plain, not a scolding.' },
+  'auth.emailLink.otherDevice.body':  { en: 'For your safety the sign-in link only works on the phone where you asked for it. Request a new link there, or start again here.', context: 'Alert body under auth.emailLink.otherDevice.title. "Start again here" = open Sign in on this phone and request a fresh link.' },
   'signIn.done.title':             { en: "You're signed in", context: 'Title of the success state shown inside the sign-in sheet once the account is connected. Warm, past tense, no exclamation mark.' },
   'signIn.done.body':              { en: 'Your prayers, notes and progress are backed up now, and will follow you to a new phone.', context: 'Body of the sign-in success state. Says what signing in actually bought her — not "welcome".' },
   'signIn.done.cta':               { en: 'Continue', context: 'Button that closes the sign-in sheet after a successful sign-in.' },

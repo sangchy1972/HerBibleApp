@@ -1,5 +1,8 @@
-// Resolves TODAY's daily verse (reference + text) for the notifications, fully
-// offline, MATCHING what DailyVersesContext shows in the app:
+// Resolves the daily verse (reference + text) for the day a notification will
+// FIRE — `forDate`, the trigger's next occurrence (2026-09-24 review: a slot
+// already past for today is armed for tomorrow, and baking today's verse into
+// it showed her yesterday's card every morning). Fully offline, MATCHING what
+// DailyVersesContext shows in the app on that day:
 //   • install-anchored day cycle (same firstLaunch anchor + coverage),
 //   • morning/evening SEGMENT (the card shows a different verse per segment),
 //   • HOLIDAY override (on a holiday the app replaces the normal verse — so the
@@ -47,11 +50,12 @@ function toVerse(v: { reference?: { full_reference?: string }; modernText?: stri
   return { reference: v?.reference?.full_reference || '', text };
 }
 
-/** Today's verse for the given UI language + segment, applying the holiday
- *  override exactly like the app. Returns null if nothing is available. */
-export async function todayVerseForNotif(lang: string, segment: VerseSegment = 'morning'): Promise<NotifVerse | null> {
+/** The verse for `forDate` (default today) in the given UI language + segment,
+ *  applying the holiday override exactly like the app. Returns null if nothing
+ *  is available. */
+export async function todayVerseForNotif(lang: string, segment: VerseSegment = 'morning', forDate: Date = new Date()): Promise<NotifVerse | null> {
   try {
-    const todayYmd = ymd(new Date());
+    const todayYmd = ymd(forDate);
 
     // 1) Holiday override — calendar-anchored (SAME for every user on that date),
     //    matching DailyVersesContext.getVerse. Only when the holiday verse for
@@ -68,7 +72,7 @@ export async function todayVerseForNotif(lang: string, segment: VerseSegment = '
     const verses = (await getCachedDailyVerses(lang as never)) ?? getBundledDailyVerses(lang as never);
     if (!verses || !verses.length) return null;
     const stored = await AsyncStorage.getItem(FIRST_LAUNCH_DATE_KEY);
-    const firstLaunch = stored || todayYmd;
+    const firstLaunch = stored || ymd(new Date());   // the install day, never the target day
     const coverage = verses.reduce((mx, v) => Math.max(mx, v.day), 0) || verses.length;
     const elapsed = daysBetween(firstLaunch, todayYmd);
     const todayDay = (elapsed % coverage) + 1;
@@ -102,9 +106,9 @@ export async function todayVerseForNotif(lang: string, segment: VerseSegment = '
  *  Holidays still win — on a holiday every banner shows the holiday verse for
  *  its segment, matching the card. That repetition is intentional and lasts a day.
  */
-export async function bannerVerseForSlot(lang: string, slot: number, segment: VerseSegment): Promise<NotifVerse | null> {
+export async function bannerVerseForSlot(lang: string, slot: number, segment: VerseSegment, forDate: Date = new Date()): Promise<NotifVerse | null> {
   try {
-    const todayYmd = ymd(new Date());
+    const todayYmd = ymd(forDate);
 
     // Holiday override — same rule as the card.
     const holidayId = holidayIdForYmd(todayYmd);
@@ -124,7 +128,7 @@ export async function bannerVerseForSlot(lang: string, slot: number, segment: Ve
     const list = pool.length ? pool : verses;
 
     const stored = await AsyncStorage.getItem(FIRST_LAUNCH_DATE_KEY);
-    const firstLaunch = stored || todayYmd;
+    const firstLaunch = stored || ymd(new Date());   // the install day, never the target day
     const elapsed = daysBetween(firstLaunch, todayYmd);
 
     // 7 is coprime with 365/366 and with every plausible pool size that isn't a

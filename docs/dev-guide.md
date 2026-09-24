@@ -1719,6 +1719,35 @@ Four pieces, all local, all policy-safe except where marked:
   triggers before re-creating them) and writes the day stamp AFTER it, so a
   run cut short is retried by the next delivery; one in-flight run is shared
   by deliveries that land together.
+- **Review fixes 2026-09-24** (read-only review of this section's files):
+  - Content is baked for the day a trigger will FIRE. `forDate` = the slot's
+    next occurrence, threaded through `todayVerseForNotif` /
+    `bannerVerseForSlot` / `todayBgPictureUri` / `pickDailyVariant`: a 21:00
+    sync arms tomorrow 08:00 with TOMORROW's verse and photo. It baked today's,
+    so every morning showed yesterday's card, and the headless re-bake made
+    that permanent. Tomorrow's photo is normally pre-cached; if it never landed,
+    today's stands in (a day-stale photo beats the bundled frame).
+  - The 30 h stale verdict needs the OS permission ON (with it off, the
+    bell-off banner is the story), and a denied → granted flip forgets the
+    delivery stamp (`clearDelivered`, via `notePermission` in the provider) —
+    the silence was the OS's, not a battery saver's.
+  - The PRAY/PRESS stash is `{ slot, at }` and dies after 2 min
+    (`PENDING_ROUTE_MAX_AGE_MS`, `parsePendingRoute`; `peekPendingRoute`
+    removes a stale one on sight). An undrained stash routed a plain cold open
+    days later into PrayerFlow and skipped that open's launch ad and ritual.
+  - `Linking.getInitialURL()` is consumed once per process (`initialUrlHandled`,
+    the Notifee cold-start latch's twin): RN replays the launch intent on every
+    re-run of the deep-link effect (language switch, treeEpoch remount).
+  - A fixed extra (10:00 / 21:00) stands down while an ENABLED user reminder
+    sits in its exact minute — same verse, same photo, twice. A near miss
+    (10:05) still fires both.
+  - The complete-streak nudge is **20:45** (20:30 was the hourly banner's minute).
+  - A `getPermissionsAsync` that THROWS skips the Notifee sync
+    (`syncRichReminders` resolves false) and leaves the re-bake day unstamped —
+    it read as denied, cancelled every trigger, and stamped the day. Mirrors
+    `syncExtraNotifications`.
+  - A magic link opened on a phone that never asked for it (`NO_PENDING_EMAIL`)
+    says so — `auth.emailLink.otherDevice.*` — instead of landing on home silently.
 The owner's test phone is a Samsung Ultra on Android 16: no autostart gate
 (boot receivers run), but "Sleeping apps" can still silence us — the
 reliability card's Samsung line is the route.

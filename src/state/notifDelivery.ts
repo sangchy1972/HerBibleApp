@@ -13,6 +13,14 @@ export async function stampDelivered(now: number = Date.now()): Promise<void> {
   try { await AsyncStorage.setItem(KEY, String(now)); } catch { /* diagnostics never throw */ }
 }
 
+/** Forget the stamp. Called when the OS permission flips from denied to
+ *  granted (2026-09-24 review): the silence before the grant was the OS's
+ *  doing, not a battery saver's, so the first hour after it must not read as
+ *  "no reminder for 30 hours". No stamp = no verdict until the next delivery. */
+export async function clearDelivered(): Promise<void> {
+  try { await AsyncStorage.removeItem(KEY); } catch { /* diagnostics never throw */ }
+}
+
 /** Hours since the last delivery, or null when nothing was ever stamped (a
  *  fresh install or the first run of this build — not a verdict). */
 export async function hoursSinceDelivered(now: number = Date.now()): Promise<number | null> {

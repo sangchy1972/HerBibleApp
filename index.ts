@@ -75,7 +75,11 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
     if (type === EventType.PRESS || type === EventType.ACTION_PRESS) {
       const slot = detail.notification?.data?.slot;
       if (slot === 'morning' || slot === 'night') {
-        await AsyncStorage.setItem(PENDING_ROUTE_KEY, JSON.stringify({ slot }));
+        // `at` lets the readers age it out (pendingNotifRoute, 2026-09-24
+        // review): a stash nobody drained — she swiped the launching app away
+        // before the navigator mounted — must not route a plain open days
+        // later into the prayer flow.
+        await AsyncStorage.setItem(PENDING_ROUTE_KEY, JSON.stringify({ slot, at: Date.now() }));
       }
       const id = detail.notification?.id;
       if (id) await notifee.cancelNotification(id).catch(() => {});

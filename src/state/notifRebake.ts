@@ -40,9 +40,12 @@ export function rebakeRemindersIfStale(now: Date = new Date()): Promise<boolean>
         AsyncStorage.getItem(SETTINGS_KEY),
         AsyncStorage.getItem(LANG_KEY),
       ]);
-      await syncRichReminders(hydrateFromStorage(rawSettings), asLang(rawLang));
-      await AsyncStorage.setItem(STAMP_KEY, today);
-      return true;
+      const ran = await syncRichReminders(hydrateFromStorage(rawSettings), asLang(rawLang));
+      // A sync that could not read the OS permission is skipped, not treated
+      // as denied (2026-09-24 review) — and the day stays unstamped so the
+      // next delivery retries it instead of waiting for a foreground.
+      if (ran) await AsyncStorage.setItem(STAMP_KEY, today);
+      return ran;
     } catch {
       return false;
     } finally {

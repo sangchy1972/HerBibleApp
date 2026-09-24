@@ -102,7 +102,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Her Bible needs access to your photos so you can pick a profile picture. We only use the photo you select — nothing else is read or uploaded.",
-          "cameraPermission": "Her Bible needs access to your camera so you can take a profile picture. We only use the photo you take — nothing else is captured."
+          "cameraPermission": false
         }
       ],
       [

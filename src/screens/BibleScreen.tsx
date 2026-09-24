@@ -45,6 +45,7 @@ import BibleAudioPlayer from '../components/BibleAudioPlayer';
 import { useAudioMini } from '../state/AudioMiniContext';
 import { applyNarrationAudioMode } from '../services/audioSession';
 import { logEvent } from '../services/firebase';
+import { BEDTIME_SLEEP_MIN } from '../services/bedtimePsalm';
 import { setNarrationPlaying, setNarrationAdvancing, narrationStopGen } from '../services/narrationState';
 import { LEXICON_EDITION_ID, parseLexiconRef, type TaggedChapter, type TaggedSegment } from '../constants/lexicon';
 import { loadTaggedChapter } from '../services/lexiconService';
@@ -898,7 +899,8 @@ export default function BibleScreen() {
     setBookSlug(focus.bookSlug);
     setChapter(focus.chapter);
     setFocusRange(focus);
-    navigation.setParams({ focus: undefined } as never);
+    if (route.params?.bedtime) setBedtime(true);
+    navigation.setParams({ focus: undefined, bedtime: undefined } as never);
   }, [route.params?.focus, navigation, translation.code]);
   // Drop the highlight when leaving the tab so a normal next visit reads
   // without dimming. Reset the visit flag too so the next entry rehydrates.
@@ -906,6 +908,7 @@ export default function BibleScreen() {
     React.useCallback(() => {
       return () => {
         setFocusRange(null);
+        setBedtime(false);
         focusVisitRef.current = false;
       };
     }, []),
@@ -961,6 +964,11 @@ export default function BibleScreen() {
   // (Source Serif 4) or Inter from the type-controls sheet.
   const [font, setFont] = useState<FontChoice>('Merriweather');
   const [theme, setTheme] = useState('default');
+  // Bedtime visit (owner 2026-09-24): she came from the "A Psalm before
+  // sleep" card. A visit-long dark override — never persisted, so tomorrow's
+  // reading is in her own theme again; cleared on blur or when she picks a
+  // theme herself. The narration + sleep timer half lives with the player.
+  const [bedtime, setBedtime] = useState(false);
   const [fontMenu, setFontMenu] = useState(false);
 
   // ─── Reader-settings persistence ──────────────────────────────────────
@@ -1029,7 +1037,8 @@ export default function BibleScreen() {
   const scrollRef = useRef<ScrollView>(null);
   const verseRefs = useRef<Record<number, View | null>>({});
   const insets = useSafeAreaInsets();
-  const TH = THEMES[theme];
+  const effectiveTheme = bedtime ? 'dark' : theme;
+  const TH = THEMES[effectiveTheme];
 
   // Load translation index when language changes — and again on Try-again
   // (`retryTick`): an index that failed on a cold offline open otherwise
@@ -1780,6 +1789,21 @@ export default function BibleScreen() {
   const onAudioTick = useCallback(() => {
     if (sleepDeadlinePassed(sleepRef.current?.until ?? null, Date.now())) fireSleep();
   }, [fireSleep]);
+  // The bedtime visit's other half: once per arrival, after the source effect
+  // above has swapped tonight's chapter in — start the narration the way the
+  // headphones button does and arm the 15-minute sleep timer. An edition
+  // without narration keeps the dark page only; the card said so.
+  const bedtimeArmedRef = useRef(false);
+  useEffect(() => {
+    if (!bedtime) { bedtimeArmedRef.current = false; return; }
+    if (bedtimeArmedRef.current) return;
+    bedtimeArmedRef.current = true;
+    logEvent('bedtime_psalm_open', { chapter, audio: audioSrc ? 1 : 0 });
+    if (!audioSrc) return;
+    setSleepMinutes(BEDTIME_SLEEP_MIN);
+    openPlayer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bedtime, audioSrc]);
 
   const posRef = useRef<ChapterPos>({ bookSlug, chapter });
   posRef.current = { bookSlug, chapter };
@@ -1934,7 +1958,7 @@ export default function BibleScreen() {
       <TabSection delay={0}>
       <View style={[styles.bibleHeader, {
         paddingTop: insets.top + 8,
-        borderBottomColor: theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(30,27,46,0.05)',
+        borderBottomColor: effectiveTheme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(30,27,46,0.05)',
         backgroundColor: TH.bg === 'transparent' ? '#FBF7F6' : TH.bg,
       }]}>
         <TouchableOpacity ref={guideBooksRef} onPress={() => setDrawer(true)} style={styles.headerBtn} hitSlop={8}>
@@ -2430,7 +2454,7 @@ export default function BibleScreen() {
           lineH={lineH} setLineH={setLineH}
           paragraphSpacing={paragraphSpacing} setParagraphSpacing={setParagraphSpacing}
           font={font} setFont={setFont}
-          theme={theme} setTheme={setTheme}
+          theme={theme} setTheme={(v) => { setBedtime(false); setTheme(v); }}
           bottomInset={immersiveLift}
         />
       )}

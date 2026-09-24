@@ -353,7 +353,7 @@ always `blur()` first if any state mirrors "the keyboard is up".
 `src/state/promptSurface.ts` (the *where-is-she* gate), plus one host per prompt
 (`MoodCheckInSheet`, `LoginPromptHost`, `WidgetInstallHost`, `SetReminderTimeHost`,
 `RatePromptHost`, `QuizPromoHost`, `StreakGuideHost`, `PlanGuideHost`,
-`AchievementUnlockHost`, `RemoveAdsPromptHost`).
+`AchievementUnlockHost`, `RemoveAdsPromptHost`, `MissedPrayerHost`, `BedtimePsalmHost`).
 
 ### The contract
 The coordinator shows **at most one blocking prompt at a time**. It does *not* own each
@@ -373,7 +373,8 @@ when it goes ineligible.
 `firstRunTour 5` · `achievementUnlock 10` · `streakDaily 12` · `followHimOptin 20` · `setReminderTime 30` ·
 `streakGuide 35` · `planGuide 38` · `bibleGuide 39` · `moodCheckIn 40` · `lexiconGuide 41` · `login 50` · `widgetInstall 60` ·
 `overlayCards 62` ·
-`quizPromo 65` · `streakCongrats 70` · `rate 80` · `adInterstitial 90`.
+`quizPromo 65` · `bedtimePsalm 66` · `streakCongrats 70` · `rate 80` · `adInterstitial 90`.
+`missedPrayer 9` sits between the weekly recap and the badge unlock (2026-09-24).
 
 ### Caps (owner 2026-08-08)
 - `MAX_BLOCKING_PER_OPEN = 3` — total prompts per wave, rewards and guides included.
@@ -417,6 +418,8 @@ tree out mid-session.
 | `widgetInstall` | from day 1, needs **≥ 1** core feature used (`FEATURES_REQUIRED = 0`, strictly greater); repeats daily; after 3 unacted asks backs off to every 3 days; silent once `WIDGET_PRESENT_KEY` exists |
 | `overlayCards` | Android only; same ≥ 1-feature signal as the widget; asks every 4 days, after 3 unacted asks every 7; silent forever once "Appear on top" is granted (re-checked live on every foreground). On MIUI, ONE follow-up card after the grant points at Xiaomi's own "background pop-up" permission (flag written at show time — never loops). Respects the Profile master switch: flipped off → never nudges |
 | `quizPromo` | gap grows `1 + promptCount` days, capped at 14; **terminal** once she has played |
+| `missedPrayer` | **the photo card** (`components/shared/PromoCard`, owner 2026-09-24: "strong, illustrated popups"). One of the last 3 days has EXACTLY one prayer done → offer the other (`services/missedPrayer.findMakeupTarget`; neither done = never offered, two make-ups is not one card's job; most recent day first; the verse for that day must be on the device). Once per day (`nudge:missedPrayer:v1.lastShownYmd`, spent on show); "Not now" → a confirm step; "Leave it" retires that `ymd:kind` for good. `ignoresBudget`; backdrop does not dismiss; BACK = "Not now". CTA → `PrayerFlow { kind, day, makeupYmd }`, the week strip's own path |
+| `bedtimePsalm` | the same photo card, 21:00–00:59 only, once per NIGHT (00:30 belongs to the evening before — `nightKey`), never while chapter narration plays; three "Not tonight" in a row rest it 14 days (`services/bedtimePsalm`). CTA → `Tabs/bible { focus: tonight's Psalm, bedtime: true }`: the reader dims to the dark theme for the visit (`effectiveTheme`, never persisted; cleared on blur or a manual theme pick) and, where the edition has narration, `openPlayer()` + a 15-min sleep timer (`BEDTIME_SLEEP_MIN`). Tonight's Psalm = the Gospels & Psalms evening slot's; once that slot is complete, a calm psalm by the day (`CALM_PSALMS`) |
 | `rate` | "No" → 30 days. Dismissed → escalating 3, 4, 5, 6, 7 … capped at 15 days |
 | `removeAds` | see §9 |
 
@@ -2197,6 +2200,17 @@ comes back from the other's copy — unions carry no tombstones.
 ---
 
 ## 11b. TouchPoints — topic pages (added 2026-09-05)
+
+**For your season (2026-09-24).** The home card's chips come from her
+onboarding answers when she gave any: `constants/lifeSeasons.ts` maps each
+questionnaire chip (12), goal (5) and age band (5) to guided topic ids —
+strongest first — and `seasonTopicIds(answers, dayNumber)` deals nine from
+HER pool, sliding two places a day, topped up from the shared deal when the
+pool is short; no answers → `featuredTopicIds`, unchanged. The card then shows
+the "For your season" eyebrow + a one-line note (`touchpoints.season*`), and
+`touchpoints_topic` carries `season: 1`. Every mapped id is asserted to exist
+and be guided (`lifeSeasons.test`). Plans were already answer-driven
+(`planRecommendations`); the hourly verse banners are NOT (owner to decide).
 
 The home card "I'm wondering about…" → a topic page (meaning, the five
 questions people ask, the verses the tag library gathered) → a question page

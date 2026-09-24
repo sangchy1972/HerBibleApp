@@ -16,7 +16,10 @@ export type TabParamList = {
   // `focus` is a one-shot directive: when present, the reader jumps to that
   // chapter and dims everything outside the verse range. BibleScreen consumes
   // and clears it immediately, so plain re-entries to the tab read normally.
-  bible: { focus?: BibleFocus } | undefined;
+  // `bedtime` (owner 2026-09-24): arrived from the "A Psalm before sleep"
+  // card — the reader dims to the dark theme for this visit and, where the
+  // edition has narration, starts it with a 15-minute sleep timer.
+  bible: { focus?: BibleFocus; bedtime?: boolean } | undefined;
   // `reset` is a one-shot directive (a timestamp from the caller). When
   // present, PlanScreen forces tab → 'current', scrolls the page to the
   // top, and replays its fade-in. Used by the Profile "My Plan" tile so

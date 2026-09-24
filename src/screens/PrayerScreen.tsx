@@ -54,6 +54,8 @@ import RatePromptHost from '../components/RatePromptHost';
 import StreakGuideTrigger from '../components/StreakGuideTrigger';
 import PlanGuideTrigger from '../components/PlanGuideTrigger';
 import QuizPromoHost from '../components/QuizPromoHost';
+import MissedPrayerHost from '../components/MissedPrayerHost';
+import BedtimePsalmHost from '../components/BedtimePsalmHost';
 import { buildReadingPlansCard } from '../services/planRecommendations';
 import { plansBeforeGospel, latestYmd } from '../services/homeOrder';
 import { useGospelsPsalms } from '../state/GospelsPsalmsContext';
@@ -1253,7 +1255,9 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       <TabSection delay={67}>
       <View style={[styles.section, { paddingTop: 24 }]}>
         <TouchPointsCard
-          onOpenTopic={(id) => navTap('touchpoint', () => { try { logEvent('touchpoints_topic', { topic: id, source: 'home' }); } catch {} navigation.navigate('TopicGuide', { id }); })}
+          answers={obAnswers}
+          todayYmd={todayYmdStr}
+          onOpenTopic={(id, season) => navTap('touchpoint', () => { try { logEvent('touchpoints_topic', { topic: id, source: 'home', season: season ? 1 : 0 }); } catch {} navigation.navigate('TopicGuide', { id }); })}
           onSeeAll={() => navTap('touchpoints_all', () => navigation.navigate('Topics'))}
         />
       </View>
@@ -1464,6 +1468,13 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
           the reminder ask, the login prompt and the mood ritual already
           compete for the coordinator's two slots. */}
       <QuizPromoHost inGap={mDone && !eDone && now.getHours() >= 12 && now.getHours() < 18} />
+
+      {/* One of the last three days has exactly one prayer done → the photo
+          card that walks her to the other one (owner 2026-09-24). Strong:
+          ignores the budget, second only to the recap and the tour. */}
+      <MissedPrayerHost todayYmd={todayYmdStr} />
+      {/* "A Psalm before sleep" — 21:00–00:59, once a night, budgeted. */}
+      <BedtimePsalmHost todayYmd={todayYmdStr} hour={now.getHours()} />
     </View>
   );
 }

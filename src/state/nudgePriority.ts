@@ -11,6 +11,7 @@
 export type NudgeId =
   | 'firstRunTour'
   | 'weeklyRecap'
+  | 'missedPrayer'
   | 'achievementUnlock'
   | 'streakDaily'
   | 'resumeReminders'
@@ -26,6 +27,7 @@ export type NudgeId =
   | 'widgetInstall'
   | 'overlayCards'
   | 'quizPromo'
+  | 'bedtimePsalm'
   | 'streakCongrats'
   | 'rate'
   | 'adInterstitial';
@@ -40,6 +42,11 @@ export const NUDGE_PRIORITY: Record<NudgeId, number> = {
   // exempts users younger than 3 days. At most one show per day, three per
   // week, gone once opened (services/weeklyRecap.ts owns that gating).
   weeklyRecap:        8,
+  // The missed-prayer card (owner 2026-09-24: "force it after she opens the
+  // app"): one of the last three days has exactly one prayer done → walk her
+  // to the other. Above every ask and ritual, below the recap and the tour;
+  // ignoresBudget like the rewards. components/MissedPrayerHost.tsx.
+  missedPrayer:       9,
   achievementUnlock: 10,
   // The once-a-day full-screen streak ritual (first open of each local day,
   // streak ≥ 1). Right after achievement unlocks: a reward she just earned
@@ -86,6 +93,10 @@ export const NUDGE_PRIORITY: Record<NudgeId, number> = {
   // thing on this list, and the per-wave blocking cap is already tight enough
   // to crowd out a badge she just earned.
   quizPromo:         65,
+  // "A Psalm before sleep" (owner 2026-09-24): the evening ritual card, only
+  // 21:00–00:59. A promo like the quiz card, BUDGETED, one notch below it.
+  // components/BedtimePsalmHost.tsx.
+  bedtimePsalm:      66,
   streakCongrats:    70,
   rate:              80,
   adInterstitial:    90,

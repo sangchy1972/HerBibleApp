@@ -93,6 +93,20 @@ tap → screen_view。
 
 ---
 
+## 3c. 照片弹窗（补祷告 / 睡前诗篇，2026-09-24）
+
+| 事件 | 参数 | 何时 |
+|---|---|---|
+| `makeup_prompt_view` | `kind`(morning/evening) `days_ago`(1–3) | 补祷告卡片出现（最近 3 天里恰好只做了一个 prayer 的那天） |
+| `makeup_prompt_tap` | `kind` `days_ago` `stage`(ask/confirm) | 点「现在补上」→ PrayerFlow 补那天 |
+| `makeup_prompt_dismiss` | `kind` `days_ago` | 第一步点「暂不」（进入二次确认） |
+| `makeup_prompt_skip` | `kind` `days_ago` | 二次确认里点「先不补」——该 `ymd:kind` 永不再问 |
+| `bedtime_prompt_view` | `chapter` `audio`(0/1) | 睡前诗篇卡片出现（21:00–00:59，每晚一次） |
+| `bedtime_prompt_tap` | `chapter` `audio` | 点「现在听/读」 |
+| `bedtime_prompt_dismiss` | `chapter` | 点「今晚不用」（连续 3 次 → 休息 14 天） |
+| `bedtime_psalm_open` | `chapter` `audio` | 阅读器以 bedtime 模式打开（深色 + 有音频则叙述 + 15 分钟睡眠计时） |
+| `touchpoints_topic` | + `season`(0/1) | 首页 TouchPoints 芯片是否来自她的 onboarding 答案 |
+
 ## 3a. KJV False Friends（两副牌，2026-09-24）
 
 八个事件 `card_view` / `quiz_answered` / `explanation_opened` / `deep_note_opened` / `card_completed` / `card_abandoned` / `deck_progress` / `deck_completed` 全部带 `deck`（`kjv-false-friends` / `kjv-false-friends-2`，两副牌的区分键）、`deck_version`（内容版本，两副共用 "2.0"）、`card_id`、`install_id`。`card_view` 另带 `entry`：`sequence`（顺序进入）| `index`（索引页点开）| `cross_link`（跨牌组链接）| `related`（同牌组相关词）| `review`（复看已完成的卡）。`deck_progress` / `deck_completed` 按牌组各自触发。

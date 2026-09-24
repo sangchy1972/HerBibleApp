@@ -73,7 +73,7 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
             {(page.questions ?? []).map((q, i) => (
               <TouchableOpacity
                 key={q.id}
-                onPress={() => { try { logEvent('topic_question', { topic: id, qid: q.id }); } catch {} showInterstitialAfterNavigation('topic_page'); navigation.navigate('TopicQuestion', { id, qid: q.id }); }}
+                onPress={() => { try { logEvent('topic_question', { topic: id, qid: q.id }); } catch {} navigation.navigate('TopicQuestion', { id, qid: q.id }); showInterstitialAfterNavigation('topic_page'); }}
                 activeOpacity={0.7}
                 style={[styles.qRow, i < page.questions.length - 1 && styles.qRowBorder]}
                 accessibilityRole="button"
@@ -101,7 +101,7 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
       <Text style={styles.sectionTitle}>{t('topic.related')}</Text>
       <View style={styles.chips}>
         {page.related.map(r => (
-          <TouchableOpacity key={r} onPress={() => { showInterstitialAfterNavigation('topic_page'); navigation.push('TopicGuide', { id: r }); }} activeOpacity={0.8} style={styles.chip}>
+          <TouchableOpacity key={r} onPress={() => { navigation.push('TopicGuide', { id: r }); showInterstitialAfterNavigation('topic_page'); }} activeOpacity={0.8} style={styles.chip}>
             <Text style={styles.chipText} numberOfLines={1}>{topicName(r, lang)}</Text>
           </TouchableOpacity>
         ))}

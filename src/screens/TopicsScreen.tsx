@@ -29,8 +29,8 @@ export default function TopicsScreen({ navigation }: RootStackScreenProps<'Topic
     // Every forward step inside Topics is a page break (owner 2026-09-24 —
     // "browsing the whole module showed no ads"); presented after the push,
     // held to the global 60 s floor like everything else.
-    showInterstitialAfterNavigation('topic_page');
     navigation.navigate('TopicGuide', { id });
+    showInterstitialAfterNavigation('topic_page');
   };
 
   return (

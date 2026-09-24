@@ -4,7 +4,7 @@ import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
-import { useTabBarHidden } from '../../state/immersiveReading';
+import { useTabBarHidden, useTabBarCollapsed, setTabBarCollapsed } from '../../state/immersiveReading';
 import { usePlanGuide } from '../../state/PlanGuideContext';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { ROSE, LAV, TXTSUB } from '../../constants/theme';
@@ -87,16 +87,16 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
   // bar slides into it. The reader pads its bottom by the safe-area inset
   // while the bar is away (BibleScreen), since the window edge is then bare.
   const hidden = useTabBarHidden();
+  const collapsed = useTabBarCollapsed();
   const [barH, setBarH] = useState(0);
-  const [collapsed, setCollapsed] = useState(false);
   const slide = useSharedValue(0);
   useEffect(() => {
     if (hidden) {
       slide.value = withTiming(1, { duration: 260, easing: Easing.in(Easing.quad) });
-      const tm = setTimeout(() => setCollapsed(true), 260);
+      const tm = setTimeout(() => setTabBarCollapsed(true), 260);
       return () => clearTimeout(tm);
     }
-    setCollapsed(false);
+    setTabBarCollapsed(false);
     slide.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.quad) });
     return undefined;
   }, [hidden, slide]);
@@ -109,8 +109,11 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
     <Animated.View
       style={[styles.container, { paddingBottom: Math.max(insets.bottom, 11) }, collapsed && styles.collapsed, slideStyle]}
       onLayout={(e) => {
+        // Only the OPEN height is the travel: collapsed, Yoga still reports
+        // the border's 1 px, which used to become the slide distance and
+        // flash the whole bar in place for a frame on the way back.
         const h = Math.round(e.nativeEvent.layout.height);
-        if (h > 0 && h !== barH) setBarH(h);
+        if (!collapsed && h > 0 && h !== barH) setBarH(h);
       }}
       // Hidden bar must not eat taps aimed at the text underneath it — nor be
       // announced: while slid away it stayed in the a11y tree, so a screen
@@ -170,7 +173,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingTop: 6,
   },
-  collapsed: { height: 0, paddingTop: 0, paddingBottom: 0, overflow: 'hidden' },
+  collapsed: { height: 0, paddingTop: 0, paddingBottom: 0, borderTopWidth: 0, overflow: 'hidden' },
   tab: {
     flex: 1,
     alignItems: 'center',

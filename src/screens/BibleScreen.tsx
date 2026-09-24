@@ -10,7 +10,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { setTabBarHidden, resetTabBarHidden, useTabBarHidden } from '../state/immersiveReading';
+import { setTabBarHidden, resetTabBarHidden, useTabBarCollapsed } from '../state/immersiveReading';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withSequence, withDelay, withRepeat,
   interpolateColor, Easing, cancelAnimation, runOnJS,
@@ -1382,11 +1382,13 @@ export default function BibleScreen() {
     return () => { readerFocusedRef.current = false; };
   }, []));
 
-  // While the bar is away it also gives up its layout space (TabBar.tsx), so
-  // the reader's bottom is the bare window edge: the content tail and the
-  // floating buttons move up by the safe-area inset for that stretch.
-  const tabBarHidden = useTabBarHidden();
-  const immersiveLift = tabBarHidden ? insets.bottom : 0;
+  // Once the bar has given up its layout space (TabBar.tsx, 260 ms after the
+  // slide) the reader's bottom is the bare window edge: the content tail and
+  // the floating buttons move up by the safe-area inset for that stretch.
+  // Keyed on the COLLAPSE, not the slide, so it lands in the same commit as
+  // the box going — one move, not two.
+  const tabBarCollapsed = useTabBarCollapsed();
+  const immersiveLift = tabBarCollapsed ? insets.bottom : 0;
 
   const lastYRef = useRef(0);
   const onReaderScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {

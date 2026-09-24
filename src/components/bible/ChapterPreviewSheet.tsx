@@ -46,7 +46,7 @@ export default function ChapterPreviewSheet({ focus, onClose, onEnterBible }: Pr
     let alive = true;
     setFailed(false);
     fetchChapter(edition.id, edition.source, local.bookSlug, local.chapter)
-      .then(c => { if (alive) setChapter(c); })
+      .then(c => { if (!alive) return; if (Array.isArray(c?.verses)) setChapter(c); else setFailed(true); })
       .catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };
   }, [edition.id, edition.source, local.bookSlug, local.chapter, attempt]);
@@ -78,7 +78,7 @@ export default function ChapterPreviewSheet({ focus, onClose, onEnterBible }: Pr
           </View>
 
           {chapter ? (
-            <ScrollView ref={scrollRef} style={styles.scrollView} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+            <ScrollView ref={scrollRef} style={styles.scrollView} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll} bounces={false}>
               {chapter.verses.map(v => (
                 <View
                   key={v.verse}

@@ -64,6 +64,11 @@ const TABS = new Set(['prayer', 'bible', 'plan', 'profile']);
 const EXCLUDED = new Set([
   'PrayerFlow', 'GospelPsalm', 'MoodDashboard', 'PlanDayWalk', 'PlanVerseRead', 'PlanDayDone',
   'RemoveAds', 'HelpCenter', 'HelpAnswer', 'AboutUs', 'Policy', 'Notifications', 'AddWidget',
+  // Topics fires its own `topic_page` on every forward step (2026-09-24); if
+  // these still counted, the synchronous nav request would present first on
+  // iOS and the floor would drop topic_page — the impression would read as
+  // `nav`. Same reasoning as the quiz screens below.
+  'Topics', 'TopicGuide', 'TopicQuestion',
   // Quiz is a flow like the others now: it shows its own interstitial on the
   // retry transition. Left countable, entering and leaving it would trip the
   // every-3rd-navigation ad within seconds of the one the retry just fired, and

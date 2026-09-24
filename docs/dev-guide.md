@@ -593,7 +593,7 @@ Next-Gen" emails are marketing aimed at native Android apps, not at us.
 | `quiz_retry` | every tap of "Try those again", **uncapped** by design, 400 ms delay |
 | `cold_start` | **the launch overlay's verse scene on a cold start** (owner 2026-09-24: "the loading screen entered the app and no ad played" — a process the OS had killed came back cold, and only the ≥15-min replay had an ad). Returning users only (`onboarding.done`; a first launch keeps its onboarding interstitial and never waits on loading, owner 2026-09-06). `LoadingOverlay` asks at stage-2 + `RISE_MS` through `adFrequency.requestLaunchAd()`: waits for `adsInitialized()` (App.tsx now starts `initAds` 2.5 s into every cold start, the day-0 stagger — was 6 s), then `maybeShowInterstitial('cold_start', { waitForFillMs })` with a 4 s window that ends inside the verse scene's 4.4 s dwell, so a no-fill launch is not longer; shown → the overlay holds under the ad, settles 500 ms after CLOSED, fades; vetoes: a pending notification route, an interstitial already up, the first-open gate; once per process. Same policy family as `app_open` / `first_open_loading` — owner-decided. Event `launch_ad {ad}` |
 | `false_friend` | Next word / Finish deck after a False Friends card she just completed (owner 2026-09-24: one learned word = one natural break); not on a review flip; `showInterstitialAfterNavigation` (the card is replaced in the stack first — iOS presenter rule); the global 60 s floor is the only cap, so a fast reader sees fewer than one per word |
-| `topic_page` | every forward step inside Topics (owner 2026-09-24: "browsing the whole module showed no ads"): the list → a topic (`TopicsScreen`), a topic → a question, a topic → a related topic (`TopicGuideScreen`); `showInterstitialAfterNavigation`, the 60 s floor the only cap. Not on the home card's entry into a topic, not on the mood card's "Go deeper" |
+| `topic_page` | every forward step inside Topics (owner 2026-09-24: "browsing the whole module showed no ads"): the list → a topic (`TopicsScreen`), a topic → a question, a topic → a related topic (`TopicGuideScreen`); `showInterstitialAfterNavigation` after the navigate, the 60 s floor the only cap; the three Topics routes are in `nav`'s `EXCLUDED` so the impression is attributed here. Not on the home card's entry into a topic, not on the mood card's "Go deeper" |
 | `mood_verse` | Continue on the mood check-in's verse card (owner 2026-09-24), every user, 400 ms delay (double-tap rule); "Go deeper" does not fire it — she is stepping into content. Same global 60 s floor and remove-ads gate as every other placement; nothing else is capped here |
 
 Why two nav rules and not one tuned rule: `nav`'s tab-run collapse means pure
@@ -1928,11 +1928,17 @@ X close it; `useSheetSurface`; pads the bottom inset itself. Events:
 ### Immersive reading gives the text the whole screen (2026-09-24)
 
 The Bible tab's `TabBar` no longer keeps its layout box while slid away: 260 ms
-after the slide it collapses to height 0 (`collapsed`), and on the way back
-the space returns first, then the bar slides in. The reader's bottom is then
-the bare window edge, so `BibleScreen` lifts its content tail and the three
-floating buttons by `insets.bottom` while `useTabBarHidden()` is true
-(`immersiveLift`). Tab screens other than the reader never hide the bar.
+after the slide it collapses to height 0 (`setTabBarCollapsed` in
+`state/immersiveReading` — border off too, or Yoga reports 1 px and that
+becomes the slide distance), and on the way back the space returns first,
+then the bar slides in. The reader's bottom is then the bare window edge, so
+`BibleScreen` lifts its content tail and the three floating buttons by
+`insets.bottom` while `useTabBarCollapsed()` is true (`immersiveLift`) —
+keyed on the collapse, not the slide, so the buttons move once, in the same
+commit as the box. The bar measures its travel only while open. Tab screens
+other than the reader never hide the bar. `fetchChapter` now rejects a body
+that is not `{ verses: [] }` (and drops such a cached copy) — every consumer
+maps `verses` in render.
 
 ## 10d. Cloud backup — what syncs (audit 2026-09-24)
 

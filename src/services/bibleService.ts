@@ -113,15 +113,25 @@ export async function fetchTranslationIndex(code: string, baseUrl: string): Prom
   };
 }
 
+// Every consumer renders `chapter.verses.map(...)`: a body that parses but is
+// not a chapter (an edge error page as JSON, a mis-uploaded file, a cached
+// copy of either) used to throw inside render — fatal (review 2026-09-24).
+const isChapter = (v: unknown): v is Chapter => Array.isArray((v as Chapter | null)?.verses);
+
 export async function fetchChapter(code: string, baseUrl: string, slug: string, chapter: number): Promise<Chapter> {
   const key = chapterKey(code, slug, chapter);
   const cached = await AsyncStorage.getItem(key);
   if (cached) {
-    // A corrupt cache entry (a killed write, a full disk) must not make this
-    // chapter unreadable forever — drop it and fetch afresh.
-    try { return JSON.parse(cached) as Chapter; } catch { await AsyncStorage.removeItem(key).catch(() => {}); }
+    // A corrupt cache entry (a killed write, a full disk, the wrong shape)
+    // must not make this chapter unreadable forever — drop it and fetch afresh.
+    try {
+      const parsed: unknown = JSON.parse(cached);
+      if (isChapter(parsed)) return parsed;
+    } catch { /* fall through to the refetch */ }
+    await AsyncStorage.removeItem(key).catch(() => {});
   }
-  const data = await fetchJson<Chapter>(`${baseUrl}/books/${slug}/chapters/${chapter}.json`);
+  const data = await fetchJson<unknown>(`${baseUrl}/books/${slug}/chapters/${chapter}.json`);
+  if (!isChapter(data)) throw new Error(`chapter ${code}/${slug}/${chapter}: not a chapter payload`);
   await AsyncStorage.setItem(key, JSON.stringify(data)).catch(() => {});
   return data;
 }

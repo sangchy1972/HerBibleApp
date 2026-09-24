@@ -7,7 +7,14 @@
 // to the reader's book slug, and emits the bundled TypeScript module the app
 // reads offline. Never edit the JSON by hand — re-import a new delivery.
 //
+// Two decks since 2026-09-24 (Deck II, addendum A: docs/handoff-false-friends-
+// deck2-addendum.md): both files are schema v2 with an identical shape, ids are
+// unique ACROSS decks, and Deck II's `related_other_deck` links resolve to Deck
+// I ids — all asserted here. Deck I is read first because the links resolve
+// against it.
+//
 // Usage: node scripts/build_false_friends.mjs [--deck scripts/data/kjv-false-friends-100.json]
+//        [--deck2 scripts/data/kjv-false-friends-deck2.json]
 //        [--corpus ~/pd-text-corpus-work] [--out src/constants/falseFriendsDeck.ts]
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -15,9 +22,17 @@ import { join, resolve } from 'node:path';
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, arr) => (a.startsWith('--') ? [a.slice(2), arr[i + 1]] : [])).filter(Boolean));
 const REPO = resolve(new URL('..', import.meta.url).pathname);
 const DECK = resolve(args.deck ?? join(REPO, 'scripts/data/kjv-false-friends-100.json'));
+const DECK2 = resolve(args.deck2 ?? join(REPO, 'scripts/data/kjv-false-friends-deck2.json'));
 const CORPUS = resolve(args.corpus ?? '/Users/liwencao/pd-text-corpus-work');
 const OUT = resolve(args.out ?? join(REPO, 'src/constants/falseFriendsDeck.ts'));
-const PHRASE_HIGHLIGHTS = new Set(['ghost', 'tables', 'feebleminded']);   // highlight a phrase by design (spec §7.1)
+const SCHEMA_VERSION = 2;
+// Highlight a phrase by design (spec §7.1, addendum §A6): Deck I ghost / tables /
+// feebleminded, Deck II wise / wit / person.
+const PHRASE_HIGHLIGHTS = new Set(['ghost', 'tables', 'feebleminded', 'wise', 'wit', 'person']);
+const DECK_FILES = [
+  { path: DECK, id: 'kjv-false-friends' },
+  { path: DECK2, id: 'kjv-false-friends-2' },
+];
 
 const BOOKS = {
   genesis: 'genesis', exodus: 'exodus', leviticus: 'leviticus', numbers: 'numbers', deuteronomy: 'deuteronomy', joshua: 'joshua', judges: 'judges', ruth: 'ruth',
@@ -50,19 +65,24 @@ function corpusVerse(book, chapter, verse) {
 // The deck normalises apostrophes to ’; the corpus may not. Compare on letters.
 const fold = (s) => String(s).replace(/[’‘']/g, "'").replace(/\s+/g, ' ').trim();
 
-const deck = json(DECK);
 const errors = [], warnings = [];
 const fail = (m) => errors.push(m);
 const warn = (m) => warnings.push(m);
-if (deck.deck !== 'kjv-false-friends') fail(`deck id ${deck.deck}`);
-if (!/^\d+\.\d+$/.test(String(deck.version))) fail(`version ${deck.version}`);
+const ids = new Set();            // unique across BOTH decks (addendum §A2)
+const decksOut = [];
+const out = [];                   // every card, Deck I then Deck II
+for (const { path, id: deckId } of DECK_FILES) {
+const deck = json(path);
+if (deck.deck !== deckId) fail(`${path}: deck id ${deck.deck}, expected ${deckId}`);
+if (deck.schema_version !== SCHEMA_VERSION) fail(`${deck.deck}: schema_version ${deck.schema_version}, this build reads ${SCHEMA_VERSION}`);
+if (!/^\d+\.\d+$/.test(String(deck.version))) fail(`${deck.deck}: version ${deck.version}`);
+if (typeof deck.deck_title !== 'string' || !deck.deck_title.trim()) fail(`${deck.deck}: deck_title missing`);
 const cards = deck.cards ?? [];
-if (deck.card_count !== cards.length) fail(`card_count ${deck.card_count} != ${cards.length}`);
-if (cards.map(c => c.rank).join(',') !== cards.map((_, i) => i + 1).join(',')) fail('ranks not contiguous 1..n in file order');
-const ids = new Set();
-const out = [];
+if (deck.card_count !== cards.length) fail(`${deck.deck}: card_count ${deck.card_count} != ${cards.length}`);
+if (cards.map(c => c.rank).join(',') !== cards.map((_, i) => i + 1).join(',')) fail(`${deck.deck}: ranks not contiguous 1..n in file order`);
+const deckOut = [];
 for (const c of cards) {
-  const tag = `[${c.rank} ${c.card_id}]`;
+  const tag = `[${deck.deck} ${c.rank} ${c.card_id}]`;
   if (!/^[a-z0-9-]+$/.test(c.card_id) || ids.has(c.card_id)) fail(`${tag} bad or duplicate card_id`);
   ids.add(c.card_id);
   const ref = parseRef(c.anchor?.ref);
@@ -100,27 +120,43 @@ for (const c of cards) {
   if (!Array.isArray(c.sense_1611_bullets) || c.sense_1611_bullets.length < 3 || c.sense_1611_bullets.length > 5) fail(`${tag} bullet count outside 3-5`);
   if (!/^[0-9a-f]{8}$/.test(String(c.content_rev))) fail(`${tag} content_rev`);
   if (/'/.test(disp) || /'/.test(full)) fail(`${tag} straight apostrophe in the anchor`);
-  out.push({
-    id: c.card_id, rank: c.rank, word: c.word, occurrences: String(c.kjv_occurrences), estimate: !!c.count_is_estimate,
+  if (!Array.isArray(c.related_other_deck)) fail(`${tag} related_other_deck missing (schema v2)`);
+  const card = {
+    id: c.card_id, deck: deck.deck, rank: c.rank, word: c.word, occurrences: String(c.kjv_occurrences), estimate: !!c.count_is_estimate,
     scope: c.sense_scope === 'verse_level' ? 'verse' : 'word',
     ref: c.anchor.ref, book: ref.book, chapter: ref.chapter, verse: ref.verse,
     display: disp, full, fullShown, ranges,
     question: c.quiz.question, modern: c.quiz.option_modern, sense1611: c.quiz.option_1611, correct: c.quiz.correct,
-    explanation: c.explanation, bullets: c.sense_1611_bullets, related: c.related ?? [], rev: c.content_rev,
-  });
+    explanation: c.explanation, bullets: c.sense_1611_bullets, related: c.related ?? [], relatedOtherDeck: c.related_other_deck ?? [], rev: c.content_rev,
+  };
+  deckOut.push(card);
+  out.push(card);
 }
-for (const c of out) for (const r of c.related) if (!ids.has(r)) fail(`[${c.rank} ${c.id}] related id not found: ${r}`);
+decksOut.push({ id: deck.deck, title: deck.deck_title, version: String(deck.version), sourceText: deck.source_text, cards: deckOut });
+}
+// Same-deck links stay inside the deck; cross-deck links resolve to the OTHER deck (never a rank).
+for (const d of decksOut) {
+  const own = new Set(d.cards.map(c => c.id));
+  for (const c of d.cards) {
+    for (const r of c.related) if (!own.has(r)) fail(`[${d.id} ${c.rank} ${c.id}] related id not in this deck: ${r}`);
+    for (const r of c.relatedOtherDeck) { if (own.has(r)) fail(`[${d.id} ${c.rank} ${c.id}] related_other_deck points inside its own deck: ${r}`); if (!ids.has(r)) fail(`[${d.id} ${c.rank} ${c.id}] related_other_deck id not found: ${r}`); }
+  }
+}
+if (decksOut.length === 2 && decksOut[0].version !== decksOut[1].version) warn(`deck versions differ: ${decksOut[0].version} vs ${decksOut[1].version}`);
 for (const w of warnings) console.warn('⚠️  ' + w);
 if (errors.length) { for (const e of errors) console.error('✖ ' + e); process.exit(1); }
 
-const ts = `// AUTO-GENERATED by scripts/build_false_friends.mjs from scripts/data/kjv-false-friends-100.json — do not edit.
-// The KJV False Friends deck (dev-guide §11e): ${out.length} cards, deck version ${deck.version}.
-// Every anchor verse was checked against the app's own KJV text at build time.
-import type { FalseFriendCard } from './falseFriends';
+const version = decksOut[0].version;
+const ts = `// AUTO-GENERATED by scripts/build_false_friends.mjs from scripts/data/kjv-false-friends-100.json + kjv-false-friends-deck2.json — do not edit.
+// The KJV False Friends decks (dev-guide §11e): ${decksOut.map(d => `${d.title} ${d.cards.length}`).join(' + ')} cards, content version ${version}, schema ${SCHEMA_VERSION}.
+// Every anchor verse was checked against the app's own KJV text at build time; ids are unique across decks.
+import type { FalseFriendCard, FalseFriendsDeck } from './falseFriends';
 
-export const FALSE_FRIENDS_DECK_VERSION = ${JSON.stringify(String(deck.version))};
-export const FALSE_FRIENDS_SOURCE_TEXT = ${JSON.stringify(deck.source_text)};
-export const FALSE_FRIENDS_CARDS: readonly FalseFriendCard[] = ${JSON.stringify(out)};
+export const FALSE_FRIENDS_DECK_VERSION = ${JSON.stringify(version)};
+export const FALSE_FRIENDS_SOURCE_TEXT = ${JSON.stringify(decksOut[0].sourceText)};
+export const FALSE_FRIENDS_DECKS: readonly FalseFriendsDeck[] = ${JSON.stringify(decksOut.map(d => ({ id: d.id, title: d.title, cards: d.cards })))};
+/** Every card, Deck I first then Deck II — the one list progress, links and the index read. */
+export const FALSE_FRIENDS_CARDS: readonly FalseFriendCard[] = FALSE_FRIENDS_DECKS.flatMap(d => d.cards);
 `;
 writeFileSync(OUT, ts);
-console.log(`${out.length} cards, deck ${deck.version} → ${OUT} (${(Buffer.byteLength(ts) / 1024).toFixed(1)} KB); ${out.filter(c => c.fullShown).length} anchors show the full verse, ${out.filter(c => c.scope === 'verse').length} verse-level`);
+console.log(`${out.length} cards in ${decksOut.length} decks (${decksOut.map(d => `${d.id}: ${d.cards.length}`).join(', ')}), version ${version} → ${OUT} (${(Buffer.byteLength(ts) / 1024).toFixed(1)} KB); ${out.filter(c => c.fullShown).length} anchors show the full verse, ${out.filter(c => c.scope === 'verse').length} verse-level, ${out.filter(c => c.relatedOtherDeck.length).length} with cross-deck links`);

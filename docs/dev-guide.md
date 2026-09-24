@@ -2569,6 +2569,49 @@ lays it down; the done screen `fade_from_bottom` 360 ms. The interstitial
 completed (§5 Triggers). `falseFriends:deck-done:v1` is in the cloud backup
 (sticky), so a restored phone does not record the deck plan a second time.
 
+**Deck II (2026-09-24, addendum A: `docs/handoff-false-friends-deck2-addendum.md`)**
+— 89 more cards on the same card component. Files: `scripts/data/
+kjv-false-friends-100.json` (Deck I, REGENERATED: `version "2.0"`,
+`schema_version 2`, `deck_title`, `related_other_deck: []`; two cards'
+copy fixed → their `content_rev` changed, so a stored answer on *suffer* /
+*charger* is discarded and completion kept — the resume rule), `scripts/data/
+kjv-false-friends-deck2.json` (Deck II), the authored markdown beside them and
+the writers' `build_deck.py`. `scripts/build_false_friends.mjs` reads BOTH
+(Deck I first — the links resolve against it), asserts `schema_version 2`,
+`card_id` unique across decks (189), same-deck `related` inside the deck and
+`related_other_deck` in the other, and emits `FALSE_FRIENDS_DECKS` +
+`FALSE_FRIENDS_CARDS` (all, Deck I then II; 300 KB). Phrase-highlight
+allowlist gained *wise* / *wit* / *person*.
+- **One sequence, two chapters** (§A3 defaults, the owner can overrule
+  without touching data): the index lists Deck I, a divider (`ff.divider`,
+  with Deck II's own count), Deck II; nothing is gated; Continue = the lowest
+  unfinished rank of Deck I, then of Deck II (`nextCardId` over the
+  concatenated list). Progress is PER DECK: the card header reads
+  `Deck II · 7 / 89` (`ff.deckHeader`), the home card shows the current
+  deck's count ("II · 7 / 89" once she is on Deck II) and "Completed" only
+  when both are done; Next word stays inside the deck; the last card of a
+  deck → its completion screen (`FalseFriendsDone { deck }`), and Deck I's
+  screen carries `Start False Friends II →` / `Continue …` (hidden once Deck
+  II is complete). Cross-deck links: rose-washed chips `Deck I · carriage`
+  (`ff.crossChip` — the deck plus the word, never the rank) beneath the 1611
+  bullets, `push` with `entry: 'cross_link'`; a retired target does not render.
+- **Progress**: one table keyed on `card_id` (unchanged); one plan record per
+  deck (`deck:kjv-false-friends`, `deck:kjv-false-friends-2`; `constants/
+  planSlugs` side-plan guards; `isFalseFriendsPlanSlug` for the Activity
+  row, which titles the second "KJV False Friends II") and one latch per
+  deck (`falseFriends:deck-done:v1`, `…:v1:kjv-false-friends-2`, both sticky
+  in the cloud backup).
+- **Analytics** (§A5): `deck` on every event (`deck_version` is a content
+  version both decks share); `card_view` gets `entry` — `sequence` |
+  `index` | `cross_link` | `related` (same-deck chip, our addition) |
+  `review` (a completed card reopened; it used not to fire at all);
+  `deck_progress` / `deck_completed` per deck.
+- **Legal (§A9) — the owner's call, not engineering**: the remote flag
+  `falseFriendsModernQuotes` strips only the six Deck I cards that NAME a
+  modern version; 166 unattributed "Modern versions read '…'" phrases across
+  both decks are not covered by any flag. Spec §13's sign-off stays open
+  until he decides (content pass vs. paraphrase everything).
+
 ## 12. Release
 
 Full procedure in `docs/release-build-runbook.md`. The parts that get forgotten:

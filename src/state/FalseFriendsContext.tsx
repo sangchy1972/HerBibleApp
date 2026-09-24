@@ -2,8 +2,11 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setItemCritical } from '../services/storageBudget';
 import { logEvent } from '../services/firebase';
-import { FALSE_FRIENDS_CARDS, FALSE_FRIENDS_DECK_VERSION } from '../constants/falseFriendsDeck';
-import { FALSE_FRIENDS_PLAN_SLUG, type FalseFriendCard, type FalseFriendsProgress, type QuizOption } from '../constants/falseFriends';
+import { FALSE_FRIENDS_CARDS, FALSE_FRIENDS_DECKS, FALSE_FRIENDS_DECK_VERSION } from '../constants/falseFriendsDeck';
+import {
+  FALSE_FRIENDS_DECK_IDS, falseFriendsPlanSlug,
+  type FalseFriendCard, type FalseFriendsDeck, type FalseFriendsDeckId, type FalseFriendsProgress, type QuizOption,
+} from '../constants/falseFriends';
 import { deckStats, nextCardId, recordAnswer, recordCompleted, type DeckStats } from '../services/falseFriends';
 import { getRemoteFlag, hydrateRemoteFlags, loadCachedRemoteFlags, subscribeRemoteFlags } from '../services/remoteFlags';
 import { usePlanCompletion } from './PlanCompletionContext';
@@ -15,8 +18,11 @@ import { usePlanCompletion } from './PlanCompletionContext';
 
 const PROGRESS_KEY = 'falseFriends:progress:v1';
 const INSTALL_KEY = 'falseFriends:install:v1';
-const DONE_KEY = 'falseFriends:deck-done:v1';
+// One "plan recorded" latch per deck; Deck I keeps its original key.
+const doneKey = (deck: FalseFriendsDeckId) => (deck === 'kjv-false-friends' ? 'falseFriends:deck-done:v1' : `falseFriends:deck-done:v1:${deck}`);
 const FLAG = 'falseFriends';
+type DoneMap = Record<FalseFriendsDeckId, boolean>;
+const NO_DONE: DoneMap = { 'kjv-false-friends': false, 'kjv-false-friends-2': false };
 
 function newInstallId(): string {
   try {
@@ -37,13 +43,23 @@ interface FalseFriendsState {
   /** The remote kill switch (fail-open). The home card and the entry points hide when false. */
   enabled: boolean;
   installId: string;
+  /** Every card, Deck I then Deck II. */
   cards: readonly FalseFriendCard[];
+  decks: readonly FalseFriendsDeck[];
   cardById: (id: string) => FalseFriendCard | null;
   progress: FalseFriendsProgress;
+  statsByDeck: Record<FalseFriendsDeckId, DeckStats>;
+  /** The deck she is working through: Deck I until it is complete, then Deck II (addendum §A3.4). */
+  currentDeck: FalseFriendsDeckId;
+  /** Stats of `currentDeck` — what the home card and the index header show. */
   stats: DeckStats;
-  /** "Continue where you left off" — null once every card is finished. */
+  /** Both decks finished. */
+  allDone: boolean;
+  /** "Continue where you left off" — the lowest unfinished rank of Deck I, then of Deck II; null once every card is finished. */
   nextId: string | null;
-  deckDone: boolean;
+  nextIdIn: (deck: FalseFriendsDeckId) => string | null;
+  /** Per deck: the plan record has been written. */
+  deckDone: DoneMap;
   answer: (id: string, option: QuizOption, msToAnswer: number) => void;
   complete: (id: string, totalMs: number) => void;
   /** card_view / explanation_opened / deep_note_opened / card_abandoned. */
@@ -60,15 +76,18 @@ export function FalseFriendsProvider({ children }: { children: React.ReactNode }
   const [progress, setProgress] = useState<FalseFriendsProgress>({});
   const progressRef = useRef(progress);
   progressRef.current = progress;
-  const [deckDone, setDeckDone] = useState(false);
-  const deckDoneRef = useRef(false);
+  const [deckDone, setDeckDone] = useState<DoneMap>(NO_DONE);
+  const deckDoneRef = useRef<DoneMap>(NO_DONE);
   const [enabled, setEnabled] = useState(() => getRemoteFlag(FLAG, true));
 
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const [rawP, rawI, rawD] = await Promise.all([AsyncStorage.getItem(PROGRESS_KEY), AsyncStorage.getItem(INSTALL_KEY), AsyncStorage.getItem(DONE_KEY), loadCachedRemoteFlags()]);
+        const [rawP, rawI, rawD1, rawD2] = await Promise.all([
+          AsyncStorage.getItem(PROGRESS_KEY), AsyncStorage.getItem(INSTALL_KEY),
+          AsyncStorage.getItem(doneKey('kjv-false-friends')), AsyncStorage.getItem(doneKey('kjv-false-friends-2')), loadCachedRemoteFlags(),
+        ]);
         if (!alive) return;
         let p: FalseFriendsProgress = {};
         try { const parsed = JSON.parse(rawP ?? '{}') as unknown; if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) p = parsed as FalseFriendsProgress; } catch { /* start empty */ }
@@ -77,8 +96,9 @@ export function FalseFriendsProvider({ children }: { children: React.ReactNode }
         let id = rawI ?? '';
         if (!id) { id = newInstallId(); setItemCritical(INSTALL_KEY, id).catch(() => {}); }
         setInstallId(id);
-        deckDoneRef.current = rawD === '1';
-        setDeckDone(rawD === '1');
+        const done: DoneMap = { 'kjv-false-friends': rawD1 === '1', 'kjv-false-friends-2': rawD2 === '1' };
+        deckDoneRef.current = done;
+        setDeckDone(done);
       } catch {
         // An unreadable store: the deck still works for this session, with a
         // fresh install id so the option order is at least stable from here on.
@@ -101,11 +121,28 @@ export function FalseFriendsProvider({ children }: { children: React.ReactNode }
     setItemCritical(PROGRESS_KEY, JSON.stringify(next)).catch(() => {});
   }, []);
 
-  const stats = useMemo(() => deckStats(FALSE_FRIENDS_CARDS, progress), [progress]);
+  const statsByDeck = useMemo(() => {
+    const out = {} as Record<FalseFriendsDeckId, DeckStats>;
+    for (const d of FALSE_FRIENDS_DECKS) out[d.id] = deckStats(d.cards, progress);
+    return out;
+  }, [progress]);
+  const currentDeck: FalseFriendsDeckId = statsByDeck['kjv-false-friends'].done ? 'kjv-false-friends-2' : 'kjv-false-friends';
+  const stats = statsByDeck[currentDeck];
+  const allDone = FALSE_FRIENDS_DECK_IDS.every(d => statsByDeck[d].done);
   const nextId = useMemo(() => nextCardId(FALSE_FRIENDS_CARDS, progress), [progress]);
+  const nextIdIn = useCallback((deck: FalseFriendsDeckId) => {
+    const d = FALSE_FRIENDS_DECKS.find(x => x.id === deck);
+    return d ? nextCardId(d.cards, progressRef.current) : null;
+    // progressRef is read at call time; `progress` in the deps keeps callers fresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progress]);
   const cardById = useCallback((id: string) => byId.get(id) ?? null, []);
 
-  const base = useCallback((id: string) => ({ deck_version: FALSE_FRIENDS_DECK_VERSION, card_id: id, install_id: installId }), [installId]);
+  // `deck` on every event is the discriminator between the decks (addendum §A5);
+  // `deck_version` is a content version the two decks share.
+  const base = useCallback((id: string) => ({
+    deck: byId.get(id)?.deck ?? 'kjv-false-friends', deck_version: FALSE_FRIENDS_DECK_VERSION, card_id: id, install_id: installId,
+  }), [installId]);
   const event = useCallback((name: string, id: string, params: Record<string, string | number> = {}) => {
     try { logEvent(name, { ...base(id), ...params }); } catch { /* never block the card */ }
   }, [base]);
@@ -129,26 +166,33 @@ export function FalseFriendsProvider({ children }: { children: React.ReactNode }
     if (next === cur) return;
     persist(next);
     event('card_completed', id, { total_ms: Math.max(0, Math.round(totalMs)) });
-    const s = deckStats(FALSE_FRIENDS_CARDS, next);
-    try { logEvent('deck_progress', { deck_version: FALSE_FRIENDS_DECK_VERSION, install_id: installId, cards_completed: s.completed }); } catch {}
+    const deck = byId.get(id)?.deck ?? 'kjv-false-friends';
+    const deckCards = FALSE_FRIENDS_DECKS.find(d => d.id === deck)?.cards ?? FALSE_FRIENDS_CARDS;
+    const s = deckStats(deckCards, next);
+    try { logEvent('deck_progress', { deck, deck_version: FALSE_FRIENDS_DECK_VERSION, install_id: installId, cards_completed: s.completed }); } catch {}
   }, [hydrated, persist, event, installId]);
 
-  // The whole deck is one completed plan (badges + Activity), latched once —
-  // as an effect, so a device restored at 100/100 without the flag, or a plans
-  // store that hydrates a beat late, still gets its record.
+  // Each whole deck is one completed plan (badges + Activity), latched once
+  // per deck — as an effect, so a device restored at 100/100 without the flag,
+  // or a plans store that hydrates a beat late, still gets its record.
   const plansHydrated = plans.hydrated;
   useEffect(() => {
-    if (!hydrated || !plansHydrated || !stats.done || deckDoneRef.current) return;
-    deckDoneRef.current = true;
-    setDeckDone(true);
-    setItemCritical(DONE_KEY, '1').catch(() => {});
-    markDayComplete(FALSE_FRIENDS_PLAN_SLUG, 1, 1);
-    try { logEvent('deck_completed', { deck_version: FALSE_FRIENDS_DECK_VERSION, install_id: installId, cards_completed: stats.completed, modern_chosen_count: stats.modernChosen }); } catch {}
-  }, [hydrated, plansHydrated, stats, installId, markDayComplete]);
+    if (!hydrated || !plansHydrated) return;
+    for (const deck of FALSE_FRIENDS_DECK_IDS) {
+      const s = statsByDeck[deck];
+      if (!s.done || deckDoneRef.current[deck]) continue;
+      deckDoneRef.current = { ...deckDoneRef.current, [deck]: true };
+      setDeckDone(deckDoneRef.current);
+      setItemCritical(doneKey(deck), '1').catch(() => {});
+      markDayComplete(falseFriendsPlanSlug(deck), 1, 1);
+      try { logEvent('deck_completed', { deck, deck_version: FALSE_FRIENDS_DECK_VERSION, install_id: installId, cards_completed: s.completed, modern_chosen_count: s.modernChosen }); } catch {}
+    }
+  }, [hydrated, plansHydrated, statsByDeck, installId, markDayComplete]);
 
   const value = useMemo<FalseFriendsState>(() => ({
-    hydrated, enabled, installId, cards: FALSE_FRIENDS_CARDS, cardById, progress, stats, nextId, deckDone, answer, complete, event,
-  }), [hydrated, enabled, installId, cardById, progress, stats, nextId, deckDone, answer, complete, event]);
+    hydrated, enabled, installId, cards: FALSE_FRIENDS_CARDS, decks: FALSE_FRIENDS_DECKS, cardById, progress,
+    statsByDeck, currentDeck, stats, allDone, nextId, nextIdIn, deckDone, answer, complete, event,
+  }), [hydrated, enabled, installId, cardById, progress, statsByDeck, currentDeck, stats, allDone, nextId, nextIdIn, deckDone, answer, complete, event]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

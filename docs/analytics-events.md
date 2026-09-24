@@ -93,6 +93,10 @@ tap → screen_view。
 
 ---
 
+## 3a. KJV False Friends（两副牌，2026-09-24）
+
+八个事件 `card_view` / `quiz_answered` / `explanation_opened` / `deep_note_opened` / `card_completed` / `card_abandoned` / `deck_progress` / `deck_completed` 全部带 `deck`（`kjv-false-friends` / `kjv-false-friends-2`，两副牌的区分键）、`deck_version`（内容版本，两副共用 "2.0"）、`card_id`、`install_id`。`card_view` 另带 `entry`：`sequence`（顺序进入）| `index`（索引页点开）| `cross_link`（跨牌组链接）| `related`（同牌组相关词）| `review`（复看已完成的卡）。`deck_progress` / `deck_completed` 按牌组各自触发。
+
 ## 3b. 心情打卡 / 心情经文
 
 | 事件 | 参数 |

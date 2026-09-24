@@ -329,6 +329,7 @@ export const MERGERS: Record<string, Merger> = {
   // False Friends deck progress (§11e): completion sticky, the earlier answer stands.
   'falseFriends:progress:v1': jsonMerger<FalseFriendsProgress>((l, r) => mergeFalseFriendsProgress(l, r)),
   'falseFriends:deck-done:v1': sticky1,   // the deck's one plan record is already in plan-completion; the latch travels so a restored phone does not fire it again
+  'falseFriends:deck-done:v1:kjv-false-friends-2': sticky1,
   // Settings & onboarding (device's current choice wins; empty device restores)
   'onboarding:answers:v1': preferLocal,
   'onboarding:done:v1': sticky1,

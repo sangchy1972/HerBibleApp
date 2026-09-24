@@ -26,7 +26,7 @@ import { showInterstitialAfterNavigation } from '../services/ads';
 const AMBER = GOLD;
 
 export default function FalseFriendsCardScreen({ navigation, route }: RootStackScreenProps<'FalseFriendsCard'>) {
-  const { id } = route.params;
+  const { id, entry = 'sequence' } = route.params;
   const insets = useSafeAreaInsets();
   const t = useT();
   const ff = useFalseFriends();
@@ -72,7 +72,7 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
   const viewedRef = useRef(false);
   useEffect(() => {
     if (!card || !stage) return;
-    if (!viewedRef.current && !review) { viewedRef.current = true; event('card_view', id, { rank: card.rank }); }
+    if (!viewedRef.current) { viewedRef.current = true; event('card_view', id, { rank: card.rank, entry: review ? 'review' : entry }); }
     // the view fires once the stage is latched
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, stage]);
@@ -126,17 +126,21 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
     navigation.navigate('Tabs', { screen: 'bible', params: { focus: { bookSlug: card.book, chapter: card.chapter, verseStart: card.verse, verseEnd: card.verse } } });
   }, [card, navigation, event, id]);
 
-  const isLast = !!card && card.rank >= ff.cards.length;
-  const deckDone = ff.stats.done;
+  // Everything sequential is per DECK (addendum §A3): the header count, "last",
+  // the next card, the completion screen.
+  const deckCards = useMemo(() => (card ? ff.decks.find(d => d.id === card.deck)?.cards ?? ff.cards : ff.cards), [card, ff.decks, ff.cards]);
+  const deckLabel = t(card?.deck === 'kjv-false-friends-2' ? 'ff.deck2' : 'ff.deck1');
+  const isLast = !!card && card.rank >= deckCards.length;
+  const deckDone = card ? ff.statsByDeck[card.deck].done : false;
   const goNext = useCallback(() => {
     if (!card) return;
     const learned = !review;   // a word she just finished — not a review flip
-    // The last card ends in the completion screen only when every card is done;
-    // a reader who jumped straight to it goes back to the index.
-    if (isLast) { if (deckDone) navigation.replace('FalseFriendsDone'); else navigation.popTo('FalseFriends'); }
+    // The last card ends in the completion screen only when every card of ITS
+    // deck is done; a reader who jumped straight to it goes back to the index.
+    if (isLast) { if (deckDone) navigation.replace('FalseFriendsDone', { deck: card.deck }); else navigation.popTo('FalseFriends'); }
     else {
-      const next = ff.cards[card.rank];                     // rank is 1-based: the next card by rank
-      if (next) navigation.replace('FalseFriendsCard', { id: next.id });
+      const next = deckCards[card.rank];                    // rank is 1-based: the next card by rank, same deck
+      if (next) navigation.replace('FalseFriendsCard', { id: next.id, entry: 'sequence' });
       else navigation.replace('FalseFriends');
     }
     // One learned word = one natural break (owner 2026-09-24). Presented after
@@ -144,7 +148,7 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
     // the global 60 s floor inside maybeShowInterstitial — a fast reader
     // simply sees fewer than one per word.
     if (learned) showInterstitialAfterNavigation('false_friend');
-  }, [card, isLast, deckDone, ff.cards, navigation, review]);
+  }, [card, isLast, deckDone, deckCards, navigation, review]);
 
   const verseRuns = useMemo(() => {
     if (!card) return [];
@@ -174,7 +178,7 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')}>
           <Feather name="chevron-left" size={26} color={TXT} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} maxFontSizeMultiplier={1.3}>{t('ff.progress', { n: card.rank, total: ff.cards.length })}</Text>
+        <Text style={styles.headerTitle} maxFontSizeMultiplier={1.3}>{t('ff.deckHeader', { deck: deckLabel, n: card.rank, total: deckCards.length })}</Text>
         <TouchableOpacity onPress={() => navigation.popTo('FalseFriends')} style={styles.headerBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('ff.title')}>
           <Feather name="list" size={22} color={TXT} />
         </TouchableOpacity>
@@ -259,14 +263,25 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
                 <LiteText text={b} style={styles.bullet} />
               </View>
             ))}
-            {card.related.length > 0 && (
+            {(card.related.length > 0 || card.relatedOtherDeck.length > 0) && (
               <View style={styles.relatedRow}>
                 <Text style={styles.relatedLabel} maxFontSizeMultiplier={1.3}>{t('ff.related')}</Text>
                 {card.related.map(rid => {
                   const rc = ff.cardById(rid);
                   return rc ? (
-                    <TouchableOpacity key={rid} onPress={() => navigation.push('FalseFriendsCard', { id: rid })} style={styles.chip} hitSlop={6} activeOpacity={0.8} accessibilityRole="button">
+                    <TouchableOpacity key={rid} onPress={() => navigation.push('FalseFriendsCard', { id: rid, entry: 'related' })} style={styles.chip} hitSlop={6} activeOpacity={0.8} accessibilityRole="button">
                       <Text style={styles.chipText} maxFontSizeMultiplier={1.3}>{rc.word}</Text>
+                    </TouchableOpacity>
+                  ) : null;
+                })}
+                {/* Cross-deck links (addendum §A4): the deck plus the word, never
+                    the rank; only in S4 / review — this block is. A retired
+                    target simply does not render. */}
+                {card.relatedOtherDeck.map(rid => {
+                  const rc = ff.cardById(rid);
+                  return rc ? (
+                    <TouchableOpacity key={rid} onPress={() => navigation.push('FalseFriendsCard', { id: rid, entry: 'cross_link' })} style={[styles.chip, styles.chipOther]} hitSlop={6} activeOpacity={0.8} accessibilityRole="button">
+                      <Text style={styles.chipText} maxFontSizeMultiplier={1.3}>{t('ff.crossChip', { deck: t(rc.deck === 'kjv-false-friends-2' ? 'ff.deck2' : 'ff.deck1'), word: rc.word })}</Text>
                     </TouchableOpacity>
                   ) : null;
                 })}
@@ -332,6 +347,7 @@ const styles = StyleSheet.create({
   relatedRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   relatedLabel: { fontSize: 13.5, fontFamily: FONTS.lato, color: TXTSUB, letterSpacing: 0.3 },
   chip: { backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 14, minHeight: 38, justifyContent: 'center' },
+  chipOther: { backgroundColor: ROSE_WASH },
   chipText: { fontSize: 14.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
   cta: { height: 52, borderRadius: BTN_RADIUS, backgroundColor: ROSE, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 24 },
   ctaText: { color: '#FFFFFF', fontSize: 19, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.2 },

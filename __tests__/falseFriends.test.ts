@@ -2,7 +2,7 @@ import {
   fnv1a32, show1611First, optionOrder, parseMarkdownLite, isolateHebrew, splitScripts, highlightRuns, resumeStage, nextCardId,
   deckStats, recordAnswer, recordCompleted, mergeFalseFriendsProgress, stripModernVersionSentences, NEXT_STAGE,
 } from '../src/services/falseFriends';
-import { FALSE_FRIENDS_CARDS, FALSE_FRIENDS_DECK_VERSION } from '../src/constants/falseFriendsDeck';
+import { FALSE_FRIENDS_CARDS, FALSE_FRIENDS_DECKS, FALSE_FRIENDS_DECK_VERSION } from '../src/constants/falseFriendsDeck';
 import type { FalseFriendCard } from '../src/constants/falseFriends';
 
 // The False Friends deck's rules (handoff spec v1.1). The shuffle, the
@@ -10,27 +10,48 @@ import type { FalseFriendCard } from '../src/constants/falseFriends';
 // progress bookkeeping — the parts a bug would corrupt silently.
 
 const card = (id: string, rank: number, extra: Partial<FalseFriendCard> = {}): FalseFriendCard => ({
-  id, rank, word: id, occurrences: '1', estimate: false, scope: 'word', ref: 'Genesis 1:1', book: 'genesis', chapter: 1, verse: 1,
+  id, deck: 'kjv-false-friends', rank, word: id, occurrences: '1', estimate: false, scope: 'word', ref: 'Genesis 1:1', book: 'genesis', chapter: 1, verse: 1,
   display: 'x', full: 'x', fullShown: true, ranges: [[0, 1]], question: 'q', modern: 'm', sense1611: 's', correct: 'option_1611',
-  explanation: 'e', bullets: ['a', 'b', 'c'], related: [], rev: 'deadbeef', ...extra,
+  explanation: 'e', bullets: ['a', 'b', 'c'], related: [], relatedOtherDeck: [], rev: 'deadbeef', ...extra,
 });
 
-describe('the bundled deck', () => {
-  it('is 100 cards, ranks 1…100, unique ids, resolvable related ids, sane ranges', () => {
-    expect(FALSE_FRIENDS_DECK_VERSION).toBe('1.1');
-    expect(FALSE_FRIENDS_CARDS).toHaveLength(100);
+describe('the bundled decks (addendum A)', () => {
+  it('is two decks — 100 + 89 — ranks contiguous per deck, ids unique across both, links resolve, sane ranges', () => {
+    expect(FALSE_FRIENDS_DECK_VERSION).toBe('2.0');
+    expect(FALSE_FRIENDS_DECKS.map(d => [d.id, d.title, d.cards.length])).toEqual([
+      ['kjv-false-friends', 'False Friends', 100],
+      ['kjv-false-friends-2', 'False Friends II', 89],
+    ]);
+    expect(FALSE_FRIENDS_CARDS).toHaveLength(189);
     const ids = new Set(FALSE_FRIENDS_CARDS.map(c => c.id));
-    expect(ids.size).toBe(100);
-    FALSE_FRIENDS_CARDS.forEach((c, i) => {
-      expect(c.rank).toBe(i + 1);
-      expect(c.correct).toBe('option_1611');
-      expect(c.bullets.length).toBeGreaterThanOrEqual(3);
-      expect(c.bullets.length).toBeLessThanOrEqual(5);
-      expect(c.fullShown).toBe(c.display === c.full);
-      for (const r of c.related) expect(ids.has(r)).toBe(true);
-      for (const [s, e] of c.ranges) { expect(s).toBeGreaterThanOrEqual(0); expect(e).toBeGreaterThan(s); expect(e).toBeLessThanOrEqual(c.display.length); }
-      expect(highlightRuns(c.display, c.ranges).some(r => r.hl)).toBe(true);
-    });
+    expect(ids.size).toBe(189);
+    for (const d of FALSE_FRIENDS_DECKS) {
+      const own = new Set(d.cards.map(c => c.id));
+      d.cards.forEach((c, i) => {
+        expect(c.deck).toBe(d.id);
+        expect(c.rank).toBe(i + 1);
+        expect(c.correct).toBe('option_1611');
+        expect(c.bullets.length).toBeGreaterThanOrEqual(3);
+        expect(c.bullets.length).toBeLessThanOrEqual(5);
+        expect(c.fullShown).toBe(c.display === c.full);
+        for (const r of c.related) expect(own.has(r)).toBe(true);
+        for (const r of c.relatedOtherDeck) { expect(own.has(r)).toBe(false); expect(ids.has(r)).toBe(true); }
+        for (const [s, e] of c.ranges) { expect(s).toBeGreaterThanOrEqual(0); expect(e).toBeGreaterThan(s); expect(e).toBeLessThanOrEqual(c.display.length); }
+        expect(highlightRuns(c.display, c.ranges).some(r => r.hl)).toBe(true);
+      });
+    }
+    // Deck I was written first: no forward links; Deck II carries 25.
+    expect(FALSE_FRIENDS_DECKS[0].cards.every(c => c.relatedOtherDeck.length === 0)).toBe(true);
+    expect(FALSE_FRIENDS_DECKS[1].cards.filter(c => c.relatedOtherDeck.length > 0)).toHaveLength(25);
+  });
+
+  it('continue = the lowest unfinished rank of Deck I, then of Deck II', () => {
+    const [d1, d2] = FALSE_FRIENDS_DECKS;
+    const allOfDeckOne = Object.fromEntries(d1.cards.map(c => [c.id, { completed: true }]));
+    expect(nextCardId(FALSE_FRIENDS_CARDS, {})).toBe(d1.cards[0].id);
+    expect(nextCardId(FALSE_FRIENDS_CARDS, allOfDeckOne)).toBe(d2.cards[0].id);
+    expect(deckStats(d1.cards, allOfDeckOne).done).toBe(true);
+    expect(deckStats(d2.cards, allOfDeckOne).completed).toBe(0);
   });
 });
 

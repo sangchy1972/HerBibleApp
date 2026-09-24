@@ -6,8 +6,20 @@
 import { LOADING_IMG_BASE } from './loadingImages';
 
 export const FALSE_FRIENDS_DECK_ID = 'kjv-false-friends';
-/** Progress key for the badges: finishing the whole deck is ONE completed plan. */
+/** Two decks since 2026-09-24 (addendum A, docs/handoff-false-friends-deck2-addendum.md). */
+export type FalseFriendsDeckId = 'kjv-false-friends' | 'kjv-false-friends-2';
+export const FALSE_FRIENDS_DECK_IDS: readonly FalseFriendsDeckId[] = ['kjv-false-friends', 'kjv-false-friends-2'];
+/** Progress key for the badges: finishing a whole deck is ONE completed plan — one per deck. */
 export const FALSE_FRIENDS_PLAN_SLUG = 'deck:kjv-false-friends';
+export const falseFriendsPlanSlug = (deck: FalseFriendsDeckId): string => `deck:${deck}`;
+export const isFalseFriendsPlanSlug = (slug: string): boolean => slug === FALSE_FRIENDS_PLAN_SLUG || slug === 'deck:kjv-false-friends-2';
+
+export interface FalseFriendsDeck {
+  id: FalseFriendsDeckId;
+  /** Plain text: "False Friends" / "False Friends II". */
+  title: string;
+  cards: readonly FalseFriendCard[];
+}
 /** The home card / index photo — from the loading set, already on the CDN. */
 export const FALSE_FRIENDS_PHOTO = 'loading-07.jpg';
 export const falseFriendsPhotoUrl = () => `${LOADING_IMG_BASE}/${FALSE_FRIENDS_PHOTO}`;
@@ -15,9 +27,10 @@ export const falseFriendsPhotoUrl = () => `${LOADING_IMG_BASE}/${FALSE_FRIENDS_P
 export type QuizOption = 'option_modern' | 'option_1611';
 
 export interface FalseFriendCard {
-  /** Stable identity — progress, analytics and links key on it, never on rank. */
+  /** Stable identity — progress, analytics and links key on it, never on rank. Unique across decks. */
   id: string;
-  /** Display order, 1…n, by how often the archaic sense occurs. */
+  deck: FalseFriendsDeckId;
+  /** Display order within its deck, 1…n, by how often the archaic sense occurs. */
   rank: number;
   word: string;
   /** A display string ("113", "≈200") — never parsed. */
@@ -42,6 +55,8 @@ export interface FalseFriendCard {
   explanation: string;
   bullets: string[];
   related: string[];
+  /** Cards in the OTHER deck this one points at (ids, never ranks — addendum §A2). */
+  relatedOtherDeck: string[];
   /** 8-char hash of the copy; a rewrite discards a stored answer, keeps completion. */
   rev: string;
 }

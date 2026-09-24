@@ -85,8 +85,9 @@ export type RootStackParamList = {
   StoryArchive: undefined;
   /** The KJV False Friends deck (dev-guide §11e): the index, one card, the completion screen. */
   FalseFriends: undefined;
-  FalseFriendsCard: { id: string };
-  FalseFriendsDone: undefined;
+  /** `entry` is the card_view discriminator (addendum §A5): how she got here. */
+  FalseFriendsCard: { id: string; entry?: 'sequence' | 'index' | 'cross_link' | 'related' };
+  FalseFriendsDone: { deck?: 'kjv-false-friends' | 'kjv-false-friends-2' } | undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

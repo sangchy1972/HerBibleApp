@@ -16,7 +16,7 @@ const FALLBACK = require('../../../assets/follow_him_day.webp');
 
 export default function FalseFriendsCard({ onOpen }: { onOpen: () => void }) {
   const t = useT();
-  const { hydrated, stats } = useFalseFriends();
+  const { hydrated, stats, currentDeck, allDone, cards } = useFalseFriends();
   const [broken, setBroken] = useState(false);
   const started = stats.completed > 0;
   return (
@@ -27,14 +27,16 @@ export default function FalseFriendsCard({ onOpen }: { onOpen: () => void }) {
       <Text style={styles.eyebrow} maxFontSizeMultiplier={1.3}>{t('ff.eyebrow').toUpperCase()}</Text>
       <View style={styles.center} pointerEvents="none">
         <Text style={styles.intro} numberOfLines={2} maxFontSizeMultiplier={1.3}>{t('ff.tagline')}</Text>
-        <Text style={styles.title} numberOfLines={2} maxFontSizeMultiplier={1.3}>{t('ff.cardTitle')}</Text>
+        <Text style={styles.title} numberOfLines={2} maxFontSizeMultiplier={1.3}>{t('ff.cardTitle', { n: cards.length })}</Text>
       </View>
       <View style={styles.foot}>
         {hydrated && (
-          <View style={[styles.pill, stats.done && styles.pillDone]} pointerEvents="none">
-            {stats.done ? <Feather name="check" size={18} color="#FFFFFF" /> : null}
+          <View style={[styles.pill, allDone && styles.pillDone]} pointerEvents="none">
+            {allDone ? <Feather name="check" size={18} color="#FFFFFF" /> : null}
             <Text style={styles.pillText} maxFontSizeMultiplier={1.2}>
-              {stats.done ? t('ff.completed') : started ? `${t('ff.continue')} · ${t('ff.progress', { n: stats.completed, total: stats.total })}` : t('ff.start')}
+              {allDone ? t('ff.completed')
+                : started ? `${t('ff.continue')} · ${currentDeck === 'kjv-false-friends-2' ? 'II · ' : ''}${t('ff.progress', { n: stats.completed, total: stats.total })}`
+                : t('ff.start')}
             </Text>
           </View>
         )}

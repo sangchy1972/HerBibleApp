@@ -1,6 +1,8 @@
 {
  "deck": "kjv-false-friends",
- "version": "1.1",
+ "deck_title": "False Friends",
+ "version": "2.0",
+ "schema_version": 2,
  "card_count": 100,
  "source_text": "King James Version (1611; 1769 standard spelling)",
  "markup": {
@@ -11,6 +13,7 @@
   "grammar": "**bold** and *italic* only; no links, lists or headings",
   "plain_text_fields": [
    "word",
+   "deck_title",
    "quiz.question",
    "quiz.option_modern",
    "quiz.option_1611",
@@ -51,6 +54,7 @@
     "**Ripple:** the **meat offering** (133×, Leviticus 2) is a *grain* offering — flour, oil, frankincense. No meat in it at all."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "ad65bc79"
   },
   {
@@ -86,6 +90,7 @@
     "⚠️ Verse-level: the KJV also uses *strange* for \"astonishing\" — and the *\"**strange** woman\"* of Proverbs (2:16; 5:3; 7:5) is the adulteress, where the moral charge is the whole point. Tag per occurrence."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "3f850b5a"
   },
   {
@@ -121,6 +126,7 @@
     "⚠️ Verse-level: a handful of KJV uses do mean \"go bad.\""
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "a5cbb0f4"
   },
   {
@@ -155,6 +161,7 @@
     "**Ripple:** *\"he… went after Elijah, and **ministered** unto him\"* (1 Kings 19:21); *\"the angels **ministered** unto him\"* (Mark 1:13). A government \"minister\" preserves the old sense, too."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "a3618990"
   },
   {
@@ -186,11 +193,12 @@
    "sense_1611_bullets": [
     "*Suffer* = to allow, permit, tolerate (Latin *sufferre*, \"to bear with\"). The sense survives today only in fossils like *\"does not suffer fools gladly.\"*",
     "Greek ἀφίημι *aphiēmi*, imperative ἄφετε — \"let go, permit\" (BDAG). The same verb elsewhere means *forgive*, i.e. release.",
-    "⚠️ **Verse-level.** The KJV also uses *suffer* for enduring pain (*\"suffered under Pontius Pilate\"*). Flag per occurrence, never per word.",
+    "⚠️ **Verse-level.** The KJV also uses *suffer* for enduring pain — *\"Christ also **suffered** for us\"* (1 Peter 2:21). Flag per occurrence, never per word.",
     "**Ripple:** Acts 16:7, *\"the Spirit **suffered** them not\"*; 1 Corinthians 10:13."
    ],
    "related": [],
-   "content_rev": "6274f4be"
+   "related_other_deck": [],
+   "content_rev": "457290d1"
   },
   {
    "card_id": "suburbs",
@@ -224,6 +232,7 @@
     "**Ripple:** the word governs Joshua 21 and 1 Chronicles 6 almost line by line — dozens of cities *\"with their suburbs.\"*"
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "77a3be29"
   },
   {
@@ -258,6 +267,7 @@
     "🪤 **Trap inside the trap:** *\"the **coasts** of Tyre and Sidon\"* (Matthew 15:21) — those cities really are coastal, so the wrong reading seems to work and gets reinforced."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "97d1c806"
   },
   {
@@ -292,6 +302,7 @@
     "**Ripple:** every *\"gave up the ghost\"* in the KJV (15 verses, counting *\"yielded up the ghost\"*), including Mark 15:37 at the crucifixion, plus every *\"Holy Ghost\"* (≈90×)."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "00770782"
   },
   {
@@ -330,6 +341,7 @@
     "**Ripple:** *\"a corn of wheat\"* (John 12:24) = a single grain. Joseph's granaries, Ruth's gleaning, the *\"corn and wine\"* blessings — all grain, never maize."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "00ac16fa"
   },
   {
@@ -365,6 +377,7 @@
     "⚠️ Verse-level, and doctrinally sensitive — tag conservatively and let the note do the work."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "69f098de"
   },
   {
@@ -400,6 +413,7 @@
     "⚠️ Verse-level: the KJV also uses *sore* as a noun for an actual wound."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "aac7386e"
   },
   {
@@ -434,6 +448,7 @@
     "**Ripple:** *\"the fame hereof went **abroad** into all that land\"* (Matthew 9:26) = spread widely; *\"the love of God is shed **abroad** in our hearts\"* (Romans 5:5) = poured out across them."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "c97a21d3"
   },
   {
@@ -468,6 +483,7 @@
     "**Ripple:** *\"the day of **visitation**\"* (1 Peter 2:12); *\"I will **visit** you, and perform my good word\"* (Jeremiah 29:10)."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "99ae05b8"
   },
   {
@@ -502,6 +518,7 @@
     "**Ripple:** *\"Blessed is he, whosoever shall not be **offended** in me\"* (Matthew 11:6) — not \"whoever isn't insulted by me,\" but \"whoever doesn't trip over me.\" Also Matthew 13:21 and Romans 14:21."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "c7e1533d"
   },
   {
@@ -536,6 +553,7 @@
     "**Ripple:** *\"the Lord your God **proveth** you\"* (Deuteronomy 13:3) is the same idea in a different English word; *\"ye shall not **tempt** the Lord your God\"* (Deuteronomy 6:16) = do not put him to the test."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "ea75351c"
   },
   {
@@ -571,6 +589,7 @@
     "🔗 Related drift: *awful* travelled the same road, from \"full of awe\" to \"bad.\""
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "4171de02"
   },
   {
@@ -605,6 +624,7 @@
     "**Note:** this card is about translation scope, not about what Scripture teaches concerning judgment; the *Gehenna* passages are a separate word and are not affected."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "a162b937"
   },
   {
@@ -641,6 +661,7 @@
    "related": [
     "conversation"
    ],
+   "related_other_deck": [],
    "content_rev": "eef3fa92"
   },
   {
@@ -676,6 +697,7 @@
     "⚠️ Verse-level: a few KJV uses do mean \"wish.\""
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "01c01a1c"
   },
   {
@@ -714,6 +736,7 @@
     "**Ripple:** *\"I am **jealous** over you with godly jealousy\"* (2 Corinthians 11:2) — Paul says it of himself, immediately adding the marriage image."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "c410b469"
   },
   {
@@ -750,6 +773,7 @@
    "related": [
     "feebleminded"
    ],
+   "related_other_deck": [],
    "content_rev": "077f05ec"
   },
   {
@@ -787,6 +811,7 @@
    "related": [
     "tempt"
    ],
+   "related_other_deck": [],
    "content_rev": "5e6b0ef1"
   },
   {
@@ -824,6 +849,7 @@
    "related": [
     "peculiar"
    ],
+   "related_other_deck": [],
    "content_rev": "88806bed"
   },
   {
@@ -859,6 +885,7 @@
     "🔗 The modern English equivalent of the metaphor is *heart* — which is why every modern version uses it."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "a23879ee"
   },
   {
@@ -896,6 +923,7 @@
    "related": [
     "lively"
    ],
+   "related_other_deck": [],
    "content_rev": "4d5d337b"
   },
   {
@@ -930,6 +958,7 @@
     "**Ripple:** *\"the voice of the Lord… **discovereth** the forests\"* (Psalm 29:9) = strips them bare; *\"he **discovered** the covering of Judah\"* (Isaiah 22:8)."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "3b51c7a9"
   },
   {
@@ -964,6 +993,7 @@
     "**Ripple:** *\"the **wards**\"* of the temple gatekeepers (1 Chronicles 26:12) = duty stations; *\"When they were past the first and the second **ward**\"* (Acts 12:10) = guard posts."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "15bca308"
   },
   {
@@ -998,6 +1028,7 @@
     "**Ripple:** *\"he **straitly** charged him\"* (Mark 1:43) = charged him strictly; *\"I am in a **strait** betwixt two\"* (Philippians 1:23) = hemmed in, under pressure from both sides."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "7e043488"
   },
   {
@@ -1034,6 +1065,7 @@
    "related": [
     "curious"
    ],
+   "related_other_deck": [],
    "content_rev": "7a686280"
   },
   {
@@ -1071,6 +1103,7 @@
    "related": [
     "convince"
    ],
+   "related_other_deck": [],
    "content_rev": "95fa9635"
   },
   {
@@ -1108,6 +1141,7 @@
    "related": [
     "mansions"
    ],
+   "related_other_deck": [],
    "content_rev": "06878cf3"
   },
   {
@@ -1142,6 +1176,7 @@
     "**Ripple:** *\"God is my **record**\"* (Philippians 1:8) = God is my witness; *\"this is the **record** of John\"* (John 1:19) = this is his testimony."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "aabc9d57"
   },
   {
@@ -1176,6 +1211,7 @@
     "**Ripple:** *\"seeking the **wealth** of his people\"* (Esther 10:3) = seeking their welfare; *\"the **commonwealth** of Israel\"* (Ephesians 2:12) renders πολιτεία *politeia*, the body politic — a shared *weal*."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "386fafef"
   },
   {
@@ -1215,6 +1251,7 @@
     "**Note for readers:** the KJV's inconsistency is itself the clue — *agapē* becomes *love* in 1 John and *charity* in 1 Corinthians."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "0128c3cf"
   },
   {
@@ -1250,6 +1287,7 @@
     "⚠️ Verse-level: tag each occurrence."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "312914d4"
   },
   {
@@ -1287,6 +1325,7 @@
    "related": [
     "terrible"
    ],
+   "related_other_deck": [],
    "content_rev": "dd66d68e"
   },
   {
@@ -1321,6 +1360,7 @@
     "**Ripple:** *\"to give subtilty to the **simple**\"* (Proverbs 1:4) = to give shrewdness to the naive — a promise of instruction, not an insult."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "e48734b2"
   },
   {
@@ -1355,6 +1395,7 @@
     "**Ripple:** *\"thou shalt not lend upon **usury** to thy brother\"* (Deuteronomy 23:19) — a much-debated law, but its subject is plainly interest as such, not extortion alone."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "3a1024ff"
   },
   {
@@ -1390,6 +1431,7 @@
     "**Why it matters:** the parable's shock is not that a barman prayed better than a Pharisee, but that a traitor did."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "169eb41e"
   },
   {
@@ -1425,6 +1467,7 @@
     "⚠️ Verse-level: the KJV also uses *table* for furniture — Jesus overturns the moneychangers' *tables*."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "d5b6e668"
   },
   {
@@ -1459,6 +1502,7 @@
     "**Ripple:** *\"**lewdness**\"* in Acts 18:14 means a crime or piece of villainy, and the magistrate uses it of a legal matter."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "4f1a5f3a"
   },
   {
@@ -1493,6 +1537,7 @@
     "**Ripple:** *\"a man… in **vile** raiment\"* (James 2:2) = shabby clothes; *\"I am **vile**\"* (Job 40:4) = I am of no account."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "8d820763"
   },
   {
@@ -1529,6 +1574,7 @@
    "related": [
     "vex"
    ],
+   "related_other_deck": [],
    "content_rev": "21797f95"
   },
   {
@@ -1560,10 +1606,11 @@
    "sense_1611_bullets": [
     "*Charger* = a large flat dish or platter (from *charge*, \"to load\" — a dish you load up).",
     "Greek πίναξ *pinax*, \"platter, dish\" (BDAG). Hebrew קְעָרָה *qᵉʻārâ*, \"bowl, dish\" (HALOT).",
-    "**Ripple:** the tabernacle offerings of Numbers 7 are counted in *\"silver **chargers**\"* — twelve of them, each weighed in shekels, obviously vessels rather than horses."
+    "**Ripple:** each tribal offering in Numbers 7 begins with *\"one silver **charger**\"* (Numbers 7:13), weighed in shekels — plainly a dish, not a horse."
    ],
    "related": [],
-   "content_rev": "c3f38dfd"
+   "related_other_deck": [],
+   "content_rev": "5c928e08"
   },
   {
    "card_id": "prevent",
@@ -1597,6 +1644,7 @@
     "**Ripple:** *\"I **prevented** the dawning of the morning\"* (Psalm 119:147) = I was up before dawn; *\"in the morning shall my prayer **prevent** thee\"* (Psalm 88:13) = come before you."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "e3156376"
   },
   {
@@ -1633,6 +1681,7 @@
    "related": [
     "bowels"
    ],
+   "related_other_deck": [],
    "content_rev": "26b25ab5"
   },
   {
@@ -1667,6 +1716,7 @@
     "**Ripple:** *\"receive to themselves **damnation**\"* (Romans 13:2) = judgment, here through the civil magistrate."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "28ec8711"
   },
   {
@@ -1704,6 +1754,7 @@
    "related": [
     "take-no-thought"
    ],
+   "related_other_deck": [],
    "content_rev": "562a9988"
   },
   {
@@ -1741,6 +1792,7 @@
     "careful",
     "meat"
    ],
+   "related_other_deck": [],
    "content_rev": "51a857a2"
   },
   {
@@ -1776,6 +1828,7 @@
     "🔗 The legal phrase *joint and several* still preserves the 1611 meaning exactly."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "32e5022e"
   },
   {
@@ -1810,6 +1863,7 @@
     "**Ripple:** *\"in the **audience** of the people of the land\"* (Genesis 23:13) = so that they could hear it; *\"read in the **audience** of the people\"* (Exodus 24:7)."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "a70fd3d7"
   },
   {
@@ -1850,6 +1904,7 @@
    "related": [
     "jealous"
    ],
+   "related_other_deck": [],
    "content_rev": "3349f1d6"
   },
   {
@@ -1884,6 +1939,7 @@
     "**Ripple:** the prophets of Baal *\"leaped upon the altar\"* in v. 26 using this same verb — their hobbling dance answers Elijah's taunt. Also *\"the poor, and the maimed, and the **halt**, and the blind\"* (Luke 14:21) = the lame."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "3f84bee3"
   },
   {
@@ -1919,6 +1975,7 @@
     "🪤 One exception proves the rule: *\"**curious** arts\"* (Acts 19:19) means magic — meddling in what should be left alone."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "f3f9e2af"
   },
   {
@@ -1953,6 +2010,7 @@
     "**Ripple:** *\"they **occupied** in thy fairs\"* (Ezekiel 27:16) = traded; *\"all the ships of the sea… to **occupy** thy merchandise\"* (Ezekiel 27:9)."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "5372bdf1"
   },
   {
@@ -1987,6 +2045,7 @@
     "**Ripple:** *\"they were **instant** with loud voices\"* (Luke 23:23) = they pressed him urgently; *\"be **instant** in season, out of season\"* (2 Timothy 4:2); *\"besought him **instantly**\"* (Luke 7:4) = earnestly."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "b7bef62c"
   },
   {
@@ -2021,6 +2080,7 @@
     "**Ripple:** *\"to enjoin thee that which is **convenient**\"* (Philemon 8) = what is proper; *\"feed me with food **convenient** for me\"* (Proverbs 30:8) = my proper portion, neither too much nor too little."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "e2cf2f0e"
   },
   {
@@ -2055,6 +2115,7 @@
     "**Ripple:** *\"Will the **unicorn** be willing to serve thee…?\"* (Job 39:9) — the joke is that this animal cannot be domesticated, which fits an aurochs precisely."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "e6260599"
   },
   {
@@ -2089,6 +2150,7 @@
     "**Ripple:** *\"in honour **preferring** one another\"* (Romans 12:10) = giving each other the higher place — not \"liking each other more\"; *\"the king… **preferred** her\"* (Esther 2:9) = advanced her."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "8f059021"
   },
   {
@@ -2123,6 +2185,7 @@
     "**Ripple:** *\"Sarai dealt **hardly** with her\"* (Genesis 16:6) = treated her harshly; *\"bruising him **hardly** departeth from him\"* (Luke 9:39) = with violence."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "a783d24d"
   },
   {
@@ -2157,6 +2220,7 @@
     "**Ripple:** *\"the **furniture** of the tabernacle\"* (Exodus 31:7) = its equipment and utensils; *\"the table and his **furniture**\"* (Exodus 31:8) = the table with its utensils."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "39be0387"
   },
   {
@@ -2192,6 +2256,7 @@
     "⚠️ Verse-level: the noun *communication* usually does mean speech — *\"let your **communication** be, Yea, yea\"* (Matthew 5:37)."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "7e4a69d1"
   },
   {
@@ -2226,6 +2291,7 @@
     "**Ripple:** *\"every man that striveth for the mastery is **temperate** in all things\"* (1 Corinthians 9:25) — an athlete's discipline, the image Paul chooses to explain it."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "d17ed3c6"
   },
   {
@@ -2260,6 +2326,7 @@
     "**Ripple:** Genesis 9:1 gives Noah the identical command, where *\"replenish\"* is at least chronologically apt — and uses the same Hebrew verb, which proves the prefix carries no meaning of its own."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "0c8311be"
   },
   {
@@ -2294,6 +2361,7 @@
     "**Ripple:** *\"a **peculiar** people, zealous of good works\"* (Titus 2:14) — owned, and therefore eager."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "d76bdfcd"
   },
   {
@@ -2330,6 +2398,7 @@
    "related": [
     "reprove"
    ],
+   "related_other_deck": [],
    "content_rev": "3e6c4feb"
   },
   {
@@ -2366,6 +2435,7 @@
    "related": [
     "condescend"
    ],
+   "related_other_deck": [],
    "content_rev": "50fc8e04"
   },
   {
@@ -2405,6 +2475,7 @@
     "📌 Goliath's *\"**target** of brass between his shoulders\"* (1 Samuel 17:6) renders a different Hebrew word, כִּידוֹן *kîdôn*, now usually read as a javelin or scimitar — a doubtful example, so it is not used here."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "4b053e38"
   },
   {
@@ -2439,6 +2510,7 @@
     "**Ripple:** *\"the other basket had very **naughty** figs\"* (Jeremiah 24:2) = rotten, inedible; *\"superfluity of **naughtiness**\"* (James 1:21) = overflow of wickedness."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "3a38daf7"
   },
   {
@@ -2477,6 +2549,7 @@
     "**Ripple:** *\"we took up our **carriages**, and went up to Jerusalem\"* (Acts 21:15) = we packed our bags; *\"your **carriages** were heavy loaden\"* (Isaiah 46:1) = your baggage."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "695d1cb6"
   },
   {
@@ -2512,6 +2585,7 @@
     "⚠️ Verse-level: the KJV also uses *mean* for \"signify\" and \"intend.\""
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "ba516b57"
   },
   {
@@ -2548,6 +2622,7 @@
     "⚠️ Note: the popular \"*sine cera*, without wax\" story about this word's origin is folk etymology and should not be used."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "7804b553"
   },
   {
@@ -2582,6 +2657,7 @@
     "**Ripple:** *\"a pair of **turtledoves**\"* (Luke 2:24) is the poor family's offering Mary and Joseph bring; Leviticus 12:8 sets that concession in law. The KJV alternates *turtle* and *turtledove* for the same bird."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "1631490d"
   },
   {
@@ -2620,6 +2696,7 @@
     "**Ripple:** *\"hath **translated** us into the kingdom of his dear Son\"* (Colossians 1:13) = transferred us; *\"to **translate** the kingdom from the house of Saul\"* (2 Samuel 3:10) = to transfer the throne."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "4b0f0be9"
   },
   {
@@ -2656,6 +2733,7 @@
    "related": [
     "quick"
    ],
+   "related_other_deck": [],
    "content_rev": "a9384682"
   },
   {
@@ -2690,6 +2768,7 @@
     "**Ripple:** *\"use hospitality one to another without **grudging**\"* (1 Peter 4:9) = without grumbling about the cost; *\"let them wander… and **grudge** if they be not satisfied\"* (Psalm 59:15)."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "933b2389"
   },
   {
@@ -2724,6 +2803,7 @@
     "**Ripple:** *\"ye **allow** the deeds of your fathers\"* (Luke 11:48) = you approve them; *\"as we were **allowed** of God to be put in trust with the gospel\"* (1 Thessalonians 2:4) = approved by God."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "9e3935a8"
   },
   {
@@ -2758,6 +2838,7 @@
     "**Ripple:** *\"they were **pricked** in their heart\"* (Acts 2:37) = stabbed, pierced — the crowd at Pentecost."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "4dafa8a0"
   },
   {
@@ -2792,6 +2873,7 @@
     "⚠️ Verse-level: *\"**Fret** not thyself because of evildoers\"* (Psalm 37:1) is a different Hebrew verb, חָרָה *ḥārâ*, \"to burn with anger,\" and reads close to the modern sense. Only the four Leviticus occurrences carry the \"eaten away\" meaning."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "95afaee3"
   },
   {
@@ -2827,6 +2909,7 @@
     "⚠️ Verse-level: *\"we spend our years as a **tale** that is told\"* (Psalm 90:9) and *\"idle **tales**\"* (Luke 24:11) are the story sense."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "8d492c19"
   },
   {
@@ -2862,6 +2945,7 @@
     "⚠️ Verse-level: *\"much **study** is a weariness of the flesh\"* (Ecclesiastes 12:12) reads naturally in the modern sense."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "f6db7aa5"
   },
   {
@@ -2901,6 +2985,7 @@
     "⚠️ Verse-level, and a rare sense — all the KJV's other thousand-plus *lets* are the ordinary one."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "dc3f2949"
   },
   {
@@ -2935,6 +3020,7 @@
     "**Ripple:** *\"he had forty sons and thirty **nephews**\"* (Judges 12:14) — a patriarch counting descendants; *\"son nor **nephew** among his people\"* (Job 18:19) = no offspring at all."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "cba5457e"
   },
   {
@@ -2972,6 +3058,7 @@
    "related": [
     "offend"
    ],
+   "related_other_deck": [],
    "content_rev": "16c816ba"
   },
   {
@@ -3007,6 +3094,7 @@
     "⚠️ Verse-level: *earnest* is also the ordinary adjective in the KJV — *\"the **earnest** expectation of the creature\"* (Romans 8:19)."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "4e56effb"
   },
   {
@@ -3042,6 +3130,7 @@
     "⚠️ Verse-level: *\"if there be any **virtue**\"* (Philippians 4:8) and 2 Peter 1:5 do carry the moral sense."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "453967dc"
   },
   {
@@ -3076,6 +3165,7 @@
     "**Ripple:** *\"there were Pharisees and **doctors** of the law sitting by\"* (Luke 5:17); Gamaliel is *\"a **doctor** of the law, had in reputation among all the people\"* (Acts 5:34)."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "773caf50"
   },
   {
@@ -3114,6 +3204,7 @@
     "**Myth check:** the famous phrase *\"a mess of pottage\"* for Esau's bargain does **not** appear in the KJV text. It comes from earlier English Bibles and their chapter summaries; Genesis 25:34 reads *\"bread and pottage of lentiles.\"*"
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "3b7c76eb"
   },
   {
@@ -3148,6 +3239,7 @@
     "**Ripple:** *\"having men's persons in **admiration** because of advantage\"* (Jude 16) — here it *is* flattery, but the sense is still \"marvelling at,\" used of currying favour."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "b12c4c83"
   },
   {
@@ -3182,6 +3274,7 @@
     "**Ripple:** *\"understanding **science**\"* (Daniel 1:4) describes Daniel's education in Babylon — literature and learning, not laboratories."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "7ce91dbd"
   },
   {
@@ -3218,6 +3311,7 @@
    "related": [
     "temperance"
    ],
+   "related_other_deck": [],
    "content_rev": "21a7ed01"
   },
   {
@@ -3252,6 +3346,7 @@
     "**Ripple:** *\"her neighbours and her **cousins** heard how the Lord had shewed great mercy upon her\"* (Luke 1:58) = her relatives."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "0f78beb5"
   },
   {
@@ -3286,6 +3381,7 @@
     "⚠️ Verse-level, and rare: Acts 17:30 is the **only** KJV occurrence of the \"overlook\" sense. The other four are the literal gesture — *\"he that **winketh** with the eye causeth sorrow\"* (Proverbs 10:10)."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "552bee0c"
   },
   {
@@ -3320,6 +3416,7 @@
     "**Ripple:** the same word returns at 1 John 2:27, *\"the **anointing** which ye have received\"* — the KJV's own switch to *anointing* three verses later is the clue."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "163f1c0e"
   },
   {
@@ -3354,6 +3451,7 @@
     "**Ripple:** none in the KJV — this is the word's only appearance, which is why nothing in the text can correct a wrong first reading."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "a984f521"
   },
   {
@@ -3391,6 +3489,7 @@
    "related": [
     "room"
    ],
+   "related_other_deck": [],
    "content_rev": "cf31cf4b"
   },
   {
@@ -3427,6 +3526,7 @@
    "related": [
     "conceit"
    ],
+   "related_other_deck": [],
    "content_rev": "813e5330"
   },
   {
@@ -3463,6 +3563,7 @@
    "related": [
     "comfort"
    ],
+   "related_other_deck": [],
    "content_rev": "7390ccf1"
   },
   {
@@ -3497,6 +3598,7 @@
     "**Ripple:** the only KJV occurrence; note that Paul immediately asks the church to *\"submit yourselves unto such\"* — devotion recognised, not dependence treated."
    ],
    "related": [],
+   "related_other_deck": [],
    "content_rev": "831bf297"
   },
   {
@@ -3534,6 +3636,7 @@
    "related": [
     "strange"
    ],
+   "related_other_deck": [],
    "content_rev": "5c010612"
   }
  ]

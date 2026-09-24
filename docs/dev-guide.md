@@ -269,6 +269,16 @@ always `blur()` first if any state mirrors "the keyboard is up".
   ledger 2026-08-18 and 2026-09-16). Entrances that must exist on Android are
   shared values (`components/shared/ContentFadeIn`, the sheet pattern).
 
+- **`nativeEvent.locationX` is relative to the view the touch LANDED on, not
+  the responder** (2026-09-24, the reader's sliders). A PanResponder on a
+  track that read `locationX` got 0–22 px whenever the finger was on the
+  thumb, so the value snapped to `min` and the thumb strobed away from the
+  finger. Any custom slider/scrubber: `Gesture.Pan()` from gesture-handler
+  (its `x` is relative to the wrapped view), thumb/fill on shared values so
+  the UI thread moves them under the finger, and cross to JS only when the
+  STEPPED value changes — an `onChange` that re-renders a heavy screen sixty
+  times a second is the other half of a "laggy" slider (`SliderRow`).
+
 - **Reanimated layout animations (`entering=`) do not reliably run inside a Modal on the
   new architecture.** Use shared values + `useAnimatedStyle`. Give every entrance a
   watchdog so a dropped timing ends visible and tappable rather than stranded

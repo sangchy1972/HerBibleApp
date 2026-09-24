@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, TextInput,
-  StyleSheet, ActivityIndicator, AppState, useWindowDimensions, PanResponder, Platform, Modal, BackHandler,
+  StyleSheet, ActivityIndicator, AppState, useWindowDimensions, Platform, Modal, BackHandler,
   type NativeSyntheticEvent, type NativeScrollEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,9 +13,10 @@ import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-
 import { setTabBarHidden, resetTabBarHidden, useTabBarHidden } from '../state/immersiveReading';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withSequence, withDelay, withRepeat,
-  interpolateColor, Easing, cancelAnimation,
+  interpolateColor, Easing, cancelAnimation, runOnJS,
   FadeIn, FadeOut, SlideInUp, SlideInDown,
 } from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { safeEntering } from '../utils/safeEntering';
 import { ROSE, BTN_RADIUS, LAV, TXT, TXTSUB, P, FONTS, SERIF_BODY, SCREEN_BG } from '../constants/theme';
 import { RECENT_SEARCHES } from '../constants/data';
@@ -492,8 +493,24 @@ interface ReaderSheetProps {
 //
 // Track is 6 px tall (50 % thicker than the Community Slider's ~4 px
 // default per user); thumb is a 22 px white circle with a ROSE outline.
-// Pan handler reads `locationX` so the thumb tracks the finger even on
-// taps (no need to land directly on the thumb).
+//
+// Feel (owner 2026-09-24: "it strobes and does not follow my finger"). Two
+// causes, both gone:
+//   1. The old PanResponder read `nativeEvent.locationX`, which is relative
+//      to the view the touch LANDED on — the 22 px thumb or the fill — not
+//      to the track. A finger on the thumb therefore read as 0–22 px from
+//      the track's left edge, the value snapped towards `min`, the thumb
+//      jumped away from the finger, and each move event repeated it: the
+//      strobe. The pan now comes from gesture-handler, whose `x` is relative
+//      to the view the detector wraps (the track container).
+//   2. Every move called onChange (~60/s), and each call re-rendered the
+//      WHOLE reader — hundreds of verse Texts with new inline sizes — so the
+//      thumb, positioned from that state, could only move once the heavy
+//      render finished. The thumb and the fill now ride shared values on the
+//      UI thread (instant under the finger); the value crosses to JS ONLY
+//      when the STEPPED value changes (≤ 9–19 distinct values per track), so
+//      a drag costs a handful of reader renders, not sixty a second. On
+//      release the thumb eases onto the stepped position.
 const SLIDER_TRACK_H = 6;
 const SLIDER_THUMB_D = 22;
 const SLIDER_THUMB_R = SLIDER_THUMB_D / 2;
@@ -507,39 +524,52 @@ function SliderRow({ label, value, display, min, max, step, onChange }: {
   step: number;
   onChange: (v: number) => void;
 }) {
-  const [trackWidth, setTrackWidth] = useState(0);
-
-  // Latest min/max/step/onChange need to be readable from inside the
-  // PanResponder, which we keep stable across renders. Stash them in a
-  // ref so the handlers always see fresh values without rebinding.
-  const cfg = useRef({ min, max, step, onChange, trackWidth });
-  cfg.current = { min, max, step, onChange, trackWidth };
-
-  const apply = (locationX: number) => {
-    const c = cfg.current;
-    if (c.trackWidth <= 0) return;
-    const usable = c.trackWidth;
-    const clamped = Math.max(0, Math.min(usable, locationX));
-    const pct = clamped / usable;
-    const raw = c.min + pct * (c.max - c.min);
-    const stepped = Math.round(raw / c.step) * c.step;
-    c.onChange(Math.max(c.min, Math.min(c.max, stepped)));
-  };
-
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: (e) => apply(e.nativeEvent.locationX),
-      onPanResponderMove:  (e) => apply(e.nativeEvent.locationX),
-    }),
-  ).current;
-
   const span = Math.max(0.0001, max - min);
-  const fillW = trackWidth > 0 ? ((value - min) / span) * trackWidth : 0;
-  // Thumb centered on fill's right edge, clamped so it doesn't bleed past
-  // the track on either end.
-  const thumbLeft = Math.max(0, Math.min(trackWidth - SLIDER_THUMB_D, fillW - SLIDER_THUMB_R));
+  const trackW = useSharedValue(0);
+  const pos = useSharedValue(0);            // thumb centre, px from the track's left edge (UI thread)
+  const dragging = useSharedValue(false);
+  const stepped = useSharedValue(Number.NaN);   // the last value handed to JS
+
+  // Latest onChange without rebinding the gesture.
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const emit = useCallback((v: number) => { onChangeRef.current(v); }, []);
+
+  // The prop is the source of truth while nobody is dragging (hydration from
+  // storage, the +/- of another control); it never fights a live finger.
+  useEffect(() => {
+    if (dragging.value || trackW.value <= 0) return;
+    pos.value = ((value - min) / span) * trackW.value;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, min, span]);
+
+  const settle = (x: number) => {
+    'worklet';
+    const w = trackW.value;
+    if (w <= 0) return;
+    const clamped = Math.max(0, Math.min(w, x));
+    pos.value = clamped;
+    const raw = min + (clamped / w) * (max - min);
+    const v = Math.max(min, Math.min(max, Math.round(raw / step) * step));
+    if (v !== stepped.value) { stepped.value = v; runOnJS(emit)(v); }
+  };
+  const pan = Gesture.Pan()
+    .minDistance(0)
+    .onBegin((e) => { 'worklet'; dragging.value = true; settle(e.x); })   // a tap seeks too
+    .onUpdate((e) => { 'worklet'; settle(e.x); })
+    .onFinalize(() => {
+      'worklet';
+      dragging.value = false;
+      const w = trackW.value;
+      if (w > 0 && !Number.isNaN(stepped.value)) {
+        pos.value = withTiming(((stepped.value - min) / (max - min)) * w, { duration: 120 });
+      }
+    });
+
+  const fillStyle = useAnimatedStyle(() => ({ width: pos.value }));
+  const thumbStyle = useAnimatedStyle(() => ({
+    left: Math.max(0, Math.min(Math.max(0, trackW.value - SLIDER_THUMB_D), pos.value - SLIDER_THUMB_R)),
+  }));
 
   return (
     <View style={styles.readerSection}>
@@ -547,15 +577,24 @@ function SliderRow({ label, value, display, min, max, step, onChange }: {
         <Text style={styles.sliderLabel}>{label}</Text>
         <Text style={styles.sliderValue}>{display}</Text>
       </View>
-      <View
-        {...panResponder.panHandlers}
-        onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
-        style={styles.slider}
-      >
-        <View style={styles.sliderTrack} />
-        <View style={[styles.sliderFill, { width: fillW }]} />
-        <View style={[styles.sliderThumb, { left: thumbLeft }]} />
-      </View>
+      <GestureDetector gesture={pan}>
+        <View
+          onLayout={(e) => {
+            const w = e.nativeEvent.layout.width;
+            trackW.value = w;
+            if (!dragging.value) pos.value = ((value - min) / span) * w;
+          }}
+          style={styles.slider}
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={label}
+          accessibilityValue={{ min, max, now: value, text: display }}
+        >
+          <View style={styles.sliderTrack} />
+          <Animated.View style={[styles.sliderFill, fillStyle]} />
+          <Animated.View style={[styles.sliderThumb, thumbStyle]} />
+        </View>
+      </GestureDetector>
     </View>
   );
 }

@@ -16,7 +16,7 @@ import { LOADING_IMAGE_FILES } from '../constants/loadingImages';
 import {
   advanceRotation, lineIndexFor, imageFileFor, cachedLoadingImage, warmLoadingPool,
 } from '../services/loadingCache';
-import { requestReplayAd } from '../services/adFrequency';
+import { requestReplayAd, requestLaunchAd } from '../services/adFrequency';
 import { launchReplayEnded, lastReplayAwayMs } from '../services/launchReplay';
 import { isInterstitialVisible, onInterstitialVisibility } from '../services/interstitialVisibility';
 import { peekPendingRoute } from '../services/pendingNotifRoute';
@@ -89,7 +89,7 @@ const RISE_MS = 750;            // brand centre → top. Slow-fast-slow (inOut c
 const BG_FADE_MS = 700;         // photo crosses in under the rising brand
 const TAGLINE_OUT_MS = 260;     // tagline belongs to the pink card only
 const ZOOM_TO = 1.10;           // user: 100 % → 110 %
-const ZOOM_MS = 3700;           // spans stage 2 + the exit fade (tracks CONTENT_HOLD_MS + ~1300)
+const ZOOM_MS = 5700;           // spans stage 2 + the exit fade (tracks CONTENT_HOLD_MS + ~1300)
 const DATE_DELAY_MS = 750;      // lands just as the brand finishes rising
 const DATE_FADE_MS = 500;
 const VERSE_DELAY_MS = 1000;
@@ -100,7 +100,7 @@ const RISE_UP_PX = 14;          // date/verse drift up as they fade in
 // (otherwise a fast-booting device would jump to stage 2 before the tagline
 // ever appears).
 const BRAND_MIN_MS = 2000;      // brand-card floor (per user 2026-07-18: → 2s)
-const CONTENT_HOLD_MS = 2400;  // stage-2 dwell (4000 → 3000 → 2400, owner 2026-09-06: get her in faster)
+const CONTENT_HOLD_MS = 4400;  // stage-2 dwell (4000 → 3000 → 2400 owner 2026-09-06; → 4400 owner 2026-09-24: "I had not finished reading the verse")
 const MAX_VISIBLE_MS = 11000;  // hard safety cap — never hang the launch
 
 // ── Resume replay (owner 2026-09-16, services/launchReplay) ─────────────────
@@ -224,6 +224,12 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
   // of its scene, and offline past midnight it never arrives — gating the ad
   // on it left only the safety cap to end the replay (audit 2026-09-18).
   const resumeReady = appReady && reminder.ready && onboarding.ready;
+  // The cold start's ad (owner 2026-09-24): returning users only — a first
+  // launch keeps its own onboarding interstitial and never waits on loading
+  // (owner 2026-09-06). Read once the contexts are up, so the plain dismiss
+  // below and the ad effect can never both own the exit.
+  const launchAd = !resume && contextsReady && onboarding.done;
+  const adOwnsExit = resume || launchAd;
   const contentReady = rot != null;
 
   // First-run progress bar. New users cold-start every time and can read the
@@ -312,18 +318,26 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
   // beyond what it genuinely needs. MAX_VISIBLE_MS still hard-caps everything.
   // (Resume replay: the ad effect below owns the dismiss instead.)
   useEffect(() => {
-    if (resume || phase !== 'content' || !contextsReady) return;
+    if (adOwnsExit || phase !== 'content' || !contextsReady) return;
     const started = contentStartRef.current ?? Date.now();
     const remaining = Math.max(0, CONTENT_HOLD_MS - (Date.now() - started));
     const tm = setTimeout(fadeOut, remaining);
     return () => clearTimeout(tm);
-  }, [resume, phase, contextsReady, fadeOut]);
+  }, [adOwnsExit, phase, contextsReady, fadeOut]);
 
-  // Hard safety cap — force away even if something never signals ready.
+  // Hard safety cap — force away even if something never signals ready. Never
+  // out from under an ad, though: the launch ad's close is what ends a cold
+  // start that showed one, and hiding beneath it would drop her on the home
+  // screen unannounced (the replay has its own cap below).
   useEffect(() => {
     if (resume) return;
-    const cap = setTimeout(fadeOut, MAX_VISIBLE_MS);
-    return () => clearTimeout(cap);
+    let tm: ReturnType<typeof setTimeout>;
+    const cap = () => {
+      if (isInterstitialVisible() || Date.now() < settleUntilRef.current) { tm = setTimeout(cap, 2000); return; }
+      fadeOut();
+    };
+    tm = setTimeout(cap, MAX_VISIBLE_MS);
+    return () => clearTimeout(tm);
   }, [resume, fadeOut]);
 
   // ── Resume replay only ──────────────────────────────────────────────────
@@ -360,21 +374,24 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
   }, [resume, fadeOut]);
 
   // The ad, ON the verse scene: ask once the brand has docked and the photo is
-  // in, ride the fill adsOnForeground() requested at 'active', hold under the
-  // ad, settle for a beat after it closes, then leave. No ad (nothing filled,
-  // ad-free, floor, veto) → leave at the normal stage-2 dwell.
+  // in — on a replay ride the fill adsOnForeground() requested at 'active', on
+  // a cold start wait for GMA to come up and for its first fill — hold under
+  // the ad, settle for a beat after it closes, then leave. No ad (nothing
+  // filled, ad-free, floor, veto) → leave at the normal stage-2 dwell.
   useEffect(() => {
-    if (!resume || phase !== 'content' || !resumeReady) return;
+    if (!adOwnsExit || phase !== 'content' || !(resume ? resumeReady : contextsReady)) return;
     let live = true;
     let offAd: () => void = () => {};
     let tm: ReturnType<typeof setTimeout> | null = null;
     const leave = (ad: 'shown' | 'skipped') => {
       if (!live || hidingRef.current) return;
-      logEvent('resume_replay', { ad, away_s: String(Math.round(lastReplayAwayMs() / 1000)) });
+      if (resume) logEvent('resume_replay', { ad, away_s: String(Math.round(lastReplayAwayMs() / 1000)) });
+      else logEvent('launch_ad', { ad });
       fadeOut();
     };
+    const request = resume ? requestReplayAd : requestLaunchAd;
     tm = setTimeout(() => {
-      void requestReplayAd().catch((): 'skipped' => 'skipped').then((outcome) => {
+      void request().catch((): 'skipped' => 'skipped').then((outcome) => {
         if (!live) return;
         if (outcome !== 'shown') {
           const started = contentStartRef.current ?? Date.now();
@@ -392,7 +409,7 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
       });
     }, REPLAY_AD_DELAY_MS);
     return () => { live = false; offAd(); if (tm) clearTimeout(tm); };
-  }, [resume, phase, resumeReady, fadeOut]);
+  }, [adOwnsExit, resume, phase, resumeReady, contextsReady, fadeOut]);
 
   // Safety cap — but never out from under an ad: the ad closing is what ends a
   // replay, and hiding beneath it would drop her on the home screen unannounced.

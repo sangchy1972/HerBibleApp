@@ -337,6 +337,9 @@ let onboardingRetries = 0;
 // before a purchase could resume afterwards and undo it.
 let grantGeneration = 0;
 export function adsGrantGeneration(): number { return grantGeneration; }
+/** GMA has finished (or skipped) its init: a show path exists. The launch
+ *  overlay's cold-start ad waits for this before it asks (adFrequency). */
+export function adsInitialized(): boolean { return initialized; }
 
 export async function setAdsRemoved(value: boolean): Promise<void> {
   if (value) grantGeneration += 1;

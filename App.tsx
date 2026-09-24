@@ -147,7 +147,12 @@ export default function App() {
     // the loading-screen ad gate (watchdog 12s→15s in firstOpenAdGate.ts)
     // keeps the first-open ad's fill window intact, and the ANR cohort keeps
     // the other two layers (cookie-inert client + WebView warmup).
-    const ADS_INIT_COLD_START_DELAY_MS = 6000;
+    // 6000 → 2500 (owner 2026-09-24): the loading screen now shows an ad on
+    // its verse scene for returning users too (adFrequency.requestLaunchAd),
+    // which needs GMA up by ~3 s. 2.5 s is the stagger day-0 installs — the
+    // heaviest launches — have run since 2026-09-05; the first-frame burst is
+    // over by then, and the verse scene covers the init.
+    const ADS_INIT_COLD_START_DELAY_MS = 2500;
     const DAY0_ADS_INIT_STAGGER_MS = 2500;
     const ATT_CHAIN_TIMEOUT_MS = 30000;   // mirrors ads.ts ATT_TIMEOUT_MS
     let adsTimer: ReturnType<typeof setTimeout> | null = null;

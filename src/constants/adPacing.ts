@@ -34,4 +34,5 @@ export type AdPlacement =
   | 'nav'         // every 3rd qualifying transition, day ≥ 3
   | 'nav_churn'   // >5 screen switches AND ≥60s quiet — see services/adFrequency
   | 'app_open'
+  | 'cold_start'  // the launch overlay's verse scene on a cold start (returning users) — see adFrequency.requestLaunchAd
   | 'unknown';

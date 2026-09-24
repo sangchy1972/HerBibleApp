@@ -37,7 +37,7 @@
 
 import { AppState, type AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { maybeShowInterstitial, adsOnForeground } from './ads';
+import { maybeShowInterstitial, adsOnForeground, adsInitialized } from './ads';
 import { msSinceLastInterstitial, isInterstitialVisible, onInterstitialVisibility } from './interstitialVisibility';
 import { peekPendingRoute } from './pendingNotifRoute';
 import type { AdPlacement } from '../constants/adPacing';
@@ -423,10 +423,11 @@ async function decideHotStart(bgAtSnap: number | null, adCaused: boolean, deferr
 // ── The launch replay's ad (owner 2026-09-16) ────────────────────────────────
 // How long the replay's opportunity waits for the fill adsOnForeground()
 // requested at 'active'. The overlay asks ~2.75 s after 'active' (brand card
-// 2 s + the verse scene's rise), so the window reaches ~5.9 s after 'active'
-// — where nearly every fill has landed — while a no-inventory return leaves
-// the loading screen only ~1.5 s later than the cold start would.
-export const REPLAY_FILL_WAIT_MS = 2_500;
+// 2 s + the verse scene's rise); 4 s (2.5 s until 2026-09-24) reaches ~7.35 s
+// after 'active' with the slack — inside the verse scene's own 4.4 s dwell,
+// so a no-inventory return leaves the loading screen no later than a cold
+// start would, and a fill that lands late on a slow morning still shows.
+export const REPLAY_FILL_WAIT_MS = 4_000;
 // A fill that lands at the very end of the window still needs a beat to
 // present before the visibility flag flips.
 const REPLAY_SHOW_SLACK_MS = 600;
@@ -464,6 +465,61 @@ export async function requestReplayAd(): Promise<'shown' | 'skipped'> {
     if (isInterstitialVisible()) finish('shown');
   });
 }
+
+// ── The cold start's ad (owner 2026-09-24) ──────────────────────────────────
+// "The loading screen enters the app and no ad played." The ≥15-min replay
+// showed one; a process the OS had killed came back as a COLD start, which
+// had no ad at all. Now the launch overlay (mode='launch', returning users
+// only — onboarding done, no first-open gate) asks on its verse scene exactly
+// as the replay does. Two differences: GMA is still initialising on a cold
+// start (App.tsx defers initAds 2.5 s past the launch burst), so the request
+// first waits for `adsInitialized()`; and there is no episode to veto — the
+// only vetoes are a pending notification route (she tapped a reminder: the
+// ad waits for prayer_end) and an interstitial already up. The window matches
+// the verse scene's dwell, so a no-fill launch is not one beat longer.
+export const LAUNCH_FILL_WAIT_MS = 4_000;
+const LAUNCH_INIT_POLL_MS = 250;
+let launchAdAsked = false;
+
+export async function requestLaunchAd(): Promise<'shown' | 'skipped'> {
+  if (launchAdAsked) return 'skipped';
+  launchAdAsked = true;
+  if (isFirstOpenGateActiveSafe() || isInterstitialVisible()) return 'skipped';
+  if (await peekPendingRoute()) return 'skipped';
+  const until = Date.now() + LAUNCH_FILL_WAIT_MS;
+  return new Promise(resolve => {
+    let done = false;
+    let off: () => void = () => {};
+    let tm: ReturnType<typeof setTimeout> | null = null;
+    let poll: ReturnType<typeof setTimeout> | null = null;
+    const finish = (r: 'shown' | 'skipped') => {
+      if (done) return;
+      done = true;
+      off();
+      if (tm) clearTimeout(tm);
+      if (poll) clearTimeout(poll);
+      resolve(r);
+    };
+    off = onInterstitialVisibility(v => { if (v) finish('shown'); });
+    tm = setTimeout(() => finish('skipped'), LAUNCH_FILL_WAIT_MS + REPLAY_SHOW_SLACK_MS);
+    const ask = () => {
+      if (done) return;
+      if (!adsInitialized()) {
+        // Still initialising: try again shortly, as long as the window lasts.
+        if (Date.now() < until) poll = setTimeout(ask, LAUNCH_INIT_POLL_MS);
+        return;
+      }
+      if (AppState.currentState !== 'active') { finish('skipped'); return; }
+      maybeShowInterstitial('cold_start', { waitForFillMs: Math.max(0, until - Date.now()) });
+      // A cached fill presents synchronously — the flag is up before the
+      // subscription could see it flip.
+      if (isInterstitialVisible()) finish('shown');
+    };
+    ask();
+  });
+}
+
+export function __resetLaunchAdForTest(): void { launchAdAsked = false; }
 
 function onAppState(next: AppStateStatus): void {
   if (next === 'background' || next === 'inactive') {

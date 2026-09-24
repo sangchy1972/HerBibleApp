@@ -101,6 +101,8 @@ tap → screen_view。
 | `mood_verse_view` | `mood`, `verse_id`（如 `anxious-011`，跨语言不变）, `version`（她读的版本 id）, `deck_pos`（本副中的位置索引，跳过死卡后会跳号；兜底为 -1）, `deck_gen`（第几副，0 = 首副 core 优先）, `fallback`（离线时展示的打包经文） |
 | `mood_verse_topic_click` | `mood`, `verse_id`, `topic`（Topics 页 id） |
 
+冷启动 loading 页广告（2026-09-24）：`launch_ad` `{ ad: shown|skipped }`，与 ≥15 分钟回归的 `resume_replay` 同构。
+
 ## 4. Quiz / 奖励
 
 | 事件 | 参数 |

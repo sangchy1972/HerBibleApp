@@ -18,6 +18,7 @@ import {
   getCachedHolidayVerses,
 } from '../services/dailyVersesService';
 import { holidayIdForYmd } from '../constants/holidayCalendar';
+import { personalBannerVerse } from '../services/personalBanners';
 
 // Must match DailyVersesContext.FIRST_LAUNCH_DATE_KEY.
 const FIRST_LAUNCH_DATE_KEY = 'daily-verses:first-launch-date';
@@ -105,6 +106,10 @@ export async function todayVerseForNotif(lang: string, segment: VerseSegment = '
  *
  *  Holidays still win — on a holiday every banner shows the holiday verse for
  *  its segment, matching the card. That repetition is intentional and lasts a day.
+ *
+ *  Between the holiday and the walk, a reader with onboarding answers gets her
+ *  season's verses instead (owner 2026-09-24, services/personalBanners) —
+ *  same day index, same stride, cache only, and the walk is the fallback.
  */
 export async function bannerVerseForSlot(lang: string, slot: number, segment: VerseSegment, forDate: Date = new Date()): Promise<NotifVerse | null> {
   try {
@@ -119,6 +124,18 @@ export async function bannerVerseForSlot(lang: string, slot: number, segment: Ve
       if (hv) return hv;
     }
 
+    const stored = await AsyncStorage.getItem(FIRST_LAUNCH_DATE_KEY);
+    const firstLaunch = stored || ymd(new Date());   // the install day, never the target day
+    const elapsed = daysBetween(firstLaunch, todayYmd);
+
+    // Her season first (owner 2026-09-24): a reader with onboarding answers
+    // gets the mood-verse pools filtered to what she named, on the SAME day
+    // index and stride as the walk below (services/personalBanners). Cache
+    // only — this also runs headless — so a chapter not yet warmed, no
+    // answers, or any error falls through to the shared walk, unchanged.
+    const personal = await personalBannerVerse(lang, elapsed, slot);
+    if (personal) return personal;
+
     const verses = (await getCachedDailyVerses(lang as never)) ?? getBundledDailyVerses(lang as never);
     if (!verses || !verses.length) return null;
 
@@ -126,10 +143,6 @@ export async function bannerVerseForSlot(lang: string, slot: number, segment: Ve
     // verse; fall back to the whole library if the data has no segments.
     const pool = verses.filter(v => (v as { segment?: string }).segment === segment);
     const list = pool.length ? pool : verses;
-
-    const stored = await AsyncStorage.getItem(FIRST_LAUNCH_DATE_KEY);
-    const firstLaunch = stored || ymd(new Date());   // the install day, never the target day
-    const elapsed = daysBetween(firstLaunch, todayYmd);
 
     // 7 is coprime with 365/366 and with every plausible pool size that isn't a
     // multiple of 7, so slots spread across the library instead of clustering.

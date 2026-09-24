@@ -4,8 +4,8 @@ import { editionById, editionLang, isEditionId, type Edition } from '../constant
 import { englishBookName, localizeBookName } from '../constants/bibleBookNames';
 import type { MoodVerseEntry, MoodVersePool } from '../constants/moodVersesData';
 import type { UILanguageCode } from '../state/UILanguageContext';
-import { fetchChapter } from './bibleService';
-import { applyLead, joinVerseTexts, parseCoord } from './moodVerseText';
+import { fetchChapter, readCachedChapter, type Chapter } from './bibleService';
+import { applyLead, joinVerseTexts, parseCoord, type VerseCoord } from './moodVerseText';
 
 // The verse behind "How are you feeling today?" (docs/handoff-mood-verses-
 // engineering.md). Each mood is a DECK of 100 coordinates dealt once through
@@ -141,21 +141,47 @@ export function formatMoodRef(edition: Edition, refs: readonly string[]): string
   return `${name} ${first.chapter}:${verses}`;
 }
 
-/** The card's text from the corpus (chapter cache first, CDN otherwise).
- *  Throws when the chapter cannot be loaded or a verse is missing from it. */
-export async function resolveCardText(entry: MoodVerseEntry, edition: Edition): Promise<string> {
+// The card's coordinates in the edition's numbering, parsed — one chapter, so
+// `coords[0]` names it. Shared by the corpus and the cache-only resolvers
+// below so the two can never disagree on which chapter a card lives in.
+function cardCoords(entry: MoodVerseEntry, edition: Edition): { refs: readonly string[]; coords: VerseCoord[] } {
   const refs = cardRefs(entry, edition);
   const coords = refs.map(parseCoord);
-  const head = coords[0];
-  if (!head || coords.some(c => !c)) throw new Error(`mood verse ${entry.id}: bad coordinates`);
-  const chapter = await fetchChapter(edition.id, edition.source, head.slug, head.chapter);
+  if (!coords[0] || coords.some(c => !c)) throw new Error(`mood verse ${entry.id}: bad coordinates`);
+  return { refs, coords: coords as VerseCoord[] };
+}
+
+// The verses picked out of the chapter, lead-fixed and joined (§3 text rules).
+function cardTextFrom(chapter: Chapter, entry: MoodVerseEntry, edition: Edition, refs: readonly string[], coords: readonly VerseCoord[]): string {
   const lead = data().MOOD_VERSE_LEAD[edition.id];
   const parts = coords.map((c, i) => {
-    const v = chapter.verses.find(x => x.verse === c!.verse);
+    const v = chapter.verses.find(x => x.verse === c.verse);
     if (!v || typeof v.text !== 'string' || !v.text.trim()) throw new Error(`mood verse ${entry.id}: ${refs[i]} missing in ${edition.id}`);
     return applyLead(v.text, lead?.[refs[i]]);
   });
   return joinVerseTexts(parts, edition.id);
+}
+
+/** The card's text from the corpus (chapter cache first, CDN otherwise).
+ *  Throws when the chapter cannot be loaded or a verse is missing from it. */
+export async function resolveCardText(entry: MoodVerseEntry, edition: Edition): Promise<string> {
+  const { refs, coords } = cardCoords(entry, edition);
+  const chapter = await fetchChapter(edition.id, edition.source, coords[0].slug, coords[0].chapter);
+  return cardTextFrom(chapter, entry, edition, refs, coords);
+}
+
+/** The same text from the reader's chapter cache ONLY — null when the chapter
+ *  is not on disk (or the card is malformed). For the hourly-banner bake
+ *  (services/personalBanners), which runs inside the Notifee sync and the
+ *  headless re-bake, where a fetch has no place. Never throws. */
+export async function resolveCardTextCached(entry: MoodVerseEntry, edition: Edition): Promise<string | null> {
+  try {
+    const { refs, coords } = cardCoords(entry, edition);
+    const chapter = await readCachedChapter(edition.id, coords[0].slug, coords[0].chapter);
+    return chapter ? cardTextFrom(chapter, entry, edition, refs, coords) : null;
+  } catch {
+    return null;
+  }
 }
 
 function withBudget<T>(p: Promise<T>, ms: number): Promise<T> {

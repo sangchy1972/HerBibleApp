@@ -393,6 +393,33 @@ rating, so the screen is appreciation, not solicitation.
 
 ---
 
+### Mood check-in — the note field, the home card, manual opens (2026-09-24)
+
+Files: `components/mood/MoodInputCard` (the 3×3 clay grid + note + Save),
+`components/MoodCheckInSheet` (the daily sheet: input → verse → done),
+`state/MoodCheckInContext` (one entry per day, `promptMode`),
+`components/home/TodayMoodCard`, `components/mood/DayDetailSheet` (+ `MoodFace`).
+- **Note field**: a WHITE box (`CARD_RADIUS`, 1 pt `INK_10` hairline, `ROSE`
+  while focused, `minHeight 96 / maxHeight 176`), upright Lato — Lato has no
+  italic face in the bundle. A `n/280` counter appears in the label row only
+  from 200 characters, so nothing jitters.
+- **"Today's mood" card** on the home tab (`<TabSection delay={36}>`, between
+  the hero block and Her Story): fixed 90 pt in every state. Nothing logged →
+  "How are you feeling today? · Tap to check in" → `openPrompt()` (the only
+  manual way into the ritual once the morning sheet was dismissed). Logged →
+  the clay face (`MoodFace`, 48 pt, clipped to the face), the time, the note
+  or a rose "Add a note"; tap → `DayDetailSheet` for today (review → Edit →
+  prefilled grid, Save reads "Update", `instant` skips the 3 s procession).
+  Editing overwrites the day and refreshes `at`; `mood_check_in` events carry
+  `edit: true` for those.
+- **`promptMode`**: `'auto'` (the 1.8 s timer; arbitrated by the coordinator,
+  burns `lastShownAt` only when GRANTED) vs `'manual'` (the card; bypasses the
+  coordinator, holds `useSheetSurface` instead, burns nothing — the 8 h
+  re-ask rule is untouched). The timer sets `p => p ?? 'auto'` so it can
+  never downgrade a manual open. `computeShouldShow` is unchanged.
+- `DayDetailSheet` shows the clay face too (`MoodFace` 96) — `MoodEmoji`'s
+  SVG faces remain only in the calendar cells / slider.
+
 ## 5. Ads
 
 **Files** — `src/services/ads.ts` (iOS + shared show path), `usInterstitial.ts` (iOS US

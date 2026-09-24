@@ -34,6 +34,8 @@ import SharePromoCard from '../components/home/SharePromoCard';
 import TouchPointsCard from '../components/home/TouchPointsCard';
 import GospelPsalmCards from '../components/GospelPsalmCards';
 import StoryCard from '../components/home/StoryCard';
+import TodayMoodCard from '../components/home/TodayMoodCard';
+import DayDetailSheet from '../components/mood/DayDetailSheet';
 import { useStories } from '../state/StoriesContext';
 import FalseFriendsCard from '../components/home/FalseFriendsCard';
 import { useFalseFriends } from '../state/FalseFriendsContext';
@@ -602,6 +604,8 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   // Make-up sheet for a PAST day of this week (tapped on the week strip):
   // the date whose missed prayer she may still pray for credit.
   const [makeupYmd, setMakeupYmd] = useState<string | null>(null);
+  // Today's mood detail (review / edit) — opened from TodayMoodCard.
+  const [moodDetailOpen, setMoodDetailOpen] = useState(false);
   // Comment sheet context, captured AT TAP TIME so the feed the sheet renders
   // is frozen — a midnight rollover (or tab flip) while it's open can't
   // re-roll the thread under the user.
@@ -1157,6 +1161,15 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
 
       </TabSection>
 
+      {/* Today's mood — the check-in's own return path (owner 2026-09-24):
+          nothing logged → the ritual opens by hand; logged → the day's face,
+          time and note, tap to review or edit. Fixed 90 pt in every state. */}
+      <TabSection delay={36}>
+        <View style={[styles.section, { paddingTop: 24 }]}>
+          <TodayMoodCard ymd={todayYmdStr} onOpenDetail={() => setMoodDetailOpen(true)} />
+        </View>
+      </TabSection>
+
       {/* Her Story — a three-day story, straight under the verse card (owner
           2026-09-19). Its own TabSection: the card is a fixed-height photo
           block (272 pt, folding to 136 once the story is read), and a block of
@@ -1351,6 +1364,14 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
           cycles negative values) so the verse matches the day, and
           `makeupYmd` makes the completion land on that date. Conditional mount,
           same rule as the share Modal above. */}
+      {/* Today's mood review / edit — the dashboard's own day sheet, for today.
+          Conditional mount, same rule as the share Modal above. */}
+      {moodDetailOpen && (
+        <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={() => setMoodDetailOpen(false)}>
+          <DayDetailSheet dateKey={todayYmdStr} onClose={() => setMoodDetailOpen(false)} />
+        </Modal>
+      )}
+
       {makeupYmd != null && (
         <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={() => setMakeupYmd(null)}>
           <MakeupPrayerSheet

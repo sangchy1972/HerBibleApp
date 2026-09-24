@@ -30,6 +30,7 @@ interface PersistedV2 {
 }
 
 const DEFAULT: PersistedV2 = { entries: {}, lastShownAt: 0 };
+export type PromptMode = 'auto' | 'manual' | null;
 
 // Should the daily prompt open right now? Pure so the mount-trigger effect and
 // the exposed `shouldShow` share one definition.
@@ -52,6 +53,10 @@ interface MoodCheckInState {
   totalCheckIns: number;
   /** The daily bottom-sheet is visible. Read by the global <MoodCheckInSheet>. */
   promptVisible: boolean;
+  /** How it opened: 'auto' = the daily timer (goes through the nudge
+   *  coordinator); 'manual' = she tapped the home card (bypasses arbitration —
+   *  a request she made must never be refused or replayed later). */
+  promptMode: PromptMode;
   openPrompt: () => void;
   closePrompt: () => void;
   /** Burn today's flag — called by the sheet once it is really on screen. */
@@ -69,7 +74,8 @@ const Ctx = createContext<MoodCheckInState | null>(null);
 export function MoodCheckInProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<PersistedV2>(DEFAULT);
   const [ready, setReady] = useState(false);
-  const [promptVisible, setPromptVisible] = useState(false);
+  const [promptMode, setPromptMode] = useState<PromptMode>(null);
+  const promptVisible = promptMode !== null;
   const firedRef = useRef(false);
 
   // Load v2; migrate a v1 store once if that's all we have.
@@ -135,7 +141,8 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
         // coordinator had granted anything — so a grant that never came (a gate
         // up, the wave cap, a force-quit) still burned today's check-in. The
         // SHEET marks it now, when it is actually on screen (markShownNow).
-        setPromptVisible(true);
+        // Never downgrades a manual open that beat the timer.
+        setPromptMode(p => p ?? 'auto');
       }, OPEN_DELAY_MS);
       return () => clearTimeout(timer);
     }
@@ -155,14 +162,15 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
       todayNote: todayEntry?.note ?? null,
       totalCheckIns: Object.keys(state.entries).length,
       promptVisible,
-      openPrompt: () => setPromptVisible(true),
-      closePrompt: () => setPromptVisible(false),
+      promptMode,
+      openPrompt: () => setPromptMode('manual'),
+      closePrompt: () => setPromptMode(null),
       markShownNow: () => persist({ ...state, lastShownAt: Date.now() }),
       shouldShow: () => computeShouldShow(state),
       markShown: () => persist({ ...state, lastShownAt: Date.now() }),
       recordPick: (mood, note) => {
         const clean = note?.trim() || undefined;
-        logEvent('mood_check_in', { mood, backfill: false, hasNote: !!clean });
+        logEvent('mood_check_in', { mood, backfill: false, hasNote: !!clean, edit: !!state.entries[today] });
         persist({
           ...state,
           entries: { ...state.entries, [today]: { mood, note: clean, at: Date.now() } },
@@ -171,7 +179,7 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
       },
       recordPickFor: (dateKey, mood, note) => {
         const clean = note?.trim() || undefined;
-        logEvent('mood_check_in', { mood, backfill: dateKey !== today, hasNote: !!clean });
+        logEvent('mood_check_in', { mood, backfill: dateKey !== today, hasNote: !!clean, edit: !!state.entries[dateKey] });
         persist({
           ...state,
           entries: { ...state.entries, [dateKey]: { mood, note: clean, at: Date.now() } },
@@ -182,7 +190,7 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
       },
       entryFor: (dateKey) => state.entries[dateKey] ?? null,
     };
-  }, [state, ready, promptVisible]);
+  }, [state, ready, promptMode]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

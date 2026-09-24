@@ -13,7 +13,7 @@ import { MOOD_ART_FACE_FRACTION } from '../../constants/moodArt';
 // of the nine, exactly as designed.
 const MOOD_ORDER: Mood[] = ['angry', 'weak', 'anxious', 'fearful', 'faithful', 'sad', 'calm', 'happy', 'blessed'];
 import { useT } from '../../i18n/useT';
-import { ROSE, TXT, TXTSUB, FONTS } from '../../constants/theme';
+import { ROSE, TXT, TXTSUB, FONTS, CARD_RADIUS, INK_10 } from '../../constants/theme';
 
 // The mood-input surface (owner redesign 2026-09-06): the rainbow slider gave
 // way to a full 3×3 grid of the new clay-style mood avatars — she taps how she
@@ -58,10 +58,14 @@ interface Props {
   initialNote?: string;
   onSave: (mood: Mood, note: string) => void;
   onClose?: () => void;
+  /** Skip the title / avatar entrance choreography — the day-detail editor
+   *  opens on a tap to fix a typo, where the daily ritual's 3 s procession
+   *  is noise. The daily sheet leaves it off. */
+  instant?: boolean;
 }
 
 export default function MoodInputCard({
-  dateLabel, title, saveLabel, initialMood, initialNote, onSave, onClose,
+  dateLabel, title, saveLabel, initialMood, initialNote, onSave, onClose, instant = false,
 }: Props) {
   const t = useT();
   const { width } = useWindowDimensions();
@@ -71,7 +75,8 @@ export default function MoodInputCard({
   // editor still opens on the entry being edited.
   const [mood, setMood] = useState<Mood | null>(initialMood ?? null);
   const [note, setNote] = useState(initialNote ?? '');
-  const reduceMotion = useReducedMotion();
+  const [noteFocused, setNoteFocused] = useState(false);
+  const reduceMotion = useReducedMotion() || instant;
 
   // Grid geometry: three columns inside the sheet's 22px side padding.
   // Cell width drives avatar size so SE → Pro Max all hold three across.
@@ -125,17 +130,30 @@ export default function MoodInputCard({
       </View>
 
       <View style={styles.divider} />
-      <Text style={styles.noteLabel}>{t('moodCheckIn.input.noteLabel')}</Text>
-      <TextInput
-        style={styles.note}
-        value={note}
-        onChangeText={setNote}
-        placeholder={t('moodCheckIn.input.notePlaceholder')}
-        placeholderTextColor={TXTSUB}
-        multiline
-        maxLength={280}
-        textAlignVertical="top"
-      />
+      {/* The note is a real field now (owner 2026-09-24): a white box with a
+          hairline that turns rose on focus, so it reads as "type here" on the
+          cream sheet instead of as body copy. The counter appears only near
+          the 280 limit so the row never jitters. */}
+      <View style={styles.noteLabelRow}>
+        <Text style={styles.noteLabel}>{t('moodCheckIn.input.noteLabel')}</Text>
+        {note.length >= 200 && (
+          <Text style={[styles.noteCount, note.length >= 280 && styles.noteCountMax]}>{note.length}/280</Text>
+        )}
+      </View>
+      <View style={[styles.noteBox, noteFocused && styles.noteBoxFocused]}>
+        <TextInput
+          style={styles.note}
+          value={note}
+          onChangeText={setNote}
+          onFocus={() => setNoteFocused(true)}
+          onBlur={() => setNoteFocused(false)}
+          placeholder={t('moodCheckIn.input.notePlaceholder')}
+          placeholderTextColor={TXTSUB}
+          multiline
+          maxLength={280}
+          textAlignVertical="top"
+        />
+      </View>
 
       {/* Save waits for a pick — a grid has no honest default. */}
       <TouchableOpacity
@@ -244,10 +262,20 @@ const styles = StyleSheet.create({
   },
   tileLabelOn: { color: TXT, fontFamily: FONTS.latoBold, fontWeight: '700' },
   divider: { height: 1, backgroundColor: 'rgba(30,27,46,0.08)', marginTop: 22, marginBottom: 14 },
-  noteLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: TXTSUB, textTransform: 'uppercase', marginBottom: 8 },
+  noteLabelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  noteLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: TXTSUB, textTransform: 'uppercase' },
+  noteCount: { fontSize: 11, fontWeight: '700', letterSpacing: 0.6, color: TXTSUB },
+  noteCountMax: { color: ROSE },
+  noteBox: {
+    backgroundColor: '#FFFFFF', borderRadius: CARD_RADIUS, borderWidth: 1, borderColor: INK_10,
+    paddingHorizontal: 14, paddingVertical: 12,
+  },
+  noteBoxFocused: { borderColor: ROSE },
+  // Lato has no italic face in the bundle (Android would synthesize or drop
+  // it) — upright in the field; the quote styling stays on the review text.
   note: {
-    minHeight: 64, fontSize: 15, lineHeight: 22, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.4,
-    fontStyle: 'italic',
+    minHeight: 96, maxHeight: 176, fontSize: 15, lineHeight: 22, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.4,
+    padding: 0,
   },
   saveBtn: {
     marginTop: 22, backgroundColor: ROSE, height: 52, borderRadius: 26,

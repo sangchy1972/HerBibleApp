@@ -16,6 +16,7 @@ import MoodInputCard from './mood/MoodInputCard';
 import MonthCalendar from './mood/MonthCalendar';
 import { type Mood } from './MoodEmoji';
 import { useMoodCheckIn } from '../state/MoodCheckInContext';
+import { useSheetSurface } from '../state/promptSurface';
 import { useUILanguage } from '../state/UILanguageContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { getMoodVerse } from '../constants/moodContent';
@@ -39,10 +40,16 @@ type Step = 'input' | 'verse' | 'done';
 // when the context's promptVisible flag is set (self-triggered once/day) AND
 // the nudge coordinator has granted it the single on-screen slot.
 export default function MoodCheckInSheet() {
-  const { promptVisible, markShownNow } = useMoodCheckIn();
+  const { promptVisible, promptMode, markShownNow } = useMoodCheckIn();
   const coord = useNudgeCoordinator();
+  // Only the DAILY (auto) open is arbitrated. A manual open — she tapped the
+  // home card — must never be refused by the wave cap or replayed later when
+  // a slot frees up, so it skips the coordinator and holds the sheet-surface
+  // gate instead (Sheet → useSheetSurface), which refuses new grants while
+  // it is up.
+  const auto = promptMode === 'auto';
   useEffect(() => {
-    if (promptVisible) {
+    if (auto) {
       // Daily ritual → ignoresBudget (shows alongside a reward/nudge, but still
       // strictly one overlay at a time).
       coord.requestSlot({ id: 'moodCheckIn', priority: NUDGE_PRIORITY.moodCheckIn, canShow: () => true, ignoresBudget: true });
@@ -50,8 +57,7 @@ export default function MoodCheckInSheet() {
       coord.releaseSlot('moodCheckIn');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [promptVisible]);
-
+  }, [auto]);
   // ALL HOOKS ABOVE THE EARLY RETURN. (Both of the effects below were briefly
   // written under it — a conditional hook, which React rejects outright the
   // moment the condition flips.)
@@ -65,24 +71,25 @@ export default function MoodCheckInSheet() {
   // meant to protect.
   const releaseOnUnmount = coord.releaseSlot;
   useEffect(() => () => releaseOnUnmount('moodCheckIn'), [releaseOnUnmount]);
-
   // Burn today's flag only once the coordinator has GRANTED the slot, i.e. the
   // sheet is really on screen. The context used to persist it when it merely
   // wanted to show, so a grant that never came (a gate up, the wave cap, a
-  // force-quit) spent today's check-in silently.
-  const granted = promptVisible && coord.isActive('moodCheckIn');
+  // force-quit) spent today's check-in silently. A manual open burns nothing:
+  // she asked for it, the 8 h re-ask rule is untouched.
+  const granted = auto && promptVisible && coord.isActive('moodCheckIn');
   const markedRef = useRef(false);
   useEffect(() => {
     if (granted && !markedRef.current) { markedRef.current = true; markShownNow(); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [granted]);
-
+  if (promptMode === 'manual') return <Sheet manual />;
   if (!granted) return null;
-
   return <Sheet />;
 }
 
-function Sheet() {
+function Sheet({ manual = false }: { manual?: boolean }) {
+  // A manual open is not a coordinator grant — hold the surface gate itself.
+  useSheetSurface(manual);
   const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();

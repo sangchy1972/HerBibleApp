@@ -7,7 +7,8 @@ import { useSheetSurface } from '../../state/promptSurface';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useSharedValue, useAnimatedStyle, withTiming, runOnJS } from 'react-native-reanimated';
-import MoodEmoji, { type Mood } from '../MoodEmoji';
+import { type Mood } from '../MoodEmoji';
+import MoodFace from './MoodFace';
 import MoodInputCard from './MoodInputCard';
 import { useMoodCheckIn } from '../../state/MoodCheckInContext';
 import { useUILanguage } from '../../state/UILanguageContext';
@@ -113,11 +114,12 @@ export default function DayDetailSheet({ dateKey, onClose }: { dateKey: string; 
               <MoodInputCard
                 dateLabel={longLabel}
                 title={t('moodDashboard.dayDetail.title')}
-                saveLabel={t('moodCheckIn.input.save')}
+                saveLabel={entry ? t('moodCheckIn.input.update') : t('moodCheckIn.input.save')}
                 initialMood={entry?.mood}
                 initialNote={entry?.note}
                 onSave={onSave}
                 onClose={dismiss}
+                instant
               />
             ) : entry ? (
               <View style={{ paddingTop: 6 }}>
@@ -128,7 +130,7 @@ export default function DayDetailSheet({ dateKey, onClose }: { dateKey: string; 
                   </TouchableOpacity>
                 </View>
                 <View style={styles.emojiWrap}>
-                  <MoodEmoji mood={entry.mood} size={84} />
+                  <MoodFace mood={entry.mood} size={96} />
                   <Text style={styles.moodLabel}>{t(`mood.label.${entry.mood}`)}</Text>
                 </View>
                 <Text style={entry.note ? styles.note : styles.noNote}>

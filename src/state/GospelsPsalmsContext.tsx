@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GOSPELS_PSALMS_PLAN, GOSPELS_PSALMS_TOTAL_DAYS, type GPlanDay } from '../constants/gospelsPsalmsPlan';
 import { useCurrentDayYmd, todayYmd } from '../hooks/useCurrentDayYmd';
+import { carriedLastDone } from '../services/homeOrder';
 
 // Progress for the 89-day Gospels & Psalms plan — v2: PER-SLOT independent
 // progress (per user, 2026-07-04).
@@ -36,6 +37,9 @@ export type Slot = 'morning' | 'evening';
 interface SlotProgress {
   day: number;
   completedYmd: string | null;
+  /** The last day she read this slot, kept across the day rollover that
+   *  clears `completedYmd` — the home order's recency signal (2026-09-24). */
+  lastDoneYmd?: string | null;
 }
 
 interface PersistedV2 {
@@ -133,8 +137,8 @@ export function GospelsPsalmsProvider({ children }: { children: React.ReactNode 
             setState({
               v: 2,
               round: Math.max(1, p.round ?? 1),
-              morning: { day: clampDay(p.morning?.day), completedYmd: p.morning?.completedYmd ?? null },
-              evening: { day: clampDay(p.evening?.day), completedYmd: p.evening?.completedYmd ?? null },
+              morning: { day: clampDay(p.morning?.day), completedYmd: p.morning?.completedYmd ?? null, lastDoneYmd: p.morning?.lastDoneYmd ?? null },
+              evening: { day: clampDay(p.evening?.day), completedYmd: p.evening?.completedYmd ?? null, lastDoneYmd: p.evening?.lastDoneYmd ?? null },
             });
             return;
           } catch { /* fall through to v1 / INITIAL */ }
@@ -173,8 +177,8 @@ export function GospelsPsalmsProvider({ children }: { children: React.ReactNode 
         persist({
           v: 2,
           round: state.round + 1,
-          morning: { day: 1, completedYmd: null },
-          evening: { day: 1, completedYmd: null },
+          morning: { day: 1, completedYmd: null, lastDoneYmd: carriedLastDone(state.morning) },
+          evening: { day: 1, completedYmd: null, lastDoneYmd: carriedLastDone(state.evening) },
         });
       }
       return;
@@ -182,8 +186,8 @@ export function GospelsPsalmsProvider({ children }: { children: React.ReactNode 
     if (m.day !== state.morning.day || e.day !== state.evening.day) {
       persist({
         ...state,
-        morning: m.day !== state.morning.day ? { day: m.day, completedYmd: null } : state.morning,
-        evening: e.day !== state.evening.day ? { day: e.day, completedYmd: null } : state.evening,
+        morning: m.day !== state.morning.day ? { day: m.day, completedYmd: null, lastDoneYmd: carriedLastDone(state.morning) } : state.morning,
+        evening: e.day !== state.evening.day ? { day: e.day, completedYmd: null, lastDoneYmd: carriedLastDone(state.evening) } : state.evening,
       });
     }
   }, [ready, currentYmd, state, persist]);
@@ -196,7 +200,7 @@ export function GospelsPsalmsProvider({ children }: { children: React.ReactNode 
       const ymd = todayYmd();
       const sv = slotView(prev[slot], ymd);
       if (sv.complete || sv.doneToday) return prev;
-      const next: PersistedV2 = { ...prev, [slot]: { day: sv.day, completedYmd: ymd } };
+      const next: PersistedV2 = { ...prev, [slot]: { day: sv.day, completedYmd: ymd, lastDoneYmd: ymd } };
       AsyncStorage.setItem(STORAGE_KEY_V2, JSON.stringify(next)).catch(() => {});
       return next;
     });
@@ -205,7 +209,7 @@ export function GospelsPsalmsProvider({ children }: { children: React.ReactNode 
   const value = useMemo<GPState>(() => {
     const toView = (p: SlotProgress): GPSlotView => {
       const sv = slotView(p, currentYmd);
-      return { ...sv, lastDoneYmd: p.completedYmd, today: GOSPELS_PSALMS_PLAN[clampDay(sv.day) - 1] };
+      return { ...sv, lastDoneYmd: carriedLastDone(p), today: GOSPELS_PSALMS_PLAN[clampDay(sv.day) - 1] };
     };
     const morning = toView(state.morning);
     const evening = toView(state.evening);

@@ -15,7 +15,7 @@ jest.mock('react-native', () => ({
     },
   },
 }));
-jest.mock('../src/services/ads', () => ({ maybeShowInterstitial: jest.fn(), adsOnForeground: jest.fn(), adsInitialized: () => true }));
+jest.mock('../src/services/ads', () => ({ maybeShowInterstitial: jest.fn(), adsOnForeground: jest.fn(), adsInitialized: () => true, areAdsRemoved: () => false }));
 
 import { maybeShowInterstitial } from '../src/services/ads';
 import { initAdFrequency, requestReplayAd, REPLAY_FILL_WAIT_MS } from '../src/services/adFrequency';

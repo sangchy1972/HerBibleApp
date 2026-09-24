@@ -19,6 +19,7 @@ import {
 import { requestReplayAd, requestLaunchAd } from '../services/adFrequency';
 import { launchReplayEnded, lastReplayAwayMs } from '../services/launchReplay';
 import { isInterstitialVisible, onInterstitialVisibility } from '../services/interstitialVisibility';
+import { cancelPendingFillWait } from '../services/ads';
 import { peekPendingRoute } from '../services/pendingNotifRoute';
 import { resumeSplashSuppressed } from '../state/promptSurface';
 import { logEvent } from '../services/firebase';
@@ -294,6 +295,9 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
   const fadeOut = useCallback((duration = 700) => {
     if (hidingRef.current) return;
     hidingRef.current = true;
+    // The screen the ad was asked FOR is leaving: a fill that lands after this
+    // (the 11 s cap beat a slow request) must not present over the home screen.
+    try { cancelPendingFillWait(); } catch { /* never let the ad layer break the exit */ }
     setHiding(true);
     // The replay's flag comes down as the fade begins; the reminders pitch it
     // may queue is coordinator-gated behind the launch-overlay surface anyway.
@@ -379,7 +383,9 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
   // the ad, settle for a beat after it closes, then leave. No ad (nothing
   // filled, ad-free, floor, veto) → leave at the normal stage-2 dwell.
   useEffect(() => {
-    if (!adOwnsExit || phase !== 'content' || !(resume ? resumeReady : contextsReady)) return;
+    // `hidingRef`: contexts that come up after the cap already faded the
+    // overlay must not ask — the ad would land on the home screen unprompted.
+    if (!adOwnsExit || phase !== 'content' || !(resume ? resumeReady : contextsReady) || hidingRef.current) return;
     let live = true;
     let offAd: () => void = () => {};
     let tm: ReturnType<typeof setTimeout> | null = null;

@@ -10,7 +10,7 @@
 
 jest.mock('react-native', () => ({ AppState: { addEventListener: () => ({ remove: () => {} }), currentState: 'active' } }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: async () => null, setItem: async () => {} }));
-jest.mock('../src/services/ads', () => ({ maybeShowInterstitial: jest.fn() }));
+jest.mock('../src/services/ads', () => ({ maybeShowInterstitial: jest.fn(), adsOnForeground: jest.fn(), adsInitialized: () => true, areAdsRemoved: () => false }));
 jest.mock('../src/services/interstitialVisibility', () => ({
   msSinceLastInterstitial: () => 0,
   isInterstitialVisible: () => false,

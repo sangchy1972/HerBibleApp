@@ -15,17 +15,20 @@ jest.mock('react-native', () => ({
   },
 }));
 let initialized = true;
+let adsRemoved = false;
 jest.mock('../src/services/ads', () => ({
   maybeShowInterstitial: jest.fn(),
   adsOnForeground: jest.fn(),
   adsInitialized: () => initialized,
+  areAdsRemoved: () => adsRemoved,
 }));
 jest.mock('../src/services/pendingNotifRoute', () => ({ peekPendingRoute: jest.fn(async () => null) }));
 
 import { maybeShowInterstitial } from '../src/services/ads';
 import { peekPendingRoute } from '../src/services/pendingNotifRoute';
-import { requestLaunchAd, LAUNCH_FILL_WAIT_MS, __resetLaunchAdForTest } from '../src/services/adFrequency';
+import { requestLaunchAd, LAUNCH_FILL_WAIT_MS, __resetLaunchAdForTest, suppressNextHotStart } from '../src/services/adFrequency';
 import { setInterstitialVisible } from '../src/services/interstitialVisibility';
+import { setLaunchOverlayUp } from '../src/state/promptSurface';
 
 const show = maybeShowInterstitial as jest.Mock;
 const pending = peekPendingRoute as jest.Mock;
@@ -36,11 +39,61 @@ beforeEach(() => {
   show.mockClear();
   pending.mockResolvedValue(null);
   initialized = true;
+  adsRemoved = false;
   appState = 'active';
   setInterstitialVisible(false);
+  setLaunchOverlayUp(true);
   __resetLaunchAdForTest();
 });
-afterEach(() => { setInterstitialVisible(false); jest.useRealTimers(); });
+afterEach(() => { setInterstitialVisible(false); setLaunchOverlayUp(false); jest.useRealTimers(); });
+
+// The vetoes the review added (2026-09-24): a reminder tap that already
+// routed, ad-free, and an overlay that left before GMA came up.
+describe("the cold start's vetoes", () => {
+  it('resolves at once for an ad-free user — no ask, no hold on the verse', async () => {
+    adsRemoved = true;
+    const p = requestLaunchAd();
+    await jest.advanceTimersByTimeAsync(0);
+    await expect(p).resolves.toBe('skipped');
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('skips when a prayer reminder already routed into PrayerFlow (the hot-start suppression is armed), and burns the flag', async () => {
+    suppressNextHotStart();
+    const p = requestLaunchAd();
+    await jest.advanceTimersByTimeAsync(0);
+    await expect(p).resolves.toBe('skipped');
+    expect(show).not.toHaveBeenCalled();
+    __resetLaunchAdForTest();                                     // consumed: the next launch asks
+    const q = requestLaunchAd();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(show).toHaveBeenCalledTimes(1);
+    setInterstitialVisible(true);
+    await expect(q).resolves.toBe('shown');
+  });
+
+  it('skips when the reminder route lands during the GMA wait (a body-tap launch answers late)', async () => {
+    initialized = false;
+    const p = requestLaunchAd();
+    await jest.advanceTimersByTimeAsync(500);
+    suppressNextHotStart();
+    initialized = true;
+    await jest.advanceTimersByTimeAsync(300);
+    await expect(p).resolves.toBe('skipped');
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('never asks once the overlay has left (the 11 s cap beat a slow init)', async () => {
+    initialized = false;
+    const p = requestLaunchAd();
+    await jest.advanceTimersByTimeAsync(500);
+    setLaunchOverlayUp(false);
+    initialized = true;
+    await jest.advanceTimersByTimeAsync(300);
+    await expect(p).resolves.toBe('skipped');
+    expect(show).not.toHaveBeenCalled();
+  });
+});
 
 describe('the cold start asks for its ad on the verse scene', () => {
   it('asks at once when GMA is up and resolves shown when the ad presents', async () => {

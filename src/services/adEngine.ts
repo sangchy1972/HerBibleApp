@@ -481,6 +481,9 @@ export function engineOnForeground(): void {
  * onboarding show, which still SETS lastShownAt so the next regular ad keeps
  * its distance.
  */
+/** Drop a show opportunity still waiting for its fill (ads.cancelPendingFillWait). */
+export function engineCancelPendingShow(): void { pendingShow = null; }
+
 export function engineOnShowOpportunity(placement: Placement, bypassInterval = false, waitForFillMs = 0): boolean {
   if (adsOff()) return false;
   ensureDay();

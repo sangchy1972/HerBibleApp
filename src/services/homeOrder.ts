@@ -25,3 +25,12 @@ export function latestYmd(list: Array<string | null | undefined>): string | null
   for (const y of list) if (y && (best == null || y > best)) best = y;
   return best;
 }
+
+/** What a Gospel & Psalm slot remembers as its last reading once the day rolls
+ *  over and `completedYmd` is cleared for the new day: today's stamp if she
+ *  read, else whatever it already carried. Without this the home order saw
+ *  `null` every morning and put the plans first regardless of recency
+ *  (review 2026-09-24). */
+export function carriedLastDone(p: { completedYmd: string | null; lastDoneYmd?: string | null }): string | null {
+  return p.completedYmd ?? p.lastDoneYmd ?? null;
+}

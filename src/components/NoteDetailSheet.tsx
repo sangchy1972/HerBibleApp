@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, Image, StyleSheet, Alert, useWindowDimensions,
+  View, Text, ScrollView, TouchableOpacity, Image, StyleSheet, Alert, useWindowDimensions, BackHandler,
   type ImageSourcePropType,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -33,6 +33,15 @@ interface Props {
 }
 
 export default function NoteDetailSheet({ note, bg, dateLabel, onClose, onEdit, onDelete }: Props) {
+  // Android hardware BACK closes the sheet instead of popping the screen under
+  // it (which left the sheet mounted, holding the prompt surface). Ref-held so
+  // a parent's inline `onClose` never re-subscribes per render.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { onCloseRef.current(); return true; });
+    return () => sub.remove();
+  }, []);
   // Lives inside ProfileScreen; claims the surface so a root nudge (zIndex 60)
   // cannot land on top and orphan it behind a second scrim (dev-guide §2).
   useSheetSurface(true);

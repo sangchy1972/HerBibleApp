@@ -19,8 +19,9 @@ import { suppressResumeSplash } from '../state/promptSurface';
 // pray — the ad waits for prayer_end, which PrayerFlow already fires on
 // completion. Suppress-only-for-PrayerFlow: taps that land on Tabs (plan slot,
 // unknown slots) keep the normal hot-start behaviour. Works for the warm path
-// because the app_open decision now waits a beat (adFrequency); on cold starts
-// there is no hot-start at all, so the call is a harmless no-op.
+// because the app_open decision now waits a beat (adFrequency); on a cold
+// start the launch overlay's `cold_start` ad reads the same flag
+// (`requestLaunchAd`), so a reminder tap never opens on an ad either.
 function suppressHotStartIfPrayer(dest: { screen: keyof RootStackParamList } | null): void {
   if (dest?.screen === 'PrayerFlow') suppressNextHotStart();
 }

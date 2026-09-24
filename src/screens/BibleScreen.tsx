@@ -341,7 +341,7 @@ function SearchOverlay({
         onBatch: (batch) => setVerseHits((prev) => prev.concat(batch)),
         onProgress: setProgress,
         onComplete: () => setDone(true),
-      });
+      }).catch(() => { if (!ctrl.signal.aborted) setDone(true); });   // a rejected pass still ends the "searching…" state
     }, 250);
     return () => { clearTimeout(debounce); ctrl.abort(); };
   }, [q, translationCode, translationSource, books, currentBookSlug]);
@@ -483,6 +483,9 @@ interface ReaderSheetProps {
   setFont: (v: FontChoice) => void;
   theme: string;
   setTheme: (v: string) => void;
+  /** insets.bottom while the tab bar is collapsed (immersive reading): the
+   *  sheet then sits on the bare window edge under the nav bar / home indicator. */
+  bottomInset: number;
 }
 
 // Custom slider — replaces @react-native-community/slider so all three
@@ -601,7 +604,7 @@ function SliderRow({ label, value, display, min, max, step, onChange }: {
 
 function ReaderSheet({
   onClose, fontSize, setFontSize, lineH, setLineH,
-  paragraphSpacing, setParagraphSpacing, font, setFont, theme, setTheme,
+  paragraphSpacing, setParagraphSpacing, font, setFont, theme, setTheme, bottomInset,
 }: ReaderSheetProps) {
   const t = useT();
   // Theme swatches must always fit ONE row regardless of device width: 6 dots,
@@ -617,7 +620,7 @@ function ReaderSheet({
       >
         <TouchableOpacity style={StyleSheet.absoluteFillObject} onPress={onClose} />
       </Animated.View>
-      <Animated.View entering={safeEntering(SlideInDown.duration(500).delay(100).easing(Easing.out(Easing.cubic)))} style={styles.readerSheet}>
+      <Animated.View entering={safeEntering(SlideInDown.duration(500).delay(100).easing(Easing.out(Easing.cubic)))} style={[styles.readerSheet, bottomInset > 0 && { paddingBottom: 36 + bottomInset }]}>
         <View style={styles.sheetHandle} />
         <View style={styles.readerHeader}>
           <Text style={styles.readerTitle}>{t('bibleReader.reader.title')}</Text>
@@ -2428,6 +2431,7 @@ export default function BibleScreen() {
           paragraphSpacing={paragraphSpacing} setParagraphSpacing={setParagraphSpacing}
           font={font} setFont={setFont}
           theme={theme} setTheme={setTheme}
+          bottomInset={immersiveLift}
         />
       )}
       {shareVerse && (

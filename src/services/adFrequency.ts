@@ -37,7 +37,7 @@
 
 import { AppState, type AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { maybeShowInterstitial, adsOnForeground, adsInitialized } from './ads';
+import { maybeShowInterstitial, adsOnForeground, adsInitialized, areAdsRemoved } from './ads';
 import { msSinceLastInterstitial, isInterstitialVisible, onInterstitialVisibility } from './interstitialVisibility';
 import { peekPendingRoute } from './pendingNotifRoute';
 import type { AdPlacement } from '../constants/adPacing';
@@ -283,6 +283,22 @@ function isFirstOpenGateActiveSafe(): boolean {
 }
 
 // Lazy + guarded for the same jest-import-graph reason as above.
+/** The launch overlay's arm of the suppression: consumed the way decideHotStart
+ *  consumes it (an ad that would have fired burns the flag). */
+function takeHotStartSuppression(): boolean {
+  if (hotStartSuppressedUntil <= Date.now()) return false;
+  hotStartSuppressedUntil = 0;
+  return true;
+}
+
+function isLaunchOverlayUpSafe(): boolean {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const mod = require('../state/promptSurface') as { isLaunchOverlayUp?: () => boolean };
+    return mod.isLaunchOverlayUp?.() ?? false;
+  } catch { return false; }
+}
+
 function isLaunchReplayUpSafe(): boolean {
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -448,7 +464,7 @@ const REPLAY_SHOW_SLACK_MS = 600;
 export async function requestReplayAd(): Promise<'shown' | 'skipped'> {
   const ep = replayEpisode;
   replayEpisode = null;
-  if (!ep || !isLaunchReplayUpSafe()) return 'skipped';
+  if (!ep || !isLaunchReplayUpSafe() || areAdsRemoved()) return 'skipped';
   if (await peekPendingRoute()) return 'skipped';
   if (!hotStartVerdict(ep.bgAt, ep.adCaused) || isInterstitialVisible()) return 'skipped';
   return new Promise(resolve => {
@@ -479,9 +495,14 @@ export async function requestReplayAd(): Promise<'shown' | 'skipped'> {
 // as the replay does. Two differences: GMA is still initialising on a cold
 // start (App.tsx defers initAds 2.5 s past the launch burst), so the request
 // first waits for `adsInitialized()`; and there is no episode to veto — the
-// only vetoes are a pending notification route (she tapped a reminder: the
-// ad waits for prayer_end) and an interstitial already up. The window matches
-// the verse scene's dwell, so a no-fill launch is not one beat longer.
+// vetoes are a prayer reminder she tapped (the stash still pending, or
+// DeepLinkHandler already routed into PrayerFlow and armed the hot-start
+// suppression — either way the ad waits for prayer_end), an interstitial
+// already up, ad-free (no point holding the verse for the window), and the
+// overlay itself having left: the request must never present over the home
+// screen after the 11 s cap faded the loading screen (review 2026-09-24).
+// The window matches the verse scene's dwell, so a no-fill launch is not one
+// beat longer.
 export const LAUNCH_FILL_WAIT_MS = 4_000;
 const LAUNCH_INIT_POLL_MS = 250;
 let launchAdAsked = false;
@@ -489,8 +510,12 @@ let launchAdAsked = false;
 export async function requestLaunchAd(): Promise<'shown' | 'skipped'> {
   if (launchAdAsked) return 'skipped';
   launchAdAsked = true;
-  if (isFirstOpenGateActiveSafe() || isInterstitialVisible()) return 'skipped';
+  if (areAdsRemoved() || isFirstOpenGateActiveSafe() || isInterstitialVisible()) return 'skipped';
   if (await peekPendingRoute()) return 'skipped';
+  // Read AFTER the stash: DeepLinkHandler's drain removes the stash and arms
+  // the flag in the same microtask, and its removeItem is ahead of our peek
+  // on the AsyncStorage queue.
+  if (takeHotStartSuppression()) return 'skipped';
   const until = Date.now() + LAUNCH_FILL_WAIT_MS;
   return new Promise(resolve => {
     let done = false;
@@ -514,7 +539,10 @@ export async function requestLaunchAd(): Promise<'shown' | 'skipped'> {
         if (Date.now() < until) poll = setTimeout(ask, LAUNCH_INIT_POLL_MS);
         return;
       }
-      if (AppState.currentState !== 'active') { finish('skipped'); return; }
+      if (AppState.currentState !== 'active' || !isLaunchOverlayUpSafe()) { finish('skipped'); return; }
+      // A body-tap launch routes once notifee answers — possibly during the
+      // init wait above — so the flag is read again at ask time.
+      if (takeHotStartSuppression()) { finish('skipped'); return; }
       maybeShowInterstitial('cold_start', { waitForFillMs: Math.max(0, until - Date.now()) });
       // A cached fill presents synchronously — the flag is up before the
       // subscription could see it flip.

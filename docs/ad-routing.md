@@ -141,7 +141,7 @@ AdMob 封号风险。所以 `!__DEV__` 是硬闸门。
   ≥15s 回来照旧出广告；广告盖住 app 不是用户离开。
 
 `maybeShowInterstitial()` 内部再分流（`ads.ts:432`）：
-美国走 `usOnShowOpportunity(placement)`，非美走本地 `interstitial.show()`。
+美国走 `usOnShowOpportunity(placement, waitMs)`（2026-09-24 起同样带填充等待，冷启动/回放不再因缓存为空而落空），非美走本地 `interstitial.show()`。
 
 ---
 

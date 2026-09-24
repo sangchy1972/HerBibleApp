@@ -218,8 +218,12 @@ export async function searchCachedVerses(
   const hits: VerseHit[] = [];
   for (const [key, value] of pairs) {
     if (!value) continue;
-    let data: Chapter;
-    try { data = JSON.parse(value) as Chapter; } catch { continue; }
+    let data: unknown;
+    try { data = JSON.parse(value); } catch { continue; }
+    // A poisoned row (an error page cached as a chapter by an older build):
+    // skip it and drop it, as fetchChapter does — one such row used to throw
+    // out of the whole search (review 2026-09-24).
+    if (!isChapter(data)) { AsyncStorage.removeItem(key).catch(() => {}); continue; }
     const tail = key.slice(prefix.length);
     const sep = tail.lastIndexOf(':');
     const bookSlug = tail.slice(0, sep);

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, useWindowDimensions, type LayoutChangeEvent,
+  View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, useWindowDimensions, BackHandler, type LayoutChangeEvent,
 } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -31,6 +31,15 @@ interface Props {
 }
 
 export default function ChapterPreviewSheet({ focus, onClose, onEnterBible }: Props) {
+  // Android hardware BACK closes the sheet instead of popping the screen under
+  // it (which left the sheet mounted, holding the prompt surface). Ref-held so
+  // a parent's inline `onClose` never re-subscribes per render.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { onCloseRef.current(); return true; });
+    return () => sub.remove();
+  }, []);
   useSheetSurface(true);
   const t = useT();
   const insets = useSafeAreaInsets();

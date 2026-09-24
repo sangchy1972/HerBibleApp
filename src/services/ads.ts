@@ -49,8 +49,8 @@ import { Platform, AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, setUserProps } from './firebase';
 import { ensureAttRequested } from './att';
-import { startUsController, stopUsController, usOnShowOpportunity, isUsControllerActive } from './usInterstitial';
-import { startAdEngine, stopAdEngine, isAdEngineActive, engineOnShowOpportunity, engineOnForeground } from './adEngine';
+import { startUsController, stopUsController, usOnShowOpportunity, isUsControllerActive, usCancelPendingShow } from './usInterstitial';
+import { startAdEngine, stopAdEngine, isAdEngineActive, engineOnShowOpportunity, engineOnForeground, engineCancelPendingShow } from './adEngine';
 import { hydrateAdValueStore } from './adValueStore';
 import { setInterstitialVisible, noteInterstitialShown } from './interstitialVisibility';
 import { firstOpenGateActive, gateSignalFill, gateSignalError } from './firstOpenAdGate';
@@ -692,8 +692,10 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
   // for the next fill (hot start).
   if (isAdEngineActive()) { engineOnShowOpportunity(placement, false, waitMs); return; }
   // iOS US: the waterfall controller (own cache, frequency cap,
-  // impression-level logging). It returns silently if nothing is cached yet.
-  if (isUsControllerActive()) { usOnShowOpportunity(placement); return; }
+  // impression-level logging). Returns silently if nothing is cached yet —
+  // unless asked to wait for the next fill (the cold start's cache is empty
+  // by definition; an overnight return's was evicted — review 2026-09-24).
+  if (isUsControllerActive()) { usOnShowOpportunity(placement, waitMs); return; }
   // Non-US simple path: show the single preloaded interstitial.
   if (loaded && Date.now() - loadedAt >= SIMPLE_EXPIRY_MS) {
     // Too old for AdMob to show — replace it instead of failing the show.
@@ -718,6 +720,15 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
     // (AdMob link). `placement` distinguishes the two call sites.
     logEvent('ad_impression_custom', { format: 'interstitial', placement });
   } catch { /* if show fails, the CLOSED/ERROR handlers will reload */ }
+}
+
+/** The surface that asked with a fill wait is gone (the launch overlay faded
+ *  on its 11 s cap while the request was still waiting): a fill that lands
+ *  now must not present over the home screen unprompted. All three paths. */
+export function cancelPendingFillWait(): void {
+  pendingSimple = null;
+  try { engineCancelPendingShow(); } catch {}
+  try { usCancelPendingShow(); } catch {}
 }
 
 /** The app came to the foreground (adFrequency's AppState handler): refresh

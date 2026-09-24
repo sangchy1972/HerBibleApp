@@ -213,6 +213,9 @@ let todayImpr: number[] = [];             // today's shown eCPM values, in order
 let yesterdayImpr: number[] = [];
 let emptySince: number | null = null;
 let lastShownAt = 0;
+// A show opportunity that found the cache empty and asked to ride the next
+// fill inside its window (hot start / replay / cold start) — adEngine's twin.
+let pendingShow: { placement: AdPlacement; until: number } | null = null;
 let showing = false;
 let ticker: any = null;
 
@@ -362,6 +365,12 @@ function onFill(idx: number, ad: any): void {
     persist();
   }
   pump();
+  // A show opportunity is waiting for exactly this fill.
+  if (pendingShow) {
+    const p = pendingShow;
+    pendingShow = null;
+    if (Date.now() <= p.until) usOnShowOpportunity(p.placement);
+  }
 }
 
 function onError(idx: number, e: any): void {
@@ -570,10 +579,14 @@ export async function startUsController(injected: Deps): Promise<void> {
 export function stopUsController(): void {
   if (ticker != null) { clearInterval(ticker); ticker = null; }
   teardownAll();
+  pendingShow = null;
   showing = false;
   setInterstitialVisible(false);
   started = false;
 }
+
+/** Drop a show opportunity still waiting for its fill (ads.cancelPendingFillWait). */
+export function usCancelPendingShow(): void { pendingShow = null; }
 
 export function isUsControllerActive(): boolean {
   return started && !adsOff();
@@ -583,16 +596,24 @@ export function isUsControllerActive(): boolean {
  * Show opportunity (spec §8): show the highest-floor cached ad, capture its paid
  * value into today's impressions (establishing the window on the first show for a
  * brand-new user — or, if PAID never fires, bootstrapping on close), then refill.
- * Returns true if a show was initiated.
+ * Returns true if a show was initiated. `waitForFillMs` > 0 lets the next fill
+ * inside that window carry the opportunity when nothing is cached (a hot
+ * start, the replay, the cold start — never a natural break like Amen, which
+ * has moved on by the time a late fill lands).
  */
-export function usOnShowOpportunity(placement: AdPlacement = 'unknown'): boolean {
+export function usOnShowOpportunity(placement: AdPlacement = 'unknown', waitForFillMs = 0): boolean {
   if (adsOff()) return false;
   ensureDay();
   if (showing) return false;
   if (AppState.currentState !== 'active') return false;            // never show off-foreground
   if (Date.now() - lastShownAt < MIN_INTERVAL_MS) return false;   // frequency cap
   evictExpired();
-  if (cache.length === 0) { pump(); return false; }
+  if (cache.length === 0) {
+    pump();
+    pendingShow = waitForFillMs > 0 ? { placement, until: Date.now() + waitForFillMs } : null;
+    return false;
+  }
+  pendingShow = null;
 
   // Show priority is the inverse of request order: highest floor first.
   cache.sort((a, b) => floorOf(b.idx) - floorOf(a.idx));

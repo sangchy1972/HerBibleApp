@@ -31,6 +31,7 @@ export type AdPlacement =
   | 'plan_end'
   | 'quiz_retry'
   | 'mood_verse'  // Continue on the mood check-in's verse card, 400 ms after the tap
+  | 'false_friend' // Next word / Finish deck after a False Friends card is completed (not on a review flip)
   | 'nav'         // every 3rd qualifying transition, day ≥ 3
   | 'nav_churn'   // >5 screen switches AND ≥60s quiet — see services/adFrequency
   | 'app_open'

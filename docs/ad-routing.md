@@ -104,6 +104,7 @@ AdMob 封号风险。所以 `!__DEV__` 是硬闸门。
 | `nav_churn` | 跳转 **> 5 次** 且距上次广告 **≥ 60s** | **全部用户(day 0 起)** | `adFrequency.ts` |
 | `app_open` | 退后台 ≥15s 回前台 | **全部用户(day 0 起)** | `adFrequency.ts` |
 | `cold_start` | 冷启动的 loading 页 verse 场景（老用户；新用户走 onboarding 广告；等 GMA 初始化 + 填充，窗口 4 s） | **全部老用户** | `adFrequency.requestLaunchAd` ← `LoadingOverlay.tsx` |
+| `false_friend` | False Friends 学完一张卡点 Next word / Finish deck（复习不触发；先换屏再展示） | 全部 | `FalseFriendsCardScreen.tsx` |
 
 - 天数 = 距首次启动的自然日（安装当天 = day0），常量 `AGGRESSIVE_FROM_DAY = 3`
   —— **现在只管 `nav` 一个触发**；`app_open` 自 2026-08-08 起对所有用户开放（业主决定），

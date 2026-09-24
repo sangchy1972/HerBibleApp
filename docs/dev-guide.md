@@ -582,6 +582,7 @@ Next-Gen" emails are marketing aimed at native Android apps, not at us.
 | `app_open` | hot start after ≥ 15 s backgrounded, **every user from day 0** (owner 2026-08-08). `suppressNextHotStart()` exempts the store-review excursion for 10 min — and, since 2026-08-17, **any notification/widget tap that routes into PrayerFlow** (`suppressHotStartIfPrayer` in DeepLinkHandler, all three arrival paths): she answered our own reminder to pray, so the ad waits for the `prayer_end` PrayerFlow already fires on completion. To make that suppression win the warm-tap race ('active' fires before the notification listeners deliver), the decision now runs **600 ms after 'active'** (`HOTSTART_DECISION_DELAY_MS`; timer cancelled on re-backgrounding, suppress flag consumed at decision time, foreground re-checked at fire time). Overlay-card entries have their own veto (`overlayEntry`, native tap stamp). **A backgrounding caused by our own interstitial never counts** (fix 2026-08-14): on Android showing an ad backgrounds the app and closing it foregrounds it, so a ≥30s creative chained `app_open` off every ad close — "three ads in a row after night prayer". The cause is stamped at 'background' time (`bgCausedByAd`), because at 'active' time CLOSED has already cleared the visibility flag. Rule is the pure `shouldFireHotStart()`, 5 tests **≥ 15 min away → the launch replay owns it** (owner 2026-09-16, `services/launchReplay`): the return remounts `LoadingOverlay` in `mode='resume'` and the same `app_open` is shown ON its verse scene through `requestReplayAd()`; `decideHotStart` hands the episode over instead of firing — one return, one ad. See *The ≥15-min return replays the launch screen* below |
 | `quiz_retry` | every tap of "Try those again", **uncapped** by design, 400 ms delay |
 | `cold_start` | **the launch overlay's verse scene on a cold start** (owner 2026-09-24: "the loading screen entered the app and no ad played" — a process the OS had killed came back cold, and only the ≥15-min replay had an ad). Returning users only (`onboarding.done`; a first launch keeps its onboarding interstitial and never waits on loading, owner 2026-09-06). `LoadingOverlay` asks at stage-2 + `RISE_MS` through `adFrequency.requestLaunchAd()`: waits for `adsInitialized()` (App.tsx now starts `initAds` 2.5 s into every cold start, the day-0 stagger — was 6 s), then `maybeShowInterstitial('cold_start', { waitForFillMs })` with a 4 s window that ends inside the verse scene's 4.4 s dwell, so a no-fill launch is not longer; shown → the overlay holds under the ad, settles 500 ms after CLOSED, fades; vetoes: a pending notification route, an interstitial already up, the first-open gate; once per process. Same policy family as `app_open` / `first_open_loading` — owner-decided. Event `launch_ad {ad}` |
+| `false_friend` | Next word / Finish deck after a False Friends card she just completed (owner 2026-09-24: one learned word = one natural break); not on a review flip; `showInterstitialAfterNavigation` (the card is replaced in the stack first — iOS presenter rule); the global 60 s floor is the only cap, so a fast reader sees fewer than one per word |
 | `mood_verse` | Continue on the mood check-in's verse card (owner 2026-09-24), every user, 400 ms delay (double-tap rule); "Go deeper" does not fire it — she is stepping into content. Same global 60 s floor and remove-ads gate as every other placement; nothing else is capped here |
 
 Why two nav rules and not one tuned rule: `nav`'s tab-run collapse means pure
@@ -1900,6 +1901,24 @@ short note gives a short sheet. The row's trash icon stays as the fast path.
 the card and the list present that date as the day she wrote it, and the
 card's photo slot hangs off it — an edit used to jump both to "today".
 
+## 10d. Cloud backup — what syncs (audit 2026-09-24)
+
+`services/progressMerge.MERGERS` is the whole list; `cloudBackup` restores
++ merges once per uid per device at sign-in (then remounts the tree) and
+uploads on every backgrounding. Content: notes/reflections (union by id, the
+copy edited LAST wins — `editedAt`, else `savedAt`; ties keep local), saved
+verses, highlights, bookmarks, prayer records, plan completion (plans, Her
+Story, the False Friends deck), Gospel & Psalm progress, read chapters
+(four keys), activity dates, achievements (three), quiz (four), journey,
+mood entries (with the verse she saw), shares, first-launch date, story
+start, False Friends progress + deck latch, onboarding answers/done, UI
+language, edition choices, reader settings, autoplay, notifications, last
+read, signed-up, email profile. Device-local on purpose: the avatar file
+name, mood decks, verse-comment likes (regenerated daily), guide/nudge/
+rate-prompt state, the reading-minutes-per-day ledger (the day it earns is
+in `activity:dates`), ad state. Known limit: a note deleted on one phone
+comes back from the other's copy — unions carry no tombstones.
+
 ## 11. Content & data pipeline
 
 - Static content (verses, plans, book lists) lives in `src/constants/`; shared
@@ -2492,6 +2511,20 @@ system font (the lexicon precedent, §11c) — no bundled fonts; the verdict
 amber is the theme `GOLD`; the "modern-version quotation" licence pass and
 the UK Crown-copyright question are the owner's (spec §10), and the per-card
 `chose_modern` dashboard is a Firebase/BigQuery job, not app code.
+
+**2026-09-24 (owner)**: every non-Merriweather size on the three screens is
++8 % (`FalseFriendsIndex/Card/DoneScreen` — scripture stays 18/29 and
+15.5/25; the rank disc keeps its 34 pt box). Entrances, all `ContentFadeIn`
+(320 ms, 10 px, shared values, reduce-motion aware — never `entering=`): the
+index's header and its first 14 rows drift in 28 ms apart (rows further
+down render plain, so a scroll never replays one); on the card each block
+drifts in as it is revealed and a review opens as a 70 ms cascade
+(`ContentFadeIn` forwards `onLayout`, so the scroll-to-block still measures
+against the scroll content); the action button re-enters per stage; the
+done screen's lines land 90 ms apart under the Lottie. The interstitial
+`false_friend` fires on Next word / Finish deck after a card she just
+completed (§5 Triggers). `falseFriends:deck-done:v1` is in the cloud backup
+(sticky), so a restored phone does not record the deck plan a second time.
 
 ## 12. Release
 

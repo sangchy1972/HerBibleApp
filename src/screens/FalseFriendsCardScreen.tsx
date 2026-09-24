@@ -13,6 +13,8 @@ import { useT } from '../i18n/useT';
 import { recordError } from '../services/firebase';
 import type { RootStackScreenProps } from '../navigation/types';
 import LiteText from '../components/falseFriends/LiteText';
+import ContentFadeIn from '../components/shared/ContentFadeIn';
+import { showInterstitialAfterNavigation } from '../services/ads';
 
 // One False Friends card (spec §3): a single screen that reveals forward only —
 // S0 the marked verse → S1 the quiz → S2 the verdict (both options resolve in
@@ -128,13 +130,21 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
   const deckDone = ff.stats.done;
   const goNext = useCallback(() => {
     if (!card) return;
+    const learned = !review;   // a word she just finished — not a review flip
     // The last card ends in the completion screen only when every card is done;
     // a reader who jumped straight to it goes back to the index.
-    if (isLast) { if (deckDone) navigation.replace('FalseFriendsDone'); else navigation.popTo('FalseFriends'); return; }
-    const next = ff.cards[card.rank];                       // rank is 1-based: the next card by rank
-    if (next) navigation.replace('FalseFriendsCard', { id: next.id });
-    else navigation.replace('FalseFriends');
-  }, [card, isLast, deckDone, ff.cards, navigation]);
+    if (isLast) { if (deckDone) navigation.replace('FalseFriendsDone'); else navigation.popTo('FalseFriends'); }
+    else {
+      const next = ff.cards[card.rank];                     // rank is 1-based: the next card by rank
+      if (next) navigation.replace('FalseFriendsCard', { id: next.id });
+      else navigation.replace('FalseFriends');
+    }
+    // One learned word = one natural break (owner 2026-09-24). Presented after
+    // the navigation (the iOS presenter rule, dev-guide §5) and still held to
+    // the global 60 s floor inside maybeShowInterstitial — a fast reader
+    // simply sees fewer than one per word.
+    if (learned) showInterstitialAfterNavigation('false_friend');
+  }, [card, isLast, deckDone, ff.cards, navigation, review]);
 
   const verseRuns = useMemo(() => {
     if (!card) return [];
@@ -171,8 +181,11 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
       </View>
 
       <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false}>
+        {/* Each block drifts in as it appears (ContentFadeIn: 320 ms, 10 px —
+            shared values, never `entering=`); a review opens with everything
+            up, so the blocks cascade at 70 ms steps. */}
         {/* S0 — the marked verse */}
-        <View onLayout={onBlockLayout('S0')}>
+        <ContentFadeIn onLayout={onBlockLayout('S0')}>
           <Text style={styles.word} maxFontSizeMultiplier={1.3}>{card.word}</Text>
           <Text style={styles.meta} maxFontSizeMultiplier={1.3}>
             {t(card.occurrences === '1' ? 'ff.occurrence' : 'ff.occurrences', { n: card.occurrences })}{card.estimate ? ` · ${t('ff.inThisSense')}` : ''}
@@ -195,11 +208,11 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
               )}
             </View>
           </View>
-        </View>
+        </ContentFadeIn>
 
         {/* S1 — the quiz; S2 — both verdicts, same frame */}
         {show('S1') && (
-          <View onLayout={onBlockLayout('S1')} style={styles.block}>
+          <ContentFadeIn onLayout={onBlockLayout('S1')} style={styles.block} delay={review ? 70 : 0}>
             <Text style={styles.heading} maxFontSizeMultiplier={1.3}>{t('ff.quickQuiz')}</Text>
             <Text style={styles.question} maxFontSizeMultiplier={1.3}>{card.question}</Text>
             <View accessibilityRole="radiogroup">
@@ -226,19 +239,19 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
                 );
               })}
             </View>
-          </View>
+          </ContentFadeIn>
         )}
 
         {/* S3 — the explanation, no heading */}
         {show('S3') && (
-          <View onLayout={onBlockLayout('S3')} style={styles.block}>
+          <ContentFadeIn onLayout={onBlockLayout('S3')} style={styles.block} delay={review ? 140 : 0}>
             <LiteText text={explanation} style={styles.body} />
-          </View>
+          </ContentFadeIn>
         )}
 
         {/* S4 — what it meant in 1611 */}
         {show('S4') && (
-          <View onLayout={onBlockLayout('S4')} style={styles.block}>
+          <ContentFadeIn onLayout={onBlockLayout('S4')} style={styles.block} delay={review ? 210 : 0}>
             <Text style={styles.heading} maxFontSizeMultiplier={1.3}>{t('ff.meant1611')}</Text>
             {card.bullets.map((b, i) => (
               <View key={i} style={styles.bulletRow}>
@@ -259,20 +272,25 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
                 })}
               </View>
             )}
-          </View>
+          </ContentFadeIn>
         )}
 
-        {/* the one action, inline below the content (never pinned) */}
+        {/* the one action, inline below the content (never pinned); keyed on
+            the stage so each new label drifts in a beat after its block */}
         {!review && actionLabel && (
-          <TouchableOpacity onPress={advance} style={styles.cta} activeOpacity={0.85} accessibilityRole="button">
-            <Text style={styles.ctaText} maxFontSizeMultiplier={1.2}>{actionLabel}</Text>
-          </TouchableOpacity>
+          <ContentFadeIn key={stage} delay={120}>
+            <TouchableOpacity onPress={advance} style={styles.cta} activeOpacity={0.85} accessibilityRole="button">
+              <Text style={styles.ctaText} maxFontSizeMultiplier={1.2}>{actionLabel}</Text>
+            </TouchableOpacity>
+          </ContentFadeIn>
         )}
         {(review || stage === 'S4') && (
-          <TouchableOpacity onPress={goNext} style={styles.cta} activeOpacity={0.85} accessibilityRole="button">
-            <Text style={styles.ctaText} maxFontSizeMultiplier={1.2}>{isLast ? t('ff.finishDeck') : t('ff.nextWord')}</Text>
-            {!isLast && <Feather name="arrow-right" size={18} color="#FFFFFF" />}
-          </TouchableOpacity>
+          <ContentFadeIn delay={review ? 280 : 120}>
+            <TouchableOpacity onPress={goNext} style={styles.cta} activeOpacity={0.85} accessibilityRole="button">
+              <Text style={styles.ctaText} maxFontSizeMultiplier={1.2}>{isLast ? t('ff.finishDeck') : t('ff.nextWord')}</Text>
+              {!isLast && <Feather name="arrow-right" size={18} color="#FFFFFF" />}
+            </TouchableOpacity>
+          </ContentFadeIn>
         )}
       </ScrollView>
     </View>
@@ -283,11 +301,11 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: P - 6, paddingBottom: 6 },
   headerBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 15, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXTSUB, letterSpacing: 0.6 },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 16, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXTSUB, letterSpacing: 0.6 },
   scroll: { paddingHorizontal: P, paddingTop: 8 },
-  word: { fontSize: 30, lineHeight: 38, fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT },
-  meta: { fontSize: 14, fontFamily: FONTS.lato, color: TXTSUB, letterSpacing: 0.2, marginTop: 4 },
-  heading: { fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase', color: TXTSUB, marginTop: 22, marginBottom: 10 },
+  word: { fontSize: 32.5, lineHeight: 41, fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT },
+  meta: { fontSize: 15, fontFamily: FONTS.lato, color: TXTSUB, letterSpacing: 0.2, marginTop: 4 },
+  heading: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase', color: TXTSUB, marginTop: 22, marginBottom: 10 },
   verseBlock: { backgroundColor: INK_06, borderRadius: CARD_RADIUS, padding: 18 },
   // Merriweather is for scripture only (dev-guide §1). The mark is a wash, not a glyph colour.
   verse: { fontSize: 18, lineHeight: 29, fontFamily: FONTS.merriweather, color: TXT },
@@ -295,26 +313,26 @@ const styles = StyleSheet.create({
   fullVerse: { fontSize: 15.5, lineHeight: 25, fontFamily: FONTS.merriweather, color: TXTSUB, marginTop: 12 },
   verseFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 12 },
   refRow: { flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 1 },
-  ref: { fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.8, color: ROSE, flexShrink: 1 },
-  link: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXTSUB, letterSpacing: 0.2 },
+  ref: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.8, color: ROSE, flexShrink: 1 },
+  link: { fontSize: 14.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXTSUB, letterSpacing: 0.2 },
   block: { marginTop: 4 },
-  question: { fontSize: 17.5, lineHeight: 26, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT, marginBottom: 12 },
+  question: { fontSize: 19, lineHeight: 28, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT, marginBottom: 12 },
   option: { minHeight: 56, borderRadius: CARD_RADIUS, backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 14, marginBottom: 10, borderWidth: 1.5, borderColor: 'transparent' },
   optionRight: { borderColor: GREEN_DONE, backgroundColor: GREEN_WASH },
   optionWrong: { borderColor: AMBER, backgroundColor: GOLD_WASH },
   optionMuted: { opacity: 0.6 },
-  optionText: { fontSize: 16, lineHeight: 23, fontFamily: FONTS.lato, color: TXT },
-  verdict: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3, marginTop: 6 },
+  optionText: { fontSize: 17.5, lineHeight: 25, fontFamily: FONTS.lato, color: TXT },
+  verdict: { fontSize: 14.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3, marginTop: 6 },
   verdictRight: { color: VERDICT_GREEN },
   verdictWrong: { color: VERDICT_AMBER },
-  body: { fontSize: 16.5, lineHeight: 26, fontFamily: FONTS.lato, color: TXT, marginTop: 18 },
+  body: { fontSize: 18, lineHeight: 28, fontFamily: FONTS.lato, color: TXT, marginTop: 18 },
   bulletRow: { flexDirection: 'row', gap: 10, marginBottom: 10 },
-  bulletDot: { fontSize: 16, lineHeight: 25, color: ROSE, fontFamily: FONTS.latoBold },
-  bullet: { flex: 1, fontSize: 15.5, lineHeight: 25, fontFamily: FONTS.lato, color: TXT },
+  bulletDot: { fontSize: 17.5, lineHeight: 27, color: ROSE, fontFamily: FONTS.latoBold },
+  bullet: { flex: 1, fontSize: 16.5, lineHeight: 27, fontFamily: FONTS.lato, color: TXT },
   relatedRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  relatedLabel: { fontSize: 12.5, fontFamily: FONTS.lato, color: TXTSUB, letterSpacing: 0.3 },
+  relatedLabel: { fontSize: 13.5, fontFamily: FONTS.lato, color: TXTSUB, letterSpacing: 0.3 },
   chip: { backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 14, minHeight: 38, justifyContent: 'center' },
-  chipText: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
+  chipText: { fontSize: 14.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
   cta: { height: 52, borderRadius: BTN_RADIUS, backgroundColor: ROSE, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 24 },
-  ctaText: { color: '#FFFFFF', fontSize: 17.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.2 },
+  ctaText: { color: '#FFFFFF', fontSize: 19, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.2 },
 });

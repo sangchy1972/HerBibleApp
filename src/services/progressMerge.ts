@@ -63,6 +63,26 @@ const unionStringArray: Merger = jsonMerger<string[]>((l, r) => {
   return Array.from(new Set([...a, ...b])).sort();
 });
 
+// Notes / reflections: union by id, and on the SAME id the copy edited last
+// wins (`editedAt`, else `savedAt`) — a note reworded on her other phone
+// reaches this one instead of being shadowed by the stale local copy (audit
+// 2026-09-24). Ties keep the local copy. Newest `savedAt` first, like the rest.
+function unionByIdNewestEdit(): Merger {
+  type Item = { id: string; savedAt?: string; editedAt?: string };
+  const stamp = (x: Item) => String(x?.editedAt ?? x?.savedAt ?? '');
+  return jsonMerger<Item[]>((l, r) => {
+    const a = Array.isArray(l) ? l : [];
+    const b = Array.isArray(r) ? r : [];
+    const byId = new Map<string, Item>();
+    for (const x of [...a, ...b]) {
+      if (!x || typeof x.id !== 'string') continue;
+      const cur = byId.get(x.id);
+      if (!cur || stamp(x) > stamp(cur)) byId.set(x.id, x);
+    }
+    return [...byId.values()].sort((x, y) => String(y.savedAt ?? '').localeCompare(String(x.savedAt ?? '')));
+  });
+}
+
 // Arrays of objects with a stable `id` — union by id, newest `savedAt` first.
 function unionById(): Merger {
   type Item = { id: string; savedAt?: string };
@@ -246,7 +266,7 @@ export const MERGERS: Record<string, Merger> = {
   'prayer:records:v1': mergePrayerRecords,
   'plan-completion:v1': mergePlanRecords,
   'gospels-psalms:progress:v2': mergeGospelsPsalms,
-  'notes:v1': unionById(),
+  'notes:v1': unionByIdNewestEdit(),
   'savedVerses': unionById(),
   'highlights:v1': unionObjectLocalWins,
   'bookmarks:v1': unionById(),
@@ -308,6 +328,7 @@ export const MERGERS: Record<string, Merger> = {
   'story:start-ymd:v1': minYmd,
   // False Friends deck progress (§11e): completion sticky, the earlier answer stands.
   'falseFriends:progress:v1': jsonMerger<FalseFriendsProgress>((l, r) => mergeFalseFriendsProgress(l, r)),
+  'falseFriends:deck-done:v1': sticky1,   // the deck's one plan record is already in plan-completion; the latch travels so a restored phone does not fire it again
   // Settings & onboarding (device's current choice wins; empty device restores)
   'onboarding:answers:v1': preferLocal,
   'onboarding:done:v1': sticky1,
@@ -315,6 +336,7 @@ export const MERGERS: Record<string, Merger> = {
   'bible:current-translation:v1': preferLocal,
   'bible:edition-by-lang:v1': preferLocal,
   'bible:reader-settings:v1': preferLocal,
+  'bible:autoplay:v1': preferLocal,
   'notifications:v1': preferLocal,
   'bible:last-read': preferLocal,
   'auth:photo-override': localOnly,       // a Documents file name — meaningless on another device

@@ -96,6 +96,32 @@ describe('mergeSnapshots', () => {
     expect(mergeSnapshots(same, { ...same }).changedKeys).toEqual([]);
   });
 
+  test('notes: the copy edited last wins on the same id, ties keep local (audit 2026-09-24)', () => {
+    const local = { 'notes:v1': j([
+      { id: 'a', text: 'old wording', savedAt: '2026-09-01T08:00:00.000Z' },
+      { id: 'b', text: 'mine', savedAt: '2026-09-03T08:00:00.000Z', editedAt: '2026-09-05T08:00:00.000Z' },
+      { id: 'c', text: 'same', savedAt: '2026-09-02T08:00:00.000Z' },
+    ]) };
+    const remote = { 'notes:v1': j([
+      { id: 'a', text: 'reworded on the other phone', savedAt: '2026-09-01T08:00:00.000Z', editedAt: '2026-09-04T08:00:00.000Z' },
+      { id: 'b', text: 'theirs, older edit', savedAt: '2026-09-03T08:00:00.000Z', editedAt: '2026-09-04T08:00:00.000Z' },
+      { id: 'c', text: 'same but remote', savedAt: '2026-09-02T08:00:00.000Z' },
+      { id: 'd', text: 'only remote', savedAt: '2026-09-06T08:00:00.000Z' },
+    ]) };
+    const { merged } = mergeSnapshots(local, remote);
+    const notes = JSON.parse(merged['notes:v1']) as { id: string; text: string }[];
+    expect(notes.map(n => n.id)).toEqual(['d', 'b', 'c', 'a']);          // newest savedAt first
+    expect(notes.find(n => n.id === 'a')!.text).toBe('reworded on the other phone');
+    expect(notes.find(n => n.id === 'b')!.text).toBe('mine');
+    expect(notes.find(n => n.id === 'c')!.text).toBe('same');            // tie → local
+  });
+
+  test('false friends deck latch is sticky and the autoplay preference stays local', () => {
+    const { merged } = mergeSnapshots({ 'bible:autoplay:v1': 'off' }, { 'falseFriends:deck-done:v1': '1', 'bible:autoplay:v1': 'on' });
+    expect(merged['falseFriends:deck-done:v1']).toBe('1');
+    expect(merged['bible:autoplay:v1']).toBe('off');
+  });
+
   test('manifest sanity: core progress keys are all covered', () => {
     for (const key of [
       'prayer:records:v1', 'plan-completion:v1', 'notes:v1', 'savedVerses',

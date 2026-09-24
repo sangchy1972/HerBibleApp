@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -29,10 +29,13 @@ const DISTANCE = 10;
 const SETTLE_SLACK_MS = 400;
 const RESTING_STYLE = { opacity: 1 } as const;
 
-export default function ContentFadeIn({ children, style, delay = 0 }: {
+export default function ContentFadeIn({ children, style, delay = 0, onLayout }: {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   delay?: number;
+  /** Forwarded to the wrapper, so a scroll-to-block that reads `layout.y`
+   *  still measures against the scroll content (False Friends card). */
+  onLayout?: (e: LayoutChangeEvent) => void;
 }) {
   const reduceMotion = useReducedMotion();
   const opacity = useSharedValue(reduceMotion ? 1 : 0);
@@ -75,7 +78,7 @@ export default function ContentFadeIn({ children, style, delay = 0 }: {
   }));
 
   return (
-    <Animated.View style={[style, settled ? RESTING_STYLE : animStyle]}>
+    <Animated.View style={[style, settled ? RESTING_STYLE : animStyle]} onLayout={onLayout}>
       {children}
     </Animated.View>
   );

@@ -176,20 +176,25 @@ export default function RootNavigator() {
         component={StoryArchiveScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
+      {/* False Friends reads as a deck (owner 2026-09-24, "some motion when
+          the pages change"): the index slides in from the side, every card is
+          DEALT — it rises from the bottom, and Next word replaces it with the
+          next card rising the same way (animationTypeForReplace 'push'), going
+          back lays it down again; the completion screen fades up. */}
       <Stack.Screen
         name="FalseFriends"
         component={FalseFriendsIndexScreen}
-        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+        options={{ animation: 'slide_from_right', animationDuration: 280 }}
       />
       <Stack.Screen
         name="FalseFriendsCard"
         component={FalseFriendsCardScreen}
-        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+        options={{ animation: 'slide_from_bottom', animationDuration: 380, animationTypeForReplace: 'push' }}
       />
       <Stack.Screen
         name="FalseFriendsDone"
         component={FalseFriendsDoneScreen}
-        options={{ animation: 'fade', animationDuration: 240 }}
+        options={{ animation: 'fade_from_bottom', animationDuration: 360 }}
       />
       <Stack.Screen
         name="Notifications"

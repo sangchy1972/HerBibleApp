@@ -2554,7 +2554,11 @@ down render plain, so a scroll never replays one); on the card each block
 drifts in as it is revealed and a review opens as a 70 ms cascade
 (`ContentFadeIn` forwards `onLayout`, so the scroll-to-block still measures
 against the scroll content); the action button re-enters per stage; the
-done screen's lines land 90 ms apart under the Lottie. The interstitial
+done screen's lines land 90 ms apart under the Lottie. Page transitions
+(RootNavigator): the index slides in from the right (280 ms); a card is
+DEALT — `slide_from_bottom` 380 ms, and Next word `replace`s it with the
+next card rising the same way (`animationTypeForReplace: 'push'`), back
+lays it down; the done screen `fade_from_bottom` 360 ms. The interstitial
 `false_friend` fires on Next word / Finish deck after a card she just
 completed (§5 Triggers). `falseFriends:deck-done:v1` is in the cloud backup
 (sticky), so a restored phone does not record the deck plan a second time.

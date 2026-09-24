@@ -45,14 +45,23 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
 
   const refreshPermission = useCallback(() => {
     Notifications.getPermissionsAsync()
-      .then(p => setPermGranted(p.granted))
-      .catch(() => setPermGranted(null));
+      .then(p => {
+        setPermGranted(p.granted);
+        // The stale verdict needs the OS permission ON (2026-09-24 review):
+        // with it off the silence is the bell-off banner's story, and a rose
+        // battery coach under it would send her to the wrong settings page.
+        if (Platform.OS === 'android' && p.granted) {
+          hoursSinceDelivered()
+            .then(h => setStaleHours(isStale(h) ? Math.floor(h as number) : null))
+            .catch(() => setStaleHours(null));
+        } else {
+          setStaleHours(null);
+        }
+      })
+      .catch(() => { setPermGranted(null); setStaleHours(null); });
     if (Platform.OS === 'android') {
       exactAlarmAllowed().then(setAlarmOk).catch(() => setAlarmOk(null));
       setFsiOk(canUseFullScreenIntent());
-      hoursSinceDelivered()
-        .then(h => setStaleHours(isStale(h) ? Math.floor(h as number) : null))
-        .catch(() => setStaleHours(null));
     }
   }, []);
 

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { stampDelivered, hoursSinceDelivered, isStale, STALE_AFTER_HOURS } from '../src/state/notifDelivery';
+import { stampDelivered, hoursSinceDelivered, isStale, clearDelivered, STALE_AFTER_HOURS } from '../src/state/notifDelivery';
 
 // The "has any reminder reached the phone" stamp behind the Notifications
 // screen's stale-delivery warning (dev-guide §10).
@@ -22,6 +22,13 @@ describe('notifDelivery', () => {
     expect(isStale(STALE_AFTER_HOURS - 0.1)).toBe(false);
     expect(isStale(STALE_AFTER_HOURS)).toBe(true);
     expect(isStale(72)).toBe(true);
+  });
+
+  it('forgets the stamp on a permission re-grant — no verdict until the next delivery', async () => {
+    await stampDelivered(Date.UTC(2026, 8, 20, 8, 0));
+    await clearDelivered();
+    expect(await hoursSinceDelivered()).toBeNull();
+    expect(isStale(await hoursSinceDelivered())).toBe(false);
   });
 
   it('treats a corrupted stamp as never delivered', async () => {

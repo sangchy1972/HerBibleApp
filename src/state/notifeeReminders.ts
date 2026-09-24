@@ -42,10 +42,11 @@ type Picture = number | string;
 // morning slot → morning background, night slot → evening background.
 const BG_FOR_SLOT: Record<RichSlot, BgSlot> = { morning: 'morning', night: 'evening' };
 
-// Resolve today's cached verse background for a slot, falling back to the
-// bundled asset when it hasn't been cached yet (offline first-launch etc.).
-async function pictureForSlot(slot: RichSlot): Promise<Picture> {
-  const uri = await todayBgPictureUri(BG_FOR_SLOT[slot]);
+// Resolve the cached verse background for a slot on the day the trigger fires
+// (`at`), falling back to the bundled asset when it hasn't been cached yet
+// (offline first-launch etc.).
+async function pictureForSlot(slot: RichSlot, at: Date): Promise<Picture> {
+  const uri = await todayBgPictureUri(BG_FOR_SLOT[slot], at);
   return uri ?? PICTURES[slot];
 }
 
@@ -178,13 +179,17 @@ function buildBig(o: BigOpts): Notification {
 // per the user's request to drop marketing copy from the big pictures. Falls
 // back to the slot's rotating devotional copy only if the verse can't be
 // resolved offline (should be rare — bundled verses always exist).
-async function verseTitleBody(slot: RichSlot, lang: UILanguageCode): Promise<{ title: string; body: string }> {
+// `at` is the day the trigger will FIRE, not the day it is armed (2026-09-24
+// review): a slot already past for today is armed for tomorrow, and baking
+// today's verse into it showed her yesterday's card every morning — for good,
+// once the headless re-bake repeated the same mistake from the first delivery.
+async function verseTitleBody(slot: RichSlot, lang: UILanguageCode, at: Date): Promise<{ title: string; body: string }> {
   // morning slot → morning-segment verse, night slot → evening-segment verse,
   // matching the card (and applying the holiday override inside todayVerseForNotif).
-  const v = await todayVerseForNotif(lang, slot === 'morning' ? 'morning' : 'evening');
+  const v = await todayVerseForNotif(lang, slot === 'morning' ? 'morning' : 'evening', at);
   if (v && v.text) return { title: v.reference || lookupString('notif.channel.name', lang), body: v.text };
   const n = VARIANTS_PER_SLOT[slot];
-  const k = ((pickDailyVariant(slot) - 1) % n) + 1;
+  const k = ((pickDailyVariant(slot, at) - 1) % n) + 1;
   return {
     title: lookupString(`notif.push.${slot}.title.${k}`, lang),
     body:  lookupString(`notif.push.${slot}.body.${k}`, lang),
@@ -238,13 +243,13 @@ export function whenNotifeeIdle(): Promise<void> {
 async function scheduleOne(slot: RichSlot, hour: number, minute: number, enabled: boolean, granted: boolean, lang: UILanguageCode, exact: boolean): Promise<void> {
   try { await notifee.cancelTriggerNotification(NOTIFEE_IDS[slot]); } catch { /* none pending */ }
   if (!enabled || !granted) return;
-  const when = nextOccurrence(hour, minute).getTime();
-  const picture = await pictureForSlot(slot);   // today's verse bg (bundled fallback)
-  const { title, body } = await verseTitleBody(slot, lang);
+  const at = nextOccurrence(hour, minute);            // today if still ahead, else tomorrow
+  const picture = await pictureForSlot(slot, at);     // that day's verse bg (bundled fallback)
+  const { title, body } = await verseTitleBody(slot, lang, at);
   try {
     await notifee.createTriggerNotification(
       buildBig({ id: NOTIFEE_IDS[slot], title, body, dataSlot: slot, picture, lang, timeoutAfter: FIXED_TIMEOUT_MS, fullScreen: true }),
-      timestampTrigger(when, true, exact),
+      timestampTrigger(at.getTime(), true, exact),
     );
   } catch (e) { noteScheduleFailure(NOTIFEE_IDS[slot], e); }
 }
@@ -291,29 +296,39 @@ const EXTRA_BIG_KEYS = Object.keys(EXTRA_BIG_CFG) as ExtraBig[];
 // upgraded install tears their pending triggers down instead of leaving them.
 const RETIRED_EXTRA_IDS = ['her-bible.notifee.gospel14', 'her-bible.notifee.afternoon16'];
 
-async function scheduleExtraBig(key: ExtraBig, granted: boolean, lang: UILanguageCode, exact: boolean): Promise<void> {
+// `taken` = minutes-of-day of the ENABLED user reminders. An extra landing in
+// the same minute as one of them stands down (2026-09-24 review): a morning
+// reminder set to 10:00 and verse10 carry the same verse over the same photo,
+// so she got the identical big picture twice at once. Morning's window is
+// 0–17 and night's 18–23 (ReminderTimeScreen / NotificationsScreen), so only
+// the same segment can ever collide — the verse IS the same one.
+async function scheduleExtraBig(key: ExtraBig, granted: boolean, lang: UILanguageCode, exact: boolean, taken: ReadonlySet<number>): Promise<void> {
   try { await notifee.cancelTriggerNotification(EXTRA_BIG_IDS[key]); } catch { /* none pending */ }
-  if (!granted) return;
   const c = EXTRA_BIG_CFG[key];
-  const picture = (await todayBgPictureUri(c.imgSlot)) ?? PICTURES[c.dataSlot];
-  const { title, body } = await verseTitleBody(c.dataSlot, lang);
+  if (!granted || taken.has(c.hour * 60 + c.minute)) return;
+  const at = nextOccurrence(c.hour, c.minute);
+  const picture = (await todayBgPictureUri(c.imgSlot, at)) ?? PICTURES[c.dataSlot];
+  const { title, body } = await verseTitleBody(c.dataSlot, lang, at);
   try {
     await notifee.createTriggerNotification(
       buildBig({ id: EXTRA_BIG_IDS[key], title, body, dataSlot: c.dataSlot, picture, lang, timeoutAfter: FIXED_TIMEOUT_MS, fullScreen: true }),
-      timestampTrigger(nextOccurrence(c.hour, c.minute).getTime(), true, exact),
+      timestampTrigger(at.getTime(), true, exact),
     );
   } catch (e) { noteScheduleFailure(EXTRA_BIG_IDS[key], e); }
 }
 
 /** Reconcile the two fixed-time big-picture extras + tear down retired ids.
- *  Serialized on the same chain as the morning/night sync. */
-export function syncNotifeeExtras(granted: boolean, lang: UILanguageCode): void {
+ *  Serialized on the same chain as the morning/night sync. `cfg` is the user
+ *  reminders, so an extra sharing a minute with an enabled one can stand down. */
+export function syncNotifeeExtras(cfg: Record<RichSlot, RichSlotConfig>, granted: boolean, lang: UILanguageCode): void {
   chain = chain.then(async () => {
     await ensureNotifeeChannel(lang);
     await ensureNotifeeIosCategory(lang);
     for (const id of RETIRED_EXTRA_IDS) { try { await notifee.cancelTriggerNotification(id); } catch { /* none */ } }
     const exact = await exactAlarmAllowed();
-    for (const k of EXTRA_BIG_KEYS) await scheduleExtraBig(k, granted, lang, exact);
+    const taken = new Set<number>();
+    for (const c of Object.values(cfg)) if (c.enabled) taken.add(c.hour * 60 + c.minute);
+    for (const k of EXTRA_BIG_KEYS) await scheduleExtraBig(k, granted, lang, exact, taken);
   }).catch(() => {});
 }
 
@@ -409,19 +424,26 @@ export function syncHourlyVerseBanner(granted: boolean, lang: UILanguageCode): v
     for (let h = 0; h < 24; h++) { try { await notifee.cancelTriggerNotification(hourlyId(h)); } catch { /* none */ } }
     if (!granted) return;
     const exact = await exactAlarmAllowed();
-    const morningPic = (await todayBgPictureUri('morning')) ?? PICTURES.morning;
-    const eveningPic = (await todayBgPictureUri('evening')) ?? PICTURES.night;
     const fallbackTitle = lookupString('notif.channel.name', lang);
+    // Backgrounds are per slot AND per day, and the 15 triggers straddle two
+    // days (the hours already past are armed for tomorrow) — memoised so the
+    // disk is asked at most four times, not fifteen.
+    const pics = new Map<string, Picture>();
     for (let i = 0; i < HOURLY_HOURS.length; i++) {
       const h = HOURLY_HOURS[i];
       const isMorning = h < 15;
+      // The day this banner will FIRE — its verse and photo are that day's
+      // (2026-09-24 review), not the sync day's.
+      const at = nextOccurrence(h, HOURLY_MINUTE);
       // A DIFFERENT verse per slot — the whole point of the rewrite. Passing the
       // slot index walks the verse library instead of repeating the day's card
       // verse eight times.
-      const verse = await bannerVerseForSlot(lang, i, isMorning ? 'morning' : 'evening');
+      const verse = await bannerVerseForSlot(lang, i, isMorning ? 'morning' : 'evening', at);
       if (!verse?.text) continue;
-      const picture: Picture = isMorning ? morningPic : eveningPic;
       const dataSlot: RichSlot = isMorning ? 'morning' : 'night';
+      const picKey = `${dataSlot}:${at.toDateString()}`;
+      let picture = pics.get(picKey);
+      if (picture === undefined) { picture = await pictureForSlot(dataSlot, at); pics.set(picKey, picture); }
       try {
         await notifee.createTriggerNotification(
           buildBig({
@@ -431,7 +453,7 @@ export function syncHourlyVerseBanner(granted: boolean, lang: UILanguageCode): v
             dataSlot, picture, lang,
             channelId: HOURLY_CHANNEL, timeoutAfter: HOURLY_TIMEOUT_MS, threadId: HOURLY_THREAD,
           }),
-          timestampTrigger(nextOccurrence(h, HOURLY_MINUTE).getTime(), true, exact),
+          timestampTrigger(at.getTime(), true, exact),
         );
       } catch (e) { noteScheduleFailure(hourlyId(h), e); }
     }

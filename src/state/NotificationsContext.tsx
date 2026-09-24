@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, Linking, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
@@ -9,6 +9,7 @@ import { usePrayer } from './PrayerContext';
 import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 import { NOTIF_IDS, SLOTS, pickDailyVariant, type NotifKey } from './reminderContent';
 import { syncNotifeeReminders, syncNotifeeExtras, syncHourlyVerseBanner, clearDeliveredBanners, whenNotifeeIdle } from './notifeeReminders';
+import { clearDelivered } from './notifDelivery';
 
 // ─── Public types ─────────────────────────────────────────────────────────
 
@@ -41,7 +42,7 @@ const DEFAULTS: NotifMap = {
 const ACTION_CATEGORY = 'her-bible.prayer';
 const ANDROID_CHANNEL = 'her-bible.daily';
 // One-shot "finish your evening prayer to complete today" nudge — scheduled for
-// 20:00 on days where morning is done but evening isn't; cancelled the instant
+// 20:45 on days where morning is done but evening isn't; cancelled the instant
 // evening completes or the day rolls. Stable id → replaces, never stacks.
 const COMPLETE_STREAK_ID = 'her-bible.notif.completeStreak';
 
@@ -51,8 +52,11 @@ async function syncCompleteStreakNudge(mDone: boolean, eDone: boolean, todayYmd:
   try { granted = (await Notifications.getPermissionsAsync()).granted; } catch { return; }
   if (!granted || !mDone || eDone) { await cancel(); return; }
   const [y, m, d] = todayYmd.split('-').map(Number);
-  const when = new Date(y, m - 1, d, 20, 30, 0, 0);   // 20:30 — spaced from the 20:00 night reminder + 21:00 verse push
-  if (when.getTime() <= Date.now()) { await cancel(); return; }   // already past 20:30 → skip today
+  // 20:45 — between the 20:30 hourly verse banner and the 21:00 verse push,
+  // clear of the 20:00 night reminder. It sat at 20:30 until the 2026-09-24
+  // review: the same minute as the banner (notifeeReminders.HOURLY_MINUTE).
+  const when = new Date(y, m - 1, d, 20, 45, 0, 0);
+  if (when.getTime() <= Date.now()) { await cancel(); return; }   // already past 20:45 → skip today
   const v = (d % 3) + 1;                                            // 3 rotating copy variants
   await Notifications.scheduleNotificationAsync({
     identifier: COMPLETE_STREAK_ID,
@@ -156,34 +160,41 @@ async function syncScheduledNotifications(settings: NotifMap, lang: UILanguageCo
 }
 
 // Read the live OS permission (Notifee shares the same grant) so the Notifee
-// sync only schedules when notifications are actually allowed.
-async function notifPermissionGranted(): Promise<boolean> {
-  try { return (await Notifications.getPermissionsAsync()).granted; } catch { return false; }
+// sync only schedules when notifications are actually allowed. null = the read
+// itself failed (no native module, a transient bridge error) — NOT a denial:
+// until the 2026-09-24 review it read as `false`, which cancelled every Notifee
+// trigger, and the headless re-bake then stamped the day so nothing retried
+// before the next foreground. syncExtraNotifications already left its schedule
+// alone on a throw; this now mirrors it.
+async function notifPermissionGranted(): Promise<boolean | null> {
+  try { return (await Notifications.getPermissionsAsync()).granted; } catch { return null; }
 }
 
 // (Re)schedule the rich Notifee morning/night reminders to match settings.
 // Reads permission first (Notifee never prompts — prompting stays on expo).
-// Returns once the Notifee chain has drained — callers in the React tree
-// ignore it; the headless re-bake (state/notifRebake) awaits it.
-export function syncRichReminders(settings: NotifMap, lang: UILanguageCode): Promise<void> {
+// Resolves once the Notifee chain has drained, with whether the sync RAN (a
+// failed permission read skips it and resolves false) — callers in the React
+// tree ignore it; the headless re-bake (state/notifRebake) awaits it and
+// stamps the day only on true.
+export function syncRichReminders(settings: NotifMap, lang: UILanguageCode): Promise<boolean> {
   return notifPermissionGranted().then(granted => {
-    syncNotifeeReminders(
-      {
-        morning: { hour: settings.morning.hour, minute: settings.morning.minute, enabled: settings.morning.enabled },
-        night:   { hour: settings.night.hour,   minute: settings.night.minute,   enabled: settings.night.enabled },
-      },
-      granted,
-      lang,
-    );
+    if (granted == null) return false;
+    const cfg = {
+      morning: { hour: settings.morning.hour, minute: settings.morning.minute, enabled: settings.morning.enabled },
+      night:   { hour: settings.night.hour,   minute: settings.night.minute,   enabled: settings.night.enabled },
+    };
+    syncNotifeeReminders(cfg, granted, lang);
     // Two fixed-time devotional big-picture extras (verse10/verse21) — always-on,
-    // gated only on OS permission. Legacy expo schedules are torn down in
+    // gated only on OS permission (and standing down for a user reminder in the
+    // same minute). Legacy expo schedules are torn down in
     // syncExtraNotifications so they never double-fire after an upgrade.
-    syncNotifeeExtras(granted, lang);
+    syncNotifeeExtras(cfg, granted, lang);
     // The hourly VERSE banner (waking hours) — the "there's always a banner when
     // I open my phone" experience, showing the day's verse. Single non-stacking
     // stream (auto-timeout on Android, grouped on iOS).
     syncHourlyVerseBanner(granted, lang);
-  }).then(() => whenNotifeeIdle()).catch(() => {});
+    return true;
+  }).then(ran => whenNotifeeIdle().then(() => ran)).catch(() => false);
 }
 
 // ─── Always-on "Other notifications" (no user toggle / time picker) ─────────
@@ -421,6 +432,19 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
   const prayer = usePrayer();
   const todayYmd = useCurrentDayYmd();
 
+  // Every permission value this provider learns goes through here. A denied →
+  // granted flip forgets the delivery stamp (notifDelivery.clearDelivered,
+  // 2026-09-24 review): the silence before the grant was the OS's doing, and
+  // the Notifications screen must not call it a battery saver for the next
+  // 30 h. The ref starts null so the FIRST read of a granted install (the
+  // common cold start) is not a flip and the stamp — the diagnosis — survives.
+  const lastPermRef = useRef<boolean | null>(null);
+  const notePermission = useCallback((granted: boolean) => {
+    if (lastPermRef.current === false && granted) void clearDelivered();
+    lastPermRef.current = granted;
+    setPermissionGranted(granted);
+  }, []);
+
   // 1) Hydrate persisted settings from disk (once, on mount).
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
@@ -434,15 +458,15 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
   //     actually fire (DEFAULTS enable slots even before permission is granted).
   useEffect(() => {
     const check = () => Notifications.getPermissionsAsync()
-      .then(p => setPermissionGranted(!!p.granted))
+      .then(p => notePermission(!!p.granted))
       .catch(() => {});
     check();
     const sub = AppState.addEventListener('change', s => { if (s === 'active') check(); });
     return () => sub.remove();
-  }, []);
+  }, [notePermission]);
 
   // 1c) Complete-streak evening nudge — reschedule/cancel whenever prayer state
-  //     or the calendar day changes (morning done + evening pending → 20:00 push).
+  //     or the calendar day changes (morning done + evening pending → 20:45 push).
   useEffect(() => {
     if (!ready) return;
     requestCompleteStreakSync(prayer.mDone, prayer.eDone, todayYmd, lang);
@@ -557,7 +581,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
   // alert with a shortcut to system Settings.
   const setEnabled = useCallback(async (key: NotifKey, value: boolean): Promise<boolean> => {
     if (value && !(await ensureNotificationPermission(lang))) return false;
-    if (value) setPermissionGranted(true);   // got past the permission gate → granted
+    if (value) notePermission(true);   // got past the permission gate → granted
     const next = { ...settings, [key]: { ...settings[key], enabled: value } };
     persist(next);
     logEvent('reminder_toggle', { key, enabled: value, source: 'settings' });
@@ -567,7 +591,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
       if (__DEV__) console.warn('[notifications] confirmation push failed:', err);
     });
     return true;
-  }, [settings, lang, persist]);
+  }, [settings, lang, persist, notePermission]);
 
   const setSchedule = useCallback((key: NotifKey, hour: number, minute: number) => {
     persist({ ...settings, [key]: { ...settings[key], hour, minute } });
@@ -585,7 +609,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     try {
       granted = (await Notifications.requestPermissionsAsync()).granted;
     } catch { /* no native module (Expo Go / unsupported) — treat as denied */ }
-    setPermissionGranted(granted);
+    notePermission(granted);
     if (granted) {
       // Turn on the two daily reminders so the opt-in delivers value
       // immediately; the sync effect schedules them off this state change.
@@ -597,7 +621,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
       });
     }
     return granted;
-  }, [settings, persist]);
+  }, [settings, persist, notePermission]);
 
   // Read the permission WITHOUT prompting, and adopt it if it turned on behind
   // our back — which is exactly what happens when the user flips the switch on
@@ -614,7 +638,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     try {
       granted = (await Notifications.getPermissionsAsync()).granted;
     } catch { /* no native module — treat as denied */ }
-    setPermissionGranted(granted);
+    notePermission(granted);
     // Turning the two daily reminders on is opt-IN behaviour, so the caller has
     // to ask for it — and should only ask when permission was OFF before the
     // trip it is reporting on. Otherwise this silently re-enables reminders the
@@ -636,7 +660,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
       });
     }
     return granted;
-  }, [settings, persist]);
+  }, [settings, persist, notePermission]);
 
   const configureReminders = useCallback(async (
     m: { hour: number; minute: number },
@@ -647,7 +671,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     if (!granted && current.canAskAgain) {
       granted = (await Notifications.requestPermissionsAsync()).granted;
     }
-    setPermissionGranted(granted);
+    notePermission(granted);
     // One atomic persist: both times + enabled. If permission was denied the
     // times are still stored (they apply the moment permission is later granted).
     persist({
@@ -657,7 +681,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     });
     logEvent('reminder_toggle', { key: 'configure', enabled: true, source: 'nudge' });
     return granted;
-  }, [settings, persist]);
+  }, [settings, persist, notePermission]);
 
   const enableReminderAt = useCallback(async (key: NotifKey, hour: number, minute: number): Promise<boolean> => {
     const current = await Notifications.getPermissionsAsync();
@@ -665,7 +689,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     if (!granted && current.canAskAgain) {
       granted = (await Notifications.requestPermissionsAsync()).granted;
     }
-    setPermissionGranted(granted);
+    notePermission(granted);
     const next = { ...settings, [key]: { hour, minute, enabled: true } };
     persist(next);
     logEvent('reminder_toggle', { key, enabled: true, source: 'habit' });
@@ -673,7 +697,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     // permission actually granted.
     if (granted) fireEnableConfirmation(next[key], lang).catch(() => {});
     return granted;
-  }, [settings, persist, lang]);
+  }, [settings, persist, lang, notePermission]);
 
   const value = useMemo<NotificationsState>(() => ({
     ready,

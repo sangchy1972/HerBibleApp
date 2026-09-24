@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Linking, AppState } from 'react-native';
+import { Alert, Linking, AppState } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import notifee, { EventType } from '@notifee/react-native';
@@ -11,8 +11,9 @@ import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { deepLinkPath, routeForPath } from './deepLinkRoutes';
 import { logEvent } from '../services/firebase';
 import { suppressNextHotStart } from '../services/adFrequency';
-import { PENDING_ROUTE_KEY } from '../services/pendingNotifRoute';
+import { PENDING_ROUTE_KEY, parsePendingRoute } from '../services/pendingNotifRoute';
 import { suppressResumeSplash } from '../state/promptSurface';
+import { useT } from '../i18n/useT';
 
 // A notification tap that lands her IN the prayer flow must not open with the
 // hot-start interstitial (owner 2026-08-17): she answered our own reminder to
@@ -110,6 +111,14 @@ let lastHandledNotifKey: string | null = null;
 // pending route) routes at most once per process, even across remounts.
 let notifeeColdStartHandled = false;
 
+// Same guard for Linking.getInitialURL() (2026-09-24 review). On Android it
+// answers with the activity's launch intent for the whole process, and the
+// deep-link effect re-runs on a language switch (getSummary's identity) and on
+// the treeEpoch remount after a cloud restore — each replay reset the stack
+// back to the launch target (a boot-greeting verse-of-day open, then a
+// language change: back to the verse). The 'url' listener is untouched.
+let initialUrlHandled = false;
+
 
 function notifResponseKey(response: Notifications.NotificationResponse): string {
   const req = response.notification.request;
@@ -147,6 +156,7 @@ export default function DeepLinkHandler() {
   // the Explore tab instead of a detail page that would read a null summary.
   const { getSummary } = useFeaturedPlans();
   const { completeEmailLink } = useAuth();
+  const t = useT();
 
   // Handle notification taps — both the warm path (app already running)
   // and the cold path (app was killed; tap launches it). Expo exposes
@@ -204,8 +214,11 @@ export default function DeepLinkHandler() {
         const pending = await AsyncStorage.getItem(PENDING_ROUTE_KEY);
         if (!pending) return false;
         await AsyncStorage.removeItem(PENDING_ROUTE_KEY);   // clear BEFORE routing → no double
-        const { slot } = JSON.parse(pending);
-        routeSlot(slot, src);
+        // A stash nobody drained in time is a plain open, not a reminder she
+        // answered (pendingNotifRoute, 2026-09-24 review).
+        const fresh = parsePendingRoute(pending);
+        if (!fresh) return false;
+        routeSlot(fresh.slot, src);
         return true;
       } catch { return false; }
     };
@@ -252,7 +265,18 @@ export default function DeepLinkHandler() {
       // flips the app to signed-in). Swallows errors so a stale/expired link
       // can't crash the launch.
       const emailLink = emailLinkFromDeepLink(url);
-      if (emailLink) { completeEmailLink(emailLink).catch(() => {}); return; }
+      if (emailLink) {
+        completeEmailLink(emailLink).catch((e: unknown) => {
+          // Opened on a phone that never asked for it: Firebase needs the email
+          // the request stashed, and this device has none (NO_PENDING_EMAIL) —
+          // without a word she just lands on home (2026-09-24 review). Every
+          // other failure stays silent; SignInSheet shows linkFailed when open.
+          if ((e as { message?: unknown } | null)?.message === 'NO_PENDING_EMAIL') {
+            Alert.alert(t('auth.emailLink.otherDevice.title'), t('auth.emailLink.otherDevice.body'));
+          }
+        });
+        return;
+      }
       const dest = routeForPath(deepLinkPath(url), { hasPlan: slug => !!getSummary(slug), kindByTime });
       // Same rule for the widget's herbible://prayer link — an entry WE invited
       // into the prayer flow doesn't open with an ad either.
@@ -260,11 +284,20 @@ export default function DeepLinkHandler() {
       if (dest) resetTo(navigation, dest.screen, dest.params);
     };
 
-    Linking.getInitialURL().then(handleUrl).catch(() => {});
+    // Cold start (once per process). The latch closes only when a mounted run
+    // consumes the answer: a run torn down before the OS replied leaves it open
+    // so the next run asks again, and the launch URL is never lost.
+    if (!initialUrlHandled) {
+      Linking.getInitialURL().then(url => {
+        if (!mounted) return;
+        initialUrlHandled = true;
+        handleUrl(url);
+      }).catch(() => {});
+    }
     const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url));
 
     return () => { mounted = false; sub.remove(); };
-  }, [navigation, completeEmailLink, getSummary]);
+  }, [navigation, completeEmailLink, getSummary, t]);
 
   return null;
 }

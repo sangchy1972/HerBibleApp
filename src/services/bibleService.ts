@@ -34,7 +34,9 @@ export interface TranslationIndex {
 }
 
 const indexKey = (code: string) => `bible:idx:${CACHE_TAG}:${code}`;
-const chapterKey = (code: string, slug: string, ch: number) => `bible:ch:${CACHE_TAG}:${code}:${slug}:${ch}`;
+/** The reader's chapter row — exported so a test can plant one exactly where
+ *  `readCachedChapter` looks (personalBanners.test). */
+export const chapterCacheKey = (code: string, slug: string, ch: number) => `bible:ch:${CACHE_TAG}:${code}:${slug}:${ch}`;
 const downloadStateKey = (code: string) => `bible:dl:${CACHE_TAG}:${code}`;
 
 // Hard ceiling on any single fetch.
@@ -118,18 +120,34 @@ export async function fetchTranslationIndex(code: string, baseUrl: string): Prom
 // copy of either) used to throw inside render — fatal (review 2026-09-24).
 const isChapter = (v: unknown): v is Chapter => Array.isArray((v as Chapter | null)?.verses);
 
-export async function fetchChapter(code: string, baseUrl: string, slug: string, chapter: number): Promise<Chapter> {
-  const key = chapterKey(code, slug, chapter);
-  const cached = await AsyncStorage.getItem(key);
-  if (cached) {
-    // A corrupt cache entry (a killed write, a full disk, the wrong shape)
-    // must not make this chapter unreadable forever — drop it and fetch afresh.
+/** The chapter from the reader's cache ONLY — never the network; null when it
+ *  is not on disk. The hourly-banner bake reads through this (owner
+ *  2026-09-24): it runs inside the Notifee sync and the headless re-bake,
+ *  where a fetch has no business and a throw would cancel every trigger, so
+ *  this never rejects — a storage read that fails reads as "not cached".
+ *  A corrupt row (a killed write, a full disk, the wrong shape) must not make
+ *  the chapter unreadable forever — it is dropped so the next fetch is fresh. */
+export async function readCachedChapter(code: string, slug: string, chapter: number): Promise<Chapter | null> {
+  const key = chapterCacheKey(code, slug, chapter);
+  try {
+    const cached = await AsyncStorage.getItem(key);
+    if (!cached) return null;
     try {
       const parsed: unknown = JSON.parse(cached);
       if (isChapter(parsed)) return parsed;
-    } catch { /* fall through to the refetch */ }
+    } catch { /* poisoned row — evicted below */ }
     await AsyncStorage.removeItem(key).catch(() => {});
-  }
+  } catch { /* unreadable storage: not cached, the caller decides */ }
+  return null;
+}
+
+export async function fetchChapter(code: string, baseUrl: string, slug: string, chapter: number): Promise<Chapter> {
+  const key = chapterCacheKey(code, slug, chapter);
+  // One cache read for the reader and the banner bake, so the two cannot
+  // drift: a storage read that throws now falls through to the network
+  // instead of failing the chapter (2026-09-24).
+  const cached = await readCachedChapter(code, slug, chapter);
+  if (cached) return cached;
   const data = await fetchJson<unknown>(`${baseUrl}/books/${slug}/chapters/${chapter}.json`);
   if (!isChapter(data)) throw new Error(`chapter ${code}/${slug}/${chapter}: not a chapter payload`);
   await AsyncStorage.setItem(key, JSON.stringify(data)).catch(() => {});

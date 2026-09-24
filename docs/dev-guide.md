@@ -1743,6 +1743,30 @@ she picks the phone up." Diagnosis and the rules that came out of it:
   Xiaomi, "Autostart" (unreadable → "Check", opens MIUI's autostart page).
   Owner 2026-09-16: every permission in the manifest has passed Play's
   declaration forms — use them without hedging.
+- **Hourly banners follow her answers (2026-09-24).** `bannerVerseForSlot`
+  tries `personalBannerVerse` (`services/personalBanners`) between the holiday
+  override and the shared daily-verse walk: her stored onboarding answers
+  (`onboarding:answers:v1`) → `seasonPool` (the TouchPoints map in
+  `constants/lifeSeasons`) → every mood-verse pool entry (§4) whose `topic` is
+  in it, strongest topic first and `core` first, topped up with the whole
+  pools of the moods her chips map to (`SEASON_MOODS`) when under 30 and
+  dropped altogether when still under 30 (a goal or age alone with thin
+  topics) → the walk's own `(elapsed + slot × 7) % n` pick, on the same
+  install-anchored day index → the text from the READER'S CHAPTER CACHE ONLY
+  (`resolveCardTextCached` → `readCachedChapter`: never a fetch, never a throw
+  — the bake also runs in the headless re-bake) in the edition she reads
+  (`bible:current-translation:v1` when it is of the UI language, else her
+  per-language pick, else the language default), reference via
+  `formatMoodRef`. Any miss — no answers, chapter not on disk, any error —
+  falls through to the shared walk unchanged, so a reader without answers is
+  byte-identical to before. Only the 15 hourly banners change: the morning /
+  night reminders and the 10:00 / 21:00 extras keep the day's verse (they must
+  match the home card). PrefetchManager **wave H** (9 s, gated like wave F)
+  runs `warmPersonalBanners(lang)`: the distinct entries of today's and
+  tomorrow's 15 slots (`personalBannerPlan`, ≤ 30) through `resolveCardText`
+  (cache hits after day one, stops after six straight failures); triggers armed
+  before that warm carry the walk until the next sync (foreground or the
+  headless daily re-bake). Tests: `__tests__/personalBanners.test.ts`.
 
 ### Local reminders 2.0 (owner 2026-09-23: "系统的 notification 弹窗还是不够猛烈…开机根本看不到提醒")
 

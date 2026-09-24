@@ -13,6 +13,7 @@ import { puzzleView } from '../state/quizProgress';
 import { useStories } from '../state/StoriesContext';
 import { prefetchStory } from '../services/storiesService';
 import { warmMoodVerses } from '../services/moodVerses';
+import { warmPersonalBanners } from '../services/personalBanners';
 import { purgeStaleBibleCache } from '../services/bibleService';
 import { logEvent } from '../services/firebase';
 import { useTranslation } from '../state/TranslationsContext';
@@ -67,6 +68,14 @@ const STORIES_DEFER_MS = 5000;
 // 7 s: after the puzzle art (2.6 s), the featured topic pages (3.4 s) and the
 // story (5 s) have had the radio, before the 4 MB topics sweep at 12 s.
 const MOOD_VERSES_DEFER_MS = 7000;
+// WAVE H (personal banners, dev-guide §10 — owner 2026-09-24) — the chapters
+// behind today's and tomorrow's 15 hourly banners for a reader with
+// onboarding answers: ≤30 chapter reads through the reader's own cache, hits
+// after day one, one storage read and out for a reader without answers. The
+// Notifee bake reads the cache ONLY (it also runs headless), so this wave is
+// what lets her verses reach the tray at all. 9 s: after wave F's nine reads
+// at 7 s, before the 4 MB topics sweep at 12 s.
+const PERSONAL_BANNERS_DEFER_MS = 9000;
 // WAVE G (Bible cache sweep, dev-guide §12) — rows keyed under a superseded
 // CORPUS_COMMIT tag: every bump re-keyed bible:ch/idx/dl/commentary and left
 // the old rows behind (5–8 MB per downloaded edition, forever, and bible:ch is
@@ -221,6 +230,28 @@ export default function PrefetchManager({ appReady }: { appReady: boolean }) {
     const sub = AppState.addEventListener('change', s => { if (s === 'active') arm(); });
     return () => { if (timer) clearTimeout(timer); sub.remove(); };
   }, [appReady, backgroundsLoaded, translation]);
+
+  // ── WAVE H: the chapters behind her hourly banners ─────────────────────────
+  // Gated like Wave F: foreground only, never under the launch overlay (the
+  // first-open ad gate can hold it up to 12 s), once per process per language
+  // (the banners are baked per UI language), re-armed by the next foreground.
+  // The edition is read from storage inside, as the bake reads it.
+  const bannersWarmDone = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!appReady || !backgroundsLoaded || bannersWarmDone.current.has(lang)) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const arm = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (bannersWarmDone.current.has(lang) || AppState.currentState !== 'active' || isLaunchOverlayUp()) return;
+        bannersWarmDone.current.add(lang);
+        warmPersonalBanners(lang).catch(() => {});
+      }, PERSONAL_BANNERS_DEFER_MS);
+    };
+    arm();
+    const sub = AppState.addEventListener('change', s => { if (s === 'active') arm(); });
+    return () => { if (timer) clearTimeout(timer); sub.remove(); };
+  }, [appReady, backgroundsLoaded, lang]);
 
   // ── WAVE G: sweep the Bible cache of superseded corpus tags ────────────────
   // Gated like Wave F: foreground only, never under the launch overlay (the

@@ -23,8 +23,7 @@ import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import Feather from '@expo/vector-icons/Feather';
 import type { RootStackParamList } from '../navigation/types';
 import { useTranslation } from '../state/TranslationsContext';
-import { MOOD_VERSE_POOLS, MOOD_VERSE_SUBTITLE } from '../constants/moodVersesData';
-import { drawMoodVerse, fallbackMoodCard, type MoodVerseCard } from '../services/moodVerses';
+import { drawMoodVerse, fallbackMoodCard, moodPool, moodVerseSubtitle, type MoodVerseCard } from '../services/moodVerses';
 import { topicEntry } from '../constants/topics';
 import { logEvent } from '../services/firebase';
 import { monthStats } from '../state/moodStats';
@@ -328,7 +327,7 @@ function VerseStep({ mood, onContinue, onOpenTopic }: { mood: Mood; onContinue: 
   const bgSource = prayerBg.imageFor(slot);
   const today = new Date();
   const dateStr = today.toLocaleDateString(localeFor(lang), { month: 'short', day: 'numeric', year: 'numeric' });
-  const pool = MOOD_VERSE_POOLS[mood];
+  const pool = moodPool(mood);
 
   // The next card of this mood's deck (services/moodVerses): drawn once per
   // mount, text from the corpus for the edition she reads. The draw settles
@@ -368,14 +367,21 @@ function VerseStep({ mood, onContinue, onOpenTopic }: { mood: Mood; onContinue: 
     cardP.value = withDelay(VS_CARD.at, withTiming(1, { duration: VS_CARD.ms, easing: ease }));
     dateP.value = withDelay(VS_DATE.at, withTiming(1, { duration: VS_DATE.ms }));
     const wd = setTimeout(() => { headP.value = 1; cardP.value = 1; dateP.value = 1; }, VS_TOTAL + 600);
-    return () => clearTimeout(wd);
+    // Continue must exist even if the draw never lands (a storage read that
+    // hangs past its own budget): the sheet has no other way out on iOS.
+    const btnWd = setTimeout(() => { btnP.value = 1; }, VS_TOTAL + 6000);
+    return () => { clearTimeout(wd); clearTimeout(btnWd); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!card) return;
     const ease = Easing.out(Easing.cubic);
+    // Late card: the reference, the verse and the button keep their spacing
+    // (typing, the half-second of stillness, then Continue) and simply start
+    // now; an early one keeps its place in the original timeline.
     const elapsed = Date.now() - mountedAt.current;
-    const at = (beat: number) => Math.max(0, beat - elapsed);
+    const base = Math.max(0, VS_REF.at - elapsed);
+    const at = (beat: number) => base + (beat - VS_REF.at);
     refP.value = withDelay(at(VS_REF.at), withTiming(1, { duration: VS_REF.ms }));
     verseP.value = withDelay(at(VS_VERSE.at), withTiming(1, { duration: VS_VERSE.ms, easing: Easing.linear }));
     btnP.value = withDelay(at(VS_BTN.at), withTiming(1, { duration: VS_BTN.ms, easing: ease }));
@@ -401,7 +407,7 @@ function VerseStep({ mood, onContinue, onOpenTopic }: { mood: Mood; onContinue: 
   return (
     <View style={{ paddingTop: 12 }}>
       <Animated.View style={headStyle}>
-        <Text style={styles.verseEyebrow} maxFontSizeMultiplier={1.3}>{MOOD_VERSE_SUBTITLE[lang].toUpperCase()}</Text>
+        <Text style={styles.verseEyebrow} maxFontSizeMultiplier={1.3}>{moodVerseSubtitle(lang).toUpperCase()}</Text>
         <Text style={styles.verseTitle}>{pool.title[lang]}</Text>
       </Animated.View>
       <Animated.View style={[styles.verseCardWrap, cardStyle]}>

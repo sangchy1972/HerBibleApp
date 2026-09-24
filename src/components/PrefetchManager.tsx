@@ -192,12 +192,19 @@ export default function PrefetchManager({ appReady }: { appReady: boolean }) {
   const moodWarmDone = useRef<Set<string>>(new Set());
   useEffect(() => {
     if (!appReady || !backgroundsLoaded || moodWarmDone.current.has(translation.id)) return;
-    const t = setTimeout(() => {
-      if (AppState.currentState !== 'active') return;
-      moodWarmDone.current.add(translation.id);
-      void warmMoodVerses(translation);
-    }, MOOD_VERSES_DEFER_MS);
-    return () => clearTimeout(t);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const arm = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (moodWarmDone.current.has(translation.id) || AppState.currentState !== 'active') return;
+        moodWarmDone.current.add(translation.id);
+        void warmMoodVerses(translation);
+      }, MOOD_VERSES_DEFER_MS);
+    };
+    arm();
+    // Backgrounded at the 4.6 s mark → try again on the next return.
+    const sub = AppState.addEventListener('change', s => { if (s === 'active') arm(); });
+    return () => { if (timer) clearTimeout(timer); sub.remove(); };
   }, [appReady, backgroundsLoaded, translation]);
 
   return null;

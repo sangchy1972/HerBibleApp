@@ -450,9 +450,15 @@ moodVerses` (decks + draw + warm-up), `__tests__/moodVerses.test.ts`.
   saw; the deck advances only when a text is actually in hand, a chapter that
   will not load is skipped (it returns next deal), and after three misses or
   6 s the bundled -001 verse shows without moving the deck (`deckPos -1`,
-  `fallback: true` in analytics). Ids are language-independent, so an edition
-  switch never reshuffles; a pool re-cut that drops ids re-deals at the same
-  generation. Nothing syncs to the cloud — the deck is device state.
+  `fallback: true` in analytics); a dead card at the END of a deck re-deals
+  instead (one unloadable chapter at position 100 must never pin a mood to
+  the fallback), and the storage read shares the budget, so a hung read still
+  yields a card. Ids are language-independent, so an edition switch never
+  reshuffles; a pool re-cut that drops ids re-deals at the same generation.
+  Nothing syncs to the cloud — the deck is device state. The 115 KB data
+  module is `require`d on first use inside `services/moodVerses` (`moodPool`,
+  `moodVerseSubtitle`) — never import `constants/moodVersesData` from a file
+  on the cold-start path.
 - **Warm-up**: PrefetchManager wave F (4.6 s) pulls the next two cards of
   every mood for her edition (≤ 18 chapter reads, cache hits after day one,
   stops after three straight failures); each draw also warms the following

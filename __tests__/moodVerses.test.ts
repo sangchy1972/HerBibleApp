@@ -173,6 +173,15 @@ describe('decks', () => {
     expect(d.order[0]).not.toBe('calm-001');
   });
 
+  test('a deck with a duplicated id is rejected and re-dealt', async () => {
+    const d0 = newDeck('calm', 0, null);
+    const dup = { ...d0, order: [d0.order[0], ...d0.order.slice(0, 99)], gen: 2 };
+    await AsyncStorage.setItem('moodDeck:v1:calm', JSON.stringify(dup));
+    const d = await loadDeck('calm');
+    expect(new Set(d.order).size).toBe(100);
+    expect(d.gen).toBe(0);
+  });
+
   test('garbage in storage yields a fresh first deck', async () => {
     await AsyncStorage.setItem('moodDeck:v1:calm', '{not json');
     const d = await loadDeck('calm');
@@ -232,6 +241,30 @@ describe('drawMoodVerse', () => {
     expect(fallbackMoodCard('fearful', editionById('pt')).text).toBe(MOOD_VERSE_FALLBACK.fearful.pt);
   });
 
+  test('a dead chapter at the end of the deck re-deals instead of pinning the mood to the fallback', async () => {
+    const deck = { ...newDeck('calm', 0, null), pos: 99 };
+    await AsyncStorage.setItem('moodDeck:v1:calm', JSON.stringify(deck));
+    const last = MOOD_VERSE_POOLS.calm.verses.find(v => v.id === deck.order[99])!;
+    const c0 = parseCoord(last.refs[0])!;
+    installCorpus(new Set([`${c0.slug} ${c0.chapter}`]));
+    const c = await drawMoodVerse('calm', en);
+    expect(c.fallback).toBe(false);
+    expect(c.deckGen).toBe(1);
+    expect(c.deckPos).toBe(0);
+    const stored = JSON.parse((await AsyncStorage.getItem('moodDeck:v1:calm'))!);
+    expect(stored.gen).toBe(1);
+    expect(stored.pos).toBe(1);
+  });
+
+  test('a hung storage read still yields a card', async () => {
+    const spy = jest.spyOn(AsyncStorage, 'getItem').mockImplementation(() => new Promise(() => {}));
+    try {
+      const c = await drawMoodVerse('blessed', en, 200);
+      expect(c.fallback).toBe(true);
+      expect(c.entry.id).toBe('blessed-001');
+    } finally { spy.mockRestore(); }
+  });
+
   test('the lead fix is applied to the edition-local coordinate', async () => {
     const de = editionById('de');
     const [ref, fix] = Object.entries(MOOD_VERSE_LEAD.de!)[0];
@@ -253,6 +286,18 @@ describe('warmMoodVerses', () => {
     installCorpus(new Set(['*']));
     await warmMoodVerses(editionById('en'));
     expect(mockFetch.mock.calls.length).toBe(3);
+  });
+
+  test('a spent deck is re-dealt and written down so the warmed cards are the ones drawn', async () => {
+    const spent = { ...newDeck('happy', 0, null), pos: 100, lastId: MOOD_VERSE_POOLS.happy.verses[5].id };
+    await AsyncStorage.setItem('moodDeck:v1:happy', JSON.stringify(spent));
+    await warmMoodVerses(editionById('en'));
+    const stored = JSON.parse((await AsyncStorage.getItem('moodDeck:v1:happy'))!);
+    expect(stored.gen).toBe(1);
+    expect(stored.pos).toBe(0);
+    expect(stored.order[0]).not.toBe(spent.lastId);
+    const c = await drawMoodVerse('happy', editionById('en'));
+    expect(c.entry.id).toBe(stored.order[0]);
   });
 
   test('every edition in the table is one the app ships', () => {

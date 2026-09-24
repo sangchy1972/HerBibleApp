@@ -6,7 +6,8 @@
 /** A single canonical coordinate as the pool writes it: "psalms 4:8". */
 export interface VerseCoord { slug: string; chapter: number; verse: number }
 
-export function parseCoord(ref: string): VerseCoord | null {
+export function parseCoord(ref: string | undefined): VerseCoord | null {
+  if (typeof ref !== 'string') return null;
   const m = /^([a-z-]+) (\d+):(\d+)$/.exec(ref.trim());
   if (!m) return null;
   return { slug: m[1], chapter: Number(m[2]), verse: Number(m[3]) };

@@ -2,9 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Mood } from '../components/MoodEmoji';
 import { editionLang, type Edition } from '../constants/editions';
 import { englishBookName, localizeBookName } from '../constants/bibleBookNames';
-import {
-  MOOD_VERSE_POOLS, MOOD_VERSE_LEAD, MOOD_VERSE_FALLBACK, MOOD_VERSES_VERSION, type MoodVerseEntry,
-} from '../constants/moodVersesData';
+import type { MoodVerseEntry, MoodVersePool } from '../constants/moodVersesData';
+import type { UILanguageCode } from '../state/UILanguageContext';
 import { fetchChapter } from './bibleService';
 import { applyLead, joinVerseTexts, parseCoord } from './moodVerseText';
 
@@ -37,7 +36,20 @@ export interface MoodVerseCard {
   fallback: boolean;
 }
 
-const deckKey = (mood: Mood) => `moodDeck:v${MOOD_VERSES_VERSION}:${mood}`;
+// The pool (~115 KB, 900 entries) is required on first use, not at bundle
+// evaluation: the sheet that shows it opens well after launch and the warm-up
+// runs 4.6 s in, so the cold start (dev-guide §12) never builds it.
+type PoolData = typeof import('../constants/moodVersesData');
+let poolData: PoolData | null = null;
+function data(): PoolData {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  return poolData ?? (poolData = require('../constants/moodVersesData') as PoolData);
+}
+export function moodPool(mood: Mood): MoodVersePool { return data().MOOD_VERSE_POOLS[mood]; }
+export function moodVerseSubtitle(lang: UILanguageCode): string { return data().MOOD_VERSE_SUBTITLE[lang]; }
+export function moodIds(): Mood[] { return Object.keys(data().MOOD_VERSE_POOLS) as Mood[]; }
+
+const deckKey = (mood: Mood) => `moodDeck:v${data().MOOD_VERSES_VERSION}:${mood}`;
 // How many cards a draw may skip over (a chapter that will not load) before
 // it settles for the bundled fallback, and how long she waits in total.
 const DRAW_ATTEMPTS = 3;
@@ -56,7 +68,7 @@ export function shuffle<T>(items: readonly T[], rnd: () => number = Math.random)
  *  a new reader meets the best-known lines first; later decks are a plain
  *  shuffle. The first card is never the card she saw last. */
 export function newDeck(mood: Mood, gen: number, lastId: string | null, rnd: () => number = Math.random): DeckState {
-  const vs = MOOD_VERSE_POOLS[mood].verses;
+  const vs = moodPool(mood).verses;
   const order = gen === 0
     ? [...shuffle(vs.filter(v => v.core), rnd), ...shuffle(vs.filter(v => !v.core), rnd)].map(v => v.id)
     : shuffle(vs, rnd).map(v => v.id);
@@ -67,6 +79,7 @@ export function newDeck(mood: Mood, gen: number, lastId: string | null, rnd: () 
 function isDeck(v: unknown): v is DeckState {
   const d = v as DeckState;
   return !!d && Array.isArray(d.order) && d.order.every(x => typeof x === 'string')
+    && new Set(d.order).size === d.order.length
     && Number.isInteger(d.pos) && d.pos >= 0 && Number.isInteger(d.gen) && d.gen >= 0
     && (d.lastId === null || typeof d.lastId === 'string');
 }
@@ -74,7 +87,7 @@ function isDeck(v: unknown): v is DeckState {
 /** The stored deck, or a fresh gen-0 deck. A deck whose ids no longer all
  *  exist (the pool was re-cut) is re-dealt at the same generation. */
 export async function loadDeck(mood: Mood): Promise<DeckState> {
-  const ids = new Set(MOOD_VERSE_POOLS[mood].verses.map(v => v.id));
+  const ids = new Set(moodPool(mood).verses.map(v => v.id));
   try {
     const raw = await AsyncStorage.getItem(deckKey(mood));
     const parsed: unknown = raw ? JSON.parse(raw) : null;
@@ -91,7 +104,7 @@ export function saveDeck(mood: Mood, deck: DeckState): Promise<void> {
 }
 
 function entryById(mood: Mood, id: string): MoodVerseEntry | undefined {
-  return MOOD_VERSE_POOLS[mood].verses.find(v => v.id === id);
+  return moodPool(mood).verses.find(v => v.id === id);
 }
 
 /** The edition's own coordinates for a card (Luther/Segond Psalms differ). */
@@ -117,7 +130,7 @@ export async function resolveCardText(entry: MoodVerseEntry, edition: Edition): 
   const head = coords[0];
   if (!head || coords.some(c => !c)) throw new Error(`mood verse ${entry.id}: bad coordinates`);
   const chapter = await fetchChapter(edition.id, edition.source, head.slug, head.chapter);
-  const lead = MOOD_VERSE_LEAD[edition.id];
+  const lead = data().MOOD_VERSE_LEAD[edition.id];
   const parts = coords.map((c, i) => {
     const v = chapter.verses.find(x => x.verse === c!.verse);
     if (!v || typeof v.text !== 'string' || !v.text.trim()) throw new Error(`mood verse ${entry.id}: ${refs[i]} missing in ${edition.id}`);
@@ -135,12 +148,12 @@ function withBudget<T>(p: Promise<T>, ms: number): Promise<T> {
 
 /** The bundled -001 card — what she sees when the corpus is unreachable. */
 export function fallbackMoodCard(mood: Mood, edition: Edition, deckGen = 0): MoodVerseCard {
-  const entry = MOOD_VERSE_POOLS[mood].verses[0];
+  const entry = moodPool(mood).verses[0];
   const refs = cardRefs(entry, edition);
   return {
     entry, refs,
     ref: formatMoodRef(edition, refs),
-    text: MOOD_VERSE_FALLBACK[mood][edition.id] ?? MOOD_VERSE_FALLBACK[mood].en,
+    text: data().MOOD_VERSE_FALLBACK[mood][edition.id],
     deckPos: -1,
     deckGen,
     fallback: true,
@@ -152,16 +165,19 @@ export function fallbackMoodCard(mood: Mood, edition: Edition, deckGen = 0): Moo
  *  next deal). When nothing loads inside the budget — offline, most likely —
  *  the bundled -001 verse is shown and the deck stays where it was. */
 export async function drawMoodVerse(mood: Mood, edition: Edition, budgetMs = DRAW_BUDGET_MS): Promise<MoodVerseCard> {
-  let deck = await loadDeck(mood);
-  if (deck.pos >= deck.order.length) deck = newDeck(mood, deck.gen + 1, deck.lastId);
   const started = Date.now();
-  for (let i = 0; i < DRAW_ATTEMPTS; i += 1) {
-    const idx = deck.pos + i;
-    if (idx >= deck.order.length) break;
+  // The storage read shares the budget: a read that never settles must not
+  // leave the sheet without a card (and so without its Continue button).
+  let deck: DeckState;
+  try { deck = await withBudget(loadDeck(mood), budgetMs); } catch { return fallbackMoodCard(mood, edition); }
+  let idx = deck.pos;
+  for (let attempt = 0; attempt < DRAW_ATTEMPTS; attempt += 1) {
+    // A spent deck — or a tail whose last cards will not load — re-deals, so
+    // one dead chapter at position 100 can never pin a mood to the fallback.
+    if (idx >= deck.order.length) { deck = newDeck(mood, deck.gen + 1, deck.lastId); idx = 0; }
     const entry = entryById(mood, deck.order[idx]);
-    if (!entry) continue;
     const left = budgetMs - (Date.now() - started);
-    if (left <= 0) break;
+    if (!entry || left <= 0) break;
     try {
       const text = await withBudget(resolveCardText(entry, edition), left);
       deck = { ...deck, pos: idx + 1, lastId: entry.id };
@@ -170,7 +186,7 @@ export async function drawMoodVerse(mood: Mood, edition: Edition, budgetMs = DRA
       const refs = cardRefs(entry, edition);
       return { entry, refs, ref: formatMoodRef(edition, refs), text, deckPos: idx, deckGen: deck.gen, fallback: false };
     } catch {
-      // next candidate
+      idx += 1;   // skipped; it comes back in the next deal
     }
   }
   return fallbackMoodCard(mood, edition, deck.gen);
@@ -190,9 +206,12 @@ function warmNext(mood: Mood, deck: DeckState, edition: Edition): void {
  *  a row so an offline launch costs three quick errors, not eighteen. */
 export async function warmMoodVerses(edition: Edition, perMood = 2): Promise<void> {
   let failures = 0;
-  for (const mood of Object.keys(MOOD_VERSE_POOLS) as Mood[]) {
-    const deck = await loadDeck(mood);
-    if (deck.pos === 0 && deck.gen === 0) await saveDeck(mood, deck);   // first deal sticks
+  for (const mood of moodIds()) {
+    let deck = await loadDeck(mood);
+    if (deck.pos >= deck.order.length) deck = newDeck(mood, deck.gen + 1, deck.lastId);
+    // A deck dealt just now (first launch, a spent one, a re-cut pool) is
+    // written down, so the cards warmed here are the cards the draw will use.
+    if (deck.pos === 0) await saveDeck(mood, deck);
     for (let i = 0; i < perMood; i += 1) {
       const id = deck.order[deck.pos + i];
       const entry = id ? entryById(mood, id) : undefined;

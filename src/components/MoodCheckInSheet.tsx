@@ -19,11 +19,18 @@ import { useMoodCheckIn } from '../state/MoodCheckInContext';
 import { useSheetSurface } from '../state/promptSurface';
 import { useUILanguage } from '../state/UILanguageContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
-import { getMoodVerse } from '../constants/moodContent';
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
+import Feather from '@expo/vector-icons/Feather';
+import type { RootStackParamList } from '../navigation/types';
+import { useTranslation } from '../state/TranslationsContext';
+import { MOOD_VERSE_POOLS, MOOD_VERSE_SUBTITLE } from '../constants/moodVersesData';
+import { drawMoodVerse, fallbackMoodCard, type MoodVerseCard } from '../services/moodVerses';
+import { topicEntry } from '../constants/topics';
+import { logEvent } from '../services/firebase';
 import { monthStats } from '../state/moodStats';
 import { localeFor } from '../i18n/locale';
 import { useT } from '../i18n/useT';
-import { ROSE, BTN_RADIUS, TXT, FONTS } from '../constants/theme';
+import { ROSE, BTN_RADIUS, TXT, TXTSUB, FONTS } from '../constants/theme';
 
 const SCREEN_H = Dimensions.get('window').height;
 // 50 → 0 (owner 2026-09-06): the check-in is a FULL-SCREEN page now — the
@@ -170,6 +177,15 @@ function Sheet({ manual = false }: { manual?: boolean }) {
     setStep('verse');
   };
 
+  // "Go deeper" under the verse card → that verse's topic guide. Mounted
+  // inside NavigationContainer (App.tsx), so navigate() works from here; the
+  // sheet slides away over the opening screen.
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const openTopic = (topic: string) => {
+    try { navigation.navigate('TopicGuide', { id: topic }); } catch {}
+    dismiss();
+  };
+
   const now = new Date();
   const dateLabel = now.toLocaleDateString(localeFor(lang), { weekday: 'long', month: 'long', day: 'numeric' });
 
@@ -231,7 +247,7 @@ function Sheet({ manual = false }: { manual?: boolean }) {
 
           {step === 'verse' && saved && (
             <Animated.View key="verse" entering={safeEntering(FadeIn.duration(320))}>
-              <VerseStep mood={saved} onContinue={() => setStep('done')} />
+              <VerseStep mood={saved} onContinue={() => setStep('done')} onOpenTopic={openTopic} />
             </Animated.View>
           )}
 
@@ -302,20 +318,44 @@ function TypedWord({ word, index, total, progress, style }: {
   return <Animated.Text style={[style, st]}>{word}</Animated.Text>;
 }
 
-function VerseStep({ mood, onContinue }: { mood: Mood; onContinue: () => void }) {
+function VerseStep({ mood, onContinue, onOpenTopic }: { mood: Mood; onContinue: () => void; onOpenTopic: (topic: string) => void }) {
   const t = useT();
   const { lang } = useUILanguage();
-  const v = getMoodVerse(mood, lang);
+  const { current: edition } = useTranslation();
   const prayerBg = usePrayerBackgrounds();
   const hr = new Date().getHours();
   const slot: 'morning' | 'evening' = hr >= 5 && hr < 18 ? 'morning' : 'evening';
   const bgSource = prayerBg.imageFor(slot);
   const today = new Date();
   const dateStr = today.toLocaleDateString(localeFor(lang), { month: 'short', day: 'numeric', year: 'numeric' });
+  const pool = MOOD_VERSE_POOLS[mood];
+
+  // The next card of this mood's deck (services/moodVerses): drawn once per
+  // mount, text from the corpus for the edition she reads. The draw settles
+  // for the bundled -001 verse inside its own budget, so `card` always lands.
+  const [card, setCard] = useState<MoodVerseCard | null>(null);
+  const mountedAt = useRef(Date.now());
+  useEffect(() => {
+    let alive = true;
+    drawMoodVerse(mood, edition)
+      .catch(() => fallbackMoodCard(mood, edition))
+      .then(c => {
+        if (!alive) return;
+        setCard(c);
+        logEvent('mood_verse_view', { mood, verse_id: c.entry.id, version: edition.id, deck_pos: c.deckPos, fallback: c.fallback });
+      });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const topic = card ? topicEntry(card.entry.topic) : null;
+  const topicName = topic?.names[lang] ?? topic?.names.en ?? null;
 
   // One shared value per beat; the card's texts share `textP` so their windows
-  // stay locked to each other. Watchdog snaps everything visible if any timing
-  // is dropped — a reveal that stalls must never leave the verse blank.
+  // stay locked to each other. The heading, card and date start on mount; the
+  // reference, the verse and the button wait for the text and then keep their
+  // place in the timeline (a cached chapter is back long before its beat).
+  // Watchdogs snap everything visible if any timing is dropped — a reveal that
+  // stalls must never leave the verse blank.
   const headP = useSharedValue(0);
   const cardP = useSharedValue(0);
   const dateP = useSharedValue(0);
@@ -327,15 +367,22 @@ function VerseStep({ mood, onContinue }: { mood: Mood; onContinue: () => void })
     headP.value = withTiming(1, { duration: VS_HEADING.ms, easing: ease });
     cardP.value = withDelay(VS_CARD.at, withTiming(1, { duration: VS_CARD.ms, easing: ease }));
     dateP.value = withDelay(VS_DATE.at, withTiming(1, { duration: VS_DATE.ms }));
-    refP.value = withDelay(VS_REF.at, withTiming(1, { duration: VS_REF.ms }));
-    verseP.value = withDelay(VS_VERSE.at, withTiming(1, { duration: VS_VERSE.ms, easing: Easing.linear }));
-    btnP.value = withDelay(VS_BTN.at, withTiming(1, { duration: VS_BTN.ms, easing: ease }));
-    const wd = setTimeout(() => {
-      headP.value = 1; cardP.value = 1; dateP.value = 1; refP.value = 1; verseP.value = 1; btnP.value = 1;
-    }, VS_TOTAL + 600);
+    const wd = setTimeout(() => { headP.value = 1; cardP.value = 1; dateP.value = 1; }, VS_TOTAL + 600);
     return () => clearTimeout(wd);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (!card) return;
+    const ease = Easing.out(Easing.cubic);
+    const elapsed = Date.now() - mountedAt.current;
+    const at = (beat: number) => Math.max(0, beat - elapsed);
+    refP.value = withDelay(at(VS_REF.at), withTiming(1, { duration: VS_REF.ms }));
+    verseP.value = withDelay(at(VS_VERSE.at), withTiming(1, { duration: VS_VERSE.ms, easing: Easing.linear }));
+    btnP.value = withDelay(at(VS_BTN.at), withTiming(1, { duration: VS_BTN.ms, easing: ease }));
+    const wd = setTimeout(() => { refP.value = 1; verseP.value = 1; btnP.value = 1; }, at(VS_TOTAL) + 600);
+    return () => clearTimeout(wd);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [card]);
   const headStyle = useAnimatedStyle(() => ({ opacity: headP.value, transform: [{ translateY: (1 - headP.value) * 12 }] }));
   const cardStyle = useAnimatedStyle(() => ({
     opacity: cardP.value,
@@ -345,11 +392,18 @@ function VerseStep({ mood, onContinue }: { mood: Mood; onContinue: () => void })
   const refStyle = useAnimatedStyle(() => ({ opacity: refP.value }));
   const btnStyle = useAnimatedStyle(() => ({ opacity: btnP.value, transform: [{ translateY: (1 - btnP.value) * 10 }] }));
 
+  const goDeeper = () => {
+    if (!card) return;
+    logEvent('mood_verse_topic_click', { mood, verse_id: card.entry.id, topic: card.entry.topic });
+    onOpenTopic(card.entry.topic);
+  };
+
   return (
     <View style={{ paddingTop: 12 }}>
-      <Animated.Text style={[styles.verseTitle, headStyle]}>
-        {t('mood.verseHeading', { mood: t(`mood.label.${mood}`).toLowerCase() })}
-      </Animated.Text>
+      <Animated.View style={headStyle}>
+        <Text style={styles.verseEyebrow} maxFontSizeMultiplier={1.3}>{MOOD_VERSE_SUBTITLE[lang].toUpperCase()}</Text>
+        <Text style={styles.verseTitle}>{pool.title[lang]}</Text>
+      </Animated.View>
       <Animated.View style={[styles.verseCardWrap, cardStyle]}>
         <ImageBackground source={bgSource} style={styles.verseCard} imageStyle={styles.verseCardImg} resizeMode="cover" onError={() => prayerBg.reportImageFailure(slot)}>
           <LinearGradient
@@ -359,9 +413,12 @@ function VerseStep({ mood, onContinue }: { mood: Mood; onContinue: () => void })
           />
           <View>
             <Animated.Text style={[styles.verseDate, dateStyle]}>{dateStr}</Animated.Text>
-            <Animated.Text style={[styles.verseRef, refStyle]}>{v.ref}</Animated.Text>
-            {/* The "typing" beat — words arrive in sequence. */}
-            <TypedText text={v.text} progress={verseP} style={styles.verseText} />
+            <Animated.Text style={[styles.verseRef, refStyle]}>{card?.ref ?? ' '}</Animated.Text>
+            {/* The "typing" beat — words arrive in sequence. The slot keeps a
+                three-line floor so a slow chapter fetch cannot collapse the card. */}
+            <View style={styles.verseSlot}>
+              {card && <TypedText text={card.text} progress={verseP} style={styles.verseText} />}
+            </View>
           </View>
         </ImageBackground>
       </Animated.View>
@@ -369,6 +426,12 @@ function VerseStep({ mood, onContinue }: { mood: Mood; onContinue: () => void })
           it, so the touchable itself is never Reanimated-owned once the reveal
           has finished (stale-hit-region rule this repo already follows). */}
       <Animated.View style={btnStyle}>
+        {!!topicName && (
+          <TouchableOpacity style={styles.deeperBtn} onPress={goDeeper} hitSlop={8} activeOpacity={0.7} accessibilityRole="link">
+            <Text style={styles.deeperText} maxFontSizeMultiplier={1.3}>{t('moodVerse.readMore', { topic: topicName })}</Text>
+            <Feather name="arrow-right" size={15} color={ROSE} />
+          </TouchableOpacity>
+        )}
         <TouchableOpacity style={styles.doneBtn} activeOpacity={0.9} onPress={onContinue}>
           <Text style={styles.doneBtnText}>{t('common.continue')}</Text>
         </TouchableOpacity>
@@ -472,9 +535,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#FBF7F6',
   },
 
+  verseEyebrow: {
+    fontFamily: FONTS.latoBold, fontWeight: '700', fontSize: 12.5, letterSpacing: 0.8,
+    color: TXTSUB, textAlign: 'center', marginTop: 14, marginBottom: 8,
+  },
   verseTitle: {
     fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT,
-    fontSize: 22, lineHeight: 30, textAlign: 'center', marginTop: 14, marginBottom: 26,
+    fontSize: 22, lineHeight: 30, textAlign: 'center', marginBottom: 26,
   },
   verseCardWrap: { marginBottom: 8 },
   verseCard: { borderRadius: 20, overflow: 'hidden', paddingTop: 56, paddingBottom: 72, paddingHorizontal: 24, backgroundColor: '#2D0A1A' },   // 14 → 18.2 (+30 % card radius per user)
@@ -483,7 +550,14 @@ const styles = StyleSheet.create({
   verseRef: { fontSize: 18.3, fontWeight: '700', color: '#fff', letterSpacing: 0.3, marginBottom: 22 },
   // Word-reveal container: row + wrap reproduces Text's line breaking.
   typedWrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  verseSlot: { minHeight: 81 },   // three lines of verseText
   verseText: { fontFamily: FONTS.merriweather, fontSize: 17.5, lineHeight: 27, color: 'rgba(255,255,255,0.96)' },
+  // "Go deeper: Worry →" — a quiet rose link between the card and Continue.
+  deeperBtn: {
+    alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6,
+    marginTop: 14, paddingVertical: 6, paddingHorizontal: 8,
+  },
+  deeperText: { fontFamily: FONTS.latoBold, fontWeight: '700', fontSize: 15, color: ROSE, letterSpacing: 0.3 },
 
   doneTitle: {
     fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT,

@@ -1566,7 +1566,6 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'mood.label.calm':               { en: 'Calm',                                                  context: 'Mood-picker tile label for "calm/peaceful" emotion.' },
   'mood.label.happy':              { en: 'Happy',                                                 context: 'Mood-picker tile label for "happy/joyful" emotion.' },
   'mood.label.blessed':            { en: 'Blessed',                                               context: 'Mood-picker tile label for "blessed/grateful" emotion. Strong devotional connotation.' },
-  'mood.verseHeading':             { en: 'When you feel {mood}, God\'s words for you.',           context: 'Heading above the verse card on MoodFlow VerseStep. {mood} is the localized mood label (e.g. "calm"/"安宁"/"calme"). The sentence frames the verse as Gods response to how the user feels right now.' },
 
   // ─── Mood check-in sheet + Month/Year dashboard (rebuilt module) ─────────
   'moodCheckIn.input.title':       { en: 'How are you feeling today?', context: 'Title of the daily mood bottom sheet. Warm, gentle question.' },
@@ -1585,6 +1584,7 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'noteDetail.deleteConfirm.title': { en: 'Delete this note?', context: 'Alert title before deleting a note or reflection from its detail card.' },
   'noteDetail.deleteConfirm.titleReflection': { en: 'Delete this reflection?', context: 'Alert title before deleting a prayer-flow reflection from its detail card.' },
   'noteDetail.deleteConfirm.body': { en: "This can't be undone.", context: 'Alert body under the delete-confirm title.' },
+  'moodVerse.readMore':            { en: 'Go deeper: {topic}', context: 'Link under the mood verse card; {topic} is the Topics-index name of the verse\'s topic (already localised). Tapping opens that topic\'s guide page. Keep short — one line with the topic name.' },
   'moodCheckIn.input.save':        { en: "Save today's mood", context: 'Primary button that saves the picked mood + note.' },
   'moodCheckIn.slider.heavy':      { en: 'Heavy', context: 'Left end of the mood slider (most burdened / heavy feeling). One short word.' },
   'moodCheckIn.slider.radiant':    { en: 'Radiant', context: 'Right end of the mood slider (most joyful / radiant feeling). One short word.' },

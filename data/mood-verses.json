@@ -1,0 +1,9446 @@
+{
+ "v": 1,
+ "generated": "2026-09-24",
+ "coordinates": "KJV 1769 (same keys as topics/tags)",
+ "versions": [
+  "en",
+  "en-bsb",
+  "zh-Hans",
+  "zh-Hant",
+  "de",
+  "fr",
+  "es",
+  "es-pddpt",
+  "es-bes",
+  "pt",
+  "pt-blivre"
+ ],
+ "ui": {
+  "subtitle": {
+   "en": "God’s verse for you",
+   "zh-Hans": "神给你的经文",
+   "zh-Hant": "神給你的經文",
+   "de": "Gottes Wort für dich",
+   "fr": "Une parole de Dieu pour toi",
+   "es": "Un versículo de Dios para ti",
+   "pt": "Um versículo de Deus para você"
+  }
+ },
+ "moods": {
+  "angry": {
+   "title": {
+    "en": "When you feel angry",
+    "zh-Hans": "当你感到生气时",
+    "zh-Hant": "當你感到生氣時",
+    "de": "Wenn du wütend bist",
+    "fr": "Quand tu es en colère",
+    "es": "Cuando estás enojada",
+    "pt": "Quando você está com raiva"
+   },
+   "topics": [
+    "anger",
+    "self-control",
+    "patience",
+    "gentleness",
+    "forgiveness",
+    "peace",
+    "trust",
+    "mercy"
+   ],
+   "verses": [
+    {
+     "id": "angry-001",
+     "refs": [
+      "james 1:19",
+      "james 1:20"
+     ],
+     "topic": "anger",
+     "core": true
+    },
+    {
+     "id": "angry-002",
+     "refs": [
+      "lamentations 3:58",
+      "lamentations 3:59"
+     ],
+     "topic": "trust",
+     "core": true
+    },
+    {
+     "id": "angry-003",
+     "refs": [
+      "exodus 14:14"
+     ],
+     "topic": "peace",
+     "core": true
+    },
+    {
+     "id": "angry-004",
+     "refs": [
+      "romans 12:19"
+     ],
+     "topic": "anger",
+     "core": true
+    },
+    {
+     "id": "angry-005",
+     "refs": [
+      "psalms 10:14"
+     ],
+     "topic": "mercy",
+     "core": true
+    },
+    {
+     "id": "angry-006",
+     "refs": [
+      "psalms 37:5",
+      "psalms 37:6"
+     ],
+     "topic": "trust",
+     "core": true
+    },
+    {
+     "id": "angry-007",
+     "refs": [
+      "isaiah 30:18"
+     ],
+     "topic": "mercy",
+     "core": true
+    },
+    {
+     "id": "angry-008",
+     "refs": [
+      "revelation-of-john 21:4"
+     ],
+     "topic": "hope",
+     "core": true
+    },
+    {
+     "id": "angry-009",
+     "refs": [
+      "psalms 103:6"
+     ],
+     "topic": "mercy",
+     "core": false
+    },
+    {
+     "id": "angry-010",
+     "refs": [
+      "psalms 31:20"
+     ],
+     "topic": "protection",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 31:21"
+      ],
+      "fr": [
+       "psalms 31:21"
+      ]
+     }
+    },
+    {
+     "id": "angry-011",
+     "refs": [
+      "luke 18:7"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "angry-012",
+     "refs": [
+      "psalms 9:9"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 9:10"
+      ],
+      "fr": [
+       "psalms 9:10"
+      ]
+     }
+    },
+    {
+     "id": "angry-013",
+     "refs": [
+      "psalms 56:8"
+     ],
+     "topic": "mercy",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 56:9"
+      ],
+      "fr": [
+       "psalms 56:9"
+      ]
+     }
+    },
+    {
+     "id": "angry-014",
+     "refs": [
+      "psalms 3:3"
+     ],
+     "topic": "protection",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 3:4"
+      ],
+      "fr": [
+       "psalms 3:4"
+      ]
+     }
+    },
+    {
+     "id": "angry-015",
+     "refs": [
+      "deuteronomy 32:4"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "angry-016",
+     "refs": [
+      "isaiah 54:17"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "angry-017",
+     "refs": [
+      "psalms 140:12"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 140:13"
+      ],
+      "fr": [
+       "psalms 140:13"
+      ]
+     }
+    },
+    {
+     "id": "angry-018",
+     "refs": [
+      "psalms 31:7"
+     ],
+     "topic": "mercy",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 31:8"
+      ],
+      "fr": [
+       "psalms 31:8"
+      ]
+     }
+    },
+    {
+     "id": "angry-019",
+     "refs": [
+      "psalms 22:24"
+     ],
+     "topic": "mercy",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 22:25"
+      ],
+      "fr": [
+       "psalms 22:25"
+      ]
+     }
+    },
+    {
+     "id": "angry-020",
+     "refs": [
+      "hebrews 13:6"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "angry-021",
+     "refs": [
+      "psalms 118:6"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "angry-022",
+     "refs": [
+      "romans 8:28"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "angry-023",
+     "refs": [
+      "isaiah 35:4"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "angry-024",
+     "refs": [
+      "nahum 1:7"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "angry-025",
+     "refs": [
+      "psalms 89:14"
+     ],
+     "topic": "mercy",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 89:15"
+      ],
+      "fr": [
+       "psalms 89:15"
+      ]
+     }
+    },
+    {
+     "id": "angry-026",
+     "refs": [
+      "i-peter 5:10"
+     ],
+     "topic": "suffering",
+     "core": false
+    },
+    {
+     "id": "angry-027",
+     "refs": [
+      "proverbs 15:1"
+     ],
+     "topic": "gentleness",
+     "core": true
+    },
+    {
+     "id": "angry-028",
+     "refs": [
+      "psalms 33:20"
+     ],
+     "topic": "patience",
+     "core": false
+    },
+    {
+     "id": "angry-029",
+     "refs": [
+      "ephesians 4:26"
+     ],
+     "topic": "anger",
+     "core": false
+    },
+    {
+     "id": "angry-030",
+     "refs": [
+      "proverbs 16:32"
+     ],
+     "topic": "self-control",
+     "core": false
+    },
+    {
+     "id": "angry-031",
+     "refs": [
+      "matthew 5:5"
+     ],
+     "topic": "gentleness",
+     "core": false
+    },
+    {
+     "id": "angry-032",
+     "refs": [
+      "ecclesiastes 7:8"
+     ],
+     "topic": "patience",
+     "core": false
+    },
+    {
+     "id": "angry-033",
+     "refs": [
+      "galatians 5:22",
+      "galatians 5:23"
+     ],
+     "topic": "self-control",
+     "core": false
+    },
+    {
+     "id": "angry-034",
+     "refs": [
+      "psalms 141:3"
+     ],
+     "topic": "self-control",
+     "core": false
+    },
+    {
+     "id": "angry-035",
+     "refs": [
+      "psalms 19:14"
+     ],
+     "topic": "self-control",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 19:15"
+      ],
+      "fr": [
+       "psalms 19:15"
+      ]
+     }
+    },
+    {
+     "id": "angry-036",
+     "refs": [
+      "psalms 139:23",
+      "psalms 139:24"
+     ],
+     "topic": "heart",
+     "core": false
+    },
+    {
+     "id": "angry-037",
+     "refs": [
+      "psalms 40:1"
+     ],
+     "topic": "patience",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 40:2"
+      ],
+      "fr": [
+       "psalms 40:2"
+      ]
+     }
+    },
+    {
+     "id": "angry-038",
+     "refs": [
+      "lamentations 3:25",
+      "lamentations 3:26"
+     ],
+     "topic": "patience",
+     "core": false
+    },
+    {
+     "id": "angry-039",
+     "refs": [
+      "psalms 27:14"
+     ],
+     "topic": "patience",
+     "core": false
+    },
+    {
+     "id": "angry-040",
+     "refs": [
+      "psalms 37:7"
+     ],
+     "topic": "patience",
+     "core": false
+    },
+    {
+     "id": "angry-041",
+     "refs": [
+      "james 5:8"
+     ],
+     "topic": "patience",
+     "core": false
+    },
+    {
+     "id": "angry-042",
+     "refs": [
+      "psalms 51:10"
+     ],
+     "topic": "heart",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 51:12"
+      ],
+      "fr": [
+       "psalms 51:12"
+      ]
+     }
+    },
+    {
+     "id": "angry-043",
+     "refs": [
+      "isaiah 49:15",
+      "isaiah 49:16"
+     ],
+     "topic": "compassion",
+     "core": false
+    },
+    {
+     "id": "angry-044",
+     "refs": [
+      "psalms 46:1"
+     ],
+     "topic": "trust",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 46:2"
+      ],
+      "fr": [
+       "psalms 46:2"
+      ]
+     }
+    },
+    {
+     "id": "angry-045",
+     "refs": [
+      "philippians 4:7"
+     ],
+     "topic": "peace",
+     "core": true
+    },
+    {
+     "id": "angry-046",
+     "refs": [
+      "matthew 11:28",
+      "matthew 11:29"
+     ],
+     "topic": "rest",
+     "core": true
+    },
+    {
+     "id": "angry-047",
+     "refs": [
+      "psalms 147:3"
+     ],
+     "topic": "healing",
+     "core": true
+    },
+    {
+     "id": "angry-048",
+     "refs": [
+      "john 16:33"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "angry-049",
+     "refs": [
+      "ii-thessalonians 3:16"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "angry-050",
+     "refs": [
+      "psalms 57:2"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 57:3"
+      ],
+      "fr": [
+       "psalms 57:3"
+      ]
+     }
+    },
+    {
+     "id": "angry-051",
+     "refs": [
+      "psalms 23:2",
+      "psalms 23:3"
+     ],
+     "topic": "rest",
+     "core": false
+    },
+    {
+     "id": "angry-052",
+     "refs": [
+      "isaiah 55:8",
+      "isaiah 55:9"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "angry-053",
+     "refs": [
+      "ii-timothy 4:18"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "angry-054",
+     "refs": [
+      "romans 5:1"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "angry-055",
+     "refs": [
+      "psalms 107:29"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "angry-056",
+     "refs": [
+      "colossians 3:15"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "angry-057",
+     "refs": [
+      "isaiah 32:17",
+      "isaiah 32:18"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "angry-058",
+     "refs": [
+      "psalms 73:26"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "angry-059",
+     "refs": [
+      "psalms 62:8"
+     ],
+     "topic": "trust",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 62:9"
+      ],
+      "fr": [
+       "psalms 62:9"
+      ]
+     }
+    },
+    {
+     "id": "angry-060",
+     "refs": [
+      "psalms 142:1",
+      "psalms 142:2"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 142:2",
+       "psalms 142:3"
+      ],
+      "fr": [
+       "psalms 142:2",
+       "psalms 142:3"
+      ]
+     }
+    },
+    {
+     "id": "angry-061",
+     "refs": [
+      "psalms 55:16",
+      "psalms 55:17"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 55:17",
+       "psalms 55:18"
+      ],
+      "fr": [
+       "psalms 55:17",
+       "psalms 55:18"
+      ]
+     }
+    },
+    {
+     "id": "angry-062",
+     "refs": [
+      "psalms 120:1",
+      "psalms 120:2"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "angry-063",
+     "refs": [
+      "psalms 61:1",
+      "psalms 61:2"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 61:2",
+       "psalms 61:3"
+      ],
+      "fr": [
+       "psalms 61:2",
+       "psalms 61:3"
+      ]
+     }
+    },
+    {
+     "id": "angry-064",
+     "refs": [
+      "hebrews 4:15",
+      "hebrews 4:16"
+     ],
+     "topic": "mercy",
+     "core": false
+    },
+    {
+     "id": "angry-065",
+     "refs": [
+      "romans 8:26"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "angry-066",
+     "refs": [
+      "jeremiah 33:3"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "angry-067",
+     "refs": [
+      "isaiah 65:24"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "angry-068",
+     "refs": [
+      "proverbs 18:10"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "angry-069",
+     "refs": [
+      "psalms 34:17"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 34:18"
+      ],
+      "fr": [
+       "psalms 34:18"
+      ]
+     }
+    },
+    {
+     "id": "angry-070",
+     "refs": [
+      "micah 7:7"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "angry-071",
+     "refs": [
+      "psalms 43:1"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "angry-072",
+     "refs": [
+      "psalms 86:7"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "angry-073",
+     "refs": [
+      "proverbs 20:22"
+     ],
+     "topic": "patience",
+     "core": true
+    },
+    {
+     "id": "angry-074",
+     "refs": [
+      "i-peter 5:7"
+     ],
+     "topic": "trust",
+     "core": true
+    },
+    {
+     "id": "angry-075",
+     "refs": [
+      "psalms 55:22"
+     ],
+     "topic": "trust",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 55:23"
+      ],
+      "fr": [
+       "psalms 55:23"
+      ]
+     }
+    },
+    {
+     "id": "angry-076",
+     "refs": [
+      "romans 12:21"
+     ],
+     "topic": "forgiveness",
+     "core": false
+    },
+    {
+     "id": "angry-077",
+     "refs": [
+      "romans 12:18"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "angry-078",
+     "refs": [
+      "ephesians 4:32"
+     ],
+     "topic": "forgiveness",
+     "core": false
+    },
+    {
+     "id": "angry-079",
+     "refs": [
+      "colossians 3:13"
+     ],
+     "topic": "forgiveness",
+     "core": false
+    },
+    {
+     "id": "angry-080",
+     "refs": [
+      "luke 6:27",
+      "luke 6:28"
+     ],
+     "topic": "forgiveness",
+     "core": false
+    },
+    {
+     "id": "angry-081",
+     "refs": [
+      "luke 6:36"
+     ],
+     "topic": "mercy",
+     "core": false
+    },
+    {
+     "id": "angry-082",
+     "refs": [
+      "i-peter 3:9"
+     ],
+     "topic": "forgiveness",
+     "core": false
+    },
+    {
+     "id": "angry-083",
+     "refs": [
+      "proverbs 3:5",
+      "proverbs 3:6"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "angry-084",
+     "refs": [
+      "matthew 6:12"
+     ],
+     "topic": "forgiveness",
+     "core": false
+    },
+    {
+     "id": "angry-085",
+     "refs": [
+      "isaiah 43:18",
+      "isaiah 43:19"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "angry-086",
+     "refs": [
+      "psalms 103:8"
+     ],
+     "topic": "mercy",
+     "core": true
+    },
+    {
+     "id": "angry-087",
+     "refs": [
+      "lamentations 3:22",
+      "lamentations 3:23"
+     ],
+     "topic": "mercy",
+     "core": true
+    },
+    {
+     "id": "angry-088",
+     "refs": [
+      "i-john 3:20"
+     ],
+     "topic": "mercy",
+     "core": true
+    },
+    {
+     "id": "angry-089",
+     "refs": [
+      "psalms 103:13",
+      "psalms 103:14"
+     ],
+     "topic": "mercy",
+     "core": false
+    },
+    {
+     "id": "angry-090",
+     "refs": [
+      "psalms 86:5"
+     ],
+     "topic": "forgiveness",
+     "core": false
+    },
+    {
+     "id": "angry-091",
+     "refs": [
+      "psalms 30:5"
+     ],
+     "topic": "mercy",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 30:6"
+      ],
+      "fr": [
+       "psalms 30:6"
+      ]
+     }
+    },
+    {
+     "id": "angry-092",
+     "refs": [
+      "micah 7:18"
+     ],
+     "topic": "mercy",
+     "core": false
+    },
+    {
+     "id": "angry-093",
+     "refs": [
+      "romans 5:8"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "angry-094",
+     "refs": [
+      "romans 8:1"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "angry-095",
+     "refs": [
+      "i-john 1:9"
+     ],
+     "topic": "forgiveness",
+     "core": false
+    },
+    {
+     "id": "angry-096",
+     "refs": [
+      "philippians 1:6"
+     ],
+     "topic": "patience",
+     "core": false
+    },
+    {
+     "id": "angry-097",
+     "refs": [
+      "psalms 86:15"
+     ],
+     "topic": "mercy",
+     "core": false
+    },
+    {
+     "id": "angry-098",
+     "refs": [
+      "isaiah 43:25"
+     ],
+     "topic": "forgiveness",
+     "core": false
+    },
+    {
+     "id": "angry-099",
+     "refs": [
+      "jeremiah 31:3"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "angry-100",
+     "refs": [
+      "isaiah 42:3"
+     ],
+     "topic": "gentleness",
+     "core": false
+    }
+   ]
+  },
+  "weak": {
+   "title": {
+    "en": "When you feel weak",
+    "zh-Hans": "当你感到软弱时",
+    "zh-Hant": "當你感到軟弱時",
+    "de": "Wenn du dich schwach fühlst",
+    "fr": "Quand tu te sens faible",
+    "es": "Cuando te sientes débil",
+    "pt": "Quando você se sente fraca"
+   },
+   "topics": [
+    "weakness",
+    "strength",
+    "dependence",
+    "grace",
+    "rest",
+    "encouragement",
+    "overcoming",
+    "healing"
+   ],
+   "verses": [
+    {
+     "id": "weak-001",
+     "refs": [
+      "ii-corinthians 12:9"
+     ],
+     "topic": "grace",
+     "core": true
+    },
+    {
+     "id": "weak-002",
+     "refs": [
+      "isaiah 40:29"
+     ],
+     "topic": "strength",
+     "core": true
+    },
+    {
+     "id": "weak-003",
+     "refs": [
+      "isaiah 40:30",
+      "isaiah 40:31"
+     ],
+     "topic": "strength",
+     "core": true
+    },
+    {
+     "id": "weak-004",
+     "refs": [
+      "matthew 11:28",
+      "matthew 11:29",
+      "matthew 11:30"
+     ],
+     "topic": "rest",
+     "core": true
+    },
+    {
+     "id": "weak-005",
+     "refs": [
+      "psalms 73:26"
+     ],
+     "topic": "strength",
+     "core": true
+    },
+    {
+     "id": "weak-006",
+     "refs": [
+      "isaiah 41:10"
+     ],
+     "topic": "strength",
+     "core": true
+    },
+    {
+     "id": "weak-007",
+     "refs": [
+      "isaiah 46:4"
+     ],
+     "topic": "dependence",
+     "core": true
+    },
+    {
+     "id": "weak-008",
+     "refs": [
+      "i-peter 5:7"
+     ],
+     "topic": "dependence",
+     "core": true
+    },
+    {
+     "id": "weak-009",
+     "refs": [
+      "hebrews 4:15"
+     ],
+     "topic": "weakness",
+     "core": true
+    },
+    {
+     "id": "weak-010",
+     "refs": [
+      "hebrews 4:16"
+     ],
+     "topic": "grace",
+     "core": true
+    },
+    {
+     "id": "weak-011",
+     "refs": [
+      "psalms 103:13",
+      "psalms 103:14"
+     ],
+     "topic": "weakness",
+     "core": true
+    },
+    {
+     "id": "weak-012",
+     "refs": [
+      "isaiah 42:3"
+     ],
+     "topic": "weakness",
+     "core": true
+    },
+    {
+     "id": "weak-013",
+     "refs": [
+      "romans 8:26"
+     ],
+     "topic": "weakness",
+     "core": true
+    },
+    {
+     "id": "weak-014",
+     "refs": [
+      "lamentations 3:22",
+      "lamentations 3:23"
+     ],
+     "topic": "encouragement",
+     "core": true
+    },
+    {
+     "id": "weak-015",
+     "refs": [
+      "psalms 46:1"
+     ],
+     "topic": "strength",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 46:2"
+      ],
+      "fr": [
+       "psalms 46:2"
+      ]
+     }
+    },
+    {
+     "id": "weak-016",
+     "refs": [
+      "psalms 23:1",
+      "psalms 23:2",
+      "psalms 23:3"
+     ],
+     "topic": "rest",
+     "core": true
+    },
+    {
+     "id": "weak-017",
+     "refs": [
+      "isaiah 40:11"
+     ],
+     "topic": "dependence",
+     "core": true
+    },
+    {
+     "id": "weak-018",
+     "refs": [
+      "psalms 6:9"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 6:10"
+      ],
+      "fr": [
+       "psalms 6:10"
+      ]
+     }
+    },
+    {
+     "id": "weak-019",
+     "refs": [
+      "psalms 3:5"
+     ],
+     "topic": "rest",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 3:6"
+      ],
+      "fr": [
+       "psalms 3:6"
+      ]
+     }
+    },
+    {
+     "id": "weak-020",
+     "refs": [
+      "ii-corinthians 4:16"
+     ],
+     "topic": "encouragement",
+     "core": true
+    },
+    {
+     "id": "weak-021",
+     "refs": [
+      "philippians 4:13"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-022",
+     "refs": [
+      "psalms 55:22"
+     ],
+     "topic": "dependence",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 55:23"
+      ],
+      "fr": [
+       "psalms 55:23"
+      ]
+     }
+    },
+    {
+     "id": "weak-023",
+     "refs": [
+      "i-peter 5:10"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-024",
+     "refs": [
+      "ii-corinthians 12:10"
+     ],
+     "topic": "weakness",
+     "core": true
+    },
+    {
+     "id": "weak-025",
+     "refs": [
+      "ii-corinthians 4:7"
+     ],
+     "topic": "weakness",
+     "core": false
+    },
+    {
+     "id": "weak-026",
+     "refs": [
+      "ii-corinthians 4:8",
+      "ii-corinthians 4:9"
+     ],
+     "topic": "overcoming",
+     "core": false
+    },
+    {
+     "id": "weak-027",
+     "refs": [
+      "ii-corinthians 3:5"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-028",
+     "refs": [
+      "ii-corinthians 1:3",
+      "ii-corinthians 1:4"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-029",
+     "refs": [
+      "john 15:5"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-030",
+     "refs": [
+      "john 16:33"
+     ],
+     "topic": "overcoming",
+     "core": false
+    },
+    {
+     "id": "weak-031",
+     "refs": [
+      "romans 5:6"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "weak-032",
+     "refs": [
+      "romans 8:37"
+     ],
+     "topic": "overcoming",
+     "core": false
+    },
+    {
+     "id": "weak-033",
+     "refs": [
+      "i-corinthians 1:27"
+     ],
+     "topic": "weakness",
+     "core": false
+    },
+    {
+     "id": "weak-034",
+     "refs": [
+      "i-corinthians 15:10"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "weak-035",
+     "refs": [
+      "galatians 6:9"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-036",
+     "refs": [
+      "ii-corinthians 9:8"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "weak-037",
+     "refs": [
+      "ephesians 6:10"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-038",
+     "refs": [
+      "philippians 1:6"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-039",
+     "refs": [
+      "philippians 2:13"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "weak-040",
+     "refs": [
+      "psalms 37:39"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-041",
+     "refs": [
+      "i-thessalonians 5:24"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-042",
+     "refs": [
+      "psalms 23:4"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-043",
+     "refs": [
+      "ii-thessalonians 3:3"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-044",
+     "refs": [
+      "i-john 3:20"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "weak-045",
+     "refs": [
+      "isaiah 26:4"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-046",
+     "refs": [
+      "jude 1:24",
+      "jude 1:25"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-047",
+     "refs": [
+      "matthew 6:11"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-048",
+     "refs": [
+      "matthew 6:34"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-049",
+     "refs": [
+      "matthew 9:36"
+     ],
+     "topic": "weakness",
+     "core": false
+    },
+    {
+     "id": "weak-050",
+     "refs": [
+      "hebrews 12:2"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-051",
+     "refs": [
+      "luke 12:6",
+      "luke 12:7"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-052",
+     "refs": [
+      "matthew 5:3"
+     ],
+     "topic": "weakness",
+     "core": false
+    },
+    {
+     "id": "weak-053",
+     "refs": [
+      "john 1:16"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "weak-054",
+     "refs": [
+      "revelation-of-john 21:4"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-055",
+     "refs": [
+      "isaiah 63:9"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-056",
+     "refs": [
+      "isaiah 57:15"
+     ],
+     "topic": "weakness",
+     "core": false
+    },
+    {
+     "id": "weak-057",
+     "refs": [
+      "isaiah 49:15",
+      "isaiah 49:16"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-058",
+     "refs": [
+      "isaiah 41:13"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-059",
+     "refs": [
+      "isaiah 43:2"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-060",
+     "refs": [
+      "psalms 121:3",
+      "psalms 121:4"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-061",
+     "refs": [
+      "psalms 42:11"
+     ],
+     "topic": "encouragement",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 42:12"
+      ],
+      "fr": [
+       "psalms 42:12"
+      ]
+     }
+    },
+    {
+     "id": "weak-062",
+     "refs": [
+      "isaiah 12:2"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-063",
+     "refs": [
+      "deuteronomy 31:8"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-064",
+     "refs": [
+      "joshua 1:9"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-065",
+     "refs": [
+      "proverbs 3:24"
+     ],
+     "topic": "rest",
+     "core": false
+    },
+    {
+     "id": "weak-066",
+     "refs": [
+      "job 33:4"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-067",
+     "refs": [
+      "i-chronicles 16:11"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-068",
+     "refs": [
+      "proverbs 31:25"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-069",
+     "refs": [
+      "ii-samuel 22:29"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-070",
+     "refs": [
+      "psalms 130:5"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-071",
+     "refs": [
+      "psalms 119:117"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-072",
+     "refs": [
+      "ezekiel 34:15"
+     ],
+     "topic": "rest",
+     "core": false
+    },
+    {
+     "id": "weak-073",
+     "refs": [
+      "psalms 16:1"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-074",
+     "refs": [
+      "isaiah 40:28"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-075",
+     "refs": [
+      "psalms 121:1",
+      "psalms 121:2"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-076",
+     "refs": [
+      "psalms 28:7"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-077",
+     "refs": [
+      "psalms 29:11"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-078",
+     "refs": [
+      "psalms 138:3"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-079",
+     "refs": [
+      "psalms 27:14"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-080",
+     "refs": [
+      "psalms 145:14"
+     ],
+     "topic": "weakness",
+     "core": false
+    },
+    {
+     "id": "weak-081",
+     "refs": [
+      "psalms 37:23",
+      "psalms 37:24"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-082",
+     "refs": [
+      "psalms 63:8"
+     ],
+     "topic": "dependence",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 63:9"
+      ],
+      "fr": [
+       "psalms 63:9"
+      ]
+     }
+    },
+    {
+     "id": "weak-083",
+     "refs": [
+      "psalms 94:18",
+      "psalms 94:19"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-084",
+     "refs": [
+      "psalms 61:2"
+     ],
+     "topic": "dependence",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 61:3"
+      ],
+      "fr": [
+       "psalms 61:3"
+      ]
+     }
+    },
+    {
+     "id": "weak-085",
+     "refs": [
+      "psalms 40:1",
+      "psalms 40:2"
+     ],
+     "topic": "dependence",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 40:2",
+       "psalms 40:3"
+      ],
+      "fr": [
+       "psalms 40:2",
+       "psalms 40:3"
+      ]
+     }
+    },
+    {
+     "id": "weak-086",
+     "refs": [
+      "psalms 86:16"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "weak-087",
+     "refs": [
+      "psalms 16:8"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-088",
+     "refs": [
+      "psalms 6:2"
+     ],
+     "topic": "weakness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 6:3"
+      ],
+      "fr": [
+       "psalms 6:3"
+      ]
+     }
+    },
+    {
+     "id": "weak-089",
+     "refs": [
+      "psalms 145:18"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-090",
+     "refs": [
+      "psalms 71:9"
+     ],
+     "topic": "weakness",
+     "core": false
+    },
+    {
+     "id": "weak-091",
+     "refs": [
+      "psalms 147:3"
+     ],
+     "topic": "healing",
+     "core": false
+    },
+    {
+     "id": "weak-092",
+     "refs": [
+      "psalms 40:17"
+     ],
+     "topic": "weakness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 40:18"
+      ],
+      "fr": [
+       "psalms 40:18"
+      ]
+     }
+    },
+    {
+     "id": "weak-093",
+     "refs": [
+      "psalms 138:8"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "weak-094",
+     "refs": [
+      "psalms 116:6",
+      "psalms 116:7"
+     ],
+     "topic": "rest",
+     "core": false
+    },
+    {
+     "id": "weak-095",
+     "refs": [
+      "psalms 38:9"
+     ],
+     "topic": "weakness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 38:10"
+      ],
+      "fr": [
+       "psalms 38:10"
+      ]
+     }
+    },
+    {
+     "id": "weak-096",
+     "refs": [
+      "psalms 62:5",
+      "psalms 62:6"
+     ],
+     "topic": "rest",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 62:6",
+       "psalms 62:7"
+      ],
+      "fr": [
+       "psalms 62:6",
+       "psalms 62:7"
+      ]
+     }
+    },
+    {
+     "id": "weak-097",
+     "refs": [
+      "psalms 73:23",
+      "psalms 73:24"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-098",
+     "refs": [
+      "psalms 4:8"
+     ],
+     "topic": "rest",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 4:9"
+      ],
+      "fr": [
+       "psalms 4:9"
+      ]
+     }
+    },
+    {
+     "id": "weak-099",
+     "refs": [
+      "psalms 91:4"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "weak-100",
+     "refs": [
+      "psalms 18:35"
+     ],
+     "topic": "strength",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 18:36"
+      ],
+      "fr": [
+       "psalms 18:36"
+      ]
+     }
+    }
+   ]
+  },
+  "anxious": {
+   "title": {
+    "en": "When you feel anxious",
+    "zh-Hans": "当你感到焦虑时",
+    "zh-Hant": "當你感到焦慮時",
+    "de": "Wenn du dir Sorgen machst",
+    "fr": "Quand tu es anxieuse",
+    "es": "Cuando estás ansiosa",
+    "pt": "Quando você está ansiosa"
+   },
+   "topics": [
+    "worry",
+    "peace",
+    "trust",
+    "rest",
+    "prayer",
+    "dependence",
+    "protection",
+    "contentment"
+   ],
+   "verses": [
+    {
+     "id": "anxious-001",
+     "refs": [
+      "philippians 4:6",
+      "philippians 4:7"
+     ],
+     "topic": "worry",
+     "core": true
+    },
+    {
+     "id": "anxious-002",
+     "refs": [
+      "i-peter 5:7"
+     ],
+     "topic": "worry",
+     "core": true
+    },
+    {
+     "id": "anxious-003",
+     "refs": [
+      "matthew 6:34"
+     ],
+     "topic": "worry",
+     "core": true
+    },
+    {
+     "id": "anxious-004",
+     "refs": [
+      "john 14:27"
+     ],
+     "topic": "peace",
+     "core": true
+    },
+    {
+     "id": "anxious-005",
+     "refs": [
+      "isaiah 26:3"
+     ],
+     "topic": "peace",
+     "core": true
+    },
+    {
+     "id": "anxious-006",
+     "refs": [
+      "matthew 11:28"
+     ],
+     "topic": "rest",
+     "core": true
+    },
+    {
+     "id": "anxious-007",
+     "refs": [
+      "proverbs 3:5",
+      "proverbs 3:6"
+     ],
+     "topic": "trust",
+     "core": true
+    },
+    {
+     "id": "anxious-008",
+     "refs": [
+      "psalms 55:22"
+     ],
+     "topic": "worry",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 55:23"
+      ],
+      "fr": [
+       "psalms 55:23"
+      ]
+     }
+    },
+    {
+     "id": "anxious-009",
+     "refs": [
+      "matthew 6:31",
+      "matthew 6:32"
+     ],
+     "topic": "worry",
+     "core": true
+    },
+    {
+     "id": "anxious-010",
+     "refs": [
+      "psalms 94:19"
+     ],
+     "topic": "worry",
+     "core": true
+    },
+    {
+     "id": "anxious-011",
+     "refs": [
+      "psalms 4:8"
+     ],
+     "topic": "protection",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 4:9"
+      ],
+      "fr": [
+       "psalms 4:9"
+      ]
+     }
+    },
+    {
+     "id": "anxious-012",
+     "refs": [
+      "lamentations 3:22",
+      "lamentations 3:23"
+     ],
+     "topic": "faithfulness",
+     "core": true
+    },
+    {
+     "id": "anxious-013",
+     "refs": [
+      "john 14:1"
+     ],
+     "topic": "worry",
+     "core": true
+    },
+    {
+     "id": "anxious-014",
+     "refs": [
+      "ii-thessalonians 3:16"
+     ],
+     "topic": "peace",
+     "core": true
+    },
+    {
+     "id": "anxious-015",
+     "refs": [
+      "psalms 23:1"
+     ],
+     "topic": "dependence",
+     "core": true
+    },
+    {
+     "id": "anxious-016",
+     "refs": [
+      "exodus 33:14"
+     ],
+     "topic": "rest",
+     "core": true
+    },
+    {
+     "id": "anxious-017",
+     "refs": [
+      "psalms 121:1",
+      "psalms 121:2"
+     ],
+     "topic": "protection",
+     "core": true
+    },
+    {
+     "id": "anxious-018",
+     "refs": [
+      "psalms 46:1"
+     ],
+     "topic": "protection",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 46:2"
+      ],
+      "fr": [
+       "psalms 46:2"
+      ]
+     }
+    },
+    {
+     "id": "anxious-019",
+     "refs": [
+      "matthew 6:26"
+     ],
+     "topic": "worry",
+     "core": true
+    },
+    {
+     "id": "anxious-020",
+     "refs": [
+      "psalms 56:3"
+     ],
+     "topic": "trust",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 56:4"
+      ],
+      "fr": [
+       "psalms 56:4"
+      ]
+     }
+    },
+    {
+     "id": "anxious-021",
+     "refs": [
+      "john 10:28"
+     ],
+     "topic": "protection",
+     "core": true
+    },
+    {
+     "id": "anxious-022",
+     "refs": [
+      "psalms 37:5"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-023",
+     "refs": [
+      "proverbs 16:3"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-024",
+     "refs": [
+      "psalms 62:8"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 62:9"
+      ],
+      "fr": [
+       "psalms 62:9"
+      ]
+     }
+    },
+    {
+     "id": "anxious-025",
+     "refs": [
+      "psalms 34:4"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 34:5"
+      ],
+      "fr": [
+       "psalms 34:5"
+      ]
+     }
+    },
+    {
+     "id": "anxious-026",
+     "refs": [
+      "psalms 86:7"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "anxious-027",
+     "refs": [
+      "psalms 61:2"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 61:3"
+      ],
+      "fr": [
+       "psalms 61:3"
+      ]
+     }
+    },
+    {
+     "id": "anxious-028",
+     "refs": [
+      "psalms 116:1",
+      "psalms 116:2"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "anxious-029",
+     "refs": [
+      "psalms 55:17"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 55:18"
+      ],
+      "fr": [
+       "psalms 55:18"
+      ]
+     }
+    },
+    {
+     "id": "anxious-030",
+     "refs": [
+      "micah 7:7"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "anxious-031",
+     "refs": [
+      "jonah 2:7"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "jonah 2:8"
+      ],
+      "fr": [
+       "jonah 2:8"
+      ],
+      "es": [
+       "jonah 2:8"
+      ]
+     }
+    },
+    {
+     "id": "anxious-032",
+     "refs": [
+      "hebrews 4:16"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "anxious-033",
+     "refs": [
+      "jeremiah 33:3"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "anxious-034",
+     "refs": [
+      "philippians 4:8"
+     ],
+     "topic": "thoughts",
+     "core": false
+    },
+    {
+     "id": "anxious-035",
+     "refs": [
+      "psalms 107:28",
+      "psalms 107:29",
+      "psalms 107:30"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "anxious-036",
+     "refs": [
+      "psalms 29:11"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "anxious-037",
+     "refs": [
+      "colossians 3:15"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "anxious-038",
+     "refs": [
+      "isaiah 26:12"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "anxious-039",
+     "refs": [
+      "ii-timothy 1:7"
+     ],
+     "topic": "fear",
+     "core": false
+    },
+    {
+     "id": "anxious-040",
+     "refs": [
+      "psalms 112:7"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-041",
+     "refs": [
+      "psalms 42:11"
+     ],
+     "topic": "hope",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 42:12"
+      ],
+      "fr": [
+       "psalms 42:12"
+      ]
+     }
+    },
+    {
+     "id": "anxious-042",
+     "refs": [
+      "psalms 62:1",
+      "psalms 62:2"
+     ],
+     "topic": "rest",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 62:2",
+       "psalms 62:3"
+      ],
+      "fr": [
+       "psalms 62:2",
+       "psalms 62:3"
+      ]
+     }
+    },
+    {
+     "id": "anxious-043",
+     "refs": [
+      "psalms 116:7"
+     ],
+     "topic": "rest",
+     "core": false
+    },
+    {
+     "id": "anxious-044",
+     "refs": [
+      "john 16:33"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "anxious-045",
+     "refs": [
+      "luke 12:7"
+     ],
+     "topic": "worry",
+     "core": false
+    },
+    {
+     "id": "anxious-046",
+     "refs": [
+      "philippians 4:19"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "anxious-047",
+     "refs": [
+      "psalms 103:13",
+      "psalms 103:14"
+     ],
+     "topic": "compassion",
+     "core": false
+    },
+    {
+     "id": "anxious-048",
+     "refs": [
+      "psalms 139:2"
+     ],
+     "topic": "thoughts",
+     "core": false
+    },
+    {
+     "id": "anxious-049",
+     "refs": [
+      "psalms 40:17"
+     ],
+     "topic": "dependence",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 40:18"
+      ],
+      "fr": [
+       "psalms 40:18"
+      ]
+     }
+    },
+    {
+     "id": "anxious-050",
+     "refs": [
+      "psalms 38:9"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 38:10"
+      ],
+      "fr": [
+       "psalms 38:10"
+      ]
+     }
+    },
+    {
+     "id": "anxious-051",
+     "refs": [
+      "lamentations 3:25",
+      "lamentations 3:26"
+     ],
+     "topic": "patience",
+     "core": false
+    },
+    {
+     "id": "anxious-052",
+     "refs": [
+      "isaiah 65:24"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "anxious-053",
+     "refs": [
+      "i-john 3:20"
+     ],
+     "topic": "heart",
+     "core": false
+    },
+    {
+     "id": "anxious-054",
+     "refs": [
+      "psalms 127:2"
+     ],
+     "topic": "rest",
+     "core": false
+    },
+    {
+     "id": "anxious-055",
+     "refs": [
+      "philippians 4:12",
+      "philippians 4:13"
+     ],
+     "topic": "contentment",
+     "core": false
+    },
+    {
+     "id": "anxious-056",
+     "refs": [
+      "luke 1:37"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-057",
+     "refs": [
+      "matthew 6:11"
+     ],
+     "topic": "dependence",
+     "core": false
+    },
+    {
+     "id": "anxious-058",
+     "refs": [
+      "psalms 118:24"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "anxious-059",
+     "refs": [
+      "psalms 5:3"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 5:4"
+      ],
+      "fr": [
+       "psalms 5:4"
+      ]
+     }
+    },
+    {
+     "id": "anxious-060",
+     "refs": [
+      "psalms 143:8"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-061",
+     "refs": [
+      "psalms 91:4"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-062",
+     "refs": [
+      "psalms 90:14"
+     ],
+     "topic": "mercy",
+     "core": false
+    },
+    {
+     "id": "anxious-063",
+     "refs": [
+      "ii-corinthians 4:16"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "anxious-064",
+     "refs": [
+      "psalms 130:5",
+      "psalms 130:6"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "anxious-065",
+     "refs": [
+      "psalms 42:8"
+     ],
+     "topic": "nearness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 42:9"
+      ],
+      "fr": [
+       "psalms 42:9"
+      ]
+     }
+    },
+    {
+     "id": "anxious-066",
+     "refs": [
+      "lamentations 3:24"
+     ],
+     "topic": "contentment",
+     "core": false
+    },
+    {
+     "id": "anxious-067",
+     "refs": [
+      "isaiah 26:4"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-068",
+     "refs": [
+      "matthew 11:29",
+      "matthew 11:30"
+     ],
+     "topic": "rest",
+     "core": false
+    },
+    {
+     "id": "anxious-069",
+     "refs": [
+      "psalms 32:8"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-070",
+     "refs": [
+      "jeremiah 29:11"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "anxious-071",
+     "refs": [
+      "romans 8:28"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-072",
+     "refs": [
+      "psalms 138:8"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-073",
+     "refs": [
+      "proverbs 19:21"
+     ],
+     "topic": "planning",
+     "core": false
+    },
+    {
+     "id": "anxious-074",
+     "refs": [
+      "proverbs 16:9"
+     ],
+     "topic": "planning",
+     "core": false
+    },
+    {
+     "id": "anxious-075",
+     "refs": [
+      "deuteronomy 31:8"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-076",
+     "refs": [
+      "isaiah 42:16"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-077",
+     "refs": [
+      "isaiah 55:8",
+      "isaiah 55:9"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-078",
+     "refs": [
+      "psalms 119:105"
+     ],
+     "topic": "the-word",
+     "core": false
+    },
+    {
+     "id": "anxious-079",
+     "refs": [
+      "philippians 1:6"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "anxious-080",
+     "refs": [
+      "psalms 25:4",
+      "psalms 25:5"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-081",
+     "refs": [
+      "isaiah 58:11"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-082",
+     "refs": [
+      "psalms 32:7"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-083",
+     "refs": [
+      "isaiah 49:15",
+      "isaiah 49:16"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-084",
+     "refs": [
+      "colossians 4:2"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "anxious-085",
+     "refs": [
+      "isaiah 43:2"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-086",
+     "refs": [
+      "isaiah 41:13"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-087",
+     "refs": [
+      "isaiah 46:4"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-088",
+     "refs": [
+      "isaiah 40:11"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-089",
+     "refs": [
+      "psalms 3:5"
+     ],
+     "topic": "protection",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 3:6"
+      ],
+      "fr": [
+       "psalms 3:6"
+      ]
+     }
+    },
+    {
+     "id": "anxious-090",
+     "refs": [
+      "psalms 16:8"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-091",
+     "refs": [
+      "romans 8:38",
+      "romans 8:39"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-092",
+     "refs": [
+      "psalms 121:3",
+      "psalms 121:4"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-093",
+     "refs": [
+      "genesis 28:15"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-094",
+     "refs": [
+      "nahum 1:7"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-095",
+     "refs": [
+      "proverbs 3:24"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-096",
+     "refs": [
+      "isaiah 12:2"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "anxious-097",
+     "refs": [
+      "ii-thessalonians 3:3"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "anxious-098",
+     "refs": [
+      "i-thessalonians 5:24"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "anxious-099",
+     "refs": [
+      "james 1:5"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "anxious-100",
+     "refs": [
+      "luke 12:32"
+     ],
+     "topic": "fear",
+     "core": false
+    }
+   ]
+  },
+  "fearful": {
+   "title": {
+    "en": "When you feel afraid",
+    "zh-Hans": "当你感到害怕时",
+    "zh-Hant": "當你感到害怕時",
+    "de": "Wenn du Angst hast",
+    "fr": "Quand tu as peur",
+    "es": "Cuando tienes miedo",
+    "pt": "Quando você está com medo"
+   },
+   "topics": [
+    "fear",
+    "courage",
+    "protection",
+    "safety",
+    "trust",
+    "nearness",
+    "strength",
+    "promises"
+   ],
+   "verses": [
+    {
+     "id": "fearful-001",
+     "refs": [
+      "isaiah 41:10"
+     ],
+     "topic": "fear",
+     "core": true
+    },
+    {
+     "id": "fearful-002",
+     "refs": [
+      "isaiah 41:13"
+     ],
+     "topic": "fear",
+     "core": true
+    },
+    {
+     "id": "fearful-003",
+     "refs": [
+      "isaiah 43:1"
+     ],
+     "topic": "fear",
+     "core": true
+    },
+    {
+     "id": "fearful-004",
+     "refs": [
+      "psalms 56:3"
+     ],
+     "topic": "trust",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 56:4"
+      ],
+      "fr": [
+       "psalms 56:4"
+      ]
+     }
+    },
+    {
+     "id": "fearful-005",
+     "refs": [
+      "john 14:27"
+     ],
+     "topic": "peace",
+     "core": true
+    },
+    {
+     "id": "fearful-006",
+     "refs": [
+      "psalms 34:4"
+     ],
+     "topic": "fear",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 34:5"
+      ],
+      "fr": [
+       "psalms 34:5"
+      ]
+     }
+    },
+    {
+     "id": "fearful-007",
+     "refs": [
+      "lamentations 3:57"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "fearful-008",
+     "refs": [
+      "isaiah 12:2"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "fearful-009",
+     "refs": [
+      "hebrews 13:6"
+     ],
+     "topic": "courage",
+     "core": false
+    },
+    {
+     "id": "fearful-010",
+     "refs": [
+      "psalms 56:11"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 56:12"
+      ],
+      "fr": [
+       "psalms 56:12"
+      ]
+     }
+    },
+    {
+     "id": "fearful-011",
+     "refs": [
+      "psalms 112:7"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "fearful-012",
+     "refs": [
+      "psalms 118:6"
+     ],
+     "topic": "fear",
+     "core": false
+    },
+    {
+     "id": "fearful-013",
+     "refs": [
+      "john 14:1"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "fearful-014",
+     "refs": [
+      "matthew 14:27"
+     ],
+     "topic": "courage",
+     "core": false
+    },
+    {
+     "id": "fearful-015",
+     "refs": [
+      "matthew 17:7"
+     ],
+     "topic": "fear",
+     "core": false
+    },
+    {
+     "id": "fearful-016",
+     "refs": [
+      "luke 12:32"
+     ],
+     "topic": "fear",
+     "core": false
+    },
+    {
+     "id": "fearful-017",
+     "refs": [
+      "deuteronomy 3:22"
+     ],
+     "topic": "fear",
+     "core": false
+    },
+    {
+     "id": "fearful-018",
+     "refs": [
+      "isaiah 35:4"
+     ],
+     "topic": "fear",
+     "core": false
+    },
+    {
+     "id": "fearful-019",
+     "refs": [
+      "jeremiah 1:8"
+     ],
+     "topic": "fear",
+     "core": false
+    },
+    {
+     "id": "fearful-020",
+     "refs": [
+      "proverbs 3:25",
+      "proverbs 3:26"
+     ],
+     "topic": "safety",
+     "core": false
+    },
+    {
+     "id": "fearful-021",
+     "refs": [
+      "isaiah 43:2"
+     ],
+     "topic": "protection",
+     "core": true
+    },
+    {
+     "id": "fearful-022",
+     "refs": [
+      "deuteronomy 31:8"
+     ],
+     "topic": "nearness",
+     "core": true
+    },
+    {
+     "id": "fearful-023",
+     "refs": [
+      "psalms 23:4"
+     ],
+     "topic": "nearness",
+     "core": true
+    },
+    {
+     "id": "fearful-024",
+     "refs": [
+      "exodus 33:14"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "fearful-025",
+     "refs": [
+      "matthew 28:20"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "fearful-026",
+     "refs": [
+      "john 14:18"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "fearful-027",
+     "refs": [
+      "psalms 139:9",
+      "psalms 139:10"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "fearful-028",
+     "refs": [
+      "psalms 139:12"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "fearful-029",
+     "refs": [
+      "psalms 16:8"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "fearful-030",
+     "refs": [
+      "psalms 73:23"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "fearful-031",
+     "refs": [
+      "psalms 91:15"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "fearful-032",
+     "refs": [
+      "ii-samuel 22:29"
+     ],
+     "topic": "light",
+     "core": false
+    },
+    {
+     "id": "fearful-033",
+     "refs": [
+      "isaiah 42:16"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "fearful-034",
+     "refs": [
+      "micah 7:8"
+     ],
+     "topic": "light",
+     "core": false
+    },
+    {
+     "id": "fearful-035",
+     "refs": [
+      "ii-thessalonians 3:16"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "fearful-036",
+     "refs": [
+      "genesis 28:15"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "fearful-037",
+     "refs": [
+      "psalms 138:7"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-038",
+     "refs": [
+      "isaiah 46:4"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "fearful-039",
+     "refs": [
+      "psalms 27:1"
+     ],
+     "topic": "fear",
+     "core": true
+    },
+    {
+     "id": "fearful-040",
+     "refs": [
+      "psalms 86:7"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "fearful-041",
+     "refs": [
+      "proverbs 18:10"
+     ],
+     "topic": "safety",
+     "core": true
+    },
+    {
+     "id": "fearful-042",
+     "refs": [
+      "psalms 18:2"
+     ],
+     "topic": "protection",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 18:3"
+      ],
+      "fr": [
+       "psalms 18:3"
+      ]
+     }
+    },
+    {
+     "id": "fearful-043",
+     "refs": [
+      "psalms 28:7"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "fearful-044",
+     "refs": [
+      "psalms 3:3"
+     ],
+     "topic": "protection",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 3:4"
+      ],
+      "fr": [
+       "psalms 3:4"
+      ]
+     }
+    },
+    {
+     "id": "fearful-045",
+     "refs": [
+      "psalms 32:7"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-046",
+     "refs": [
+      "psalms 57:1"
+     ],
+     "topic": "protection",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 57:2"
+      ],
+      "fr": [
+       "psalms 57:2"
+      ]
+     }
+    },
+    {
+     "id": "fearful-047",
+     "refs": [
+      "psalms 61:2"
+     ],
+     "topic": "protection",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 61:3"
+      ],
+      "fr": [
+       "psalms 61:3"
+      ]
+     }
+    },
+    {
+     "id": "fearful-048",
+     "refs": [
+      "psalms 62:8"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 62:9"
+      ],
+      "fr": [
+       "psalms 62:9"
+      ]
+     }
+    },
+    {
+     "id": "fearful-049",
+     "refs": [
+      "psalms 91:1",
+      "psalms 91:2"
+     ],
+     "topic": "protection",
+     "core": true
+    },
+    {
+     "id": "fearful-050",
+     "refs": [
+      "psalms 91:4"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-051",
+     "refs": [
+      "psalms 119:114"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-052",
+     "refs": [
+      "psalms 125:2"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-053",
+     "refs": [
+      "psalms 31:14",
+      "psalms 31:15"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 31:15",
+       "psalms 31:16"
+      ],
+      "fr": [
+       "psalms 31:15",
+       "psalms 31:16"
+      ]
+     }
+    },
+    {
+     "id": "fearful-054",
+     "refs": [
+      "psalms 121:1",
+      "psalms 121:2"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-055",
+     "refs": [
+      "proverbs 30:5"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "fearful-056",
+     "refs": [
+      "nahum 1:7"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-057",
+     "refs": [
+      "isaiah 25:4"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-058",
+     "refs": [
+      "isaiah 54:17"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-059",
+     "refs": [
+      "psalms 9:9",
+      "psalms 9:10"
+     ],
+     "topic": "protection",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 9:10",
+       "psalms 9:11"
+      ],
+      "fr": [
+       "psalms 9:10",
+       "psalms 9:11"
+      ]
+     }
+    },
+    {
+     "id": "fearful-060",
+     "refs": [
+      "ii-thessalonians 3:3"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-061",
+     "refs": [
+      "john 10:28"
+     ],
+     "topic": "safety",
+     "core": false
+    },
+    {
+     "id": "fearful-062",
+     "refs": [
+      "psalms 142:5"
+     ],
+     "topic": "protection",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 142:6"
+      ],
+      "fr": [
+       "psalms 142:6"
+      ]
+     }
+    },
+    {
+     "id": "fearful-063",
+     "refs": [
+      "joshua 1:9"
+     ],
+     "topic": "courage",
+     "core": true
+    },
+    {
+     "id": "fearful-064",
+     "refs": [
+      "deuteronomy 31:6"
+     ],
+     "topic": "courage",
+     "core": true
+    },
+    {
+     "id": "fearful-065",
+     "refs": [
+      "ii-timothy 1:7"
+     ],
+     "topic": "courage",
+     "core": true
+    },
+    {
+     "id": "fearful-066",
+     "refs": [
+      "john 16:33"
+     ],
+     "topic": "courage",
+     "core": true
+    },
+    {
+     "id": "fearful-067",
+     "refs": [
+      "psalms 27:14"
+     ],
+     "topic": "courage",
+     "core": false
+    },
+    {
+     "id": "fearful-068",
+     "refs": [
+      "psalms 32:8"
+     ],
+     "topic": "following",
+     "core": false
+    },
+    {
+     "id": "fearful-069",
+     "refs": [
+      "psalms 143:8"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "fearful-070",
+     "refs": [
+      "psalms 27:3"
+     ],
+     "topic": "courage",
+     "core": false
+    },
+    {
+     "id": "fearful-071",
+     "refs": [
+      "ephesians 6:10"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "fearful-072",
+     "refs": [
+      "philippians 4:13"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "fearful-073",
+     "refs": [
+      "hebrews 4:16"
+     ],
+     "topic": "courage",
+     "core": false
+    },
+    {
+     "id": "fearful-074",
+     "refs": [
+      "i-john 4:4"
+     ],
+     "topic": "overcoming",
+     "core": false
+    },
+    {
+     "id": "fearful-075",
+     "refs": [
+      "ii-corinthians 4:8",
+      "ii-corinthians 4:9"
+     ],
+     "topic": "courage",
+     "core": false
+    },
+    {
+     "id": "fearful-076",
+     "refs": [
+      "isaiah 50:7"
+     ],
+     "topic": "courage",
+     "core": false
+    },
+    {
+     "id": "fearful-077",
+     "refs": [
+      "psalms 31:24"
+     ],
+     "topic": "courage",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 31:25"
+      ],
+      "fr": [
+       "psalms 31:25"
+      ]
+     }
+    },
+    {
+     "id": "fearful-078",
+     "refs": [
+      "psalms 4:8"
+     ],
+     "topic": "safety",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 4:9"
+      ],
+      "fr": [
+       "psalms 4:9"
+      ]
+     }
+    },
+    {
+     "id": "fearful-079",
+     "refs": [
+      "psalms 3:5"
+     ],
+     "topic": "safety",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 3:6"
+      ],
+      "fr": [
+       "psalms 3:6"
+      ]
+     }
+    },
+    {
+     "id": "fearful-080",
+     "refs": [
+      "psalms 121:3",
+      "psalms 121:4"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-081",
+     "refs": [
+      "psalms 91:5"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-082",
+     "refs": [
+      "psalms 94:19"
+     ],
+     "topic": "comforter",
+     "core": false
+    },
+    {
+     "id": "fearful-083",
+     "refs": [
+      "proverbs 3:24"
+     ],
+     "topic": "safety",
+     "core": false
+    },
+    {
+     "id": "fearful-084",
+     "refs": [
+      "psalms 36:7"
+     ],
+     "topic": "love",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 36:8"
+      ],
+      "fr": [
+       "psalms 36:8"
+      ]
+     }
+    },
+    {
+     "id": "fearful-085",
+     "refs": [
+      "matthew 11:28"
+     ],
+     "topic": "rest",
+     "core": false
+    },
+    {
+     "id": "fearful-086",
+     "refs": [
+      "john 6:20"
+     ],
+     "topic": "fear",
+     "core": false
+    },
+    {
+     "id": "fearful-087",
+     "refs": [
+      "romans 8:38",
+      "romans 8:39"
+     ],
+     "topic": "love",
+     "core": true
+    },
+    {
+     "id": "fearful-088",
+     "refs": [
+      "zephaniah 3:17"
+     ],
+     "topic": "love",
+     "core": true
+    },
+    {
+     "id": "fearful-089",
+     "refs": [
+      "isaiah 54:10"
+     ],
+     "topic": "promises",
+     "core": true
+    },
+    {
+     "id": "fearful-090",
+     "refs": [
+      "isaiah 49:15"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "fearful-091",
+     "refs": [
+      "deuteronomy 20:4"
+     ],
+     "topic": "protection",
+     "core": false
+    },
+    {
+     "id": "fearful-092",
+     "refs": [
+      "jeremiah 17:7"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "fearful-093",
+     "refs": [
+      "ii-samuel 22:31"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "fearful-094",
+     "refs": [
+      "romans 8:15"
+     ],
+     "topic": "fear",
+     "core": false
+    },
+    {
+     "id": "fearful-095",
+     "refs": [
+      "romans 8:28"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "fearful-096",
+     "refs": [
+      "romans 8:31"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "fearful-097",
+     "refs": [
+      "luke 12:7"
+     ],
+     "topic": "valuable",
+     "core": false
+    },
+    {
+     "id": "fearful-098",
+     "refs": [
+      "luke 1:37"
+     ],
+     "topic": "almighty",
+     "core": false
+    },
+    {
+     "id": "fearful-099",
+     "refs": [
+      "i-john 4:16"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "fearful-100",
+     "refs": [
+      "romans 8:37"
+     ],
+     "topic": "overcoming",
+     "core": false
+    }
+   ]
+  },
+  "faithful": {
+   "title": {
+    "en": "When you feel full of faith",
+    "zh-Hans": "当你满怀信心时",
+    "zh-Hant": "當你滿懷信心時",
+    "de": "Wenn du voller Glauben bist",
+    "fr": "Quand tu es pleine de foi",
+    "es": "Cuando estás llena de fe",
+    "pt": "Quando você está cheia de fé"
+   },
+   "topics": [
+    "faith",
+    "faithfulness",
+    "trust",
+    "prayer",
+    "obedience",
+    "following",
+    "promises",
+    "hope"
+   ],
+   "verses": [
+    {
+     "id": "faithful-001",
+     "refs": [
+      "hebrews 11:1"
+     ],
+     "topic": "faith",
+     "core": true
+    },
+    {
+     "id": "faithful-002",
+     "refs": [
+      "lamentations 3:22",
+      "lamentations 3:23"
+     ],
+     "topic": "faithfulness",
+     "core": true
+    },
+    {
+     "id": "faithful-003",
+     "refs": [
+      "i-thessalonians 5:24"
+     ],
+     "topic": "faithfulness",
+     "core": true
+    },
+    {
+     "id": "faithful-004",
+     "refs": [
+      "proverbs 3:5",
+      "proverbs 3:6"
+     ],
+     "topic": "trust",
+     "core": true
+    },
+    {
+     "id": "faithful-005",
+     "refs": [
+      "jeremiah 33:3"
+     ],
+     "topic": "prayer",
+     "core": true
+    },
+    {
+     "id": "faithful-006",
+     "refs": [
+      "isaiah 40:31"
+     ],
+     "topic": "hope",
+     "core": true
+    },
+    {
+     "id": "faithful-007",
+     "refs": [
+      "philippians 1:6"
+     ],
+     "topic": "faithfulness",
+     "core": true
+    },
+    {
+     "id": "faithful-008",
+     "refs": [
+      "hebrews 10:23"
+     ],
+     "topic": "promises",
+     "core": true
+    },
+    {
+     "id": "faithful-009",
+     "refs": [
+      "ii-corinthians 5:7"
+     ],
+     "topic": "faith",
+     "core": true
+    },
+    {
+     "id": "faithful-010",
+     "refs": [
+      "matthew 7:7",
+      "matthew 7:8"
+     ],
+     "topic": "prayer",
+     "core": true
+    },
+    {
+     "id": "faithful-011",
+     "refs": [
+      "galatians 6:9"
+     ],
+     "topic": "encouragement",
+     "core": true
+    },
+    {
+     "id": "faithful-012",
+     "refs": [
+      "romans 8:28"
+     ],
+     "topic": "trust",
+     "core": true
+    },
+    {
+     "id": "faithful-013",
+     "refs": [
+      "numbers 23:19"
+     ],
+     "topic": "promises",
+     "core": true
+    },
+    {
+     "id": "faithful-014",
+     "refs": [
+      "psalms 36:5"
+     ],
+     "topic": "faithfulness",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 36:6"
+      ],
+      "fr": [
+       "psalms 36:6"
+      ]
+     }
+    },
+    {
+     "id": "faithful-015",
+     "refs": [
+      "john 15:5"
+     ],
+     "topic": "following",
+     "core": true
+    },
+    {
+     "id": "faithful-016",
+     "refs": [
+      "hebrews 4:16"
+     ],
+     "topic": "prayer",
+     "core": true
+    },
+    {
+     "id": "faithful-017",
+     "refs": [
+      "isaiah 26:3"
+     ],
+     "topic": "trust",
+     "core": true
+    },
+    {
+     "id": "faithful-018",
+     "refs": [
+      "ephesians 3:20",
+      "ephesians 3:21"
+     ],
+     "topic": "prayer",
+     "core": true
+    },
+    {
+     "id": "faithful-019",
+     "refs": [
+      "luke 1:45"
+     ],
+     "topic": "faith",
+     "core": true
+    },
+    {
+     "id": "faithful-020",
+     "refs": [
+      "psalms 119:105"
+     ],
+     "topic": "the-word",
+     "core": true
+    },
+    {
+     "id": "faithful-021",
+     "refs": [
+      "i-corinthians 1:9"
+     ],
+     "topic": "faithfulness",
+     "core": true
+    },
+    {
+     "id": "faithful-022",
+     "refs": [
+      "hebrews 11:6"
+     ],
+     "topic": "faith",
+     "core": false
+    },
+    {
+     "id": "faithful-023",
+     "refs": [
+      "galatians 2:20"
+     ],
+     "topic": "faith",
+     "core": false
+    },
+    {
+     "id": "faithful-024",
+     "refs": [
+      "i-peter 1:8"
+     ],
+     "topic": "faith",
+     "core": false
+    },
+    {
+     "id": "faithful-025",
+     "refs": [
+      "romans 10:17"
+     ],
+     "topic": "faith",
+     "core": false
+    },
+    {
+     "id": "faithful-026",
+     "refs": [
+      "romans 5:1"
+     ],
+     "topic": "faith",
+     "core": false
+    },
+    {
+     "id": "faithful-027",
+     "refs": [
+      "i-john 5:4"
+     ],
+     "topic": "faith",
+     "core": false
+    },
+    {
+     "id": "faithful-028",
+     "refs": [
+      "galatians 3:26"
+     ],
+     "topic": "faith",
+     "core": false
+    },
+    {
+     "id": "faithful-029",
+     "refs": [
+      "jeremiah 17:7",
+      "jeremiah 17:8"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "faithful-030",
+     "refs": [
+      "psalms 125:1"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "faithful-031",
+     "refs": [
+      "psalms 9:10"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 9:11"
+      ],
+      "fr": [
+       "psalms 9:11"
+      ]
+     }
+    },
+    {
+     "id": "faithful-032",
+     "refs": [
+      "psalms 34:8"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 34:9"
+      ],
+      "fr": [
+       "psalms 34:9"
+      ]
+     }
+    },
+    {
+     "id": "faithful-033",
+     "refs": [
+      "ephesians 2:8"
+     ],
+     "topic": "faith",
+     "core": false
+    },
+    {
+     "id": "faithful-034",
+     "refs": [
+      "deuteronomy 7:9"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "faithful-035",
+     "refs": [
+      "ii-thessalonians 3:3"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "faithful-036",
+     "refs": [
+      "hebrews 13:8"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "faithful-037",
+     "refs": [
+      "psalms 89:1"
+     ],
+     "topic": "faithfulness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 89:2"
+      ],
+      "fr": [
+       "psalms 89:2"
+      ]
+     }
+    },
+    {
+     "id": "faithful-038",
+     "refs": [
+      "psalms 92:1",
+      "psalms 92:2"
+     ],
+     "topic": "faithfulness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 92:2",
+       "psalms 92:3"
+      ],
+      "fr": [
+       "psalms 92:2",
+       "psalms 92:3"
+      ]
+     }
+    },
+    {
+     "id": "faithful-039",
+     "refs": [
+      "psalms 100:5"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "faithful-040",
+     "refs": [
+      "psalms 119:90"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "faithful-041",
+     "refs": [
+      "isaiah 49:15"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "faithful-042",
+     "refs": [
+      "hosea 2:20"
+     ],
+     "topic": "faithfulness",
+     "core": false,
+     "local": {
+      "de": [
+       "hosea 2:22"
+      ],
+      "fr": [
+       "hosea 2:22"
+      ]
+     }
+    },
+    {
+     "id": "faithful-043",
+     "refs": [
+      "ii-timothy 2:13"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "faithful-044",
+     "refs": [
+      "jude 1:24",
+      "jude 1:25"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "faithful-045",
+     "refs": [
+      "i-corinthians 15:58"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "faithful-046",
+     "refs": [
+      "ii-timothy 4:7"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "faithful-047",
+     "refs": [
+      "philippians 3:13",
+      "philippians 3:14"
+     ],
+     "topic": "following",
+     "core": false
+    },
+    {
+     "id": "faithful-048",
+     "refs": [
+      "hebrews 12:2"
+     ],
+     "topic": "faith",
+     "core": false
+    },
+    {
+     "id": "faithful-049",
+     "refs": [
+      "hebrews 10:35",
+      "hebrews 10:36"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "faithful-050",
+     "refs": [
+      "i-timothy 6:12"
+     ],
+     "topic": "faith",
+     "core": false
+    },
+    {
+     "id": "faithful-051",
+     "refs": [
+      "ii-chronicles 15:7"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "faithful-052",
+     "refs": [
+      "psalms 27:14"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "faithful-053",
+     "refs": [
+      "psalms 71:14"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "faithful-054",
+     "refs": [
+      "proverbs 4:18"
+     ],
+     "topic": "following",
+     "core": false
+    },
+    {
+     "id": "faithful-055",
+     "refs": [
+      "ii-corinthians 4:16"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "faithful-056",
+     "refs": [
+      "lamentations 3:25"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "faithful-057",
+     "refs": [
+      "philippians 4:13"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "faithful-058",
+     "refs": [
+      "romans 12:12"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "faithful-059",
+     "refs": [
+      "i-john 5:14",
+      "i-john 5:15"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "faithful-060",
+     "refs": [
+      "james 1:5"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "faithful-061",
+     "refs": [
+      "matthew 6:6"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "faithful-062",
+     "refs": [
+      "matthew 18:20"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "faithful-063",
+     "refs": [
+      "john 14:13"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "faithful-064",
+     "refs": [
+      "isaiah 65:24"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "faithful-065",
+     "refs": [
+      "romans 8:26"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "faithful-066",
+     "refs": [
+      "i-thessalonians 5:16",
+      "i-thessalonians 5:17",
+      "i-thessalonians 5:18"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "faithful-067",
+     "refs": [
+      "psalms 145:18"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "faithful-068",
+     "refs": [
+      "psalms 141:2"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "faithful-069",
+     "refs": [
+      "psalms 116:1",
+      "psalms 116:2"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "faithful-070",
+     "refs": [
+      "psalms 40:1"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 40:2"
+      ],
+      "fr": [
+       "psalms 40:2"
+      ]
+     }
+    },
+    {
+     "id": "faithful-071",
+     "refs": [
+      "micah 6:8"
+     ],
+     "topic": "obedience",
+     "core": false
+    },
+    {
+     "id": "faithful-072",
+     "refs": [
+      "john 10:27",
+      "john 10:28"
+     ],
+     "topic": "following",
+     "core": false
+    },
+    {
+     "id": "faithful-073",
+     "refs": [
+      "matthew 11:29"
+     ],
+     "topic": "following",
+     "core": false
+    },
+    {
+     "id": "faithful-074",
+     "refs": [
+      "colossians 2:6",
+      "colossians 2:7"
+     ],
+     "topic": "following",
+     "core": false
+    },
+    {
+     "id": "faithful-075",
+     "refs": [
+      "psalms 16:8"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "faithful-076",
+     "refs": [
+      "psalms 16:11"
+     ],
+     "topic": "following",
+     "core": false
+    },
+    {
+     "id": "faithful-077",
+     "refs": [
+      "psalms 25:4",
+      "psalms 25:5"
+     ],
+     "topic": "following",
+     "core": false
+    },
+    {
+     "id": "faithful-078",
+     "refs": [
+      "psalms 37:5"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "faithful-079",
+     "refs": [
+      "psalms 73:28"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "faithful-080",
+     "refs": [
+      "psalms 143:8"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "faithful-081",
+     "refs": [
+      "psalms 63:1"
+     ],
+     "topic": "seeking",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 63:2"
+      ],
+      "fr": [
+       "psalms 63:2"
+      ]
+     }
+    },
+    {
+     "id": "faithful-082",
+     "refs": [
+      "psalms 42:1"
+     ],
+     "topic": "seeking",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 42:2"
+      ],
+      "fr": [
+       "psalms 42:2"
+      ]
+     }
+    },
+    {
+     "id": "faithful-083",
+     "refs": [
+      "ephesians 5:1",
+      "ephesians 5:2"
+     ],
+     "topic": "following",
+     "core": false
+    },
+    {
+     "id": "faithful-084",
+     "refs": [
+      "jude 1:20",
+      "jude 1:21"
+     ],
+     "topic": "faith",
+     "core": false
+    },
+    {
+     "id": "faithful-085",
+     "refs": [
+      "revelation-of-john 3:20"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "faithful-086",
+     "refs": [
+      "ii-corinthians 1:20"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "faithful-087",
+     "refs": [
+      "philippians 2:13"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "faithful-088",
+     "refs": [
+      "joshua 21:45"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "faithful-089",
+     "refs": [
+      "isaiah 40:8"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "faithful-090",
+     "refs": [
+      "isaiah 54:10"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "faithful-091",
+     "refs": [
+      "psalms 119:114"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "faithful-092",
+     "refs": [
+      "psalms 130:5"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "faithful-093",
+     "refs": [
+      "psalms 23:6"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "faithful-094",
+     "refs": [
+      "psalms 31:14"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 31:15"
+      ],
+      "fr": [
+       "psalms 31:15"
+      ]
+     }
+    },
+    {
+     "id": "faithful-095",
+     "refs": [
+      "romans 5:5"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "faithful-096",
+     "refs": [
+      "proverbs 30:5"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "faithful-097",
+     "refs": [
+      "psalms 32:8"
+     ],
+     "topic": "following",
+     "core": false
+    },
+    {
+     "id": "faithful-098",
+     "refs": [
+      "luke 1:37"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "faithful-099",
+     "refs": [
+      "genesis 28:15"
+     ],
+     "topic": "promises",
+     "core": false
+    },
+    {
+     "id": "faithful-100",
+     "refs": [
+      "i-peter 1:3"
+     ],
+     "topic": "hope",
+     "core": false
+    }
+   ]
+  },
+  "sad": {
+   "title": {
+    "en": "When you feel sad",
+    "zh-Hans": "当你感到难过时",
+    "zh-Hant": "當你感到難過時",
+    "de": "Wenn du traurig bist",
+    "fr": "Quand tu es triste",
+    "es": "Cuando estás triste",
+    "pt": "Quando você está triste"
+   },
+   "topics": [
+    "sadness",
+    "comforter",
+    "hope",
+    "nearness",
+    "suffering",
+    "healing",
+    "encouragement",
+    "compassion"
+   ],
+   "verses": [
+    {
+     "id": "sad-001",
+     "refs": [
+      "psalms 34:18"
+     ],
+     "topic": "nearness",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 34:19"
+      ],
+      "fr": [
+       "psalms 34:19"
+      ]
+     }
+    },
+    {
+     "id": "sad-002",
+     "refs": [
+      "psalms 147:3"
+     ],
+     "topic": "healing",
+     "core": true
+    },
+    {
+     "id": "sad-003",
+     "refs": [
+      "matthew 5:4"
+     ],
+     "topic": "comforter",
+     "core": true
+    },
+    {
+     "id": "sad-004",
+     "refs": [
+      "matthew 11:28"
+     ],
+     "topic": "encouragement",
+     "core": true
+    },
+    {
+     "id": "sad-005",
+     "refs": [
+      "isaiah 42:3"
+     ],
+     "topic": "compassion",
+     "core": false
+    },
+    {
+     "id": "sad-006",
+     "refs": [
+      "psalms 145:14"
+     ],
+     "topic": "compassion",
+     "core": false
+    },
+    {
+     "id": "sad-007",
+     "refs": [
+      "lamentations 3:57"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "sad-008",
+     "refs": [
+      "isaiah 61:3"
+     ],
+     "topic": "sadness",
+     "core": false
+    },
+    {
+     "id": "sad-009",
+     "refs": [
+      "psalms 3:3"
+     ],
+     "topic": "encouragement",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 3:4"
+      ],
+      "fr": [
+       "psalms 3:4"
+      ]
+     }
+    },
+    {
+     "id": "sad-010",
+     "refs": [
+      "isaiah 40:11"
+     ],
+     "topic": "compassion",
+     "core": true
+    },
+    {
+     "id": "sad-011",
+     "refs": [
+      "psalms 103:13",
+      "psalms 103:14"
+     ],
+     "topic": "compassion",
+     "core": false
+    },
+    {
+     "id": "sad-012",
+     "refs": [
+      "jeremiah 31:25"
+     ],
+     "topic": "comforter",
+     "core": false
+    },
+    {
+     "id": "sad-013",
+     "refs": [
+      "nahum 1:7"
+     ],
+     "topic": "nearness",
+     "core": true
+    },
+    {
+     "id": "sad-014",
+     "refs": [
+      "hebrews 4:15",
+      "hebrews 4:16"
+     ],
+     "topic": "compassion",
+     "core": false
+    },
+    {
+     "id": "sad-015",
+     "refs": [
+      "isaiah 53:4"
+     ],
+     "topic": "suffering",
+     "core": false
+    },
+    {
+     "id": "sad-016",
+     "refs": [
+      "john 11:35"
+     ],
+     "topic": "sadness",
+     "core": true
+    },
+    {
+     "id": "sad-017",
+     "refs": [
+      "psalms 56:8"
+     ],
+     "topic": "sadness",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 56:9"
+      ],
+      "fr": [
+       "psalms 56:9"
+      ]
+     }
+    },
+    {
+     "id": "sad-018",
+     "refs": [
+      "psalms 38:9"
+     ],
+     "topic": "sadness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 38:10"
+      ],
+      "fr": [
+       "psalms 38:10"
+      ]
+     }
+    },
+    {
+     "id": "sad-019",
+     "refs": [
+      "psalms 22:24"
+     ],
+     "topic": "suffering",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 22:25"
+      ],
+      "fr": [
+       "psalms 22:25"
+      ]
+     }
+    },
+    {
+     "id": "sad-020",
+     "refs": [
+      "ii-samuel 22:7"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "sad-021",
+     "refs": [
+      "psalms 116:1",
+      "psalms 116:2"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "sad-022",
+     "refs": [
+      "psalms 31:7"
+     ],
+     "topic": "compassion",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 31:8"
+      ],
+      "fr": [
+       "psalms 31:8"
+      ]
+     }
+    },
+    {
+     "id": "sad-023",
+     "refs": [
+      "romans 8:26"
+     ],
+     "topic": "holy-spirit",
+     "core": true
+    },
+    {
+     "id": "sad-024",
+     "refs": [
+      "luke 12:7"
+     ],
+     "topic": "valuable",
+     "core": false
+    },
+    {
+     "id": "sad-025",
+     "refs": [
+      "psalms 34:15"
+     ],
+     "topic": "nearness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 34:16"
+      ],
+      "fr": [
+       "psalms 34:16"
+      ]
+     }
+    },
+    {
+     "id": "sad-026",
+     "refs": [
+      "isaiah 63:9"
+     ],
+     "topic": "compassion",
+     "core": false
+    },
+    {
+     "id": "sad-027",
+     "refs": [
+      "micah 7:7"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-028",
+     "refs": [
+      "isaiah 53:3"
+     ],
+     "topic": "suffering",
+     "core": false
+    },
+    {
+     "id": "sad-029",
+     "refs": [
+      "isaiah 49:15"
+     ],
+     "topic": "compassion",
+     "core": false
+    },
+    {
+     "id": "sad-030",
+     "refs": [
+      "ii-corinthians 1:3",
+      "ii-corinthians 1:4"
+     ],
+     "topic": "comforter",
+     "core": true
+    },
+    {
+     "id": "sad-031",
+     "refs": [
+      "isaiah 66:13"
+     ],
+     "topic": "comforter",
+     "core": true
+    },
+    {
+     "id": "sad-032",
+     "refs": [
+      "isaiah 40:1"
+     ],
+     "topic": "comforter",
+     "core": false
+    },
+    {
+     "id": "sad-033",
+     "refs": [
+      "psalms 94:19"
+     ],
+     "topic": "comforter",
+     "core": false
+    },
+    {
+     "id": "sad-034",
+     "refs": [
+      "psalms 119:50"
+     ],
+     "topic": "comforter",
+     "core": false
+    },
+    {
+     "id": "sad-035",
+     "refs": [
+      "john 14:27"
+     ],
+     "topic": "peace",
+     "core": true
+    },
+    {
+     "id": "sad-036",
+     "refs": [
+      "ii-corinthians 1:5"
+     ],
+     "topic": "comforter",
+     "core": false
+    },
+    {
+     "id": "sad-037",
+     "refs": [
+      "i-peter 5:7"
+     ],
+     "topic": "comforter",
+     "core": false
+    },
+    {
+     "id": "sad-038",
+     "refs": [
+      "psalms 55:22"
+     ],
+     "topic": "comforter",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 55:23"
+      ],
+      "fr": [
+       "psalms 55:23"
+      ]
+     }
+    },
+    {
+     "id": "sad-039",
+     "refs": [
+      "romans 8:15"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "sad-040",
+     "refs": [
+      "jeremiah 31:3"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "sad-041",
+     "refs": [
+      "jeremiah 17:14"
+     ],
+     "topic": "healing",
+     "core": false
+    },
+    {
+     "id": "sad-042",
+     "refs": [
+      "psalms 42:8"
+     ],
+     "topic": "comforter",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 42:9"
+      ],
+      "fr": [
+       "psalms 42:9"
+      ]
+     }
+    },
+    {
+     "id": "sad-043",
+     "refs": [
+      "psalms 57:1"
+     ],
+     "topic": "comforter",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 57:2"
+      ],
+      "fr": [
+       "psalms 57:2"
+      ]
+     }
+    },
+    {
+     "id": "sad-044",
+     "refs": [
+      "romans 15:13"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-045",
+     "refs": [
+      "revelation-of-john 21:4"
+     ],
+     "topic": "hope",
+     "core": true
+    },
+    {
+     "id": "sad-046",
+     "refs": [
+      "lamentations 3:21",
+      "lamentations 3:22",
+      "lamentations 3:23"
+     ],
+     "topic": "hope",
+     "core": true
+    },
+    {
+     "id": "sad-047",
+     "refs": [
+      "lamentations 3:24"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-048",
+     "refs": [
+      "psalms 126:5"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-049",
+     "refs": [
+      "isaiah 25:8"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-050",
+     "refs": [
+      "isaiah 35:10"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-051",
+     "refs": [
+      "psalms 27:13",
+      "psalms 27:14"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-052",
+     "refs": [
+      "ii-samuel 22:29"
+     ],
+     "topic": "light",
+     "core": false
+    },
+    {
+     "id": "sad-053",
+     "refs": [
+      "psalms 130:5",
+      "psalms 130:6"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-054",
+     "refs": [
+      "psalms 143:8"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-055",
+     "refs": [
+      "isaiah 65:19"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-056",
+     "refs": [
+      "i-peter 5:10"
+     ],
+     "topic": "suffering",
+     "core": false
+    },
+    {
+     "id": "sad-057",
+     "refs": [
+      "luke 6:21"
+     ],
+     "topic": "sadness",
+     "core": false
+    },
+    {
+     "id": "sad-058",
+     "refs": [
+      "john 14:2",
+      "john 14:3"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-059",
+     "refs": [
+      "revelation-of-john 7:17"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-060",
+     "refs": [
+      "isaiah 60:20"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-061",
+     "refs": [
+      "romans 5:5"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-062",
+     "refs": [
+      "ii-corinthians 4:16"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "sad-063",
+     "refs": [
+      "i-peter 1:3"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-064",
+     "refs": [
+      "psalms 23:4"
+     ],
+     "topic": "nearness",
+     "core": true
+    },
+    {
+     "id": "sad-065",
+     "refs": [
+      "isaiah 43:2"
+     ],
+     "topic": "nearness",
+     "core": true
+    },
+    {
+     "id": "sad-066",
+     "refs": [
+      "john 14:18"
+     ],
+     "topic": "comforter",
+     "core": true
+    },
+    {
+     "id": "sad-067",
+     "refs": [
+      "romans 8:38",
+      "romans 8:39"
+     ],
+     "topic": "love",
+     "core": true
+    },
+    {
+     "id": "sad-068",
+     "refs": [
+      "deuteronomy 31:8"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "sad-069",
+     "refs": [
+      "psalms 73:23",
+      "psalms 73:24"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "sad-070",
+     "refs": [
+      "psalms 9:10"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 9:11"
+      ],
+      "fr": [
+       "psalms 9:11"
+      ]
+     }
+    },
+    {
+     "id": "sad-071",
+     "refs": [
+      "psalms 139:11",
+      "psalms 139:12"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "sad-072",
+     "refs": [
+      "isaiah 41:13"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "sad-073",
+     "refs": [
+      "isaiah 46:4"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "sad-074",
+     "refs": [
+      "exodus 33:14"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "sad-075",
+     "refs": [
+      "psalms 46:1"
+     ],
+     "topic": "nearness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 46:2"
+      ],
+      "fr": [
+       "psalms 46:2"
+      ]
+     }
+    },
+    {
+     "id": "sad-076",
+     "refs": [
+      "ii-corinthians 4:8",
+      "ii-corinthians 4:9"
+     ],
+     "topic": "overcoming",
+     "core": false
+    },
+    {
+     "id": "sad-077",
+     "refs": [
+      "psalms 68:5"
+     ],
+     "topic": "widows",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 68:6"
+      ],
+      "fr": [
+       "psalms 68:6"
+      ]
+     }
+    },
+    {
+     "id": "sad-078",
+     "refs": [
+      "psalms 42:11"
+     ],
+     "topic": "hope",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 42:12"
+      ],
+      "fr": [
+       "psalms 42:12"
+      ]
+     }
+    },
+    {
+     "id": "sad-079",
+     "refs": [
+      "psalms 73:26"
+     ],
+     "topic": "strength",
+     "core": true
+    },
+    {
+     "id": "sad-080",
+     "refs": [
+      "psalms 61:1",
+      "psalms 61:2"
+     ],
+     "topic": "prayer",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 61:2",
+       "psalms 61:3"
+      ],
+      "fr": [
+       "psalms 61:2",
+       "psalms 61:3"
+      ]
+     }
+    },
+    {
+     "id": "sad-081",
+     "refs": [
+      "psalms 130:1",
+      "psalms 130:2"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "sad-082",
+     "refs": [
+      "psalms 25:16",
+      "psalms 25:17"
+     ],
+     "topic": "sadness",
+     "core": false
+    },
+    {
+     "id": "sad-083",
+     "refs": [
+      "psalms 102:1",
+      "psalms 102:2"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 102:2",
+       "psalms 102:3"
+      ],
+      "fr": [
+       "psalms 102:2",
+       "psalms 102:3"
+      ]
+     }
+    },
+    {
+     "id": "sad-084",
+     "refs": [
+      "psalms 119:28"
+     ],
+     "topic": "sadness",
+     "core": false
+    },
+    {
+     "id": "sad-085",
+     "refs": [
+      "psalms 62:8"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 62:9"
+      ],
+      "fr": [
+       "psalms 62:9"
+      ]
+     }
+    },
+    {
+     "id": "sad-086",
+     "refs": [
+      "psalms 40:1",
+      "psalms 40:2"
+     ],
+     "topic": "hope",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 40:2",
+       "psalms 40:3"
+      ],
+      "fr": [
+       "psalms 40:2",
+       "psalms 40:3"
+      ]
+     }
+    },
+    {
+     "id": "sad-087",
+     "refs": [
+      "psalms 40:17"
+     ],
+     "topic": "dependence",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 40:18"
+      ],
+      "fr": [
+       "psalms 40:18"
+      ]
+     }
+    },
+    {
+     "id": "sad-088",
+     "refs": [
+      "psalms 88:9"
+     ],
+     "topic": "sadness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 88:10"
+      ],
+      "fr": [
+       "psalms 88:10"
+      ]
+     }
+    },
+    {
+     "id": "sad-089",
+     "refs": [
+      "psalms 142:1",
+      "psalms 142:2"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 142:2",
+       "psalms 142:3"
+      ],
+      "fr": [
+       "psalms 142:2",
+       "psalms 142:3"
+      ]
+     }
+    },
+    {
+     "id": "sad-090",
+     "refs": [
+      "psalms 69:29"
+     ],
+     "topic": "sadness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 69:30"
+      ],
+      "fr": [
+       "psalms 69:30"
+      ]
+     }
+    },
+    {
+     "id": "sad-091",
+     "refs": [
+      "psalms 55:17"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 55:18"
+      ],
+      "fr": [
+       "psalms 55:18"
+      ]
+     }
+    },
+    {
+     "id": "sad-092",
+     "refs": [
+      "job 16:20"
+     ],
+     "topic": "sadness",
+     "core": false
+    },
+    {
+     "id": "sad-093",
+     "refs": [
+      "jonah 2:7"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "jonah 2:8"
+      ],
+      "fr": [
+       "jonah 2:8"
+      ],
+      "es": [
+       "jonah 2:8"
+      ]
+     }
+    },
+    {
+     "id": "sad-094",
+     "refs": [
+      "lamentations 3:25",
+      "lamentations 3:26"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-095",
+     "refs": [
+      "isaiah 40:29"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "sad-096",
+     "refs": [
+      "isaiah 49:13"
+     ],
+     "topic": "comforter",
+     "core": false
+    },
+    {
+     "id": "sad-097",
+     "refs": [
+      "romans 8:18"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "sad-098",
+     "refs": [
+      "john 16:20"
+     ],
+     "topic": "sadness",
+     "core": false
+    },
+    {
+     "id": "sad-099",
+     "refs": [
+      "isaiah 61:1"
+     ],
+     "topic": "compassion",
+     "core": false
+    },
+    {
+     "id": "sad-100",
+     "refs": [
+      "isaiah 49:16"
+     ],
+     "topic": "nearness",
+     "core": false
+    }
+   ]
+  },
+  "calm": {
+   "title": {
+    "en": "When you feel calm",
+    "zh-Hans": "当你感到平静时",
+    "zh-Hant": "當你感到平靜時",
+    "de": "Wenn du zur Ruhe gekommen bist",
+    "fr": "Quand tu te sens en paix",
+    "es": "Cuando estás en calma",
+    "pt": "Quando você está em paz"
+   },
+   "topics": [
+    "peace",
+    "rest",
+    "contentment",
+    "nearness",
+    "trust",
+    "worship",
+    "awe",
+    "creation"
+   ],
+   "verses": [
+    {
+     "id": "calm-001",
+     "refs": [
+      "psalms 46:10"
+     ],
+     "topic": "peace",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 46:11"
+      ],
+      "fr": [
+       "psalms 46:11"
+      ]
+     }
+    },
+    {
+     "id": "calm-002",
+     "refs": [
+      "psalms 131:2"
+     ],
+     "topic": "peace",
+     "core": true
+    },
+    {
+     "id": "calm-003",
+     "refs": [
+      "psalms 62:1",
+      "psalms 62:2"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 62:2",
+       "psalms 62:3"
+      ],
+      "fr": [
+       "psalms 62:2",
+       "psalms 62:3"
+      ]
+     }
+    },
+    {
+     "id": "calm-004",
+     "refs": [
+      "psalms 130:5",
+      "psalms 130:6"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "calm-005",
+     "refs": [
+      "lamentations 3:25",
+      "lamentations 3:26"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "calm-006",
+     "refs": [
+      "habakkuk 2:20"
+     ],
+     "topic": "worship",
+     "core": false
+    },
+    {
+     "id": "calm-007",
+     "refs": [
+      "hebrews 4:9",
+      "hebrews 4:10"
+     ],
+     "topic": "rest",
+     "core": false
+    },
+    {
+     "id": "calm-008",
+     "refs": [
+      "psalms 62:5"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 62:6"
+      ],
+      "fr": [
+       "psalms 62:6"
+      ]
+     }
+    },
+    {
+     "id": "calm-009",
+     "refs": [
+      "micah 7:7"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "calm-010",
+     "refs": [
+      "psalms 5:3"
+     ],
+     "topic": "prayer",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 5:4"
+      ],
+      "fr": [
+       "psalms 5:4"
+      ]
+     }
+    },
+    {
+     "id": "calm-011",
+     "refs": [
+      "psalms 95:6"
+     ],
+     "topic": "worship",
+     "core": false
+    },
+    {
+     "id": "calm-012",
+     "refs": [
+      "psalms 4:8"
+     ],
+     "topic": "peace",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 4:9"
+      ],
+      "fr": [
+       "psalms 4:9"
+      ]
+     }
+    },
+    {
+     "id": "calm-013",
+     "refs": [
+      "isaiah 32:17",
+      "isaiah 32:18"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "calm-014",
+     "refs": [
+      "john 14:27"
+     ],
+     "topic": "peace",
+     "core": true
+    },
+    {
+     "id": "calm-015",
+     "refs": [
+      "philippians 4:7"
+     ],
+     "topic": "peace",
+     "core": true
+    },
+    {
+     "id": "calm-016",
+     "refs": [
+      "psalms 3:5"
+     ],
+     "topic": "rest",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 3:6"
+      ],
+      "fr": [
+       "psalms 3:6"
+      ]
+     }
+    },
+    {
+     "id": "calm-017",
+     "refs": [
+      "proverbs 3:24"
+     ],
+     "topic": "rest",
+     "core": false
+    },
+    {
+     "id": "calm-018",
+     "refs": [
+      "proverbs 3:5",
+      "proverbs 3:6"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "calm-019",
+     "refs": [
+      "psalms 121:1",
+      "psalms 121:2"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "calm-020",
+     "refs": [
+      "romans 5:1"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "calm-021",
+     "refs": [
+      "romans 15:13"
+     ],
+     "topic": "hope",
+     "core": true
+    },
+    {
+     "id": "calm-022",
+     "refs": [
+      "ii-thessalonians 3:16"
+     ],
+     "topic": "peace",
+     "core": true
+    },
+    {
+     "id": "calm-023",
+     "refs": [
+      "colossians 3:15"
+     ],
+     "topic": "peace",
+     "core": false
+    },
+    {
+     "id": "calm-024",
+     "refs": [
+      "isaiah 12:2"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "calm-025",
+     "refs": [
+      "isaiah 64:8"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "isaiah 64:7"
+      ],
+      "fr": [
+       "isaiah 64:7"
+      ]
+     }
+    },
+    {
+     "id": "calm-026",
+     "refs": [
+      "psalms 52:8"
+     ],
+     "topic": "trust",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 52:10"
+      ],
+      "fr": [
+       "psalms 52:10"
+      ]
+     }
+    },
+    {
+     "id": "calm-027",
+     "refs": [
+      "psalms 138:8"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "calm-028",
+     "refs": [
+      "john 10:27",
+      "john 10:28"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "calm-029",
+     "refs": [
+      "luke 12:32"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "calm-030",
+     "refs": [
+      "i-thessalonians 5:24"
+     ],
+     "topic": "faithfulness",
+     "core": false
+    },
+    {
+     "id": "calm-031",
+     "refs": [
+      "hebrews 13:8"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "calm-032",
+     "refs": [
+      "psalms 23:2",
+      "psalms 23:3"
+     ],
+     "topic": "rest",
+     "core": true
+    },
+    {
+     "id": "calm-033",
+     "refs": [
+      "psalms 116:7"
+     ],
+     "topic": "rest",
+     "core": true
+    },
+    {
+     "id": "calm-034",
+     "refs": [
+      "i-corinthians 2:9"
+     ],
+     "topic": "awe",
+     "core": false
+    },
+    {
+     "id": "calm-035",
+     "refs": [
+      "matthew 11:29",
+      "matthew 11:30"
+     ],
+     "topic": "rest",
+     "core": true
+    },
+    {
+     "id": "calm-036",
+     "refs": [
+      "psalms 90:14"
+     ],
+     "topic": "contentment",
+     "core": false
+    },
+    {
+     "id": "calm-037",
+     "refs": [
+      "psalms 94:19"
+     ],
+     "topic": "comforter",
+     "core": false
+    },
+    {
+     "id": "calm-038",
+     "refs": [
+      "psalms 51:12"
+     ],
+     "topic": "joy",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 51:14"
+      ],
+      "fr": [
+       "psalms 51:14"
+      ]
+     }
+    },
+    {
+     "id": "calm-039",
+     "refs": [
+      "jude 1:24",
+      "jude 1:25"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "calm-040",
+     "refs": [
+      "isaiah 40:11"
+     ],
+     "topic": "nearness",
+     "core": true
+    },
+    {
+     "id": "calm-041",
+     "refs": [
+      "exodus 33:14"
+     ],
+     "topic": "nearness",
+     "core": true
+    },
+    {
+     "id": "calm-042",
+     "refs": [
+      "zephaniah 3:17"
+     ],
+     "topic": "nearness",
+     "core": true
+    },
+    {
+     "id": "calm-043",
+     "refs": [
+      "psalms 16:11"
+     ],
+     "topic": "nearness",
+     "core": true
+    },
+    {
+     "id": "calm-044",
+     "refs": [
+      "psalms 27:4"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "calm-045",
+     "refs": [
+      "psalms 73:25",
+      "psalms 73:26"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "calm-046",
+     "refs": [
+      "psalms 139:1",
+      "psalms 139:2",
+      "psalms 139:3"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "calm-047",
+     "refs": [
+      "psalms 139:17",
+      "psalms 139:18"
+     ],
+     "topic": "nearness",
+     "core": true
+    },
+    {
+     "id": "calm-048",
+     "refs": [
+      "psalms 23:6"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "calm-049",
+     "refs": [
+      "psalms 42:1"
+     ],
+     "topic": "nearness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 42:2"
+      ],
+      "fr": [
+       "psalms 42:2"
+      ]
+     }
+    },
+    {
+     "id": "calm-050",
+     "refs": [
+      "jeremiah 31:3"
+     ],
+     "topic": "love",
+     "core": true
+    },
+    {
+     "id": "calm-051",
+     "refs": [
+      "psalms 139:9",
+      "psalms 139:10"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "calm-052",
+     "refs": [
+      "isaiah 49:15",
+      "isaiah 49:16"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "calm-053",
+     "refs": [
+      "i-chronicles 16:11"
+     ],
+     "topic": "seeking",
+     "core": false
+    },
+    {
+     "id": "calm-054",
+     "refs": [
+      "john 15:4"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "calm-055",
+     "refs": [
+      "john 15:9"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "calm-056",
+     "refs": [
+      "i-john 3:1"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "calm-057",
+     "refs": [
+      "romans 8:38",
+      "romans 8:39"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "calm-058",
+     "refs": [
+      "ephesians 3:17",
+      "ephesians 3:18",
+      "ephesians 3:19"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "calm-059",
+     "refs": [
+      "i-john 4:16"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "calm-060",
+     "refs": [
+      "i-john 4:19"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "calm-061",
+     "refs": [
+      "acts 17:28"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "calm-062",
+     "refs": [
+      "revelation-of-john 3:20"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "calm-063",
+     "refs": [
+      "psalms 8:3",
+      "psalms 8:4"
+     ],
+     "topic": "awe",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 8:4",
+       "psalms 8:5"
+      ],
+      "fr": [
+       "psalms 8:4",
+       "psalms 8:5"
+      ]
+     }
+    },
+    {
+     "id": "calm-064",
+     "refs": [
+      "psalms 19:1",
+      "psalms 19:2"
+     ],
+     "topic": "creation",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 19:2",
+       "psalms 19:3"
+      ],
+      "fr": [
+       "psalms 19:2",
+       "psalms 19:3"
+      ]
+     }
+    },
+    {
+     "id": "calm-065",
+     "refs": [
+      "psalms 104:24"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-066",
+     "refs": [
+      "psalms 139:14"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-067",
+     "refs": [
+      "psalms 147:4",
+      "psalms 147:5"
+     ],
+     "topic": "awe",
+     "core": false
+    },
+    {
+     "id": "calm-068",
+     "refs": [
+      "psalms 95:4",
+      "psalms 95:5"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-069",
+     "refs": [
+      "psalms 74:16",
+      "psalms 74:17"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-070",
+     "refs": [
+      "psalms 90:1",
+      "psalms 90:2"
+     ],
+     "topic": "awe",
+     "core": false
+    },
+    {
+     "id": "calm-071",
+     "refs": [
+      "isaiah 40:26"
+     ],
+     "topic": "awe",
+     "core": false
+    },
+    {
+     "id": "calm-072",
+     "refs": [
+      "isaiah 40:28"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-073",
+     "refs": [
+      "isaiah 55:12"
+     ],
+     "topic": "creation",
+     "core": true
+    },
+    {
+     "id": "calm-074",
+     "refs": [
+      "jeremiah 10:12"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-075",
+     "refs": [
+      "jeremiah 32:17"
+     ],
+     "topic": "awe",
+     "core": false
+    },
+    {
+     "id": "calm-076",
+     "refs": [
+      "genesis 1:1"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-077",
+     "refs": [
+      "genesis 1:31"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-078",
+     "refs": [
+      "genesis 8:22"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-079",
+     "refs": [
+      "nehemiah 9:6"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-080",
+     "refs": [
+      "job 33:4"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-081",
+     "refs": [
+      "matthew 6:28",
+      "matthew 6:29"
+     ],
+     "topic": "creation",
+     "core": false
+    },
+    {
+     "id": "calm-082",
+     "refs": [
+      "psalms 8:1"
+     ],
+     "topic": "awe",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 8:2"
+      ],
+      "fr": [
+       "psalms 8:2"
+      ]
+     }
+    },
+    {
+     "id": "calm-083",
+     "refs": [
+      "revelation-of-john 4:11"
+     ],
+     "topic": "worship",
+     "core": false
+    },
+    {
+     "id": "calm-084",
+     "refs": [
+      "romans 11:36"
+     ],
+     "topic": "awe",
+     "core": false
+    },
+    {
+     "id": "calm-085",
+     "refs": [
+      "psalms 23:1"
+     ],
+     "topic": "contentment",
+     "core": true
+    },
+    {
+     "id": "calm-086",
+     "refs": [
+      "psalms 16:5",
+      "psalms 16:6"
+     ],
+     "topic": "contentment",
+     "core": false
+    },
+    {
+     "id": "calm-087",
+     "refs": [
+      "psalms 34:8"
+     ],
+     "topic": "goodness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 34:9"
+      ],
+      "fr": [
+       "psalms 34:9"
+      ]
+     }
+    },
+    {
+     "id": "calm-088",
+     "refs": [
+      "psalms 118:24"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "calm-089",
+     "refs": [
+      "psalms 126:3"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "calm-090",
+     "refs": [
+      "psalms 92:1",
+      "psalms 92:2"
+     ],
+     "topic": "gratitude",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 92:2",
+       "psalms 92:3"
+      ],
+      "fr": [
+       "psalms 92:2",
+       "psalms 92:3"
+      ]
+     }
+    },
+    {
+     "id": "calm-091",
+     "refs": [
+      "lamentations 3:24"
+     ],
+     "topic": "contentment",
+     "core": false
+    },
+    {
+     "id": "calm-092",
+     "refs": [
+      "philippians 4:11"
+     ],
+     "topic": "contentment",
+     "core": false
+    },
+    {
+     "id": "calm-093",
+     "refs": [
+      "i-timothy 6:6",
+      "i-timothy 6:7",
+      "i-timothy 6:8"
+     ],
+     "topic": "contentment",
+     "core": false
+    },
+    {
+     "id": "calm-094",
+     "refs": [
+      "proverbs 15:16"
+     ],
+     "topic": "contentment",
+     "core": false
+    },
+    {
+     "id": "calm-095",
+     "refs": [
+      "ecclesiastes 4:6"
+     ],
+     "topic": "contentment",
+     "core": false
+    },
+    {
+     "id": "calm-096",
+     "refs": [
+      "james 1:17"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "calm-097",
+     "refs": [
+      "john 4:14"
+     ],
+     "topic": "contentment",
+     "core": false
+    },
+    {
+     "id": "calm-098",
+     "refs": [
+      "matthew 6:26"
+     ],
+     "topic": "contentment",
+     "core": false
+    },
+    {
+     "id": "calm-099",
+     "refs": [
+      "ii-corinthians 9:15"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "calm-100",
+     "refs": [
+      "i-thessalonians 5:16",
+      "i-thessalonians 5:17",
+      "i-thessalonians 5:18"
+     ],
+     "topic": "gratitude",
+     "core": false
+    }
+   ]
+  },
+  "happy": {
+   "title": {
+    "en": "When you feel happy",
+    "zh-Hans": "当你感到开心时",
+    "zh-Hant": "當你感到開心時",
+    "de": "Wenn du glücklich bist",
+    "fr": "Quand tu es heureuse",
+    "es": "Cuando estás feliz",
+    "pt": "Quando você está feliz"
+   },
+   "topics": [
+    "joy",
+    "praise",
+    "gratitude",
+    "singing",
+    "strength",
+    "blessing",
+    "hope",
+    "calling"
+   ],
+   "verses": [
+    {
+     "id": "happy-001",
+     "refs": [
+      "john 16:24"
+     ],
+     "topic": "joy",
+     "core": true
+    },
+    {
+     "id": "happy-002",
+     "refs": [
+      "philippians 4:4"
+     ],
+     "topic": "joy",
+     "core": true
+    },
+    {
+     "id": "happy-003",
+     "refs": [
+      "psalms 118:24"
+     ],
+     "topic": "joy",
+     "core": true
+    },
+    {
+     "id": "happy-004",
+     "refs": [
+      "i-thessalonians 5:16",
+      "i-thessalonians 5:17",
+      "i-thessalonians 5:18"
+     ],
+     "topic": "joy",
+     "core": true
+    },
+    {
+     "id": "happy-005",
+     "refs": [
+      "zephaniah 3:17"
+     ],
+     "topic": "joy",
+     "core": true
+    },
+    {
+     "id": "happy-006",
+     "refs": [
+      "isaiah 55:12"
+     ],
+     "topic": "joy",
+     "core": true
+    },
+    {
+     "id": "happy-007",
+     "refs": [
+      "psalms 126:3"
+     ],
+     "topic": "joy",
+     "core": true
+    },
+    {
+     "id": "happy-008",
+     "refs": [
+      "isaiah 61:10"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-009",
+     "refs": [
+      "psalms 32:11"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-010",
+     "refs": [
+      "isaiah 12:3"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-011",
+     "refs": [
+      "psalms 5:11"
+     ],
+     "topic": "joy",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 5:12"
+      ],
+      "fr": [
+       "psalms 5:12"
+      ]
+     }
+    },
+    {
+     "id": "happy-012",
+     "refs": [
+      "i-chronicles 16:10"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-013",
+     "refs": [
+      "joel 2:21"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-014",
+     "refs": [
+      "zechariah 2:10"
+     ],
+     "topic": "joy",
+     "core": false,
+     "local": {
+      "de": [
+       "zechariah 2:14"
+      ]
+     }
+    },
+    {
+     "id": "happy-015",
+     "refs": [
+      "zephaniah 3:14"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-016",
+     "refs": [
+      "psalms 30:11",
+      "psalms 30:12"
+     ],
+     "topic": "joy",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 30:12",
+       "psalms 30:13"
+      ],
+      "fr": [
+       "psalms 30:12",
+       "psalms 30:13"
+      ]
+     }
+    },
+    {
+     "id": "happy-017",
+     "refs": [
+      "psalms 16:9"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-018",
+     "refs": [
+      "psalms 92:4"
+     ],
+     "topic": "joy",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 92:5"
+      ],
+      "fr": [
+       "psalms 92:5"
+      ]
+     }
+    },
+    {
+     "id": "happy-019",
+     "refs": [
+      "psalms 100:1",
+      "psalms 100:2"
+     ],
+     "topic": "praise",
+     "core": true
+    },
+    {
+     "id": "happy-020",
+     "refs": [
+      "luke 1:46",
+      "luke 1:47"
+     ],
+     "topic": "praise",
+     "core": true
+    },
+    {
+     "id": "happy-021",
+     "refs": [
+      "psalms 139:14"
+     ],
+     "topic": "praise",
+     "core": true
+    },
+    {
+     "id": "happy-022",
+     "refs": [
+      "james 5:13"
+     ],
+     "topic": "singing",
+     "core": true
+    },
+    {
+     "id": "happy-023",
+     "refs": [
+      "psalms 150:6"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "happy-024",
+     "refs": [
+      "psalms 95:1",
+      "psalms 95:2"
+     ],
+     "topic": "singing",
+     "core": false
+    },
+    {
+     "id": "happy-025",
+     "refs": [
+      "psalms 96:1",
+      "psalms 96:2"
+     ],
+     "topic": "singing",
+     "core": false
+    },
+    {
+     "id": "happy-026",
+     "refs": [
+      "psalms 104:33",
+      "psalms 104:34"
+     ],
+     "topic": "singing",
+     "core": false
+    },
+    {
+     "id": "happy-027",
+     "refs": [
+      "psalms 28:7"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "happy-028",
+     "refs": [
+      "psalms 118:14"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "happy-029",
+     "refs": [
+      "i-timothy 1:17"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "happy-030",
+     "refs": [
+      "psalms 63:3",
+      "psalms 63:4"
+     ],
+     "topic": "praise",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 63:4",
+       "psalms 63:5"
+      ],
+      "fr": [
+       "psalms 63:4",
+       "psalms 63:5"
+      ]
+     }
+    },
+    {
+     "id": "happy-031",
+     "refs": [
+      "psalms 47:1"
+     ],
+     "topic": "praise",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 47:2"
+      ],
+      "fr": [
+       "psalms 47:2"
+      ]
+     }
+    },
+    {
+     "id": "happy-032",
+     "refs": [
+      "psalms 9:1",
+      "psalms 9:2"
+     ],
+     "topic": "praise",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 9:2",
+       "psalms 9:3"
+      ],
+      "fr": [
+       "psalms 9:2",
+       "psalms 9:3"
+      ]
+     }
+    },
+    {
+     "id": "happy-033",
+     "refs": [
+      "ii-samuel 22:47"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "happy-034",
+     "refs": [
+      "ephesians 5:19",
+      "ephesians 5:20"
+     ],
+     "topic": "singing",
+     "core": false
+    },
+    {
+     "id": "happy-035",
+     "refs": [
+      "hebrews 13:15"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "happy-036",
+     "refs": [
+      "revelation-of-john 4:11"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "happy-037",
+     "refs": [
+      "ephesians 3:20",
+      "ephesians 3:21"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "happy-038",
+     "refs": [
+      "james 1:17"
+     ],
+     "topic": "gratitude",
+     "core": true
+    },
+    {
+     "id": "happy-039",
+     "refs": [
+      "psalms 103:1",
+      "psalms 103:2"
+     ],
+     "topic": "gratitude",
+     "core": true
+    },
+    {
+     "id": "happy-040",
+     "refs": [
+      "psalms 100:4",
+      "psalms 100:5"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "happy-041",
+     "refs": [
+      "i-chronicles 16:34"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "happy-042",
+     "refs": [
+      "psalms 16:6"
+     ],
+     "topic": "blessing",
+     "core": false
+    },
+    {
+     "id": "happy-043",
+     "refs": [
+      "ecclesiastes 9:7"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-044",
+     "refs": [
+      "psalms 4:7"
+     ],
+     "topic": "joy",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 4:8"
+      ],
+      "fr": [
+       "psalms 4:8"
+      ]
+     }
+    },
+    {
+     "id": "happy-045",
+     "refs": [
+      "psalms 13:6"
+     ],
+     "topic": "gratitude",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 13:7"
+      ]
+     }
+    },
+    {
+     "id": "happy-046",
+     "refs": [
+      "ii-corinthians 9:15"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "happy-047",
+     "refs": [
+      "psalms 92:1"
+     ],
+     "topic": "gratitude",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 92:2"
+      ],
+      "fr": [
+       "psalms 92:2"
+      ]
+     }
+    },
+    {
+     "id": "happy-048",
+     "refs": [
+      "psalms 116:12"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "happy-049",
+     "refs": [
+      "john 1:16"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "happy-050",
+     "refs": [
+      "ephesians 1:3"
+     ],
+     "topic": "blessing",
+     "core": false
+    },
+    {
+     "id": "happy-051",
+     "refs": [
+      "isaiah 40:31"
+     ],
+     "topic": "strength",
+     "core": true
+    },
+    {
+     "id": "happy-052",
+     "refs": [
+      "philippians 4:13"
+     ],
+     "topic": "strength",
+     "core": true
+    },
+    {
+     "id": "happy-053",
+     "refs": [
+      "nehemiah 8:10"
+     ],
+     "topic": "strength",
+     "core": true
+    },
+    {
+     "id": "happy-054",
+     "refs": [
+      "isaiah 60:1"
+     ],
+     "topic": "calling",
+     "core": false
+    },
+    {
+     "id": "happy-055",
+     "refs": [
+      "philippians 3:14"
+     ],
+     "topic": "calling",
+     "core": false
+    },
+    {
+     "id": "happy-056",
+     "refs": [
+      "isaiah 43:19"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "happy-057",
+     "refs": [
+      "ii-timothy 1:7"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "happy-058",
+     "refs": [
+      "joshua 1:9"
+     ],
+     "topic": "courage",
+     "core": false
+    },
+    {
+     "id": "happy-059",
+     "refs": [
+      "psalms 138:3"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "happy-060",
+     "refs": [
+      "acts 2:28"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-061",
+     "refs": [
+      "psalms 103:5"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "happy-062",
+     "refs": [
+      "colossians 3:23"
+     ],
+     "topic": "work",
+     "core": false
+    },
+    {
+     "id": "happy-063",
+     "refs": [
+      "i-corinthians 9:24"
+     ],
+     "topic": "calling",
+     "core": false
+    },
+    {
+     "id": "happy-064",
+     "refs": [
+      "i-corinthians 15:58"
+     ],
+     "topic": "work",
+     "core": false
+    },
+    {
+     "id": "happy-065",
+     "refs": [
+      "galatians 6:9"
+     ],
+     "topic": "encouragement",
+     "core": false
+    },
+    {
+     "id": "happy-066",
+     "refs": [
+      "ephesians 6:10"
+     ],
+     "topic": "strength",
+     "core": false
+    },
+    {
+     "id": "happy-067",
+     "refs": [
+      "ephesians 2:10"
+     ],
+     "topic": "calling",
+     "core": false
+    },
+    {
+     "id": "happy-068",
+     "refs": [
+      "john 10:10"
+     ],
+     "topic": "life",
+     "core": false
+    },
+    {
+     "id": "happy-069",
+     "refs": [
+      "ii-corinthians 5:17"
+     ],
+     "topic": "rebirth",
+     "core": false
+    },
+    {
+     "id": "happy-070",
+     "refs": [
+      "proverbs 17:22"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-071",
+     "refs": [
+      "colossians 3:17"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "happy-072",
+     "refs": [
+      "psalms 34:3"
+     ],
+     "topic": "praise",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 34:4"
+      ],
+      "fr": [
+       "psalms 34:4"
+      ]
+     }
+    },
+    {
+     "id": "happy-073",
+     "refs": [
+      "psalms 40:3"
+     ],
+     "topic": "singing",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 40:4"
+      ],
+      "fr": [
+       "psalms 40:4"
+      ]
+     }
+    },
+    {
+     "id": "happy-074",
+     "refs": [
+      "psalms 66:16"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "happy-075",
+     "refs": [
+      "i-chronicles 16:8",
+      "i-chronicles 16:9"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "happy-076",
+     "refs": [
+      "isaiah 12:5"
+     ],
+     "topic": "singing",
+     "core": false
+    },
+    {
+     "id": "happy-077",
+     "refs": [
+      "matthew 5:16"
+     ],
+     "topic": "calling",
+     "core": false
+    },
+    {
+     "id": "happy-078",
+     "refs": [
+      "romans 12:15"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-079",
+     "refs": [
+      "iii-john 1:4"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-080",
+     "refs": [
+      "philippians 1:3"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "happy-081",
+     "refs": [
+      "acts 4:20"
+     ],
+     "topic": "calling",
+     "core": false
+    },
+    {
+     "id": "happy-082",
+     "refs": [
+      "psalms 34:8"
+     ],
+     "topic": "blessing",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 34:9"
+      ],
+      "fr": [
+       "psalms 34:9"
+      ]
+     }
+    },
+    {
+     "id": "happy-083",
+     "refs": [
+      "luke 2:10"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-084",
+     "refs": [
+      "colossians 3:16"
+     ],
+     "topic": "singing",
+     "core": false
+    },
+    {
+     "id": "happy-085",
+     "refs": [
+      "psalms 89:1"
+     ],
+     "topic": "singing",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 89:2"
+      ],
+      "fr": [
+       "psalms 89:2"
+      ]
+     }
+    },
+    {
+     "id": "happy-086",
+     "refs": [
+      "john 15:11"
+     ],
+     "topic": "joy",
+     "core": true
+    },
+    {
+     "id": "happy-087",
+     "refs": [
+      "romans 15:13"
+     ],
+     "topic": "hope",
+     "core": true
+    },
+    {
+     "id": "happy-088",
+     "refs": [
+      "psalms 16:11"
+     ],
+     "topic": "joy",
+     "core": true
+    },
+    {
+     "id": "happy-089",
+     "refs": [
+      "romans 14:17"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-090",
+     "refs": [
+      "i-peter 1:8"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-091",
+     "refs": [
+      "isaiah 35:10"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-092",
+     "refs": [
+      "psalms 23:6"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "happy-093",
+     "refs": [
+      "psalms 90:14"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-094",
+     "refs": [
+      "jeremiah 15:16"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-095",
+     "refs": [
+      "psalms 119:111"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-096",
+     "refs": [
+      "galatians 5:22",
+      "galatians 5:23"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "happy-097",
+     "refs": [
+      "proverbs 16:20"
+     ],
+     "topic": "trust",
+     "core": false
+    },
+    {
+     "id": "happy-098",
+     "refs": [
+      "psalms 146:5"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "happy-099",
+     "refs": [
+      "psalms 36:9"
+     ],
+     "topic": "life",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 36:10"
+      ],
+      "fr": [
+       "psalms 36:10"
+      ]
+     }
+    },
+    {
+     "id": "happy-100",
+     "refs": [
+      "john 4:14"
+     ],
+     "topic": "eternal-life",
+     "core": false
+    }
+   ]
+  },
+  "blessed": {
+   "title": {
+    "en": "When you feel blessed",
+    "zh-Hans": "当你感到蒙福时",
+    "zh-Hant": "當你感到蒙福時",
+    "de": "Wenn du dich gesegnet fühlst",
+    "fr": "Quand tu te sens bénie",
+    "es": "Cuando te sientes bendecida",
+    "pt": "Quando você se sente abençoada"
+   },
+   "topics": [
+    "blessing",
+    "gratitude",
+    "praise",
+    "goodness",
+    "grace",
+    "generosity",
+    "love",
+    "worship"
+   ],
+   "verses": [
+    {
+     "id": "blessed-001",
+     "refs": [
+      "numbers 6:24",
+      "numbers 6:25",
+      "numbers 6:26"
+     ],
+     "topic": "blessing",
+     "core": true
+    },
+    {
+     "id": "blessed-002",
+     "refs": [
+      "psalms 103:1",
+      "psalms 103:2"
+     ],
+     "topic": "gratitude",
+     "core": true
+    },
+    {
+     "id": "blessed-003",
+     "refs": [
+      "psalms 145:15",
+      "psalms 145:16"
+     ],
+     "topic": "goodness",
+     "core": false
+    },
+    {
+     "id": "blessed-004",
+     "refs": [
+      "john 1:16"
+     ],
+     "topic": "grace",
+     "core": true
+    },
+    {
+     "id": "blessed-005",
+     "refs": [
+      "psalms 23:6"
+     ],
+     "topic": "goodness",
+     "core": true
+    },
+    {
+     "id": "blessed-006",
+     "refs": [
+      "psalms 100:4",
+      "psalms 100:5"
+     ],
+     "topic": "gratitude",
+     "core": true
+    },
+    {
+     "id": "blessed-007",
+     "refs": [
+      "i-thessalonians 5:16",
+      "i-thessalonians 5:17",
+      "i-thessalonians 5:18"
+     ],
+     "topic": "gratitude",
+     "core": true
+    },
+    {
+     "id": "blessed-008",
+     "refs": [
+      "james 1:17"
+     ],
+     "topic": "goodness",
+     "core": true
+    },
+    {
+     "id": "blessed-009",
+     "refs": [
+      "psalms 34:8"
+     ],
+     "topic": "goodness",
+     "core": true,
+     "local": {
+      "de": [
+       "psalms 34:9"
+      ],
+      "fr": [
+       "psalms 34:9"
+      ]
+     }
+    },
+    {
+     "id": "blessed-010",
+     "refs": [
+      "ephesians 1:3"
+     ],
+     "topic": "blessing",
+     "core": true
+    },
+    {
+     "id": "blessed-011",
+     "refs": [
+      "i-john 3:1"
+     ],
+     "topic": "love",
+     "core": true
+    },
+    {
+     "id": "blessed-012",
+     "refs": [
+      "jeremiah 31:3"
+     ],
+     "topic": "love",
+     "core": true
+    },
+    {
+     "id": "blessed-013",
+     "refs": [
+      "romans 15:13"
+     ],
+     "topic": "blessing",
+     "core": true
+    },
+    {
+     "id": "blessed-014",
+     "refs": [
+      "zephaniah 3:17"
+     ],
+     "topic": "love",
+     "core": true
+    },
+    {
+     "id": "blessed-015",
+     "refs": [
+      "ii-corinthians 9:15"
+     ],
+     "topic": "gratitude",
+     "core": true
+    },
+    {
+     "id": "blessed-016",
+     "refs": [
+      "psalms 136:1"
+     ],
+     "topic": "gratitude",
+     "core": true
+    },
+    {
+     "id": "blessed-017",
+     "refs": [
+      "psalms 126:3"
+     ],
+     "topic": "gratitude",
+     "core": true
+    },
+    {
+     "id": "blessed-018",
+     "refs": [
+      "ephesians 2:8",
+      "ephesians 2:9"
+     ],
+     "topic": "grace",
+     "core": true
+    },
+    {
+     "id": "blessed-019",
+     "refs": [
+      "psalms 16:11"
+     ],
+     "topic": "goodness",
+     "core": true
+    },
+    {
+     "id": "blessed-020",
+     "refs": [
+      "psalms 116:1",
+      "psalms 116:2"
+     ],
+     "topic": "gratitude",
+     "core": true
+    },
+    {
+     "id": "blessed-021",
+     "refs": [
+      "i-peter 3:9"
+     ],
+     "topic": "blessing",
+     "core": false
+    },
+    {
+     "id": "blessed-022",
+     "refs": [
+      "ii-peter 1:2"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "blessed-023",
+     "refs": [
+      "psalms 147:1"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "blessed-024",
+     "refs": [
+      "matthew 5:3"
+     ],
+     "topic": "blessing",
+     "core": false
+    },
+    {
+     "id": "blessed-025",
+     "refs": [
+      "matthew 5:8"
+     ],
+     "topic": "blessing",
+     "core": false
+    },
+    {
+     "id": "blessed-026",
+     "refs": [
+      "jeremiah 17:7"
+     ],
+     "topic": "blessing",
+     "core": false
+    },
+    {
+     "id": "blessed-027",
+     "refs": [
+      "psalms 67:1"
+     ],
+     "topic": "blessing",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 67:2"
+      ],
+      "fr": [
+       "psalms 67:2"
+      ]
+     }
+    },
+    {
+     "id": "blessed-028",
+     "refs": [
+      "psalms 134:3"
+     ],
+     "topic": "blessing",
+     "core": false
+    },
+    {
+     "id": "blessed-029",
+     "refs": [
+      "psalms 90:17"
+     ],
+     "topic": "blessing",
+     "core": false
+    },
+    {
+     "id": "blessed-030",
+     "refs": [
+      "i-thessalonians 3:12"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "blessed-031",
+     "refs": [
+      "philippians 1:9"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "blessed-032",
+     "refs": [
+      "jude 1:24",
+      "jude 1:25"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "blessed-033",
+     "refs": [
+      "ephesians 2:4",
+      "ephesians 2:5"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "blessed-034",
+     "refs": [
+      "titus 3:4",
+      "titus 3:5"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "blessed-035",
+     "refs": [
+      "i-peter 1:3"
+     ],
+     "topic": "blessing",
+     "core": false
+    },
+    {
+     "id": "blessed-036",
+     "refs": [
+      "isaiah 61:10"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "blessed-037",
+     "refs": [
+      "john 3:16"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "blessed-038",
+     "refs": [
+      "romans 5:8"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "blessed-039",
+     "refs": [
+      "i-timothy 1:14"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "blessed-040",
+     "refs": [
+      "ii-corinthians 5:17"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "blessed-041",
+     "refs": [
+      "micah 7:18"
+     ],
+     "topic": "mercy",
+     "core": false
+    },
+    {
+     "id": "blessed-042",
+     "refs": [
+      "psalms 32:1"
+     ],
+     "topic": "forgiveness",
+     "core": false
+    },
+    {
+     "id": "blessed-043",
+     "refs": [
+      "psalms 103:4"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "blessed-044",
+     "refs": [
+      "i-john 4:19"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "blessed-045",
+     "refs": [
+      "ii-timothy 1:9"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "blessed-046",
+     "refs": [
+      "psalms 107:8",
+      "psalms 107:9"
+     ],
+     "topic": "goodness",
+     "core": false
+    },
+    {
+     "id": "blessed-047",
+     "refs": [
+      "psalms 31:19"
+     ],
+     "topic": "goodness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 31:20"
+      ],
+      "fr": [
+       "psalms 31:20"
+      ]
+     }
+    },
+    {
+     "id": "blessed-048",
+     "refs": [
+      "psalms 145:8",
+      "psalms 145:9"
+     ],
+     "topic": "goodness",
+     "core": false
+    },
+    {
+     "id": "blessed-049",
+     "refs": [
+      "psalms 36:7"
+     ],
+     "topic": "love",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 36:8"
+      ],
+      "fr": [
+       "psalms 36:8"
+      ]
+     }
+    },
+    {
+     "id": "blessed-050",
+     "refs": [
+      "psalms 4:7"
+     ],
+     "topic": "goodness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 4:8"
+      ],
+      "fr": [
+       "psalms 4:8"
+      ]
+     }
+    },
+    {
+     "id": "blessed-051",
+     "refs": [
+      "psalms 73:28"
+     ],
+     "topic": "nearness",
+     "core": false
+    },
+    {
+     "id": "blessed-052",
+     "refs": [
+      "luke 1:50"
+     ],
+     "topic": "mercy",
+     "core": false
+    },
+    {
+     "id": "blessed-053",
+     "refs": [
+      "psalms 57:10"
+     ],
+     "topic": "goodness",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 57:11"
+      ],
+      "fr": [
+       "psalms 57:11"
+      ]
+     }
+    },
+    {
+     "id": "blessed-054",
+     "refs": [
+      "john 15:11"
+     ],
+     "topic": "joy",
+     "core": false
+    },
+    {
+     "id": "blessed-055",
+     "refs": [
+      "psalms 97:12"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "blessed-056",
+     "refs": [
+      "i-john 4:16"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "blessed-057",
+     "refs": [
+      "psalms 9:11"
+     ],
+     "topic": "praise",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 9:12"
+      ],
+      "fr": [
+       "psalms 9:12"
+      ]
+     }
+    },
+    {
+     "id": "blessed-058",
+     "refs": [
+      "lamentations 3:24"
+     ],
+     "topic": "hope",
+     "core": false
+    },
+    {
+     "id": "blessed-059",
+     "refs": [
+      "psalms 9:1"
+     ],
+     "topic": "praise",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 9:2"
+      ],
+      "fr": [
+       "psalms 9:2"
+      ]
+     }
+    },
+    {
+     "id": "blessed-060",
+     "refs": [
+      "psalms 92:1",
+      "psalms 92:2"
+     ],
+     "topic": "gratitude",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 92:2",
+       "psalms 92:3"
+      ],
+      "fr": [
+       "psalms 92:2",
+       "psalms 92:3"
+      ]
+     }
+    },
+    {
+     "id": "blessed-061",
+     "refs": [
+      "psalms 116:12"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "blessed-062",
+     "refs": [
+      "psalms 34:1"
+     ],
+     "topic": "praise",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 34:2"
+      ],
+      "fr": [
+       "psalms 34:2"
+      ]
+     }
+    },
+    {
+     "id": "blessed-063",
+     "refs": [
+      "psalms 63:3"
+     ],
+     "topic": "praise",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 63:4"
+      ],
+      "fr": [
+       "psalms 63:4"
+      ]
+     }
+    },
+    {
+     "id": "blessed-064",
+     "refs": [
+      "psalms 139:14"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "blessed-065",
+     "refs": [
+      "psalms 115:1"
+     ],
+     "topic": "worship",
+     "core": false
+    },
+    {
+     "id": "blessed-066",
+     "refs": [
+      "luke 1:46",
+      "luke 1:47"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "blessed-067",
+     "refs": [
+      "i-chronicles 29:13"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "blessed-068",
+     "refs": [
+      "colossians 3:15"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "blessed-069",
+     "refs": [
+      "ephesians 5:20"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "blessed-070",
+     "refs": [
+      "hebrews 13:15"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "blessed-071",
+     "refs": [
+      "revelation-of-john 4:11"
+     ],
+     "topic": "worship",
+     "core": false
+    },
+    {
+     "id": "blessed-072",
+     "refs": [
+      "romans 11:36"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "blessed-073",
+     "refs": [
+      "i-samuel 2:2"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "blessed-074",
+     "refs": [
+      "psalms 95:2"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "blessed-075",
+     "refs": [
+      "psalms 111:4"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "blessed-076",
+     "refs": [
+      "psalms 66:20"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "blessed-077",
+     "refs": [
+      "psalms 138:3"
+     ],
+     "topic": "prayer",
+     "core": false
+    },
+    {
+     "id": "blessed-078",
+     "refs": [
+      "romans 5:1",
+      "romans 5:2"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "blessed-079",
+     "refs": [
+      "titus 2:11"
+     ],
+     "topic": "grace",
+     "core": false
+    },
+    {
+     "id": "blessed-080",
+     "refs": [
+      "psalms 89:1"
+     ],
+     "topic": "praise",
+     "core": false,
+     "local": {
+      "de": [
+       "psalms 89:2"
+      ],
+      "fr": [
+       "psalms 89:2"
+      ]
+     }
+    },
+    {
+     "id": "blessed-081",
+     "refs": [
+      "i-chronicles 16:34"
+     ],
+     "topic": "gratitude",
+     "core": true
+    },
+    {
+     "id": "blessed-082",
+     "refs": [
+      "isaiah 12:5"
+     ],
+     "topic": "praise",
+     "core": false
+    },
+    {
+     "id": "blessed-083",
+     "refs": [
+      "job 10:12"
+     ],
+     "topic": "goodness",
+     "core": false
+    },
+    {
+     "id": "blessed-084",
+     "refs": [
+      "i-corinthians 1:4"
+     ],
+     "topic": "gratitude",
+     "core": false
+    },
+    {
+     "id": "blessed-085",
+     "refs": [
+      "romans 12:15"
+     ],
+     "topic": "compassion",
+     "core": false
+    },
+    {
+     "id": "blessed-086",
+     "refs": [
+      "galatians 6:10"
+     ],
+     "topic": "generosity",
+     "core": false
+    },
+    {
+     "id": "blessed-087",
+     "refs": [
+      "galatians 6:2"
+     ],
+     "topic": "compassion",
+     "core": false
+    },
+    {
+     "id": "blessed-088",
+     "refs": [
+      "ephesians 4:32"
+     ],
+     "topic": "gentleness",
+     "core": false
+    },
+    {
+     "id": "blessed-089",
+     "refs": [
+      "ephesians 2:10"
+     ],
+     "topic": "serving",
+     "core": false
+    },
+    {
+     "id": "blessed-090",
+     "refs": [
+      "matthew 5:16"
+     ],
+     "topic": "light",
+     "core": false
+    },
+    {
+     "id": "blessed-091",
+     "refs": [
+      "matthew 5:7"
+     ],
+     "topic": "mercy",
+     "core": false
+    },
+    {
+     "id": "blessed-092",
+     "refs": [
+      "luke 6:36"
+     ],
+     "topic": "mercy",
+     "core": false
+    },
+    {
+     "id": "blessed-093",
+     "refs": [
+      "i-peter 4:10"
+     ],
+     "topic": "generosity",
+     "core": false
+    },
+    {
+     "id": "blessed-094",
+     "refs": [
+      "i-john 3:18"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "blessed-095",
+     "refs": [
+      "i-john 4:11"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "blessed-096",
+     "refs": [
+      "john 13:34"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "blessed-097",
+     "refs": [
+      "ii-corinthians 1:3",
+      "ii-corinthians 1:4"
+     ],
+     "topic": "comforter",
+     "core": false
+    },
+    {
+     "id": "blessed-098",
+     "refs": [
+      "ii-thessalonians 3:13"
+     ],
+     "topic": "serving",
+     "core": false
+    },
+    {
+     "id": "blessed-099",
+     "refs": [
+      "luke 6:31"
+     ],
+     "topic": "love",
+     "core": false
+    },
+    {
+     "id": "blessed-100",
+     "refs": [
+      "philippians 1:3"
+     ],
+     "topic": "gratitude",
+     "core": false
+    }
+   ]
+  }
+ },
+ "lead": {
+  "es": {
+   "ephesians 5:1": [
+    "SED",
+    "Sed"
+   ],
+   "genesis 1:1": [
+    "EN",
+    "En"
+   ],
+   "hebrews 11:1": [
+    "ES",
+    "Es"
+   ],
+   "i-john 3:1": [
+    "MIRAD",
+    "Mirad"
+   ],
+   "isaiah 40:1": [
+    "CONSOLAOS",
+    "Consolaos"
+   ],
+   "isaiah 43:1": [
+    "Y AHORA",
+    "Y ahora"
+   ],
+   "isaiah 60:1": [
+    "LEVÁNTATE",
+    "Levántate"
+   ],
+   "isaiah 61:1": [
+    "EL",
+    "El"
+   ],
+   "john 14:1": [
+    "NO",
+    "No"
+   ],
+   "proverbs 15:1": [
+    "LA",
+    "La"
+   ],
+   "psalms 100:1": [
+    "Salmo de alabanza. CANTAD",
+    "Cantad"
+   ],
+   "psalms 102:1": [
+    "Oración del pobre, cuando estuviere angustiado, y delante de Jehová derramare su lamento. JEHOVÁ",
+    "Jehová"
+   ],
+   "psalms 103:1": [
+    "Salmo de David. BENDICE",
+    "Bendice"
+   ],
+   "psalms 115:1": [
+    "NO",
+    "No"
+   ],
+   "psalms 116:1": [
+    "AMO",
+    "Amo"
+   ],
+   "psalms 119:105": [
+    "NUN. ",
+    ""
+   ],
+   "psalms 120:1": [
+    "Cántico gradual. A JEHOVÁ",
+    "A Jehová"
+   ],
+   "psalms 121:1": [
+    "Cántico gradual. ALZARÉ",
+    "Alzaré"
+   ],
+   "psalms 125:1": [
+    "Cántico gradual. LOS",
+    "Los"
+   ],
+   "psalms 130:1": [
+    "Cántico gradual. DE",
+    "De"
+   ],
+   "psalms 136:1": [
+    "ALABAD",
+    "Alabad"
+   ],
+   "psalms 139:1": [
+    "Al Músico principal: Salmo de David. OH",
+    "Oh"
+   ],
+   "psalms 142:1": [
+    "Masquil de David: Oración que hizo cuando estaba en la cueva. CON",
+    "Con"
+   ],
+   "psalms 147:1": [
+    "ALABAD",
+    "Alabad"
+   ],
+   "psalms 16:1": [
+    "Michtham de David. GUÁRDAME",
+    "Guárdame"
+   ],
+   "psalms 19:1": [
+    "Al Músico principal: Salmo de David. LOS",
+    "Los"
+   ],
+   "psalms 23:1": [
+    "Salmo de David. JEHOVÁ",
+    "Jehová"
+   ],
+   "psalms 27:1": [
+    "Salmo de David. JEHOVÁ",
+    "Jehová"
+   ],
+   "psalms 32:1": [
+    "Salmo de David: Masquil. BIENAVENTURADO",
+    "Bienaventurado"
+   ],
+   "psalms 34:1": [
+    "Salmo de David, cuando mudó su semblante delante de Abimelech, y él lo echó, y fuése. BENDECIRÉ",
+    "Bendeciré"
+   ],
+   "psalms 40:1": [
+    "Al Músico principal: Salmo de David. RESIGNADAMENTE",
+    "Resignadamente"
+   ],
+   "psalms 42:1": [
+    "Al Músico principal: Masquil á los hijos de Coré. COMO",
+    "Como"
+   ],
+   "psalms 43:1": [
+    "JÚZGAME",
+    "Júzgame"
+   ],
+   "psalms 46:1": [
+    "Al Músico principal: de los hijos de Coré: Salmo sobre Alamoth. DIOS",
+    "Dios"
+   ],
+   "psalms 47:1": [
+    "Al Músico principal: de los hijos de Coré: Salmo. PUEBLOS",
+    "Pueblos"
+   ],
+   "psalms 57:1": [
+    "Al Músico principal: sobre No destruyas: Michtam de David, cuando huyó de delante de Saúl á la cueva. TEN",
+    "Ten"
+   ],
+   "psalms 61:1": [
+    "Al Músico principal: sobre Neginoth: Salmo de David. OYE",
+    "Oye"
+   ],
+   "psalms 62:1": [
+    "Al Músico principal: á Jeduthún: Salmo de David. EN",
+    "En"
+   ],
+   "psalms 63:1": [
+    "Salmo de David, estando en el desierto de Judá. DIOS",
+    "Dios"
+   ],
+   "psalms 67:1": [
+    "Al Músico principal: en Neginoth: Salmo: Cántico. DIOS",
+    "Dios"
+   ],
+   "psalms 89:1": [
+    "Masquil de Ethán Ezrahita. LAS",
+    "Las"
+   ],
+   "psalms 8:1": [
+    "Al Músico principal: sobre Gittith: Salmo de David. OH",
+    "Oh"
+   ],
+   "psalms 90:1": [
+    "Oración de Moisés varón de Dios. SEÑOR",
+    "Señor"
+   ],
+   "psalms 91:1": [
+    "EL",
+    "El"
+   ],
+   "psalms 92:1": [
+    "Salmo: Canción para el día del Sábado. BUENO",
+    "Bueno"
+   ],
+   "psalms 95:1": [
+    "VENID",
+    "Venid"
+   ],
+   "psalms 96:1": [
+    "CANTAD",
+    "Cantad"
+   ],
+   "psalms 9:1": [
+    "Al Músico principal: sobre Muth-labben: Salmo de David. TE",
+    "Te"
+   ],
+   "romans 5:1": [
+    "JUSTIFICADOS",
+    "Justificados"
+   ],
+   "romans 8:1": [
+    "AHORA",
+    "Ahora"
+   ]
+  },
+  "pt": {
+   "proverbs 31:25": [
+    "Aine. ",
+    ""
+   ]
+  },
+  "zh-Hans": {
+   "psalms 100:1": [
+    "（称谢诗。）",
+    ""
+   ],
+   "psalms 102:1": [
+    "（困苦人发昏的时候，在耶和华面前吐露苦情的祷告。）",
+    ""
+   ],
+   "psalms 103:1": [
+    "（大卫的诗。）",
+    ""
+   ],
+   "psalms 120:1": [
+    "（上行（或作登阶，下同）之诗。）",
+    ""
+   ],
+   "psalms 121:1": [
+    "（上行之诗。）",
+    ""
+   ],
+   "psalms 125:1": [
+    "（上行之诗。）",
+    ""
+   ],
+   "psalms 130:1": [
+    "（上行之诗。）",
+    ""
+   ],
+   "psalms 139:1": [
+    "（大卫的诗，交与伶长。）",
+    ""
+   ],
+   "psalms 142:1": [
+    "（大卫在洞里作的训诲诗，乃是祈祷。）",
+    ""
+   ],
+   "psalms 16:1": [
+    "（大卫的金诗。）",
+    ""
+   ],
+   "psalms 19:1": [
+    "（大卫的诗，交与伶长。）",
+    ""
+   ],
+   "psalms 23:1": [
+    "（大卫的诗。）",
+    ""
+   ],
+   "psalms 27:1": [
+    "（大卫的诗。）",
+    ""
+   ],
+   "psalms 32:1": [
+    "（大卫的训诲诗。）",
+    ""
+   ],
+   "psalms 34:1": [
+    "（大卫在亚比米勒面前装疯，被他赶出去，就作这诗。）",
+    ""
+   ],
+   "psalms 40:1": [
+    "（大卫的诗，交与伶长。）",
+    ""
+   ],
+   "psalms 42:1": [
+    "（可拉后裔的训诲诗，交与伶长。）",
+    ""
+   ],
+   "psalms 46:1": [
+    "（可拉后裔的诗歌，交与伶长。调用女音。）",
+    ""
+   ],
+   "psalms 47:1": [
+    "（可拉后裔的诗，交与伶长。）",
+    ""
+   ],
+   "psalms 57:1": [
+    "（大卫逃避扫罗，藏在洞里。那时，他作这金诗，交与伶长。调用休要毁坏。）",
+    ""
+   ],
+   "psalms 61:1": [
+    "（大卫的诗，交与伶长。用丝弦的乐器。）",
+    ""
+   ],
+   "psalms 62:1": [
+    "（大卫的诗，照耶杜顿的作法，交与伶长。）",
+    ""
+   ],
+   "psalms 63:1": [
+    "（大卫在犹大旷野的时候，作了这诗。）",
+    ""
+   ],
+   "psalms 67:1": [
+    "（一篇诗歌，交与伶长。用丝弦的乐器。）",
+    ""
+   ],
+   "psalms 89:1": [
+    "（以斯拉人以探的训诲诗。）",
+    ""
+   ],
+   "psalms 8:1": [
+    "（大卫的诗，交与伶长。用迦特乐器。）",
+    ""
+   ],
+   "psalms 90:1": [
+    "（神人摩西的祈祷）",
+    ""
+   ],
+   "psalms 92:1": [
+    "（安息日的诗歌。）",
+    ""
+   ],
+   "psalms 9:1": [
+    "（大卫的诗，交与伶长。调用慕拉便。）",
+    ""
+   ]
+  },
+  "zh-Hant": {
+   "psalms 100:1": [
+    "（稱謝詩。）",
+    ""
+   ],
+   "psalms 102:1": [
+    "（困苦人發昏的時候，在耶和華面前吐露苦情的禱告。）",
+    ""
+   ],
+   "psalms 103:1": [
+    "（大衛的詩。）",
+    ""
+   ],
+   "psalms 120:1": [
+    "（上行（或作登階，下同）之詩。）",
+    ""
+   ],
+   "psalms 121:1": [
+    "（上行之詩。）",
+    ""
+   ],
+   "psalms 125:1": [
+    "（上行之詩。）",
+    ""
+   ],
+   "psalms 130:1": [
+    "（上行之詩。）",
+    ""
+   ],
+   "psalms 139:1": [
+    "（大衛的詩，交與伶長。）",
+    ""
+   ],
+   "psalms 142:1": [
+    "（大衛在洞裡作的訓誨詩，乃是祈禱。）",
+    ""
+   ],
+   "psalms 16:1": [
+    "（大衛的金詩。）",
+    ""
+   ],
+   "psalms 19:1": [
+    "（大衛的詩，交與伶長。）",
+    ""
+   ],
+   "psalms 23:1": [
+    "（大衛的詩。）",
+    ""
+   ],
+   "psalms 27:1": [
+    "（大衛的詩。）",
+    ""
+   ],
+   "psalms 32:1": [
+    "（大衛的訓誨詩。）",
+    ""
+   ],
+   "psalms 34:1": [
+    "（大衛在亞比米勒面前裝瘋，被他趕出去，就作這詩。）",
+    ""
+   ],
+   "psalms 40:1": [
+    "（大衛的詩，交與伶長。）",
+    ""
+   ],
+   "psalms 42:1": [
+    "（可拉後裔的訓誨詩，交與伶長。）",
+    ""
+   ],
+   "psalms 46:1": [
+    "（可拉後裔的詩歌，交與伶長。調用女音。）",
+    ""
+   ],
+   "psalms 47:1": [
+    "（可拉後裔的詩，交與伶長。）",
+    ""
+   ],
+   "psalms 57:1": [
+    "（大衛逃避掃羅，藏在洞裡。那時，他作這金詩，交與伶長。調用休要毀壞。）",
+    ""
+   ],
+   "psalms 61:1": [
+    "（大衛的詩，交與伶長。用絲弦的樂器。）",
+    ""
+   ],
+   "psalms 62:1": [
+    "（大衛的詩，照耶杜頓的作法，交與伶長。）",
+    ""
+   ],
+   "psalms 63:1": [
+    "（大衛在猶大曠野的時候，作了這詩。）",
+    ""
+   ],
+   "psalms 67:1": [
+    "（一篇詩歌，交與伶長。用絲弦的樂器。）",
+    ""
+   ],
+   "psalms 89:1": [
+    "（以斯拉人以探的訓誨詩。）",
+    ""
+   ],
+   "psalms 8:1": [
+    "（大衛的詩，交與伶長。用迦特樂器。）",
+    ""
+   ],
+   "psalms 90:1": [
+    "（神人摩西的祈禱）",
+    ""
+   ],
+   "psalms 92:1": [
+    "（安息日的詩歌。）",
+    ""
+   ],
+   "psalms 9:1": [
+    "（大衛的詩，交與伶長。調用慕拉便。）",
+    ""
+   ]
+  },
+  "de": {
+   "psalms 100:1": [
+    "Ein Dankpsalm. ",
+    ""
+   ],
+   "psalms 103:1": [
+    "Ein Psalm Davids. ",
+    ""
+   ],
+   "psalms 120:1": [
+    "Ein Lied im höhern Chor. ",
+    ""
+   ],
+   "psalms 121:1": [
+    "Ein Lied im höhern Chor. ",
+    ""
+   ],
+   "psalms 125:1": [
+    "Ein Lied im höhern Chor. ",
+    ""
+   ],
+   "psalms 130:1": [
+    "Ein Lied im höhern Chor. ",
+    ""
+   ],
+   "psalms 139:1": [
+    "Ein Psalm Davids, vorzusingen. ",
+    ""
+   ],
+   "psalms 16:1": [
+    "Ein gülden Kleinod Davids. ",
+    ""
+   ],
+   "psalms 23:1": [
+    "Ein Psalm Davids. ",
+    ""
+   ],
+   "psalms 27:1": [
+    "Ein Psalm Davids. ",
+    ""
+   ],
+   "psalms 32:1": [
+    "Eine Unterweisung Davids. ",
+    ""
+   ],
+   "psalms 90:1": [
+    "Ein Gebet Mose's, des Mannes Gottes. ",
+    ""
+   ]
+  },
+  "fr": {
+   "psalms 100:1": [
+    "Psaume de louange. ",
+    ""
+   ],
+   "psalms 103:1": [
+    "De David. ",
+    ""
+   ],
+   "psalms 120:1": [
+    "Cantique des degrés. ",
+    ""
+   ],
+   "psalms 121:1": [
+    "Cantique des degrés. ",
+    ""
+   ],
+   "psalms 125:1": [
+    "Cantique des degrés. ",
+    ""
+   ],
+   "psalms 130:1": [
+    "Cantique des degrés. ",
+    ""
+   ],
+   "psalms 139:1": [
+    "Au chef des chantres. De David. Psaume. ",
+    ""
+   ],
+   "psalms 16:1": [
+    "Hymne de David. ",
+    ""
+   ],
+   "psalms 23:1": [
+    "Cantique de David. ",
+    ""
+   ],
+   "psalms 27:1": [
+    "De David. ",
+    ""
+   ],
+   "psalms 32:1": [
+    "De David. Cantique. ",
+    ""
+   ],
+   "psalms 90:1": [
+    "Prière de Moïse, homme de Dieu. ",
+    ""
+   ]
+  },
+  "pt-blivre": {
+   "psalms 100:1": [
+    "Salmo de louvor: ",
+    ""
+   ],
+   "psalms 102:1": [
+    "Oração do aflito, quando ele se viu desfalecido, e derramou sua súplica diante do SENHOR: ",
+    ""
+   ],
+   "psalms 103:1": [
+    "Salmo de Davi: ",
+    ""
+   ],
+   "psalms 119:105": [
+    "Nun:",
+    ""
+   ],
+   "psalms 120:1": [
+    "Cântico dos degraus: ",
+    ""
+   ],
+   "psalms 121:1": [
+    "Cântico dos degraus: ",
+    ""
+   ],
+   "psalms 130:1": [
+    "Cântico dos degraus: ",
+    ""
+   ],
+   "psalms 139:1": [
+    "Salmo de Davi, para o regente: ",
+    ""
+   ],
+   "psalms 142:1": [
+    "Instrução de Davi; oração quando ele estava na caverna: ",
+    ""
+   ],
+   "psalms 16:1": [
+    "Cântico de Davi: ",
+    ""
+   ],
+   "psalms 19:1": [
+    "Salmo de Davi, para o regente: ",
+    ""
+   ],
+   "psalms 23:1": [
+    "Salmo de Davi: ",
+    ""
+   ],
+   "psalms 27:1": [
+    "Salmo de Davi: ",
+    ""
+   ],
+   "psalms 32:1": [
+    "Instrução de Davi: ",
+    ""
+   ],
+   "psalms 34:1": [
+    "Salmo de Davi, quando ele mudou seu comportamento perante Abimeleque, que o expulsou, e ele foi embora: ",
+    ""
+   ],
+   "psalms 40:1": [
+    "Salmo de Davi, para o regente: ",
+    ""
+   ],
+   "psalms 42:1": [
+    "Salmo de instrução para o regente; dos filhos de Coré: ",
+    ""
+   ],
+   "psalms 46:1": [
+    "Cântico sobre “Alamote”; para o regente, dos filhos de Coré: ",
+    ""
+   ],
+   "psalms 47:1": [
+    "Salmo para o regente, dos filhos de Coré: ",
+    ""
+   ],
+   "psalms 57:1": [
+    "Salmo “Mictão” para o regente, conforme “Altachete”; de Davi, quando fugia de diante de Saul, na caverna: ",
+    ""
+   ],
+   "psalms 61:1": [
+    "Salmo de Davi, para o regente, com instrumento de cordas: ",
+    ""
+   ],
+   "psalms 62:1": [
+    "Salmo de Davi para o regente, conforme “Jedutum”: ",
+    ""
+   ],
+   "psalms 63:1": [
+    "Salmo de Davi, quando ele estava no deserto de Judá: ",
+    ""
+   ],
+   "psalms 67:1": [
+    "Salmo e cântico, para o regente, com instrumento de cordas: ",
+    ""
+   ],
+   "psalms 89:1": [
+    "Instrução de Etã Ezraíta: ",
+    ""
+   ],
+   "psalms 8:1": [
+    "Salmo de Davi para o regente, com “Gitite”: ",
+    ""
+   ],
+   "psalms 90:1": [
+    "Oração de Moisés, homem de Deus: ",
+    ""
+   ],
+   "psalms 92:1": [
+    "Salmo e cântico para o dia do Sábado: ",
+    ""
+   ],
+   "psalms 9:1": [
+    "Salmo de Davi, para o regente, em “Mute-Laben”: ",
+    ""
+   ]
+  }
+ }
+}

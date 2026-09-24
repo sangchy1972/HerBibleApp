@@ -427,6 +427,47 @@ Files: `components/mood/MoodInputCard` (the 3×3 clay grid + note + Save),
 - `DayDetailSheet` shows the clay face too (`MoodFace` 96) — `MoodEmoji`'s
   SVG faces remain only in the calendar cells / slider.
 
+### Mood verses — a deck of 100 per mood (2026-09-24)
+
+`docs/handoff-mood-verses-engineering.md` is the writers' contract. Files:
+`data/mood-verses.json` (the pool: 9 moods × 100 coordinates, KJV numbering,
+`local` overrides for Luther/Segond Psalms, `lead` title fixes, seven-language
+titles + subtitle), `scripts/build_mood_verses.mjs` → `constants/moodVersesData`
+(bundled, ~115 KB; the script resolves all 900 × 11 texts against the local
+corpus checkout and refuses to emit if any is missing or still opens with a
+Psalm title), `services/moodVerseText` (§3 text rules, pure), `services/
+moodVerses` (decks + draw + warm-up), `__tests__/moodVerses.test.ts`.
+- **The card**: `MoodCheckInSheet`'s VerseStep draws `drawMoodVerse(mood,
+  edition)` once per mount — the edition is the one she READS
+  (`useTranslation().current`), the text comes from the corpus through the
+  reader's own chapter cache (`fetchChapter`), the reference follows the
+  edition's language and numbering ("Psalm 46:11" for Luther), and the
+  heading is the pool's per-mood title (feminine forms in es/fr/pt on purpose)
+  under the subtitle eyebrow. The old `mood.verseHeading` template is gone —
+  a masculine adjective in three languages was the reason.
+- **Decks**: `moodDeck:v1:<mood>` = `{order, pos, lastId, gen}`; gen 0 leads
+  with the ~20 `core` verses; a re-deal never opens with the card she just
+  saw; the deck advances only when a text is actually in hand, a chapter that
+  will not load is skipped (it returns next deal), and after three misses or
+  6 s the bundled -001 verse shows without moving the deck (`deckPos -1`,
+  `fallback: true` in analytics). Ids are language-independent, so an edition
+  switch never reshuffles; a pool re-cut that drops ids re-deals at the same
+  generation. Nothing syncs to the cloud — the deck is device state.
+- **Warm-up**: PrefetchManager wave F (4.6 s) pulls the next two cards of
+  every mood for her edition (≤ 18 chapter reads, cache hits after day one,
+  stops after three straight failures); each draw also warms the following
+  card. So the verse types in on time even on a slow morning.
+- **"Go deeper: <topic>"** under the card → `TopicGuide` for the card's
+  topic (every pool topic is in the Topics index — the test pins it), then the
+  sheet dismisses. Events: `mood_verse_view {mood, verse_id, version,
+  deck_pos, fallback}`, `mood_verse_topic_click {mood, verse_id, topic}`.
+- **Re-cut**: drop the new pool at `data/mood-verses.json`, run the script,
+  run the tests. Bump `v` in the pool (→ `MOOD_VERSES_VERSION`) only when ids
+  change meaning; the deck key carries it.
+- Corpus typos the writers found and worked around (not fixed in the corpus):
+  Almeida Isaiah 33:2 / 25:1 "ç Senhor"; Luther Job 19:25 / John 14:16 editor
+  notes; Luther Ecclesiastes 5:12 "Schaf" for "Schlaf".
+
 ## 5. Ads
 
 **Files** — `src/services/ads.ts` (iOS + shared show path), `usInterstitial.ts` (iOS US

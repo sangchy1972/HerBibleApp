@@ -12,6 +12,8 @@ import { useQuiz } from '../state/QuizContext';
 import { puzzleView } from '../state/quizProgress';
 import { useStories } from '../state/StoriesContext';
 import { prefetchStory } from '../services/storiesService';
+import { warmMoodVerses } from '../services/moodVerses';
+import { useTranslation } from '../state/TranslationsContext';
 import { QUIZ_ART_COUNT, LAST_ART_TILES, FIRST_ART_ID, artworkAt, } from '../constants/quizArt';
 
 // Quietly warms the content the user is bound to reach soon (prayer-flow
@@ -56,6 +58,10 @@ const TOPICS_ALL_DEFER_MS = 12_000;
 // WAVE E ("Her Story", dev-guide §11d) — the current story's article and
 // photo, and the next one's on the eve of its opening; foreground only.
 const STORIES_DEFER_MS = 5000;
+// WAVE F (mood verses, dev-guide §4) — the next two cards of every mood's deck
+// for the edition she reads: ≤18 chapter reads, cache hits after day one,
+// so the verse behind "How are you feeling today?" types in at once.
+const MOOD_VERSES_DEFER_MS = 4600;
 
 export default function PrefetchManager({ appReady }: { appReady: boolean }) {
   const { lang } = useUILanguage();
@@ -180,6 +186,19 @@ export default function PrefetchManager({ appReady }: { appReady: boolean }) {
     }, STORIES_DEFER_MS);
     return () => clearTimeout(t);
   }, [appReady, backgroundsLoaded, lang, stories.ready, currentId, nextEve]);
+
+  // ── WAVE F: the next mood-verse cards ──────────────────────────────────────
+  const { current: translation } = useTranslation();
+  const moodWarmDone = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!appReady || !backgroundsLoaded || moodWarmDone.current.has(translation.id)) return;
+    const t = setTimeout(() => {
+      if (AppState.currentState !== 'active') return;
+      moodWarmDone.current.add(translation.id);
+      void warmMoodVerses(translation);
+    }, MOOD_VERSES_DEFER_MS);
+    return () => clearTimeout(t);
+  }, [appReady, backgroundsLoaded, translation]);
 
   return null;
 }

@@ -46,9 +46,10 @@ export default function TodayMoodCard({ ymd, onOpenDetail }: { ymd: string; onOp
   }
 
   // Entries migrated from the noteless v1 store carry at = 0 — no time then.
-  const time = entry.at > 0
-    ? new Date(entry.at).toLocaleTimeString(localeFor(lang), { hour: 'numeric', minute: '2-digit' })
-    : '';
+  let time = '';
+  if (entry.at > 0) {
+    try { time = new Date(entry.at).toLocaleTimeString(localeFor(lang), { hour: 'numeric', minute: '2-digit' }); } catch { time = ''; }
+  }
   return (
     <TouchableOpacity
       style={styles.card}

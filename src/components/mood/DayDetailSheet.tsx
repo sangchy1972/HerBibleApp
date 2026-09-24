@@ -51,6 +51,8 @@ export default function DayDetailSheet({ dateKey, onClose }: { dateKey: string; 
   const backdropO = useSharedValue(0);
   const sheetTY = useSharedValue(SCREEN_H);
   const [closing, setClosing] = useState(false);
+  const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (exitTimer.current) clearTimeout(exitTimer.current); }, []);
   useEffect(() => {
     backdropO.value = withTiming(1, { duration: 200 });
     sheetTY.value = withTiming(0, { duration: 380, easing: Easing.out(Easing.cubic) });
@@ -72,7 +74,10 @@ export default function DayDetailSheet({ dateKey, onClose }: { dateKey: string; 
     // hit-testable on Android), so the next tap anywhere was eaten — and
     // useSheetSurface(true) kept holding the prompt surface the whole time.
     // MoodCheckInSheet, its sibling, has had both this and the `closing` gate.
-    setTimeout(onClose, 700);
+    // Kept in a ref and cleared on unmount: a stale one used to fire into the
+    // NEXT sheet opened within 700 ms and close it mid-rise (review 2026-09-24).
+    if (exitTimer.current) clearTimeout(exitTimer.current);
+    exitTimer.current = setTimeout(onClose, 700);
   };
 
   const [y, m, d] = dateKey.split('-').map(Number);

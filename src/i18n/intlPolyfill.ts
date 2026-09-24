@@ -25,6 +25,8 @@
 // before `registerRootComponent(App)` so even the first paint has the
 // polyfill in place.
 
+// FIRST: capture the device zone before the polyfill can shadow native Intl.
+import { NATIVE_TIME_ZONE } from './nativeTimeZone';
 import '@formatjs/intl-getcanonicallocales/polyfill';
 import '@formatjs/intl-locale/polyfill';
 import '@formatjs/intl-datetimeformat/polyfill';
@@ -45,3 +47,13 @@ import '@formatjs/intl-datetimeformat/locale-data/fr';
 import '@formatjs/intl-datetimeformat/locale-data/pt';
 import '@formatjs/intl-datetimeformat/locale-data/zh';
 import '@formatjs/intl-datetimeformat/locale-data/zh-Hant';
+
+// The polyfill formats in UTC unless told otherwise (`__defaultTimeZone`),
+// and it also replaces Date#toLocaleTimeString — so without this every
+// clock time on Android was off by the zone offset. Only the polyfilled
+// constructor has the setter (native Intl on iOS does not need it); an
+// unknown zone name throws inside and is simply ignored.
+try {
+  const DTF = Intl.DateTimeFormat as unknown as { __setDefaultTimeZone?: (tz: string) => void };
+  if (NATIVE_TIME_ZONE && typeof DTF.__setDefaultTimeZone === 'function') DTF.__setDefaultTimeZone(NATIVE_TIME_ZONE);
+} catch { /* keep UTC rather than crash the entry file */ }

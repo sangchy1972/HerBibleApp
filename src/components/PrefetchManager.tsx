@@ -13,6 +13,8 @@ import { puzzleView } from '../state/quizProgress';
 import { useStories } from '../state/StoriesContext';
 import { prefetchStory } from '../services/storiesService';
 import { warmMoodVerses } from '../services/moodVerses';
+import { purgeStaleBibleCache } from '../services/bibleService';
+import { logEvent } from '../services/firebase';
 import { useTranslation } from '../state/TranslationsContext';
 import { isLaunchOverlayUp } from '../state/promptSurface';
 import { QUIZ_ART_COUNT, LAST_ART_TILES, FIRST_ART_ID, artworkAt, } from '../constants/quizArt';
@@ -65,6 +67,12 @@ const STORIES_DEFER_MS = 5000;
 // 7 s: after the puzzle art (2.6 s), the featured topic pages (3.4 s) and the
 // story (5 s) have had the radio, before the 4 MB topics sweep at 12 s.
 const MOOD_VERSES_DEFER_MS = 7000;
+// WAVE G (Bible cache sweep, dev-guide §12) — rows keyed under a superseded
+// CORPUS_COMMIT tag: every bump re-keyed bible:ch/idx/dl/commentary and left
+// the old rows behind (5–8 MB per downloaded edition, forever, and bible:ch is
+// outside storageBudget's self-heal on purpose). Disk only, once per process;
+// a beat after the topics sweep at 12 s has queued its first fetches.
+const BIBLE_PURGE_DEFER_MS = 13_000;
 
 export default function PrefetchManager({ appReady }: { appReady: boolean }) {
   const { lang } = useUILanguage();
@@ -213,6 +221,28 @@ export default function PrefetchManager({ appReady }: { appReady: boolean }) {
     const sub = AppState.addEventListener('change', s => { if (s === 'active') arm(); });
     return () => { if (timer) clearTimeout(timer); sub.remove(); };
   }, [appReady, backgroundsLoaded, translation]);
+
+  // ── WAVE G: sweep the Bible cache of superseded corpus tags ────────────────
+  // Gated like Wave F: foreground only, never under the launch overlay (the
+  // first-open ad gate can hold it up to 12 s), re-armed by the next foreground.
+  const purgeDone = useRef(false);
+  useEffect(() => {
+    if (!appReady || !backgroundsLoaded || purgeDone.current) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const arm = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (purgeDone.current || AppState.currentState !== 'active' || isLaunchOverlayUp()) return;
+        purgeDone.current = true;
+        purgeStaleBibleCache()
+          .then(rows => { if (rows > 0) logEvent('bible_cache_purged', { rows }); })
+          .catch(() => {});
+      }, BIBLE_PURGE_DEFER_MS);
+    };
+    arm();
+    const sub = AppState.addEventListener('change', s => { if (s === 'active') arm(); });
+    return () => { if (timer) clearTimeout(timer); sub.remove(); };
+  }, [appReady, backgroundsLoaded]);
 
   return null;
 }

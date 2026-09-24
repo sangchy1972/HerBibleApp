@@ -100,8 +100,11 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
     <View style={[styles.block, { paddingBottom: insets.bottom + 24 }]}>
       <Text style={styles.sectionTitle}>{t('topic.related')}</Text>
       <View style={styles.chips}>
+        {/* isFocused() flips false synchronously on the first dispatch, so a
+            double tap pushes one topic, not two identical screens, and asks
+            for one ad (review 2026-09-24). */}
         {page.related.map(r => (
-          <TouchableOpacity key={r} onPress={() => { navigation.push('TopicGuide', { id: r }); showInterstitialAfterNavigation('topic_page'); }} activeOpacity={0.8} style={styles.chip}>
+          <TouchableOpacity key={r} onPress={() => { if (!navigation.isFocused()) return; navigation.push('TopicGuide', { id: r }); showInterstitialAfterNavigation('topic_page'); }} activeOpacity={0.8} style={styles.chip}>
             <Text style={styles.chipText} numberOfLines={1}>{topicName(r, lang)}</Text>
           </TouchableOpacity>
         ))}

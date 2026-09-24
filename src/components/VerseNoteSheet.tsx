@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  KeyboardAvoidingView, Keyboard, Platform, Alert,
+  KeyboardAvoidingView, Keyboard, Platform, Alert, BackHandler,
 } from 'react-native';
 import { useSheetSurface } from '../state/promptSurface';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -75,6 +75,19 @@ export default function VerseNoteSheet({ verseRef, verseText, existingNote, onCl
       ],
     );
   };
+
+  // Android BACK is a dismiss request for THIS sheet. Without a handler it
+  // reached NoteDetailSheet's (Profile → note card → Edit): the card underneath
+  // closed and the editor stayed up, orphaned. Ref-held so the subscription is
+  // made once; this sheet mounts after the card, so it is asked first and
+  // wins. Inside an RN <Modal> (PlanDayWalk) the Modal owns the key and this
+  // never fires (review 2026-09-24).
+  const attemptDismissRef = useRef(attemptDismiss);
+  attemptDismissRef.current = attemptDismiss;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { attemptDismissRef.current(); return true; });
+    return () => sub.remove();
+  }, []);
 
   // Swipe-down → attemptDismiss. Animate the sheet with the gesture so it
   // feels physical, then snap back / hand off based on threshold.

@@ -4,7 +4,7 @@ import { importAvatar, migrateStoredAvatar, resolveAvatarUri, clearAvatarFiles }
 import { onAuthChanged, googleSignIn, facebookSignIn, appleFirebaseSignIn, firebaseSignOut, deleteAccount as fbDeleteAccount, sendEmailSignInLink, completeEmailSignIn, type AuthUser } from '../services/firebaseAuth';
 import { setAnalyticsUser, logEvent, setUserProps } from '../services/firebase';
 import { syncEmailProfileDevice } from '../services/emailProfile';
-import { deleteCloudBackup } from '../services/cloudBackup';
+import { backupNow, deleteCloudBackup } from '../services/cloudBackup';
 
 export interface User {
   uid?: string;          // Firebase UID when signed in via Firebase (Google); undefined for legacy local sign-ins
@@ -53,6 +53,11 @@ const LOCAL_USER_KEY = 'auth:user';
 // FILE NAME under Documents/avatar/ (services/avatarStore), never the picker's
 // absolute cache path — that path dies on cache purges and on every update.
 const PHOTO_OVERRIDE_KEY = 'auth:photo-override';
+// How long a sign-out waits for the last backup upload before the auth user
+// goes away. Online a Firestore write lands well inside it; offline the wait
+// only delays the sign-out (backupNow's own cap is 20 s, too long for a tap
+// that should visibly do something).
+const SIGN_OUT_FLUSH_MS = 3000;
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<AuthUser | null>(null);
@@ -172,7 +177,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [recordSignInEvent]);
 
   const signOut = useCallback(() => {
-    firebaseSignOut().catch(() => {});
+    // Her last session goes to HER cloud document before the auth user changes:
+    // backupNow uploads to whichever uid is current when it runs, and after
+    // firebaseSignOut that is nobody — the next sign-in on this phone would
+    // then MERGE this session into that account's document at restore. The
+    // merge itself on an account switch is the owner's open decision (see
+    // cloudBackup.initCloudBackup); this only makes sure the switch starts
+    // from a complete copy. The Profile alert calls this synchronously, hence
+    // the chain rather than an await; bounded, and nothing in it can throw
+    // (review 2026-09-24).
+    Promise.race([backupNow(true).catch(() => {}), new Promise<void>(r => setTimeout(r, SIGN_OUT_FLUSH_MS))])
+      .then(() => firebaseSignOut())
+      .catch(() => {});
     setLocalUser(null);
     AsyncStorage.removeItem(LOCAL_USER_KEY).catch(() => {});
     setAnalyticsUser(null);

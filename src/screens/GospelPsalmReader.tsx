@@ -15,6 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ROSE, LAV, TXT, TXTSUB, P, FONTS, BTN_RADIUS, CARD_RADIUS } from '../constants/theme';
 import { gpGospelHeroUrl, gpPsalmHeroUrl } from '../constants/gpHeroImages';
 import { useGospelsPsalms, type Slot } from '../state/GospelsPsalmsContext';
+import { useAudioMini } from '../state/AudioMiniContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { useTranslation } from '../state/TranslationsContext';
 import { fetchChapter, type Verse } from '../services/bibleService';
@@ -76,6 +77,16 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
   const [copied, setCopied] = useState(false);
   const [retry, setRetry] = useState(0);   // bump to re-run the fetch after a failure
 
+  // End any Bible chapter narration still playing before the ambient music
+  // starts: the app-wide MIX audio mode lets both play, and a chapter read
+  // aloud under the reader's music is never right — PrayerFlow does the same
+  // on its mount (review 2026-09-24).
+  const { stopNarration } = useAudioMini();
+  useEffect(() => {
+    stopNarration();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Background music — ambient (NOT the spoken narration). Per user, this must
   // sound DIFFERENT from the Verse-card music (which plays this slot's track),
   // so we deliberately pull the OPPOSITE slot's track. Auto-plays on enter.
@@ -112,6 +123,14 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
     let cancelled = false;
     setSections(null);
     setFailed(false);
+    // A passage swap (the midnight tick moves `today`, the round reset) re-locks
+    // Amen: the ScrollView remounts with the new text, but the unlock and the
+    // measurements it was derived from belonged to the reading she had already
+    // finished — one tap credited the next day unread (review 2026-09-24).
+    // Both refs go too, so a short passage re-measures from zero.
+    setAtBottom(false);
+    scrollLayoutH.current = 0;
+    contentH.current = 0;
     (async () => {
       try {
         const psalmBook = localizeBookName(translation.code, 'psalms', 'Psalms');

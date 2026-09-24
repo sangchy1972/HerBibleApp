@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Text, type StyleProp, type TextStyle, type ImageStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ROSE, ROSE_LIGHT } from '../../constants/theme';
 
 // The profile photo bubble shared by the home header and the Profile hero:
 // the photo when it loads, the rose gradient with her initial otherwise —
@@ -18,7 +19,7 @@ export default function AvatarImage({ uri, initials, style, textStyle }: {
     return <Image source={{ uri }} style={style} onError={() => setBroken(true)} />;
   }
   return (
-    <LinearGradient colors={['#F9A8C9', '#E63F69']} style={style}>
+    <LinearGradient colors={[ROSE_LIGHT, ROSE]} style={style}>
       <Text style={textStyle}>{initials}</Text>
     </LinearGradient>
   );

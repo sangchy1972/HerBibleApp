@@ -181,6 +181,7 @@ function ScrollWheel<T>({ values, value, onChange, format }: {
 
 function TimePickerSheet({ slot, onConfirm, onClose }: { slot: 'morning' | 'night'; onConfirm: (hour: number, minute: number) => void; onClose: () => void }) {
   const t = useT();
+  const insets = useSafeAreaInsets();
   const night = slot === 'night';
   const [hour, setHour] = useState<number>(8);
   const [minute, setMinute] = useState<number>(0);
@@ -202,7 +203,7 @@ function TimePickerSheet({ slot, onConfirm, onClose }: { slot: 'morning' | 'nigh
   };
 
   return (
-    <View style={styles.sheet}>
+    <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) + 34 }]}>
       <View style={styles.sheetHandle} />
       <Text style={styles.sheetTitle}>{t('prayerFlow.time.title')}</Text>
       <View style={styles.wheelRow}>
@@ -1453,7 +1454,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       )}
 
       {!amened && (
-        <View style={styles.progressDots}>
+        <View style={[styles.progressDots, { bottom: insets.bottom + 37 }]}>
           {Array.from({ length: pageCount }).map((_, i) => (
             <PageDot key={i} isActive={i === page} isPast={i < page} />
           ))}
@@ -2265,7 +2266,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 26,
-    paddingBottom: 46,
+    paddingBottom: 46,   // the time picker overrides this inline with the bottom inset
   },
   habitSheet: {
     paddingTop: 75,

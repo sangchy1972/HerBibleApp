@@ -100,6 +100,34 @@ same repo. Touch only the files you are changing. Commits auto-sync to GitHub; a
   drag handle alone is a regression.
 - Set the sheet's translate shared value to off-screen **before** mounting, then
   animate to 0 — otherwise the first frame flashes the sheet at its final position.
+- **The bottom band is not yours (2026-09-24).** `edgeToEdgeEnabled: true`
+  means the Android navigation bar (48 dp in 3-button mode, ~24 dp gesture) is
+  drawn OVER the bottom of every window and eats touches there; iOS has the
+  34 pt home indicator. Every control that can rest within ~60 pt of the
+  window bottom pads by `useSafeAreaInsets().bottom`: sticky footers
+  `Math.max(insets.bottom, 12) + N`, scroll tails `insets.bottom + N`, a
+  bottom sheet `paddingBottom: insets.bottom + N` inline on the sheet (the
+  `useSheetPan`/`SheetBackdrop` helper does NOT pad). This applies inside RN
+  `<Modal>`s too: under the edge-to-edge feature flag React Native forces
+  `statusBarTranslucent` and `navigationBarTranslucent` on every Modal
+  (`ReactModalHostView.kt`), so a Modal window is as edge-to-edge as the
+  main one. Only the four tab screens are exempt — the custom `TabBar` pads
+  `Math.max(insets.bottom, 11)` and keeps its layout box even while slid
+  away — and ONLY for content rendered inline in them: the same sheet wrapped
+  in a Modal or mounted at the app root is on the raw window again
+  (`MakeupPrayerSheet`, `LoginPromptHost`'s `SignInSheet`). A literal
+  `paddingBottom: 36` in a `styles.sheet` block with no `insets` in the file
+  is the fingerprint of the bug — the owner saw "half a button" on eleven
+  such sheets/overlays (2026-09-24 sweep: SignInSheet, LanguageBibleSheet,
+  OverlayCardsSheet, StoryDoneSheet, MakeupPrayerSheet, LexiconSheet,
+  ChapterDoneCelebration, PermissionCoachOverlay, the RemoveAds and
+  onboarding trial sheets, PrayerFlow's local time picker) plus the four
+  centred nudge cards, two scroll tails (Settings, MoodDashboard), the puzzle
+  painting detail and PrayerFlow's page dots. A sheet with a FIXED height
+  grows by the inset (`height: H + inset`) — paying it out of the height
+  pushes the last child, the CTA, under the bar instead. A sheet rendered
+  inline in a tab screen takes an `inTab` prop and skips the inset
+  (`SignInSheet` in Profile), because the tab bar already carries it.
 - **Confirmation toasts** (Saved / Copied / Removed) use
   `components/shared/SavedToast` — `useToast()` + `<SavedToast text bottom />`
   mounted LAST in the screen root, `pointerEvents="none"`, shared-value fade.
@@ -467,6 +495,8 @@ moodVerses` (decks + draw + warm-up), `__tests__/moodVerses.test.ts`.
   topic (every pool topic is in the Topics index — the test pins it), then the
   sheet dismisses. Events: `mood_verse_view {mood, verse_id, version,
   deck_pos, fallback}`, `mood_verse_topic_click {mood, verse_id, topic}`.
+- **Continue → interstitial** (`mood_verse`, §5 Triggers): 400 ms after the
+  tap, the done step already rendering underneath; not on "Go deeper".
 - **Re-cut**: drop the new pool at `data/mood-verses.json`, run the script,
   run the tests. Bump `v` in the pool (→ `MOOD_VERSES_VERSION`) only when ids
   change meaning; the deck key carries it.
@@ -510,6 +540,7 @@ Next-Gen" emails are marketing aimed at native Android apps, not at us.
 | `first_open_loading` | **first-open loading-ad gate** (owner 2026-08-22, `services/firstOpenAdGate.ts`, 10 unit tests): a brand-new user's LoadingOverlay HOLDS until the GMA SDK initialized and the first-open interstitial resolved — goal: one ad DURING loading. Shows through `maybeShowOnboardingInterstitial` (same once-latch as the onboarding flow — never double-fires; the flow's own step-transition attempts stay as catch-up). Exits: fill→shown→ad-close; real no-fill→**3s grace** (a late fill inside it still shows); NETWORK error→a house-styled centered dialog (white card, Try-again rose pill — the button re-kicks the iOS unit; automatic retries continue) and an unbounded hold (the engine retries forever; the iOS onboarding unit's 3× retry cap is LIFTED while the gate is active — swarm: capped retries made iOS a dead end); 12s silent watchdog for a stalled init/ATT. The overlay's 11s cap is suspended while the gate holds; the hot-start decision defers to an active gate (back-to-back double-interstitial race); a purchaser hydrating late releases on the next 400ms poll; the Android 6s init-deferral exemption widened from install-day to **onboarding-incomplete**. Progress bar persists into stage 2 (bottom) with "This process may contain ads." ⚠️ Play policy: an interstitial over the app's own loading screen sits near AdMob's ads-at-launch guidance — owner-decided risk, same family as `app_open`; do not re-open. |
 | `app_open` | hot start after ≥ 15 s backgrounded, **every user from day 0** (owner 2026-08-08). `suppressNextHotStart()` exempts the store-review excursion for 10 min — and, since 2026-08-17, **any notification/widget tap that routes into PrayerFlow** (`suppressHotStartIfPrayer` in DeepLinkHandler, all three arrival paths): she answered our own reminder to pray, so the ad waits for the `prayer_end` PrayerFlow already fires on completion. To make that suppression win the warm-tap race ('active' fires before the notification listeners deliver), the decision now runs **600 ms after 'active'** (`HOTSTART_DECISION_DELAY_MS`; timer cancelled on re-backgrounding, suppress flag consumed at decision time, foreground re-checked at fire time). Overlay-card entries have their own veto (`overlayEntry`, native tap stamp). **A backgrounding caused by our own interstitial never counts** (fix 2026-08-14): on Android showing an ad backgrounds the app and closing it foregrounds it, so a ≥30s creative chained `app_open` off every ad close — "three ads in a row after night prayer". The cause is stamped at 'background' time (`bgCausedByAd`), because at 'active' time CLOSED has already cleared the visibility flag. Rule is the pure `shouldFireHotStart()`, 5 tests **≥ 15 min away → the launch replay owns it** (owner 2026-09-16, `services/launchReplay`): the return remounts `LoadingOverlay` in `mode='resume'` and the same `app_open` is shown ON its verse scene through `requestReplayAd()`; `decideHotStart` hands the episode over instead of firing — one return, one ad. See *The ≥15-min return replays the launch screen* below |
 | `quiz_retry` | every tap of "Try those again", **uncapped** by design, 400 ms delay |
+| `mood_verse` | Continue on the mood check-in's verse card (owner 2026-09-24), every user, 400 ms delay (double-tap rule); "Go deeper" does not fire it — she is stepping into content. Same global 60 s floor and remove-ads gate as every other placement; nothing else is capped here |
 
 Why two nav rules and not one tuned rule: `nav`'s tab-run collapse means pure
 tab-hopping (`prayer→bible→plan→profile→…`) scores **+1 for the whole run** and

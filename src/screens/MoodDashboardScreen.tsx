@@ -89,6 +89,7 @@ function MonthView({
   cursor: Date; setCursor: (d: Date) => void;
   entries: Record<string, MoodEntry>; onDayPress: (k: string) => void;
 }) {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
   const picks = React.useMemo(() => {
@@ -116,7 +117,7 @@ function MonthView({
   const shiftYear = (d: number) => setCursor(new Date(y + d, m0, 1));
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}>
       <Text style={styles.bigTitle}>{t('moodDashboard.monthTitle')}</Text>
 
       <View style={styles.navRow}>
@@ -161,6 +162,7 @@ function YearView({
   year: number; setYear: (y: number) => void;
   entries: Record<string, MoodEntry>; onSelectMonth: (year: number, month0: number) => void;
 }) {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
   const picks = React.useMemo(() => {
@@ -175,7 +177,7 @@ function YearView({
   const monthShort = (i: number) => new Date(2021, i, 15, 12).toLocaleDateString(localeFor(lang), { month: 'short' }).toUpperCase();
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}>
       <Text style={styles.bigTitle}>{t('moodDashboard.yearTitle')}</Text>
 
       <View style={styles.yearRow}>

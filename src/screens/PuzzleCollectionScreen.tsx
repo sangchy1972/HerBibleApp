@@ -167,6 +167,7 @@ export default function PuzzleCollectionScreen({ navigation }: RootStackScreenPr
 
 /** Full painting, unseamed, with share and save. */
 function PaintingDetail({ art, onClose }: { art: QuizArtwork; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
   // Disk-cached file:// once the painting is on the phone; CDN meanwhile.
   const fullSrc = useArtSource(art, 'full');
   const t = useT();
@@ -213,7 +214,7 @@ function PaintingDetail({ art, onClose }: { art: QuizArtwork; onClose: () => voi
   };
 
   return (
-    <View style={styles.detail}>
+    <View style={[styles.detail, { paddingBottom: insets.bottom }]}>
       <TouchableOpacity
         style={StyleSheet.absoluteFill}
         onPress={onClose}

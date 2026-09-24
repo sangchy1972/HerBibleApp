@@ -14,6 +14,7 @@ import { useT } from '../../i18n/useT';
 import { logEvent } from '../../services/firebase';
 import LexiconEntryCard from './LexiconEntryCard';
 import type { TaggedWord } from './TaggedVerseText';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // The long-press sheet in the KJV reader (dev-guide §11c). Standard sheet
 // mechanics: dim + slide-up, swipe-down to dismiss (useSheetPan), hosted in a
@@ -33,6 +34,7 @@ export default function LexiconSheet({ word, verseRef, onClose, onOpenEntry, onO
   onOpenSearch: () => void;
   onOpenVerse: (ref: string) => void;
 }) {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const visible = word != null;
   const pan = useSheetPan(onClose, visible);
@@ -92,7 +94,7 @@ export default function LexiconSheet({ word, verseRef, onClose, onOpenEntry, onO
       <View style={styles.overlay}>
         <SheetBackdrop onClose={onClose} />
         <GestureDetector gesture={pan.gesture}>
-          <Animated.View style={[styles.sheet, pan.sheetStyle]}>
+          <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 28 }, pan.sheetStyle]}>
             <View style={styles.handle} />
             <View style={styles.header}>
               <Text style={styles.phrase} numberOfLines={2}>“{word?.[0] ?? ''}”</Text>

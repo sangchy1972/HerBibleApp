@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { TXT, TXTSUB, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const APP_ICON = require('../../assets/icon.png');
 
@@ -56,6 +57,7 @@ export interface PermissionCoachProps {
 export default function PermissionCoachOverlay({
   visible, title, switchLabel, onOpenSettings, onDismiss, secondaryLabel, onSecondary,
 }: PermissionCoachProps) {
+  const insets = useSafeAreaInsets();
   const t = useT();
   // Shared value + watchdog, not `entering=` (§2 rule 2): this renders inside an
   // RN <Modal>. Less dangerous than most — the dismiss target is a SIBLING of the
@@ -77,7 +79,7 @@ export default function PermissionCoachOverlay({
     // inside a navigator, and a bare overlay is then clipped to that screen's
     // box (the bug QuizPromoHost's header documents at length).
     <Modal transparent visible statusBarTranslucent animationType="fade" onRequestClose={onDismiss}>
-      <View style={styles.root}>
+      <View style={[styles.root, { paddingBottom: insets.bottom + 16 }]}>
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onDismiss} />
         <Animated.View style={[styles.card, appearStyle]}>
           <TouchableOpacity onPress={onDismiss} hitSlop={14} style={styles.close}>

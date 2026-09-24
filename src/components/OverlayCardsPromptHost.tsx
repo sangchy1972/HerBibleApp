@@ -18,6 +18,7 @@ import {
   isMiuiDevice, openMiuiPermissionEditor, miuiBackgroundPopupAllowed,
 } from '../../modules/expo-overlay-cards';
 import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // The "Appear on top" ask for the daily overlay cards (verse + quiz popups over
 // the launcher — see modules/expo-overlay-cards). Android only; the permission
@@ -63,6 +64,7 @@ function MiniPopupArt() {
 }
 
 export default function OverlayCardsPromptHost() {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const { everMorning } = usePrayer();
   const gp = useGospelsPsalms();
@@ -201,7 +203,7 @@ export default function OverlayCardsPromptHost() {
   };
 
   return (
-    <View style={styles.overlay} pointerEvents="box-none">
+    <View style={[styles.overlay, { paddingBottom: insets.bottom }]} pointerEvents="box-none">
       <TouchableOpacity style={[StyleSheet.absoluteFill, styles.backdrop]} activeOpacity={1} onPress={dismiss} />
       <Animated.View entering={safeEntering(FadeIn.duration(200))} style={styles.card}>
         <View style={styles.art}><MiniPopupArt /></View>

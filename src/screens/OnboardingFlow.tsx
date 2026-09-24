@@ -322,13 +322,18 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
   // — the paywall is the final step, so the user lands in the app.
   const declineTrial = () => { setShowTrialSheet(false); finishAll('completed'); };
   // Trial-sheet swipe-down dismiss (project rule: every bottom sheet).
-  const trialDragY = useSharedValue(TRIAL_SHEET_H);
+  // The sheet grows by the bottom inset rather than paying it out of its
+  // fixed height — otherwise the CTA, the last child of a flex-end sheet, is
+  // what gets pushed under the Android nav bar (review 2026-09-24).
+  const trialInset = Math.max(insets.bottom, 12);
+  const trialSheetH = TRIAL_SHEET_H + trialInset;
+  const trialDragY = useSharedValue(trialSheetH);
   useEffect(() => {
     if (showTrialSheet) {
-      trialDragY.value = TRIAL_SHEET_H;
+      trialDragY.value = trialSheetH;
       trialDragY.value = withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) });
     } else {
-      trialDragY.value = TRIAL_SHEET_H;
+      trialDragY.value = trialSheetH;
     }
   }, [showTrialSheet, trialDragY]);
   const trialPan = Gesture.Pan()
@@ -340,7 +345,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
     .onEnd((e) => {
       'worklet';
       if (e.translationY > 120 || e.velocityY > 800) {
-        trialDragY.value = withTiming(TRIAL_SHEET_H, { duration: 240 }, (f) => { if (f) runOnJS(declineTrial)(); });
+        trialDragY.value = withTiming(trialSheetH, { duration: 240 }, (f) => { if (f) runOnJS(declineTrial)(); });
       } else {
         trialDragY.value = withTiming(0, { duration: 220 });
       }
@@ -943,7 +948,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
         <View style={styles.trialOverlay}>
           <TouchableOpacity style={styles.trialBackdrop} activeOpacity={1} onPress={declineTrial} />
           <GestureDetector gesture={trialPan}>
-            <Animated.View style={[styles.trialSheet, trialSheetStyle]}>
+            <Animated.View style={[styles.trialSheet, { height: trialSheetH, paddingBottom: trialInset + 22 }, trialSheetStyle]}>
               <View style={styles.trialHandle} />
               <TouchableOpacity onPress={declineTrial} hitSlop={12} style={styles.trialClose}>
                 <Feather name="x" size={20} color={TXTSUB} />

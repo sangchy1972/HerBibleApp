@@ -15,6 +15,7 @@ import { useNudgeCoordinator } from '../state/NudgeCoordinatorContext';
 import { NUDGE_PRIORITY } from '../state/nudgePriority';
 import { useT } from '../i18n/useT';
 import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // The daily reminder ask, for users who finished onboarding WITHOUT reminders.
 // Coordinator-managed (priority 30) so it never stacks.
@@ -57,6 +58,7 @@ import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
 // switch, so there is no long list to hunt through either way.
 export type ReminderAskStep = 'osAsk' | 'push' | 'coach' | 'morning' | 'evening';
 export default function SetReminderTimeHost() {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const notif = useNotifications();
   const onboarding = useOnboarding();
@@ -280,7 +282,7 @@ export default function SetReminderTimeHost() {
 
 
   return (
-    <View style={styles.overlay} pointerEvents="box-none">
+    <View style={[styles.overlay, { paddingBottom: insets.bottom }]} pointerEvents="box-none">
       <TouchableOpacity style={[StyleSheet.absoluteFill, styles.backdrop]} activeOpacity={1} onPress={dismiss} />
       <Animated.View entering={safeEntering(FadeIn.duration(200))} style={styles.card}>
         {/* bell-off, not bell: this card exists because the reminder is OFF, and

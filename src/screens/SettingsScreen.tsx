@@ -71,7 +71,7 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
         <View style={styles.backBtn} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]}>
         <Glass style={styles.card}>
           <TouchableOpacity
             style={[styles.row, styles.rowBorder]}

@@ -6,6 +6,7 @@ import { ROSE, TXT, TXTSUB, BG, P, BTN_RADIUS, FONTS } from '../constants/theme'
 import { useT } from '../i18n/useT';
 import { useUILanguage } from '../state/UILanguageContext';
 import { localeFor } from '../i18n/locale';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // "Well Done" moment after Mark-as-Complete in the Bible reader (owner
 // 2026-08-21, modeled on the competitor's screen but in our own skin): rose
@@ -21,6 +22,7 @@ const VERSES = [
 ] as const;
 
 export default function ChapterDoneCelebration({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
   const badge = useSharedValue(0);
@@ -50,7 +52,7 @@ export default function ChapterDoneCelebration({ visible, onClose }: { visible: 
 
   return (
     <Modal visible={visible} transparent={false} animationType="fade" onRequestClose={onClose}>
-      <View style={styles.root}>
+      <View style={[styles.root, { paddingBottom: insets.bottom + 34 }]}>
         <View style={styles.center}>
           <Animated.View style={[styles.medal, badgeStyle]}>
             <View style={styles.medalRing} />

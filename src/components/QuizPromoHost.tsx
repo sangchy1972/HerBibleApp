@@ -15,6 +15,7 @@ import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
 import type { RootStackParamList } from '../navigation/types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // "Finish a quiz set, earn a reward card" — feature discovery for the quiz.
 //
@@ -45,6 +46,7 @@ export default function QuizPromoHost({ inGap }: {
    *  source of truth for "what is she doing today". */
   inGap: boolean;
 }) {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const nav = useNavigation<NavigationProp<RootStackParamList>>();
   const { ready, bank, progress, lifecycle, daily, canStart, totalSets } = useQuiz();
@@ -160,7 +162,7 @@ export default function QuizPromoHost({ inGap }: {
     // RatePromptSheet is a Modal for the same reason; the two App-root nudges
     // get away with a plain View only because they are mounted at the root.
     <Modal transparent visible statusBarTranslucent animationType="none" onRequestClose={dismiss}>
-    <View style={styles.overlay}>
+    <View style={[styles.overlay, { paddingBottom: insets.bottom }]}>
       <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={dismiss} />
       <Animated.View style={[styles.card, cardStyle]}>
         <View style={styles.icon}>

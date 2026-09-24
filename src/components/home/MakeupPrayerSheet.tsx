@@ -9,6 +9,7 @@ import { usePrayer, type PrayerKind } from '../../state/PrayerContext';
 import { useUILanguage } from '../../state/UILanguageContext';
 import { localeFor } from '../../i18n/locale';
 import { useT } from '../../i18n/useT';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // The make-up sheet (owner 2026-09-13): opened by tapping a PAST day of the
 // current week on the home week strip. The date is the title; under it, one
@@ -29,6 +30,7 @@ export default function MakeupPrayerSheet({ ymd, onClose, onPick }: {
   onClose: () => void;
   onPick: (kind: PrayerKind) => void;
 }) {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
   const pan = useSheetPan(onClose, true);
@@ -70,7 +72,7 @@ export default function MakeupPrayerSheet({ ymd, onClose, onPick }: {
     <View style={styles.overlay}>
       <SheetBackdrop onClose={onClose} />
       <GestureDetector gesture={pan.gesture}>
-        <Animated.View style={[styles.sheet, pan.sheetStyle]}>
+        <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 36 }, pan.sheetStyle]}>
           <View style={styles.handle} />
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.desc}>{t(bothDone ? 'makeup.allDone' : 'makeup.subtitle')}</Text>

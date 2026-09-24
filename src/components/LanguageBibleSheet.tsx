@@ -11,6 +11,7 @@ import { editionsFor } from '../constants/editions';
 import { useUILanguage, UI_LANGUAGES, type UILanguageCode } from '../state/UILanguageContext';
 import { getDownloadState, type DownloadState } from '../services/bibleService';
 import { useT } from '../i18n/useT';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // The Language & Bible-versions sheet: UI language chips on top (the Bible
 // version FOLLOWS the language), then EVERY edition of that language below
@@ -27,6 +28,7 @@ export default function LanguageBibleSheet({ onClose, onToast }: {
   onClose: () => void;
   onToast?: (msg: string, ms?: number) => void;
 }) {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const pan = useSheetPan(onClose, true);
   // Register with the prompt-surface gate so a nudge can't ambush the sheet.
@@ -102,7 +104,7 @@ export default function LanguageBibleSheet({ onClose, onToast }: {
             renders taller than the screen and the handle gets pushed above
             the status bar where it can't be reached for swipe-dismiss.
             See feedback_sheet_swipe_dismiss.md. */}
-        <Animated.View style={[styles.sheet, { maxHeight: '88%' }, pan.sheetStyle]}>
+        <Animated.View style={[styles.sheet, { maxHeight: '88%', paddingBottom: insets.bottom + 36 }, pan.sheetStyle]}>
           <View style={styles.handle} />
           <Text style={styles.title}>{t('sheet.langBible.title')}</Text>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 12 }}>
@@ -278,7 +280,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     paddingHorizontal: P,
     paddingTop: 14,
-    paddingBottom: 36,
+    paddingBottom: 36,   // overridden inline: + insets.bottom (Android nav bar / iOS home indicator)
   },
   handle: {
     width: 50,

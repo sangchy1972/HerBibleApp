@@ -16,6 +16,7 @@ import {
   getOverlayCardsEnabled, setOverlayCardsEnabled, subscribeOverlayCardsEnabled,
 } from '../state/overlayCardsPrefs';
 import { useT } from '../i18n/useT';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // The overlay-cards mini settings sheet (owner 2026-08-16): a permanent entry
 // whose PRIMARY job is reminding users who never enabled the daily screen cards
@@ -24,6 +25,7 @@ import { useT } from '../i18n/useT';
 // Xiaomi's own "background pop-up" gate on MIUI devices only.
 // Moved out of ProfileScreen 2026-08-22 — the row now lives on Settings.
 export default function OverlayCardsSheet({ onClose }: { onClose: () => void }) {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const pan = useSheetPan(onClose, true);
   // Register with the prompt-surface gate so a nudge can't ambush the sheet.
@@ -67,7 +69,7 @@ export default function OverlayCardsSheet({ onClose }: { onClose: () => void }) 
     <View style={styles.overlay}>
       <SheetBackdrop onClose={onClose} />
       <GestureDetector gesture={pan.gesture}>
-        <Animated.View style={[styles.sheet, pan.sheetStyle]}>
+        <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 36 }, pan.sheetStyle]}>
           <View style={styles.handle} />
           <Text style={styles.title}>{t('overlayCards.row')}</Text>
           <Text style={styles.desc}>{t('nudge.overlay.body')}</Text>
@@ -106,7 +108,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     paddingHorizontal: P,
     paddingTop: 14,
-    paddingBottom: 36,
+    paddingBottom: 36,   // overridden inline: + insets.bottom
   },
   handle: {
     width: 50,

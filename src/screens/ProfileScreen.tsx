@@ -872,6 +872,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
     {/* Sheets sit outside the ScrollView so they stay pinned to the screen. */}
     {showSignInSheet && (
       <SignInSheet
+        inTab
         onClose={() => setShowSignInSheet(false)}
         onError={(msg) => showToast(msg, 2800)}
       />

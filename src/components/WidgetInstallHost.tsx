@@ -19,6 +19,7 @@ import { requestPin as requestPinWidget, isPinSupported } from '../../modules/ex
 import { syncVerseWidget } from '../../widgets/syncVerseWidget';
 import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
 import type { RootStackParamList } from '../navigation/types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Proactive nudge to add the home-screen widget.
 //
@@ -52,6 +53,7 @@ const daysBetweenYmd = (a: string, b: string): number => {
 };
 
 export default function WidgetInstallHost() {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const nav = useNavigation<NavigationProp<RootStackParamList>>();
   const { everMorning } = usePrayer();
@@ -208,7 +210,7 @@ export default function WidgetInstallHost() {
 
 
   return (
-    <View style={styles.overlay} pointerEvents="box-none">
+    <View style={[styles.overlay, { paddingBottom: insets.bottom }]} pointerEvents="box-none">
       <TouchableOpacity style={[StyleSheet.absoluteFill, styles.backdrop]} activeOpacity={1} onPress={dismiss} />
       <Animated.View entering={safeEntering(FadeIn.duration(200))} style={styles.card}>
         <View style={styles.icon}><Feather name="grid" size={26} color={ROSE} /></View>

@@ -17,13 +17,18 @@ import { useT } from '../i18n/useT';
 import { useTranslation } from '../state/TranslationsContext';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../navigation/types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface Props {
   onClose: () => void;
   onError?: (msg: string) => void;
+  /** Rendered inline inside a tab screen (Profile): the tab bar below already
+   *  carries the bottom inset, so the sheet must not add it again. */
+  inTab?: boolean;
 }
 
-export default function SignInSheet({ onClose, onError }: Props) {
+export default function SignInSheet({ onClose, onError, inTab = false }: Props) {
+  const insets = useSafeAreaInsets();
   const { sendEmailLink, user, emailLinkBusy, emailLinkFailed, clearEmailLinkError } = useAuth();
   const t = useT();
   const { current: translation } = useTranslation();
@@ -150,7 +155,10 @@ export default function SignInSheet({ onClose, onError }: Props) {
       >
         <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
       </Animated.View>
-      <Animated.View style={[styles.sheet, enterStyle]}>
+      {/* The keyboard case keeps its old geometry (the overlay already lifts
+          by kbHeight); otherwise the sheet clears the Android nav bar / iOS
+          home indicator, which used to cover the bottom of "Not now". */}
+      <Animated.View style={[styles.sheet, { paddingBottom: kbHeight ? 36 : (inTab ? 0 : insets.bottom) + 36 }, enterStyle]}>
         <View style={styles.handle} />
 
         {signedInHere ? (

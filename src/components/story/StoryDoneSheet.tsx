@@ -7,6 +7,7 @@ import { useSheetPan, SheetBackdrop } from '../shared/sheetPan';
 import { useSheetSurface } from '../../state/promptSurface';
 import { ROSE, TXT, TXTSUB, P, FONTS, BTN_RADIUS } from '../../constants/theme';
 import { useT } from '../../i18n/useT';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // The moment a story is finished (dev-guide §11d): a small in-screen sheet —
 // the day-done animation, one line saying it counted as a plan, Continue.
@@ -17,6 +18,7 @@ import { useT } from '../../i18n/useT';
 const LOTTIE_DAY_DONE = require('../../../assets/lottie/day-done.json');
 
 export default function StoryDoneSheet({ onClose }: { onClose: () => void }) {
+  const insets = useSafeAreaInsets();
   const t = useT();
   const pan = useSheetPan(onClose, true);
   useSheetSurface(true);
@@ -24,7 +26,7 @@ export default function StoryDoneSheet({ onClose }: { onClose: () => void }) {
     <View style={styles.overlay} pointerEvents="box-none">
       <SheetBackdrop onClose={onClose} />
       <GestureDetector gesture={pan.gesture}>
-        <Animated.View style={[styles.sheet, pan.sheetStyle]}>
+        <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 36 }, pan.sheetStyle]}>
           <View style={styles.handle} />
           <LottieView source={LOTTIE_DAY_DONE} autoPlay loop style={styles.lottie} />
           <Text style={styles.title} maxFontSizeMultiplier={1.3}>{t('story.done.title')}</Text>

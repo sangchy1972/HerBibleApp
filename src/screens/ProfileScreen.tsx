@@ -514,14 +514,18 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
   // Filtered views for each My-Notes sheet. Empty query → unfiltered.
   // Substring match is case-insensitive across the most-relevant text fields
   // for that sheet (see the test plan TC-N-007 spec).
+  // Notes = the verse notes only; the prayer-flow reflections have their own
+  // sheet (owner 2026-09-24: the two were mixed together here). Notes written
+  // before `kind` existed have none and count as notes.
+  const verseNotes = useMemo(() => notes.filter(n => n.kind !== 'reflection'), [notes]);
   const filteredNotes = useMemo(() => {
     const q = notesQuery.trim().toLowerCase();
-    if (!q) return notes;
-    return notes.filter(n =>
+    if (!q) return verseNotes;
+    return verseNotes.filter(n =>
       n.text.toLowerCase().includes(q) ||
       (n.verseRef ?? '').toLowerCase().includes(q),
     );
-  }, [notes, notesQuery]);
+  }, [verseNotes, notesQuery]);
 
   const filteredBookmarks = useMemo(() => {
     const q = bookmarksQuery.trim().toLowerCase();
@@ -973,18 +977,14 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
           <GestureDetector gesture={notesPan.gesture}>
           <Animated.View style={[styles.pickerSheet, styles.savedSheet, notesPan.sheetStyle]}>
             <View style={styles.sheetHandle} />
-            <Text style={styles.pickerTitle}>{t('profile.notes.label', { n: notes.length })}</Text>
-            {notes.length === 0 ? (
+            <Text style={styles.pickerTitle}>{t('profile.notes.label', { n: verseNotes.length })}</Text>
+            {verseNotes.length === 0 ? (
               <View style={styles.savedSheetEmpty}>
                 <View style={styles.savedSheetEmptyIcon}>
                   <Feather name="edit-2" size={28} color={ROSE} />
                 </View>
                 <Text style={styles.savedSheetEmptyTitle}>{t('profile.notes.empty')}</Text>
-                <Text style={styles.savedSheetEmptyHint}>
-                  Open any chapter, tap a verse, choose{' '}
-                  <Text style={{ fontWeight: '700', color: TXT }}>{t('profile.notes.wordLabel')}</Text>
-                  {' '}and write what God is speaking to you.
-                </Text>
+                <Text style={styles.savedSheetEmptyHint}>{t('profile.notes.emptyHint', { note: t('profile.notes.wordLabel') })}</Text>
               </View>
             ) : (
               <>
@@ -1165,6 +1165,12 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
                       activeOpacity={0.7}
                     >
                       {r.verseRef && <Text style={styles.savedSheetRef}>{r.verseRef}</Text>}
+                      {/* The verse she reflected on, above her words — same as the notes rows (owner 2026-09-24). */}
+                      {r.verseText ? (
+                        <Text style={styles.noteVerseQuote} numberOfLines={3} ellipsizeMode="tail">
+                          {r.verseText}
+                        </Text>
+                      ) : null}
                       <Text style={styles.savedSheetText}>{r.text}</Text>
                       <Text style={styles.metaSmall}>{formatNoteDate(r.savedAt, uiLang)}</Text>
                     </TouchableOpacity>

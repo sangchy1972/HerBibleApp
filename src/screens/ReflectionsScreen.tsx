@@ -40,9 +40,7 @@ export default function ReflectionsScreen({ navigation }: RootStackScreenProps<'
         <View style={styles.empty}>
           <Feather name="edit-3" size={36} color={TXTSUB} />
           <Text style={styles.emptyTitle}>{t('reflections.empty')}</Text>
-          <Text style={styles.emptyHint}>
-            After your morning or evening prayer, tap "Write a reflection" — what you save will live here.
-          </Text>
+          <Text style={styles.emptyHint}>{t('reflections.empty.hint')}</Text>
         </View>
       ) : (
         <ScrollView

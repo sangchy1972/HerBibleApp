@@ -1558,6 +1558,7 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'profile.notes.label':           { en: 'Notes · {n}',                                           context: 'Header inside the Notes sheet on Profile. "{n}" is the note count.' },
   'profile.notes.empty':           { en: 'No notes yet',                                          context: 'Empty-state text inside the Notes sheet on Profile.' },
   'profile.notes.wordLabel':       { en: 'Note',                                                  context: 'Single-row label inside Notes list (one note item).' },
+  'profile.notes.emptyHint':       { en: 'Open any chapter, tap a verse, choose {note} and write what God is speaking to you.', context: 'Empty state of the Profile → Notes sheet. {note} is the reader\'s Note action label (profile.notes.wordLabel).' },
   'profile.bookmarks.label':       { en: 'Bookmarks · {n}',                                       context: 'Header inside the Bookmarks sheet on Profile.' },
   'profile.bookmarks.empty':       { en: 'No bookmarks yet',                                      context: 'Empty-state text inside the Bookmarks sheet.' },
   'profile.bookmarks.wordLabel':   { en: 'Bookmark',                                              context: 'Single-row label inside Bookmarks list (one bookmark item).' },

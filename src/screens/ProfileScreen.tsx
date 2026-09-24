@@ -51,6 +51,8 @@ import SignInSheet from '../components/SignInSheet';
 import JourneySection from '../components/profile/JourneySection';
 import { useActivityTimeline } from '../state/useActivityTimeline';
 import VerseNoteSheet from '../components/VerseNoteSheet';
+import NoteDetailSheet from '../components/NoteDetailSheet';
+import SavedToast, { useToast } from '../components/shared/SavedToast';
 import WidgetPreview from '../components/WidgetPreview';
 import { useDailyVerses } from '../state/DailyVersesContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
@@ -190,6 +192,17 @@ function formatNoteDate(iso: string, lang: UILanguageCode): string {
   try {
     return new Date(iso).toLocaleDateString(localeFor(lang), { month: 'short', day: 'numeric' });
   } catch { return ''; }
+}
+function formatNoteDateLong(iso: string, lang: UILanguageCode): string {
+  try {
+    return new Date(iso).toLocaleDateString(localeFor(lang), { year: 'numeric', month: 'long', day: 'numeric' });
+  } catch { return ''; }
+}
+// The detail card wears the prayer photo of the slot she wrote in — the same
+// pair the home hero rotates through, so it costs nothing new to fetch.
+function noteSlot(iso: string): 'morning' | 'evening' {
+  const h = new Date(iso).getHours();
+  return Number.isFinite(h) && h < 15 ? 'morning' : 'evening';
 }
 
 // Swatch lookup hits the shared HL_COLORS table — was previously a
@@ -337,6 +350,11 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
   const [showReflectionsSheet, setShowReflectionsSheet] = useState(false);
   // When non-null, the VerseNoteSheet opens in edit mode for this note.
   const [editingNote, setEditingNote] = useState<Note | null>(null);
+  // Rows open the card first; Edit on the card opens the editor on top of it.
+  // Kept as an id so the card re-renders with the live note after a save and
+  // unmounts by itself once the note is gone.
+  const [viewingNoteId, setViewingNoteId] = useState<string | null>(null);
+  const { toast: savedToast, show: showSavedToast } = useToast();
   // Per-sheet search queries. Each sheet owns its own state so closing one
   // sheet doesn't carry the query into another. The filter is plain
   // case-insensitive substring matching via useMemo (further down).
@@ -540,6 +558,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
   // screen. No search field — reflections are typically long paragraphs
   // the user wrote themselves, scanning by date is fast enough.
   const reflections = useMemo(() => notes.filter(n => n.kind === 'reflection'), [notes]);
+  const viewingNote = useMemo(() => notes.find(n => n.id === viewingNoteId) ?? null, [notes, viewingNoteId]);
 
   // Jump to a specific chapter in the Bible tab. We persist the target via the
   // last-read key, then navigate; BibleScreen's focus effect picks it up.
@@ -858,12 +877,24 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
       />
     )}
 
+    {viewingNote && (
+      <NoteDetailSheet
+        note={viewingNote}
+        bg={prayerBg.imageFor(noteSlot(viewingNote.savedAt))}
+        dateLabel={formatNoteDateLong(viewingNote.savedAt, uiLang)}
+        onClose={() => setViewingNoteId(null)}
+        onEdit={() => setEditingNote(viewingNote)}
+        onDelete={() => { removeNote(viewingNote.id); setViewingNoteId(null); }}
+      />
+    )}
+
     {editingNote && (
       <VerseNoteSheet
         verseRef={editingNote.verseRef ?? ''}
         verseText={editingNote.verseText ?? ''}
         existingNote={editingNote}
         onClose={() => setEditingNote(null)}
+        onSaved={() => showSavedToast(t('verseNote.toast.saved'))}
       />
     )}
 
@@ -968,7 +999,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
                     <View key={n.id} style={styles.savedSheetItem}>
                       <TouchableOpacity
                         style={{ flex: 1 }}
-                        onPress={() => setEditingNote(n)}
+                        onPress={() => setViewingNoteId(n.id)}
                         activeOpacity={0.7}
                       >
                         {n.verseRef && <Text style={styles.savedSheetRef}>{n.verseRef}</Text>}
@@ -1129,7 +1160,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
                   <View key={r.id} style={styles.savedSheetItem}>
                     <TouchableOpacity
                       style={{ flex: 1 }}
-                      onPress={() => setEditingNote(r)}
+                      onPress={() => setViewingNoteId(r.id)}
                       activeOpacity={0.7}
                     >
                       {r.verseRef && <Text style={styles.savedSheetRef}>{r.verseRef}</Text>}
@@ -1147,6 +1178,9 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
           </GestureDetector>
         </View>
       )}
+      {/* Above the detail card's Edit button, which is where the save that
+          triggers it happens. */}
+      <SavedToast text={savedToast} bottom={insets.bottom + 132} />
     </View>
   );
 }

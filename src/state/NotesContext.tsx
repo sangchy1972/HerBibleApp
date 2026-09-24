@@ -7,7 +7,10 @@ export type NoteKind = 'reflection' | 'note';
 export interface Note {
   id: string;
   text: string;
+  /** When she wrote it. Stable across edits — the Profile card and the list
+   *  show it as "the day of this note"; `editedAt` carries the last edit. */
   savedAt: string;
+  editedAt?: string;
   verseRef?: string;
   verseText?: string;
   kind?: NoteKind;
@@ -61,7 +64,7 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
       const target = notes.find(n => n.id === id);
       if (!target || target.text === trimmed) return; // no-op when unchanged
       persist(notes.map(n =>
-        n.id === id ? { ...n, text: trimmed, savedAt: new Date().toISOString() } : n,
+        n.id === id ? { ...n, text: trimmed, editedAt: new Date().toISOString() } : n,
       ));
     },
     removeNote: (id) => persist(notes.filter((n) => n.id !== id)),

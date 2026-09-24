@@ -100,6 +100,13 @@ same repo. Touch only the files you are changing. Commits auto-sync to GitHub; a
   drag handle alone is a regression.
 - Set the sheet's translate shared value to off-screen **before** mounting, then
   animate to 0 — otherwise the first frame flashes the sheet at its final position.
+- **Confirmation toasts** (Saved / Copied / Removed) use
+  `components/shared/SavedToast` — `useToast()` + `<SavedToast text bottom />`
+  mounted LAST in the screen root, `pointerEvents="none"`, shared-value fade.
+  It is the Bible reader's dark pill lifted out; the reader, plan reader and
+  achievement sheet still carry their older private copies — do not add a
+  fourth. A save that closes a sheet with no toast reads as "nothing happened"
+  (owner 2026-09-24, the prayer-flow reflection).
 
 ### Vectors over emoji
 Everywhere, with two respected exceptions the owner tuned by hand: `RatePromptSheet`'s
@@ -1748,6 +1755,27 @@ card with a date header. Rows render through `components/profile/ActivityRow`
 Days without an honest date are left out — never invented. `PrayerContext`
 now exposes its `records` read-only for this.
 
+## 10c. Profile — Notes & Reflections detail card (2026-09-24)
+
+Tapping a row in Profile → Notes or → Reflections used to drop her straight
+into the editor. Now it opens `components/NoteDetailSheet` first — a photo card
+(the prayer background of the slot she wrote in: `noteSlot(savedAt)`, before
+15:00 = morning, the same threshold as the reminder banners; flat black veil
+0.4 + bottom fade, exactly `StoryCard`'s backdrop) with the kind eyebrow, the
+long date, the verse reference and the verse text (Lora 600, ≤ 8 lines) on
+it; her own words below under a "Your note / Your reflection" label; then a
+rose **Edit** button and a **Delete** text link (confirm alert). Edit opens the
+unchanged `VerseNoteSheet` ON TOP (zIndex 200 over the card's 120 over the
+list sheets' 50); the card is keyed by note id and reads the live note, so a
+save shows on it at once and the shared "Saved" pill confirms it; deleting
+unmounts it by itself. Notes without a verse (a reflection on a verse-less
+day) put the date where the verse would be. Swipe-down via `useSheetPan`,
+`SheetBackdrop`, `useSheetSurface(true)`; the sheet is `maxHeight` 88 % so a
+short note gives a short sheet. The row's trash icon stays as the fast path.
+`NotesContext.editNote` no longer rewrites `savedAt` (it stamps `editedAt`):
+the card and the list present that date as the day she wrote it, and the
+card's photo slot hangs off it — an edit used to jump both to "today".
+
 ## 11. Content & data pipeline
 
 - Static content (verses, plans, book lists) lives in `src/constants/`; shared
@@ -1958,7 +1986,10 @@ now exposes its `records` read-only for this.
   deep-page indices (`medIdx/prayIdx`) shift accordingly. **The "Today's
   Practice" page is gone** (owner 2026-09-24, "流程太长…全部砍掉"): its
   "Write a Reflection" button now closes the Reflection page and the writing
-  feature is untouched (note sheet → 'reflection' journal entry). The
+  feature is untouched (note sheet → 'reflection' journal entry; Save shows
+  the shared "Saved" pill (`verseNote.toast.saved` — NOT `common.saved`,
+  which is the "bookmarked verse" label, 已收藏), only when non-blank text was kept — `addNote`
+  drops blanks, so a blank save just closes without claiming anything). The
   narration clips on the CDN are still cut with the practice step, so
   `screens/prayerFlowSteps.ts` maps pages ↔ clips (verse 0, reflection 1,
   prayer 3 — clip 2 is skipped; the context page maps to the verse clip).

@@ -50,6 +50,7 @@ import { dailyLabels } from '../constants/dailyVersesLabels';
 import WeeklyProgressView from '../components/WeeklyProgressView';
 import ShareVerseSheet from '../components/ShareVerseSheet';
 import VerseNoteSheet from '../components/VerseNoteSheet';
+import SavedToast, { useToast } from '../components/shared/SavedToast';
 import { useSavedVerses } from '../state/SavedVersesContext';
 import { useUILanguage } from '../state/UILanguageContext';
 
@@ -529,6 +530,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const [showRemindersOff, setShowRemindersOff] = useState(false);
   const [showNoteSheet, setShowNoteSheet] = useState(false);
   const [noteText, setNoteText] = useState('');
+  const { toast, show: showToast } = useToast();
   // Keyboard height for the reflection sheet — drives a deterministic lift so
   // the Save button always clears the keyboard on EVERY device. The old
   // KeyboardAvoidingView behavior="height" was unreliable across Androids
@@ -1293,13 +1295,21 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
 
   const saveNote = () => {
     Keyboard.dismiss();
-    addNote(
-      noteText,
-      verseRef ? { ref: verseRef, text: verseText } : undefined,
-      'reflection',
-    );
+    // Save closed the sheet with no acknowledgement at all, which read as
+    // "nothing happened" (owner 2026-09-24) — the same "Saved" pill the Bible
+    // reader's note sheet shows. Only when something was actually kept:
+    // addNote drops blank text, so a blank save just closes.
+    const kept = noteText.trim().length > 0;
+    if (kept) {
+      addNote(
+        noteText,
+        verseRef ? { ref: verseRef, text: verseText } : undefined,
+        'reflection',
+      );
+    }
     setNoteText('');
     setShowNoteSheet(false);
+    if (kept) showToast(t('verseNote.toast.saved'));
   };
 
   // Swipe-down gesture for note sheet. The SAME shared value drives the
@@ -1944,6 +1954,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
           </GestureDetector>
         </View>
       )}
+      <SavedToast text={toast} bottom={insets.bottom + 90} />
     </View>
   );
 }

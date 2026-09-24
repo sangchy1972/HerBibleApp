@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
+import AvatarImage from '../components/shared/AvatarImage';
 import Feather from '@expo/vector-icons/Feather';
 import Svg, { Path, Line, Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -1067,16 +1068,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
                 placeholder from the early header mockup — not pulled from
                 user state, so it desynced as soon as the user picked any
                 other initial in Profile. */}
-            {user?.photoUri ? (
-              <Image source={{ uri: user.photoUri }} style={styles.avatar} />
-            ) : (
-              <LinearGradient
-                colors={['#F9A8C9', '#E63F69']}
-                style={styles.avatar}
-              >
-                <Text style={styles.avatarText}>{initials}</Text>
-              </LinearGradient>
-            )}
+            <AvatarImage uri={user?.photoUri} initials={initials} style={styles.avatar} textStyle={styles.avatarText} />
           </TouchableOpacity>
         </View>
       </View>

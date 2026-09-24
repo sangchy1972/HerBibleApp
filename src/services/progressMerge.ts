@@ -37,6 +37,9 @@ function jsonMerger<T>(fn: (local: T, remote: T) => T): Merger {
 }
 
 const preferLocal: Merger = (l, r) => l ?? r;
+// A value that only means something on THIS device (a file name under this
+// install's Documents): keep what is here, never adopt another device's.
+const localOnly: Merger = (l) => l;
 
 // One-shot '1' flags — once set anywhere, stays set.
 const sticky1: Merger = (l, r) => (l === '1' || r === '1' ? '1' : (l ?? r));
@@ -314,7 +317,7 @@ export const MERGERS: Record<string, Merger> = {
   'bible:reader-settings:v1': preferLocal,
   'notifications:v1': preferLocal,
   'bible:last-read': preferLocal,
-  'auth:photo-override': preferLocal,
+  'auth:photo-override': localOnly,       // a Documents file name — meaningless on another device
   'auth:signed-up:v1': sticky1,
   // Email system (1.6.2): device facts prefer this device, the consent record
   // with the newer timestamp wins — the Worker reads this key from the backup.

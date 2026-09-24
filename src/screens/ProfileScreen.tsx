@@ -6,6 +6,7 @@ import { useTabFocusScrollReset } from '../components/shared/useTabFocusEntrance
 import TabSection from '../components/shared/TabSection';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, StyleSheet, Alert, Share, Platform, Keyboard, Dimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import AvatarImage from '../components/shared/AvatarImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -635,13 +636,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
       <View style={styles.hero}>
         <TouchableOpacity style={styles.heroLeft} onPress={openAvatarMenu} activeOpacity={0.8}>
           <View>
-            {user?.photoUri ? (
-              <Image source={{ uri: user.photoUri }} style={styles.avatar} />
-            ) : (
-              <LinearGradient colors={['#F9A8C9', '#E63F69']} style={styles.avatar}>
-                <Text style={styles.avatarText}>{initials}</Text>
-              </LinearGradient>
-            )}
+            <AvatarImage uri={user?.photoUri} initials={initials} style={styles.avatar} textStyle={styles.avatarText} />
             {user && (
               <View style={styles.cameraBadge}>
                 <Feather name="camera" size={14} color="#fff" />

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { importAvatar, migrateStoredAvatar, resolveAvatarUri, clearAvatarFiles } from '../services/avatarStore';
 import { onAuthChanged, googleSignIn, facebookSignIn, appleFirebaseSignIn, firebaseSignOut, deleteAccount as fbDeleteAccount, sendEmailSignInLink, completeEmailSignIn, type AuthUser } from '../services/firebaseAuth';
 import { setAnalyticsUser, logEvent, setUserProps } from '../services/firebase';
 import { syncEmailProfileDevice } from '../services/emailProfile';
@@ -48,7 +49,9 @@ const AuthContext = createContext<AuthState | null>(null);
 // takes precedence when present.
 const LOCAL_USER_KEY = 'auth:user';
 // A photo the user picked themselves (expo-image-picker) — layered on top of
-// whatever avatar the identity provider returned.
+// whatever avatar the identity provider returned. The stored value is the
+// FILE NAME under Documents/avatar/ (services/avatarStore), never the picker's
+// absolute cache path — that path dies on cache purges and on every update.
 const PHOTO_OVERRIDE_KEY = 'auth:photo-override';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -77,8 +80,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.getItem(LOCAL_USER_KEY)
       .then(raw => { if (raw) { try { setLocalUser(JSON.parse(raw) as User); } catch {} } })
       .catch(() => {});
+    // The override is validated on every launch: a legacy absolute path is
+    // imported into Documents while its file still exists, a token whose file
+    // is gone is dropped (initials, not a blank circle), a remote URL passes.
     AsyncStorage.getItem(PHOTO_OVERRIDE_KEY)
-      .then(p => { if (p) setPhotoOverride(p); })
+      .then(async p => {
+        if (!p) return;
+        const stored = await migrateStoredAvatar(p);
+        if (stored !== p) {
+          if (stored) AsyncStorage.setItem(PHOTO_OVERRIDE_KEY, stored).catch(() => {});
+          else AsyncStorage.removeItem(PHOTO_OVERRIDE_KEY).catch(() => {});
+        }
+        setPhotoOverride(resolveAvatarUri(stored));
+      })
       .catch(() => {});
   }, []);
 
@@ -172,6 +186,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await fbDeleteAccount();   // deletes the Firebase user (or no-ops for Apple/local)
     setLocalUser(null);
     setPhotoOverride(undefined);
+    await clearAvatarFiles();
     await AsyncStorage.multiRemove([LOCAL_USER_KEY, PHOTO_OVERRIDE_KEY, 'auth:signed-up:v1']).catch(() => {});
     try { await firebaseSignOut(); } catch {}
     setAnalyticsUser(null);
@@ -180,8 +195,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile = useCallback((patch: Partial<User>) => {
     if (patch.photoUri !== undefined) {
-      setPhotoOverride(patch.photoUri);
-      AsyncStorage.setItem(PHOTO_OVERRIDE_KEY, patch.photoUri).catch(() => {});
+      const picked = patch.photoUri;
+      // Show the picker's file at once, then move it somewhere permanent and
+      // point the state at the copy. If the copy fails (an exotic URI), the
+      // raw value is stored as before — the hydrate migration retries later.
+      setPhotoOverride(picked || undefined);
+      if (!picked) {
+        AsyncStorage.removeItem(PHOTO_OVERRIDE_KEY).catch(() => {});
+        void clearAvatarFiles();
+      } else {
+        importAvatar(picked).then(token => {
+          const stored = token ?? picked;
+          AsyncStorage.setItem(PHOTO_OVERRIDE_KEY, stored).catch(() => {});
+          if (token) setPhotoOverride(resolveAvatarUri(token));
+        }).catch(() => {
+          AsyncStorage.setItem(PHOTO_OVERRIDE_KEY, picked).catch(() => {});
+        });
+      }
     }
     // Name/email edits only apply to a legacy local user (the Firebase profile
     // is owned by the provider). No-op when signed in via Firebase.

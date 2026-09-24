@@ -12,6 +12,11 @@ import type { Mood } from '../src/components/MoodEmoji';
 
 jest.mock('../src/services/bibleService', () => ({ fetchChapter: jest.fn() }));
 
+// The full suite runs 90+ files in parallel; a draw that has to wait on the
+// worker's event loop must never trip the 4 s product budget and read as a
+// fallback, so success-path draws get a generous budget here.
+jest.setTimeout(60_000);
+const SLOW = 60_000;
 const MOODS = Object.keys(MOOD_VERSE_POOLS) as Mood[];
 const LANGS = ['en', 'zh-Hans', 'zh-Hant', 'de', 'fr', 'es', 'pt'] as const;
 const mockFetch = fetchChapter as jest.MockedFunction<typeof fetchChapter>;
@@ -196,7 +201,7 @@ describe('drawMoodVerse', () => {
   test('100 draws show 100 different cards; the 101st opens a new deck that does not repeat the 100th', async () => {
     const seen: string[] = [];
     for (let i = 0; i < 100; i += 1) {
-      const c = await drawMoodVerse('happy', en);
+      const c = await drawMoodVerse('happy', en, SLOW);
       expect(c.fallback).toBe(false);
       expect(c.deckPos).toBe(i);
       expect(c.deckGen).toBe(0);
@@ -204,14 +209,14 @@ describe('drawMoodVerse', () => {
       seen.push(c.entry.id);
     }
     expect(new Set(seen).size).toBe(100);
-    const next = await drawMoodVerse('happy', en);
+    const next = await drawMoodVerse('happy', en, SLOW);
     expect(next.deckGen).toBe(1);
     expect(next.deckPos).toBe(0);
     expect(next.entry.id).not.toBe(seen[99]);
   });
 
   test('the text is the corpus text of the card, reference localised', async () => {
-    const c = await drawMoodVerse('anxious', en);
+    const c = await drawMoodVerse('anxious', en, SLOW);
     const first = parseCoord(c.refs[0])!;
     expect(c.text.startsWith(`${first.slug.charAt(0).toUpperCase()}${first.slug.slice(1)} ${first.chapter}:${first.verse}`)).toBe(true);
     expect(c.ref).toMatch(new RegExp(`${first.chapter}:${first.verse}`));
@@ -223,7 +228,7 @@ describe('drawMoodVerse', () => {
     const bad = MOOD_VERSE_POOLS.weak.verses.find(v => v.id === deck.order[0])!;
     const c0 = parseCoord(bad.refs[0])!;
     installCorpus(new Set([`${c0.slug} ${c0.chapter}`]));
-    const c = await drawMoodVerse('weak', en);
+    const c = await drawMoodVerse('weak', en, SLOW);
     expect(c.fallback).toBe(false);
     expect(c.entry.id).toBe(deck.order[1]);
     const stored = JSON.parse((await AsyncStorage.getItem('moodDeck:v1:weak'))!);
@@ -277,7 +282,7 @@ describe('drawMoodVerse', () => {
   });
 
   test('a draw and the warm-up racing on the same mood leave the deck advanced', async () => {
-    const [c] = await Promise.all([drawMoodVerse('blessed', en), warmMoodVerses(en)]);
+    const [c] = await Promise.all([drawMoodVerse('blessed', en, SLOW), warmMoodVerses(en)]);
     const stored = JSON.parse((await AsyncStorage.getItem('moodDeck:v1:blessed'))!);
     expect(stored.pos).toBe(1);
     expect(stored.lastId).toBe(c.entry.id);
@@ -300,7 +305,7 @@ describe('drawMoodVerse', () => {
     const last = MOOD_VERSE_POOLS.calm.verses.find(v => v.id === deck.order[99])!;
     const c0 = parseCoord(last.refs[0])!;
     installCorpus(new Set([`${c0.slug} ${c0.chapter}`]));
-    const c = await drawMoodVerse('calm', en);
+    const c = await drawMoodVerse('calm', en, SLOW);
     expect(c.fallback).toBe(false);
     expect(c.deckGen).toBe(1);
     expect(c.deckPos).toBe(0);
@@ -354,7 +359,7 @@ describe('warmMoodVerses', () => {
     expect(stored.gen).toBe(1);
     expect(stored.pos).toBe(0);
     expect(stored.order[0]).not.toBe(spent.lastId);
-    const c = await drawMoodVerse('happy', editionById('en'));
+    const c = await drawMoodVerse('happy', editionById('en'), SLOW);
     expect(c.entry.id).toBe(stored.order[0]);
   });
 

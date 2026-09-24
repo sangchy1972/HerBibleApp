@@ -10,7 +10,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { setTabBarHidden, resetTabBarHidden } from '../state/immersiveReading';
+import { setTabBarHidden, resetTabBarHidden, useTabBarHidden } from '../state/immersiveReading';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withSequence, withDelay, withRepeat,
   interpolateColor, Easing, cancelAnimation,
@@ -1343,6 +1343,12 @@ export default function BibleScreen() {
     return () => { readerFocusedRef.current = false; };
   }, []));
 
+  // While the bar is away it also gives up its layout space (TabBar.tsx), so
+  // the reader's bottom is the bare window edge: the content tail and the
+  // floating buttons move up by the safe-area inset for that stretch.
+  const tabBarHidden = useTabBarHidden();
+  const immersiveLift = tabBarHidden ? insets.bottom : 0;
+
   const lastYRef = useRef(0);
   const onReaderScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     setSelVerse(null);                                   // preserved: any scroll clears the selection
@@ -1918,7 +1924,7 @@ export default function BibleScreen() {
       <ScrollView
         ref={scrollRef}
         style={styles.verseScroll}
-        contentContainerStyle={styles.verseContent}
+        contentContainerStyle={[styles.verseContent, immersiveLift > 0 && { paddingBottom: 150 + immersiveLift }]}
         showsVerticalScrollIndicator={false}
         onScroll={onReaderScroll}
         scrollEventThrottle={16}
@@ -2265,7 +2271,7 @@ export default function BibleScreen() {
         onPress={goToPrevChapter}
         disabled={!canPrev}
         activeOpacity={0.85}
-        style={[styles.chapterNavBtn, styles.chapterNavBtnLeft, !canPrev && styles.chapterNavBtnDisabled]}
+        style={[styles.chapterNavBtn, styles.chapterNavBtnLeft, !canPrev && styles.chapterNavBtnDisabled, immersiveLift > 0 && { bottom: 24 + immersiveLift }]}
         hitSlop={6}
       >
         <Feather name="chevron-left" size={22} color={canPrev ? TH.txt : 'rgba(30,27,46,0.25)'} />
@@ -2274,7 +2280,7 @@ export default function BibleScreen() {
         onPress={goToNextChapter}
         disabled={!canNext}
         activeOpacity={0.85}
-        style={[styles.chapterNavBtn, styles.chapterNavBtnRight, !canNext && styles.chapterNavBtnDisabled]}
+        style={[styles.chapterNavBtn, styles.chapterNavBtnRight, !canNext && styles.chapterNavBtnDisabled, immersiveLift > 0 && { bottom: 24 + immersiveLift }]}
         hitSlop={6}
       >
         <Feather name="chevron-right" size={22} color={canNext ? TH.txt : 'rgba(30,27,46,0.25)'} />
@@ -2295,7 +2301,7 @@ export default function BibleScreen() {
       <TouchableOpacity
         ref={guideAudioRef}
         onPress={openPlayer}
-        style={styles.audioBtn}
+        style={[styles.audioBtn, immersiveLift > 0 && { bottom: 92 + immersiveLift }]}
         activeOpacity={0.85}
         accessibilityLabel={audioPlaying ? t('audioMini.playing') : undefined}
       >
@@ -2741,7 +2747,8 @@ const styles = StyleSheet.create({
   // inserts its own bottom inset (TabBar.tsx — paddingBottom: max(insets.bottom, 11)),
   // so `bottom: 24` puts the buttons exactly 24 px above the tab bar on
   // every iPhone from SE (no home indicator) to 14 Pro Max (with home
-  // indicator) — no clipping, no extra inset math needed here.
+  // indicator). While the bar is away (immersive reading) it gives up its
+  // space too, so the render adds `immersiveLift` (= insets.bottom) inline.
   chapterNavBtn: {
     position: 'absolute',
     bottom: 24,

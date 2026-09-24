@@ -11,6 +11,9 @@ import { logEvent } from '../services/firebase';
 import type { RootStackScreenProps } from '../navigation/types';
 import { tallyRender } from '../services/renderStorm';
 import ContentFadeIn from '../components/shared/ContentFadeIn';
+import ChapterPreviewSheet from '../components/bible/ChapterPreviewSheet';
+import { showInterstitialAfterNavigation } from '../services/ads';
+import type { BibleFocus } from '../navigation/types';
 
 // A topic page: what the word means (intro), the questions people actually
 // ask about it, and the verses the tag library gathered — in that order, the
@@ -42,11 +45,19 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
     return () => { alive = false; };
   }, [lang, id, attempt]);
 
+  // A verse tap opens the chapter in a sheet first (ChapterPreviewSheet); the
+  // reader only on "Enter Bible" — the Bible tab has no way back to a topic.
+  const [preview, setPreview] = useState<BibleFocus | null>(null);
   const openInBible = useCallback((s: TopicScripture) => {
     try { logEvent('topic_verse_open', { topic: id, ref: `${s.book} ${s.chapter}:${s.from}` }); } catch {}
-    // Canonical numbering in, the reader converts (versification.ts).
-    navigation.navigate('Tabs', { screen: 'bible', params: { focus: bibleFocusFor(s) } });
-  }, [navigation, id]);
+    setPreview(bibleFocusFor(s));               // canonical numbering; the sheet and the reader convert
+  }, [id]);
+  const enterBible = useCallback(() => {
+    if (!preview) return;
+    try { logEvent('topic_verse_enter', { topic: id, ref: `${preview.bookSlug} ${preview.chapter}:${preview.verseStart}` }); } catch {}
+    setPreview(null);
+    navigation.navigate('Tabs', { screen: 'bible', params: { focus: preview } });
+  }, [preview, navigation, id]);
 
   const title = page?.title ?? topicName(id, lang);
 
@@ -62,7 +73,7 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
             {(page.questions ?? []).map((q, i) => (
               <TouchableOpacity
                 key={q.id}
-                onPress={() => { try { logEvent('topic_question', { topic: id, qid: q.id }); } catch {} navigation.navigate('TopicQuestion', { id, qid: q.id }); }}
+                onPress={() => { try { logEvent('topic_question', { topic: id, qid: q.id }); } catch {} showInterstitialAfterNavigation('topic_page'); navigation.navigate('TopicQuestion', { id, qid: q.id }); }}
                 activeOpacity={0.7}
                 style={[styles.qRow, i < page.questions.length - 1 && styles.qRowBorder]}
                 accessibilityRole="button"
@@ -90,7 +101,7 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
       <Text style={styles.sectionTitle}>{t('topic.related')}</Text>
       <View style={styles.chips}>
         {page.related.map(r => (
-          <TouchableOpacity key={r} onPress={() => navigation.push('TopicGuide', { id: r })} activeOpacity={0.8} style={styles.chip}>
+          <TouchableOpacity key={r} onPress={() => { showInterstitialAfterNavigation('topic_page'); navigation.push('TopicGuide', { id: r }); }} activeOpacity={0.8} style={styles.chip}>
             <Text style={styles.chipText} numberOfLines={1}>{topicName(r, lang)}</Text>
           </TouchableOpacity>
         ))}
@@ -142,6 +153,7 @@ export default function TopicGuideScreen({ navigation, route }: RootStackScreenP
         />
         </ContentFadeIn>
       )}
+      {preview && <ChapterPreviewSheet focus={preview} onClose={() => setPreview(null)} onEnterBible={enterBible} />}
     </View>
   );
 }

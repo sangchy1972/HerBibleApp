@@ -583,6 +583,7 @@ Next-Gen" emails are marketing aimed at native Android apps, not at us.
 | `quiz_retry` | every tap of "Try those again", **uncapped** by design, 400 ms delay |
 | `cold_start` | **the launch overlay's verse scene on a cold start** (owner 2026-09-24: "the loading screen entered the app and no ad played" — a process the OS had killed came back cold, and only the ≥15-min replay had an ad). Returning users only (`onboarding.done`; a first launch keeps its onboarding interstitial and never waits on loading, owner 2026-09-06). `LoadingOverlay` asks at stage-2 + `RISE_MS` through `adFrequency.requestLaunchAd()`: waits for `adsInitialized()` (App.tsx now starts `initAds` 2.5 s into every cold start, the day-0 stagger — was 6 s), then `maybeShowInterstitial('cold_start', { waitForFillMs })` with a 4 s window that ends inside the verse scene's 4.4 s dwell, so a no-fill launch is not longer; shown → the overlay holds under the ad, settles 500 ms after CLOSED, fades; vetoes: a pending notification route, an interstitial already up, the first-open gate; once per process. Same policy family as `app_open` / `first_open_loading` — owner-decided. Event `launch_ad {ad}` |
 | `false_friend` | Next word / Finish deck after a False Friends card she just completed (owner 2026-09-24: one learned word = one natural break); not on a review flip; `showInterstitialAfterNavigation` (the card is replaced in the stack first — iOS presenter rule); the global 60 s floor is the only cap, so a fast reader sees fewer than one per word |
+| `topic_page` | every forward step inside Topics (owner 2026-09-24: "browsing the whole module showed no ads"): the list → a topic (`TopicsScreen`), a topic → a question, a topic → a related topic (`TopicGuideScreen`); `showInterstitialAfterNavigation`, the 60 s floor the only cap. Not on the home card's entry into a topic, not on the mood card's "Go deeper" |
 | `mood_verse` | Continue on the mood check-in's verse card (owner 2026-09-24), every user, 400 ms delay (double-tap rule); "Go deeper" does not fire it — she is stepping into content. Same global 60 s floor and remove-ads gate as every other placement; nothing else is capped here |
 
 Why two nav rules and not one tuned rule: `nav`'s tab-run collapse means pure
@@ -1900,6 +1901,28 @@ short note gives a short sheet. The row's trash icon stays as the fast path.
 `NotesContext.editNote` no longer rewrites `savedAt` (it stamps `editedAt`):
 the card and the list present that date as the day she wrote it, and the
 card's photo slot hangs off it — an edit used to jump both to "today".
+
+## 10e. Topics → verse: the chapter sheet first (2026-09-24)
+
+A verse tapped on a topic page or a question page used to land in the Bible
+tab with a focus — and the tab has no way back to the topic but the home tab
+(owner: "she can't get out"). Now `components/bible/ChapterPreviewSheet`
+opens over the topic screen: the whole chapter in the edition she reads
+(`fetchChapter` through the reader's cache; `adjustFocus(edition.code, …)`
+converts the canonical numbering exactly as the reader does), the passage
+washed rose and scrolled into view, and a rose **Enter Bible** at the foot
+that closes the sheet and does the old navigation. Swipe-down / backdrop /
+X close it; `useSheetSurface`; pads the bottom inset itself. Events:
+`topic_verse_open` (the tap, as before) and `topic_verse_enter` (the button).
+
+### Immersive reading gives the text the whole screen (2026-09-24)
+
+The Bible tab's `TabBar` no longer keeps its layout box while slid away: 260 ms
+after the slide it collapses to height 0 (`collapsed`), and on the way back
+the space returns first, then the bar slides in. The reader's bottom is then
+the bare window edge, so `BibleScreen` lifts its content tail and the three
+floating buttons by `insets.bottom` while `useTabBarHidden()` is true
+(`immersiveLift`). Tab screens other than the reader never hide the bar.
 
 ## 10d. Cloud backup — what syncs (audit 2026-09-24)
 

@@ -1585,6 +1585,8 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'noteDetail.deleteConfirm.titleReflection': { en: 'Delete this reflection?', context: 'Alert title before deleting a prayer-flow reflection from its detail card.' },
   'noteDetail.deleteConfirm.body': { en: "This can't be undone.", context: 'Alert body under the delete-confirm title.' },
   'moodVerse.readMore':            { en: 'Go deeper: {topic}', context: 'Link under the mood verse card; {topic} is the Topics-index name of the verse\'s topic (already localised). Tapping opens that topic\'s guide page. Keep short — one line with the topic name.' },
+  'chapterPreview.enterBible':     { en: 'Enter Bible', context: 'Rose button at the foot of the chapter-preview sheet (Topics → verse tap): opens the full Bible reader at this passage.' },
+  'chapterPreview.error':          { en: "Couldn't load this chapter. Check your connection and try again.", context: 'Error text in the chapter-preview sheet when the chapter fetch fails; a Try again button follows.' },
   'moodCheckIn.input.save':        { en: "Save today's mood", context: 'Primary button that saves the picked mood + note.' },
   'moodCheckIn.slider.heavy':      { en: 'Heavy', context: 'Left end of the mood slider (most burdened / heavy feeling). One short word.' },
   'moodCheckIn.slider.radiant':    { en: 'Radiant', context: 'Right end of the mood slider (most joyful / radiant feeling). One short word.' },

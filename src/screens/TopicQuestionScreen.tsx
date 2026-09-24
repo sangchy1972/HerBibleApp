@@ -10,6 +10,8 @@ import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import type { RootStackScreenProps } from '../navigation/types';
 import ContentFadeIn from '../components/shared/ContentFadeIn';
+import ChapterPreviewSheet from '../components/bible/ChapterPreviewSheet';
+import type { BibleFocus } from '../navigation/types';
 
 // One question: the passages first (the text itself, with the translator's
 // note when the edition has an old or false-friend word), then the answer,
@@ -36,10 +38,17 @@ export default function TopicQuestionScreen({ navigation, route }: RootStackScre
 
   const question = page?.questions.find(q => q.id === qid) ?? null;
 
+  // The chapter in a sheet first; the reader only on "Enter Bible" (see TopicGuideScreen).
+  const [preview, setPreview] = useState<BibleFocus | null>(null);
   const openInBible = (s: TopicScripture) => {
     try { logEvent('topic_verse_open', { topic: id, ref: `${s.book} ${s.chapter}:${s.from}`, qid }); } catch {}
-    // Canonical numbering in, the reader converts (versification.ts).
-    navigation.navigate('Tabs', { screen: 'bible', params: { focus: bibleFocusFor(s) } });
+    setPreview(bibleFocusFor(s));
+  };
+  const enterBible = () => {
+    if (!preview) return;
+    try { logEvent('topic_verse_enter', { topic: id, ref: `${preview.bookSlug} ${preview.chapter}:${preview.verseStart}`, qid }); } catch {}
+    setPreview(null);
+    navigation.navigate('Tabs', { screen: 'bible', params: { focus: preview } });
   };
 
   return (
@@ -97,6 +106,7 @@ export default function TopicQuestionScreen({ navigation, route }: RootStackScre
       {page && !question && (
         <View style={styles.center}><Text style={styles.errorText}>{t('topic.error')}</Text></View>
       )}
+      {preview && <ChapterPreviewSheet focus={preview} onClose={() => setPreview(null)} onEnterBible={enterBible} />}
     </View>
   );
 }

@@ -80,16 +80,25 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
 
   // Immersive reading (Bible tab): slide the bar down out of view while the user
   // reads. Height is measured rather than assumed so the travel is exact on
-  // every device (inset-less phones, tall gesture bars). translateY only — the
-  // bar keeps its layout space, so the reader's content never reflows mid-scroll.
+  // every device (inset-less phones, tall gesture bars). Once the slide is
+  // done the bar also gives up its LAYOUT space (`collapsed`, height 0), so the
+  // page really is all text — it used to keep a blank band where the bar had
+  // been (owner 2026-09-24). Coming back: the space returns first, then the
+  // bar slides into it. The reader pads its bottom by the safe-area inset
+  // while the bar is away (BibleScreen), since the window edge is then bare.
   const hidden = useTabBarHidden();
   const [barH, setBarH] = useState(0);
+  const [collapsed, setCollapsed] = useState(false);
   const slide = useSharedValue(0);
   useEffect(() => {
-    slide.value = withTiming(hidden ? 1 : 0, {
-      duration: hidden ? 260 : 220,
-      easing: hidden ? Easing.in(Easing.quad) : Easing.out(Easing.quad),
-    });
+    if (hidden) {
+      slide.value = withTiming(1, { duration: 260, easing: Easing.in(Easing.quad) });
+      const tm = setTimeout(() => setCollapsed(true), 260);
+      return () => clearTimeout(tm);
+    }
+    setCollapsed(false);
+    slide.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.quad) });
+    return undefined;
   }, [hidden, slide]);
   const slideStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: slide.value * (barH || 90) }],
@@ -98,7 +107,7 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
 
   return (
     <Animated.View
-      style={[styles.container, { paddingBottom: Math.max(insets.bottom, 11) }, slideStyle]}
+      style={[styles.container, { paddingBottom: Math.max(insets.bottom, 11) }, collapsed && styles.collapsed, slideStyle]}
       onLayout={(e) => {
         const h = Math.round(e.nativeEvent.layout.height);
         if (h > 0 && h !== barH) setBarH(h);
@@ -161,6 +170,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingTop: 6,
   },
+  collapsed: { height: 0, paddingTop: 0, paddingBottom: 0, overflow: 'hidden' },
   tab: {
     flex: 1,
     alignItems: 'center',

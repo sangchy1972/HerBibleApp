@@ -79,7 +79,7 @@ export default function ActivityRow({ item, trailing, border }: { item: Activity
   } else if ((item.kind === 'planDay' || item.kind === 'planFinished') && isFalseFriendsPlanSlug(item.slug)) {
     // A finished word deck (dev-guide §11e): its photo, the deck's name — "II" for the second.
     thumb = <StoryThumb file="" uri={falseFriendsPhotoUrl()} />;
-    title = item.slug.endsWith('-2') ? `${t('ff.title')} II` : t('ff.title');
+    title = item.slug.endsWith('-2') ? `${t('ff.title')} · ${t('ff.deck2')}` : t('ff.title');
     sub = t('ff.activity.sub');
   } else if ((item.kind === 'planDay' || item.kind === 'planFinished') && isStorySlug(item.slug)) {
     // A finished story (dev-guide §11d): its photo and title, not a plan cover.

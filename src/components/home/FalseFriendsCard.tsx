@@ -20,7 +20,7 @@ export default function FalseFriendsCard({ onOpen }: { onOpen: () => void }) {
   const [broken, setBroken] = useState(false);
   const started = stats.completed > 0;
   return (
-    <TouchableOpacity style={styles.card} onPress={onOpen} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel={`${t('ff.eyebrow')}. ${t('ff.cardTitle')}`}>
+    <TouchableOpacity style={styles.card} onPress={onOpen} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel={`${t('ff.eyebrow')}. ${t('ff.cardTitle', { n: cards.length })}`}>
       <Image source={broken ? FALLBACK : { uri: falseFriendsPhotoUrl() }} style={StyleSheet.absoluteFillObject} resizeMode="cover" onError={() => setBroken(true)} />
       <View style={styles.veil} pointerEvents="none" />
       <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.55)']} style={styles.fade} pointerEvents="none" />
@@ -35,7 +35,7 @@ export default function FalseFriendsCard({ onOpen }: { onOpen: () => void }) {
             {allDone ? <Feather name="check" size={18} color="#FFFFFF" /> : null}
             <Text style={styles.pillText} maxFontSizeMultiplier={1.2}>
               {allDone ? t('ff.completed')
-                : started ? `${t('ff.continue')} · ${currentDeck === 'kjv-false-friends-2' ? 'II · ' : ''}${t('ff.progress', { n: stats.completed, total: stats.total })}`
+                : started ? `${t('ff.continue')} · ${currentDeck === 'kjv-false-friends-2' ? `${t('ff.deck2')} · ` : ''}${t('ff.progress', { n: stats.completed, total: stats.total })}`
                 : t('ff.start')}
             </Text>
           </View>

@@ -11,7 +11,7 @@ import { usePlanCompletion } from '../state/PlanCompletionContext';
 import { useUILanguage } from '../state/UILanguageContext';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
-import { maybeShowInterstitial } from '../services/ads';
+import { showInterstitialAfterNavigation } from '../services/ads';
 import type { RootStackScreenProps } from '../navigation/types';
 import ContentFadeIn from '../components/shared/ContentFadeIn';
 import StoryDoneSheet from '../components/story/StoryDoneSheet';
@@ -58,11 +58,13 @@ export default function StoryScreen({ navigation, route }: RootStackScreenProps<
     setDone(true);
   }, [hydrated, read, complete, id]);
 
-  // The sheet closing ends the visit: the ad (a story is a plan day), then home.
+  // The sheet closing ends the visit: home, then the ad (a story is a plan
+  // day) — navigation first, so an iOS presentation never rides a screen that
+  // is on its way out (services/ads.ts, the presented-controller rule).
   const onDoneClose = useCallback(() => {
     setDone(false);
-    maybeShowInterstitial('plan_end');
     if (navigation.canGoBack()) navigation.goBack();
+    showInterstitialAfterNavigation('plan_end');
   }, [navigation]);
 
   const openVerse = useCallback(() => {

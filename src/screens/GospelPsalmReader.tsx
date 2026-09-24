@@ -21,7 +21,7 @@ import { fetchChapter, type Verse } from '../services/bibleService';
 import { localizeBookName } from '../constants/bibleBookNames';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
-import { maybeShowInterstitial } from '../services/ads';
+import { showInterstitialAfterNavigation } from '../services/ads';
 import type { RootStackScreenProps } from '../navigation/types';
 import { GOSPELS_PSALMS_PLAN, type PsalmRef, type GPlanDay } from '../constants/gospelsPsalmsPlan';
 import { tallyRender } from '../services/renderStorm';
@@ -340,17 +340,19 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
           nextRound={round + 1}
           accent={accent}
           onContinue={() => {
-            // Interstitial at this natural break — reading is complete and the
-            // user is returning home. Frequency-capped (60s floor) + remove-ads
-            // aware inside the service, so it won't double-pop with a just-shown
-            // prayer_end ad.
-            maybeShowInterstitial('gospel_end');
             // popToTop, NOT goBack: tapping a reminder while a reader is open
             // can stack PrayerFlow→(replace)→a second reader on top of a stale
             // first one — goBack would land on that stale reader instead of
             // home. popToTop always lands on Tabs; in the normal single-reader
             // stack it's identical to goBack.
             navigation.popToTop();
+            // Interstitial at this natural break — reading is complete and the
+            // user is returning home. Frequency-capped (60s floor) + remove-ads
+            // aware inside the service, so it won't double-pop with a just-shown
+            // prayer_end ad. AFTER the pop, never before: this reader is a
+            // fullScreenModal, and on iOS an ad presented from it was dismissed
+            // together with it (services/ads.ts, the presented-controller rule).
+            showInterstitialAfterNavigation('gospel_end');
           }}
         />
       )}

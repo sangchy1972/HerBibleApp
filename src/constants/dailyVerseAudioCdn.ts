@@ -81,7 +81,9 @@ export function isDailyVerseAudioAvailable(lang: string, verseId: string): boole
 }
 
 // Step keys in PRAYER-FLOW PAGE ORDER (page 0..3). Mirrors PrayerFlow's
-// SECTIONS = ['verse','meditation','action','prayer'] one-to-one:
+// Clip order on the CDN (verse, meditation, action, prayer) — the reader now
+// walks it through screens/prayerFlowSteps.ts and SKIPS the action clip (the
+// practice page was retired 2026-09-24); the file set itself is unchanged:
 //   page 0 verse      → scripture
 //   page 1 meditation → reflection
 //   page 2 action     → simple-step

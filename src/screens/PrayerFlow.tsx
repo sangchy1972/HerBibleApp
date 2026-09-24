@@ -961,10 +961,9 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // and we correctly do nothing. Same, mirrored, at the top for going back.
   // Pages whose content fits the screen are left alone: they can't scroll, so
   // Android already hands those to the pager natively.
-  // Bound is the DYNAMIC page count: with the context page the prayer page
-  // sits at index 4, and a stale `4` here froze the action page's forward
-  // hand-off (3 < 3) — scroll to the bottom, swipe, nothing. Caught in the
-  // 2026-09-05 re-audit.
+  // Bound is the DYNAMIC page count (3, or 4 with the context page): a stale
+  // constant here once froze the last deep page's forward hand-off — scroll
+  // to the bottom, swipe, nothing. Caught in the 2026-09-05 re-audit.
   const EDGE_EPS = 2;                                   // px slop for "at the edge"
   const dragStart = useRef<{ top: boolean; bottom: boolean; scrollable: boolean } | null>(null);
 
@@ -1507,7 +1506,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
           {/* Context page — the verse's background note as its own reading
               page (owner 2026-09-05; replaces the old ⓘ dialog + coach).
               Conditional child: PagerView only carries it when the entry has
-              a note, so batch-1 cache / holiday days keep the 4-page flow.
+              a note, so batch-1 cache / holiday days keep the 3-page flow.
               No NarratedBody — this page has no narration step by design
               (see the hasCtxPage invariant above). */}
           {hasCtxPage && (

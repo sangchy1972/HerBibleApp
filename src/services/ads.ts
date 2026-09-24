@@ -631,7 +631,7 @@ export function maybeShowOnboardingInterstitial(): boolean {
   if (!onboardingInterstitial || !onboardingLoaded) return false;
   if (AppState.currentState !== 'active') return false;
   try {
-    onboardingInterstitial.show();
+    settleShow(onboardingInterstitial.show(), () => { onboardingLoaded = false; });
     setInterstitialVisible(true, 'onboarding_first');
     onboardingShown = true;
     lastShownAt = Date.now();
@@ -641,9 +641,46 @@ export function maybeShowOnboardingInterstitial(): boolean {
   } catch { return false; }
 }
 
+// `show()` resolves/rejects ASYNCHRONOUSLY on the native side ('not-ready',
+// 'nil-vc', a UIKit presentation refused mid-dismissal). The simple path used
+// to ignore that promise: a refused show left the visible flag up for the
+// 45 s failsafe, and the launch replay waited on it. Now a rejection clears
+// the flag and lets the caller drop the ad object.
+function settleShow(r: unknown, onRejected: () => void): void {
+  const p = r as { then?: unknown; catch?: (fn: () => void) => unknown } | undefined;
+  if (p && typeof p.then === 'function' && typeof p.catch === 'function') {
+    p.catch(() => { setInterstitialVisible(false); onRejected(); });
+  }
+}
+
+// ── iOS: never present from a screen you are about to dismiss ────────────────
+// react-native-google-mobile-ads presents an interstitial from the TOPMOST
+// presented view controller (RNGoogleMobileAdsCommon.currentViewController),
+// and every `presentation: 'fullScreenModal'` screen of ours IS a presented
+// view controller. Dismissing such a screen — popToTop / goBack / replace —
+// takes down everything presented on top of it, the ad included: the
+// gospel_end ad opened and died in the same instant (owner report 2026-09-24,
+// a serious policy exposure). UIKit also refuses a presentation while a
+// dismissal animates. So a call site that LEAVES a screen navigates first and
+// presents only after the transition has settled (slide_from_bottom is 320 ms).
+// Android interstitials are Activities of their own and never share this
+// fate — immediate there. The interval floor, the foreground check and the
+// remove-ads flag are all re-applied at fire time inside maybeShowInterstitial.
+export function navSettleDelayMs(os: string = Platform.OS): number {
+  return os === 'ios' ? 500 : 0;
+}
+
+export function showInterstitialAfterNavigation(placement: AdPlacement = 'unknown', opts?: { waitForFillMs?: number }): void {
+  const delay = navSettleDelayMs();
+  if (delay === 0) { maybeShowInterstitial(placement, opts); return; }
+  setTimeout(() => { try { maybeShowInterstitial(placement, opts); } catch { /* never throw from a timer */ } }, delay);
+}
+
 // Show an interstitial at a natural break (e.g. after Amen, after finishing a
 // plan day). Respects the remove-ads flag and the frequency cap, and silently
 // no-ops if no ad is loaded yet (a fresh one is always preloading for next time).
+// A call site that navigates away in the same tick must use
+// showInterstitialAfterNavigation instead (iOS presented-controller rule above).
 export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?: { waitForFillMs?: number }): void {
   if (adsRemoved || !initialized) return;
   const waitMs = opts?.waitForFillMs ?? 0;
@@ -670,7 +707,7 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
   const now = Date.now();
   if (now - lastShownAt < MIN_INTERVAL_MS) return;
   try {
-    interstitial.show();
+    settleShow(interstitial.show(), () => { loaded = false; preload(); });
     setInterstitialVisible(true, placement);
     lastShownAt = now;
     noteInterstitialShown();

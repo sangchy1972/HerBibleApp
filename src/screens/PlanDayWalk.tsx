@@ -13,7 +13,7 @@ import Animated, { FadeIn, Easing, useSharedValue, useAnimatedStyle, withTiming,
 import { safeEntering } from '../utils/safeEntering';
 import * as Clipboard from 'expo-clipboard';
 import { ROSE, TXT, TXTSUB, P, FONTS, SERIF_BODY } from '../constants/theme';
-import { maybeShowInterstitial } from '../services/ads';
+import { showInterstitialAfterNavigation } from '../services/ads';
 import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { useUILanguage } from '../state/UILanguageContext';
 import { usePlanCompletion } from '../state/PlanCompletionContext';
@@ -229,8 +229,11 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
       markDayComplete(slug, day, plan.duration);
       navigation.replace('PlanDayDone', { slug, day, firstOfDay });
       // Interstitial at the end of a plan day's reading — shows over the
-      // just-pushed PlanDayDone screen; frequency-capped + remove-ads-aware.
-      maybeShowInterstitial('plan_end');
+      // just-presented PlanDayDone screen; frequency-capped + remove-ads-aware.
+      // PlanDayDone is a fullScreenModal: on iOS the ad must present only
+      // once that modal is up, or the two presentations race and one of them
+      // is refused / covered (services/ads.ts, the presented-controller rule).
+      showInterstitialAfterNavigation('plan_end');
     }
   };
   const onPrev = () => {

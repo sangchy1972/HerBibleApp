@@ -657,6 +657,19 @@ BillingClient and binding to the Play Store service. On a slow device that blew 
 `src/services/quizSets.ts`. Bank: `quiz.everlandapps.com/v1/quiz-<lang>.json`.
 
 ### Rules
+- **iOS: never present an interstitial from a screen you are about to
+  dismiss (2026-09-24).** react-native-google-mobile-ads presents from the
+  TOPMOST presented view controller, and every `presentation:
+  'fullScreenModal'` screen (PrayerFlow, GospelPsalm, Quiz, PuzzleCollection,
+  CardCollection, RemoveAds, AddWidget, PlanDayDone) is one. Dismissing it
+  (popToTop / goBack / replace) takes the ad down with it — the gospel_end
+  ad opened and died in the same instant, which is exactly the "ad not
+  fully shown" pattern AdMob polices. A call site that leaves a screen uses
+  `showInterstitialAfterNavigation` (navigate first, present ~500 ms later,
+  after the 320 ms slide; immediate on Android). `prayer_end` and
+  `quiz_retry` stay immediate because their screen stays put under the ad.
+  `show()` rejections now clear the visible flag (`settleShow`) instead of
+  leaving the launch replay waiting on the 45 s failsafe.
 - `SET_SIZE = 5` questions per set, `DAILY_SET_LIMIT = 10` sets per day (owner
   2026-08-14, was 3: play volume outranks pacing — a maxed-out user now burns the
   130-set bank in 13 days instead of 43 and earns up to 3⅓ card draws a day; the
@@ -3038,6 +3051,7 @@ reading" row finally uses `prayer.continueReading.line`.
 | `useAudioPlayerStatus(player)` reads a native getter during render; a player expo had already released threw through `PlayingProbe` into its boundary on every Bible-tab entry | Native reads belong in effects behind try/catch; a dead handle is a callback, not an exception |
 | 1.6.4 hid the Bible Listen button — and with it the floating mini player — for every Simplified-Chinese reader: the new editions table set `audio: false` for zh-Hans because it has no *human-read* set, while the full legacy TTS set was live under `audio/zh-Hans/` | A flag that switches a feature off per text must be derived from what is actually on the CDN (HEAD one URL per text) and pinned by a test (`__tests__/editions.test.ts`), not from which content pipeline produced it |
 | iOS 1.7.0 (39) crashed with `NSInternalInconsistencyException` inside `UIPageViewController` when the prayer-flow pager unmounted on Amen while the last swipe was still settling — `react-native-pager-view` 6.9.1 repositions (`setViewControllers:`) synchronously from `unmountChildComponentView:` (Crashlytics 5644a0ad) | Patched via `patches/react-native-pager-view+6.9.1.patch` (skip the reposition while the queuing scroll view is dragging/decelerating, bounds-check the index, `@try` the UIKit call). Keep the patch through upgrades until upstream guards it; never unmount a pager mid-gesture in app code either |
+| iOS interstitials died the instant they opened at the end of a Gospel & Psalm reading: the ad was presented from the reader's fullScreenModal controller and `popToTop()` ran in the same tick, dismissing the reader and the ad with it (owner report 2026-09-24) | On iOS an ad rides the topmost presented controller — navigate away FIRST and present after the transition settles (`showInterstitialAfterNavigation`); never `show()` then dismiss in one tick. Read the presenter rule before adding any placement |
 
 Longer-standing patterns (CDN/slug curl-verify, layout container traces, shared-value
 reset at OPEN, real-data audits, audit-before-fix, never touching the owner's tree,

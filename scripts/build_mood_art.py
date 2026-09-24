@@ -2,7 +2,7 @@
 """Cut the nine clay mood faces from the owner's white-background renders.
 
     python3 scripts/build_mood_art.py <dir-with-9-jpgs> [--out assets/mood] [--sheet contact.png]
-Outputs assets/mood/<mood>.png (lossless, 512²).
+Outputs assets/mood/<mood>.webp (quality 92, ≤ 40 KB each, 512²).
 
 What it guarantees (owner 2026-09-24, after the first cut clipped the art):
   * NOTHING is cropped — every output canvas is the same square, sized so the
@@ -184,10 +184,13 @@ def main():
         anchor_y = side / 2 + (FACE_D / 2 if mood == 'faithful' else 0)
         canvas.alpha_composite(scaled, (round(side / 2 - it['cx'] * s), round(anchor_y - it['cy'] * s)))
         final = canvas.resize((OUT_PX, OUT_PX), Image.LANCZOS)
-        # Lossless PNG (owner 2026-09-24: the faces must stay crisp) — 512² is
-        # 346 px of face at the grid's 115 pt draw on a 3× phone, with room.
-        path = os.path.join(out_dir, f'{mood}.png')
-        final.save(path, 'PNG', optimize=True)
+        # WebP with alpha at quality 92 (owner 2026-09-24: crisp, but ≤ 40 KB a
+        # file — lossless PNG was 1.2 MB for the set). 512² is 346 px of face
+        # at the grid's 115 pt draw on a 3× phone, with room to spare.
+        path = os.path.join(out_dir, f'{mood}.webp')
+        final.save(path, 'WEBP', quality=92, method=6, exact=True)
+        if os.path.getsize(path) > 40 * 1024:
+            final.save(path, 'WEBP', quality=88, method=6, exact=True)
         print(f'wrote {path} {os.path.getsize(path) // 1024} KB')
         tiles.append((mood, final))
     if sheet:

@@ -25,7 +25,7 @@ import { ROSE, TXT, TXTSUB, FONTS, CARD_RADIUS, INK_10 } from '../../constants/t
 // pops in with a small spring, staggered so the last one lands ≈2.9s. With
 // the OS reduce-motion switch on, everything renders instantly (house rule).
 //
-// The 9 avatars are bundled (assets/mood/*.png, lossless 512² each),
+// The 9 avatars are bundled (assets/mood/*.webp, 512² each, ≤ 40 KB a file),
 // cut by scripts/build_mood_art.py: same face diameter in every file, face
 // centred, nothing cropped — so the decorations (halo, hearts, clouds,
 // sparkles) reach well beyond the face. The tile draws each file LARGER than
@@ -34,15 +34,15 @@ import { ROSE, TXT, TXTSUB, FONTS, CARD_RADIUS, INK_10 } from '../../constants/t
 // clipped (owner 2026-09-24: the previous cut lost the steam, the halo and
 // the clouds at the tile edges).
 const AVATAR: Record<Mood, ReturnType<typeof require>> = {
-  angry: require('../../../assets/mood/angry.png'),
-  weak: require('../../../assets/mood/weak.png'),
-  anxious: require('../../../assets/mood/anxious.png'),
-  fearful: require('../../../assets/mood/fearful.png'),
-  faithful: require('../../../assets/mood/faithful.png'),
-  sad: require('../../../assets/mood/sad.png'),
-  calm: require('../../../assets/mood/calm.png'),
-  happy: require('../../../assets/mood/happy.png'),
-  blessed: require('../../../assets/mood/blessed.png'),
+  angry: require('../../../assets/mood/angry.webp'),
+  weak: require('../../../assets/mood/weak.webp'),
+  anxious: require('../../../assets/mood/anxious.webp'),
+  fearful: require('../../../assets/mood/fearful.webp'),
+  faithful: require('../../../assets/mood/faithful.webp'),
+  sad: require('../../../assets/mood/sad.webp'),
+  calm: require('../../../assets/mood/calm.webp'),
+  happy: require('../../../assets/mood/happy.webp'),
+  blessed: require('../../../assets/mood/blessed.webp'),
 };
 
 const TITLE_MS = 500;          // title beat

@@ -10,13 +10,13 @@
 // face comes out `face` wide, decorations spilling around it.
 export const MOOD_ART_FACE_FRACTION = 620 / 905;   // the pipeline's face diameter / canvas side
 export const MOOD_ART: Record<string, number> = {
-  angry: require('../../assets/mood/angry.png'),
-  weak: require('../../assets/mood/weak.png'),
-  anxious: require('../../assets/mood/anxious.png'),
-  fearful: require('../../assets/mood/fearful.png'),
-  faithful: require('../../assets/mood/faithful.png'),
-  sad: require('../../assets/mood/sad.png'),
-  calm: require('../../assets/mood/calm.png'),
-  happy: require('../../assets/mood/happy.png'),
-  blessed: require('../../assets/mood/blessed.png'),
+  angry: require('../../assets/mood/angry.webp'),
+  weak: require('../../assets/mood/weak.webp'),
+  anxious: require('../../assets/mood/anxious.webp'),
+  fearful: require('../../assets/mood/fearful.webp'),
+  faithful: require('../../assets/mood/faithful.webp'),
+  sad: require('../../assets/mood/sad.webp'),
+  calm: require('../../assets/mood/calm.webp'),
+  happy: require('../../assets/mood/happy.webp'),
+  blessed: require('../../assets/mood/blessed.webp'),
 };

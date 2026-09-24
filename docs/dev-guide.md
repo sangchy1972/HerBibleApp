@@ -2049,8 +2049,13 @@ on topic pages; a per-edition re-cut is a follow-up, not a bug.
   a constant.
 - The card ground is the silk (owner: pink/peach/cream) — `home/SilkGround`,
   three stacked LinearGradients, dark copy, white chips — shared with the
-  Gospel & Psalm cards since 2026-09-06; the section sits below My Reading
-  Plans.
+  Gospel & Psalm cards since 2026-09-06; the section sits below the pair
+  Gospel & Psalm / My Reading Plans. **That pair is ordered per reader**
+  (owner 2026-09-24, `services/homeOrder.plansBeforeGospel`): plans lead when
+  a plan is in progress and she never opened the 89-day plan, otherwise
+  whichever she used more recently (latest completed day, local YMD) leads;
+  ties and a reader with nothing in progress keep Gospel & Psalm first. The
+  two `TabSection`s carry stable keys so a swap never remounts them.
   Everything else follows §1 (20 Lora '600' titles, 14 Lato meta, radius 14).
 - Opening a verse in the Bible passes the UI language's numbering as the
   focus; a reader whose Bible edition language differs from the UI language

@@ -95,6 +95,9 @@ export interface GPSlotView {
   doneToday: boolean;
   /** This slot has finished all 89 readings (terminal until the round resets). */
   complete: boolean;
+  /** Local YMD of the most recent reading she marked done in this slot, or
+   *  null — the home tab orders its sections by recency (services/homeOrder). */
+  lastDoneYmd: string | null;
   /** Reference data for this slot's current day. */
   today: GPlanDay;
 }
@@ -202,7 +205,7 @@ export function GospelsPsalmsProvider({ children }: { children: React.ReactNode 
   const value = useMemo<GPState>(() => {
     const toView = (p: SlotProgress): GPSlotView => {
       const sv = slotView(p, currentYmd);
-      return { ...sv, today: GOSPELS_PSALMS_PLAN[clampDay(sv.day) - 1] };
+      return { ...sv, lastDoneYmd: p.completedYmd, today: GOSPELS_PSALMS_PLAN[clampDay(sv.day) - 1] };
     };
     const morning = toView(state.morning);
     const evening = toView(state.evening);

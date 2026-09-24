@@ -55,6 +55,8 @@ import StreakGuideTrigger from '../components/StreakGuideTrigger';
 import PlanGuideTrigger from '../components/PlanGuideTrigger';
 import QuizPromoHost from '../components/QuizPromoHost';
 import { buildReadingPlansCard } from '../services/planRecommendations';
+import { plansBeforeGospel, latestYmd } from '../services/homeOrder';
+import { useGospelsPsalms } from '../state/GospelsPsalmsContext';
 import { logEvent } from '../services/firebase';
 import { useOnboarding } from '../state/OnboardingContext';
 import TabSection from '../components/shared/TabSection';
@@ -686,6 +688,16 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
     () => buildReadingPlansCard({ records: planRecords, summaries: planSummaries, answers: obAnswers, todayYmd: todayYmdStr }),
     [planRecords, planSummaries, obAnswers, todayYmdStr],
   );
+  // Section order: plans above Gospel & Psalm when they are what she reads
+  // (services/homeOrder). Both signals are local YMDs, so a day of reading
+  // either one can flip the order — at most once per day, never mid-scroll.
+  const gp = useGospelsPsalms();
+  const plansFirst = useMemo(() => plansBeforeGospel({
+    latestPlanYmd: readingPlansModel.active.length ? latestYmd(readingPlansModel.active.map(a => a.lastDayYmd)) ?? '' : null,
+    latestGospelYmd: latestYmd([gp.morning.lastDoneYmd, gp.evening.lastDoneYmd]),
+    gospelTouched: gp.round > 1 || gp.morning.day > 1 || gp.evening.day > 1 || gp.morning.complete || gp.evening.complete
+      || gp.morning.lastDoneYmd != null || gp.evening.lastDoneYmd != null,
+  }), [readingPlansModel, gp.round, gp.morning.day, gp.morning.complete, gp.morning.lastDoneYmd, gp.evening.day, gp.evening.complete, gp.evening.lastDoneYmd]);
 
   // ── Slot rules ───────────────────────────────────────────────────────────
   // Morning prayer is open from 00:00 (owner 2026-09-13 — it used to wait for
@@ -1196,23 +1208,29 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       )}
 
       {/* Gospel & Psalm — 89-day plan entry. Two cards (Morning + Evening)
-          sit directly below the Start prayer CTA, above Plans In Progress. */}
+          sit directly below the Start prayer CTA; their place relative to My
+          Reading Plans is decided per reader (see the ordered block below). */}
       {/* Each block below gets its OWN <TabSection>. They used to share one
           giant animated wrapper with the toggle + hero, which meant a height
           change anywhere in the block (the Gospel cards hydrating, a plan
           being started) invalidated the native touch regions of every element
           under it on Android — they rendered but ate every tap. One wrapper
           per block keeps each animated subtree small and self-contained. */}
-      <TabSection delay={45}>
+      {/* Gospel & Psalm and My Reading Plans — the ORDER FOLLOWS HER (owner
+          2026-09-24): a reader with plans in progress who never opened the
+          89-day plan sees her plans first, and after that whichever she used
+          more recently leads (services/homeOrder). Stable keys keep both
+          blocks mounted across a swap; the entrance delays follow the slot. */}
+      {(plansFirst ? ['plans', 'gp'] : ['gp', 'plans']).map((block, i) => block === 'gp' ? (
+      <TabSection key="gp" delay={i === 0 ? 45 : 60}>
       <View style={[styles.section, { paddingTop: 24 }]}>
         <GospelPsalmCards
           onOpen={(slot) => navTap(`gospel_${slot}`, () => navigation.navigate('GospelPsalm', { slot }))}
         />
       </View>
       </TabSection>
-
-
-      <TabSection delay={60}>
+      ) : (
+      <TabSection key="plans" delay={i === 0 ? 45 : 60}>
       {/* My Reading Plans — one flat card: active plans (top-3 by progress,
           3:5 cropped covers + progress rings) over personalized suggestions
           (services/planRecommendations.ts scoring on the onboarding answers),
@@ -1226,6 +1244,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
         />
       </View>
       </TabSection>
+      ))}
 
       {/* TouchPoints — "I'm wondering about…" topic chips on a silk gradient
           (owner 2026-09-05). Moved below My Reading Plans on 2026-09-06 (owner):

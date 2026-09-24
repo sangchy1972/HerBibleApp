@@ -25,7 +25,7 @@ import { ROSE, TXT, TXTSUB, FONTS, CARD_RADIUS, INK_10 } from '../../constants/t
 // pops in with a small spring, staggered so the last one lands ≈2.9s. With
 // the OS reduce-motion switch on, everything renders instantly (house rule).
 //
-// The 9 avatars are bundled (assets/mood/*.webp, 512² each, ~210KB total),
+// The 9 avatars are bundled (assets/mood/*.png, lossless 512² each),
 // cut by scripts/build_mood_art.py: same face diameter in every file, face
 // centred, nothing cropped — so the decorations (halo, hearts, clouds,
 // sparkles) reach well beyond the face. The tile draws each file LARGER than
@@ -34,15 +34,15 @@ import { ROSE, TXT, TXTSUB, FONTS, CARD_RADIUS, INK_10 } from '../../constants/t
 // clipped (owner 2026-09-24: the previous cut lost the steam, the halo and
 // the clouds at the tile edges).
 const AVATAR: Record<Mood, ReturnType<typeof require>> = {
-  angry: require('../../../assets/mood/angry.webp'),
-  weak: require('../../../assets/mood/weak.webp'),
-  anxious: require('../../../assets/mood/anxious.webp'),
-  fearful: require('../../../assets/mood/fearful.webp'),
-  faithful: require('../../../assets/mood/faithful.webp'),
-  sad: require('../../../assets/mood/sad.webp'),
-  calm: require('../../../assets/mood/calm.webp'),
-  happy: require('../../../assets/mood/happy.webp'),
-  blessed: require('../../../assets/mood/blessed.webp'),
+  angry: require('../../../assets/mood/angry.png'),
+  weak: require('../../../assets/mood/weak.png'),
+  anxious: require('../../../assets/mood/anxious.png'),
+  fearful: require('../../../assets/mood/fearful.png'),
+  faithful: require('../../../assets/mood/faithful.png'),
+  sad: require('../../../assets/mood/sad.png'),
+  calm: require('../../../assets/mood/calm.png'),
+  happy: require('../../../assets/mood/happy.png'),
+  blessed: require('../../../assets/mood/blessed.png'),
 };
 
 const TITLE_MS = 500;          // title beat
@@ -236,11 +236,12 @@ function MoodTile({ mood, index, label, selected, dimmed, size, cellW, reduceMot
 
 const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  date: { fontSize: 13, fontWeight: '700', letterSpacing: 1.2, color: TXTSUB, textTransform: 'uppercase' },
+  // Every text size here is +8 % over the first cut (owner 2026-09-24: 字体都太小).
+  date: { fontSize: 14, fontWeight: '700', letterSpacing: 1.2, color: TXTSUB, textTransform: 'uppercase' },
   closeBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(30,27,46,0.06)' },
   title: {
     fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT,
-    fontSize: 27, lineHeight: 34, marginTop: 10,
+    fontSize: 29, lineHeight: 37, marginTop: 10,
   },
   grid: {
     flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between',
@@ -257,14 +258,14 @@ const styles = StyleSheet.create({
   },
   avatarRingOn: { borderColor: ROSE, backgroundColor: 'rgba(230,63,105,0.07)' },
   tileLabel: {
-    marginTop: 6, fontSize: 13.5, color: TXTSUB,
+    marginTop: 6, fontSize: 14.5, color: TXTSUB,
     fontFamily: FONTS.lato, letterSpacing: 0.3,
   },
   tileLabelOn: { color: TXT, fontFamily: FONTS.latoBold, fontWeight: '700' },
   divider: { height: 1, backgroundColor: 'rgba(30,27,46,0.08)', marginTop: 22, marginBottom: 14 },
   noteLabelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  noteLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: TXTSUB, textTransform: 'uppercase' },
-  noteCount: { fontSize: 11, fontWeight: '700', letterSpacing: 0.6, color: TXTSUB },
+  noteLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, color: TXTSUB, textTransform: 'uppercase' },
+  noteCount: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: TXTSUB },
   noteCountMax: { color: ROSE },
   noteBox: {
     backgroundColor: '#FFFFFF', borderRadius: CARD_RADIUS, borderWidth: 1, borderColor: INK_10,
@@ -274,7 +275,7 @@ const styles = StyleSheet.create({
   // Lato has no italic face in the bundle (Android would synthesize or drop
   // it) — upright in the field; the quote styling stays on the review text.
   note: {
-    minHeight: 96, maxHeight: 176, fontSize: 15, lineHeight: 22, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.4,
+    minHeight: 96, maxHeight: 176, fontSize: 16, lineHeight: 24, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.4,
     padding: 0,
   },
   saveBtn: {
@@ -282,6 +283,6 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   saveBtnDisabled: { backgroundColor: 'rgba(30,27,46,0.10)' },
-  saveText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700', letterSpacing: 0.3 },
+  saveText: { color: '#FFFFFF', fontSize: 19.5, fontWeight: '700', letterSpacing: 0.3 },
   saveTextDisabled: { color: TXTSUB },
 });

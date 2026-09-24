@@ -2,6 +2,7 @@
 """Cut the nine clay mood faces from the owner's white-background renders.
 
     python3 scripts/build_mood_art.py <dir-with-9-jpgs> [--out assets/mood] [--sheet contact.png]
+Outputs assets/mood/<mood>.png (lossless, 512²).
 
 What it guarantees (owner 2026-09-24, after the first cut clipped the art):
   * NOTHING is cropped — every output canvas is the same square, sized so the
@@ -183,8 +184,10 @@ def main():
         anchor_y = side / 2 + (FACE_D / 2 if mood == 'faithful' else 0)
         canvas.alpha_composite(scaled, (round(side / 2 - it['cx'] * s), round(anchor_y - it['cy'] * s)))
         final = canvas.resize((OUT_PX, OUT_PX), Image.LANCZOS)
-        path = os.path.join(out_dir, f'{mood}.webp')
-        final.save(path, 'WEBP', quality=90, method=6, exact=True)
+        # Lossless PNG (owner 2026-09-24: the faces must stay crisp) — 512² is
+        # 346 px of face at the grid's 115 pt draw on a 3× phone, with room.
+        path = os.path.join(out_dir, f'{mood}.png')
+        final.save(path, 'PNG', optimize=True)
         print(f'wrote {path} {os.path.getsize(path) // 1024} KB')
         tiles.append((mood, final))
     if sheet:
@@ -193,7 +196,7 @@ def main():
         d = ImageDraw.Draw(sh)
         for i, (mood, img) in enumerate(tiles):
             x, y = (i % 3) * cell, (i // 3) * cell
-            t = img.resize((cell - 20, cell - 20), Image.LANCZOS)
+            t = img.resize((cell - 20, cell - 20), Image.LANCZOS)  # noqa
             d.rectangle([x + 10, y + 10, x + cell - 10, y + cell - 10], outline=(200, 190, 180))
             sh.alpha_composite(t.convert('RGBA'), (x + 10, y + 10)) if sh.mode == 'RGBA' else sh.paste(t, (x + 10, y + 10), t)
             d.text((x + 16, y + 14), mood, fill=(60, 50, 50))

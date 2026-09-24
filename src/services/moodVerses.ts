@@ -189,7 +189,14 @@ export function fallbackMoodCard(mood: Mood, edition: Edition, deckGen = 0): Moo
 export function drawMoodVerse(
   mood: Mood, edition: Edition, budgetMs = DRAW_BUDGET_MS, wanted: () => boolean = () => true,
 ): Promise<MoodVerseCard> {
-  return withDeckLock(mood, () => drawLocked(mood, edition, budgetMs, wanted));
+  // The budget covers the WHOLE draw — the wait for the deck lock (the launch
+  // warm-up may hold it) and the two storage writes after the text is in hand,
+  // not just the reads inside. Past it the caller gets the bundled card and
+  // the late run goes inert: `wanted` is false for it, so it can never advance
+  // the deck for a card she did not see.
+  let late = false;
+  const run = withDeckLock(mood, () => drawLocked(mood, edition, budgetMs, () => !late && wanted()));
+  return withBudget(run, budgetMs + 250).catch(() => { late = true; return fallbackMoodCard(mood, edition); });
 }
 
 async function drawLocked(mood: Mood, edition: Edition, budgetMs: number, wanted: () => boolean): Promise<MoodVerseCard> {

@@ -200,6 +200,7 @@ function Sheet({ manual = false }: { manual?: boolean }) {
     if (verseAdTimer.current) clearTimeout(verseAdTimer.current);
     verseAdTimer.current = setTimeout(() => {
       verseAdTimer.current = null;
+      if (closingRef.current) return;   // Continue, then back within 400 ms: no ad over a leaving sheet
       try { maybeShowInterstitial('mood_verse'); } catch { /* never throw from a timer */ }
     }, 400);
   };
@@ -476,7 +477,9 @@ function VerseStep({ mood, dateLabel, onContinue, onOpenTopic, onCard, onReveale
     refP.value = withDelay(at(VS_REF.at), withTiming(1, { duration: VS_REF.ms }));
     verseP.value = withDelay(at(VS_VERSE.at), withTiming(1, { duration: VS_VERSE.ms, easing: Easing.linear }));
     btnP.value = withDelay(btnAt, withTiming(1, { duration: VS_BTN.ms, easing: ease }));
-    const reveal = setTimeout(() => { setRevealed(true); onRevealed(); }, btnAt);
+    // Revealed at the END of the fade: swapping to the plain View earlier would
+    // pop the button in at full opacity and skip the 300 ms.
+    const reveal = setTimeout(() => { setRevealed(true); onRevealed(); }, btnAt + VS_BTN.ms);
     const wd = setTimeout(() => { refP.value = 1; verseP.value = 1; btnP.value = 1; setRevealed(true); }, btnAt + VS_BTN.ms + 600);
     return () => { clearTimeout(reveal); clearTimeout(wd); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -593,7 +596,7 @@ function DoneStep({ picks, onDone }: { picks: Record<string, Mood>; onDone: () =
     headP.value = withTiming(1, { duration: DS_HEAD.ms, easing: ease });
     calP.value = withDelay(DS_CAL.at, withTiming(1, { duration: DS_CAL.ms, easing: ease }));
     btnP.value = withDelay(DS_BTN.at, withTiming(1, { duration: DS_BTN.ms, easing: ease }));
-    const reveal = setTimeout(() => setRevealed(true), DS_BTN.at);
+    const reveal = setTimeout(() => setRevealed(true), DS_BTN.at + DS_BTN.ms);
     const wd = setTimeout(() => { headP.value = 1; calP.value = 1; btnP.value = 1; setRevealed(true); }, DS_TOTAL + 600);
     return () => { clearTimeout(reveal); clearTimeout(wd); };
     // eslint-disable-next-line react-hooks/exhaustive-deps

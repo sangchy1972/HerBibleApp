@@ -1,4 +1,7 @@
 export const ROSE = '#E63F69';
+// The rose's light end — the top of the avatar gradient (AvatarImage). It was a
+// hand-typed literal there, the one place the pair was not the tokens.
+export const ROSE_LIGHT = '#F9A8C9';
 export const LAV = '#866BC0';
 export const TXT = '#1E1B2E';
 export const BLACK = '#000000';   // pure black — only where the owner asked for it (G&P banners over a white scrim)

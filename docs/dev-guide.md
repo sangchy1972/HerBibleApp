@@ -52,7 +52,9 @@ same repo. Touch only the files you are changing. Commits auto-sync to GitHub; a
 ### Colour
 - **Never hardcode a colour.** Import from `src/constants/theme.ts`:
   `ROSE #E63F69`, `LAV #866BC0`, `TXT #1E1B2E`, `TXTSUB rgba(30,27,46,0.50)`,
-  `BG #FBF7F6`, `SCREEN_BG #F9F7F7` (was #F2F2F2, owner 2026-08-21), `INK_06/10/28`, `GREEN_DONE #7DB87D`.
+  `BG #FBF7F6`, `SCREEN_BG #F9F7F7` (was #F2F2F2, owner 2026-08-21), `INK_06/10/28`, `GREEN_DONE #7DB87D`,
+  `ROSE_LIGHT #F9A8C9` (the rose's light end — the avatar gradient's top; it was
+  the last hand-typed rose in `src`, review 2026-09-24).
 - Morning = `ROSE`, evening/night = `LAV`. Anything slot-aware takes an `accent` and
   passes it down; do not re-derive the pair locally.
 - Backgrounds lean **white / grey-white**. Rose is an accent, never a wash. The one
@@ -249,6 +251,10 @@ Almost every overlay in this app is exactly that shape, with the dim colour on a
 8. **Never arm a `BackHandler` on state that outlives the screen.** `BackHandler` runs
    subscriptions last-registered-first, ahead of the navigator's, so a handler left armed
    eats the first back press on every other screen in the app.
+   The flip side: an in-screen sheet that can sit OVER another handler owns BACK
+   itself (`VerseNoteSheet` since 2026-09-24 — Profile → note card → Edit used to
+   close `NoteDetailSheet` underneath and leave the editor orphaned): a ref-held
+   `attemptDismiss` in an `[]` effect, mounted later so it is asked first.
 
 ### Keyboard
 `edgeToEdgeEnabled: true` means the Android window does **not** resize for the IME, and an
@@ -281,6 +287,19 @@ always `blur()` first if any state mirrors "the keyboard is up".
   the UI thread moves them under the finger, and cross to JS only when the
   STEPPED value changes — an `onChange` that re-renders a heavy screen sixty
   times a second is the other half of a "laggy" slider (`SliderRow`).
+
+- **Day keys are LOCAL — never `toISOString().slice(0, 10)`** (2026-09-24,
+  `PlanCompletionContext.completedPlanFinishedDates`): the achievements evaluator
+  compares against a local cutoff, so the UTC date put a plan finished at 22:00 on
+  the next day east of Greenwich. Every ymd in the app is `getFullYear/getMonth/getDate`.
+
+- **A context that writes what it reads guards hydration** (2026-09-24,
+  `ActivityContext`): the home screen's mount `markToday()` beat the read on a slow
+  cold start, persisted `[today]` over the whole history, and on a second open that
+  day nothing wrote it back — the streak was gone at the next launch. Pattern: a
+  `hydrated` ref set in the read's `finally`, a UNION (never replace) on hydrate,
+  writes before hydration only update state and are flushed once after
+  (`QuizContext`, `PlanCompletionContext`, `ActivityContext`).
 
 - **Reanimated layout animations (`entering=`) do not reliably run inside a Modal on the
   new architecture.** Use shared values + `useAnimatedStyle`. Give every entrance a
@@ -470,6 +489,12 @@ Files: `components/mood/MoodInputCard` (the 3×3 clay grid + note + Save),
   never downgrade a manual open. `computeShouldShow` is unchanged.
 - `DayDetailSheet` shows the clay face too (`MoodFace` 96) — `MoodEmoji`'s
   SVG faces remain only in the calendar cells / slider.
+- Tile labels: `numberOfLines={1}` + `maxFontSizeMultiplier={1.2}` — at the OS
+  1.3× step a 9-character DE/PT label ellipsised on a 320 pt screen (review 2026-09-24).
+- `MoodCheckInContext` keys `today` on `useCurrentDayYmd()` (a memo dep) and the
+  writers take a fresh `todayKey()` at call time: the memo used to read the date
+  only when state changed, so a check-in saved after midnight landed on
+  yesterday's key and the home card held yesterday (review 2026-09-24).
 
 ### Mood verses — a deck of 100 per mood (2026-09-24)
 
@@ -761,6 +786,11 @@ process dying under an ad.
   No per-visit, no per-day cap.
 - The 400 ms delay before `quiz_retry` is **not** a frequency control — it stops a
   double-tap landing on the creative (invalid-traffic risk to the AdMob account).
+  Its timer is cancelled on unmount AND in `goHome` / `goCollection` (review
+  2026-09-24): the route is a fullScreenModal that stays mounted through its
+  320 ms slide-away, so a retry then X / BACK inside 400 ms presented from a
+  dismissing modal (iOS: a phantom impression and a burned 60 s slot; Android:
+  an ad over the home screen with no tap behind it).
 - **Live ad units ship in dev builds too.** Debug devices must be registered as AdMob
   test devices instead. Do not add a `__DEV__` gate.
 
@@ -850,6 +880,11 @@ BillingClient and binding to the Play Store service. On a slow device that blew 
   `quiz_retry` stay immediate because their screen stays put under the ad.
   `show()` rejections now clear the visible flag (`settleShow`) instead of
   leaving the launch replay waiting on the 45 s failsafe.
+- **`logEvent` never inside a state updater** (the `finish` rule, applied to
+  `drawCard` / `likeCard` 2026-09-24): a rebase or StrictMode replay double-counts.
+  Decide from the render's state, log once, then set — the updater keeps only its
+  own guard. `open` / `retry` / `reconcileSession` / the draw grant still log
+  inside theirs.
 - `SET_SIZE = 5` questions per set, `DAILY_SET_LIMIT = 10` sets per day (owner
   2026-08-14, was 3: play volume outranks pacing — a maxed-out user now burns the
   130-set bank in 13 days instead of 43 and earns up to 3⅓ card draws a day; the
@@ -1246,6 +1281,10 @@ says so. Rules in `state/lexiconGuide.ts`; the stage machine is
   `replace`, so backing out of the quiz returns her to the banner instead of dumping her
   home with the reading silently skipped. The Gospel & Psalm banner *does* `replace`,
   because the prayer flow is finished at that point.
+- The Gospel & Psalm reader re-locks Amen on a passage swap (the midnight tick,
+  the round reset): `setAtBottom(false)` + the two measurement refs sit beside
+  `setSections(null)` in the fetch effect — the unlock belonged to the reading she
+  had finished, and one tap credited the next day unread (review 2026-09-24).
 - Home screen: the prayer CTA breathes while the slot is actionable and goes quiet
   once prayed / locked. The Daily Rhythm bar was REMOVED 2026-08-22 (code in
   `backup/2026-08-22-daily-rhythm-bar/`, never bundled); its slot is the
@@ -1393,7 +1432,8 @@ Notes. Removing the key would mute the audio Bible at screen-lock.
 **Files** — `services/audioSession.ts` (the ONLY two audio modes),
 `screens/BibleScreen.tsx` (session start + lock-screen assert),
 `state/AudioMiniContext.tsx` (`stopNarration`), `components/AudioMiniHost.tsx`
-(pill X), `screens/PrayerFlow.tsx` (session end on entry).
+(pill X), `screens/PrayerFlow.tsx` and `screens/GospelPsalmReader.tsx` (session
+end on entry).
 
 - **Two global modes, nobody hand-rolls options** (expo-audio's mode is sticky
   and a partial set REPLACES it — the inline PrayerFlow call once silently
@@ -1409,8 +1449,9 @@ Notes. Removing the key would mute the audio Bible at screen-lock.
   dead notification. (One accepted edge, swarm F3: a transport crossing
   INTO a missing chapter — EN/ES/PT catalog gaps — can briefly assert over
   the 404 source via the stale coarse flag; it self-heals on any next
-  action and only paused controls linger.) `stopNarration()` (pill X, or
-  PrayerFlow mount — two
+  action and only paused controls linger.) `stopNarration()` (pill X, the
+  PrayerFlow mount, or the Gospel & Psalm reader's mount — review 2026-09-24:
+  the MIX mode let its ambient music start over a live chapter narration — two
   narrations at once is never right) pauses, clears the lock-screen
   controls, restores MIX; `openPlayer` clears the per-instance assert guard
   so a session restart on the same chapter puts the controls back up.
@@ -1550,6 +1591,13 @@ onboarding's paywall step in `OnboardingFlow`.
   otherwise land on top of (Android) or underneath (iOS `fullScreenModal`) a live sheet.
 - Declining still **spends the day's ad slot**, so she is asked once, not on every ad.
 - A payer is never pitched again (`adsRemoved` short-circuits everything).
+- `restorePurchases` (review 2026-09-24): owned = `isOwnedPurchase` — one of our
+  SKUs in the `'purchased'` state only (expo-iap 4's `PurchaseState` is
+  `pending | purchased | unknown`; Play lists a PENDING purchase too, and
+  `!== 'unknown'` granted ad-free before the money arrived). A restored lifetime
+  writes `GRANT_SKU_KEY` like a fresh purchase does — the never-revoke-lifetime
+  guard had nothing to read, and a launch where StoreKit resolved `[]` revoked a
+  paying user.
 
 ---
 
@@ -1997,6 +2045,13 @@ rate-prompt state, the reading-minutes-per-day ledger (the day it earns is
 in `activity:dates`), ad state. Known limit: a note deleted on one phone
 comes back from the other's copy — unions carry no tombstones.
 
+Sign-out uploads the last session to the signing-out uid FIRST
+(`AuthContext.signOut`: `backupNow(true)` chained ahead of `firebaseSignOut`,
+bounded 3 s). An install that restored uid A and signs in as B logs
+`cloud_restore_switch` before the merge folds A's local progress into B's
+document — whether a switch should MERGE or start B from B's own copy is the
+OWNER'S OPEN DECISION (review 2026-09-24); the event measures how often it happens.
+
 ## 11. Content & data pipeline
 
 - Static content (verses, plans, book lists) lives in `src/constants/`; shared
@@ -2302,7 +2357,10 @@ on topic pages; a per-edition re-cut is a follow-up, not a bug.
   backgrounding interruption is not a failure and retries at once.
   `PrefetchManager` wave D: today's + tomorrow's chips 3.4 s after the app
   is ready, the sweep at 12 s; `TopicGuideScreen` warms a page's `related`
-  as soon as the page lands. Android AsyncStorage is 50 MB
+  as soon as the page lands. Its related chips (and the False Friends chips)
+  refuse the `push` once `navigation.isFocused()` is false — focus flips
+  synchronously on the first dispatch, so a double tap opens one screen and asks
+  for one ad, not two (review 2026-09-24). Android AsyncStorage is 50 MB
   (`plugins/withAsyncStorageMaxSize.js`), so the sweep fits with room.
   Tests: `__tests__/topicsPrefetch.test.ts`.
 - Home chips = 9 GUIDED topics, the window slides 3 a day
@@ -2645,6 +2703,8 @@ allowlist gained *wise* / *wit* / *person*.
   II is complete). Cross-deck links: rose-washed chips `Deck I · carriage`
   (`ff.crossChip` — the deck plus the word, never the rank) beneath the 1611
   bullets, `push` with `entry: 'cross_link'`; a retired target does not render.
+  Both chip kinds go through `pushCard`, which refuses once `isFocused()` is
+  false (a double tap stacked two identical cards, review 2026-09-24).
 - **Progress**: one table keyed on `card_id` (unchanged); one plan record per
   deck (`deck:kjv-false-friends`, `deck:kjv-false-friends-2`; `constants/
   planSlugs` side-plan guards; `isFalseFriendsPlanSlug` for the Activity
@@ -2775,6 +2835,14 @@ below record what happened; this section is why, and what to do instead.
   `storage_write_failed` + a Crashlytics non-fatal once per session. A new
   cache = a new budget; a new progress key = `setItemCritical`. Downloaded
   Bible editions (`bible:ch:`) are deliberately NOT droppable — she chose them.
+  Rows under a SUPERSEDED corpus tag are another matter: every `CORPUS_COMMIT`
+  bump re-keyed `bible:ch/idx/dl/commentary` and abandoned the old rows (5–8 MB
+  per downloaded edition, for good). `bibleService.purgeStaleBibleCache` sweeps
+  them — once per process, ≤100 keys per `multiRemove`, `PrefetchManager` wave G
+  at 13 s under Wave F's overlay/foreground gate, `bible_cache_purged {rows}`
+  when it found any (review 2026-09-24; test `bibleServicePurge.test.ts`). The
+  download-state write is best-effort like the chapter writes: a full disk no
+  longer rejects out of `downloadFullTranslation`.
 
 ### Two safety nets under every JS error (2026-09-16, owner: "no more of this")
 

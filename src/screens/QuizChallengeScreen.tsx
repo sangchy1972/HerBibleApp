@@ -64,11 +64,20 @@ export default function QuizChallengeScreen({ navigation }: RootStackScreenProps
   // safe moment.
   useEffect(() => navigation.addListener('focus', () => { navLock.current = false; }), [navigation]);
   const retryAdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (retryAdTimer.current) clearTimeout(retryAdTimer.current); }, []);
+  // Cancelled on unmount AND on every exit below. This route is a
+  // fullScreenModal that stays mounted through its 320 ms slide-away, so
+  // "Try those again" then X or BACK 80–399 ms later still presented the
+  // interstitial — from a dismissing modal on iOS (a phantom impression and a
+  // burned 60 s slot), over the home screen on Android (review 2026-09-24).
+  const cancelRetryAd = () => {
+    if (retryAdTimer.current) { clearTimeout(retryAdTimer.current); retryAdTimer.current = null; }
+  };
+  useEffect(() => () => { cancelRetryAd(); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const goHome = () => {
     if (navLock.current) return;
     navLock.current = true;
+    cancelRetryAd();
     // A goBack() with nowhere to go is a silent no-op, and X would be dead
     // forever. Android can restore straight onto this route with an empty
     // stack, so fall back to REBUILDING one rooted at the tabs — "do nothing"
@@ -83,6 +92,7 @@ export default function QuizChallengeScreen({ navigation }: RootStackScreenProps
   const goCollection = () => {
     if (navLock.current) return;
     navLock.current = true;
+    cancelRetryAd();
     navigation.replace('PuzzleCollection');
   };
 
@@ -232,12 +242,13 @@ export default function QuizChallengeScreen({ navigation }: RootStackScreenProps
             // second tap on the creative. At scale a pattern of accidental
             // clicks is what gets an AdMob account flagged for invalid traffic —
             // it costs revenue rather than protecting the user from it.
-            // Held so unmount can cancel it. Without that, tapping "Try those
-            // again" and then X (or Android back) inside 400 ms fired a
-            // full-screen interstitial OVER THE HOME SCREEN, with no preceding
-            // user action — maybeShowInterstitial only checks AppState and has
-            // no idea this screen is gone.
-            if (retryAdTimer.current) clearTimeout(retryAdTimer.current);
+            // Held so unmount AND the exit paths (goHome / goCollection) can
+            // cancel it. Without that, tapping "Try those again" and then X
+            // (or Android back) inside 400 ms fired a full-screen interstitial
+            // OVER THE HOME SCREEN, with no preceding user action —
+            // maybeShowInterstitial only checks AppState and has no idea this
+            // screen is gone.
+            cancelRetryAd();
             retryAdTimer.current = setTimeout(() => {
               retryAdTimer.current = null;
               maybeShowInterstitial('quiz_retry');

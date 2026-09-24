@@ -346,7 +346,10 @@ export async function getDownloadState(code: string): Promise<DownloadState> {
 }
 
 async function setDownloadState(code: string, state: DownloadState) {
-  await AsyncStorage.setItem(downloadStateKey(code), JSON.stringify(state));
+  // Best-effort like the chapter writes: on a full disk this rejected out of
+  // downloadFullTranslation and reached TranslationsContext as an unhandled
+  // rejection — the chapters that did land stay usable either way (review 2026-09-24).
+  await AsyncStorage.setItem(downloadStateKey(code), JSON.stringify(state)).catch(() => {});
 }
 
 /**
@@ -411,4 +414,31 @@ export async function downloadFullTranslation(
   await setDownloadState(code, final);
   if (onProgress) onProgress(fetched, total);
   return final;
+}
+
+// Rows keyed under a superseded CACHE_TAG. Every CORPUS_COMMIT bump re-keys the
+// four families above and simply abandoned the old rows — 5–8 MB per downloaded
+// edition, forever, on a 50 MB store — and `bible:ch:` is deliberately outside
+// storageBudget's self-heal (she chose those downloads), so nothing else ever
+// reclaimed them. Once per process (PrefetchManager's wave G), ≤100 keys per
+// removal so a big sweep never holds the storage thread; never throws, resolves
+// to the number of rows removed (review 2026-09-24).
+const TAGGED_KEY_RE = /^bible:(?:ch|idx|dl|commentary):([^:]+):/;
+let purgeRan = false;
+export async function purgeStaleBibleCache(): Promise<number> {
+  if (purgeRan) return 0;
+  purgeRan = true;
+  let removed = 0;
+  try {
+    const stale = (await AsyncStorage.getAllKeys()).filter(k => {
+      const tag = TAGGED_KEY_RE.exec(k)?.[1];
+      return tag != null && tag !== CACHE_TAG;
+    });
+    for (let i = 0; i < stale.length; i += 100) {
+      const chunk = stale.slice(i, i + 100);
+      await AsyncStorage.multiRemove(chunk);
+      removed += chunk.length;
+    }
+  } catch { /* a failed removal leaves the rest for the next launch */ }
+  return removed;
 }

@@ -19,6 +19,7 @@
 
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { logEvent } from './firebase';
 import { onAuthChanged } from './firebaseAuth';
 import { BACKUP_KEYS, mergeSnapshots, type Snapshot } from './progressMerge';
 
@@ -161,6 +162,14 @@ export function initCloudBackup(): void {
     try {
       const restoredUid = await AsyncStorage.getItem(RESTORED_UID_KEY);
       if (restoredUid === currentUid) { backupNow(); return; }
+      // An install that already restored uid A is now signed in as B: the
+      // merge below folds A's local progress into B's document (union/max).
+      // Whether a switch should MERGE like this or start B from B's own cloud
+      // copy is the owner's OPEN decision (review 2026-09-24) — until he makes
+      // it, count how often a switch actually happens. AuthContext.signOut
+      // uploads A's last session to A's document first, so the switch at least
+      // starts from a complete copy.
+      if (restoredUid) logEvent('cloud_restore_switch', {});
       const wasOnboardingDone = (await AsyncStorage.getItem('onboarding:done:v1')) === '1';
       await restoreAndMerge(currentUid, wasOnboardingDone);
     } catch { /* offline — retry next auth event / launch */ }

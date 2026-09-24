@@ -10,6 +10,12 @@ import { recordJourneyEvent } from './journeyLog';
 
 const STORAGE_KEY = 'plan-completion:v1';
 
+// Local calendar day — every ymd in this app is local, and achievementsEvaluator
+// compares plan-finish dates against a LOCAL cutoff. `toISOString()` (UTC) put a
+// plan finished at 22:00 local on the next day east of Greenwich, and one
+// finished at 01:00 on the previous day west of it (review 2026-09-24).
+const localYmd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 interface PlanRecord {
   completedDays: number[];      // 1-indexed days that have been Mark-Day-Complete'd
   firstStartedAt: number;       // ms timestamp of the first time any day was completed
@@ -44,7 +50,7 @@ interface State {
   completedPlans: string[];
   // Same as above but with the finished-at timestamps for the
   // planRecentDates achievement window.
-  completedPlanFinishedDates: string[];   // ISO YYYY-MM-DD list, may include duplicates
+  completedPlanFinishedDates: string[];   // local YYYY-MM-DD list, may include duplicates
   // True if any plan has been re-walked beyond its duration (deepRoots badge).
   hasRepeatedPlan: (totals: Record<string, number>) => boolean;
   // Total day-of-plan completions across all plans this lifetime.
@@ -107,8 +113,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
       if (current.completedDays.includes(day)) return;
       const completedDays = [...current.completedDays, day].sort((a, b) => a - b);
       const justFinished = completedDays.length >= total && !current.finishedAt;
-      const d = new Date();
-      const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const ymd = localYmd(new Date());
       const next: PlanRecord = {
         ...current,
         dayDates: { ...(current.dayDates ?? {}), [day]: ymd },
@@ -142,7 +147,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
       .map(([slug]) => slug),
     completedPlanFinishedDates: Object.values(records)
       .filter(r => !!r.finishedAt)
-      .map(r => new Date(r.finishedAt!).toISOString().slice(0, 10)),
+      .map(r => localYmd(new Date(r.finishedAt!))),
     hasRepeatedPlan: (totals) =>
       Object.entries(records).some(([slug, r]) => {
         const t = totals[slug];

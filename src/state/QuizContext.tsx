@@ -576,36 +576,38 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
     [cards.collected],
   );
 
+  // The log stays OUT of the updater — the rule `finish` states above: a
+  // replayed updater double-counts. Decided against this render's `cards`;
+  // the updater keeps its own guard so two taps in one frame still spend one
+  // draw (the overlay's `picked` latch stops the second before it gets here,
+  // so the event fires once) (review 2026-09-24).
   const drawCard = useCallback((cardId: string) => {
-    setCards(prev => {
-      // Guard on pendingDraw, not on the UI being open. A double tap in the
-      // same frame otherwise spends one draw and collects two cards.
-      if (!prev.pendingDraw) return prev;
-      const card = cardById(cardId);
-      // card_collect is the funnel BASE. Without it every later number is a raw
-      // count instead of a rate — likes/day tells you nothing, likes per card
-      // collected is a behaviour.
-      logEvent('card_collect', { card_id: card.id, card_theme: card.theme });
-      return collectCard(prev, cardId);
-    });
-  }, []);
+    // Guard on pendingDraw, not on the UI being open. A double tap in the
+    // same frame otherwise spends one draw and collects two cards.
+    if (!cards.pendingDraw) return;
+    const card = cardById(cardId);
+    // card_collect is the funnel BASE. Without it every later number is a raw
+    // count instead of a rate — likes/day tells you nothing, likes per card
+    // collected is a behaviour.
+    logEvent('card_collect', { card_id: card.id, card_theme: card.theme });
+    setCards(prev => (prev.pendingDraw ? collectCard(prev, cardId) : prev));
+  }, [cards.pendingDraw]);
 
   const likeCard = useCallback((cardId: string, source: 'draw' | 'collection') => {
-    setLikes(prev => {
-      const next = toggleLike(prev, cardId);
-      if (next === prev) return prev;
-      // ONLY the like transition is logged. There is no card_unlike: "not
-      // liked" should emit nothing at all. The heart still toggles, because a
-      // mis-tap she cannot undo is worse than a slightly inflated like count —
-      // so lifetime card_like events can exceed currently-liked cards, and that
-      // is correct. They measure different things.
-      if (isLiked(next, cardId)) {
-        const card = cardById(cardId);
-        logEvent('card_like', { card_id: card.id, card_theme: card.theme, source });
-      }
-      return next;
-    });
-  }, []);
+    if (!cardId) return;
+    // ONLY the like transition is logged. There is no card_unlike: "not
+    // liked" should emit nothing at all. The heart still toggles, because a
+    // mis-tap she cannot undo is worse than a slightly inflated like count —
+    // so lifetime card_like events can exceed currently-liked cards, and that
+    // is correct. They measure different things.
+    // Logged from this render's `likes`, outside the updater (same rule as
+    // drawCard); the toggle itself stays functional (review 2026-09-24).
+    if (!isLiked(likes, cardId)) {
+      const card = cardById(cardId);
+      logEvent('card_like', { card_id: card.id, card_theme: card.theme, source });
+    }
+    setLikes(prev => toggleLike(prev, cardId));
+  }, [likes]);
 
   const cardIsLiked = useCallback((cardId: string) => isLiked(likes, cardId), [likes]);
 

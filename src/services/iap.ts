@@ -217,6 +217,14 @@ export async function purchasePlan(plan: PlanId): Promise<PurchaseOutcome> {
   });
 }
 
+// Owned = one of our SKUs in the 'purchased' state. expo-iap 4's PurchaseState
+// is 'pending' | 'purchased' | 'unknown', and Play's queryPurchases lists a
+// purchase still PENDING (cash at a store, slow card auth) too — the old
+// `!== 'unknown'` granted ad-free before the money arrived (review 2026-09-24).
+export function isOwnedPurchase(p: { productId?: unknown; purchaseState?: unknown } | null | undefined): boolean {
+  return !!p && ALL_SKUS.has(String(p.productId)) && p.purchaseState === 'purchased';
+}
+
 // Restore: true if any owned product grants the entitlement.
 //
 // Also the place a LAPSED entitlement is revoked. This used to only ever grant
@@ -232,12 +240,15 @@ export async function restorePurchases(): Promise<boolean> {
   if (!connected) return false;
   const gen = adsGrantGeneration();          // captured BEFORE any await
   let owned = false;
+  let lifetimeOwned = false;
   let purchasesOk = false;
   let subsOk = false;
   try {
     const purchases: any[] = (await iap.getAvailablePurchases?.()) ?? [];
     purchasesOk = true;
-    owned = purchases.some(p => ALL_SKUS.has(p.productId) && p.purchaseState !== 'unknown');
+    const ownedSkus = purchases.filter(isOwnedPurchase).map(p => String(p.productId));
+    owned = ownedSkus.length > 0;
+    lifetimeOwned = ownedSkus.includes(IAP_SKUS.lifetime);
   } catch { /* leave purchasesOk false → no revoke */ }
   if (!owned) {
     try {
@@ -246,6 +257,12 @@ export async function restorePurchases(): Promise<boolean> {
     } catch { /* leave subsOk false → no revoke */ }
   }
   if (owned) {
+    // The lifetime unlock leaves its mark on THIS path too, not only in
+    // handlePurchase: the "LIFETIME IS NEVER REVOKED" guard below reads
+    // GRANT_SKU_KEY, and a lifetime that was only ever restored here never
+    // wrote it — so a later launch where StoreKit resolved [] (not signed in,
+    // entitlements not synced) revoked a paying user (review 2026-09-24).
+    if (lifetimeOwned) await rememberGrantSku(IAP_SKUS.lifetime);
     await setAdsRemoved(true);
     logEvent('iap_restore', {});
     return true;

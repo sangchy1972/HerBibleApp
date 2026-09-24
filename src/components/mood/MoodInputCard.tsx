@@ -230,7 +230,9 @@ function MoodTile({ mood, index, label, selected, dimmed, size, cellW, reduceMot
             resizeMode="contain"
           />
         </View>
-        <Text style={[styles.tileLabel, selected && styles.tileLabelOn]} numberOfLines={1}>{label}</Text>
+        {/* Capped: at the OS 1.3× text step a 9-character DE/PT label ellipsised on
+            a 320 pt screen (review 2026-09-24). */}
+        <Text style={[styles.tileLabel, selected && styles.tileLabelOn]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{label}</Text>
       </Animated.View>
     </TouchableOpacity>
   );

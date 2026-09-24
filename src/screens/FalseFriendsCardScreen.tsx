@@ -126,6 +126,15 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
     navigation.navigate('Tabs', { screen: 'bible', params: { focus: { bookSlug: card.book, chapter: card.chapter, verseStart: card.verse, verseEnd: card.verse } } });
   }, [card, navigation, event, id]);
 
+  // A related / cross-deck chip pushes a second card. `isFocused()` flips false
+  // synchronously on the first dispatch (the navigator's state store updates
+  // in place), so a double tap no longer stacks two identical screens (review
+  // 2026-09-24).
+  const pushCard = useCallback((rid: string, chipEntry: 'related' | 'cross_link') => {
+    if (!navigation.isFocused()) return;
+    navigation.push('FalseFriendsCard', { id: rid, entry: chipEntry });
+  }, [navigation]);
+
   // Everything sequential is per DECK (addendum §A3): the header count, "last",
   // the next card, the completion screen.
   const deckCards = useMemo(() => (card ? ff.decks.find(d => d.id === card.deck)?.cards ?? ff.cards : ff.cards), [card, ff.decks, ff.cards]);
@@ -269,7 +278,7 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
                 {card.related.map(rid => {
                   const rc = ff.cardById(rid);
                   return rc ? (
-                    <TouchableOpacity key={rid} onPress={() => navigation.push('FalseFriendsCard', { id: rid, entry: 'related' })} style={styles.chip} hitSlop={6} activeOpacity={0.8} accessibilityRole="button">
+                    <TouchableOpacity key={rid} onPress={() => pushCard(rid, 'related')} style={styles.chip} hitSlop={6} activeOpacity={0.8} accessibilityRole="button">
                       <Text style={styles.chipText} maxFontSizeMultiplier={1.3}>{rc.word}</Text>
                     </TouchableOpacity>
                   ) : null;
@@ -280,7 +289,7 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
                 {card.relatedOtherDeck.map(rid => {
                   const rc = ff.cardById(rid);
                   return rc ? (
-                    <TouchableOpacity key={rid} onPress={() => navigation.push('FalseFriendsCard', { id: rid, entry: 'cross_link' })} style={[styles.chip, styles.chipOther]} hitSlop={6} activeOpacity={0.8} accessibilityRole="button">
+                    <TouchableOpacity key={rid} onPress={() => pushCard(rid, 'cross_link')} style={[styles.chip, styles.chipOther]} hitSlop={6} activeOpacity={0.8} accessibilityRole="button">
                       <Text style={styles.chipText} maxFontSizeMultiplier={1.3}>{t('ff.crossChip', { deck: t(rc.deck === 'kjv-false-friends-2' ? 'ff.deck2' : 'ff.deck1'), word: rc.word })}</Text>
                     </TouchableOpacity>
                   ) : null;

@@ -4,6 +4,7 @@ import type { Mood } from '../components/MoodEmoji';
 import { logEvent } from '../services/firebase';
 import { useOnboarding } from './OnboardingContext';
 import { useFirstRunTour } from './FirstRunTourContext';
+import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 
 const STORAGE_KEY_V2 = 'mood:v2';
 const STORAGE_KEY_V1 = 'mood:v1';
@@ -157,8 +158,14 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, obReady, obDone, tourOwed]);
 
+  // Rolls at midnight and on foreground, so the readers below (todayMood,
+  // todayNote — the home card) flip to the new day: the memo used to read the
+  // date only when state changed, and a check-in saved after midnight landed
+  // on yesterday's key (review 2026-09-24). The writers take a FRESH key at
+  // call time — the hook's tick trails midnight by a second.
+  const dayYmd = useCurrentDayYmd();
   const value = useMemo<MoodCheckInState>(() => {
-    const today = todayKey();
+    const today = dayYmd;
     const picks: Record<string, Mood> = {};
     for (const [k, e] of Object.entries(state.entries)) picks[k] = e.mood;
     const todayEntry = state.entries[today];
@@ -177,33 +184,36 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
       shouldShow: () => computeShouldShow(state),
       markShown: () => persist({ ...state, lastShownAt: Date.now() }),
       recordPick: (mood, note) => {
+        const key = todayKey();
         const clean = note?.trim() || undefined;
-        logEvent('mood_check_in', { mood, backfill: false, hasNote: !!clean, edit: !!state.entries[today] });
+        logEvent('mood_check_in', { mood, backfill: false, hasNote: !!clean, edit: !!state.entries[key] });
         persist({
           ...state,
-          entries: { ...state.entries, [today]: { mood, note: clean, at: Date.now() } },
+          entries: { ...state.entries, [key]: { mood, note: clean, at: Date.now() } },
           lastShownAt: Date.now(),
         });
       },
       recordPickFor: (dateKey, mood, note) => {
+        const now = todayKey();
         const clean = note?.trim() || undefined;
-        logEvent('mood_check_in', { mood, backfill: dateKey !== today, hasNote: !!clean, edit: !!state.entries[dateKey] });
+        logEvent('mood_check_in', { mood, backfill: dateKey !== now, hasNote: !!clean, edit: !!state.entries[dateKey] });
         persist({
           ...state,
           entries: { ...state.entries, [dateKey]: { mood, note: clean, at: Date.now() } },
           // Only bump the "shown today" clock for an actual today write, so a
           // back-fill of a past day doesn't suppress today's own prompt.
-          lastShownAt: dateKey === today ? Date.now() : state.lastShownAt,
+          lastShownAt: dateKey === now ? Date.now() : state.lastShownAt,
         });
       },
       attachTodayVerse: (verse) => {
-        const cur = state.entries[today];
+        const key = todayKey();
+        const cur = state.entries[key];
         if (!cur) return;
-        persist({ ...state, entries: { ...state.entries, [today]: { ...cur, verse } } });
+        persist({ ...state, entries: { ...state.entries, [key]: { ...cur, verse } } });
       },
       entryFor: (dateKey) => state.entries[dateKey] ?? null,
     };
-  }, [state, ready, promptMode]);
+  }, [state, ready, promptMode, dayYmd]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

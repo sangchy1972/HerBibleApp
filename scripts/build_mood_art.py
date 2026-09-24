@@ -8,8 +8,10 @@ What it guarantees (owner 2026-09-24, after the first cut clipped the art):
     widest-reaching extras (sparkles, halo, clouds, steam) of ALL nine fit.
   * The FACE is the same size in every file: the inscribed circle of the main
     body is measured per image and scaled to one diameter; the praying hands
-    (no circle) are scaled by height instead. Faces are centred, so the app
-    can draw the files at one size and the faces line up.
+    (no circle) are scaled by height instead — 1.19× the face diameter, with
+    their BOTTOM on the face circle's bottom so the extra height grows upward
+    (owner 2026-09-24: the hands are the point of that tile). Faces are
+    centred, so the app can draw the files at one size and the faces line up.
   * The white background becomes alpha by flood fill from the border only,
     so eye whites, clouds and steam puffs survive; the 1–2 px blend fringe is
     un-whitened and feathered.
@@ -21,6 +23,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 MOODS = ['angry', 'weak', 'anxious', 'fearful', 'faithful', 'sad', 'calm', 'happy', 'blessed']
 FACE_D = 620          # face diameter on the working canvas
+HANDS_H = 1.19        # praying hands: height relative to the face diameter (1.08 × 1.10, owner 2026-09-24)
 OUT_PX = 512          # shipped square
 MARGIN = 14
 
@@ -119,11 +122,12 @@ def measure(rgba, mood):
     m = np.asarray(small.split()[3]) > 128
     mimg = Image.fromarray((m * 255).astype(np.uint8), 'L')
     if mood == 'faithful':
-        # Peel thin extras (sparkles) with a light erosion, then take the biggest body.
+        # Peel thin extras (sparkles) with a light erosion, then take the biggest
+        # body. The anchor is its BOTTOM edge (cy = bottom), not its centre.
         er = mimg.filter(ImageFilter.MinFilter(7))
         x0, y0, x1, y1 = largest_component(np.asarray(er) > 0)
         pad = 3
-        return ((x0 + x1) / 2 * scale, (y0 + y1) / 2 * scale, (y1 - y0 + 1 + 2 * pad) * scale)
+        return ((x0 + x1) / 2 * scale, (y1 + 1 + pad) * scale, (y1 - y0 + 1 + 2 * pad) * scale)
     # Inscribed circle: erode until one region remains — the last survivors
     # sit at the circle's centre, the count is its radius.
     cur = mimg; r = 0; last = None
@@ -152,9 +156,12 @@ def main():
         if mood in items: raise SystemExit(f'two files classified as {mood}: {items[mood]["file"]} and {f}')
         rgba = cutout(im)
         cx, cy, size = measure(rgba, mood)
-        s = (FACE_D * (1.08 if mood == 'faithful' else 1.0)) / size
+        s = (FACE_D * (HANDS_H if mood == 'faithful' else 1.0)) / size
         bbox = rgba.getbbox()
-        reach = max(abs(bbox[0] - cx), abs(bbox[2] - cx), abs(bbox[1] - cy), abs(bbox[3] - cy)) * s
+        # Distance of the art's edges from the CANVAS centre after placement
+        # (the hands' anchor sits FACE_D/2 below the centre).
+        off = (FACE_D / 2) / s if mood == 'faithful' else 0
+        reach = max(abs(bbox[0] - cx), abs(bbox[2] - cx), abs(bbox[1] - (cy - off)), abs(bbox[3] - (cy - off))) * s
         items[mood] = dict(file=f, rgba=rgba, cx=cx, cy=cy, s=s, reach=reach)
         print(f'{mood:9s} ← {os.path.basename(f)}  size={size:.0f}px  scale={s:.3f}  reach={reach:.0f}')
     missing = [m for m in MOODS if m not in items]
@@ -168,7 +175,10 @@ def main():
         rgba = it['rgba']; s = it['s']
         scaled = rgba.resize((round(rgba.width * s), round(rgba.height * s)), Image.LANCZOS)
         canvas = Image.new('RGBA', (side, side), (0, 0, 0, 0))
-        canvas.alpha_composite(scaled, (round(side / 2 - it['cx'] * s), round(side / 2 - it['cy'] * s)))
+        # Faces: centre on the canvas centre. Hands: their bottom edge on the
+        # face circle's bottom (centre + FACE_D/2), so they grow upward.
+        anchor_y = side / 2 + (FACE_D / 2 if mood == 'faithful' else 0)
+        canvas.alpha_composite(scaled, (round(side / 2 - it['cx'] * s), round(anchor_y - it['cy'] * s)))
         final = canvas.resize((OUT_PX, OUT_PX), Image.LANCZOS)
         path = os.path.join(out_dir, f'{mood}.webp')
         final.save(path, 'WEBP', quality=90, method=6, exact=True)

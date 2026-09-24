@@ -1914,10 +1914,15 @@ now exposes its `records` read-only for this.
   its OWN prayer-flow page right after the verse (owner 2026-09-05 — the
   earlier ⓘ dialog + one-shot SpotlightCoach are retired; the burned
   `guide:contextNote:v1` flag is orphaned and harmless). Days with a note run
-  5 pages (verse → context → meditation → action → prayer), days without
-  stay 4; the deep-page indices (`medIdx/actIdx/prayIdx`) shift accordingly.
-  Narration and the context page are mutually exclusive today — re-enabling
-  narration needs a page→step map first (checklist in dailyVerseAudioCdn.ts).
+  4 pages (verse → context → reflection → prayer), days without stay 3; the
+  deep-page indices (`medIdx/prayIdx`) shift accordingly. **The "Today's
+  Practice" page is gone** (owner 2026-09-24, "流程太长…全部砍掉"): its
+  "Write a Reflection" button now closes the Reflection page and the writing
+  feature is untouched (note sheet → 'reflection' journal entry). The
+  narration clips on the CDN are still cut with the practice step, so
+  `screens/prayerFlowSteps.ts` maps pages ↔ clips (verse 0, reflection 1,
+  prayer 3 — clip 2 is skipped; the context page maps to the verse clip).
+  Narration and the context page are still mutually exclusive today.
   Re-audit receipts (same day): the edge hand-off's forward bound was a stale
   `PAGE_COUNT = 4` — on 5-page days the action page couldn't swipe to prayer
   (3 < 3); now the dynamic `pageCount`. And `hasCtxPage` is LATCHED per flow

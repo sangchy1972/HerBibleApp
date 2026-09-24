@@ -63,13 +63,13 @@ const LOTTIE_PRAYER_HANDS = require('../../assets/lottie/prayer-hands.json');
 const LOTTIE_CONFETTI = require('../../assets/lottie/confetti.json');
 import { prepareVerseAudio, prepareHolidayVerseAudio, verseIdFor } from '../services/dailyVerseAudioService';
 import { DAILY_VERSE_AUDIO_LANG, resolveDailyVerseAudioLang, resolveHolidayVerseAudioLang, isDailyVerseAudioAvailable, isHolidayVerseAudioAvailable } from '../constants/dailyVerseAudioCdn';
+import { stepForPage, pageForStep, nextStep, STEP_VERSE, STEP_REFLECTION, STEP_PRAYER } from './prayerFlowSteps';
 import { fetchStepTimings, type SentenceTiming } from '../services/verseHighlight';
 import HighlightedText from '../components/HighlightedText';
 import type { RootStackScreenProps } from '../navigation/types';
 import { tallyRender } from '../services/renderStorm';
 
 const { width, height } = Dimensions.get('window');
-const SECTIONS = ['verse', 'meditation', 'action', 'prayer'];
 // How long Amen ignores presses after a PROGRAMMATIC pager flip (narration
 // auto-advance). Long enough to swallow a tap that was already descending when
 // the page moved (flip animation ~300ms + dispatch), short enough that no
@@ -104,8 +104,8 @@ function persistListenGuide(s: ListenGuidePersisted): void {
   AsyncStorage.setItem(LISTEN_GUIDE_KEY, JSON.stringify(s)).catch(() => {});
 }
 
-// Top padding for the deep pages (Reflection / Today's Practice / Closing
-// Prayer), measured BELOW the safe-area inset. Scales with screen height so
+// Top padding for the deep pages (Reflection / Closing Prayer), measured
+// BELOW the safe-area inset. Scales with screen height so
 // short phones don't get a huge top gap: ~100 px on a tall phone (height
 // ≈910), ~73 px on a small one (≈667), clamped to a sane 64–104 range so
 // tablets don't overshoot. Was a fixed 140 (too low on every device per user).
@@ -402,14 +402,15 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
 
   // ── Context-note page (owner 2026-09-05: a full page, not a ⓘ dialog) ────
   // When today's entry carries a context_note (batch 2+), the flow gains a
-  // fifth page right after the verse: verse → context → meditation → action
-  // → prayer. Batch-1-cache/holiday entries have none and keep 4 pages.
-  // INVARIANT the narration wiring leans on: narration and this page cannot
-  // co-occur today — both AVAILABLE_*_AUDIO_LANGS sets are empty, and the
-  // batch-2 entries that HAVE notes are exactly the ones with no recordings —
-  // so the `listenStep === page` identity on the deep pages stays valid.
-  // Re-enabling narration must add a page→step map that skips this page
-  // (checklist in dailyVerseAudioCdn.ts).
+  // page right after the verse: verse → context → reflection → prayer.
+  // Batch-1-cache/holiday entries have none and keep 3 pages. The "Today's
+  // Practice" page between reflection and prayer was retired on the owner's
+  // call (2026-09-24, "流程太长") — its "Write a Reflection" button now closes
+  // the Reflection page. The narration clips are still cut with the practice
+  // step (SECTIONS 0–3 on the CDN); `prayerFlowSteps` maps pages to clips and
+  // skips clip 2. Narration and the context page still cannot co-occur today
+  // (both AVAILABLE_*_AUDIO_LANGS sets are empty); the map sends that page to
+  // the verse clip, as the old identity did.
   // Latched ONCE per flow entry, on the first non-null verse:
   // DailyVersesContext swaps its array bundled→cache→CDN mid-session, and a
   // PagerView must never gain/lose a child mid-flow — a 4→5 flip would shift
@@ -424,9 +425,9 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   }
   const hasCtxPage = hasCtxPageRef.current ?? false;
   const medIdx = hasCtxPage ? 2 : 1;
-  const actIdx = hasCtxPage ? 3 : 2;
-  const prayIdx = hasCtxPage ? 4 : 3;
-  const pageCount = hasCtxPage ? 5 : 4;
+  const prayIdx = hasCtxPage ? 3 : 2;
+  const pageCount = hasCtxPage ? 4 : 3;
+  const flowPages = { medIdx, prayIdx };
 
   // Verse action-row state — same trio of affordances as the home verse
   // card (Save / Notes / Share). The Save toggle mirrors the home card's
@@ -446,18 +447,15 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const [showVerseShare, setShowVerseShare] = useState(false);
   const [showVerseNote, setShowVerseNote] = useState(false);
   const meditationParas = (dailyVerse?.meditation || '').split('\n\n').filter(Boolean);
-  const actionBody = dailyVerse?.actionStep || '';
   const prayerBody = dailyVerse?.prayer || '';
   // Keep mixed-case so the label matches the PrayerScreen hero-card label
-  // ("Verse of the Day" — heroLabel) exactly. Meditation / action / prayer
-  // captions stay uppercased: they're flow-specific section headers, not
-  // mirrors of a card label.
+  // ("Verse of the Day" — heroLabel) exactly. Reflection / prayer captions
+  // stay uppercased: they're flow-specific section headers, not mirrors of a
+  // card label.
   const verseCaption = morning ? labels.verseOfDay : labels.verseOfNight;
   // Title-case (matches the source labels exactly) per user — no more
-  // .toUpperCase(), so "Reflection" / "Today's Practice" / "Closing Prayer"
-  // render as authored.
+  // .toUpperCase(), so "Reflection" / "Closing Prayer" render as authored.
   const meditationCaption = labels.meditationTitle;
-  const actionCaption = morning ? labels.actionTitleMorning : labels.actionTitleEvening;
   const prayerCaption = labels.prayerTitle;
   const colors = morning
     ? (['#C2547A', '#7B2255', '#2D0A1A'] as const)
@@ -560,14 +558,12 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // not on whatever scroll offset the user last left there.
   const ctxScrollRef = useRef<ScrollView>(null);
   const meditationScrollRef = useRef<ScrollView>(null);
-  const actionScrollRef = useRef<ScrollView>(null);
   const prayerScrollRef = useRef<ScrollView>(null);
   useEffect(() => {
     if (hasCtxPage && page !== 1) ctxScrollRef.current?.scrollTo({ y: 0, animated: false });
     if (page !== medIdx) meditationScrollRef.current?.scrollTo({ y: 0, animated: false });
-    if (page !== actIdx) actionScrollRef.current?.scrollTo({ y: 0, animated: false });
     if (page !== prayIdx) prayerScrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [page, hasCtxPage, medIdx, actIdx, prayIdx]);
+  }, [page, hasCtxPage, medIdx, prayIdx]);
 
   // ── Daily-verse "listen / 导读" narration (English only) ────────────────
   // A SECOND, independent audio player layered over the looping background
@@ -621,10 +617,10 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const listenStepRef = useRef(0);
   useEffect(() => { listenStepRef.current = listenStep; }, [listenStep]);
   // ── The tap-steal guard (owner bug report 2026-08-14) ──────────────────────
-  // A narration clip finishing flips the pager PROGRAMMATICALLY. Pages 2 and 3
-  // share one skeleton — caption, body, one terminal button — so a finger
-  // already descending on page 2's "Write reflection" lands, one frame later,
-  // exactly on page 3's Amen. Amen is the flow's ONLY irreversible tap: it
+  // A narration clip finishing flips the pager PROGRAMMATICALLY. The Reflection
+  // and Closing Prayer pages share one skeleton — caption, body, one terminal
+  // button — so a finger already descending on Reflection's "Write reflection"
+  // lands, one frame later, exactly on the prayer page's Amen. Amen is the flow's ONLY irreversible tap: it
   // fires the prayer_end interstitial synchronously and the amened effect marks
   // the day done. That was the shipped incident: tap reflection → instant ad →
   // settlement, prayer never read, Amen never (intentionally) pressed.
@@ -860,18 +856,21 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // The one place a page flip happens WITHOUT a user gesture — so the one place
   // that arms the tap-steal guard (see autoFlipAtRef above).
   const advanceNarration = useCallback((from: number) => {
-    const next = from + 1;
+    const next = nextStep(from);
+    if (next == null) return;
+    const target = pageForStep(next, flowPages);
     autoFlipAtRef.current = Date.now();
     setListenStep(next);
-    setPage(next);
-    pagerRef.current?.setPage(next);
-  }, []);
+    setPage(target);
+    pagerRef.current?.setPage(target);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [medIdx, prayIdx]);
 
   const handleNarrationFinish = useCallback(() => {
     const cur = listenStepRef.current;
     if (advancedFromRef.current === cur) return;
     advancedFromRef.current = cur;
-    if (cur < SECTIONS.length - 1) {
+    if (nextStep(cur) != null) {
       // Writing a reflection? Hold the flip — flushed on sheet close.
       if (showNoteSheetRef.current) { pendingAdvanceRef.current = true; return; }
       advanceNarration(cur);
@@ -912,8 +911,9 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       // paused, jump the cursor to the current page (new clip from 0); if
       // they're still on the same page, resume from where it paused.
       advancedFromRef.current = -1;
-      if (listenStep !== page) {
-        setListenStep(page);
+      const want = stepForPage(page, flowPages);
+      if (listenStep !== want) {
+        setListenStep(want);
         pagerRef.current?.setPage(page);
       }
       setListenOn(true);             // the play effect picks it up
@@ -929,14 +929,13 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     const landed = e.nativeEvent.position;
     setPage(landed);
     const inner = landed === medIdx ? meditationScrollRef
-      : landed === actIdx ? actionScrollRef
       : landed === prayIdx ? prayerScrollRef
       : hasCtxPage && landed === 1 ? ctxScrollRef
       : null;
     inner?.current?.scrollTo({ y: 0, animated: false });
-    if (listenOn && landed !== listenStep) {
+    if (listenOn && landed !== pageForStep(listenStep, flowPages)) {
       advancedFromRef.current = -1;  // fresh clip — let its finish advance
-      setListenStep(landed);
+      setListenStep(stepForPage(landed, flowPages));
     }
   };
 
@@ -952,8 +951,8 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // sees the swipe. iOS behaves the same way (the inner UIScrollView's pan wins).
   // overScrollMode="never" / bounces={false} killed the overscroll animation
   // that used to eat the gesture, but NOT this: sitting at the bottom of
-  // Reflection or Today's Practice, the pager stays starved and the user swipes
-  // over and over with nothing happening.
+  // Reflection, the pager stays starved and the user swipes over and over
+  // with nothing happening.
   //
   // So we do the hand-off in JS. A drag that STARTS and ENDS at the same edge
   // moved the content nowhere — meaning the user pushed against the end of the
@@ -1481,7 +1480,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
                 player={readPlayer}
                 text={verseText}
                 timings={timingFor(0)}
-                active={listenOn && listenStep === 0}
+                active={listenOn && listenStep === STEP_VERSE}
                 style={styles.pageVerse}
                 highlightStyle={spokenHl}
               />
@@ -1568,7 +1567,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
                     player={readPlayer}
                     text={p}
                     timings={timingFor(1)}
-                    active={listenOn && listenStep === 1}
+                    active={listenOn && listenStep === STEP_REFLECTION}
                     // Reflection body matches the Closing Prayer body (Merriweather
                     // 18.3 / lh 29.7) per user — same serif voice across the
                     // Reflection / Practice / Prayer deep pages.
@@ -1576,33 +1575,10 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
                     highlightStyle={spokenHl}
                   />
                 ))}
-              </Animated.View>
-            </ScrollView>
-          </View>
-
-          <View key="action" style={styles.pagerPage}>
-            <ScrollView
-              ref={actionScrollRef}
-              showsVerticalScrollIndicator={false}
-              nestedScrollEnabled
-              overScrollMode="never"   // see meditation page — one-swipe page hand-off
-              bounces={false}          // iOS counterpart — see meditation page
-              {...deepPageScrollProps(actIdx)}
-              style={styles.pageScroll}
-              contentContainerStyle={styles.pageScrollContent}
-            >
-              <Animated.View style={[styles.pageContent, { paddingTop: insets.top + DEEP_PAGE_TOP }]}>
-                <Text style={[styles.pageCaption, styles.deepPageCaption]}>{actionCaption}</Text>
-                <NarratedBody
-                  player={readPlayer}
-                  text={actionBody}
-                  timings={timingFor(2)}
-                  active={listenOn && listenStep === 2}
-                  // Today's/Tonight's Practice body matches the Closing Prayer
-                  // body (Merriweather 18.3 / lh 29.7) per user.
-                  style={[styles.pageBody, styles.prayerBody]}
-                  highlightStyle={spokenHl}
-                />
+                {/* "Write a Reflection" closes the Reflection page now that the
+                    practice page is gone (owner 2026-09-24) — the writing
+                    feature itself stays exactly as it was (note sheet, saved
+                    as a 'reflection' journal entry). */}
                 <TouchableOpacity
                   style={styles.reflectBtn}
                   onPress={openNoteSheet}
@@ -1632,7 +1608,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
                   player={readPlayer}
                   text={prayerBody}
                   timings={timingFor(3)}
-                  active={listenOn && listenStep === 3}
+                  active={listenOn && listenStep === STEP_PRAYER}
                   style={[styles.pageBody, styles.prayerBody]}
                   highlightStyle={spokenHl}
                 />

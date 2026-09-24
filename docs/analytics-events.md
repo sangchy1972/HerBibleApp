@@ -98,7 +98,7 @@ tap → screen_view。
 | 事件 | 参数 |
 | --- | --- |
 | `mood_check_in` | `mood`, `backfill`, `hasNote`, `edit` |
-| `mood_verse_view` | `mood`, `verse_id`（如 `anxious-011`，跨语言不变）, `version`（她读的版本 id）, `deck_pos`（本副第几张，兜底为 -1）, `fallback`（离线时展示的打包经文） |
+| `mood_verse_view` | `mood`, `verse_id`（如 `anxious-011`，跨语言不变）, `version`（她读的版本 id）, `deck_pos`（本副中的位置索引，跳过死卡后会跳号；兜底为 -1）, `deck_gen`（第几副，0 = 首副 core 优先）, `fallback`（离线时展示的打包经文） |
 | `mood_verse_topic_click` | `mood`, `verse_id`, `topic`（Topics 页 id） |
 
 ## 4. Quiz / 奖励

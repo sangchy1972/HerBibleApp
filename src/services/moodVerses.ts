@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Mood } from '../components/MoodEmoji';
-import { editionLang, type Edition } from '../constants/editions';
+import { editionById, editionLang, isEditionId, type Edition } from '../constants/editions';
 import { englishBookName, localizeBookName } from '../constants/bibleBookNames';
 import type { MoodVerseEntry, MoodVersePool } from '../constants/moodVersesData';
 import type { UILanguageCode } from '../state/UILanguageContext';
@@ -50,10 +50,24 @@ export function moodVerseSubtitle(lang: UILanguageCode): string { return data().
 export function moodIds(): Mood[] { return Object.keys(data().MOOD_VERSE_POOLS) as Mood[]; }
 
 const deckKey = (mood: Mood) => `moodDeck:v${data().MOOD_VERSES_VERSION}:${mood}`;
-// How many cards a draw may skip over (a chapter that will not load) before
-// it settles for the bundled fallback, and how long she waits in total.
-const DRAW_ATTEMPTS = 3;
-const DRAW_BUDGET_MS = 6000;
+// How many cards a draw may skip over before it settles for the bundled
+// fallback, and how long she waits in total. Twelve, not three: a dead network
+// fails each fetch at once, so an offline morning can walk down the deck and
+// still find a card whose chapter the reader or the warm-up already cached;
+// a half-dead socket eats the whole budget on its first card either way.
+const DRAW_ATTEMPTS = 12;
+const DRAW_BUDGET_MS = 4000;
+
+// One writer per deck at a time. The morning sheet's draw and the launch
+// warm-up can overlap (the sheet rises at 1.8 s); without this the warm-up's
+// "fresh deck" write could land after the draw's advance and undo it.
+const deckLocks = new Map<Mood, Promise<unknown>>();
+function withDeckLock<T>(mood: Mood, fn: () => Promise<T>): Promise<T> {
+  const prev = deckLocks.get(mood) ?? Promise.resolve();
+  const run = prev.then(fn, fn);
+  deckLocks.set(mood, run.catch(() => {}));
+  return run;
+}
 
 export function shuffle<T>(items: readonly T[], rnd: () => number = Math.random): T[] {
   const a = items.slice();
@@ -84,19 +98,24 @@ function isDeck(v: unknown): v is DeckState {
     && (d.lastId === null || typeof d.lastId === 'string');
 }
 
-/** The stored deck, or a fresh gen-0 deck. A deck whose ids no longer all
- *  exist (the pool was re-cut) is re-dealt at the same generation. */
-export async function loadDeck(mood: Mood): Promise<DeckState> {
+/** The stored deck, or a freshly dealt one (`dealt: true`): a gen-0 deck when
+ *  nothing is stored, or — when the pool was re-cut and ids went missing —
+ *  a re-deal at the same generation. Nothing is written here. */
+export async function readDeck(mood: Mood): Promise<{ deck: DeckState; dealt: boolean }> {
   const ids = new Set(moodPool(mood).verses.map(v => v.id));
   try {
     const raw = await AsyncStorage.getItem(deckKey(mood));
     const parsed: unknown = raw ? JSON.parse(raw) : null;
     if (isDeck(parsed)) {
-      if (parsed.order.length === ids.size && parsed.order.every(id => ids.has(id))) return parsed;
-      return newDeck(mood, parsed.gen, ids.has(parsed.lastId ?? '') ? parsed.lastId : null);
+      if (parsed.order.length === ids.size && parsed.order.every(id => ids.has(id))) return { deck: parsed, dealt: false };
+      return { deck: newDeck(mood, parsed.gen, ids.has(parsed.lastId ?? '') ? parsed.lastId : null), dealt: true };
     }
   } catch {}
-  return newDeck(mood, 0, null);
+  return { deck: newDeck(mood, 0, null), dealt: true };
+}
+
+export async function loadDeck(mood: Mood): Promise<DeckState> {
+  return (await readDeck(mood)).deck;
 }
 
 export function saveDeck(mood: Mood, deck: DeckState): Promise<void> {
@@ -161,10 +180,19 @@ export function fallbackMoodCard(mood: Mood, edition: Edition, deckGen = 0): Moo
 }
 
 /** The next card for a mood. Advances the deck only once a text is actually in
- *  hand; a card whose chapter will not load is skipped (it comes back in the
- *  next deal). When nothing loads inside the budget — offline, most likely —
- *  the bundled -001 verse is shown and the deck stays where it was. */
-export async function drawMoodVerse(mood: Mood, edition: Edition, budgetMs = DRAW_BUDGET_MS): Promise<MoodVerseCard> {
+ *  hand AND the caller still wants it (`wanted` — the sheet may have been
+ *  dismissed during a slow fetch; a card she never saw must not be burned);
+ *  a card whose chapter will not load is skipped (it comes back in the next
+ *  deal). When nothing loads inside the budget the bundled -001 verse is shown
+ *  and the deck stays where it was — except that a -001 sitting next in line
+ *  is moved to the back, so the first real card is not the one she just saw. */
+export function drawMoodVerse(
+  mood: Mood, edition: Edition, budgetMs = DRAW_BUDGET_MS, wanted: () => boolean = () => true,
+): Promise<MoodVerseCard> {
+  return withDeckLock(mood, () => drawLocked(mood, edition, budgetMs, wanted));
+}
+
+async function drawLocked(mood: Mood, edition: Edition, budgetMs: number, wanted: () => boolean): Promise<MoodVerseCard> {
   const started = Date.now();
   // The storage read shares the budget: a read that never settles must not
   // leave the sheet without a card (and so without its Continue button).
@@ -180,16 +208,48 @@ export async function drawMoodVerse(mood: Mood, edition: Edition, budgetMs = DRA
     if (!entry || left <= 0) break;
     try {
       const text = await withBudget(resolveCardText(entry, edition), left);
+      const refs = cardRefs(entry, edition);
+      const card: MoodVerseCard = { entry, refs, ref: formatMoodRef(edition, refs), text, deckPos: idx, deckGen: deck.gen, fallback: false };
+      if (!wanted()) return card;
       deck = { ...deck, pos: idx + 1, lastId: entry.id };
       await saveDeck(mood, deck);
       warmNext(mood, deck, edition);
-      const refs = cardRefs(entry, edition);
-      return { entry, refs, ref: formatMoodRef(edition, refs), text, deckPos: idx, deckGen: deck.gen, fallback: false };
+      return card;
     } catch {
       idx += 1;   // skipped; it comes back in the next deal
     }
   }
+  const fallbackId = moodPool(mood).verses[0].id;
+  if (wanted() && deck.pos < deck.order.length && deck.order[deck.pos] === fallbackId) {
+    const order = deck.order.slice();
+    order.push(order.splice(deck.pos, 1)[0]);
+    await saveDeck(mood, { ...deck, order });
+  }
   return fallbackMoodCard(mood, edition, deck.gen);
+}
+
+/** She just tapped a face: start pulling that mood's next card now, so the
+ *  text is usually in the cache before Save (the input step takes seconds).
+ *  Read-only on the deck; a spent deck is left to the draw's own re-deal. */
+export function prewarmMoodVerse(mood: Mood, edition: Edition): void {
+  readDeck(mood).then(({ deck }) => {
+    const entry = deck.pos < deck.order.length ? entryById(mood, deck.order[deck.pos]) : undefined;
+    if (entry) return resolveCardText(entry, edition).then(() => undefined);
+    return undefined;
+  }).catch(() => {});
+}
+
+/** A verse she was shown earlier (stored on the day's mood entry): the text
+ *  again for the day sheet, from the chapter cache when it is there and the
+ *  corpus otherwise; the bundled text for a -001 card; null when the pool no
+ *  longer has the id or the edition is unknown. */
+export async function loadMoodVerseText(mood: Mood, verse: { id: string; edition: string }): Promise<string | null> {
+  const entry = entryById(mood, verse.id);
+  if (!entry || !isEditionId(verse.edition)) return null;
+  const edition = editionById(verse.edition);
+  try { return await resolveCardText(entry, edition); } catch {
+    return entry.id === moodPool(mood).verses[0].id ? data().MOOD_VERSE_FALLBACK[mood][edition.id] : null;
+  }
 }
 
 // After a draw, quietly pull the following card's chapter so tomorrow's is
@@ -200,18 +260,25 @@ function warmNext(mood: Mood, deck: DeckState, edition: Edition): void {
   if (entry) resolveCardText(entry, edition).catch(() => {});
 }
 
-/** Launch-time warm-up (PrefetchManager): the next `perMood` cards of every
- *  mood for the edition she reads — at most 18 chapter reads, most of them
- *  cache hits after the first day. Sequential; stops after three failures in
- *  a row so an offline launch costs three quick errors, not eighteen. */
-export async function warmMoodVerses(edition: Edition, perMood = 2): Promise<void> {
+/** Launch-time warm-up (PrefetchManager): the next card of every mood for the
+ *  edition she reads — at most nine chapter reads, cache hits after the first
+ *  day (each draw already warms the card after it, so one is enough here).
+ *  Sequential; stops after three failures in a row so an offline launch costs
+ *  three quick errors, not nine. */
+export async function warmMoodVerses(edition: Edition, perMood = 1): Promise<void> {
   let failures = 0;
   for (const mood of moodIds()) {
-    let deck = await loadDeck(mood);
-    if (deck.pos >= deck.order.length) deck = newDeck(mood, deck.gen + 1, deck.lastId);
     // A deck dealt just now (first launch, a spent one, a re-cut pool) is
-    // written down, so the cards warmed here are the cards the draw will use.
-    if (deck.pos === 0) await saveDeck(mood, deck);
+    // written down, so the cards warmed here are the cards the draw will use;
+    // a stored deck is not rewritten (that used to cost nine identical writes
+    // per launch — resource review 2026-09-24). Under the deck lock, so a
+    // draw in flight for this mood is never undone.
+    const deck = await withDeckLock(mood, async () => {
+      let { deck: d, dealt } = await readDeck(mood);
+      if (d.pos >= d.order.length) { d = newDeck(mood, d.gen + 1, d.lastId); dealt = true; }
+      if (dealt) await saveDeck(mood, d);
+      return d;
+    });
     for (let i = 0; i < perMood; i += 1) {
       const id = deck.order[deck.pos + i];
       const entry = id ? entryById(mood, id) : undefined;

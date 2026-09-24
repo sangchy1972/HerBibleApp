@@ -30,8 +30,8 @@
   "angry": {
    "title": {
     "en": "When you feel angry",
-    "zh-Hans": "当你感到生气时",
-    "zh-Hant": "當你感到生氣時",
+    "zh-Hans": "当你感到愤怒时",
+    "zh-Hant": "當你感到憤怒時",
     "de": "Wenn du wütend bist",
     "fr": "Quand tu es en colère",
     "es": "Cuando estás enojada",
@@ -3930,8 +3930,8 @@
   "faithful": {
    "title": {
     "en": "When you feel full of faith",
-    "zh-Hans": "当你满怀信心时",
-    "zh-Hant": "當你滿懷信心時",
+    "zh-Hans": "当你满有信心时",
+    "zh-Hant": "當你滿有信心時",
     "de": "Wenn du voller Glauben bist",
     "fr": "Quand tu es pleine de foi",
     "es": "Cuando estás llena de fe",
@@ -5899,9 +5899,9 @@
   "calm": {
    "title": {
     "en": "When you feel calm",
-    "zh-Hans": "当你感到平静时",
-    "zh-Hant": "當你感到平靜時",
-    "de": "Wenn du zur Ruhe gekommen bist",
+    "zh-Hans": "当你感到安宁时",
+    "zh-Hant": "當你感到安寧時",
+    "de": "Wenn du ruhig bist",
     "fr": "Quand tu te sens en paix",
     "es": "Cuando estás en calma",
     "pt": "Quando você está em paz"
@@ -6883,8 +6883,8 @@
   "happy": {
    "title": {
     "en": "When you feel happy",
-    "zh-Hans": "当你感到开心时",
-    "zh-Hant": "當你感到開心時",
+    "zh-Hans": "当你感到喜悦时",
+    "zh-Hant": "當你感到喜悅時",
     "de": "Wenn du glücklich bist",
     "fr": "Quand tu es heureuse",
     "es": "Cuando estás feliz",
@@ -7847,7 +7847,7 @@
     "de": "Wenn du dich gesegnet fühlst",
     "fr": "Quand tu te sens bénie",
     "es": "Cuando te sientes bendecida",
-    "pt": "Quando você se sente abençoada"
+    "pt": "Quando se sente abençoada"
    },
    "topics": [
     "blessing",

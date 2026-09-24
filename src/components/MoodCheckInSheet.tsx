@@ -3,13 +3,13 @@ import { useNudgeCoordinator } from '../state/NudgeCoordinatorContext';
 import { NUDGE_PRIORITY } from '../state/nudgePriority';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, Dimensions,
-  ImageBackground, Keyboard, Platform, useWindowDimensions, BackHandler,
+  ImageBackground, Keyboard, Platform, useWindowDimensions, BackHandler, AccessibilityInfo,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
-  Easing, FadeIn, useSharedValue, useAnimatedStyle, withTiming, withDelay, runOnJS, cancelAnimation,
-  type SharedValue,
+  Easing, FadeIn, useSharedValue, useAnimatedStyle, withTiming, withDelay, withRepeat, runOnJS, cancelAnimation,
+  useReducedMotion, type SharedValue,
 } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
 import MoodInputCard from './mood/MoodInputCard';
@@ -23,13 +23,15 @@ import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import Feather from '@expo/vector-icons/Feather';
 import type { RootStackParamList } from '../navigation/types';
 import { useTranslation } from '../state/TranslationsContext';
-import { drawMoodVerse, fallbackMoodCard, moodPool, moodVerseSubtitle, type MoodVerseCard } from '../services/moodVerses';
+import { drawMoodVerse, fallbackMoodCard, moodPool, moodVerseSubtitle, prewarmMoodVerse, type MoodVerseCard } from '../services/moodVerses';
+import { scaleFont } from '../utils/iosTypeScale';
 import { topicEntry } from '../constants/topics';
 import { logEvent } from '../services/firebase';
+import { maybeShowInterstitial } from '../services/ads';
 import { monthStats } from '../state/moodStats';
 import { localeFor } from '../i18n/locale';
 import { useT } from '../i18n/useT';
-import { ROSE, BTN_RADIUS, TXT, TXTSUB, FONTS } from '../constants/theme';
+import { ROSE, BTN_RADIUS, CARD_RADIUS, TXT, TXTSUB, BLACK, FONTS, PHOTO_CARD_BG } from '../constants/theme';
 
 const SCREEN_H = Dimensions.get('window').height;
 // 50 → 0 (owner 2026-09-06): the check-in is a FULL-SCREEN page now — the
@@ -99,7 +101,8 @@ function Sheet({ manual = false }: { manual?: boolean }) {
   const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
-  const { closePrompt, recordPick, picks } = useMoodCheckIn();
+  const { closePrompt, recordPick, attachTodayVerse, picks } = useMoodCheckIn();
+  const { current: edition } = useTranslation();
 
   const [step, setStep] = useState<Step>('input');
   const [saved, setSaved] = useState<Mood | null>(null);
@@ -109,6 +112,10 @@ function Sheet({ manual = false }: { manual?: boolean }) {
   // KeyboardAvoidingView on Android, so track the keyboard height directly and
   // pad the scroll content by it, then scroll the focused note into view.
   const scrollRef = useRef<ScrollView>(null);
+  // Content vs viewport heights, so the verse step can scroll a long card's
+  // Continue into view when it appears below the fold (SE-class phones).
+  const contentH = useRef(0);
+  const viewH = useRef(0);
   const [kb, setKb] = useState(0);
   useEffect(() => {
     const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -176,6 +183,27 @@ function Sheet({ manual = false }: { manual?: boolean }) {
     setStep('verse');
   };
 
+  // Continue on the verse card = "I have read today's verse" → the interstitial
+  // the owner asked for (2026-09-24). 400 ms after the tap so a double-tap can
+  // never land on the creative (the quiz_retry rule); remove-ads, the global
+  // 60 s floor and "nothing loaded yet" all no-op inside maybeShowInterstitial.
+  // The done step keeps rendering underneath, so she lands on her calendar when
+  // the ad closes. Deliberately NOT on "Go deeper": that is a step INTO content.
+  // Held in a ref so unmount cancels it — the quiz learned that a 400 ms
+  // timer outliving its screen puts a full-screen ad over the home screen
+  // with no user action before it.
+  const verseAdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (verseAdTimer.current) clearTimeout(verseAdTimer.current); }, []);
+  const onVerseContinue = () => {
+    if (closingRef.current) return;
+    setStep('done');
+    if (verseAdTimer.current) clearTimeout(verseAdTimer.current);
+    verseAdTimer.current = setTimeout(() => {
+      verseAdTimer.current = null;
+      try { maybeShowInterstitial('mood_verse'); } catch { /* never throw from a timer */ }
+    }, 400);
+  };
+
   // "Go deeper" under the verse card → that verse's topic guide. Mounted
   // inside NavigationContainer (App.tsx), so navigate() works from here; the
   // sheet slides away over the opening screen.
@@ -187,14 +215,21 @@ function Sheet({ manual = false }: { manual?: boolean }) {
 
   const now = new Date();
   const dateLabel = now.toLocaleDateString(localeFor(lang), { weekday: 'long', month: 'long', day: 'numeric' });
+  // Long-card Continue below the fold: the sheet centres short content, so a
+  // tall card leaves the button off-screen with no cue — bring it up.
+  const onRevealed = () => {
+    if (contentH.current > viewH.current + 8) scrollRef.current?.scrollToEnd({ animated: true });
+  };
 
   // Android hardware BACK. Without this the press goes to the navigator, which
   // pops the screen (or exits to the launcher from the home tab) while this
   // scrim stays up over whatever is now underneath.
+  const dismissRef = useRef(dismiss);
+  dismissRef.current = dismiss;
   useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { dismiss(); return true; });
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { dismissRef.current(); return true; });
     return () => sub.remove();
-  }, [dismiss]);
+  }, []);
 
   return (
     // The ROOT is box-none, always: it spans the whole screen (including the
@@ -220,7 +255,9 @@ function Sheet({ manual = false }: { manual?: boolean }) {
       >
         <ScrollView
           ref={scrollRef}
-          showsVerticalScrollIndicator={false}
+          showsVerticalScrollIndicator={step === 'verse'}
+          onLayout={e => { viewH.current = e.nativeEvent.layout.height; }}
+          onContentSizeChange={(_w, h) => { contentH.current = h; }}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             paddingHorizontal: 22,
@@ -239,6 +276,7 @@ function Sheet({ manual = false }: { manual?: boolean }) {
                 title={t('moodCheckIn.input.title')}
                 saveLabel={t('moodCheckIn.input.save')}
                 onSave={onSave}
+                onPick={(m) => prewarmMoodVerse(m, edition)}
                 onClose={dismiss}
               />
             </Animated.View>
@@ -246,7 +284,14 @@ function Sheet({ manual = false }: { manual?: boolean }) {
 
           {step === 'verse' && saved && (
             <Animated.View key="verse" entering={safeEntering(FadeIn.duration(320))}>
-              <VerseStep mood={saved} onContinue={() => setStep('done')} onOpenTopic={openTopic} />
+              <VerseStep
+                mood={saved}
+                dateLabel={dateLabel}
+                onContinue={onVerseContinue}
+                onOpenTopic={openTopic}
+                onCard={(c) => attachTodayVerse({ id: c.entry.id, edition: edition.id, ref: c.ref })}
+                onRevealed={onRevealed}
+              />
             </Animated.View>
           )}
 
@@ -283,22 +328,31 @@ const VS_CONTENT_END = VS_VERSE.at + VS_VERSE.ms;   // 2500
 const VS_GAP = 500;
 const VS_BTN = { at: VS_CONTENT_END + VS_GAP, ms: 300 };   // 3000
 const VS_TOTAL = VS_BTN.at + VS_BTN.ms;   // 3300
+// Three lines of verseText (lineHeight 27, scaled on iOS like the stylesheet).
+const VERSE_SLOT_MIN_H = scaleFont(27) * 3;
 
-// Words reveal in sequence off a single 0→1 value. Each word owns a slice of the
-// timeline and fades+rises within it, so a long verse still finishes on time
-// regardless of length. Word-level (not per-character) on purpose: a 100-char
-// verse would mean 100 animated views on a low-end device for no visible gain.
-function TypedText({ text, progress, style }: { text: string; progress: SharedValue<number>; style?: any }) {
-  const words = useMemo(() => text.split(/(\s+)/).filter(w => w.length > 0), [text]);
-  const n = words.filter(w => !/^\s+$/.test(w)).length || 1;
-  let wordIdx = -1;
+// Tokens reveal in sequence off a single 0→1 value. Each token owns a slice
+// of the timeline and fades+rises within it, so a long verse still finishes on
+// time regardless of length. Latin scripts go by WORD, the trailing space
+// riding inside the word's own Text (half the views, and a space can never
+// start a line); Chinese goes by CHARACTER plus its trailing punctuation —
+// 和合本 has no spaces, so a whitespace split gave one token and no typing
+// beat at all. Never by clause: row-wrap only breaks between children, and a
+// 12-character clause dropping to the next line leaves a hole.
+export function typedTokens(text: string, editionId: string): string[] {
+  if (editionId.startsWith('zh')) return text.match(/\S[，。；：！？、」』”’…—]*/gu) ?? [text];
+  return text.match(/\S+\s*/g) ?? [text];
+}
+
+function TypedText({ text, editionId, progress, style, label }: {
+  text: string; editionId: string; progress: SharedValue<number>; style?: any; label: string;
+}) {
+  const tokens = useMemo(() => typedTokens(text, editionId), [text, editionId]);
   return (
-    <View style={styles.typedWrap}>
-      {words.map((w, i) => {
-        if (/^\s+$/.test(w)) return <Text key={i} style={style}>{w}</Text>;
-        wordIdx += 1;
-        return <TypedWord key={i} word={w} index={wordIdx} total={n} progress={progress} style={style} />;
-      })}
+    // ONE accessibility element: a screen reader gets the whole verse, not a
+    // word-by-word list of fading fragments.
+    <View style={styles.typedWrap} accessible accessibilityRole="text" accessibilityLabel={label}>
+      {tokens.map((w, i) => <TypedWord key={i} word={w} index={i} total={tokens.length} progress={progress} style={style} />)}
     </View>
   );
 }
@@ -307,8 +361,8 @@ function TypedWord({ word, index, total, progress, style }: {
   word: string; index: number; total: number; progress: SharedValue<number>; style?: any;
 }) {
   const st = useAnimatedStyle(() => {
-    // Each word's window is 35 % of the timeline, offset by its position — so
-    // words overlap and the line flows instead of ticking one at a time.
+    // Each token's window is 35 % of the timeline, offset by its position — so
+    // tokens overlap and the line flows instead of ticking one at a time.
     const span = 0.35;
     const start = total > 1 ? (index / total) * (1 - span) : 0;
     const p = Math.min(1, Math.max(0, (progress.value - start) / span));
@@ -317,51 +371,85 @@ function TypedWord({ word, index, total, progress, style }: {
   return <Animated.Text style={[style, st]}>{word}</Animated.Text>;
 }
 
-function VerseStep({ mood, onContinue, onOpenTopic }: { mood: Mood; onContinue: () => void; onOpenTopic: (topic: string) => void }) {
+// Three soft breathing lines in the verse slot while a slow chapter is still
+// on its way (never seen on a cache hit — it only appears once the typing beat
+// is due and no card has landed).
+function LoadingLines() {
+  const o = useSharedValue(0.45);
+  useEffect(() => {
+    o.value = withRepeat(withTiming(1, { duration: 700, easing: Easing.inOut(Easing.quad) }), -1, true);
+    return () => { cancelAnimation(o); };
+  }, [o]);
+  const st = useAnimatedStyle(() => ({ opacity: o.value }));
+  return (
+    <Animated.View style={st} pointerEvents="none" accessible={false}>
+      <View style={[styles.loadLine, { width: '100%' }]} />
+      <View style={[styles.loadLine, { width: '86%' }]} />
+      <View style={[styles.loadLine, { width: '58%' }]} />
+    </Animated.View>
+  );
+}
+
+function VerseStep({ mood, dateLabel, onContinue, onOpenTopic, onCard, onRevealed }: {
+  mood: Mood; dateLabel: string; onContinue: () => void; onOpenTopic: (topic: string) => void;
+  onCard: (card: MoodVerseCard) => void; onRevealed: () => void;
+}) {
   const t = useT();
   const { lang } = useUILanguage();
   const { current: edition } = useTranslation();
   const prayerBg = usePrayerBackgrounds();
+  const reduceMotion = useReducedMotion();
   const hr = new Date().getHours();
   const slot: 'morning' | 'evening' = hr >= 5 && hr < 18 ? 'morning' : 'evening';
   const bgSource = prayerBg.imageFor(slot);
-  const today = new Date();
-  const dateStr = today.toLocaleDateString(localeFor(lang), { month: 'short', day: 'numeric', year: 'numeric' });
   const pool = moodPool(mood);
 
   // The next card of this mood's deck (services/moodVerses): drawn once per
   // mount, text from the corpus for the edition she reads. The draw settles
-  // for the bundled -001 verse inside its own budget, so `card` always lands.
+  // for the bundled -001 verse inside its own budget, so `card` always lands;
+  // `alive` also tells the draw not to burn the card if she left meanwhile.
   const [card, setCard] = useState<MoodVerseCard | null>(null);
+  // Buttons are tappable and reachable by a screen reader only once they are
+  // visible — an invisible Continue used to take a stray tap straight past the
+  // verse (and, now, into the interstitial).
+  const [revealed, setRevealed] = useState(reduceMotion);
+  // A slow chapter: once the typing beat is due with no card, show the lines.
+  const [slow, setSlow] = useState(false);
   const mountedAt = useRef(Date.now());
+  const alive = useRef(true);
   useEffect(() => {
-    let alive = true;
-    drawMoodVerse(mood, edition)
+    alive.current = true;
+    drawMoodVerse(mood, edition, undefined, () => alive.current)
       .catch(() => fallbackMoodCard(mood, edition))
       .then(c => {
-        if (!alive) return;
+        if (!alive.current) return;
         setCard(c);
-        logEvent('mood_verse_view', { mood, verse_id: c.entry.id, version: edition.id, deck_pos: c.deckPos, fallback: c.fallback });
-      });
-    return () => { alive = false; };
+        onCard(c);
+        logEvent('mood_verse_view', { mood, verse_id: c.entry.id, version: edition.id, deck_pos: c.deckPos, deck_gen: c.deckGen, fallback: c.fallback });
+        try { AccessibilityInfo.announceForAccessibility(`${c.ref}. ${c.text}`); } catch {}
+      })
+      .catch(() => {});
+    const slowTimer = setTimeout(() => setSlow(true), VS_VERSE.at);
+    return () => { alive.current = false; clearTimeout(slowTimer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const topic = card ? topicEntry(card.entry.topic) : null;
   const topicName = topic?.names[lang] ?? topic?.names.en ?? null;
 
-  // One shared value per beat; the card's texts share `textP` so their windows
-  // stay locked to each other. The heading, card and date start on mount; the
+  // One shared value per beat. The heading, card and date start on mount; the
   // reference, the verse and the button wait for the text and then keep their
-  // place in the timeline (a cached chapter is back long before its beat).
-  // Watchdogs snap everything visible if any timing is dropped — a reveal that
-  // stalls must never leave the verse blank.
-  const headP = useSharedValue(0);
-  const cardP = useSharedValue(0);
-  const dateP = useSharedValue(0);
-  const refP = useSharedValue(0);
-  const verseP = useSharedValue(0);
-  const btnP = useSharedValue(0);
+  // spacing (typing, the stillness, then Continue), simply starting later when
+  // the card is late. Watchdogs snap everything visible if any timing is
+  // dropped — a reveal that stalls must never leave the verse blank. With
+  // "reduce motion" on, everything is simply there (house rule, MoodInputCard).
+  const headP = useSharedValue(reduceMotion ? 1 : 0);
+  const cardP = useSharedValue(reduceMotion ? 1 : 0);
+  const dateP = useSharedValue(reduceMotion ? 1 : 0);
+  const refP = useSharedValue(reduceMotion ? 1 : 0);
+  const verseP = useSharedValue(reduceMotion ? 1 : 0);
+  const btnP = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
+    if (reduceMotion) return;
     const ease = Easing.out(Easing.cubic);
     headP.value = withTiming(1, { duration: VS_HEADING.ms, easing: ease });
     cardP.value = withDelay(VS_CARD.at, withTiming(1, { duration: VS_CARD.ms, easing: ease }));
@@ -369,24 +457,28 @@ function VerseStep({ mood, onContinue, onOpenTopic }: { mood: Mood; onContinue: 
     const wd = setTimeout(() => { headP.value = 1; cardP.value = 1; dateP.value = 1; }, VS_TOTAL + 600);
     // Continue must exist even if the draw never lands (a storage read that
     // hangs past its own budget): the sheet has no other way out on iOS.
-    const btnWd = setTimeout(() => { btnP.value = 1; }, VS_TOTAL + 6000);
+    const btnWd = setTimeout(() => { btnP.value = 1; setRevealed(true); }, VS_TOTAL + 6000);
     return () => { clearTimeout(wd); clearTimeout(btnWd); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!card) return;
+    if (reduceMotion) { refP.value = 1; verseP.value = 1; btnP.value = 1; setRevealed(true); onRevealed(); return; }
     const ease = Easing.out(Easing.cubic);
-    // Late card: the reference, the verse and the button keep their spacing
-    // (typing, the half-second of stillness, then Continue) and simply start
-    // now; an early one keeps its place in the original timeline.
+    // A longer verse earns a longer stillness before the button: +15 ms per
+    // token past 30, at most +900 ms — she is still reading a three-verse card.
+    const units = typedTokens(card.text, edition.id).length;
+    const gap = Math.min(VS_GAP + 900, VS_GAP + Math.max(0, units - 30) * 15);
     const elapsed = Date.now() - mountedAt.current;
     const base = Math.max(0, VS_REF.at - elapsed);
     const at = (beat: number) => base + (beat - VS_REF.at);
+    const btnAt = at(VS_CONTENT_END) + gap;
     refP.value = withDelay(at(VS_REF.at), withTiming(1, { duration: VS_REF.ms }));
     verseP.value = withDelay(at(VS_VERSE.at), withTiming(1, { duration: VS_VERSE.ms, easing: Easing.linear }));
-    btnP.value = withDelay(at(VS_BTN.at), withTiming(1, { duration: VS_BTN.ms, easing: ease }));
-    const wd = setTimeout(() => { refP.value = 1; verseP.value = 1; btnP.value = 1; }, at(VS_TOTAL) + 600);
-    return () => clearTimeout(wd);
+    btnP.value = withDelay(btnAt, withTiming(1, { duration: VS_BTN.ms, easing: ease }));
+    const reveal = setTimeout(() => { setRevealed(true); onRevealed(); }, btnAt);
+    const wd = setTimeout(() => { refP.value = 1; verseP.value = 1; btnP.value = 1; setRevealed(true); }, btnAt + VS_BTN.ms + 600);
+    return () => { clearTimeout(reveal); clearTimeout(wd); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card]);
   const headStyle = useAnimatedStyle(() => ({ opacity: headP.value, transform: [{ translateY: (1 - headP.value) * 12 }] }));
@@ -404,44 +496,57 @@ function VerseStep({ mood, onContinue, onOpenTopic }: { mood: Mood; onContinue: 
     onOpenTopic(card.entry.topic);
   };
 
+  const buttons = (
+    <>
+      {!!topicName && (
+        <TouchableOpacity style={styles.deeperBtn} onPress={goDeeper} hitSlop={8} activeOpacity={0.7} accessibilityRole="link">
+          <Text style={styles.deeperText} numberOfLines={2} maxFontSizeMultiplier={1.3}>{t('moodVerse.readMore', { topic: topicName })}</Text>
+          <Feather name="chevron-right" size={16} color={ROSE} importantForAccessibility="no" />
+        </TouchableOpacity>
+      )}
+      <TouchableOpacity style={styles.doneBtn} activeOpacity={0.9} onPress={onContinue} accessibilityRole="button">
+        <Text style={styles.doneBtnText} maxFontSizeMultiplier={1.2}>{t('common.continue')}</Text>
+      </TouchableOpacity>
+    </>
+  );
+
   return (
     <View style={{ paddingTop: 12 }}>
       <Animated.View style={headStyle}>
-        <Text style={styles.verseEyebrow} maxFontSizeMultiplier={1.3}>{moodVerseSubtitle(lang).toUpperCase()}</Text>
-        <Text style={styles.verseTitle}>{pool.title[lang]}</Text>
+        <Text style={styles.verseEyebrow} maxFontSizeMultiplier={1.3}>{moodVerseSubtitle(lang)}</Text>
+        <Text style={styles.verseTitle} maxFontSizeMultiplier={1.3}>{pool.title[lang]}</Text>
       </Animated.View>
       <Animated.View style={[styles.verseCardWrap, cardStyle]}>
         <ImageBackground source={bgSource} style={styles.verseCard} imageStyle={styles.verseCardImg} resizeMode="cover" onError={() => prayerBg.reportImageFailure(slot)}>
-          <LinearGradient
-            colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.55)']}
-            start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }}
-            style={StyleSheet.absoluteFillObject}
-          />
+          {/* StoryCard's backdrop: a flat veil keeps the date and reference
+              legible on a bright morning photo, the fade carries the verse. */}
+          <View style={styles.verseVeil} pointerEvents="none" />
+          <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.55)']} style={styles.verseFade} pointerEvents="none" />
           <View>
-            <Animated.Text style={[styles.verseDate, dateStyle]}>{dateStr}</Animated.Text>
-            <Animated.Text style={[styles.verseRef, refStyle]}>{card?.ref ?? ' '}</Animated.Text>
-            {/* The "typing" beat — words arrive in sequence. The slot keeps a
+            <Animated.Text style={[styles.verseDate, dateStyle]} maxFontSizeMultiplier={1.3}>{dateLabel}</Animated.Text>
+            <Animated.Text style={[styles.verseRef, refStyle]} maxFontSizeMultiplier={1.3}>{card?.ref ?? ' '}</Animated.Text>
+            {/* The "typing" beat — tokens arrive in sequence. The slot keeps a
                 three-line floor so a slow chapter fetch cannot collapse the card. */}
             <View style={styles.verseSlot}>
-              {card && <TypedText text={card.text} progress={verseP} style={styles.verseText} />}
+              {card
+                ? <TypedText text={card.text} editionId={edition.id} progress={verseP} style={styles.verseText} label={`${card.ref}. ${card.text}`} />
+                : slow ? <LoadingLines /> : null}
             </View>
           </View>
         </ImageBackground>
       </Animated.View>
-      {/* Last beat. The animated style wraps the button rather than sitting on
-          it, so the touchable itself is never Reanimated-owned once the reveal
-          has finished (stale-hit-region rule this repo already follows). */}
-      <Animated.View style={btnStyle}>
-        {!!topicName && (
-          <TouchableOpacity style={styles.deeperBtn} onPress={goDeeper} hitSlop={8} activeOpacity={0.7} accessibilityRole="link">
-            <Text style={styles.deeperText} maxFontSizeMultiplier={1.3}>{t('moodVerse.readMore', { topic: topicName })}</Text>
-            <Feather name="arrow-right" size={15} color={ROSE} />
-          </TouchableOpacity>
+      {/* Last beat. While hidden the wrapper is inert for touch AND screen
+          readers; once revealed it becomes a plain View, so its hit regions are
+          laid out fresh (a Reanimated-owned subtree keeps the attach-time
+          layout on Fabric — dev-guide §3 — and the card's height changed when
+          the text landed). */}
+      {revealed
+        ? <View>{buttons}</View>
+        : (
+          <Animated.View style={btnStyle} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            {buttons}
+          </Animated.View>
         )}
-        <TouchableOpacity style={styles.doneBtn} activeOpacity={0.9} onPress={onContinue}>
-          <Text style={styles.doneBtnText}>{t('common.continue')}</Text>
-        </TouchableOpacity>
-      </Animated.View>
     </View>
   );
 }
@@ -472,19 +577,25 @@ function titleCase(input: string): string {
 
 function DoneStep({ picks, onDone }: { picks: Record<string, Mood>; onDone: () => void }) {
   const t = useT();
+  const { lang } = useUILanguage();
+  const reduceMotion = useReducedMotion();
   const now = new Date();
   const { count } = monthStats(picks, now.getFullYear(), now.getMonth());
 
-  const headP = useSharedValue(0);
-  const calP = useSharedValue(0);
-  const btnP = useSharedValue(0);
+  const headP = useSharedValue(reduceMotion ? 1 : 0);
+  const calP = useSharedValue(reduceMotion ? 1 : 0);
+  const btnP = useSharedValue(reduceMotion ? 1 : 0);
+  // Done is tappable only once it is visible (same rule as the verse step).
+  const [revealed, setRevealed] = useState(reduceMotion);
   useEffect(() => {
+    if (reduceMotion) return;
     const ease = Easing.out(Easing.cubic);
     headP.value = withTiming(1, { duration: DS_HEAD.ms, easing: ease });
     calP.value = withDelay(DS_CAL.at, withTiming(1, { duration: DS_CAL.ms, easing: ease }));
     btnP.value = withDelay(DS_BTN.at, withTiming(1, { duration: DS_BTN.ms, easing: ease }));
-    const wd = setTimeout(() => { headP.value = 1; calP.value = 1; btnP.value = 1; }, DS_TOTAL + 600);
-    return () => clearTimeout(wd);
+    const reveal = setTimeout(() => setRevealed(true), DS_BTN.at);
+    const wd = setTimeout(() => { headP.value = 1; calP.value = 1; btnP.value = 1; setRevealed(true); }, DS_TOTAL + 600);
+    return () => { clearTimeout(reveal); clearTimeout(wd); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const headStyle = useAnimatedStyle(() => ({ opacity: headP.value, transform: [{ translateY: (1 - headP.value) * 12 }] }));
@@ -494,7 +605,10 @@ function DoneStep({ picks, onDone }: { picks: Record<string, Mood>; onDone: () =
   // The count renders rose + bold + 50 % larger, so it has to be its own <Text>.
   // Split the localized sentence on the rendered number rather than the token,
   // so every language's word order works.
-  const headline = titleCase(t('moodCheckIn.done.title', { count }));
+  // Title Case is an English convention — German nouns and French/Spanish verbs
+  // capitalised mid-sentence read as errors.
+  const raw = t('moodCheckIn.done.title', { count });
+  const headline = lang === 'en' ? titleCase(raw) : raw;
   // Split on the FIRST occurrence only — a plain split() would render the number
   // twice if the digits appear again anywhere in the localized sentence.
   const countStr = String(count);
@@ -523,11 +637,19 @@ function DoneStep({ picks, onDone }: { picks: Record<string, Mood>; onDone: () =
       </Animated.View>
       {/* Animated style on a WRAPPER so the touchable is never left
           Reanimated-owned after the reveal. */}
-      <Animated.View style={btnStyle}>
-        <TouchableOpacity style={styles.doneBtn} activeOpacity={0.9} onPress={onDone}>
+      {revealed
+        ? <View>{
+        <TouchableOpacity style={styles.doneBtn} activeOpacity={0.9} onPress={onDone} accessibilityRole="button">
           <Text style={styles.doneBtnText}>{t('moodCheckIn.done.cta')}</Text>
         </TouchableOpacity>
-      </Animated.View>
+        }</View>
+        : (
+          <Animated.View style={btnStyle} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <TouchableOpacity style={styles.doneBtn} activeOpacity={0.9} onPress={onDone} accessibilityRole="button">
+          <Text style={styles.doneBtnText}>{t('moodCheckIn.done.cta')}</Text>
+        </TouchableOpacity>
+          </Animated.View>
+        )}
     </View>
   );
 }
@@ -543,27 +665,38 @@ const styles = StyleSheet.create({
 
   verseEyebrow: {
     fontFamily: FONTS.latoBold, fontWeight: '700', fontSize: 12.5, letterSpacing: 0.8,
-    color: TXTSUB, textAlign: 'center', marginTop: 14, marginBottom: 8,
+    color: TXTSUB, textAlign: 'center', marginTop: 14, marginBottom: 8, textTransform: 'uppercase',
   },
+  // 24/32 like the done step's headline — the three centred Lora titles of the
+  // ritual read as one voice.
   verseTitle: {
     fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT,
-    fontSize: 22, lineHeight: 30, textAlign: 'center', marginBottom: 26,
+    fontSize: 24, lineHeight: 32, textAlign: 'center', marginBottom: 20,
   },
-  verseCardWrap: { marginBottom: 8 },
-  verseCard: { borderRadius: 20, overflow: 'hidden', paddingTop: 56, paddingBottom: 72, paddingHorizontal: 24, backgroundColor: '#2D0A1A' },   // 14 → 18.2 (+30 % card radius per user)
-  verseCardImg: { borderRadius: 20 },
-  verseDate: { fontSize: 14, color: 'rgba(255,255,255,0.65)', marginBottom: 8 },
-  verseRef: { fontSize: 18.3, fontWeight: '700', color: '#fff', letterSpacing: 0.3, marginBottom: 22 },
-  // Word-reveal container: row + wrap reproduces Text's line breaking.
+  verseCardWrap: { marginBottom: 0 },
+  // CARD_RADIUS like every photo card; 40/48 padding (was 56/72) so a three-verse
+  // German card still shows its Continue on an SE.
+  verseCard: { borderRadius: CARD_RADIUS, overflow: 'hidden', paddingTop: 40, paddingBottom: 48, paddingHorizontal: 24, backgroundColor: PHOTO_CARD_BG },
+  verseCardImg: { borderRadius: CARD_RADIUS },
+  verseVeil: { ...StyleSheet.absoluteFillObject, backgroundColor: BLACK, opacity: 0.4 },
+  verseFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' },
+  // The card's caption line — the same eyebrow the photo cards wear.
+  verseDate: {
+    fontFamily: FONTS.latoBold, fontWeight: '700', fontSize: 12.5, letterSpacing: 0.8,
+    color: 'rgba(255,255,255,0.78)', marginBottom: 8, textTransform: 'uppercase',
+  },
+  verseRef: { fontFamily: FONTS.latoBold, fontWeight: '700', fontSize: 16, color: 'rgba(255,255,255,0.92)', letterSpacing: 0.5, marginBottom: 14 },
+  // Token-reveal container: row + wrap reproduces Text's line breaking.
   typedWrap: { flexDirection: 'row', flexWrap: 'wrap' },
-  verseSlot: { minHeight: 81 },   // three lines of verseText
+  verseSlot: { minHeight: VERSE_SLOT_MIN_H },
   verseText: { fontFamily: FONTS.merriweather, fontSize: 17.5, lineHeight: 27, color: 'rgba(255,255,255,0.96)' },
-  // "Go deeper: Worry →" — a quiet rose link between the card and Continue.
+  loadLine: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', marginTop: 12, marginBottom: 12 },
+  // "Go deeper: Worry ›" — a quiet rose link that belongs to the card.
   deeperBtn: {
-    alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6,
-    marginTop: 14, paddingVertical: 6, paddingHorizontal: 8,
+    alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 2,
+    marginTop: 12, paddingVertical: 6, paddingHorizontal: 8,
   },
-  deeperText: { fontFamily: FONTS.latoBold, fontWeight: '700', fontSize: 15, color: ROSE, letterSpacing: 0.3 },
+  deeperText: { flexShrink: 1, textAlign: 'center', fontFamily: FONTS.latoBold, fontWeight: '700', fontSize: 15, color: ROSE, letterSpacing: 0.4 },
 
   doneTitle: {
     fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT,
@@ -578,5 +711,5 @@ const styles = StyleSheet.create({
     color: ROSE, fontSize: 36,   // 24 × 1.5
   },
   doneBtn: { marginTop: 26, backgroundColor: ROSE, height: 52, borderRadius: BTN_RADIUS, alignItems: 'center', justifyContent: 'center' },
-  doneBtnText: { color: '#fff', fontSize: 18, fontWeight: '700', letterSpacing: 0.3 },
+  doneBtnText: { color: '#fff', fontSize: 17.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3 },
 });

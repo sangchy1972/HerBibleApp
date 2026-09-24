@@ -99,6 +99,7 @@ AdMob 封号风险。所以 `!__DEV__` 是硬闸门。
 | `plan_end` | 计划当日结束 | 全部 | `PlanDayWalk.tsx` |
 | `gospel_end` | Gospel & Psalm 读完 | 全部 | `GospelPsalmReader.tsx` |
 | `quiz_retry` | 点「Try those again」（延时 400ms） | 全部 | `QuizChallengeScreen.tsx` |
+| `mood_verse` | 心情打卡看完当日经文点 Continue（延时 400ms；「延伸阅读」不触发） | 全部 | `MoodCheckInSheet.tsx` |
 | `nav` | 每 3 次合格跳转 | **仅 day ≥ 3** | `adFrequency.ts` |
 | `nav_churn` | 跳转 **> 5 次** 且距上次广告 **≥ 60s** | **全部用户(day 0 起)** | `adFrequency.ts` |
 | `app_open` | 退后台 ≥15s 回前台 | **全部用户(day 0 起)** | `adFrequency.ts` |

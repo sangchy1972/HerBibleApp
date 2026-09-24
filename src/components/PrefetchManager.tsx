@@ -14,6 +14,7 @@ import { useStories } from '../state/StoriesContext';
 import { prefetchStory } from '../services/storiesService';
 import { warmMoodVerses } from '../services/moodVerses';
 import { useTranslation } from '../state/TranslationsContext';
+import { isLaunchOverlayUp } from '../state/promptSurface';
 import { QUIZ_ART_COUNT, LAST_ART_TILES, FIRST_ART_ID, artworkAt, } from '../constants/quizArt';
 
 // Quietly warms the content the user is bound to reach soon (prayer-flow
@@ -58,10 +59,12 @@ const TOPICS_ALL_DEFER_MS = 12_000;
 // WAVE E ("Her Story", dev-guide §11d) — the current story's article and
 // photo, and the next one's on the eve of its opening; foreground only.
 const STORIES_DEFER_MS = 5000;
-// WAVE F (mood verses, dev-guide §4) — the next two cards of every mood's deck
-// for the edition she reads: ≤18 chapter reads, cache hits after day one,
-// so the verse behind "How are you feeling today?" types in at once.
-const MOOD_VERSES_DEFER_MS = 4600;
+// WAVE F (mood verses, dev-guide §4) — the next card of every mood's deck for
+// the edition she reads: ≤9 chapter reads (~3.4 KB each), cache hits after day
+// one, so the verse behind "How are you feeling today?" types in at once.
+// 7 s: after the puzzle art (2.6 s), the featured topic pages (3.4 s) and the
+// story (5 s) have had the radio, before the 4 MB topics sweep at 12 s.
+const MOOD_VERSES_DEFER_MS = 7000;
 
 export default function PrefetchManager({ appReady }: { appReady: boolean }) {
   const { lang } = useUILanguage();
@@ -197,8 +200,12 @@ export default function PrefetchManager({ appReady }: { appReady: boolean }) {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
         if (moodWarmDone.current.has(translation.id) || AppState.currentState !== 'active') return;
+        // The launch overlay can still be up (first-open ad gate holds it up to
+        // 12 s): nine reads under the loading ad's own request is not worth
+        // it — re-armed by the next foreground event or, simply, next launch.
+        if (isLaunchOverlayUp()) return;
         moodWarmDone.current.add(translation.id);
-        void warmMoodVerses(translation);
+        warmMoodVerses(translation).catch(() => {});
       }, MOOD_VERSES_DEFER_MS);
     };
     arm();

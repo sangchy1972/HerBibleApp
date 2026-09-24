@@ -62,8 +62,9 @@ export default function TodayMoodCard({ ymd, onOpenDetail }: { ymd: string; onOp
       <View style={styles.body}>
         <Text style={styles.eyebrow} numberOfLines={1} maxFontSizeMultiplier={1.3}>{time ? `${eyebrow} · ${time}` : eyebrow}</Text>
         <Text style={styles.title} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t(`mood.label.${entry.mood}`)}</Text>
-        <Text style={[styles.meta, !entry.note && styles.metaRose]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-          {entry.note || t('moodToday.addNote')}
+        {/* Her note; else the verse she was shown; else the rose nudge to add a note. */}
+        <Text style={[styles.meta, !entry.note && !entry.verse && styles.metaRose]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+          {entry.note || entry.verse?.ref || t('moodToday.addNote')}
         </Text>
       </View>
       <Feather name="chevron-right" size={22} color={TXTSUB} />

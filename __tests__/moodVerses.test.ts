@@ -5,7 +5,7 @@ import { CANONICAL_BOOK_SLUGS } from '../src/constants/bibleBookNames';
 import { MOOD_VERSE_POOLS, MOOD_VERSE_LEAD, MOOD_VERSE_FALLBACK, MOOD_VERSE_SUBTITLE } from '../src/constants/moodVersesData';
 import { applyLead, cleanMoodText, joinVerseTexts, parseCoord } from '../src/services/moodVerseText';
 import {
-  newDeck, loadDeck, drawMoodVerse, formatMoodRef, resolveCardText, warmMoodVerses, fallbackMoodCard,
+  newDeck, loadDeck, drawMoodVerse, formatMoodRef, resolveCardText, warmMoodVerses, fallbackMoodCard, loadMoodVerseText,
 } from '../src/services/moodVerses';
 import { fetchChapter } from '../src/services/bibleService';
 import type { Mood } from '../src/components/MoodEmoji';
@@ -200,6 +200,7 @@ describe('drawMoodVerse', () => {
       expect(c.fallback).toBe(false);
       expect(c.deckPos).toBe(i);
       expect(c.deckGen).toBe(0);
+      if (i === 0) expect(c.entry.core).toBe(true);   // a fresh install meets a core verse first
       seen.push(c.entry.id);
     }
     expect(new Set(seen).size).toBe(100);
@@ -232,13 +233,65 @@ describe('drawMoodVerse', () => {
 
   test('offline: the bundled -001 verse shows and the deck does not move', async () => {
     installCorpus(new Set(['*']));
+    const deck = newDeck('fearful', 0, null);
+    await AsyncStorage.setItem('moodDeck:v1:fearful', JSON.stringify(deck));
     const c = await drawMoodVerse('fearful', editionById('zh-Hans'), 500);
     expect(c.fallback).toBe(true);
     expect(c.entry.id).toBe('fearful-001');
     expect(c.text).toBe(MOOD_VERSE_FALLBACK.fearful['zh-Hans']);
     expect(c.deckPos).toBe(-1);
-    expect(await AsyncStorage.getItem('moodDeck:v1:fearful')).toBeNull();
+    const stored = JSON.parse((await AsyncStorage.getItem('moodDeck:v1:fearful'))!);
+    expect(stored.pos).toBe(0);
+    // The one write allowed: a -001 next in line goes to the back, so the first
+    // real card is not the verse she just saw offline.
+    expect(stored.order[0]).not.toBe('fearful-001');
+    expect(new Set(stored.order).size).toBe(100);
     expect(fallbackMoodCard('fearful', editionById('pt')).text).toBe(MOOD_VERSE_FALLBACK.fearful.pt);
+  });
+
+  test('offline with cached chapters: the draw walks the deck and finds a real card', async () => {
+    const deck = newDeck('sad', 0, null);
+    await AsyncStorage.setItem('moodDeck:v1:sad', JSON.stringify(deck));
+    // Everything fails except the chapter of the 5th card.
+    const fifth = MOOD_VERSE_POOLS.sad.verses.find(v => v.id === deck.order[4])!;
+    const c5 = parseCoord(fifth.refs[0])!;
+    mockFetch.mockReset();
+    mockFetch.mockImplementation(async (_c, _b, slug, chapter) => {
+      if (slug !== c5.slug || chapter !== c5.chapter) throw new Error('offline');
+      return { verses: Array.from({ length: 180 }, (_, i) => ({ verse: i + 1, text: `${slug} ${chapter}:${i + 1}` })) };
+    });
+    const c = await drawMoodVerse('sad', en, 2000);
+    expect(c.fallback).toBe(false);
+    expect(c.entry.id).toBe(deck.order[4]);
+    expect(c.deckPos).toBe(4);
+  });
+
+  test('a card the sheet no longer wants is not burned', async () => {
+    const deck = newDeck('calm', 0, null);
+    await AsyncStorage.setItem('moodDeck:v1:calm', JSON.stringify(deck));
+    const c = await drawMoodVerse('calm', en, 2000, () => false);
+    expect(c.fallback).toBe(false);
+    const stored = JSON.parse((await AsyncStorage.getItem('moodDeck:v1:calm'))!);
+    expect(stored.pos).toBe(0);
+    expect(stored.lastId).toBeNull();
+  });
+
+  test('a draw and the warm-up racing on the same mood leave the deck advanced', async () => {
+    const [c] = await Promise.all([drawMoodVerse('blessed', en), warmMoodVerses(en)]);
+    const stored = JSON.parse((await AsyncStorage.getItem('moodDeck:v1:blessed'))!);
+    expect(stored.pos).toBe(1);
+    expect(stored.lastId).toBe(c.entry.id);
+  });
+
+  test('loadMoodVerseText brings a shown verse back for the day sheet', async () => {
+    const entry = MOOD_VERSE_POOLS.anxious.verses[3];
+    const text = await loadMoodVerseText('anxious', { id: entry.id, edition: 'en-bsb' });
+    expect(text).toContain(parseCoord(entry.refs[0])!.chapter + ':');
+    installCorpus(new Set(['*']));
+    expect(await loadMoodVerseText('anxious', { id: 'anxious-001', edition: 'de' })).toBe(MOOD_VERSE_FALLBACK.anxious.de);
+    expect(await loadMoodVerseText('anxious', { id: entry.id, edition: 'de' })).toBeNull();
+    expect(await loadMoodVerseText('anxious', { id: 'nope-1', edition: 'en' })).toBeNull();
+    expect(await loadMoodVerseText('anxious', { id: entry.id, edition: 'xx' })).toBeNull();
   });
 
   test('a dead chapter at the end of the deck re-deals instead of pinning the mood to the fallback', async () => {
@@ -277,11 +330,16 @@ describe('drawMoodVerse', () => {
 });
 
 describe('warmMoodVerses', () => {
-  test('reads at most two chapters per mood and gives up after three straight failures', async () => {
+  test('reads one chapter per mood, writes a deck only when it dealt one, and gives up after three straight failures', async () => {
     await warmMoodVerses(editionById('en'));
-    expect(mockFetch.mock.calls.length).toBeLessThanOrEqual(18);
+    expect(mockFetch.mock.calls.length).toBeLessThanOrEqual(9);
     expect(mockFetch.mock.calls.length).toBeGreaterThan(0);
     for (const m of MOODS) expect(await AsyncStorage.getItem(`moodDeck:v1:${m}`)).not.toBeNull();
+    // Second launch: the stored decks are read, not rewritten.
+    const setSpy = jest.spyOn(AsyncStorage, 'setItem');
+    await warmMoodVerses(editionById('en'));
+    expect(setSpy.mock.calls.filter(([k]) => String(k).startsWith('moodDeck:')).length).toBe(0);
+    setSpy.mockRestore();
 
     installCorpus(new Set(['*']));
     await warmMoodVerses(editionById('en'));

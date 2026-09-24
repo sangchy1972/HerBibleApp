@@ -475,28 +475,69 @@ moodVerses` (decks + draw + warm-up), `__tests__/moodVerses.test.ts`.
   a masculine adjective in three languages was the reason.
 - **Decks**: `moodDeck:v1:<mood>` = `{order, pos, lastId, gen}`; gen 0 leads
   with the ~20 `core` verses; a re-deal never opens with the card she just
-  saw; the deck advances only when a text is actually in hand, a chapter that
-  will not load is skipped (it returns next deal), and after three misses or
-  6 s the bundled -001 verse shows without moving the deck (`deckPos -1`,
-  `fallback: true` in analytics); a dead card at the END of a deck re-deals
-  instead (one unloadable chapter at position 100 must never pin a mood to
-  the fallback), and the storage read shares the budget, so a hung read still
-  yields a card. Ids are language-independent, so an edition switch never
-  reshuffles; a pool re-cut that drops ids re-deals at the same generation.
-  Nothing syncs to the cloud — the deck is device state. The 115 KB data
-  module is `require`d on first use inside `services/moodVerses` (`moodPool`,
-  `moodVerseSubtitle`) — never import `constants/moodVersesData` from a file
-  on the cold-start path.
-- **Warm-up**: PrefetchManager wave F (4.6 s) pulls the next two cards of
-  every mood for her edition (≤ 18 chapter reads, cache hits after day one,
-  stops after three straight failures); each draw also warms the following
-  card. So the verse types in on time even on a slow morning.
+  saw; the deck advances only when a text is actually in hand AND the sheet
+  still wants it (`wanted` — a card she left before it landed is not burned);
+  a chapter that will not load is skipped (it returns next deal); the draw
+  walks up to 12 cards inside a 4 s budget (a dead network fails fast, so an
+  offline morning still finds a card whose chapter the reader or the warm-up
+  cached), then shows the bundled -001 verse without moving the deck
+  (`deckPos -1`, `fallback: true`; a -001 sitting next in line is moved to the
+  back so the first real card is a new one); a dead card at the END of a deck
+  re-deals instead, and the storage read shares the budget, so a hung read
+  still yields a card. One writer per deck: the draw and the launch warm-up
+  share a per-mood promise lock (`withDeckLock`), because the morning sheet
+  rises at 1.8 s and the two used to race. Tapping a face already pulls that
+  mood's next chapter (`prewarmMoodVerse` via `MoodInputCard.onPick`), so the
+  text is usually cached before Save. Ids are language-independent, so an
+  edition switch never reshuffles; a pool re-cut that drops ids re-deals at
+  the same generation. The deck is device state; the VERSE SHE SAW rides on
+  the day's mood entry (`MoodEntry.verse = {id, edition, ref}` via
+  `attachTodayVerse`, cloud-merged with the entry): the home card names it
+  when there is no note, the day sheet shows it again (`loadMoodVerseText`,
+  chapter cache → corpus → bundled -001 text). A new pick drops it. The
+  115 KB data module is `require`d on first use inside `services/moodVerses`
+  (`moodPool`, `moodVerseSubtitle`) — never import `constants/moodVersesData`
+  from a file on the cold-start path (the home card only reads the stored
+  `ref` string for that reason).
+- **The reveal** (VerseStep): heading 0–620 ms, card 450–1150, date 1100,
+  then — once the text is in hand — reference, the typing beat (1050 ms),
+  a stillness of 500 ms + 15 ms per token past 30 (≤ +900), Continue. Latin
+  editions type by word (the space rides inside the word's Text), Chinese by
+  character + trailing punctuation (和合本 has no spaces — a whitespace split
+  gave ONE token and no beat). A late card keeps the spacing and starts when
+  it lands; three soft lines breathe in the slot only if the typing beat is
+  due with no card. Continue / "Go deeper" are `pointerEvents="none"` and
+  hidden from screen readers until they are visible (`revealed`), and then
+  render in a plain View so Fabric lays their hit regions out fresh (§3);
+  the verse is ONE accessibility element and is announced when it lands;
+  `useReducedMotion` shows everything at once (house rule). Card: 24/32 Lora
+  title, `CARD_RADIUS`, StoryCard's 0.4 veil + 45 % fade, eyebrow-style date,
+  40/48 padding (a three-verse German card keeps Continue on an SE; when it
+  still overflows, the sheet scrolls to the end as the button appears).
+- **Warm-up**: PrefetchManager wave F (7 s — after the puzzle art, the
+  featured topics and the story have had the radio) pulls the NEXT card of
+  every mood for her edition (≤ 9 chapter reads ≈ 3.4 KB each, cache hits
+  after day one, stops after three straight failures, writes a deck only
+  when it dealt one); each draw warms the card after it, which is why one per
+  mood is enough. Steady state ≈ one small GET per launch per mood she uses.
+  Storage: ≤ 258 distinct chapters per edition ≈ 0.9 MB, under the reader's
+  own `bible:ch:` keys — no budget needed (resource review 2026-09-24).
 - **"Go deeper: <topic>"** under the card → `TopicGuide` for the card's
   topic (every pool topic is in the Topics index — the test pins it), then the
   sheet dismisses. Events: `mood_verse_view {mood, verse_id, version,
   deck_pos, fallback}`, `mood_verse_topic_click {mood, verse_id, topic}`.
 - **Continue → interstitial** (`mood_verse`, §5 Triggers): 400 ms after the
-  tap, the done step already rendering underneath; not on "Go deeper".
+  tap, the done step already rendering underneath; not on "Go deeper"; timer
+  in a ref (unmount clears it) and ignored once the sheet is closing. The
+  morning auto path mostly falls inside the 60 s floor after the launch ad —
+  the placement earns on manual / afternoon check-ins; measure
+  `ad_impression_custom placement=mood_verse`, not taps.
+- **Reviews 2026-09-24** (flow / UX / UI / crash-ANR / resources, five
+  agents): all findings above are theirs; open by choice — the Done step of
+  the calendar is skipped when she taps "Go deeper" (the entry is saved; the
+  page is where she is going), `TopicGuide` still counts for the `nav`
+  placement, and the first-ever check-in is not exempt from the ad (owner
+  to decide).
 - **Re-cut**: drop the new pool at `data/mood-verses.json`, run the script,
   run the tests. Bump `v` in the pool (→ `MOOD_VERSES_VERSION`) only when ids
   change meaning; the deck key carries it.

@@ -20,9 +20,15 @@ const todayKey = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
+/** The verse the check-in showed for this day: the pool id, the edition it
+ *  was read in and the localised reference — enough for the home card to
+ *  name it and the day sheet to bring the text back (services/moodVerses). */
+export interface MoodVerseRef { id: string; edition: string; ref: string }
+
 /** One day's mood + optional note. `at` is the ms timestamp of the last write
- *  (0 for entries migrated from the noteless v1 store). */
-export interface MoodEntry { mood: Mood; note?: string; at: number }
+ *  (0 for entries migrated from the noteless v1 store). A new pick drops the
+ *  verse — it belonged to the mood she had before. */
+export interface MoodEntry { mood: Mood; note?: string; at: number; verse?: MoodVerseRef }
 
 interface PersistedV2 {
   entries: Record<string, MoodEntry>;   // 'YYYY-MM-DD' → entry
@@ -66,6 +72,8 @@ interface MoodCheckInState {
   recordPick: (mood: Mood, note?: string) => void;
   /** Record/change any day's mood — powers make-up check-ins + day-detail edits. */
   recordPickFor: (dateKey: string, mood: Mood, note?: string) => void;
+  /** Remember the verse today's check-in showed (no-op without a today entry). */
+  attachTodayVerse: (verse: MoodVerseRef) => void;
   entryFor: (dateKey: string) => MoodEntry | null;
 }
 
@@ -187,6 +195,11 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
           // back-fill of a past day doesn't suppress today's own prompt.
           lastShownAt: dateKey === today ? Date.now() : state.lastShownAt,
         });
+      },
+      attachTodayVerse: (verse) => {
+        const cur = state.entries[today];
+        if (!cur) return;
+        persist({ ...state, entries: { ...state.entries, [today]: { ...cur, verse } } });
       },
       entryFor: (dateKey) => state.entries[dateKey] ?? null,
     };

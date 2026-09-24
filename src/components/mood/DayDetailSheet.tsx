@@ -10,7 +10,8 @@ import Animated, { Easing, useSharedValue, useAnimatedStyle, withTiming, runOnJS
 import { type Mood } from '../MoodEmoji';
 import MoodFace from './MoodFace';
 import MoodInputCard from './MoodInputCard';
-import { useMoodCheckIn } from '../../state/MoodCheckInContext';
+import { useMoodCheckIn, type MoodVerseRef } from '../../state/MoodCheckInContext';
+import { loadMoodVerseText } from '../../services/moodVerses';
 import { useUILanguage } from '../../state/UILanguageContext';
 import { localeFor } from '../../i18n/locale';
 import { useT } from '../../i18n/useT';
@@ -138,6 +139,7 @@ export default function DayDetailSheet({ dateKey, onClose }: { dateKey: string; 
                   <MoodFace mood={entry.mood} size={96} />
                   <Text style={styles.moodLabel}>{t(`mood.label.${entry.mood}`)}</Text>
                 </View>
+                {entry.verse && <DayVerse mood={entry.mood} verse={entry.verse} />}
                 <Text style={entry.note ? styles.note : styles.noNote}>
                   {entry.note || t('moodDashboard.dayDetail.noNote')}
                 </Text>
@@ -153,8 +155,28 @@ export default function DayDetailSheet({ dateKey, onClose }: { dateKey: string; 
   );
 }
 
+// The verse the check-in showed that day — reference at once, the text as
+// soon as the chapter is back (a cache hit for any card she has seen).
+function DayVerse({ mood, verse }: { mood: Mood; verse: MoodVerseRef }) {
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadMoodVerseText(mood, verse).then(tx => { if (alive) setText(tx); }).catch(() => {});
+    return () => { alive = false; };
+  }, [mood, verse.id, verse.edition]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <View style={styles.verseBlock} accessible accessibilityRole="text" accessibilityLabel={`${verse.ref}. ${text ?? ''}`}>
+      <Text style={styles.verseRef} maxFontSizeMultiplier={1.3}>{verse.ref}</Text>
+      {text ? <Text style={styles.verseText} maxFontSizeMultiplier={1.5}>{text}</Text> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject, justifyContent: 'flex-end', zIndex: 220 },
+  verseBlock: { marginTop: 4, marginBottom: 18, paddingHorizontal: 4 },
+  verseRef: { fontFamily: FONTS.latoBold, fontWeight: '700', fontSize: 12.5, letterSpacing: 0.8, color: ROSE, textAlign: 'center', marginBottom: 8 },
+  verseText: { fontFamily: FONTS.merriweather, fontSize: 16, lineHeight: 25, color: TXT, textAlign: 'center' },
   backdrop: { backgroundColor: 'rgba(0,0,0,0.4)' },
   sheet: { backgroundColor: '#FBF7F6', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 8 },
   handle: { width: 40, height: 5, borderRadius: 3, backgroundColor: 'rgba(30,27,46,0.16)', alignSelf: 'center', marginBottom: 6 },

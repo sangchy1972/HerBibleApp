@@ -15,7 +15,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import FireFlame from '../components/shared/FireFlame';
 import StreakBorderAnim from '../components/shared/StreakBorderAnim';
-import { ROSE, BTN_RADIUS, CARD_RADIUS, LAV, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { ROSE, BTN_RADIUS, CARD_RADIUS, LAV, TXT, TXTSUB, P, FONTS, PHOTO_CARD_BG } from '../constants/theme';
 import { useAuth } from '../state/AuthContext';
 import { usePrayer } from '../state/PrayerContext';
 import { useActivity } from '../state/ActivityContext';
@@ -1628,7 +1628,7 @@ const styles = StyleSheet.create({
     // first launch — keeps the card from flashing the screen's gray as the
     // <ImageBackground> mounts. The tonal gradient renders on top so the
     // user sees a tinted card, then the photo fades in once it's cached.
-    backgroundColor: '#2D0A1A',
+    backgroundColor: PHOTO_CARD_BG,
   },
   // Scrim geometry: top breath covers the label/ref zone, bottom fade rises
   // from the card's bottom edge up past the action row.

@@ -13,7 +13,7 @@ import { MOOD_ART_FACE_FRACTION } from '../../constants/moodArt';
 // of the nine, exactly as designed.
 const MOOD_ORDER: Mood[] = ['angry', 'weak', 'anxious', 'fearful', 'faithful', 'sad', 'calm', 'happy', 'blessed'];
 import { useT } from '../../i18n/useT';
-import { ROSE, TXT, TXTSUB, FONTS, CARD_RADIUS, INK_10 } from '../../constants/theme';
+import { ROSE, TXT, TXTSUB, FONTS, CARD_RADIUS, BTN_RADIUS, INK_10 } from '../../constants/theme';
 
 // The mood-input surface (owner redesign 2026-09-06): the rainbow slider gave
 // way to a full 3×3 grid of the new clay-style mood avatars — she taps how she
@@ -57,6 +57,8 @@ interface Props {
   initialMood?: Mood;
   initialNote?: string;
   onSave: (mood: Mood, note: string) => void;
+  /** A face was tapped (before Save) — the check-in uses it to start pulling that mood's verse early. */
+  onPick?: (mood: Mood) => void;
   onClose?: () => void;
   /** Skip the title / avatar entrance choreography — the day-detail editor
    *  opens on a tap to fix a typo, where the daily ritual's 3 s procession
@@ -65,7 +67,7 @@ interface Props {
 }
 
 export default function MoodInputCard({
-  dateLabel, title, saveLabel, initialMood, initialNote, onSave, onClose, instant = false,
+  dateLabel, title, saveLabel, initialMood, initialNote, onSave, onPick, onClose, instant = false,
 }: Props) {
   const t = useT();
   const { width } = useWindowDimensions();
@@ -124,7 +126,7 @@ export default function MoodInputCard({
             size={avatarSize}
             cellW={cellW}
             reduceMotion={reduceMotion}
-            onPress={() => setMood(m)}
+            onPress={() => { setMood(m); onPick?.(m); }}
           />
         ))}
       </View>
@@ -207,7 +209,7 @@ function MoodTile({ mood, index, label, selected, dimmed, size, cellW, reduceMot
   }));
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={[styles.cell, { width: cellW }]}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={[styles.cell, { width: cellW }]} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }}>
       <Animated.View style={[styles.tileInner, st]}>
         <View style={[
           styles.avatarRing,
@@ -279,7 +281,7 @@ const styles = StyleSheet.create({
     padding: 0,
   },
   saveBtn: {
-    marginTop: 22, backgroundColor: ROSE, height: 52, borderRadius: 26,
+    marginTop: 22, backgroundColor: ROSE, height: 52, borderRadius: BTN_RADIUS,   // 26 predated the BTN_RADIUS rule
     alignItems: 'center', justifyContent: 'center',
   },
   saveBtnDisabled: { backgroundColor: 'rgba(30,27,46,0.10)' },

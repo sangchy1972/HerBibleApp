@@ -28,7 +28,7 @@ export const MOOD_VERSE_SUBTITLE: Readonly<Record<UILanguageCode, string>> = { "
 
 export const MOOD_VERSE_POOLS: Readonly<Record<Mood, MoodVersePool>> = {
   angry: {
-    title: { "en": "When you feel angry", "zh-Hans": "当你感到生气时", "zh-Hant": "當你感到生氣時", "de": "Wenn du wütend bist", "fr": "Quand tu es en colère", "es": "Cuando estás enojada", "pt": "Quando você está com raiva" },
+    title: { "en": "When you feel angry", "zh-Hans": "当你感到愤怒时", "zh-Hant": "當你感到憤怒時", "de": "Wenn du wütend bist", "fr": "Quand tu es en colère", "es": "Cuando estás enojada", "pt": "Quando você está com raiva" },
     topics: ["anger","self-control","patience","gentleness","forgiveness","peace","trust","mercy"],
     verses: [
       { id: "angry-001", refs: ["james 1:19","james 1:20"], topic: "anger", core: true },
@@ -452,7 +452,7 @@ export const MOOD_VERSE_POOLS: Readonly<Record<Mood, MoodVersePool>> = {
     ],
   },
   faithful: {
-    title: { "en": "When you feel full of faith", "zh-Hans": "当你满怀信心时", "zh-Hant": "當你滿懷信心時", "de": "Wenn du voller Glauben bist", "fr": "Quand tu es pleine de foi", "es": "Cuando estás llena de fe", "pt": "Quando você está cheia de fé" },
+    title: { "en": "When you feel full of faith", "zh-Hans": "当你满有信心时", "zh-Hant": "當你滿有信心時", "de": "Wenn du voller Glauben bist", "fr": "Quand tu es pleine de foi", "es": "Cuando estás llena de fe", "pt": "Quando você está cheia de fé" },
     topics: ["faith","faithfulness","trust","prayer","obedience","following","promises","hope"],
     verses: [
       { id: "faithful-001", refs: ["hebrews 11:1"], topic: "faith", core: true },
@@ -664,7 +664,7 @@ export const MOOD_VERSE_POOLS: Readonly<Record<Mood, MoodVersePool>> = {
     ],
   },
   calm: {
-    title: { "en": "When you feel calm", "zh-Hans": "当你感到平静时", "zh-Hant": "當你感到平靜時", "de": "Wenn du zur Ruhe gekommen bist", "fr": "Quand tu te sens en paix", "es": "Cuando estás en calma", "pt": "Quando você está em paz" },
+    title: { "en": "When you feel calm", "zh-Hans": "当你感到安宁时", "zh-Hant": "當你感到安寧時", "de": "Wenn du ruhig bist", "fr": "Quand tu te sens en paix", "es": "Cuando estás en calma", "pt": "Quando você está em paz" },
     topics: ["peace","rest","contentment","nearness","trust","worship","awe","creation"],
     verses: [
       { id: "calm-001", refs: ["psalms 46:10"], topic: "peace", core: true, local: {"de":["psalms 46:11"],"fr":["psalms 46:11"]} },
@@ -770,7 +770,7 @@ export const MOOD_VERSE_POOLS: Readonly<Record<Mood, MoodVersePool>> = {
     ],
   },
   happy: {
-    title: { "en": "When you feel happy", "zh-Hans": "当你感到开心时", "zh-Hant": "當你感到開心時", "de": "Wenn du glücklich bist", "fr": "Quand tu es heureuse", "es": "Cuando estás feliz", "pt": "Quando você está feliz" },
+    title: { "en": "When you feel happy", "zh-Hans": "当你感到喜悦时", "zh-Hant": "當你感到喜悅時", "de": "Wenn du glücklich bist", "fr": "Quand tu es heureuse", "es": "Cuando estás feliz", "pt": "Quando você está feliz" },
     topics: ["joy","praise","gratitude","singing","strength","blessing","hope","calling"],
     verses: [
       { id: "happy-001", refs: ["john 16:24"], topic: "joy", core: true },
@@ -876,7 +876,7 @@ export const MOOD_VERSE_POOLS: Readonly<Record<Mood, MoodVersePool>> = {
     ],
   },
   blessed: {
-    title: { "en": "When you feel blessed", "zh-Hans": "当你感到蒙福时", "zh-Hant": "當你感到蒙福時", "de": "Wenn du dich gesegnet fühlst", "fr": "Quand tu te sens bénie", "es": "Cuando te sientes bendecida", "pt": "Quando você se sente abençoada" },
+    title: { "en": "When you feel blessed", "zh-Hans": "当你感到蒙福时", "zh-Hant": "當你感到蒙福時", "de": "Wenn du dich gesegnet fühlst", "fr": "Quand tu te sens bénie", "es": "Cuando te sientes bendecida", "pt": "Quando se sente abençoada" },
     topics: ["blessing","gratitude","praise","goodness","grace","generosity","love","worship"],
     verses: [
       { id: "blessed-001", refs: ["numbers 6:24","numbers 6:25","numbers 6:26"], topic: "blessing", core: true },

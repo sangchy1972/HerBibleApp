@@ -126,3 +126,7 @@ export const SERIF_BODY: ReadonlyArray<{ axis: string; value: number }> = [
   { axis: 'wght', value: 400 },
 ];
 export const SERIF_HEADING = serifVariation(34, 600);   // opsz 24, wght 600
+
+// The dark plum behind a photo card while its image is still loading (the home
+// hero and the mood verse card share it).
+export const PHOTO_CARD_BG = '#2D0A1A';

@@ -8,7 +8,7 @@
 // the same diameter in every file, centred. So the face is a fixed fraction
 // of the file's side: draw a file at face / MOOD_ART_FACE_FRACTION and the
 // face comes out `face` wide, decorations spilling around it.
-export const MOOD_ART_FACE_FRACTION = 620 / 957;   // the pipeline's face diameter / canvas side
+export const MOOD_ART_FACE_FRACTION = 620 / 905;   // the pipeline's face diameter / canvas side
 export const MOOD_ART: Record<string, number> = {
   angry: require('../../assets/mood/angry.webp'),
   weak: require('../../assets/mood/weak.webp'),

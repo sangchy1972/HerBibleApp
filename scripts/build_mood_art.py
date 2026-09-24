@@ -24,6 +24,9 @@ from PIL import Image, ImageDraw, ImageFilter
 MOODS = ['angry', 'weak', 'anxious', 'fearful', 'faithful', 'sad', 'calm', 'happy', 'blessed']
 FACE_D = 620          # face diameter on the working canvas
 HANDS_H = 1.19        # praying hands: height relative to the face diameter (1.08 × 1.10, owner 2026-09-24)
+# Per-tile size tweaks about the face centre, after normalisation (owner's eye,
+# 2026-09-24): the blessed face reads a touch large next to its halo and hearts.
+SIZE_TWEAK = {'blessed': 0.90}
 OUT_PX = 512          # shipped square
 MARGIN = 14
 
@@ -156,7 +159,7 @@ def main():
         if mood in items: raise SystemExit(f'two files classified as {mood}: {items[mood]["file"]} and {f}')
         rgba = cutout(im)
         cx, cy, size = measure(rgba, mood)
-        s = (FACE_D * (HANDS_H if mood == 'faithful' else 1.0)) / size
+        s = (FACE_D * (HANDS_H if mood == 'faithful' else 1.0)) / size * SIZE_TWEAK.get(mood, 1.0)
         bbox = rgba.getbbox()
         # Distance of the art's edges from the CANVAS centre after placement
         # (the hands' anchor sits FACE_D/2 below the centre).

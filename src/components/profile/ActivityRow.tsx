@@ -9,7 +9,7 @@ import { FALSE_FRIENDS_PLAN_SLUG, falseFriendsPhotoUrl } from '../../constants/f
 import { useStories } from '../../state/StoriesContext';
 import FireFlame from '../shared/FireFlame';
 import { FONTS, INK_06, ROSE, TXT, TXTSUB } from '../../constants/theme';
-import { MOOD_ART } from '../../constants/moodArt';
+import { MOOD_ART, MOOD_ART_FACE_FRACTION } from '../../constants/moodArt';
 import { ACHIEVEMENTS, localizedAchievementName } from '../../constants/achievements';
 import { englishBookName, localizeBookName } from '../../constants/bibleBookNames';
 import { artTitle, artworkAt } from '../../constants/quizArt';
@@ -58,7 +58,14 @@ export default function ActivityRow({ item, trailing, border }: { item: Activity
     sub = t('activity.flameSub');
   } else if (item.kind === 'mood') {
     const src = MOOD_ART[item.mood];
-    thumb = src ? <Image source={src} style={styles.mood} resizeMode="contain" /> : <Disc><Feather name="smile" size={24} color={ROSE} /></Disc>;
+    // A 50 pt thumb: the file is drawn at face-size / MOOD_ART_FACE_FRACTION and
+    // clipped to the disc, so the FACE fills the thumb (the decorations would
+    // shrink it to 23 pt otherwise). The check-in grid shows the whole file.
+    thumb = src ? (
+      <View style={styles.moodClip}>
+        <Image source={src} style={styles.moodArt} resizeMode="contain" />
+      </View>
+    ) : <Disc><Feather name="smile" size={24} color={ROSE} /></Disc>;
     title = t(`mood.${item.mood}`);
     sub = item.note ?? t('activity.moodSub');
   } else if (item.kind === 'chapters') {
@@ -138,7 +145,8 @@ const styles = StyleSheet.create({
   thumbBox: { width: ROW_THUMB, height: ROW_THUMB, alignItems: 'center', justifyContent: 'center' },
   disc: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(230,63,105,0.10)', alignItems: 'center', justifyContent: 'center' },
   discWarm: { backgroundColor: 'rgba(255,176,105,0.22)' },
-  mood: { width: 50, height: 50 },
+  moodClip: { width: 50, height: 50, borderRadius: 25, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  moodArt: { width: 50 / MOOD_ART_FACE_FRACTION, height: 50 / MOOD_ART_FACE_FRACTION },
   art: { width: ROW_THUMB, height: ROW_THUMB, borderRadius: 10, backgroundColor: INK_06 },
   body: { flex: 1, marginLeft: 12, paddingTop: 2 },
   title: { fontSize: 15, lineHeight: 20, color: TXT, fontFamily: FONTS.loraBold, fontWeight: '600' },

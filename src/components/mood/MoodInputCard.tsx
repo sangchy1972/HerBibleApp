@@ -6,6 +6,7 @@ import Animated, {
   useReducedMotion,
 } from 'react-native-reanimated';
 import { type Mood } from '../MoodEmoji';
+import { MOOD_ART_FACE_FRACTION } from '../../constants/moodArt';
 
 // Grid order mirrors the owner's artwork sheet row by row (NOT the old
 // slider's heavy→radiant ramp): the faithful praying-hands sit at the centre
@@ -24,8 +25,14 @@ import { ROSE, TXT, TXTSUB, FONTS } from '../../constants/theme';
 // pops in with a small spring, staggered so the last one lands ≈2.9s. With
 // the OS reduce-motion switch on, everything renders instantly (house rule).
 //
-// The 9 sliced avatars are bundled (assets/mood/*.webp, ~164KB total, cut from
-// the owner's tile sheet with the dark background flood-filled away).
+// The 9 avatars are bundled (assets/mood/*.webp, 512² each, ~210KB total),
+// cut by scripts/build_mood_art.py: same face diameter in every file, face
+// centred, nothing cropped — so the decorations (halo, hearts, clouds,
+// sparkles) reach well beyond the face. The tile draws each file LARGER than
+// its ring (face / MOOD_ART_FACE_FRACTION) with overflow visible, so the face
+// fills the ring and the decorations float into the gutters instead of being
+// clipped (owner 2026-09-24: the previous cut lost the steam, the halo and
+// the clouds at the tile edges).
 const AVATAR: Record<Mood, ReturnType<typeof require>> = {
   angry: require('../../../assets/mood/angry.webp'),
   weak: require('../../../assets/mood/weak.webp'),
@@ -69,7 +76,11 @@ export default function MoodInputCard({
   // Grid geometry: three columns inside the sheet's 22px side padding.
   // Cell width drives avatar size so SE → Pro Max all hold three across.
   const cellW = useMemo(() => Math.floor((width - 44 - 2 * 12) / 3), [width]);
-  const avatarSize = Math.min(104, cellW - 14);
+  // `avatarSize` is the FACE diameter; the drawn file is 1.54× that (see the
+  // header note). 0.74 of the cell keeps the widest decorations (the halo's
+  // hearts reach 0.75 face-diameters from the centre) clear of the neighbour's
+  // on every width from SE to Pro Max.
+  const avatarSize = Math.min(84, Math.round(cellW * 0.74));
 
   // Title-first entrance.
   const titleP = useSharedValue(reduceMotion ? 1 : 0);
@@ -185,9 +196,17 @@ function MoodTile({ mood, index, label, selected, dimmed, size, cellW, reduceMot
           { width: size + 14, height: size + 14, borderRadius: (size + 14) / 2 },
           selected && styles.avatarRingOn,
         ]}>
+          {/* Drawn larger than the ring and centred on it: the face (a fixed
+              fraction of the file) lands exactly `size` wide inside the ring,
+              the decorations overflow around it. */}
           <Image
             source={AVATAR[mood]}
-            style={{ width: size, height: size, opacity: dimmed ? 0.45 : 1 }}
+            style={{
+              position: 'absolute',
+              width: size / MOOD_ART_FACE_FRACTION, height: size / MOOD_ART_FACE_FRACTION,
+              left: (size + 14 - size / MOOD_ART_FACE_FRACTION) / 2, top: (size + 14 - size / MOOD_ART_FACE_FRACTION) / 2,
+              opacity: dimmed ? 0.45 : 1,
+            }}
             resizeMode="contain"
           />
         </View>
@@ -207,13 +226,16 @@ const styles = StyleSheet.create({
   },
   grid: {
     flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between',
-    rowGap: 14, marginTop: 20,
+    // The decorations overflow ~15 pt above each ring (halo, sparkles): the
+    // row gap and the top margin keep them off the labels and the title.
+    rowGap: 24, marginTop: 32, overflow: 'visible',
   },
-  cell: { alignItems: 'center' },
-  tileInner: { alignItems: 'center' },
+  cell: { alignItems: 'center', overflow: 'visible' },
+  tileInner: { alignItems: 'center', overflow: 'visible' },
   avatarRing: {
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 2.5, borderColor: 'transparent',
+    overflow: 'visible',
   },
   avatarRingOn: { borderColor: ROSE, backgroundColor: 'rgba(230,63,105,0.07)' },
   tileLabel: {

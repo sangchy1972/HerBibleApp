@@ -267,6 +267,11 @@ export const MERGERS: Record<string, Merger> = {
   'plan-completion:v1': mergePlanRecords,
   'gospels-psalms:progress:v2': mergeGospelsPsalms,
   'notes:v1': unionByIdNewestEdit(),
+  // The prayer journal (2026-09-24, docs/handoff-prayer-journal.md): its own
+  // key on purpose, same shape rules as notes — every write stamps editedAt,
+  // delete is a tombstone (so this union cannot resurrect it), ids are
+  // collision-safe. Older builds ignore the key; see cloudBackup's carry rule.
+  'prayers:v1': unionByIdNewestEdit(),
   'savedVerses': unionById(),
   'highlights:v1': unionObjectLocalWins,
   'bookmarks:v1': unionById(),

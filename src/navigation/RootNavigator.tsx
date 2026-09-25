@@ -25,6 +25,7 @@ import SettingsScreen from '../screens/SettingsScreen';
 import OtherNotificationsScreen from '../screens/OtherNotificationsScreen';
 import AchievementScreen from '../screens/AchievementScreen';
 import ReflectionsScreen from '../screens/ReflectionsScreen';
+import PrayerJournalScreen from '../screens/PrayerJournalScreen';
 import PastVersesScreen from '../screens/PastVersesScreen';
 import ActivityLogScreen from '../screens/ActivityLogScreen';
 import StoryScreen from '../screens/StoryScreen';
@@ -214,6 +215,11 @@ export default function RootNavigator() {
       <Stack.Screen
         name="Reflections"
         component={ReflectionsScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="PrayerJournal"
+        component={PrayerJournalScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen

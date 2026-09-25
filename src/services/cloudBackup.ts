@@ -19,7 +19,7 @@
 
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { logEvent } from './firebase';
+import { logEvent, recordError } from './firebase';
 import { onAuthChanged } from './firebaseAuth';
 import { BACKUP_KEYS, mergeSnapshots, type Snapshot } from './progressMerge';
 
@@ -33,6 +33,24 @@ const SCHEMA = 1;
 // Which uid this install has already restored — restore runs once per (install, uid).
 const RESTORED_UID_KEY = 'cloudBackup:restoredUid:v1';
 const MIN_BACKUP_INTERVAL_MS = 60_000;
+// Firestore caps a document at 1 MiB and a too-large setDoc fails silently
+// here; the prayer journal has no entry cap (nobody deletes her testimonies),
+// so the payload is measured and reported once per session past this.
+const PAYLOAD_WARN_BYTES = 700 * 1024;
+let payloadWarned = false;
+/** UTF-8 size — Firestore's cap is bytes, and a Chinese journal is three
+ *  bytes a character, so `payload.length` would never have warned. */
+export function utf8Length(s: string): number {
+  let n = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c < 0x80) n += 1;
+    else if (c < 0x800) n += 2;
+    else if (c >= 0xd800 && c <= 0xdbff) { n += 4; i++; }
+    else n += 3;
+  }
+  return n;
+}
 
 let initialized = false;
 let currentUid: string | null = null;
@@ -97,7 +115,14 @@ async function collectLocal(): Promise<Snapshot> {
 // Upload the current local snapshot. Throttled unless `force`. Fire-and-forget
 // safe — never throws.
 export async function backupNow(force = false): Promise<void> {
-  if (!fsMod || !currentUid || pendingSwitch) return;
+  // Pinned for the whole upload (review 2026-09-25): the carry read below is
+  // a network round trip, and the auth user can change underneath it — the
+  // sign-out flush lets Firebase sign out after 3 s, and a sign-in as someone
+  // else inside that window would otherwise send THIS user's snapshot to the
+  // new account's document. Every Firestore call uses `uid`, and the write is
+  // skipped when the user changed or a switch got parked meanwhile.
+  const uid = currentUid;
+  if (!fsMod || !uid || pendingSwitch) return;
   const now = Date.now();
   if (backupInFlight || (!force && now - lastBackupAt < MIN_BACKUP_INTERVAL_MS)) return;
   backupInFlight = true;
@@ -106,13 +131,39 @@ export async function backupNow(force = false): Promise<void> {
     // the auth handler) so a backgrounding that races the sign-in's own
     // storage read cannot upload what is still the previous user's progress.
     const latched = await AsyncStorage.getItem(RESTORED_UID_KEY);
-    if (latched && latched !== currentUid) return;
+    if (latched && latched !== uid) return;
     const snap = await collectLocal();
+    // Keys this build does not know stay in the document (handoff-prayer-journal
+    // §5.2): an older build's whole-payload upload used to wipe every key added
+    // after it shipped — a second phone still on 1.7.1 would erase `prayers:v1`
+    // from the cloud. Only UNKNOWN keys are carried; every known key is the
+    // local value, as before, so nothing deleted here is resurrected from the
+    // cloud. A failed read falls back to the plain upload rather than skipping
+    // the backup.
+    let carried: Snapshot = {};
+    try {
+      // 5 s, not 20: a slow read must not eat the sign-out flush — the plain
+      // upload is the fallback, exactly as before this read existed.
+      const d: any = await withTimeout(fsMod.getDoc(userDoc(uid)), 5000);
+      const exists = typeof d.exists === 'function' ? d.exists() : !!d.exists;
+      if (exists) {
+        const remote = JSON.parse(d.data()?.payload ?? '{}') as Snapshot;
+        const known = new Set(BACKUP_KEYS);
+        for (const [k, v] of Object.entries(remote)) if (!known.has(k) && typeof v === 'string') carried[k] = v;
+      }
+    } catch { carried = {}; }
+    const payload = JSON.stringify({ ...carried, ...snap });
+    const bytes = utf8Length(payload);
+    if (bytes > PAYLOAD_WARN_BYTES && !payloadWarned) {
+      payloadWarned = true;
+      recordError(new Error(`cloud backup payload ${bytes} bytes`), 'cloud_backup_size');
+    }
+    if (currentUid !== uid || pendingSwitch) return;
     await withTimeout(
-      fsMod.setDoc(userDoc(currentUid), {
+      fsMod.setDoc(userDoc(uid), {
         schema: SCHEMA,
         updatedAt: fsMod.serverTimestamp(),
-        payload: JSON.stringify(snap),
+        payload,
       }),
       20000,
     );

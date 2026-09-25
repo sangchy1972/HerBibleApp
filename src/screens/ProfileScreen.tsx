@@ -58,6 +58,7 @@ import { useDailyVerses } from '../state/DailyVersesContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { useSheetPan, SheetBackdrop } from '../components/shared/sheetPan';
 import { NotesTile } from '../components/ProfileTiles';
+import FaithfulnessCard from '../components/profile/FaithfulnessCard';
 import { getIdToken } from '../services/firebaseAuth';
 import { deviceTimezone } from '../services/emailProfile';
 import { EMAIL_WORKER_BASE } from '../constants/email';
@@ -765,6 +766,12 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
         <NotesTile label={t('profile.notes.tile.notes')}       icon="edit-2"         onPress={() => setShowNotesSheet(true)} />
         <NotesTile label={t('profile.notes.tile.reflections')} icon="message-square" onPress={() => setShowReflectionsSheet(true)} />
       </View>
+      </TabSection>
+
+      {/* God's Faithfulness — the most recently answered prayer, never a
+          count (docs/handoff-prayer-journal.md §4.4). Its own section. */}
+      <TabSection delay={130}>
+      <FaithfulnessCard onOpen={(segment) => navigation.navigate('PrayerJournal', { segment, from: 'profile' })} />
       </TabSection>
 
       {/* Quiz. Two destinations rather than one tabbed screen: the puzzle

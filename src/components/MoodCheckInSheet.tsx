@@ -12,6 +12,8 @@ import Animated, {
   useReducedMotion, type SharedValue,
 } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
+import PrayerComposeSheet from './prayer/PrayerComposeSheet';
+import SavedToast, { useToast } from './shared/SavedToast';
 import MoodInputCard from './mood/MoodInputCard';
 import MonthCalendar from './mood/MonthCalendar';
 import { type Mood } from './MoodEmoji';
@@ -25,7 +27,13 @@ import type { RootStackParamList } from '../navigation/types';
 import { useTranslation } from '../state/TranslationsContext';
 import { drawMoodVerse, fallbackMoodCard, moodPool, moodVerseSubtitle, prewarmMoodVerse, type MoodVerseCard } from '../services/moodVerses';
 import { scaleFont } from '../utils/iosTypeScale';
+import type { MoodVerseCard as PrayerVerseCard } from '../services/moodVerses';
 import { topicEntry } from '../constants/topics';
+
+// Prayer journal entry under the verse (handoff-prayer-journal §4.5 ②): a
+// heavy mood turns the verse into a prayer request; a light one writes a
+// thanksgiving, born answered — a stone of remembrance for a harder day.
+const THANKS_MOODS = new Set<Mood>(['faithful', 'calm', 'happy', 'blessed']);
 import { logEvent } from '../services/firebase';
 import { maybeShowInterstitial } from '../services/ads';
 import { monthStats } from '../state/moodStats';
@@ -103,6 +111,9 @@ function Sheet({ manual = false }: { manual?: boolean }) {
   const { lang } = useUILanguage();
   const { closePrompt, recordPick, attachTodayVerse, picks } = useMoodCheckIn();
   const { current: edition } = useTranslation();
+  // The prayer-journal sheet over the verse (handoff-prayer-journal §4.5 ②).
+  const [compose, setCompose] = useState<{ card: PrayerVerseCard; type: 'request' | 'thanks' } | null>(null);
+  const { toast: journalToast, show: showJournalToast } = useToast(2200);
 
   const [step, setStep] = useState<Step>('input');
   const [saved, setSaved] = useState<Mood | null>(null);
@@ -292,6 +303,7 @@ function Sheet({ manual = false }: { manual?: boolean }) {
                 onOpenTopic={openTopic}
                 onCard={(c) => attachTodayVerse({ id: c.entry.id, edition: edition.id, ref: c.ref })}
                 onRevealed={onRevealed}
+                onCompose={(card, type) => setCompose({ card, type })}
               />
             </Animated.View>
           )}
@@ -303,6 +315,17 @@ function Sheet({ manual = false }: { manual?: boolean }) {
           )}
         </ScrollView>
       </Animated.View>
+      {compose && saved && (
+        <PrayerComposeSheet
+          mode={compose.type}
+          source="mood"
+          mood={saved}
+          verse={{ ref: compose.card.ref, text: compose.card.text }}
+          onClose={() => setCompose(null)}
+          onSaved={() => showJournalToast(t(compose.type === 'thanks' ? 'prayerThanks.toast' : 'prayerCompose.toast'))}
+        />
+      )}
+      <SavedToast text={journalToast} bottom={insets.bottom + 40} />
     </View>
   );
 }
@@ -391,9 +414,10 @@ function LoadingLines() {
   );
 }
 
-function VerseStep({ mood, dateLabel, onContinue, onOpenTopic, onCard, onRevealed }: {
+function VerseStep({ mood, dateLabel, onContinue, onOpenTopic, onCard, onRevealed, onCompose }: {
   mood: Mood; dateLabel: string; onContinue: () => void; onOpenTopic: (topic: string) => void;
   onCard: (card: MoodVerseCard) => void; onRevealed: () => void;
+  onCompose: (card: MoodVerseCard, type: 'request' | 'thanks') => void;
 }) {
   const t = useT();
   const { lang } = useUILanguage();
@@ -504,6 +528,12 @@ function VerseStep({ mood, dateLabel, onContinue, onOpenTopic, onCard, onReveale
       {!!topicName && (
         <TouchableOpacity style={styles.deeperBtn} onPress={goDeeper} hitSlop={8} activeOpacity={0.7} accessibilityRole="link">
           <Text style={styles.deeperText} numberOfLines={2} maxFontSizeMultiplier={1.3}>{t('moodVerse.readMore', { topic: topicName })}</Text>
+          <Feather name="chevron-right" size={16} color={ROSE} importantForAccessibility="no" />
+        </TouchableOpacity>
+      )}
+      {!!card && (
+        <TouchableOpacity style={styles.deeperBtn} onPress={() => onCompose(card, THANKS_MOODS.has(mood) ? 'thanks' : 'request')} hitSlop={8} activeOpacity={0.7} accessibilityRole="link">
+          <Text style={styles.deeperText} numberOfLines={2} maxFontSizeMultiplier={1.3}>{t(THANKS_MOODS.has(mood) ? 'moodVerse.giveThanks' : 'moodVerse.turnIntoPrayer')}</Text>
           <Feather name="chevron-right" size={16} color={ROSE} importantForAccessibility="no" />
         </TouchableOpacity>
       )}

@@ -2340,6 +2340,28 @@ OWNER'S OPEN DECISION (review 2026-09-24); the event measures how often it happe
 
 ---
 
+## 11f. Prayer journal — "My Prayers" + "God's Faithfulness" (2026-09-24)
+
+Spec: `docs/handoff-prayer-journal.md` (the pastoral rules in its §1 are
+acceptance criteria — no "unanswered" anywhere, no counts of open prayers, no
+badges/streak/recap, "In His hands" as honoured as "God answered", prayer text
+never in analytics/notifications/widget/logs). Code: `services/prayerJournal.ts`
+(types + pure reducers + check-in cadence + sanitising; `prayerJournal.test`),
+`state/PrayersContext.tsx` (own key `prayers:v1`, `setItemCritical`, persists in
+an effect after hydration, tombstone deletes, collision-safe ids, every write
+stamps `editedAt`), `progressMerge` `'prayers:v1': unionByIdNewestEdit()`.
+Surfaces: `screens/PrayerJournalScreen` (three segments, no counts, one check-in
+card, privacy footer, EXCLUDED from the nav interstitial), `components/prayer/*`
+(compose / detail / resolve sheets — the resolve date is a pure-JS day stepper,
+no native picker), `components/profile/FaithfulnessCard` (latest answered, never
+a number), entries in PrayerFlow (link above Amen, no verse pre-fill, prayer_end
+unchanged) and MoodCheckInSheet (heavy moods → request, light moods → a
+thanksgiving born answered; the verse is pre-filled). Cloud: `backupNow` now
+carries keys THIS build does not know from the remote document (§5.2 — an older
+build's whole-payload upload wiped every newer key) and reports a payload past
+700 K chars once per session (§5.3). Phase 2 (not built): the check-in nudge,
+"a year ago today" for answered only, the journey row, the verse-page entry.
+
 ## 11b. TouchPoints — topic pages (added 2026-09-05)
 
 **For your season (2026-09-24).** The home card's chips come from her

@@ -107,6 +107,19 @@ tap → screen_view。
 | `bedtime_psalm_open` | `chapter` `audio` | 阅读器以 bedtime 模式打开（深色 + 有音频则叙述 + 15 分钟睡眠计时） |
 | `touchpoints_topic` | + `season`(0/1) | 首页 TouchPoints 芯片是否来自她的 onboarding 答案 |
 
+## 3d. 祷告日志（2026-09-24，docs/handoff-prayer-journal.md §7）
+
+**任何事件都不带正文**（text / answerNote / forWhom / verseText 一律不上报）。
+
+| 事件 | 参数 | 何时 |
+|---|---|---|
+| `prayer_add` | `source`(journal/prayer_flow/mood) `type`(request/thanks) `mood`(仅 source=mood) `has_verse` `has_for_whom` | 保存一条新祷告或感恩 |
+| `prayer_resolve` | `status`(answered/entrusted) `answer_kind`(as_asked/differently/changed_me/none) `has_note` `days_open` | 标记回应或交托（详情页） |
+| `prayer_reopen` | `from`(answered/entrusted) | 重新为它祷告 |
+| `prayer_delete` | `status` | 删除（写墓碑） |
+| `prayer_checkin` | `choice`(continue/answered/entrusted/dismiss) `round`(checkIns 长度) | 回访卡上的操作 |
+| `prayer_journal_open` | `from`(profile/flow/mood/deeplink) | 进入「我的祷告」页 |
+
 ## 3a. KJV False Friends（两副牌，2026-09-24）
 
 八个事件 `card_view` / `quiz_answered` / `explanation_opened` / `deep_note_opened` / `card_completed` / `card_abandoned` / `deck_progress` / `deck_completed` 全部带 `deck`（`kjv-false-friends` / `kjv-false-friends-2`，两副牌的区分键）、`deck_version`（内容版本，两副共用 "2.0"）、`card_id`、`install_id`。`card_view` 另带 `entry`：`sequence`（顺序进入）| `index`（索引页点开）| `cross_link`（跨牌组链接）| `related`（同牌组相关词）| `review`（复看已完成的卡）。`deck_progress` / `deck_completed` 按牌组各自触发。

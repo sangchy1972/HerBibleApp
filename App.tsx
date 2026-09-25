@@ -42,6 +42,7 @@ import RootErrorBoundary from './src/components/RootErrorBoundary';
 import { setFatalRecovery, ackRecovery } from './src/services/crashDiagnostics';
 import { PrayerProvider } from './src/state/PrayerContext';
 import { NotesProvider } from './src/state/NotesContext';
+import { PrayersProvider } from './src/state/PrayersContext';
 import { TranslationsProvider } from './src/state/TranslationsContext';
 import { UILanguageProvider, useUILanguage } from './src/state/UILanguageContext';
 import { SavedVersesProvider } from './src/state/SavedVersesContext';
@@ -367,6 +368,7 @@ export default function App() {
         <AuthProvider>
           <PrayerProvider>
             <NotesProvider>
+            <PrayersProvider>
               <SavedVersesProvider>
                 <HighlightsProvider>
                   <BookmarksProvider>
@@ -552,6 +554,7 @@ export default function App() {
                   </BookmarksProvider>
                 </HighlightsProvider>
               </SavedVersesProvider>
+            </PrayersProvider>
             </NotesProvider>
           </PrayerProvider>
         </AuthProvider>

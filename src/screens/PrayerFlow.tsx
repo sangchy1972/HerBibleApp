@@ -50,6 +50,7 @@ import { dailyLabels } from '../constants/dailyVersesLabels';
 import WeeklyProgressView from '../components/WeeklyProgressView';
 import ShareVerseSheet from '../components/ShareVerseSheet';
 import VerseNoteSheet from '../components/VerseNoteSheet';
+import PrayerComposeSheet from '../components/prayer/PrayerComposeSheet';
 import SavedToast, { useToast } from '../components/shared/SavedToast';
 import { useSavedVerses } from '../state/SavedVersesContext';
 import { useUILanguage } from '../state/UILanguageContext';
@@ -448,6 +449,8 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   };
   const [showVerseShare, setShowVerseShare] = useState(false);
   const [showVerseNote, setShowVerseNote] = useState(false);
+  // Her own prayer, written on the Closing Prayer page (handoff-prayer-journal §4.5 ①).
+  const [showPrayerCompose, setShowPrayerCompose] = useState(false);
   const meditationParas = (dailyVerse?.meditation || '').split('\n\n').filter(Boolean);
   const prayerBody = dailyVerse?.prayer || '';
   // Keep mixed-case so the label matches the PrayerScreen hero-card label
@@ -1625,7 +1628,17 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
                 {/* Amen sits at the END of the prayer content (per user): scroll
                     through the prayer, then the button with 100 px of breathing
                     room above (marginTop) and below (the page's paddingBottom). */}
-                <TouchableOpacity onPress={handleAmen} style={styles.amenBtn} activeOpacity={0.9}>
+                {/* "Add my own prayer" (prayer journal, 2026-09-24): a text link
+                    with its own 24 dp of air above Amen so a reach for one never
+                    lands on the other; opens the compose sheet with NO verse
+                    pre-filled (this page's verse is the day's, not her promise).
+                    She stays on this page afterwards and taps Amen herself; the
+                    prayer_end interstitial after Amen is unchanged (owner). */}
+                <TouchableOpacity onPress={() => setShowPrayerCompose(true)} style={styles.addPrayerLink} hitSlop={8} activeOpacity={0.7} accessibilityRole="button">
+                  <Feather name="edit-3" size={15} color={morning ? ROSE : LAV} />
+                  <Text style={[styles.addPrayerText, { color: morning ? ROSE : LAV }]} maxFontSizeMultiplier={1.3}>{t('prayerFlow.addMyPrayer')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={handleAmen} style={[styles.amenBtn, styles.amenBtnAfterLink]} activeOpacity={0.9}>
                   <Text style={[styles.amenText, { color: morning ? ROSE : LAV }]}>{t('prayerFlow.amen')}</Text>
                 </TouchableOpacity>
                 <Text style={styles.prayedCount}>{t('prayerFlow.prayedCount', { count: formatThousands(prayedTodayCount()) })}</Text>
@@ -1859,6 +1872,15 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
           verseRef={verseRef}
           verseText={verseText}
           onClose={() => setShowVerseNote(false)}
+        />
+      )}
+
+      {showPrayerCompose && (
+        <PrayerComposeSheet
+          mode="request"
+          source="prayer_flow"
+          onClose={() => setShowPrayerCompose(false)}
+          onSaved={() => showToast(t('prayerCompose.toast'))}
         />
       )}
 
@@ -2188,6 +2210,12 @@ const styles = StyleSheet.create({
     marginTop: 50,                                                             // 100 → 50 (段前距离减半 per user)
     backgroundColor: '#FFFFFF',
   },
+  addPrayerLink: {
+    alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6,
+    marginTop: 50, paddingVertical: 8, paddingHorizontal: 10,
+  },
+  addPrayerText: { fontSize: 15, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.4 },
+  amenBtnAfterLink: { marginTop: 24 },
   amenText: {
     fontSize: 18,
     fontWeight: '700',

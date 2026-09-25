@@ -134,8 +134,12 @@ export default function VerseNoteSheet({ verseRef, verseText, existingNote, onCl
         >
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            style={[styles.inner, { paddingBottom: insets.bottom + 16 }]}
+            style={styles.inner}
           >
+           {/* The inset is on an inner wrapper: iOS's KeyboardAvoidingView
+               overrides the paddingBottom of its own `style` with the keyboard
+               height — 0 while it is down (review 2026-09-25). */}
+           <View style={[styles.innerPad, { paddingBottom: insets.bottom + 16 }]}>
             {/* Tapping the static area dismisses the keyboard but keeps the sheet open. */}
             <TouchableOpacity activeOpacity={1} onPress={Keyboard.dismiss}>
               <View style={styles.handle} />
@@ -164,6 +168,7 @@ export default function VerseNoteSheet({ verseRef, verseText, existingNote, onCl
               textAlignVertical="top"
               style={styles.input}
             />
+           </View>
           </KeyboardAvoidingView>
         </Animated.View>
       </GestureDetector>
@@ -188,6 +193,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: P + 4,
     paddingTop: 6,
   },
+  innerPad: { flex: 1 },
   handle: {
     width: 40, height: 5, borderRadius: 3,
     backgroundColor: 'rgba(30,27,46,0.16)',

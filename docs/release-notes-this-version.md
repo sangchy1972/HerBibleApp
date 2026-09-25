@@ -1,102 +1,104 @@
-# Release Notes — v1.7.1（7 语种 · 每条 ≤430 字符）
+# Release Notes — v1.7.2（7 语种 · 每条 ≤430 字符）
 
 > 面向用户、商店「新功能/更新说明」字段用。
-> 不提广告/ATT/同意弹窗顺序等技术项——只说用户看得见的改进；崩溃修复用一句概括。
+> 不提广告/权限/同意弹窗等技术项——只说用户看得见的改进；崩溃修复用一句概括。
 >
-> 1.7.1 = 1.7.0（2026-09-19 构建、iOS 已传 ASC 但未审）+ 简体和合本 Listen 按钮回归修复
-> （1.6.4 译本表把 zh-Hans 标成无朗读；2026-09-22）。1.7.0 = 1.6.4 构建（2026-09-16）
-> 之后主线的全部改动（owner 2026-09-19）：她的故事
-> （每 3 天一篇，`stories/v1`，算一个计划）、KJV 易混词卡（100 张，仅英文界面，
-> 故其余语种说明不提）、KJV 原文词典（长按研读 + Strong 编号检索，`lexicon/v1`）、
-> 听读连播/循环 + 10–60 分钟睡眠定时、161 个主题全部引导化（`topics/v2`）、iOS 字号 +5%。不写进说明的：≥15 分钟
-> 后台回到加载页并展示广告、同意流程加固 + 隐私选项入口、广告看门狗。
+> 1.7.2 = 1.7.1 构建（2026-09-23）之后主线的全部改动（owner 2026-09-25「打包」）：
+> 祷告日志 + 神的信实（docs/handoff-prayer-journal.md）、心情经文池（9 种心情 × 100 节）、
+> 两张照片卡片（补祷告、睡前诗篇）、TouchPoints 芯片与每小时经文横幅按 onboarding 答案个性化、
+> KJV 易混词 Deck II（89 张，仅英文界面，其余语种说明不提）、祷告流程去掉 practice 页、
+> 阅读器沉浸模式文字全屏 + 设置滑块手感、Topics 点经文先出整章预览、冷启动 loading 页 verse 停留 4.4 s。
+> 修复类只写用户能感知的两条：Android 10–12 保存卡片到相册、提醒显示当天而非前一天的经文。
+> 不写进说明的：冷启动广告、换账号询问、去广告权益恢复、缓存清扫等。
 >
-> iOS 仍未启用 Associated Domains（Universal Links）：邮件链接经 Worker 页面
-> 用 `herbible://` 唤起 app。等 owner 交互式同步 Apple 凭据后再加回 app.json。
->
-> 语气沿用前几版：第二人称、温和、不用营销词。中文用「你」。每段都数过字数，≤430。
+> iOS 仍未启用 Associated Domains。语气沿用前几版：第二人称、温和、不用营销词。中文用「你」（繁中沿用「妳」）。
+> 每段都数过字数（UTF-16 单位，含换行），≤430。
 
 ---
 
 ## 🇺🇸 English (U.S.)
 ```
-Look closer at the words.
+Bring it to God.
 
-• Her Story: a short story every three days under the daily verse; finishing one completes a plan
-• KJV False Friends: 100 words that changed meaning since 1611, one quiz card at a time
-• KJV word study: hold a word to see the Hebrew or Greek behind it, its meaning and every verse using it
-• Keep listening: next chapter or repeat, with a sleep timer
-• Guided questions, every topic
-• Stability fixes
+• My Prayers: write a prayer, then mark it "God answered" or leave it in His hands
+• Every mood now brings its own verse
+• A Psalm before sleep: an evening card reads tonight's Psalm aloud, lights low, 15-minute timer
+• Missed a prayer? A card helps you complete that day
+• KJV False Friends: 89 more words
+• Topics and reminders follow what you told us
+• Fixes for saved cards and reminder verses
 ```
 
 ## 🇨🇳 简体中文
 ```
-把字看得更近一些。
+把心事带到神面前。
 
-• 她的故事：每三天一篇贴近生活的短故事，就在每日经文下方；读完即算完成一个计划
-• KJV 词语研读：长按任意单词，看它背后的希伯来文或希腊文、简短释义，以及每一处出现的经文
-• 可按 Strong 编号、音译或英文单词检索
-• 连续聆听：一章读完自动接着下一章，或重复本章；还可设定 10 到 60 分钟的睡眠定时
-• 每个主题都配好了引导问题
-• 简体和合本的朗读按钮回来了
-• 修复若干稳定性问题
+• 我的祷告：写下一件事，之后标记「神回应了」或「交托了」，记一句神怎么回应的；个人页会留着最近一次回应
+• 每种心情都配了一节为它挑选的经文
+• 睡前诗篇：晚上一张卡片，调暗屏幕为你朗读今晚的诗篇，15 分钟自动停止
+• 漏了一次祷告？一张卡片帮你把那天补完整
+• 主题和经文提醒会跟随你在问卷里告诉我们的
+• 修复：保存卡片、提醒经文的日期
 ```
 
 ## 🇭🇰 繁體中文
 ```
-把字看得更近一些。
+把心事帶到神面前。
 
-• 她的故事：每三天一篇貼近生活的短故事，就在每日經文下方；讀完即算完成一個計劃
-• KJV 詞語研讀：長按任意單字，看它背後的希伯來文或希臘文、簡短釋義，以及每一處出現的經文
-• 可按 Strong 編號、音譯或英文單字檢索
-• 連續聆聽：一章讀完自動接著下一章，或重複本章；還可設定 10 到 60 分鐘的睡眠定時
-• 每個主題都配好了引導問題
-• 修復若干穩定性問題
+• 我的禱告：寫下一件事，之後標記「神回應了」或「交託了」，記一句神怎麼回應的；個人頁會留著最近一次回應
+• 每種心情都配了一節為它挑選的經文
+• 睡前詩篇：晚上一張卡片，調暗螢幕為妳朗讀今晚的詩篇，15 分鐘自動停止
+• 漏了一次禱告？一張卡片幫妳把那天補完整
+• 主題和經文提醒會跟隨妳在問卷裡告訴我們的
+• 修復：儲存卡片、提醒經文的日期
 ```
 
 ## 🇩🇪 Deutsch
 ```
-Näher am Wort.
+Bring es vor Gott.
 
-• Ihre Geschichte: alle drei Tage eine kurze Geschichte aus dem Leben, direkt unter dem Tagesvers – gelesen zählt sie als abgeschlossener Plan
-• Wortstudium in der KJV: Wort gedrückt halten und das hebräische oder griechische Wort dahinter sehen, seine Bedeutung und jeden Vers damit
-• Weiterhören: nächstes Kapitel oder Wiederholung, mit Schlaf-Timer
-• Leitfragen zu jedem Thema
-• Stabiler
+• Meine Gebete: Schreib ein Gebet auf, markiere es später als „Gott hat geantwortet“ oder lege es in seine Hände
+• Jede Stimmung bringt jetzt ihren eigenen Vers
+• Ein Psalm vor dem Schlafen: eine Abendkarte liest dir den Psalm vor, gedämpft, mit 15-Minuten-Timer
+• Ein Gebet verpasst? Eine Karte hilft dir, den Tag zu vervollständigen
+• Themen und Erinnerungen folgen deinen Angaben
+• Fehlerbehebungen
 ```
 
 ## 🇫🇷 Français
 ```
-Plus près des mots.
+Apporte-le à Dieu.
 
-• Son histoire : tous les trois jours, une courte histoire vraie sous le verset du jour ; terminée, elle compte comme un plan terminé
-• Étude des mots (KJV) : appui long sur un mot pour voir l’hébreu ou le grec derrière lui, son sens et chaque verset où il apparaît
-• Continuer d’écouter : chapitre suivant ou répétition, avec minuterie de sommeil
-• Questions guidées pour chaque thème
-• Plus stable
+• Mes prières : écris une prière, puis marque « Dieu a répondu » ou laisse-la entre ses mains
+• Chaque humeur apporte maintenant son propre verset
+• Un psaume avant de dormir : le soir, une carte lit le psaume à voix haute, lumière tamisée, minuteur de 15 minutes
+• Une prière manquée ? Une carte t’aide à compléter cette journée
+• Thèmes et rappels suivent ce que tu nous as confié
+• Corrections diverses
 ```
 
 ## 🇪🇸 Español
 ```
-Más cerca de las palabras.
+Tráelo ante Dios.
 
-• Su historia: cada tres días, una historia corta de la vida, bajo el versículo del día; al terminarla cuenta como un plan completado
-• Estudio de palabras en la KJV: mantén pulsada una palabra para ver el hebreo o el griego detrás, su sentido y cada versículo donde aparece
-• Sigue escuchando: siguiente capítulo o repetición, con temporizador de sueño
-• Preguntas guiadas en cada tema
-• Más estable
+• Mis oraciones: escribe una oración y luego márcala «Dios respondió» o déjala en sus manos
+• Cada estado de ánimo trae ahora su propio versículo
+• Un salmo antes de dormir: por la noche, una tarjeta lee el salmo en voz alta, con luz baja y 15 minutos
+• ¿Una oración sin hacer? Una tarjeta te ayuda a completar ese día
+• Temas y recordatorios siguen lo que nos contaste
+• Varias correcciones
 ```
 
 ## 🇧🇷 Português
 ```
-Mais perto das palavras.
+Leve a Deus.
 
-• A história dela: a cada três dias, uma história curta da vida real, abaixo do versículo do dia; ao terminar, conta como um plano concluído
-• Estudo de palavras na KJV: toque e segure uma palavra para ver o hebraico ou o grego por trás, seu sentido e cada versículo onde aparece
-• Continue ouvindo: próximo capítulo ou repetição, com temporizador de sono
-• Perguntas guiadas em cada tema
-• Mais estável
+• Minhas orações: escreva uma oração e depois marque «Deus respondeu» ou deixe nas mãos dele
+• Cada humor agora traz o seu próprio versículo
+• Um salmo antes de dormir: à noite, um cartão lê o salmo em voz alta, com luz baixa e 15 minutos
+• Faltou uma oração? Um cartão ajuda você a completar aquele dia
+• Temas e lembretes seguem o que você nos contou
+• Várias correções
 ```
 
 ---
@@ -105,70 +107,74 @@ Mais perto das palavras.
 
 ```
 <en-US>
-Look closer at the words.
+Bring it to God.
 
-• Her Story: a short story every three days under the daily verse; finishing one completes a plan
-• KJV False Friends: 100 words that changed meaning since 1611, one quiz card at a time
-• KJV word study: hold a word to see the Hebrew or Greek behind it, its meaning and every verse using it
-• Keep listening: next chapter or repeat, with a sleep timer
-• Guided questions, every topic
-• Stability fixes
+• My Prayers: write a prayer, then mark it "God answered" or leave it in His hands
+• Every mood now brings its own verse
+• A Psalm before sleep: an evening card reads tonight's Psalm aloud, lights low, 15-minute timer
+• Missed a prayer? A card helps you complete that day
+• KJV False Friends: 89 more words
+• Topics and reminders follow what you told us
+• Fixes for saved cards and reminder verses
 </en-US>
 <zh-CN>
-把字看得更近一些。
+把心事带到神面前。
 
-• 她的故事：每三天一篇贴近生活的短故事，就在每日经文下方；读完即算完成一个计划
-• KJV 词语研读：长按任意单词，看它背后的希伯来文或希腊文、简短释义，以及每一处出现的经文
-• 可按 Strong 编号、音译或英文单词检索
-• 连续聆听：一章读完自动接着下一章，或重复本章；还可设定 10 到 60 分钟的睡眠定时
-• 每个主题都配好了引导问题
-• 简体和合本的朗读按钮回来了
-• 修复若干稳定性问题
+• 我的祷告：写下一件事，之后标记「神回应了」或「交托了」，记一句神怎么回应的；个人页会留着最近一次回应
+• 每种心情都配了一节为它挑选的经文
+• 睡前诗篇：晚上一张卡片，调暗屏幕为你朗读今晚的诗篇，15 分钟自动停止
+• 漏了一次祷告？一张卡片帮你把那天补完整
+• 主题和经文提醒会跟随你在问卷里告诉我们的
+• 修复：保存卡片、提醒经文的日期
 </zh-CN>
 <zh-TW>
-把字看得更近一些。
+把心事帶到神面前。
 
-• 她的故事：每三天一篇貼近生活的短故事，就在每日經文下方；讀完即算完成一個計劃
-• KJV 詞語研讀：長按任意單字，看它背後的希伯來文或希臘文、簡短釋義，以及每一處出現的經文
-• 可按 Strong 編號、音譯或英文單字檢索
-• 連續聆聽：一章讀完自動接著下一章，或重複本章；還可設定 10 到 60 分鐘的睡眠定時
-• 每個主題都配好了引導問題
-• 修復若干穩定性問題
+• 我的禱告：寫下一件事，之後標記「神回應了」或「交託了」，記一句神怎麼回應的；個人頁會留著最近一次回應
+• 每種心情都配了一節為它挑選的經文
+• 睡前詩篇：晚上一張卡片，調暗螢幕為妳朗讀今晚的詩篇，15 分鐘自動停止
+• 漏了一次禱告？一張卡片幫妳把那天補完整
+• 主題和經文提醒會跟隨妳在問卷裡告訴我們的
+• 修復：儲存卡片、提醒經文的日期
 </zh-TW>
 <de-DE>
-Näher am Wort.
+Bring es vor Gott.
 
-• Ihre Geschichte: alle drei Tage eine kurze Geschichte aus dem Leben, direkt unter dem Tagesvers – gelesen zählt sie als abgeschlossener Plan
-• Wortstudium in der KJV: Wort gedrückt halten und das hebräische oder griechische Wort dahinter sehen, seine Bedeutung und jeden Vers damit
-• Weiterhören: nächstes Kapitel oder Wiederholung, mit Schlaf-Timer
-• Leitfragen zu jedem Thema
-• Stabiler
+• Meine Gebete: Schreib ein Gebet auf, markiere es später als „Gott hat geantwortet“ oder lege es in seine Hände
+• Jede Stimmung bringt jetzt ihren eigenen Vers
+• Ein Psalm vor dem Schlafen: eine Abendkarte liest dir den Psalm vor, gedämpft, mit 15-Minuten-Timer
+• Ein Gebet verpasst? Eine Karte hilft dir, den Tag zu vervollständigen
+• Themen und Erinnerungen folgen deinen Angaben
+• Fehlerbehebungen
 </de-DE>
 <fr-FR>
-Plus près des mots.
+Apporte-le à Dieu.
 
-• Son histoire : tous les trois jours, une courte histoire vraie sous le verset du jour ; terminée, elle compte comme un plan terminé
-• Étude des mots (KJV) : appui long sur un mot pour voir l’hébreu ou le grec derrière lui, son sens et chaque verset où il apparaît
-• Continuer d’écouter : chapitre suivant ou répétition, avec minuterie de sommeil
-• Questions guidées pour chaque thème
-• Plus stable
+• Mes prières : écris une prière, puis marque « Dieu a répondu » ou laisse-la entre ses mains
+• Chaque humeur apporte maintenant son propre verset
+• Un psaume avant de dormir : le soir, une carte lit le psaume à voix haute, lumière tamisée, minuteur de 15 minutes
+• Une prière manquée ? Une carte t’aide à compléter cette journée
+• Thèmes et rappels suivent ce que tu nous as confié
+• Corrections diverses
 </fr-FR>
 <es-ES>
-Más cerca de las palabras.
+Tráelo ante Dios.
 
-• Su historia: cada tres días, una historia corta de la vida, bajo el versículo del día; al terminarla cuenta como un plan completado
-• Estudio de palabras en la KJV: mantén pulsada una palabra para ver el hebreo o el griego detrás, su sentido y cada versículo donde aparece
-• Sigue escuchando: siguiente capítulo o repetición, con temporizador de sueño
-• Preguntas guiadas en cada tema
-• Más estable
+• Mis oraciones: escribe una oración y luego márcala «Dios respondió» o déjala en sus manos
+• Cada estado de ánimo trae ahora su propio versículo
+• Un salmo antes de dormir: por la noche, una tarjeta lee el salmo en voz alta, con luz baja y 15 minutos
+• ¿Una oración sin hacer? Una tarjeta te ayuda a completar ese día
+• Temas y recordatorios siguen lo que nos contaste
+• Varias correcciones
 </es-ES>
 <pt-BR>
-Mais perto das palavras.
+Leve a Deus.
 
-• A história dela: a cada três dias, uma história curta da vida real, abaixo do versículo do dia; ao terminar, conta como um plano concluído
-• Estudo de palavras na KJV: toque e segure uma palavra para ver o hebraico ou o grego por trás, seu sentido e cada versículo onde aparece
-• Continue ouvindo: próximo capítulo ou repetição, com temporizador de sono
-• Perguntas guiadas em cada tema
-• Mais estável
+• Minhas orações: escreva uma oração e depois marque «Deus respondeu» ou deixe nas mãos dele
+• Cada humor agora traz o seu próprio versículo
+• Um salmo antes de dormir: à noite, um cartão lê o salmo em voz alta, com luz baixa e 15 minutos
+• Faltou uma oração? Um cartão ajuda você a completar aquele dia
+• Temas e lembretes seguem o que você nos contou
+• Várias correções
 </pt-BR>
 ```

@@ -63,6 +63,10 @@ grep -rn "logEvent(" src/ App.tsx | grep -v "export function logEvent" | wc -l
 | 圣经阅读器 | `bible_guide_start` | `bible_guide_step {step}` | `bible_guide_end {how, at_step}` |
 | 连续天数 | `streak_guide_start {remaining}` | `streak_guide_step {step}` | `streak_guide_end {how, at_step}` |
 | 计划发现 | `plan_guide_start {entry}` | `plan_guide_step {step}` | `plan_guide_end {how, at_step}` |
+| 祷告日志卡片（单步，2026-09-28） | `prayer_journal_guide_start` | — | `prayer_journal_guide_end {how}` |
+
+祷告日志引导只有一步：`start` 在遮罩真正出现（anchor 测量稳定）时才记，所以没有 `start` 的 `end` 不会出现；
+`how` = `open`（点「去看看」）/ `card_tap`（透过高亮孔直接点卡片）/ `got_it` / `left_home` / `timeout`。
 
 `how` 区分「走完」和「中途退出」，`at_step` 说明死在第几步——这两个字段合起来才是
 引导的真实漏斗。另有 `bible_guide_books_used`（空参数）标记她真的用了书卷选择器。
@@ -118,7 +122,8 @@ tap → screen_view。
 | `prayer_reopen` | `from`(answered/entrusted) | 重新为它祷告 |
 | `prayer_delete` | `status` | 删除（写墓碑） |
 | `prayer_checkin` | `choice`(continue/answered/entrusted/dismiss) `round`(checkIns 长度) | 回访卡上的操作 |
-| `prayer_journal_open` | `from`(profile/flow/mood/deeplink) | 进入「我的祷告」页 |
+| `prayer_journal_open` | `from`(profile/flow/mood/deeplink/home/guide) | 进入「我的祷告」页；`home` = 首页卡片，`guide` = 引导气泡的「去看看」（2026-09-28） |
+| `home_nav_tap` | `target: 'prayer_journal'` | 首页「我的祷告」卡片被点（与其他首页卡片同一事件） |
 
 ## 3a. KJV False Friends（两副牌，2026-09-24）
 

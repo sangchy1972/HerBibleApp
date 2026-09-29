@@ -53,6 +53,10 @@ import QuizChallengeCard from '../components/home/QuizChallengeCard';
 import RatePromptHost from '../components/RatePromptHost';
 import StreakGuideTrigger from '../components/StreakGuideTrigger';
 import PlanGuideTrigger from '../components/PlanGuideTrigger';
+import PrayerJournalGuideTrigger from '../components/PrayerJournalGuideTrigger';
+import PrayerJournalCard from '../components/home/PrayerJournalCard';
+import { usePrayerJournalGuide } from '../state/PrayerJournalGuideContext';
+import { PRAYER_JOURNAL_GUIDE_REVEAL_Y } from '../state/prayerJournalGuide';
 import QuizPromoHost from '../components/QuizPromoHost';
 import MissedPrayerHost from '../components/MissedPrayerHost';
 import BedtimePsalmHost from '../components/BedtimePsalmHost';
@@ -791,6 +795,51 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   const heroRef = useRef<View>(null);
   const isFocused = useIsFocused();
 
+  // ── Prayer-journal guide (dev-guide §7) ───────────────────────────────────
+  // This screen owns the "My Prayers" card: it registers the card's measurer
+  // and the scroll-into-view; <PrayerJournalGuideHost> (app root) draws the
+  // overlay and <PrayerJournalGuideTrigger> below holds the coordinator slot.
+  const journalGuide = usePrayerJournalGuide();
+  const journalCardRef = useRef<View>(null);
+  // Current scroll offset — the reveal turns a window-space delta into an
+  // absolute scrollTo target.
+  const scrollYRef = useRef(0);
+  useEffect(() => {
+    journalGuide.registerCardMeasurer(journalCardRef);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const setRevealJournalCard = journalGuide.setRevealCardHandler;
+  useEffect(() => {
+    // Park the card's top edge at REVEAL_Y — and CONFIRM it got there (the
+    // PlanScreen revealMood rule, dev-guide §7): each pass measures fresh
+    // reality, scrolls the remaining delta, waits for the animated scroll to
+    // land, and only returns once the card sits in the band. A clamp at the
+    // top (the card already higher than the band can hold) ends the loop
+    // after one scroll instead of pushing at the ceiling eight times.
+    setRevealJournalCard(async () => {
+      for (let i = 0; i < 8; i += 1) {
+        const y = await new Promise<number | null>(res => {
+          const node = journalCardRef.current;
+          if (!node) { res(null); return; }
+          let fired = false;
+          const cap = setTimeout(() => { if (!fired) res(null); }, 250);
+          node.measureInWindow((_x, yy, _w, h) => {
+            fired = true;
+            clearTimeout(cap);
+            res(h > 0 ? yy : null);
+          });
+        });
+        if (y == null) { await new Promise(r => setTimeout(r, 250)); continue; }   // not mounted yet
+        const delta = y - PRAYER_JOURNAL_GUIDE_REVEAL_Y;
+        if (Math.abs(delta) <= 8) return;                    // settled in the band — done
+        const target = Math.max(0, scrollYRef.current + delta);
+        mainScrollRef.current?.scrollTo({ y: target, animated: true });
+        await new Promise(r => setTimeout(r, 420));          // let the scroll land before re-checking
+        if (target === 0 && delta < 0) return;               // at the ceiling — the coach takes it from here
+      }
+    });
+  }, [setRevealJournalCard]);
+
   // Hand the tour's final CTA a way into the prayer flow. Registered as a ref so
   // the host — which lives above this screen — can fire it without prop-drilling.
   const setStartPrayer = tour.setStartPrayerHandler;
@@ -1051,6 +1100,8 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       ref={mainScrollRef}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 4 }]}
+      onScroll={e => { scrollYRef.current = e.nativeEvent.contentOffset.y; }}
+      scrollEventThrottle={32}
     >
       {/* Header */}
       <TabSection delay={0}>
@@ -1181,6 +1232,25 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       <TabSection delay={36}>
         <View style={[styles.section, { paddingTop: 24 }]}>
           <TodayMoodCard ymd={todayYmdStr} onOpenDetail={() => setMoodDetailOpen(true)} />
+        </View>
+      </TabSection>
+
+      {/* My Prayers — the journal's front door on the prayer tab (owner
+          2026-09-28), the mood card's twin: same 90-pt row, her most recently
+          touched prayer or the invitation. The wrapper View is the guide's
+          anchor (measured in window coordinates, so collapsable={false}). A
+          tap while the spotlight is up is the guide succeeding — end it first
+          so the scrim is gone before the push starts. */}
+      <TabSection delay={38}>
+        <View style={[styles.section, { paddingTop: 24 }]}>
+          <View ref={journalCardRef} collapsable={false}>
+            <PrayerJournalCard
+              onOpen={(segment) => navTap('prayer_journal', () => {
+                if (journalGuide.stage !== 'idle') journalGuide.finish('card_tap');
+                navigation.navigate('PrayerJournal', { segment, from: 'home' });
+              })}
+            />
+          </View>
         </View>
       </TabSection>
 
@@ -1461,6 +1531,10 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       {/* Plan-discovery nudge for users who have never opened the Plan tab —
           fires only while the prayer CTA is quiet. */}
       <PlanGuideTrigger ctaQuiet={!(canStart || readyToSwitch)} />
+      {/* The "My Prayers" card's once-ever spotlight — after her first
+          completed prayer (new user) or on the first visit of this build
+          (existing user). Coordinator-managed; renders nothing itself. */}
+      <PrayerJournalGuideTrigger />
 
       {/* "Finish a set, earn a reward card." Only in the afternoon lull —
           everything for today is done and evening prayer has not opened yet —

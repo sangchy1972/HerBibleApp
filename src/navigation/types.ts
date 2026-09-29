@@ -74,7 +74,7 @@ export type RootStackParamList = {
   PastVerses: undefined;
   // The prayer journal (docs/handoff-prayer-journal.md): three segments, no
   // counts; `from` is analytics only.
-  PrayerJournal: { segment?: 'praying' | 'answered' | 'entrusted'; from?: 'profile' | 'flow' | 'mood' | 'deeplink' } | undefined;
+  PrayerJournal: { segment?: 'praying' | 'answered' | 'entrusted'; from?: 'profile' | 'flow' | 'mood' | 'deeplink' | 'home' | 'guide' } | undefined;
   ActivityLog: undefined;
   FeaturedPlanDetail: { slug: string };
   PlanCategory: { primary: string; secondary?: string; title: string };

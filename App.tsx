@@ -77,6 +77,8 @@ import { StreakGuideProvider } from './src/state/StreakGuideContext';
 import StreakGuideHost from './src/components/StreakGuideHost';
 import { PlanGuideProvider } from './src/state/PlanGuideContext';
 import PlanGuideHost from './src/components/PlanGuideHost';
+import { PrayerJournalGuideProvider } from './src/state/PrayerJournalGuideContext';
+import PrayerJournalGuideHost from './src/components/PrayerJournalGuideHost';
 import { BibleGuideProvider } from './src/state/BibleGuideContext';
 import BibleGuideHost from './src/components/BibleGuideHost';
 import { LexiconGuideProvider } from './src/state/LexiconGuideContext';
@@ -400,6 +402,7 @@ export default function App() {
                                 <PlanGuideProvider>
                                 <BibleGuideProvider>
                                 <LexiconGuideProvider>
+                                <PrayerJournalGuideProvider>
                                 <AudioMiniProvider>
                                   <RatePromptProvider>
                                     <MoodCheckInProvider>
@@ -491,6 +494,9 @@ export default function App() {
                                               the scrim must cover the tab bar. */}
                                           <BibleGuideHost />
                                           <LexiconGuideHost />
+                                          {/* One-step spotlight over the home
+                                              "My Prayers" card, once ever. */}
+                                          <PrayerJournalGuideHost />
                                           {/* Mirrors today's verse + the card's
                                               background image to the home-screen
                                               widget. Null render; needs DailyVerses
@@ -531,6 +537,7 @@ export default function App() {
                                     </MoodCheckInProvider>
                                   </RatePromptProvider>
                                 </AudioMiniProvider>
+                                </PrayerJournalGuideProvider>
                                 </LexiconGuideProvider>
                                 </BibleGuideProvider>
                                 </PlanGuideProvider>

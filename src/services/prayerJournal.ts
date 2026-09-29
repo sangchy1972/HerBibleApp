@@ -209,6 +209,20 @@ export function latestAnswered(list: PrayerEntry[]): PrayerEntry | null {
   return bySegment(list, 'answered')[0] ?? null;
 }
 
+/** The home card's entry: the visible prayer she touched most recently —
+ *  written, marked answered, placed in His hands, reopened or checked in
+ *  (every write stamps editedAt). Never a count. */
+export function latestActivity(list: PrayerEntry[]): PrayerEntry | null {
+  let best: PrayerEntry | null = null;
+  let bestAt = '';
+  for (const p of list) {
+    if (!isVisible(p)) continue;
+    const at = String(p.editedAt ?? p.savedAt);
+    if (!best || at.localeCompare(bestAt) > 0) { best = p; bestAt = at; }
+  }
+  return best;
+}
+
 export function daysOpen(p: PrayerEntry, resolvedYmd: string): number {
   const a = Date.parse(ymdOfIso(p.savedAt) + 'T00:00:00Z');
   const b = Date.parse(resolvedYmd + 'T00:00:00Z');

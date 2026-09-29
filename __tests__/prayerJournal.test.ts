@@ -1,7 +1,7 @@
 import { mergeSnapshots } from '../src/services/progressMerge';
 import {
   buildPrayer, applyEdit, applyResolve, applyReopen, applyCheckIn, applyRemove, checkInDue, nextCheckIn,
-  checkInSince, bySegment, latestAnswered, clampResolveDate, sanitizePrayers, unionPrayers, daysOpen,
+  checkInSince, bySegment, latestAnswered, latestActivity, clampResolveDate, sanitizePrayers, unionPrayers, daysOpen,
   type PrayerEntry,
 } from '../src/services/prayerJournal';
 
@@ -133,6 +133,19 @@ describe('journal rules', () => {
     const ra = applyResolve([a], 'a', { status: 'entrusted', date: '2026-09-20' }, '2026-09-20T09:00:00.000Z', '2026-09-24')[0];
     const rb = applyResolve([b], 'b', { status: 'entrusted', date: '2026-09-20' }, '2026-09-20T10:00:00.000Z', '2026-09-24')[0];
     expect(bySegment([ra, rb], 'entrusted').map(p => p.id)).toEqual(['b', 'a']);   // same day → newer edit first
+  });
+
+  test('the home card shows the prayer she touched last — any status, never a tombstone', () => {
+    expect(latestActivity([])).toBeNull();
+    const a = buildPrayer({ text: 'a', source: 'journal' }, new Date('2026-09-01T08:00:00.000Z'), 'a')!;
+    const b = buildPrayer({ text: 'b', source: 'journal' }, new Date('2026-09-05T08:00:00.000Z'), 'b')!;
+    expect(latestActivity([a, b])?.id).toBe('b');                        // newest written
+    const ra = applyResolve([a, b], 'a', { status: 'entrusted', date: '2026-09-20' }, '2026-09-20T09:00:00.000Z', '2026-09-24');
+    expect(latestActivity(ra)?.id).toBe('a');                            // placed in His hands later → it leads
+    const ca = applyCheckIn(ra, 'b', '2026-09-22T09:00:00.000Z');
+    expect(latestActivity(ca)?.id).toBe('b');                            // a check-in is activity too
+    const removed = applyRemove(ca, 'b', '2026-09-23T09:00:00.000Z');
+    expect(latestActivity(removed)?.id).toBe('a');                       // the tombstone never surfaces
   });
 
   test('sanitize tolerates garbage and unionPrayers keeps the newest edit per id', () => {

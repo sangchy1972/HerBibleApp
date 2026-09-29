@@ -21,6 +21,7 @@ export type NudgeId =
   | 'planGuide'
   | 'bibleGuide'
   | 'lexiconGuide'
+  | 'prayerJournalGuide'
   | 'moodCheckIn'
   | 'emailSoftAsk'
   | 'login'
@@ -76,6 +77,13 @@ export const NUDGE_PRIORITY: Record<NudgeId, number> = {
   // tutorial, offered twice. Only ever asks from the Bible tab and only after
   // the reader tour has been seen — it cannot collide with anything above.
   lexiconGuide:      41,
+  // The "My Prayers" home card's once-ever spotlight (owner 2026-09-28): the
+  // first home visit after her first completed prayer — or, for a user
+  // updating into this build, her first home visit. Below the streak guide
+  // that the same first prayer lights (that one teaches first, this takes the
+  // next opening) and below the mood ritual; above every ask.
+  // components/PrayerJournalGuideTrigger.tsx.
+  prayerJournalGuide: 42,
   // Email soft-ask after her first plan day (1.6.2): a real ask, budgeted,
   // once in a lifetime — components/EmailSoftAskHost.tsx.
   emailSoftAsk:      45,

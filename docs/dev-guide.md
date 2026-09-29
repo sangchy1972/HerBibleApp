@@ -401,7 +401,7 @@ when it goes ineligible.
 
 ### Priorities (lower = first)
 `firstRunTour 5` · `achievementUnlock 10` · `streakDaily 12` · `followHimOptin 20` · `setReminderTime 30` ·
-`streakGuide 35` · `planGuide 38` · `bibleGuide 39` · `moodCheckIn 40` · `lexiconGuide 41` · `login 50` · `widgetInstall 60` ·
+`streakGuide 35` · `planGuide 38` · `bibleGuide 39` · `moodCheckIn 40` · `lexiconGuide 41` · `prayerJournalGuide 42` · `login 50` · `widgetInstall 60` ·
 `overlayCards 62` ·
 `quizPromo 65` · `bedtimePsalm 66` · `streakCongrats 70` · `rate 80` · `adInterstitial 90`.
 `missedPrayer 9` sits between the weekly recap and the badge unlock (2026-09-24).
@@ -1246,6 +1246,43 @@ says so. Rules in `state/lexiconGuide.ts`; the stage machine is
   slot back at once, and likewise when a grant lands on a frame where the
   reader has just stopped being eligible (a granted slot with nothing on screen
   is the dead-code failure BibleGuideTrigger's comment describes).
+
+### Prayer-journal guide (1 step, once ever) — owner 2026-09-28
+The home tab's **"My Prayers" card** (`components/home/PrayerJournalCard`,
+right under Today's mood — the same 90-pt row anatomy, her most recently
+touched prayer or the invitation, never a count) gets one spotlight. Rules in
+`state/prayerJournalGuide.ts`, the stage machine `PrayerJournalGuideContext`,
+the slot `PrayerJournalGuideTrigger` (hosted by PrayerScreen, `ignoresBudget`,
+priority 42), the overlay `PrayerJournalGuideHost` (root-mounted).
+
+- **When.** One rule for both audiences: `!done && everPrayed`
+  (`PrayerContext.everPrayed`). A NEW user therefore meets it the first time
+  she is back on the home screen after her **first completed prayer flow** —
+  never inside the day-one flood (owner: "否则新用户的引导太多了"); a user
+  updating into this build has prayed before, so it fires on her **first home
+  visit**. The trigger waits `PRAYER_JOURNAL_GUIDE_SETTLE_MS` (900 ms) after
+  focus, so the TabSection entrances have landed and the ask is never on the
+  heels of the flow's own exit. The streak guide the same first prayer lights
+  is ranked above it (35 vs 42) — it teaches first, this one takes the next
+  opening.
+- **Reveal, then arm.** `begin()` runs PrayerScreen's scroll-into-view (the
+  `revealMood` loop: measure → scroll the remaining delta → wait → re-check,
+  parking the card's top at `PRAYER_JOURNAL_GUIDE_REVEAL_Y`; a clamp at the
+  ceiling ends the loop after one scroll). The lifetime flag burns when the
+  overlay ARMS (`onArmed` → `noteArmed`), not at `begin()` — an anchor that
+  never settles costs nothing; one attempt per app session (module flag)
+  keeps an unmeasurable card from looping the request. `begin()` returns
+  false on its own re-check and the trigger hands the slot straight back.
+- **The hole is interactive.** The card it frames opens the journal; a tap
+  through the hole ends the step first (`card_tap`, so the scrim is gone
+  before the push) and navigates with `from: 'home'`. The bubble's CTA
+  ("Take a look") opens the journal with `from: 'guide'` after the exit; the
+  quiet link is "Got it". Leaving home for any other reason ends it
+  (`left_home`); the 30 s watchdog after arming is reported as `timeout`.
+- **Copy.** The body bolds the card's own label through `{name}` =
+  `prayerJournal.title`, so every language reuses it character for
+  character. The handoff's §1 rules and §9.3 banned words apply to the card
+  and the guide alike (asserted by the string-writing script).
 
 ---
 
@@ -2356,7 +2393,10 @@ card, privacy footer, EXCLUDED from the nav interstitial), `components/prayer/*`
 no native picker), `components/profile/FaithfulnessCard` (latest answered, never
 a number), entries in PrayerFlow (link above Amen, no verse pre-fill, prayer_end
 unchanged) and MoodCheckInSheet (heavy moods → request, light moods → a
-thanksgiving born answered; the verse is pre-filled). Cloud: `backupNow` now
+thanksgiving born answered; the verse is pre-filled), and since 2026-09-28 the
+home tab's `components/home/PrayerJournalCard` under Today's mood (her most
+recently touched prayer — `latestActivity` — or the invitation; its once-ever
+spotlight is §7's prayer-journal guide). Cloud: `backupNow` now
 carries keys THIS build does not know from the remote document (§5.2 — an older
 build's whole-payload upload wiped every newer key) and reports a payload past
 700 K chars once per session (§5.3). Phase 2 (not built): the check-in nudge,

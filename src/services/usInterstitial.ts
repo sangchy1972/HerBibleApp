@@ -334,6 +334,10 @@ function request(idx: number): void {
       inFlight.delete(idx);
       cleanup();
       if (myEpoch !== epoch) return;                   // stale → ignore
+      // After show() an ERROR is a PRESENT refused, not a load miss: the show
+      // path's own listener resets the controller (usOnShowOpportunity); it
+      // must not count as a no-fill and move the window.
+      if (ad.__showing) return;
       onError(idx, e);
     }));
     // Impression-level revenue. Bound HERE, at creation, and deliberately NOT
@@ -620,14 +624,32 @@ export function usOnShowOpportunity(placement: AdPlacement = 'unknown', waitForF
   const slot = cache.shift()!;
   let offOpened = () => {};
   let offClosed = () => {};
+  let offError = () => {};
   // NOTE: the PAID listener is bound in request(), lives on the ad object, and
   // is intentionally NOT torn down here — a post-dismiss PAID must still land.
   const cleanup = () => {
     try { offOpened(); } catch {}
     try { offClosed(); } catch {}
+    try { offError(); } catch {}
     try { slot.ad.__cleanup?.(); } catch {}
   };
   try {
+    // A presentation REFUSED after show() — UIKit while a fullScreenModal is
+    // still being dismissed, an ad the SDK finds already spent — arrives as
+    // ERROR, never as CLOSED, and the bridge's show() promise has already
+    // resolved. Until 2026-09-28 nothing reset `showing` then: the ladder
+    // refused every later opportunity for the rest of the day, and the shared
+    // visible flag lied for 45 s. The ad is spent either way — drop it, refill.
+    offError = slot.ad.addAdEventListener(deps!.AdEventType.ERROR, () => {
+      try {
+        showing = false;
+        setInterstitialVisible(false);
+        logEvent('ad_show_failed', { placement, path: 'us', unit_idx: slot.idx });
+        cleanup();
+        pump();
+      } catch { /* never throw out of an ad callback */ }
+    });
+    slot.ad.__showing = true;
     offOpened = slot.ad.addAdEventListener(deps!.AdEventType.OPENED, () => {
       try {
         lastShownAt = Date.now();                        // real present → start the cap clock

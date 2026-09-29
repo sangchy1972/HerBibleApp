@@ -18,6 +18,7 @@ let initialized = true;
 let adsRemoved = false;
 jest.mock('../src/services/ads', () => ({
   maybeShowInterstitial: jest.fn(),
+  showInterstitialAfterNavigation: jest.fn(),
   adsOnForeground: jest.fn(),
   adsInitialized: () => initialized,
   areAdsRemoved: () => adsRemoved,

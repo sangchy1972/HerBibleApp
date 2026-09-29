@@ -321,6 +321,11 @@ let loaded = false;
 // long background failed silently, forever, until the process died — the
 // CLOSED handler that reloads never fires for a show that never opened.
 let loadedAt = 0;
+// show() has been called on the current simple-path ad and CLOSED has not
+// arrived: an ERROR in this state is a presentation REFUSED (UIKit mid-dismissal
+// on iOS — the bridge resolves show() before the SDK decides; Android's
+// onAdFailedToShowFullScreenContent), not a load miss.
+let simpleShowing = false;
 const SIMPLE_EXPIRY_MS = 50 * 60 * 1000;      // same margin as the engine / US controller
 // A simple-path opportunity waiting for the next fill (see adEngine.pendingShow).
 let pendingSimple: { placement: AdPlacement; until: number } | null = null;
@@ -330,6 +335,7 @@ let lastShownAt = 0;
 let onboardingInterstitial: any = null;
 let onboardingLoaded = false;
 let onboardingShown = false;
+let onboardingShowing = false;   // same meaning as simpleShowing, for the first-open unit
 let onboardingRetries = 0;
 
 // Bumped on every GRANT. A revoke path captures this before its store queries
@@ -535,12 +541,24 @@ function preload(): void {
       }
     });
     // When the user closes the ad, immediately preload the next one.
-    interstitial.addAdEventListener(AdEventTypeEnum.CLOSED, () => { loaded = false; setInterstitialVisible(false); preload(); });
+    interstitial.addAdEventListener(AdEventTypeEnum.CLOSED, () => { simpleShowing = false; loaded = false; setInterstitialVisible(false); preload(); });
     // A LOAD error is not a close: clearing the visible flag here lied while
     // another unit's ad was genuinely on screen (the first-open gate then
     // released early; the 45s stuck-timer accounting was skewed). CLOSED and
     // the visibility module's own failsafe own the flag (swarm 2026-08-22).
-    interstitial.addAdEventListener(AdEventTypeEnum.ERROR, () => { loaded = false; });
+    // A PRESENT refused after show() is the one exception (review 2026-09-28):
+    // it arrives here too — never as a rejection, the bridge resolved show()
+    // before UIKit answered — and the ad is spent. Drop the flag we raised
+    // ourselves and replace the ad, or the 45 s failsafe owns the screen:
+    // prompts refused, the launch replay holding, a hot start misattributed.
+    interstitial.addAdEventListener(AdEventTypeEnum.ERROR, () => {
+      loaded = false;
+      if (!simpleShowing) return;
+      simpleShowing = false;
+      setInterstitialVisible(false);
+      logEvent('ad_show_failed', { path: 'simple' });
+      preload();
+    });
     // Impression-level ad revenue — the worldwide path (every non-US user and
     // all of iOS), which until now captured NO revenue at all.
     //
@@ -565,9 +583,18 @@ function preloadOnboarding(): void {
       // First-open loading gate (owner 2026-08-22): tell it a fill landed.
       if (firstOpenGateActive()) gateSignalFill();
     });
-    onboardingInterstitial.addAdEventListener(AdEventTypeEnum.CLOSED, () => { onboardingLoaded = false; setInterstitialVisible(false); });
+    onboardingInterstitial.addAdEventListener(AdEventTypeEnum.CLOSED, () => { onboardingShowing = false; onboardingLoaded = false; setInterstitialVisible(false); });
     onboardingInterstitial.addAdEventListener(AdEventTypeEnum.ERROR, (e: any) => {
       onboardingLoaded = false;
+      // A present refused after show() (see the simple path above): the unit
+      // is spent, the once-latch stays burned, and the first-open gate must
+      // see the flag drop so the loading screen can leave.
+      if (onboardingShowing) {
+        onboardingShowing = false;
+        setInterstitialVisible(false);
+        logEvent('ad_show_failed', { path: 'onboarding' });
+        return;
+      }
       // First-open loading gate: classify the miss the same way the engine
       // does — connectivity retries, a REAL no-fill starts the 3s grace.
       if (firstOpenGateActive()) {
@@ -634,7 +661,8 @@ export function maybeShowOnboardingInterstitial(): boolean {
   if (!onboardingInterstitial || !onboardingLoaded) return false;
   if (AppState.currentState !== 'active') return false;
   try {
-    settleShow(onboardingInterstitial.show(), () => { onboardingLoaded = false; });
+    onboardingShowing = true;
+    settleShow(onboardingInterstitial.show(), () => { onboardingShowing = false; onboardingLoaded = false; });
     setInterstitialVisible(true, 'onboarding_first');
     onboardingShown = true;
     lastShownAt = Date.now();
@@ -712,7 +740,8 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
   const now = Date.now();
   if (now - lastShownAt < MIN_INTERVAL_MS) return;
   try {
-    settleShow(interstitial.show(), () => { loaded = false; preload(); });
+    simpleShowing = true;
+    settleShow(interstitial.show(), () => { simpleShowing = false; loaded = false; preload(); });
     setInterstitialVisible(true, placement);
     lastShownAt = now;
     noteInterstitialShown();

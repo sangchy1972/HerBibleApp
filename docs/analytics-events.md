@@ -212,6 +212,7 @@ tap → screen_view。
 | `ads_adapters` | `ready`, `total`, `detail` | 中介适配器就绪情况 |
 | `ad_request` / `us_ad_request` | `unit`, `kind`, `floor`（US 路径带 `unit_idx`, `established`, `win_lo/hi`） | 发起请求 |
 | `ad_breaker` | `unit`, `kind`, `strikes` | 某个单元连续无填充被熔断 |
+| `ad_show_failed` | `path`(simple/onboarding/us/engine)，US/engine 另带 `placement` 与 `unit_idx`/`unit` | `show()` 之后系统拒绝呈现（iOS 上全屏路由正在收起、Android `onAdFailedToShow`）：广告作废、重新填充，`showing` 与可见标记同时复位（2026-09-28）。这条出现说明某个调用点在页面切换中途请求了展示 |
 | `ad_impression_custom` | `format`, `placement`, `unit`, `floor`, `value`, `currency`, `precision`；**安装首广告**改带 `value_omitted: 'first_open_ad'`、无 value | Android 在 paid 回调发（买量侧追踪点）；iOS 在展示时发、无 value |
 | `ad_paid` | `value`, `ecpm`, `currency`, `unit_idx`, `precision` | 付费回调 |
 | `ad_config_fetch` | `ok`, `v`, `ltv_currencies` 或 `reason` | 远程配置拉取 |

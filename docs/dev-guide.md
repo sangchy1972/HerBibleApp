@@ -206,6 +206,22 @@ add anything that floats.
    host at app root with `zIndex: 60` paints over an in-screen sheet with `zIndex: 200`,
    because their parents are what get sorted. Android additionally sorts by `elevation`.
    Two overlays that can co-exist must be arbitrated (see §4), not z-fought.
+4. **An RN `<Modal>` asked to present during a stack transition (iOS, 2026-09-28).**
+   `onStateChange` fires when the navigation state commits — the START of the
+   native transition. Every `presentation: 'fullScreenModal'` route is a presented
+   view controller; an RN Modal presents from `reactViewController` (the root for a
+   root-mounted host, the tab screen for a home-hosted one), and UIKit REFUSES a
+   presentation while that root is still dismissing one ("while a presentation or
+   dismissal is in progress"). Fabric's `RCTModalHostViewComponentView` sets
+   `_isPresented = YES` before asking and never retries — the prompt is invisible,
+   the JS thinks it is up, and its coordinator slot blocks every later prompt. The
+   coordinator now waits `ROUTE_SETTLE_MS` (500 ms) after every route change before
+   a NEW grant (`promptSurface.routeSettled`). A Modal you open yourself on a
+   transition (a host's CTA that navigates, a screen-level effect) needs the same
+   beat. Also: a non-`transparent` Modal on iOS shows the bare window — **black** —
+   wherever its content has not painted (`RCTFabricModalHostViewController`'s view has
+   no colour and a full-screen presentation removes the app's views); paint an opaque
+   ground OUTSIDE any animated wrapper (AchievementUnlockSheet).
 
 Related: `measureInWindow`'s window origin differs by device (Samsung/OneUI excludes the
 status bar). Measure the target **and** the overlay root in the same pass and subtract —
@@ -426,6 +442,12 @@ grants only: a prompt already holding the slot keeps it, and a queued request wa
 - Seed the route from **both** `onReady` and `onStateChange` (§3).
 - Any new full-screen flow or sheet must register with `useSheetSurface`, or prompts
   will ambush it. This is the one gate that covers every host at once.
+- **A route change holds new grants for `ROUTE_SETTLE_MS` (500 ms)** and re-notifies
+  when the beat is over (2026-09-28). The state commits at the START of the native
+  transition; a Modal-based prompt granted in that tick is refused by UIKit on iOS
+  while the flow she just left is still being dismissed, and never retried — §2
+  rule 4. 500 ms = the ads' own iOS presenter settle; the longest stack animation
+  is 380 ms.
 
 ### Full-screen gates
 `reminderGateUp` (Follow-Him opt-in) and `tourGateUp` (first-run tour) hard-suppress
@@ -628,7 +650,7 @@ Next-Gen" emails are marketing aimed at native Android apps, not at us.
 | Placement | Rule |
 |---|---|
 | `prayer_end`, `plan_end` | baseline, every user |
-| `nav` | every 3rd qualifying transition, **day ≥ 3 only**. A run of consecutive tab↔tab switches collapses to +1. Flow/utility screens never count and never trigger (`EXCLUDED` in `adFrequency.ts`) |
+| `nav` | every 3rd qualifying transition, **day ≥ 3 only**. A run of consecutive tab↔tab switches collapses to +1. Flow/utility screens never count and never trigger (`EXCLUDED` in `adFrequency.ts`). Both navigation placements present through `showInterstitialAfterNavigation` (iOS 500 ms settle, Android immediate — 2026-09-28): they fire inside `onStateChange`, the start of the transition, and a present asked mid-transition is refused by UIKit |
 | `nav_churn` | **more than 5** screen switches **and** ≥ 60 s since an ad actually presented (owner 2026-08-09). Counts **every** switch — no tab-run collapsing, **no day gate**. Fires on the transition that crosses the threshold |
 | `first_open_loading` | **first-open loading-ad gate** (owner 2026-08-22, `services/firstOpenAdGate.ts`, 10 unit tests): a brand-new user's LoadingOverlay HOLDS until the GMA SDK initialized and the first-open interstitial resolved — goal: one ad DURING loading. Shows through `maybeShowOnboardingInterstitial` (same once-latch as the onboarding flow — never double-fires; the flow's own step-transition attempts stay as catch-up). Exits: fill→shown→ad-close; real no-fill→**3s grace** (a late fill inside it still shows); NETWORK error→a house-styled centered dialog (white card, Try-again rose pill — the button re-kicks the iOS unit; automatic retries continue) and an unbounded hold (the engine retries forever; the iOS onboarding unit's 3× retry cap is LIFTED while the gate is active — swarm: capped retries made iOS a dead end); 12s silent watchdog for a stalled init/ATT. The overlay's 11s cap is suspended while the gate holds; the hot-start decision defers to an active gate (back-to-back double-interstitial race); a purchaser hydrating late releases on the next 400ms poll; the Android 6s init-deferral exemption widened from install-day to **onboarding-incomplete**. Progress bar persists into stage 2 (bottom) with "This process may contain ads." ⚠️ Play policy: an interstitial over the app's own loading screen sits near AdMob's ads-at-launch guidance — owner-decided risk, same family as `app_open`; do not re-open. |
 | `app_open` | hot start after ≥ 15 s backgrounded, **every user from day 0** (owner 2026-08-08). `suppressNextHotStart()` exempts the store-review excursion for 10 min — and, since 2026-08-17, **any notification/widget tap that routes into PrayerFlow** (`suppressHotStartIfPrayer` in DeepLinkHandler, all three arrival paths): she answered our own reminder to pray, so the ad waits for the `prayer_end` PrayerFlow already fires on completion. To make that suppression win the warm-tap race ('active' fires before the notification listeners deliver), the decision now runs **600 ms after 'active'** (`HOTSTART_DECISION_DELAY_MS`; timer cancelled on re-backgrounding, suppress flag consumed at decision time, foreground re-checked at fire time). Overlay-card entries have their own veto (`overlayEntry`, native tap stamp). **A backgrounding caused by our own interstitial never counts** (fix 2026-08-14): on Android showing an ad backgrounds the app and closing it foregrounds it, so a ≥30s creative chained `app_open` off every ad close — "three ads in a row after night prayer". The cause is stamped at 'background' time (`bgCausedByAd`), because at 'active' time CLOSED has already cleared the visibility flag. Rule is the pure `shouldFireHotStart()`, 5 tests **≥ 15 min away → the launch replay owns it** (owner 2026-09-16, `services/launchReplay`): the return remounts `LoadingOverlay` in `mode='resume'` and the same `app_open` is shown ON its verse scene through `requestReplayAd()`; `decideHotStart` hands the episode over instead of firing — one return, one ad. See *The ≥15-min return replays the launch screen* below |
@@ -653,6 +675,21 @@ shared clock stamped by all three show paths at the moment an ad **really presen
 paths' own `lastShownAt` variables stay private — **if you add a fourth show path, call
 `noteInterstitialShown()` there too**, or every trigger gated on the clock will believe no
 ad has ever shown and fire on the spot.
+
+### A present refused after show() is an ERROR, not a CLOSED (2026-09-28)
+The bridge resolves `show()` right after `presentFromRootViewController:` — before
+the SDK decides. A refusal (UIKit while a fullScreenModal is still being dismissed;
+`onAdFailedToShowFullScreenContent` on Android; an ad the SDK finds spent) arrives
+as the **ERROR** event on the shown ad, and CLOSED never comes. All three show paths
+now bind an ERROR listener at show time (`__showing` on the ad; the request-time
+ERROR handler skips its no-fill / breaker bookkeeping for a shown ad): drop the
+`showing` latch, drop the shared visible flag, discard the ad, refill, and log
+`ad_show_failed { path, placement }`. Before this the US ladder refused every
+opportunity for the rest of the day after one refusal, the Android engine until its
+day reset, and the simple path let the 45 s failsafe own the screen (prompts
+refused, the launch replay holding, a hot start misattributed). A LOAD error still
+leaves the flag alone — another unit's ad may genuinely be up.
+`__tests__/adShowRefused.test.ts` pins both engines.
 
 ### Hot start must actually find an ad (2026-09-16)
 

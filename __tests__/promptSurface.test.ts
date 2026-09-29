@@ -4,17 +4,19 @@
 
 import {
   setPromptRoute, promptSurfaceSafe, promptSurfaceQuiet, promptRouteAllowed,
-  setLaunchOverlayUp, pushSheet, popSheet,
+  setLaunchOverlayUp, pushSheet, popSheet, routeSettled, ROUTE_SETTLE_MS,
   setNudgeActive, nudgeActive, __resetPromptSurfaceForTest,
 } from '../src/state/promptSurface';
 import { setInterstitialVisible } from '../src/services/interstitialVisibility';
 
 // The launch overlay starts UP (nothing may be granted under it), so every test
-// that expects a grant has to put the app past launch first.
-const onTab = (r = 'prayer') => { setPromptRoute(r); setLaunchOverlayUp(false); };
+// that expects a grant has to put the app past launch first — and every route
+// change holds new grants for the transition settle, so the helper also lets
+// that beat pass (fake timers drive Date.now() too).
+const onTab = (r = 'prayer') => { setPromptRoute(r); setLaunchOverlayUp(false); jest.advanceTimersByTime(ROUTE_SETTLE_MS); };
 
-beforeEach(() => { __resetPromptSurfaceForTest(); setInterstitialVisible(false); });
-afterEach(() => { setInterstitialVisible(false); __resetPromptSurfaceForTest(); });
+beforeEach(() => { jest.useFakeTimers(); __resetPromptSurfaceForTest(); setInterstitialVisible(false); });
+afterEach(() => { setInterstitialVisible(false); __resetPromptSurfaceForTest(); jest.useRealTimers(); });
 
 describe('promptSurfaceSafe', () => {
   it('allows the browse tabs', () => {
@@ -47,6 +49,42 @@ describe('promptSurfaceSafe', () => {
   it('blocks before the first navigation event lands', () => {
     setLaunchOverlayUp(false);
     expect(promptSurfaceSafe()).toBe(false);
+  });
+});
+
+// A route change is the START of a native transition. On iOS an RN <Modal>
+// asked to present while a fullScreenModal screen is still being dismissed is
+// refused by UIKit and never retried — the prompt is lost and its slot blocks
+// every later one. So a NEW grant waits out the settle, and the gate notifies
+// its subscribers when the beat is over so the coordinator re-arbitrates.
+describe('the transition settle after a route change', () => {
+  it('holds new grants for ROUTE_SETTLE_MS after arriving on a tab, then opens', () => {
+    setLaunchOverlayUp(false);
+    setPromptRoute('prayer');
+    expect(routeSettled()).toBe(false);
+    expect(promptSurfaceQuiet()).toBe(false);
+    expect(promptSurfaceSafe()).toBe(false);   // the flow she just left is still sliding away
+    jest.advanceTimersByTime(ROUTE_SETTLE_MS - 1);
+    expect(promptSurfaceSafe()).toBe(false);
+    jest.advanceTimersByTime(1);
+    expect(routeSettled()).toBe(true);
+    expect(promptSurfaceSafe()).toBe(true);
+  });
+
+  it('re-arms on every route change, and a same-route report does not restart it', () => {
+    onTab('prayer');
+    expect(promptSurfaceSafe()).toBe(true);
+    setPromptRoute('plan');                    // tab → tab: a transition all the same
+    expect(promptSurfaceSafe()).toBe(false);
+    jest.advanceTimersByTime(ROUTE_SETTLE_MS);
+    expect(promptSurfaceSafe()).toBe(true);
+    setPromptRoute('plan');                    // no change → no new hold
+    expect(promptSurfaceSafe()).toBe(true);
+  });
+
+  it('covers the longest stack animation with slack, and matches the ads\' iOS settle', () => {
+    expect(ROUTE_SETTLE_MS).toBeGreaterThanOrEqual(380 + 100);   // slide_from_bottom 380 in RootNavigator
+    expect(ROUTE_SETTLE_MS).toBeLessThanOrEqual(600);            // never a visible wait
   });
 });
 
@@ -98,6 +136,7 @@ describe('alsoOn — the per-request route exception', () => {
 
   it('blocks under the launch overlay — it is pointerEvents:none, so a prompt there is invisible but live', () => {
     setPromptRoute('prayer');
+    jest.advanceTimersByTime(ROUTE_SETTLE_MS);
     expect(promptSurfaceSafe()).toBe(false);   // overlay still up
     setLaunchOverlayUp(false);
     expect(promptSurfaceSafe()).toBe(true);

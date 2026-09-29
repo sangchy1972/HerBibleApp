@@ -141,10 +141,13 @@ export default function AchievementUnlockSheet() {
     badge.value = withDelay(RISE_MS, withTiming(1, { duration: BADGE_MS, easing: Easing.out(Easing.quad) }));
     rays.value = withDelay(RAYS_DELAY, withTiming(1, { duration: RAYS_MS, easing: Easing.inOut(Easing.quad) }));
     // Watchdog — the only Modal-hosted entrance in the app that lacked one, and
-    // the worst one to lack it: this Modal is NOT `transparent`, so RN gives it a
-    // white container. A dropped `rise` therefore means a WHITE screen with
-    // opacity 0 content — nothing visible, nothing hit-testable, and iOS does not
-    // call onRequestClose for it. Force it into place instead.
+    // the worst one to lack it: this Modal is NOT `transparent`. On iOS a
+    // full-screen presentation REMOVES the app's views from the window once it
+    // completes, and the modal controller's own view has no colour — so a
+    // dropped `rise` meant a BLACK screen with opacity-0 content: nothing
+    // visible, nothing hit-testable, and iOS does not call onRequestClose for
+    // it (the ground below is now painted outside the rising view, so even
+    // that case is a blank rose page, never black). Force it into place.
     const wd = setTimeout(() => { rise.value = 1; badge.value = 1; rays.value = 1; }, RAYS_DELAY + RAYS_MS + 400);
     return () => clearTimeout(wd);
   }, [show, rise, badge, rays]);
@@ -229,10 +232,15 @@ export default function AchievementUnlockSheet() {
 
   return (
     <Modal visible={show} animationType="none" onRequestClose={close} statusBarTranslucent>
+      {/* The ground, OUTSIDE the rising view and painted the moment the modal
+          exists: this Modal is not `transparent`, and on iOS whatever its
+          content has not painted yet shows the bare window — BLACK. With the
+          ground static, a slow or dropped entrance is a pale rose page for a
+          moment, never a black screen with nothing to tap (review 2026-09-28).
+          Pink pulled 50 % lighter (per user): each stop moved half-way to white
+          — #FFF6FA → #FFFBFD, #FBE3EE → #FDF1F6. */}
+      <LinearGradient colors={['#FFFBFD', '#FDF1F6']} style={StyleSheet.absoluteFillObject} />
       <Animated.View style={[StyleSheet.absoluteFillObject, riseStyle]}>
-        {/* Pink pulled 50 % lighter (per user): each stop moved half-way to white
-            — #FFF6FA → #FFFBFD, #FBE3EE → #FDF1F6. */}
-        <LinearGradient colors={['#FFFBFD', '#FDF1F6']} style={StyleSheet.absoluteFillObject} />
         {/* +20 px at both ends (per user) — the headline sat on the status bar and
             the Collect button on the gesture bar. */}
         <View style={[styles.root, { paddingTop: insets.top + 26, paddingBottom: insets.bottom + 36 }]}>

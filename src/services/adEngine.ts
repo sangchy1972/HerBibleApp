@@ -367,6 +367,10 @@ function request(d: Desired): void {
       st.inFlight = false;
       cleanup();
       if (myEpoch !== epoch) return;
+      // After show() an ERROR is a PRESENT refused (onAdFailedToShowFullScreen
+      // Content), not a load miss: the show path's own listener resets the
+      // engine — it must not count as a strike toward this unit's breaker.
+      if (ad.__showing) return;
       st.attempts += 1;
       if (isNetworkError(e)) {
         // Connectivity — backoff, retry the SAME unit, never counts toward a
@@ -516,13 +520,31 @@ export function engineOnShowOpportunity(placement: Placement, bypassInterval = f
   }
   let offOpened = () => {};
   let offClosed = () => {};
+  let offError = () => {};
   // PAID stays bound (attached at creation) — a post-dismiss PAID must land.
   const cleanup = () => {
     try { offOpened(); } catch {}
     try { offClosed(); } catch {}
+    try { offError(); } catch {}
     try { slot.ad.__cleanup?.(); } catch {}
   };
   try {
+    // A presentation REFUSED after show() arrives as ERROR, never as CLOSED
+    // (the bridge's show() promise resolves before the SDK decides). Until
+    // 2026-09-28 nothing reset `showing` then: every later opportunity was
+    // refused until the day rolled, and the shared visible flag lied for 45 s.
+    // The ad is spent either way — drop it, refill.
+    offError = slot.ad.addAdEventListener(deps!.AdEventType.ERROR, () => {
+      try {
+        showing = false;
+        setInterstitialVisible(false);
+        logEvent('ad_show_failed', { placement, path: 'engine', unit: slot.unit.name });
+        cleanup();
+        for (const s of units.values()) s.abandoned = false;
+        pump();
+      } catch { /* never throw out of an ad callback */ }
+    });
+    slot.ad.__showing = true;
     offOpened = slot.ad.addAdEventListener(deps!.AdEventType.OPENED, () => {
       try { lastShownAt = Date.now(); noteInterstitialShown(); } catch {}
     });

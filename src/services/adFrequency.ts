@@ -37,7 +37,7 @@
 
 import { AppState, type AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { maybeShowInterstitial, adsOnForeground, adsInitialized, areAdsRemoved } from './ads';
+import { maybeShowInterstitial, showInterstitialAfterNavigation, adsOnForeground, adsInitialized, areAdsRemoved } from './ads';
 import { msSinceLastInterstitial, isInterstitialVisible, onInterstitialVisibility } from './interstitialVisibility';
 import { peekPendingRoute } from './pendingNotifRoute';
 import type { AdPlacement } from '../constants/adPacing';
@@ -215,7 +215,13 @@ export function noteNavigation(routeName: string): void {
   });
   counters = next;
   // ads layer still enforces the global floor, the foreground check and remove-ads.
-  if (show) maybeShowInterstitial(show);
+  // This runs inside onStateChange — the START of the native transition. On iOS
+  // the interstitial rides the topmost presented controller, and a present asked
+  // mid-transition is refused by UIKit (ERROR after show, the ad spent), so the
+  // two navigation placements take the same 500 ms settle every other
+  // transition-bound placement takes (`showInterstitialAfterNavigation`;
+  // immediate on Android, whose interstitial is its own Activity). 2026-09-28.
+  if (show) showInterstitialAfterNavigation(show);
 }
 
 /**

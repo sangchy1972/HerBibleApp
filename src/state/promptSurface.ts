@@ -47,13 +47,38 @@ let launchUp = true;
 const subs = new Set<() => void>();
 const notify = () => subs.forEach(fn => { try { fn(); } catch { /* never propagate */ } });
 
+// A NEW grant also waits out the screen transition that brought her here.
+// onStateChange fires when the navigation state commits — the START of the
+// native transition, not its end. On iOS every `presentation: 'fullScreenModal'`
+// route is a presented view controller, and an RN <Modal> asked to present
+// while that controller is still being dismissed is REFUSED by UIKit ("while a
+// presentation or dismissal is in progress"); RN marks it presented anyway and
+// never retries, so the prompt is invisible and the slot it holds blocks every
+// later one (review 2026-09-28: the badge unlock, the rate prompt and the two
+// photo cards all present in the tick the prayer flow starts sliding away).
+// The same beat keeps a prompt off the transition frame on Android. The longest
+// stack animation is 380 ms (RootNavigator); 500 ms matches the ads' iOS
+// presenter settle (`ads.navSettleDelayMs`). The timer re-notifies, so the
+// coordinator re-arbitrates the moment the beat is over.
+export const ROUTE_SETTLE_MS = 500;
+let routeChangedAt = 0;
+let settleTimer: ReturnType<typeof setTimeout> | null = null;
+
 /** Fed from App.tsx's navigation-state listener with the DEEPEST active route.
  *  MUST also be called from onReady — React Navigation skips onStateChange on
  *  the first mount, and until this lands nothing can be granted at all. */
 export function setPromptRoute(name: string | null): void {
   if (name === route) return;
   route = name;
+  routeChangedAt = Date.now();
+  if (settleTimer) clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => { settleTimer = null; notify(); }, ROUTE_SETTLE_MS);
   notify();
+}
+
+/** The last route change is at least ROUTE_SETTLE_MS behind us. */
+export function routeSettled(): boolean {
+  return Date.now() - routeChangedAt >= ROUTE_SETTLE_MS;
 }
 
 /** Called by App.tsx while the launch overlay owns the screen. */
@@ -107,7 +132,7 @@ export function promptSurfaceQuiet(): boolean {
   // resumeSplashUp is set SYNCHRONOUSLY in ResumeRitualHost's 'active'
   // handler — before the coordinator's same-tick arbitration can grant
   // streakDaily under a splash that hasn't mounted yet (swarm v1.5.0).
-  return !isInterstitialVisible() && sheetDepth === 0 && !launchUp && !resumeSplashUp;
+  return !isInterstitialVisible() && sheetDepth === 0 && !launchUp && !resumeSplashUp && routeSettled();
 }
 
 /**
@@ -127,7 +152,9 @@ export function promptSurfaceSafe(alsoOn?: readonly string[]): boolean {
 }
 
 export function __resetPromptSurfaceForTest(): void {
-  route = null; sheetDepth = 0; launchUp = true; nudgeUp = false; notify();
+  route = null; sheetDepth = 0; launchUp = true; nudgeUp = false; routeChangedAt = 0;
+  if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
+  notify();
 }
 
 /** Bracket an in-screen sheet so no root-mounted nudge lands on top of it.

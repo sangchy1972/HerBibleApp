@@ -146,7 +146,7 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
               style={[styles.label, { color: isActive ? ROSE : TXTSUB, fontWeight: isActive ? '700' : '500' }]}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.8}
+              minimumFontScale={1}
             >
               {label}
             </Text>
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
-    fontSize: 11,                          // +10 % per user (was 10)
+    fontSize: 12, // +10 % per user (was 10) → 12: the app-wide floor (owner 2026-09-29)
     letterSpacing: 0.3,
     // Fill the cell width + shrink-to-fit on one line so long translations
     // (es "Oración" / pt "Oração" / de "Profil") never wrap or overflow —

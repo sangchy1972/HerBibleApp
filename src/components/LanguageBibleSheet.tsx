@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   pickerNameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   pickerName: { flexShrink: 1, fontSize: 18, fontWeight: '600', color: TXT },
   modernChip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 9, backgroundColor: `${ROSE}14` },
-  modernChipText: { fontSize: 11.5, fontWeight: '700', color: ROSE, letterSpacing: 0.4 },
+  modernChipText: { fontSize: 12, fontWeight: '700', color: ROSE, letterSpacing: 0.4 },
   pickerEdition: { fontSize: 14, color: TXTSUB, lineHeight: 19 },
   pickerProgress: { fontSize: 13, color: ROSE, fontWeight: '600', marginTop: 5 },
   pickerComplete: { fontSize: 13, color: GREEN_DONE, fontWeight: '600', marginTop: 5 },

@@ -1788,7 +1788,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   actionLabel: {
-    fontSize: 11.17,                                                             // another +10 % (9.23→10.15→11.17) per user; icons unchanged
+    fontSize: 12, // 9.23→10.15→11.17 (+10 % twice per user) → 12: the app-wide floor (owner 2026-09-29); icons unchanged
     fontWeight: '700',                                                           // bolder per user (was 500)
     letterSpacing: 0.3,
   },

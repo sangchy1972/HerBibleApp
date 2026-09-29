@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   // share these two styles. That is the right outcome: they are the same row.
   rowTitle: { fontSize: 17, fontWeight: '600', color: TXT, fontFamily: FONTS.latoBold, letterSpacing: 0.5, lineHeight: 22.5 },
   rowMeta: { fontSize: 14, color: TXTSUB, fontFamily: FONTS.lato, letterSpacing: 0.5, marginTop: 4 },
-  ringText: { fontSize: 11.5, fontWeight: '700', color: TXT, fontFamily: FONTS.latoBold, letterSpacing: 0.4 },
+  ringText: { fontSize: 12, fontWeight: '700', color: TXT, fontFamily: FONTS.latoBold, letterSpacing: 0.4 },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6, marginBottom: 2 },
   dividerLabel: { fontSize: 12, fontWeight: '600', color: ROSE, fontFamily: FONTS.latoBold, letterSpacing: 1.1 },
   dividerLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(30,27,46,0.14)' },

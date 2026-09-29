@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   iconDiscOn: { backgroundColor: ROSE },
-  iconLabel: { color: 'rgba(255,255,255,0.6)', fontFamily: FONTS.lato, fontSize: 11 },
+  iconLabel: { color: 'rgba(255,255,255,0.6)', fontFamily: FONTS.lato, fontSize: 12 },
   toast: {
     position: 'absolute', left: 40, right: 40, bottom: 90,
     backgroundColor: 'rgba(0,0,0,0.78)', borderRadius: 14,

@@ -2054,7 +2054,7 @@ const styles = StyleSheet.create({
   },
   pageCount: {
     marginTop: 12,
-    fontSize: 10.5,
+    fontSize: 12,
     letterSpacing: 1.4,
     fontWeight: '600',
     color: 'rgba(255,255,255,0.7)',

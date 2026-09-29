@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
     width: 42, height: 42, borderRadius: 21,                                       // 44 → 42 — 5 buttons in the row need tighter glyphs to fit "Download" + "Instagram" on small phones without truncation
     alignItems: 'center', justifyContent: 'center',
   },
-  appLabel: { fontSize: 11.5, fontWeight: '600', color: TXT },                     // 12.5 → 11.5 — keeps every label single-line in a 5-button row
+  appLabel: { fontSize: 12, fontWeight: '600', color: TXT }, // 12.5 → 11.5 (single-line labels in a 5-button row) → 12: the app-wide floor (owner 2026-09-29)
   // Mounted but completely off-screen — kept in the tree so view-shot can capture them.
   offscreen: { position: 'absolute', left: -10000, top: -10000, opacity: 0 },
 

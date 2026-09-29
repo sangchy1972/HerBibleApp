@@ -1138,7 +1138,7 @@ const styles = StyleSheet.create({
     position: 'absolute', top: -9, right: 14,
     paddingHorizontal: 10, paddingVertical: 3, borderRadius: 9,
   },
-  payBadgeText: { fontSize: 11.5, fontWeight: '700', color: '#FFFFFF', fontFamily: FONTS.latoBold, letterSpacing: 0.4 },
+  payBadgeText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF', fontFamily: FONTS.latoBold, letterSpacing: 0.4 },
   payLinksRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12 },
   payLink: { fontSize: 12.5, color: TXTSUB, fontFamily: FONTS.lato, letterSpacing: 0.4, textDecorationLine: 'underline' },
   payLinkDot: { color: TXTSUB, fontSize: 12.5 },

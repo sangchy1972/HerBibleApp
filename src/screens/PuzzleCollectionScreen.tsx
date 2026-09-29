@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.latoBold, fontSize: 12.5, color: TXT,
     marginTop: 7, letterSpacing: 0.2,
   },
-  thumbArtist: { fontFamily: FONTS.lato, fontSize: 11.5, color: TXTSUB, marginTop: 2 },
+  thumbArtist: { fontFamily: FONTS.lato, fontSize: 12, color: TXTSUB, marginTop: 2 },
 
   detail: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.88)', alignItems: 'center', justifyContent: 'center' },
   detailTitle: {
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.13)',
     alignItems: 'center', justifyContent: 'center',
   },
-  iconLabel: { color: 'rgba(255,255,255,0.6)', fontFamily: FONTS.lato, fontSize: 11 },
+  iconLabel: { color: 'rgba(255,255,255,0.6)', fontFamily: FONTS.lato, fontSize: 12 },
   toast: {
     position: 'absolute', left: 40, right: 40, bottom: 80,
     backgroundColor: 'rgba(0,0,0,0.78)', borderRadius: 14,

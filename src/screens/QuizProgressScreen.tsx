@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
   stat: { flex: 1, backgroundColor: INK_06, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 10 },
   statValue: { fontFamily: FONTS.loraBold, fontWeight: '600', fontSize: 24, color: TXT },
   statLabel: { fontFamily: FONTS.lato, fontSize: 12.5, color: TXTSUB, marginTop: 4, lineHeight: 17 },
-  statSub: { fontFamily: FONTS.lato, fontSize: 11, color: TXTSUB, marginTop: 2, opacity: 0.8 },
+  statSub: { fontFamily: FONTS.lato, fontSize: 12, color: TXTSUB, marginTop: 2, opacity: 0.8 },
 
   line: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 9 },
   lineText: { flex: 1, fontFamily: FONTS.lato, fontSize: 14, color: TXT, letterSpacing: 0.2 },

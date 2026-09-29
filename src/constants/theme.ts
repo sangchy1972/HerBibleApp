@@ -40,6 +40,12 @@ export const GOLD = '#F0B640';
 // next to these.)
 export const SCREEN_BG = '#F9F7F7';   // was #F2F2F2 — warmer near-white (owner 2026-08-21)
 export const P = 17; // horizontal padding
+// The app-wide type floor (owner 2026-09-29): no `fontSize` below this, in a
+// stylesheet, inline or in scaleFont(); an `adjustsFontSizeToFit` text keeps
+// `fontSize × minimumFontScale ≥ MIN_FONT_SIZE`. Android design value — iOS
+// is ×1.05 on top (utils/iosTypeScale). `__tests__/typeFloor.test.ts` scans
+// src and fails on a smaller size.
+export const MIN_FONT_SIZE = 12;
 // Canonical corner radius for solid-accent CTA buttons (matches the Prayer
 // home's "Start Morning Prayer" button). Every rose primary button uses this
 // so the app reads as one system; heights may still vary per context.

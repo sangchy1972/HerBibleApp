@@ -868,7 +868,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4.4,                                                       // +10 % more (was 4)
   },
   featuredTagText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     fontFamily: FONTS.latoBold,
     color: '#fff',

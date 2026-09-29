@@ -66,6 +66,16 @@ same repo. Touch only the files you are changing. Commits auto-sync to GitHub; a
   deliberately do **not** bundle Noto Sans CJK (≈40 MB per weight).
 - **`FONTS.loraBold` must always pair with `fontWeight: '600'`.** With `'700'` Android
   drops Lora and falls back to system sans. This has regressed more than once.
+- **Type floor: no `fontSize` below `MIN_FONT_SIZE` (12, `theme.ts`) — owner
+  2026-09-29.** Stylesheet, inline and `scaleFont()` alike (Android design value;
+  iOS adds its ×1.05). The 26 sites that sat at 10–11.5 (badge NEW/×n tags, the
+  weekday letters, tab labels, icon captions, chip and stat labels, the prayer
+  flow's page counter) were raised together. A text with `adjustsFontSizeToFit`
+  keeps `fontSize × minimumFontScale ≥ 12` — the tab bar no longer shrinks at
+  all (`minimumFontScale={1}`; every tab label fits at 12 in all seven
+  languages), the Bible drawer pills and book names shrink to 0.8, the
+  remove-ads button to 0.86. `__tests__/typeFloor.test.ts` scans `src` and fails
+  on a smaller size — lower the number there only with the owner.
 - `serifVariation(size, weight)` for Source Serif 4 — opsz tracks ~70 % of the
   rendered size. Use it anywhere the font size is user-adjustable.
 - Owner-specified type sizes are usually **percentage deltas off a previous value**

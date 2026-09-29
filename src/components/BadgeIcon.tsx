@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     minWidth: 24,
     alignItems: 'center',
   },
-  countText: { color: '#fff', fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
+  countText: { color: '#fff', fontSize: 12, fontWeight: '800', letterSpacing: 0.3 },
   // Solid green pill, white text. Radius is half the height so the ends are
   // true semicircles at any font scale — a fixed radius would square off the
   // caps once accessibility text grew the pill.
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   },
   newText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.6,
   },

@@ -87,10 +87,10 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   label: {
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 1,
     textTransform: 'uppercase',
-    lineHeight: 12,
+    lineHeight: 14,
   },
   circle: {
     width: SZ,

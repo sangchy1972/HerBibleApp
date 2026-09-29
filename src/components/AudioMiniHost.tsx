@@ -294,5 +294,5 @@ const styles = StyleSheet.create({
   closeBtn: { width: 34, height: SIZE, alignItems: 'center', justifyContent: 'center' },
   labelBtn: { flex: 1, minWidth: 0, justifyContent: 'center' },
   label: { fontFamily: FONTS.latoBold, fontWeight: '700', fontSize: 13.5, color: '#FFFFFF' },
-  sub: { fontFamily: FONTS.lato, fontSize: 11, color: 'rgba(255,255,255,0.8)', marginTop: 1 },
+  sub: { fontFamily: FONTS.lato, fontSize: 12, color: 'rgba(255,255,255,0.8)', marginTop: 1 },
 });

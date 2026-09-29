@@ -637,7 +637,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
                 style={styles.removeAdsBtnText}
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                minimumFontScale={0.7}
+                minimumFontScale={0.86}
                 maxFontSizeMultiplier={1.3}
               >
                 {t('profile.removeAds.title')}

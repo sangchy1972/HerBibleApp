@@ -976,7 +976,7 @@ const styles = StyleSheet.create({
   actionRow: { flexDirection: 'row', justifyContent: 'space-between' },
   actionBtn: { alignItems: 'center', gap: 3, paddingHorizontal: 6, paddingVertical: 4, minWidth: 56 },
   actionIcon: { height: 22, alignItems: 'center', justifyContent: 'center' },
-  actionLabel: { fontSize: 11, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.4, fontWeight: '500' },
+  actionLabel: { fontSize: 12, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.4, fontWeight: '500' },
 
   // Bottom bar
   bottomBar: {

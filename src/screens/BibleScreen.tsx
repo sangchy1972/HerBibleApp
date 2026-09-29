@@ -200,7 +200,7 @@ function BookDrawer({ onClose, books, currentSlug, currentChapter, onPick }: {
               style={[styles.drawerPillText, otTextStyle]}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.7}
+              minimumFontScale={0.8}
             >
               {t('bibleReader.ot.withCount', { n: otBooks.length })}
             </Animated.Text>
@@ -214,7 +214,7 @@ function BookDrawer({ onClose, books, currentSlug, currentChapter, onPick }: {
               style={[styles.drawerPillText, ntTextStyle]}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.7}
+              minimumFontScale={0.8}
             >
               {t('bibleReader.nt.withCount', { n: ntBooks.length })}
             </Animated.Text>
@@ -245,7 +245,7 @@ function BookDrawer({ onClose, books, currentSlug, currentChapter, onPick }: {
                           style={[styles.bookName, isCurrent && { color: '#fff', fontWeight: '700' }]}
                           numberOfLines={1}
                           adjustsFontSizeToFit
-                          minimumFontScale={0.7}
+                          minimumFontScale={0.8}
                         >{b.name}</Text>
                       </TouchableOpacity>
                     );

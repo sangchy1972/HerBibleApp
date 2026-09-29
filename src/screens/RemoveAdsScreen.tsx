@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
     backgroundColor: ROSE,
     paddingHorizontal: 10, paddingVertical: 3, borderRadius: 10,
   },
-  badgeBestText: { fontSize: 11, color: '#FFFFFF', fontWeight: '700', letterSpacing: 0.4 },
+  badgeBestText: { fontSize: 12, color: '#FFFFFF', fontWeight: '700', letterSpacing: 0.4 },
 
   disclaimer: { fontSize: 12, lineHeight: 18, color: TXTSUB, textAlign: 'center', paddingHorizontal: 8 },
 

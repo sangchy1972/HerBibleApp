@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   iconDiscOn: { backgroundColor: ROSE },
-  iconLabel: { color: 'rgba(255,255,255,0.6)', fontFamily: FONTS.lato, fontSize: 11 },
+  iconLabel: { color: 'rgba(255,255,255,0.6)', fontFamily: FONTS.lato, fontSize: 12 },
   saved: {
     color: 'rgba(255,255,255,0.55)', fontFamily: FONTS.lato, fontSize: 12,
     textAlign: 'center', marginBottom: 12, letterSpacing: 0.2,

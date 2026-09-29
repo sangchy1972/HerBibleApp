@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   idPos: { fontSize: 13, color: TXTSUB, fontFamily: FONTS.lato, letterSpacing: 0.4, marginTop: 2 },
   line: { marginBottom: 8 },
   block: { marginTop: 12 },
-  label: { fontSize: 11.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase', color: TXTSUB, marginBottom: 4 },
+  label: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase', color: TXTSUB, marginBottom: 4 },
   value: { fontSize: 14.5, lineHeight: 21, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.2 },
   valueDim: { color: TXTSUB },
   gloss: { fontSize: 17, lineHeight: 24, color: TXT, fontFamily: FONTS.loraBold, fontWeight: '600', marginBottom: 2 },

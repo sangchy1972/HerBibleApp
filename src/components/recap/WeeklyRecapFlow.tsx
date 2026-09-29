@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   dayDot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   dayDotOn: { backgroundColor: ROSE },
   dayDotOff: { backgroundColor: INK_10 },
-  dayLabel: { fontSize: 11, color: TXTSUB, fontFamily: FONTS.lato },
+  dayLabel: { fontSize: 12, color: TXTSUB, fontFamily: FONTS.lato },
   dayLabelOn: { color: TXT, fontFamily: FONTS.latoBold },
   personaShot: { borderRadius: CARD_RADIUS + 4, overflow: 'hidden' },
   personaShotBg: { width: '100%' },

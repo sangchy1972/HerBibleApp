@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', marginBottom: 20 },
   stat: { flex: 1 },
   statNum: { fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT, fontSize: 30 },
-  statLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1, color: TXTSUB, textTransform: 'uppercase', marginTop: 2 },
+  statLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 1, color: TXTSUB, textTransform: 'uppercase', marginTop: 2 },
 
   legend: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 20 },
   legendBar: { width: 54, height: 10, borderRadius: 5 },
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
   miniCell: { width: '31.5%', marginBottom: 14 },
   miniCard: { borderRadius: 20, padding: 8, backgroundColor: 'rgba(30,27,46,0.03)' },
   miniCardOn: { backgroundColor: '#FFFFFF', },
-  miniLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 0.6, color: TXTSUB, marginBottom: 6 },
+  miniLabel: { fontSize: 12, fontWeight: '800', letterSpacing: 0.6, color: TXTSUB, marginBottom: 6 },
   miniLabelOn: { color: ROSE },
   mini: {},
   miniRow: { flexDirection: 'row', marginBottom: 2 },

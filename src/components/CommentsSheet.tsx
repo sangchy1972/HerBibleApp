@@ -171,5 +171,5 @@ const styles = StyleSheet.create({
   ago: { fontSize: 12, color: TXTSUB, flexShrink: 0 },
   text: { fontSize: 15, lineHeight: 21, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.4 },
   likeCol: { alignItems: 'center', gap: 2, paddingTop: 2 },
-  likeCount: { fontSize: 11, color: TXTSUB },
+  likeCount: { fontSize: 12, color: TXTSUB },
 });

@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   },
   headerBtn: { width: 40, height: 40, alignItems: 'flex-start', justifyContent: 'center' },
   headerSubtitle: {
-    fontSize: 11, fontWeight: '800', color: ROSE, letterSpacing: 1.6,
+    fontSize: 12, fontWeight: '800', color: ROSE, letterSpacing: 1.6,
   },
   headerTitle: { fontSize: 17, fontWeight: '700', color: TXT, marginTop: 2 },
   divider: { height: 1, backgroundColor: 'rgba(30,27,46,0.08)' },

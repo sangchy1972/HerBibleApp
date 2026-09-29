@@ -720,6 +720,44 @@ killers are in-app, and each now has a rule:
 - Android is untouched by all three: its interstitial is an Activity of its
   own.
 
+### The app's own sound steps aside for an ad (2026-09-29)
+Owner: "ios 这边广告经常有播放到一半然后就卡住" and "音频正在阅读的时候，广告
+好像默认是静音播放的". Neither is the Meta adapter — it is `enabled: false` in
+`plugins/withAdMobMediation.js`; only Liftoff is live. Both come from iOS
+having ONE `AVAudioSession` per process, shared by our expo-audio players and
+the ad's own video player:
+- **The freeze.** expo-audio deactivates the session (`setActive(false)`)
+  100 ms after ANY pause or clip end of ours once no player of ours is still
+  playing (`AudioModule.swift` `deactivateSession`), and every mode write is a
+  `setCategory` + `setActive(true)`. With the narration or the prayer music
+  left running under the ad (an in-process ad changes no AppState, so the
+  AppState pauses never fired), the next chapter end, clip end, mode flip or
+  pause reconfigured or deactivated the session the ad's video was playing on,
+  and that video stalled mid-play. Fix: `services/adAudio.ts` — every screen
+  that owns a player registers a pause/resume pair (`useAdAudioPause`:
+  BibleScreen narration, PrayerFlow music + narration, GospelPsalmReader
+  music); the shared visible flag (`interstitialVisibility`) pauses them all
+  when it rises and resumes only those that were playing when it drops (the
+  45 s stuck watchdog counts as a drop). `audioSession.ts` defers any mode
+  write that arrives while an ad is up to the CLOSED flip and resolves the
+  caller after it. Both platforms — on Android the narration used to keep
+  reading under the ad's Activity too.
+- **The mute.** The Google Mobile Ads SDK manages the session during its video
+  (`GADAudioVideoManager`): it keeps our category to put back
+  (`_savedAudioSessionCategory`), sets `Ambient` while its videos are muted and
+  `SoloAmbient` once one is unmuted. Both of those categories obey the
+  ring/silent switch; our narration runs under `Playback` (`playsInSilentMode`),
+  which ignores it. So on a phone switched to silent she hears the chapter and
+  the ad plays silent — the SDK's rule, not a bug of ours (it also reads
+  `isOtherAudioPlaying`, the other-app case). The only way to make ads audible
+  on a silent phone is `audioSessionIsApplicationManaged = YES`, a native call
+  RNGMA does not expose; NOT done — an ad sounding through the silent switch is
+  the kind of thing that earns one-star reviews. Owner's call if he wants it.
+- Rules: a new player registers with `useAdAudioPause`; nobody writes the
+  audio mode except through `audioSession.ts`; a resume path re-asserts the
+  screen's mode (MIX / narration) before `play()`, because the ad's video ran
+  under the SDK's category.
+
 ### A present refused after show() is an ERROR, not a CLOSED (2026-09-28)
 The bridge resolves `show()` right after `presentFromRootViewController:` — before
 the SDK decides. A refusal (UIKit while a fullScreenModal is still being dismissed;
@@ -1577,7 +1615,8 @@ Notes. Removing the key would mute the audio Bible at screen-lock.
 `screens/BibleScreen.tsx` (session start + lock-screen assert),
 `state/AudioMiniContext.tsx` (`stopNarration`), `components/AudioMiniHost.tsx`
 (pill X), `screens/PrayerFlow.tsx` and `screens/GospelPsalmReader.tsx` (session
-end on entry).
+end on entry). `services/adAudio.ts` pauses every registered player for an
+interstitial and resumes it after (§5, 2026-09-29).
 
 - **Two global modes, nobody hand-rolls options** (expo-audio's mode is sticky
   and a partial set REPLACES it — the inline PrayerFlow call once silently
@@ -3739,6 +3778,7 @@ reading" row finally uses `prayer.continueReading.line`.
 | The self-chosen profile photo kept going blank at the next launch: the override stored the picker's ABSOLUTE cache path (`Library/Caches/…/ImagePicker/x.jpg`), which iOS purges under storage pressure and which every update / reinstall invalidates (the container UUID changes) — and a `<Image>` whose file is gone renders an empty circle (owner 2026-09-24) | Never persist an absolute sandbox path. `services/avatarStore` copies the pick into `Documents/avatar/`, stores only the FILE NAME, rebuilds the URI from `Paths.document` at read time, validates/migrates on every launch, and `components/shared/AvatarImage` falls back to the initials on load error. The key is `localOnly` in the cloud merge — a file name means nothing on another device |
 | Clock times on Android rendered in UTC (the mood card said 4:14 PM for a 09:14 check-in): the FormatJS DateTimeFormat polyfill defaults to UTC and also replaces `Date#toLocaleTimeString`; the date screens had only hidden it with noon anchors (review 2026-09-24) | `i18n/nativeTimeZone` reads the device zone (expo-localization, then native Intl) BEFORE the polyfill import and `intlPolyfill` calls `__setDefaultTimeZone` with it. Any new locale formatting of a TIME must go through the polyfilled Intl, never hand-built from UTC fields |
 | 1.7.3 vc51 crashed on every launch (Play pre-launch report, 2026-09-29): `OverlayCardsPackage.createReactNativeHostHandlers` read `context.applicationContext` — Expo constructs the handlers inside `MainApplication.<init>`, before `attachBaseContext`, so the Application had no base context yet | Anything that runs during Application construction stores the Context and touches nothing until a callback. Native code on the process-start path gets a device receipt (local release build, launch, logcat) BEFORE a store build |
+| iOS interstitial videos froze halfway and "played muted" while the chapter narration ran under them (owner 2026-09-29): one `AVAudioSession` per process — expo-audio deactivates it 100 ms after any pause/clip end of ours and rewrites it on every mode write, under the ad's own player; the SDK's Ambient/SoloAmbient categories obey the silent switch our Playback session ignores | The app's own sound steps aside for an ad: every player registers `useAdAudioPause` (`services/adAudio`), `audioSession.ts` defers mode writes to the CLOSED flip. It was never the Meta adapter — it is disabled. §5 |
 
 Longer-standing patterns (CDN/slug curl-verify, layout container traces, shared-value
 reset at OPEN, real-data audits, audit-before-fix, never touching the owner's tree,

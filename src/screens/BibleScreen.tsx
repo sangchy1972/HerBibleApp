@@ -44,6 +44,7 @@ import {
 import BibleAudioPlayer from '../components/BibleAudioPlayer';
 import { useAudioMini } from '../state/AudioMiniContext';
 import { applyNarrationAudioMode } from '../services/audioSession';
+import { useAdAudioPause } from '../services/adAudio';
 import { logEvent } from '../services/firebase';
 import { BEDTIME_SLEEP_MIN } from '../services/bedtimePsalm';
 import { setNarrationPlaying, setNarrationAdvancing, narrationStopGen } from '../services/narrationState';
@@ -1786,6 +1787,23 @@ export default function BibleScreen() {
     const tm = setTimeout(fireSleep, Math.max(0, sleep.until - Date.now()));
     return () => clearTimeout(tm);
   }, [sleep, fireSleep]);
+  // An interstitial pauses the narration and resumes it after (services/adAudio,
+  // 2026-09-29). The ad's video plays on the same iOS audio session as this
+  // player; with the narration left running under it, the next chapter end or
+  // her next pause DEACTIVATED that session (expo-audio does so on every
+  // pause/complete when no player of ours is playing) and the ad's video froze
+  // mid-play. Only a playing narration is paused, and only that one resumes;
+  // the playing-flip effect above then re-asserts the narration mode, since
+  // the SDK leaves the category where its video put it.
+  useAdAudioPause(
+    () => {
+      let was = false;
+      try { was = audioPlayer.playing; } catch { /* released */ }
+      if (was) { try { audioPlayer.pause(); } catch { /* released */ } }
+      return was;
+    },
+    () => { try { audioPlayer.play(); } catch { /* released */ } },
+  );
   const onAudioTick = useCallback(() => {
     if (sleepDeadlinePassed(sleepRef.current?.until ?? null, Date.now())) fireSleep();
   }, [fireSleep]);

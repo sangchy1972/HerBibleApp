@@ -1,4 +1,5 @@
 import { setAudioModeAsync } from 'expo-audio';
+import { isInterstitialVisible, onInterstitialVisibility } from './interstitialVisibility';
 
 // The app's TWO audio-session modes. expo-audio's mode is global and sticky —
 // a partial setAudioModeAsync REPLACES the whole mode (unlisted fields fall
@@ -23,18 +24,38 @@ import { setAudioModeAsync } from 'expo-audio';
 // request early-returns under MIX, so a mode flip after playback has begun
 // must be followed by a compensating play() — and that play() must not run
 // until the mode write has actually landed, or it still sees MIX.
+//
+// NEVER WHILE AN AD IS UP (2026-09-29). On iOS a mode write is a
+// setCategory + setActive(true) on the one AVAudioSession the process has,
+// and the Google Mobile Ads SDK is managing that same session while its video
+// plays — rewriting it under the ad is what stalled the ad's player mid-play.
+// A write that arrives during an interstitial waits for the CLOSED flip and
+// lands then; the promise the caller sequences on resolves after that, so the
+// compensating play() also lands after the ad (services/adAudio has already
+// resumed what the ad paused by then).
+function whenNoAdIsUp(write: () => Promise<void>): Promise<void> {
+  if (!isInterstitialVisible()) return write();
+  return new Promise<void>((resolve) => {
+    const off = onInterstitialVisibility((up) => {
+      if (up) return;
+      off();
+      write().then(resolve, () => resolve());
+    });
+  });
+}
+
 export function applyMixAudioMode(): Promise<void> {
-  return setAudioModeAsync({
+  return whenNoAdIsUp(() => setAudioModeAsync({
     playsInSilentMode: true,
     interruptionMode: 'mixWithOthers',
     shouldPlayInBackground: true,
-  }).catch(() => {});
+  }).catch(() => {}));
 }
 
 export function applyNarrationAudioMode(): Promise<void> {
-  return setAudioModeAsync({
+  return whenNoAdIsUp(() => setAudioModeAsync({
     playsInSilentMode: true,
     interruptionMode: 'doNotMix',
     shouldPlayInBackground: true,
-  }).catch(() => {});
+  }).catch(() => {}));
 }

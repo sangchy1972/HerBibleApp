@@ -26,6 +26,8 @@ import { showInterstitialAfterNavigation } from '../services/ads';
 import type { RootStackScreenProps } from '../navigation/types';
 import { GOSPELS_PSALMS_PLAN, type PsalmRef, type GPlanDay } from '../constants/gospelsPsalmsPlan';
 import { tallyRender } from '../services/renderStorm';
+import { useAdAudioPause } from '../services/adAudio';
+import { applyMixAudioMode } from '../services/audioSession';
 
 // Gospel & Psalm reader. Morning shows a Gospel chapter + a Psalm; Evening
 // shows the Psalm alone. Layout mirrors the daily-verse reading screen the
@@ -115,6 +117,11 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
     });
     return () => sub.remove();
   }, [player, musicOn, audioSource]);
+  // And for an interstitial, which on iOS changes no AppState (services/adAudio).
+  useAdAudioPause(
+    () => { let was = false; try { was = player.playing; } catch {} try { player.pause(); } catch {} return was; },
+    () => { applyMixAudioMode().then(() => { try { if (musicOn && audioSource) player.play(); } catch {} }); },
+  );
 
   // Fetch the day's scripture. Morning = gospel chapter + morning psalm;
   // evening = evening psalm only. Verse text comes from the corpus CDN

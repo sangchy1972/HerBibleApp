@@ -28,6 +28,7 @@ import { usePrayer } from '../state/PrayerContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { useAudioMini } from '../state/AudioMiniContext';
 import { applyMixAudioMode } from '../services/audioSession';
+import { useAdAudioPause } from '../services/adAudio';
 import { useNotes } from '../state/NotesContext';
 import { useNotifications } from '../state/NotificationsContext';
 import { useSetReminderTime } from '../state/SetReminderTimeContext';
@@ -742,6 +743,28 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     });
     return () => sub.remove();
   }, [audioPlayer, readPlayer, musicOn, listenOn, audioSource, readUris]);
+
+  // The same pause/resume for an interstitial (services/adAudio, 2026-09-29):
+  // on iOS the ad is presented in-process and AppState never changes, so the
+  // music and the narration used to keep playing under it — and the audio
+  // session they kept touching is the one the ad's video was playing on.
+  useAdAudioPause(
+    () => {
+      let was = false;
+      try { was = audioPlayer.playing || readPlayer.playing; } catch {}
+      try { audioPlayer.pause(); } catch {}
+      try { readPlayer.pause(); } catch {}
+      return was;
+    },
+    () => {
+      // MIX first: the SDK leaves the session's category where its video put
+      // it (Ambient / SoloAmbient — both follow the ringer switch).
+      applyMixAudioMode().then(() => {
+        try { if (!endedRef.current && musicOn && audioSource) audioPlayer.play(); } catch {}
+        try { if (!endedRef.current && listenOn && readUris) readPlayer.play(); } catch {}
+      });
+    },
+  );
 
   // Hard stop on unmount / exit. expo-audio's useAudioPlayer does NOT reliably
   // stop a LOOPING player when the component unmounts, so leaving the flow

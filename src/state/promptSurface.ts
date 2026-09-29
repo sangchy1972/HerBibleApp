@@ -123,6 +123,18 @@ export function nudgeActive(): boolean { return nudgeUp; }
 export function pushSheet(): void { sheetDepth += 1; notify(); }
 export function popSheet(): void { sheetDepth = Math.max(0, sheetDepth - 1); notify(); }
 
+/** A sheet / RN Modal is open (registered through useSheetSurface). Read by
+ *  the ads layer on iOS: an interstitial presented from a Modal's view
+ *  controller is dismissed together with that Modal (2026-09-29). */
+export function sheetOpen(): boolean { return sheetDepth > 0; }
+
+/** Plain subscription to every surface change (route, sheet depth, launch
+ *  overlay, resume splash) for non-React callers. Returns the unsubscribe. */
+export function onPromptSurfaceChange(fn: () => void): () => void {
+  subs.add(fn);
+  return () => { subs.delete(fn); };
+}
+
 /**
  * The half that applies to EVERY prompt on EVERY screen: no fullscreen ad, no
  * in-screen sheet, no launch overlay. Nothing may opt out of these — each one is

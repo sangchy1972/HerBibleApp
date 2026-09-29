@@ -17,6 +17,7 @@ import { useAchievements } from '../state/AchievementsContext';
 import { useNudgeCoordinator } from '../state/NudgeCoordinatorContext';
 import { NUDGE_PRIORITY } from '../state/nudgePriority';
 import { useTranslation } from '../state/TranslationsContext';
+import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import { ROSE, TXT, FONTS, BTN_RADIUS } from '../constants/theme';
@@ -167,6 +168,11 @@ export default function AchievementUnlockSheet() {
   // ── Share / save (mirrors ShareVerseSheet) ────────────────────────────────
   const shotRef = useRef<ViewShot | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  // The share actions are a second RN Modal, and one that closes ITSELF when
+  // the OS share sheet returns (a trip to WhatsApp and back is a hot start):
+  // registered as a sheet so an iOS interstitial waits for it instead of
+  // presenting from its controller and dying with it (ads.ts, 2026-09-29).
+  useSheetSurface(shareOpen);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

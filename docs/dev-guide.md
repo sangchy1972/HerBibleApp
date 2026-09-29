@@ -686,6 +686,40 @@ paths' own `lastShownAt` variables stay private — **if you add a fourth show p
 `noteInterstitialShown()` there too**, or every trigger gated on the clock will believe no
 ad has ever shown and fire on the spot.
 
+### iOS presenter rules — why an ad "dies before it finishes" (2026-09-29)
+The bridge presents from the TOPMOST presented view controller
+(`RNGoogleMobileAdsCommon.currentViewController`, skipping one that is being
+dismissed), and the ad lives exactly as long as that controller. Owner: "我经常
+看到广告没有播放完就被杀死了". Config was re-checked and is right (`iosAppId`
+in app.json → `GADApplicationIdentifier`, 19 `SKAdNetworkItems`, the ATT
+string, `GADDelayAppMeasurementInit` false, ATT before `initAds`). The
+killers are in-app, and each now has a rule:
+- **A `fullScreenModal` route dismissed under the ad.** Every placement that
+  fires on a transition presents through `showInterstitialAfterNavigation`,
+  which now waits for the JS thread to drain (`InteractionManager.
+  runAfterInteractions`) and THEN 500 ms: the old fixed delay started at the
+  call, but the native dismissal only starts once React commits, and a slow
+  home re-render under a `popToTop` pushed that past 500 ms — the ad presented
+  from the screen still about to go and went with it.
+- **An RN `<Modal>` closed under the ad.** A Modal is a presented controller
+  too, and some close THEMSELVES: the share sheet when the OS share sheet
+  returns (a trip to WhatsApp and back is a hot start, so `app_open` presented
+  over the share Modal 600 ms earlier and died when it closed), the unlock
+  screen's share sub-modal, any sheet a flow closes on its own. `maybeShow
+  Interstitial` on iOS now refuses while `promptSurface.sheetOpen()` and parks
+  the opportunity, re-running it the moment the sheet closes inside
+  `SHEET_DEFER_MS` (8 s), dropped after — a natural break she walked away from
+  must not fire minutes later (`presenterBlockedBySheet`, tested). Every
+  sheet/Modal must therefore register `useSheetSurface` (the §4 rule now
+  protects ads as well as prompts); the unlock screen's share sub-modal does
+  since this entry.
+- **Things that unmount the navigator** dismiss every presented screen and
+  any ad on it: the `treeEpoch` remount (cloud restore, JS-fatal recovery) and
+  the notifications-off evening tab swap. Both run at moments no ad is asked
+  for; do not add an ad opportunity near either.
+- Android is untouched by all three: its interstitial is an Activity of its
+  own.
+
 ### A present refused after show() is an ERROR, not a CLOSED (2026-09-28)
 The bridge resolves `show()` right after `presentFromRootViewController:` — before
 the SDK decides. A refusal (UIKit while a fullScreenModal is still being dismissed;

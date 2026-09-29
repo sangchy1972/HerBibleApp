@@ -45,7 +45,8 @@
 // unit IDs are unchanged, and the UMP API is identical — so the port, when it
 // happens, is about the SDK surface, not the ad business config.
 
-import { Platform, AppState } from 'react-native';
+import { Platform, AppState, InteractionManager } from 'react-native';
+import { sheetOpen, onPromptSurfaceChange } from '../state/promptSurface';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, setUserProps } from './firebase';
 import { ensureAttRequested } from './att';
@@ -704,7 +705,48 @@ export function navSettleDelayMs(os: string = Platform.OS): number {
 export function showInterstitialAfterNavigation(placement: AdPlacement = 'unknown', opts?: { waitForFillMs?: number }): void {
   const delay = navSettleDelayMs();
   if (delay === 0) { maybeShowInterstitial(placement, opts); return; }
-  setTimeout(() => { try { maybeShowInterstitial(placement, opts); } catch { /* never throw from a timer */ } }, delay);
+  // JS idle FIRST, then the native settle (2026-09-29). The 500 ms used to
+  // start at the call — but the call sits right after `navigate()`, and the
+  // native transition only starts once React has committed the new state. On
+  // a slow phone that commit (the home screen re-rendering under a popToTop)
+  // can take longer than the delay, so the ad presented from the screen that
+  // was STILL about to be dismissed and died with it — "the ad opened and was
+  // killed" (owner, 2026-09-29). runAfterInteractions waits for the JS thread
+  // to drain; the 500 ms then covers the animation itself.
+  InteractionManager.runAfterInteractions(() => {
+    setTimeout(() => { try { maybeShowInterstitial(placement, opts); } catch { /* never throw from a timer */ } }, delay);
+  });
+}
+
+// ── iOS: never present while a sheet / RN Modal is up ────────────────────────
+// The bridge presents from the TOPMOST presented view controller, and an RN
+// <Modal> is one. An interstitial presented from a Modal's controller lives
+// exactly as long as that Modal: the share sheet closing itself when she comes
+// back from WhatsApp (the hot-start ad had presented over it 600 ms earlier),
+// a sheet a flow closes on its own — the ad is dismissed mid-play with it
+// (owner 2026-09-29: "广告没有播放完就被杀死了"). So on iOS an opportunity that
+// finds a sheet open (promptSurface.sheetOpen, every sheet/Modal registers via
+// useSheetSurface) is PARKED and re-run the moment the sheet closes, inside
+// SHEET_DEFER_MS; after that it is dropped — a natural break she has walked
+// away from must not fire minutes later. Android interstitials are Activities
+// of their own and never share a Modal's fate.
+export const SHEET_DEFER_MS = 8_000;
+export function presenterBlockedBySheet(os: string, sheetIsOpen: boolean): boolean {
+  return os === 'ios' && sheetIsOpen;
+}
+let pendingSheetShow: { placement: AdPlacement; opts?: { waitForFillMs?: number }; until: number } | null = null;
+let offSheet: (() => void) | null = null;
+function parkBehindSheet(placement: AdPlacement, opts?: { waitForFillMs?: number }): void {
+  pendingSheetShow = { placement, opts, until: Date.now() + SHEET_DEFER_MS };
+  if (offSheet) return;                       // already listening
+  offSheet = onPromptSurfaceChange(() => {
+    const p = pendingSheetShow;
+    if (!p || sheetOpen()) return;
+    pendingSheetShow = null;
+    offSheet?.(); offSheet = null;
+    if (Date.now() > p.until) return;         // she has moved on
+    try { maybeShowInterstitial(p.placement, p.opts); } catch { /* never throw from a listener */ }
+  });
 }
 
 // Show an interstitial at a natural break (e.g. after Amen, after finishing a
@@ -714,6 +756,7 @@ export function showInterstitialAfterNavigation(placement: AdPlacement = 'unknow
 // showInterstitialAfterNavigation instead (iOS presented-controller rule above).
 export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?: { waitForFillMs?: number }): void {
   if (adsRemoved || !initialized) return;
+  if (presenterBlockedBySheet(Platform.OS, sheetOpen())) { parkBehindSheet(placement, opts); return; }
   const waitMs = opts?.waitForFillMs ?? 0;
   // ANDROID: the spec engine (own cache, shared interval floor, paid-side impression
   // logging). Returns silently if nothing is cached yet — unless asked to wait
@@ -756,6 +799,7 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
  *  now must not present over the home screen unprompted. All three paths. */
 export function cancelPendingFillWait(): void {
   pendingSimple = null;
+  pendingSheetShow = null;
   try { engineCancelPendingShow(); } catch {}
   try { usCancelPendingShow(); } catch {}
 }

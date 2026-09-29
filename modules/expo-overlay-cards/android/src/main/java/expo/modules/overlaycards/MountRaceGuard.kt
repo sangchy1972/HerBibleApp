@@ -41,6 +41,11 @@ import java.lang.reflect.Proxy
 // remove, a delete of an unknown tag) are the breadcrumbs that explain the
 // fatal one. With a listener registered RN hands them to us instead of logcat;
 // they go to Crashlytics' log stream, capped per session.
+// `app` is the Application itself, handed over during ITS OWN CONSTRUCTION
+// (see OverlayCardsPackage): the constructor stores it and touches nothing —
+// no applicationContext, no preferences, no package manager — until a
+// callback, by which time the Application is attached and every Context
+// call is safe.
 class MountRaceGuard(private val app: Context) : ReactNativeHostHandler {
 
   override fun onDidCreateReactInstance(useDeveloperSupport: Boolean, reactContext: ReactContext) {

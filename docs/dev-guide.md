@@ -3346,6 +3346,21 @@ after 09-19 had reached a user.
 | `SurfaceControl.checkNotReleased` NPE in `syncTransferSplashscreenViewTransaction` (Galaxy A03 Core, Android 13) | Android 13 framework bug in the splash-screen transfer; not reachable from app code |
 | `ExceptionsManagerModule.reportException` — `PlayingProbe` "cannot be cast to AudioPlayer" (15 / 10, ≤1.6.3); `RNWidget.drawViewToBitmap` OOM (1.4.2); `ViewGroup.dispatchVisibilityChanged` NPE (≤1.6.2); SoLoader x86_64 | Already gone in unreleased builds (the widget one by `patches/react-native-android-widget+0.20.3.patch`); the SoLoader one is farm traffic (see the note above this table's predecessor) |
 
+**1.7.3 vc51 (2026-09-29) crashed on every launch — never rolled out.** Play's
+pre-launch report (Google Medium Phone 16 K emulator) showed `RuntimeException:
+Unable to instantiate application … NullPointerException` at
+`OverlayCardsPackage.createReactNativeHostHandlers`: Expo constructs every
+autolinked `Package`'s host handlers INSIDE `MainApplication.<init>`, before
+`attachBaseContext`, so `context.applicationContext` dereferenced a base context
+that did not exist yet — 100 % of launches. The 16 KB banner on the same page
+was a red herring (every `.so` in the AAB is 0x4000-aligned). Fix: the package
+hands the Application itself to `MountRaceGuard`, whose constructor stores it
+and touches nothing; every Context call happens inside a callback. Receipt: the
+local release APK on the Pixel 7 API 34 emulator launches to the home (consent
+form up), no FATAL in logcat. Rule: code that runs during Application
+construction gets a device receipt (local release build, launch, logcat) BEFORE
+any store build — a pre-launch report is too late.
+
 ### Crash 2026-09-16 (1.6.2 (37) + 1.6.3 (43), Android) — `RetryableMountingLayerException: Unable to find viewState for tag N` in `SurfaceMountingManager.addViewAt` — 18 users / 7 days, Play "bad behaviour"
 The same family as the 2026-08-18 entry above, back at scale: two stack variants,
 the sampled one is `addViewAt` → `getViewState(tag)` on the **child** tag
@@ -3723,6 +3738,7 @@ reading" row finally uses `prayer.continueReading.line`.
 | The first clay mood-face cut (assets/mood, sliced from a tile sheet) clipped the art — steam, halo, clouds and sparkles were cut at the tile edges, and each file was cropped to its own bounds so faces came out different sizes (owner 2026-09-24: "裁切的有一点点不成样子") | Art assets that carry decorations are cut by `scripts/build_mood_art.py`: one square canvas sized to the widest decoration of the whole set, the FACE measured (inscribed circle) and scaled to one diameter, centred, background removed by border flood fill only. The UI draws the file larger than the ring (`MOOD_ART_FACE_FRACTION`) with overflow visible instead of clipping. Never hand-crop a set; never assume a file's bounds are the face |
 | The self-chosen profile photo kept going blank at the next launch: the override stored the picker's ABSOLUTE cache path (`Library/Caches/…/ImagePicker/x.jpg`), which iOS purges under storage pressure and which every update / reinstall invalidates (the container UUID changes) — and a `<Image>` whose file is gone renders an empty circle (owner 2026-09-24) | Never persist an absolute sandbox path. `services/avatarStore` copies the pick into `Documents/avatar/`, stores only the FILE NAME, rebuilds the URI from `Paths.document` at read time, validates/migrates on every launch, and `components/shared/AvatarImage` falls back to the initials on load error. The key is `localOnly` in the cloud merge — a file name means nothing on another device |
 | Clock times on Android rendered in UTC (the mood card said 4:14 PM for a 09:14 check-in): the FormatJS DateTimeFormat polyfill defaults to UTC and also replaces `Date#toLocaleTimeString`; the date screens had only hidden it with noon anchors (review 2026-09-24) | `i18n/nativeTimeZone` reads the device zone (expo-localization, then native Intl) BEFORE the polyfill import and `intlPolyfill` calls `__setDefaultTimeZone` with it. Any new locale formatting of a TIME must go through the polyfilled Intl, never hand-built from UTC fields |
+| 1.7.3 vc51 crashed on every launch (Play pre-launch report, 2026-09-29): `OverlayCardsPackage.createReactNativeHostHandlers` read `context.applicationContext` — Expo constructs the handlers inside `MainApplication.<init>`, before `attachBaseContext`, so the Application had no base context yet | Anything that runs during Application construction stores the Context and touches nothing until a callback. Native code on the process-start path gets a device receipt (local release build, launch, logcat) BEFORE a store build |
 
 Longer-standing patterns (CDN/slug curl-verify, layout container traces, shared-value
 reset at OPEN, real-data audits, audit-before-fix, never touching the owner's tree,

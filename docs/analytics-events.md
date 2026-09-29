@@ -268,6 +268,13 @@ Firebase 的硬限制：属性名 ≤24 字符，字符串值 ≤36 字符。
 
 ---
 
+## 8b. 稳定性恢复（2026-09-29）
+
+| 事件 / 键 | 参数 | 何时 |
+|---|---|---|
+| `mount_race_recovered` | `n`（上次启动以来的次数） | Android 原生「挂载竞争守卫」（`modules/expo-overlay-cards/.../MountRaceGuard.kt`）把 Fabric 的 `Unable to find viewState for tag` 致命异常改成了记录 + 重启，JS 在下次启动时读计数上报。它和 `js_fatal_recovered` 一样：数字上升 = 有 bug 要修，不是成功 |
+| Crashlytics 键 `mount_race_recovered` / `mount_race_loop` / `mount_race_recovered_prev` | — | 守卫记录的非致命异常带 `mount_race_recovered=1`；10 分钟内第三次改为真崩溃并带 `mount_race_loop=1`；`_prev` 是 JS 启动时写的上次计数。守卫还把 Fabric 的软异常（缺视图的 remove/delete）写进 Crashlytics 日志流，作为下一次致命异常的面包屑 |
+
 ## 9. 已知缺口
 
 不是 bug，是当前埋点覆盖不到的问题——想回答这些问题需要先补埋点。

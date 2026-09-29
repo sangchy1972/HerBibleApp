@@ -235,6 +235,14 @@ class OverlayCardsModule : Module() {
       try { OverlayCardStore.msSinceTap(c) } catch (e: Throwable) { -1.0 }
     }
 
+    // Restarts the mount-race guard (MountRaceGuard.kt) made since the last
+    // call — JS reads this once at boot and reports it to analytics, so the
+    // count sits next to js_fatal_recovered instead of vanishing.
+    Function("takeMountRaceRecoveries") {
+      val c = ctx ?: return@Function 0
+      try { MountRaceGuard.takeRecoveries(c) } catch (e: Throwable) { 0 }
+    }
+
     // Take the card down without engaging it — the app coming to the FOREGROUND
     // calls this so a system window never sits over our own UI (it re-shows on
     // a later unlock; engagement semantics untouched).

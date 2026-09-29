@@ -8,8 +8,9 @@
 // error to the original handler untouched. Diagnostics never swallow, delay
 // or rethrow; every line is guarded.
 
+import { Platform } from 'react-native';
 import { renderStormSummary } from './renderStorm';
-import { stampCrashKey, recordError } from './firebase';
+import { stampCrashKey, recordError, logEvent } from './firebase';
 
 type GlobalHandler = (error: unknown, isFatal?: boolean) => void;
 
@@ -44,6 +45,29 @@ let recoveries: number[] = [];
 let pendingAck: (() => void) | null = null;
 
 export function setFatalRecovery(fn: (() => void) | null): void { recover = fn; }
+
+// ── The NATIVE recovery's report (Android, 2026-09-29) ──────────────────────
+// Fabric's "Unable to find viewState for tag" mount race is caught on the
+// native side (modules/expo-overlay-cards/.../MountRaceGuard.kt): the crash
+// becomes a Crashlytics non-fatal plus a relaunch of the app. The guard counts
+// each relaunch; this reads the count once per boot and puts it next to
+// js_fatal_recovered in analytics, so a rising number is a bug to fix, never
+// a silent success. Never throws.
+export function reportNativeRecoveries(): void {
+  if (Platform.OS !== 'android') return;
+  try {
+    // Required here, not imported at the top: this file is installed at
+    // startup (index.ts) and must not pull the native-module wrapper — and
+    // its expo-modules-core import — into that path or into every test that
+    // imports the diagnostics.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const mod = require('../../modules/expo-overlay-cards') as { takeMountRaceRecoveries?: () => number };
+    const n = mod.takeMountRaceRecoveries?.() ?? 0;
+    if (n <= 0) return;
+    stampCrashKey('mount_race_recovered_prev', String(n));
+    void logEvent('mount_race_recovered', { n });
+  } catch { /* diagnostics never throw */ }
+}
 
 /** Called by a component inside the remounted tree once it renders. */
 export function ackRecovery(): void {

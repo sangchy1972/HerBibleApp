@@ -39,7 +39,7 @@ const DEFAULT_FONT_STYLE = { fontFamily: 'Lato_400Regular' };
 // Noto Sans SC is not bundled at all — Chinese falls back to the system CJK font.
 import RootNavigator from './src/navigation/RootNavigator';
 import RootErrorBoundary from './src/components/RootErrorBoundary';
-import { setFatalRecovery, ackRecovery } from './src/services/crashDiagnostics';
+import { setFatalRecovery, ackRecovery, reportNativeRecoveries } from './src/services/crashDiagnostics';
 import { PrayerProvider } from './src/state/PrayerContext';
 import { NotesProvider } from './src/state/NotesContext';
 import { PrayersProvider } from './src/state/PrayersContext';
@@ -255,6 +255,8 @@ export default function App() {
   // RecoveryAck below tells the watchdog the new tree really rendered.
   React.useEffect(() => {
     setFatalRecovery(() => setTreeEpoch(e => e + 1));
+    // The native mount-race guard's relaunches since the last boot (Android).
+    reportNativeRecoveries();
     return () => setFatalRecovery(null);
   }, []);
   const resetTree = React.useCallback(() => setTreeEpoch(e => e + 1), []);

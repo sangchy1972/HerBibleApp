@@ -47,6 +47,7 @@ class OverlayCardService : Service() {
 
   override fun onCreate() {
     super.onCreate()
+    running = true
     startInForeground()
     val filter = IntentFilter().apply {
       addAction(Intent.ACTION_USER_PRESENT)   // keyguard dismissed — the unlock
@@ -64,6 +65,15 @@ class OverlayCardService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    // EVERY Context.startForegroundService() must be answered by
+    // startForeground() inside the system's window — including a start that
+    // reaches a service already up (ensure() from the alarm, the 15-minute
+    // watchdog, configure on every foreground). Until 2026-09-29 only onCreate
+    // answered, so the second start into a running service let the 10 s timer
+    // run out: ForegroundServiceDidNotStartInTimeException, fatal and
+    // uncatchable, 13 events / 3 users in 30 days, Android 13, mostly in the
+    // background. Re-posting the same notification is the cheap, correct answer.
+    startInForeground()
     if (!canDraw() || OverlayCardStore.readCards(this).isEmpty()) {
       stopSelf()
       return START_NOT_STICKY
@@ -72,6 +82,7 @@ class OverlayCardService : Service() {
   }
 
   override fun onDestroy() {
+    running = false
     receiver?.let { try { unregisterReceiver(it) } catch (e: Throwable) { } }
     receiver = null
     super.onDestroy()
@@ -142,6 +153,11 @@ class OverlayCardService : Service() {
   companion object {
     private const val CHANNEL_ID = "overlay_cards_service"
     private const val NOTIF_ID = 2101
+    // Up between onCreate and onDestroy. ensure() reads it so a running
+    // service is not started again: every startForegroundService() has to be
+    // answered by startForeground() (onStartCommand now does), and the
+    // cheapest answer is not to ask.
+    @Volatile private var running = false
 
     /** Idempotent: safe to call from configure, boot, every alarm fire, the
      *  package-replaced receiver, the Notifee delivered event and the
@@ -151,6 +167,7 @@ class OverlayCardService : Service() {
         if (OverlayCardStore.readCards(ctx).isEmpty()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(ctx)) return
         OverlayCardWatchdog.schedule(ctx)
+        if (running) return
         val i = Intent(ctx, OverlayCardService::class.java)
         if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
       } catch (e: Throwable) { /* background-start denied → next ensure retries */ }

@@ -19,4 +19,8 @@ android {
 // artifact is declared here so this module compiles on its own terms.
 dependencies {
   implementation 'androidx.work:work-runtime-ktx:2.9.1'
+  // MountRaceGuard reads React Native's bridge types (ReactSoftExceptionLogger,
+  // ReactContext). Version-less, resolved by the app's React Native Gradle
+  // plugin exactly as expo-modules-core declares it.
+  implementation 'com.facebook.react:react-android'
 }

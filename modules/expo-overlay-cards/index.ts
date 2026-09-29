@@ -70,6 +70,16 @@ export function configureOverlayCards(
   } catch { return false; }
 }
 
+/** Restarts the native mount-race guard made since the last call (Android
+ *  only — see android/.../MountRaceGuard.kt). Read once at boot and reported
+ *  to analytics by services/crashDiagnostics. */
+export function takeMountRaceRecoveries(): number {
+  try {
+    const n = Native?.takeMountRaceRecoveries?.();
+    return typeof n === 'number' && Number.isFinite(n) ? n : 0;
+  } catch { return 0; }
+}
+
 /** Tear down schedule + content (feature toggled off). */
 export function cancelOverlayCards(): boolean {
   try { return Native?.cancelAll?.() ?? false; } catch { return false; }

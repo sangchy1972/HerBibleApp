@@ -1935,6 +1935,16 @@ The owner's test phone is a Samsung Ultra on Android 16: no autostart gate
 reliability card's Samsung line is the route.
 
 ### Overlay cards (Android) — `modules/expo-overlay-cards`
+**The foreground service answers EVERY start (2026-09-29).** `ensure()` is
+called from the alarm receiver, the 15-minute watchdog, `configure` on every
+foreground and the Notifee handler; each `startForegroundService()` the OS
+sees must be followed by `startForeground()`, also when the service is already
+running — `onStartCommand` re-posts the notification every time, and
+`ensure()` skips a running service. Before this, the second start into a live
+service ran the OS's 10 s timer out: `ForegroundServiceDidNotStartInTimeException`,
+fatal and uncatchable (13 events / 3 users in 30 days, §12 ledger 2026-09-29).
+The module also hosts the app's **mount-race guard** (`MountRaceGuard.kt`,
+`OverlayCardsPackage.kt`) — see the same ledger entry.
 Daily popups drawn OVER the launcher / other apps, styled after the competitor
 screenshots the owner supplied (owner verified the policy question himself,
 2026-08-16 — do not re-open it). **Five cards under a budget + rotation
@@ -3282,6 +3292,25 @@ skipped widget refresh (stale content until the next sync), never a crash.
 any library upgrade, re-verify the patch still applies (patch-package fails the
 EAS build loudly if not — re-cut it against the new sources, or drop it if
 upstream guards the draw path).
+
+### Crash batch 2026-09-29 (Play vitals vc46 / 28 d + Crashlytics 30 d) — owner: "每天都有这么多的崩溃"
+Read in the owner's Chrome (Play cluster pages and Crashlytics issue pages only
+yield their text through `javascript_tool` innerText; Crashlytics rows open on
+coordinate clicks, not ref clicks). Play vc46: 15 events / 10 clusters.
+Crashlytics, all versions, 30 d: 108 crashes / 85 users. **Production was still
+1.7.0 (46)** — the 1.7.1 and 1.7.2 AABs were never uploaded, so nothing built
+after 09-19 had reached a user.
+
+| Cluster | Verdict |
+|---|---|
+| `SurfaceMountingManager.addViewAt` → `RetryableMountingLayerException: Unable to find viewState for tag N` — Play 7 users on vc46; Crashlytics 45 events / 45 users, 1.3.0–1.7.0 | **The reanimated idle fast path (09-16) did not end it → RN Fabric's own race, in a prebuilt AAR we cannot patch.** Crashlytics keys: `last_screen` prayer 78 %, Streak 11 %, `ad_up` 0; every 1.7.0 event is a brand-new user inside the FIRST-RUN HOME TOUR (`onboarding_complete` → `tour_home_start` → dead at `tour_home_step 2` or seconds after start) on a low-end phone (Infinix, TCL, ZTE, moto g; Android 13–16). **Fix: the mount-race guard** — `modules/expo-overlay-cards/…/MountRaceGuard.kt`, registered through `OverlayCardsPackage.kt` (autolinking links every `*Package.kt` that imports `expo.modules.core.interfaces.Package`) as a `ReactNativeHostHandler`. Expo's `ExpoReactHostFactory.handleInstanceException` calls every handler BEFORE `ReactHostImpl` destroys the host, and with no handler it rethrows — that rethrow was the crash. The guard takes exactly this family (cause chain: `RetryableMountingLayerException` or the message), records it to Crashlytics as a NON-FATAL with key `mount_race_recovered`, counts it (JS reports `mount_race_recovered {n}` at the next boot via `crashDiagnostics.reportNativeRecoveries`), and relaunches the launch activity (`NEW_TASK|CLEAR_TASK`; the fresh surface's start waits on the destroy — `waitThenCallGetOrCreateReactInstanceTaskWithRetries`). Budget 2 per 10 min, then the crash stands (a loop must fail honestly). `ReactHost.reload()` was NOT an option: destroy clears `attachedSurfaces`, a reload after it renders nothing. Fabric's SOFT exceptions now reach Crashlytics' log stream too (reflection — `ReactSoftExceptionLogger` is `internal` in 0.81), so the next fatal carries the missing-view breadcrumbs that precede it. Verify with `cd android && ./gradlew :expo-overlay-cards:compileReleaseKotlin --offline` (seconds; the prebuild folder is on this machine) |
+| `OverlayCardService$Companion.ensure` — `ForegroundServiceDidNotStartInTimeException` (Crashlytics 13 events / 3 users, 11 on 1.7.0, Android 13, 77 % background; callers: the alarm receiver, `configure`/`ensureService` from JS, the WorkManager watchdog) | **Ours, fixed.** `ensure()` fired `startForegroundService()` into a service that was already up, and only `onCreate` answered with `startForeground()` — the OS demands an answer for EVERY start, and ran its 10 s timer out (fatal, uncatchable, delivered on main). Now `onStartCommand` re-posts the notification through `startInForeground()` on every start, and `ensure()` skips a running service (`@Volatile running`, set in onCreate/onDestroy). Rule: a foreground service answers every start; never `startForegroundService()` a service you know is up |
+| WebView `TouchDevice.availablePointerAndHoverTypes` ANR; `libwebviewchromium` SIGTRAP `Non owned context lost` (Galaxy A04e) | The ad SDK's WebView / Chromium GPU on low-end devices. Nothing in app code presents or renders that WebView; no action |
+| `libhwui` `ThreadBase::waitForWork` / `RenderThread::threadLoop` ANRs ("unresponsive GPU, native lock contention", Infinix/Tecno) | GPU driver stalls on Mali low-end phones. Nothing to change blindly; if they grow, the first in-app suspect is `TabSection`'s `renderToHardwareTextureAndroid` during entrances (one texture per block per focus) |
+| `FabricUIManager$DispatchUIFrameCallback.doFrameGuarded` ANR "no focused window" (Oppo A57s) | Main thread inside a mount batch during a cold start on a weak phone — the §12 cold-start rules already own this; no new work |
+| `operator new` SIGABRT — Scudo `internal map failure (Out of memory)` in `libjsi` copying a `folly::dynamic` map (Galaxy S26 Ultra, Android 16) | Native heap exhausted while copying a bridge payload; one event, flagship device. Watch; if it recurs, look for an oversized object crossing to native (widget tree, a chapter, a mood pool) |
+| `SurfaceControl.checkNotReleased` NPE in `syncTransferSplashscreenViewTransaction` (Galaxy A03 Core, Android 13) | Android 13 framework bug in the splash-screen transfer; not reachable from app code |
+| `ExceptionsManagerModule.reportException` — `PlayingProbe` "cannot be cast to AudioPlayer" (15 / 10, ≤1.6.3); `RNWidget.drawViewToBitmap` OOM (1.4.2); `ViewGroup.dispatchVisibilityChanged` NPE (≤1.6.2); SoLoader x86_64 | Already gone in unreleased builds (the widget one by `patches/react-native-android-widget+0.20.3.patch`); the SoLoader one is farm traffic (see the note above this table's predecessor) |
 
 ### Crash 2026-09-16 (1.6.2 (37) + 1.6.3 (43), Android) — `RetryableMountingLayerException: Unable to find viewState for tag N` in `SurfaceMountingManager.addViewAt` — 18 users / 7 days, Play "bad behaviour"
 The same family as the 2026-08-18 entry above, back at scale: two stack variants,

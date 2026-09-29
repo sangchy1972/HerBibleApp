@@ -1254,30 +1254,10 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
         </View>
       </TabSection>
 
-      {/* Her Story — a three-day story, straight under the verse card (owner
-          2026-09-19). Its own TabSection: the card is a fixed-height photo
-          block (272 pt, folding to 136 once the story is read), and a block of
-          its own keeps the hero's touch regions stable. */}
-      {storiesReady && currentStory && (
-        <TabSection delay={40}>
-          <View style={[styles.section, { paddingTop: 24 }]}>
-            <StoryCard
-              onOpen={(id) => navTap('story', () => { try { logEvent('story_card_tap', { id, source: 'home' }); } catch {} navigation.navigate('Story', { id }); })}
-              onArchive={() => navTap('story_archive', () => navigation.navigate('StoryArchive'))}
-            />
-          </View>
-        </TabSection>
-      )}
-
-      {/* False Friends — the KJV word deck, the same photo card as Her Story,
-          right under it (owner 2026-09-19). */}
-      {falseFriendsOn && lang === 'en' && (
-        <TabSection delay={42}>
-          <View style={[styles.section, { paddingTop: 24 }]}>
-            <FalseFriendsCard onOpen={() => navTap('false_friends', () => navigation.navigate('FalseFriends'))} />
-          </View>
-        </TabSection>
-      )}
+      {/* Her Story and False Friends — the two photo cards — moved from under
+          the verse hero to under the quiz block (owner 2026-09-29: the
+          AI-looking photo must not lead the screen). See the block after
+          QuizChallengeCard below. */}
 
       {/* Gospel & Psalm — 89-day plan entry. Two cards (Morning + Evening)
           sit directly below the Start prayer CTA; their place relative to My
@@ -1347,6 +1327,33 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
           onOpenCollection={() => navigation.navigate('PuzzleCollection')}
         />
       </TabSection>
+
+      {/* Her Story — a three-day story. Its own TabSection: the card is a
+          fixed-height photo block (272 pt, folding to 136 once the story is
+          read), and a block of its own keeps its neighbours' touch regions
+          stable. Sat straight under the verse card from 2026-09-19; under the
+          quiz block since 2026-09-29 (owner: the AI-looking photo card should
+          not lead the screen — and the text is still to be revised). */}
+      {storiesReady && currentStory && (
+        <TabSection delay={70}>
+          <View style={[styles.section, { paddingTop: 24 }]}>
+            <StoryCard
+              onOpen={(id) => navTap('story', () => { try { logEvent('story_card_tap', { id, source: 'home' }); } catch {} navigation.navigate('Story', { id }); })}
+              onArchive={() => navTap('story_archive', () => navigation.navigate('StoryArchive'))}
+            />
+          </View>
+        </TabSection>
+      )}
+
+      {/* False Friends — the KJV word deck, the same photo card as Her Story,
+          right under it (owner 2026-09-19); it follows Her Story down. */}
+      {falseFriendsOn && lang === 'en' && (
+        <TabSection delay={72}>
+          <View style={[styles.section, { paddingTop: 24 }]}>
+            <FalseFriendsCard onOpen={() => navTap('false_friends', () => navigation.navigate('FalseFriends'))} />
+          </View>
+        </TabSection>
+      )}
 
       <TabSection delay={75}>
       {/* Continue Reading — wrapped in a white card matching PlanProgressCard

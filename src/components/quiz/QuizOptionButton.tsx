@@ -31,17 +31,21 @@ import { ROSE, GREEN_DONE, TXT, TXTSUB, BTN_RADIUS, FONTS, INK_06, INK_10 } from
 export type OptionState = 'idle' | 'correct' | 'wrong' | 'tried';
 
 export default function QuizOptionButton({
-  label, state, disabled, onPress,
+  label, state, disabled, onPress, compact = false,
 }: {
   label: string;
   state: OptionState;
   disabled: boolean;
   onPress: () => void;
+  /** The home card's tighter row (owner 2026-09-29: the quiz block −30%):
+   *  40 pt instead of 58, an 8 pt gap instead of 11, the label a step
+   *  smaller. The full screen never passes it — its rows are unchanged. */
+  compact?: boolean;
 }) {
   const filled = state === 'correct' || state === 'wrong';
   return (
     <TouchableOpacity
-      style={[styles.base, STATE_BOX[state]]}
+      style={[styles.base, compact && styles.baseCompact, STATE_BOX[state]]}
       activeOpacity={0.85}
       onPress={onPress}
       // `disabled` comes from the CALLER, and `tried` is no longer folded in here.
@@ -56,7 +60,7 @@ export default function QuizOptionButton({
       accessibilityState={{ disabled, selected: filled }}
     >
       <Text
-        style={[styles.label, STATE_TEXT[state]]}
+        style={[styles.label, compact && styles.labelCompact, STATE_TEXT[state]]}
         numberOfLines={3}
         adjustsFontSizeToFit
         minimumFontScale={0.85}
@@ -110,6 +114,10 @@ const styles = StyleSheet.create({
   },
   mark: { marginLeft: 10 },
   markSpacer: { width: 31 },
+  // Home card only (see `compact`): 8 + 24 + 8 = 40 pt rows, still a full-width
+  // tap target, 8 pt apart.
+  baseCompact: { minHeight: 40, paddingVertical: 8, marginBottom: 8 },
+  labelCompact: { fontSize: 16.5, lineHeight: 24 },
 });
 
 const STATE_BOX: Record<OptionState, object> = {

@@ -1009,6 +1009,13 @@ lands in `finish()`; opening the spread before the commit would break pendingDra
 force-quit recovery).
 
 ### Current styling
+- **Home card geometry −30% (owner 2026-09-29: "太占上下屏幕空间")**: card padding
+  25/26 → 14/14, bar 7.2 → 6 with marginTop 14 → 10, status 14 → 13 with
+  marginTop 10 → 6, question 15.5/23 → 15/21 with margins 16/18 → 10/10, and the
+  options in `QuizOptionButton compact` — 40-pt rows (8 + 24 + 8) 8 pt apart
+  instead of 58-pt rows 11 apart, label 16.5/24. A two-line question runs ≈338 pt
+  instead of ≈470 (−28%); nothing was removed, every option is still a
+  full-width tap target. The full screen never passes `compact`.
 - Question **19 / lineHeight 30** on the full screen, **17.1 / 27** on the card (owner
   −10 % there, 2026-08-09), +3 px left inset on both.
 - Options carry a **1 px `INK_10` hairline and NO shadow** (reversed 2026-08-09: the
@@ -2305,7 +2312,9 @@ OWNER'S OPEN DECISION (review 2026-09-24); the event measures how often it happe
   the reading (18 Lora), a rose chevron pill on the right (green check + a
   green "done for today" suffix once the slot is read; "all 89 done" when the
   series is). The full-bleed painting banners with scrims are gone. Home
-  order: verse hero → Her Story (§11d) → G&P → My Reading Plans → TouchPoints → Quiz. Convert+upload:
+  order (2026-09-29): verse hero → Today's mood → My Prayers → G&P / My Reading
+  Plans (whichever she used last leads) → TouchPoints → Quiz → Her Story (§11d) →
+  False Friends (en) → Continue Reading → Share. Convert+upload:
   `scripts/upload_gp_heroes.sh` (sips 1280px q72 JPEG from the owner's PNG
   set). Re-cut art bumps /v1/ → /v2/ in BOTH the script and gpHeroImages.ts —
   never same-name overwrites.
@@ -2641,6 +2650,11 @@ verse, a Read button, text reading, an end button that is not Amen, and a
 finished read counts as a completed plan for the badges and the Activity
 list." Planned by a content strategist pass (name, cadence, anatomy, copy);
 the pieces are the email team's first-person devotionals re-delivered in-app.
+**Position changed 2026-09-29** (owner: "一眼 AI 的…放到 quiz 板块下面"): the
+card — and False Friends, which follows it — now sits UNDER the quiz block on
+the home tab (`TabSection delay={70}` / `{72}`), not under the verse hero. Do
+not move it back up without him. He is also still unhappy with the article
+TEXT; a rewrite is owed on the content side.
 
 **Identity**: "Her Story" (`story.eyebrow`, uppercased on the card and the
 reader header). Not called "devotional" anywhere in code — that word is the
@@ -2800,7 +2814,8 @@ falseFriends/LiteText`, `components/home/FalseFriendsCard`, screens
   `card_completed`, `card_abandoned`, `deck_progress`, `deck_completed`,
   all with `deck_version` + `install_id`; plus `verse_opened`.
 - Home card: English UI only (the content is English), `TabSection
-  delay={42}` right under Her Story, the remote flag `falseFriends` hides it
+  delay={72}` right under Her Story (both below the quiz block since
+  2026-09-29), the remote flag `falseFriends` hides it
   (`config/flags.json` on the covers domain — the file does not exist until
   the owner needs it; fail-open; the cached copy is read at hydration and the
   fetch waits 9 s; it is a non-versioned key, so purge it after every edit and

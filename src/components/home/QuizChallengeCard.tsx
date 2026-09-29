@@ -137,7 +137,7 @@ export default function QuizChallengeCard({
 
       {/* Under the title, as on the full screen (and as the reference layout the
           user asked for). */}
-      <QuizSegmentBar segments={segments} height={7.2} style={styles.bar} />
+      <QuizSegmentBar segments={segments} height={6} style={styles.bar} />
 
       <Text style={styles.status} numberOfLines={1} maxFontSizeMultiplier={1.1}>
         {inSummary
@@ -234,6 +234,7 @@ export default function QuizChallengeCard({
                 key={i}
                 label={label}
                 state={optionStates[i] ?? 'idle'}
+                compact
                 disabled={false}
                 // NEVER disabled, not even while `locked`.
                 //
@@ -266,12 +267,19 @@ const styles = StyleSheet.create({
   outer: { paddingHorizontal: P, paddingTop: 20 },
   // Flat white card, no border, no shadow — the app's card system (matches
   // MyReadingPlansCard directly above it, so the two read as siblings).
+  // Block height −30% (owner 2026-09-29: "太占上下屏幕空间"). With a two-line
+  // question the card ran ≈470 pt (25 + header + 14/7 bar + 10/17 status +
+  // 16/46/18 question + four 58-pt options 11 apart + 26); now ≈338 (14 +
+  // header + 10/6 + 6/16 + 10/42/10 + four 40-pt options 8 apart + 14), −28 %,
+  // every option still a full-width 40-pt target. Nothing was removed — the
+  // header, the bar, the status line, the question and the four options are
+  // all still here; only the vertical rhythm is tighter.
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: CARD_RADIUS,
     paddingHorizontal: 16,
-    paddingTop: 25,                // 15 → 25 (+10 px above the title, per user)
-    paddingBottom: 26,             // 16 → 26 (+10 px below the last option)
+    paddingTop: 14,                // 15 → 25 (+10, per user 2026-08) → 14 (block −30%, owner 2026-09-29)
+    paddingBottom: 14,             // 16 → 26 → 14 (same pass)
   },
   header: { flexDirection: 'row', alignItems: 'center' },
   headerCopy: { flex: 1, minWidth: 0, marginLeft: 14 },
@@ -282,12 +290,14 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.loraBold, fontWeight: '600', fontSize: 20,   // section-title tier (scale normalized 2026-09-06)
     color: TXT, letterSpacing: 0.3,
   },
-  bar: { marginTop: 14 },
+  bar: { marginTop: 10 },          // 14 → 10 (block −30%, owner 2026-09-29)
   // Centred under the bar, matching the full screen's counter row.
   status: {
     // meta tier 14 (scale normalized 2026-09-06 — was 17.16 from stacked +% passes)
-    fontFamily: FONTS.lato, fontSize: 14, color: TXTSUB,
-    letterSpacing: 0.4, textAlign: 'center', marginTop: 10,
+    // → 13 with the −30% pass (2026-09-29): one step under the meta tier, the
+    // caption tier's neighbour.
+    fontFamily: FONTS.lato, fontSize: 13, color: TXTSUB,
+    letterSpacing: 0.4, textAlign: 'center', marginTop: 6,   // 10 → 6
   },
   // The quiz's own question type: Merriweather at the +8 % scale.
   // Mirrors the full screen's question type (19/30 per user).
@@ -297,12 +307,13 @@ const styles = StyleSheet.create({
     // paragraph — and the point of this pass was to make the card tighter.
     // Lato, not Merriweather (owner 2026-09-06): the serif face is reserved
     // for SCRIPTURE — a quiz question is UI copy.
-    fontFamily: FONTS.lato, fontSize: 15.5, lineHeight: 23,
-    color: TXT, letterSpacing: 0.1, marginLeft: 3, marginTop: 16, marginBottom: 18,
+    // 15.5/23 → 15/21 (block −30%, owner 2026-09-29), margins 16/18 → 10/10.
+    fontFamily: FONTS.lato, fontSize: 15, lineHeight: 21,
+    color: TXT, letterSpacing: 0.1, marginLeft: 3, marginTop: 10, marginBottom: 10,
   },
-  // Cancels the trailing option's own 11 marginBottom so the card's 16 of
-  // padding is the only gap under the last one.
-  options: { marginBottom: -11 },
+  // Cancels the trailing option's own marginBottom (8 in the compact rows) so
+  // the card's own padding is the only gap under the last one.
+  options: { marginBottom: -8 },
   // The app's primary CTA: rose, BTN_RADIUS, no shadow. In the footer the
   // verdict's own marginBottom is the gap; the compact variant has no verdict
   // and adds ctaSpaced instead.

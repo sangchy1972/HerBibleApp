@@ -208,6 +208,8 @@ tap → screen_view。
 | 事件 | 参数 | 何时 |
 | --- | --- | --- |
 | `ads_route` | `region`, `path` | 决定走哪条广告路径 |
+| `ad_loaded` | `path`(simple) | 全球简单路径的插页 **加载成功**（面包屑，非指标）。2026-09-28 的 iOS 全员崩溃发生在 `ads_route preload` 之后 7–10 s、中间无任何日志，从此把加载结果也写进 Crashlytics 日志，下一次报告能看出广告响应是否已到（2026-09-30） |
+| `ad_load_failed` | `path`(simple)，`code` | 同上路径的插页 **加载失败**（同一 ERROR 事件在 `showing` 为真时是"呈现被拒"，走 `ad_show_failed`） |
 | `ads_init_timeout` | `step` | 初始化超时 |
 | `ads_adapters` | `ready`, `total`, `detail` | 中介适配器就绪情况 |
 | `ad_request` / `us_ad_request` | `unit`, `kind`, `floor`（US 路径带 `unit_idx`, `established`, `win_lo/hi`） | 发起请求 |

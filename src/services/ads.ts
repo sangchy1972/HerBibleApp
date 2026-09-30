@@ -535,6 +535,11 @@ function preload(): void {
     interstitial.addAdEventListener(AdEventTypeEnum.LOADED, () => {
       loaded = true;
       loadedAt = Date.now();
+      // A breadcrumb, not a metric: the 2026-09-28 iOS crash (dev-guide §12)
+      // struck 7–10 s after `ads_route preload` with nothing logged in
+      // between, so the load RESULT is written too — the next report shows
+      // whether the ad response had already arrived.
+      logEvent('ad_loaded', { path: 'simple' });
       if (pendingSimple) {
         const p = pendingSimple;
         pendingSimple = null;
@@ -552,9 +557,13 @@ function preload(): void {
     // before UIKit answered — and the ad is spent. Drop the flag we raised
     // ourselves and replace the ad, or the 45 s failsafe owns the screen:
     // prompts refused, the launch replay holding, a hot start misattributed.
-    interstitial.addAdEventListener(AdEventTypeEnum.ERROR, () => {
+    interstitial.addAdEventListener(AdEventTypeEnum.ERROR, (e: any) => {
       loaded = false;
-      if (!simpleShowing) return;
+      if (!simpleShowing) {
+        // A load failure (the same event carries a refused present below).
+        logEvent('ad_load_failed', { path: 'simple', code: String(e?.code ?? e?.message ?? '').slice(0, 60) });
+        return;
+      }
       simpleShowing = false;
       setInterstitialVisible(false);
       logEvent('ad_show_failed', { path: 'simple' });

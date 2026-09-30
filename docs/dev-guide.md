@@ -3400,6 +3400,47 @@ form up), no FATAL in logcat. Rule: code that runs during Application
 construction gets a device receipt (local release build, launch, logcat) BEFORE
 any store build — a pre-launch report is too late.
 
+**iOS 2026-09-28: every user died once — `-[__NSDictionaryM setObject:forKeyedSubscript:]: key cannot be nil`, and no report names a library.**
+Crashlytics: 20 crashes / 20 users in 7 days (one issue of 18 plus two other
+groupings of the same exception), 1.7.1 (42) and 1.6.2 (32) alike, every
+timestamp inside 5:56–7:47 PM PDT on the 28th, then nothing. The crashed
+thread is a serial dispatch queue draining a heap block whose whole body is
+that one store; the block's own frame is elided by the tail call into
+objc_msgSend, so the report shows only CoreFoundation → libobjc → libdispatch
+(iOS 15.7 through 27.2, same shape). Breadcrumbs: cold start (or a warm return
+after 23 h) → home → UMP NOT_REQUIRED → `ads_adapters` ok → `ads_route preload`
+→ crash 7–10 s later with nothing else logged — the interstitial load-response
+window. AdMob change history: nothing in 7 days. Android the same evening:
+nothing. Nothing this app writes runs on a serial queue of its own; the store
+belongs to a binary SDK the process hosts (Google Mobile Ads 13.5.0 + Liftoff
+7.7.4, FBSDKCoreKit 18.1.0 — Facebook Login —, Firebase Analytics 12.10) fed by
+a server response during that window. **Fix: the nil-key guard** —
+`modules/nil-key-guard/ios/HBNilKeyGuard.m`, an ObjC `+load` that runs at image
+load, before `main()`. It resolves the concrete mutable classes from real
+instances (never by name — no private symbol lands in the binary) and guards
+`setObject:forKeyedSubscript:`, `setObject:forKey:` and `removeObjectForKey:` on
+`__NSDictionaryM`, `__NSCFDictionary` and `NSMutableDictionary`. A legal call
+reaches the original untouched; an illegal one (nil key, or a nil object for
+`setObject:forKey:`) is skipped and recorded as a Crashlytics NON-FATAL (domain
+`HBNilKeyGuard`, custom key `nil_key_queue`) carrying the dispatch-queue LABEL,
+the thread and the stack — the label is what names the SDK next time. First
+five per process reach Crashlytics; every one is NSLogged. Crashlytics is
+reached by reflection, so the pod (`HBNilKeyGuard`, autolinked from `modules/`)
+depends on nothing. Receipts: `modules/nil-key-guard/ios/__tests__/harness.m`
+against macOS Foundation (the same concrete classes exist there) — built
+without the guard it aborts with the production message, built with it all six
+illegal calls (including the serial-queue block shape) survive and the legal
+ones behave; `xcrun -sdk iphoneos clang -c` of the .m shows `+[HBNilKeyGuard
+load]` in `__objc_nlclslist`; `-ObjC` is on the app's link line
+(`Pods-HerBible.release.xcconfig`); `pod install` integrates the pod. A full
+local Xcode build was NOT possible — this Mac's Xcode 26.4 has no iOS platform
+component installed. The simple ad path now writes `ad_loaded` /
+`ad_load_failed` breadcrumbs so the next report shows whether the response had
+arrived. Ships with the next iOS build (build 44 in ASC does not have it).
+Rule: a crash whose report names no owner still gets fixed — make the family
+non-fatal at the Foundation boundary and make the report carry the queue label;
+do not guess an SDK bump.
+
 ### Crash 2026-09-16 (1.6.2 (37) + 1.6.3 (43), Android) — `RetryableMountingLayerException: Unable to find viewState for tag N` in `SurfaceMountingManager.addViewAt` — 18 users / 7 days, Play "bad behaviour"
 The same family as the 2026-08-18 entry above, back at scale: two stack variants,
 the sampled one is `addViewAt` → `getViewState(tag)` on the **child** tag
@@ -3780,6 +3821,7 @@ reading" row finally uses `prayer.continueReading.line`.
 | 1.7.3 vc51 crashed on every launch (Play pre-launch report, 2026-09-29): `OverlayCardsPackage.createReactNativeHostHandlers` read `context.applicationContext` — Expo constructs the handlers inside `MainApplication.<init>`, before `attachBaseContext`, so the Application had no base context yet | Anything that runs during Application construction stores the Context and touches nothing until a callback. Native code on the process-start path gets a device receipt (local release build, launch, logcat) BEFORE a store build |
 | iOS interstitial videos froze halfway and "played muted" while the chapter narration ran under them (owner 2026-09-29): one `AVAudioSession` per process — expo-audio deactivates it 100 ms after any pause/clip end of ours and rewrites it on every mode write, under the ad's own player; the SDK's Ambient/SoloAmbient categories obey the silent switch our Playback session ignores | The app's own sound steps aside for an ad: every player registers `useAdAudioPause` (`services/adAudio`), `audioSession.ts` defers mode writes to the CLOSED flip. It was never the Meta adapter — it is disabled. §5 |
 | The mood check-in completion headline ("You've completed **9** check-ins this month") clipped the top of the 36 px count: the parent `<Text>` had `lineHeight: 32` for its 24 px words and the inline count inherited it — a fixed line height is anchored at the DESCENDER on both platforms (iOS TextKit `maximumLineHeight`, Android `CustomLineHeightSpan`), so a taller glyph overflows at the top, and on the first line the view bounds cut it (owner 2026-09-30) | An inline run that is larger than its paragraph needs the PARENT's `lineHeight` ≥ glyph top + descent of the big run (Lora digits: 0.716 em + 0.274 em → 36 px needs ≥ 35.7; now 40). Never give the inline run its own `lineHeight`: Android applies whichever span runs last on the line, iOS reads the paragraph style at the paragraph start. Compute from the font tables, not by eye |
+| iOS 2026-09-28: every user crashed once with `-[__NSDictionaryM setObject:forKeyedSubscript:]: key cannot be nil` from a serial-queue block that tail-calls the store — no app or SDK frame in any of the 20 reports; 7–10 s after the interstitial load request, two app versions, a two-hour burst, no AdMob change, nothing on Android | A crash that names no owner is made non-fatal at the Foundation boundary: `modules/nil-key-guard` (+load guard on the mutable-dictionary setters, concrete classes resolved from instances) refuses the illegal call and records a Crashlytics non-fatal with the DISPATCH QUEUE LABEL. Never leave a whole-population crash to "wait for the SDK", never spell a private class name — resolve it from an instance, and take the macOS Foundation harness as the receipt when the iOS platform is not installed |
 
 Longer-standing patterns (CDN/slug curl-verify, layout container traces, shared-value
 reset at OPEN, real-data audits, audit-before-fix, never touching the owner's tree,

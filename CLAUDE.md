@@ -136,5 +136,6 @@ runbook says WHY, which is the part that stops the mistake recurring.
   `docs/ad-unit-ids.md` was removed in the 2026-09-05 owner cleanup). Meta Audience
   Network app id `1020655230368479` + its 6 placements exist for Meta *bidding*
   inside AdMob mediation. The app renders **interstitials only**, so only the
-  Interstitial placement can ever fill, and the Meta adapter is still
-  `enabled: false` in `plugins/withAdMobMediation.js`.
+  Interstitial placement can ever fill. The Meta adapter has been `enabled: true`
+  in `plugins/withAdMobMediation.js` since 2026-07-26 (read the WHOLE table —
+  Meta is the last entry; a head-of-file grep once called it disabled).

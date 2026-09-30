@@ -731,14 +731,21 @@ const styles = StyleSheet.create({
   },
   deeperText: { flexShrink: 1, textAlign: 'center', fontFamily: FONTS.latoBold, fontWeight: '700', fontSize: 15, color: ROSE, letterSpacing: 0.4 },
 
+  // lineHeight 40, not the 32 a 24 px line would take: the inline count below
+  // is 36 px, and a fixed line height is anchored at the DESCENDER on both
+  // platforms (iOS TextKit maximumLineHeight, Android CustomLineHeightSpan),
+  // so a tall glyph overflows at the TOP — at 32 the "9" lost its top 4 px on
+  // the first line (owner 2026-09-30). Lora's digit top is 0.716 em, its
+  // descent 0.274 em: 36 px needs ≥ 35.7 px of line; 40 leaves a 4 px margin.
   doneTitle: {
     fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT,
-    fontSize: 24, lineHeight: 32, textAlign: 'center',
+    fontSize: 24, lineHeight: 40, textAlign: 'center',
     marginBottom: 10,   // +10 px below the headline (per user)
   },
   // The check-in count: theme rose (same as the Done button), bold, 50 % larger
-  // than the headline. lineHeight is left to the parent so the taller glyph
-  // doesn't stretch the line it sits in.
+  // than the headline. It must NOT carry its own lineHeight: a per-fragment
+  // value is whichever span runs last on Android and is ignored past the
+  // paragraph start on iOS — the parent's line height is sized for it instead.
   doneTitleCount: {
     fontFamily: FONTS.loraBold, fontWeight: '600',
     color: ROSE, fontSize: 36,   // 24 × 1.5

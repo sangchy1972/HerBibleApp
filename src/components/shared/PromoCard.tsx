@@ -41,7 +41,10 @@ export interface PromoCardProps {
   onImageError?: () => void;
 }
 
-const CARD_MAX_W = 320;
+// 384 = the old 320 + 20 % (owner 2026-09-30: "提醒的弹窗的宽度可以再加宽 20%").
+// The cap only binds on wide phones; the winW - 40 clamp below keeps the same
+// 20 pt gutters on an iPhone SE (335) or a 390 pt iPhone (350) as before.
+const CARD_MAX_W = 384;
 
 export default function PromoCard({
   image, eyebrow, title, body, primaryLabel, onPrimary, secondaryLabel, onSecondary,

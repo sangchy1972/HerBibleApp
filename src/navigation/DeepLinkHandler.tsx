@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Alert, Linking, AppState } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -14,6 +14,12 @@ import { suppressNextHotStart } from '../services/adFrequency';
 import { PENDING_ROUTE_KEY, parsePendingRoute } from '../services/pendingNotifRoute';
 import { suppressResumeSplash } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
+import { usePrayer } from '../state/PrayerContext';
+import { useDailyVerses } from '../state/DailyVersesContext';
+import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
+import { prayerKindAt } from '../state/prayerClock';
+import { routeForNotification, slotForLog, type NotifData } from './notifRoute';
+import type { DeepLinkDest } from './deepLinkRoutes';
 
 // A notification tap that lands her IN the prayer flow must not open with the
 // hot-start interstitial (owner 2026-08-17): she answered our own reminder to
@@ -61,36 +67,19 @@ Notifications.setNotificationHandler({
   }),
 });
 
-// Map a notification's `data.slot` (set in buildScheduleRequest) to the
-// right destination screen. Morning/night both go to PrayerFlow because
-// that's the screen the reminder is about; plan reminders go to the Plan
-// tab. Unknown slots fall through to the home tabs (safer than crashing).
-//
-// IMPORTANT: PrayerFlow REQUIRES a `kind` param ({ kind: 'morning' |
-// 'evening' }) — it destructures `route.params.kind` on mount, so
-// navigating without params throws and the tap *crashes the app* instead
-// of opening the prayer. The notification slot vocabulary is
-// 'morning' | 'night', so 'night' must be translated to PrayerFlow's
-// 'evening'.
-function routeForSlot(slot: unknown): { screen: keyof RootStackParamList; params?: object } | null {
-  if (slot === 'morning') {
-    return { screen: 'PrayerFlow', params: { kind: 'morning' } };
-  }
-  if (slot === 'night') {
-    return { screen: 'PrayerFlow', params: { kind: 'evening' } };
-  }
-  if (slot === 'plan') {
-    return { screen: 'Tabs' };
-  }
-  return null;
-}
+// A notification's `data` → destination lives in ./notifRoute (pure,
+// unit-tested): the user's reminders and the 10:00 / 21:00 banners open the
+// prayer they are about — for the day they were DELIVERED, as a make-up when
+// that was an earlier day; the hourly verse banner opens the prayer the clock
+// says (before 18:00 morning, else evening) and never a second credit. The
+// evening boundary itself is state/prayerClock, shared with the home.
 
-// Time-of-day fallback for entry points with no explicit slot (e.g. the
-// home-screen widget's `herbible://prayer` link). Mirrors PrayerContext's
-// initial-tab rule: before 18:00 → morning (startable from 00:00 since
-// 2026-09-13), else evening.
-function kindByTime(): 'morning' | 'evening' {
-  return new Date().getHours() < 18 ? 'morning' : 'evening';
+// What the tap resolved to, for the notification_tap event.
+function destForLog(dest: DeepLinkDest | null): string {
+  if (!dest) return 'none';
+  if (dest.screen !== 'PrayerFlow') return 'tabs';
+  const p = (dest.params ?? {}) as { kind?: string; makeupYmd?: string };
+  return `${p.makeupYmd ? 'makeup_' : ''}${p.kind ?? 'prayer'}`;
 }
 
 // URL → destination lives in ./deepLinkRoutes (pure, unit-tested): the
@@ -157,6 +146,24 @@ export default function DeepLinkHandler() {
   const { getSummary } = useFeaturedPlans();
   const { completeEmailLink } = useAuth();
   const t = useT();
+  const { recordOn } = usePrayer();
+  const { getVerse, todayDay } = useDailyVerses();
+  const todayYmd = useCurrentDayYmd();
+  // The router's view of the day is read at TAP time — the listener effects
+  // below subscribe once, so they must not capture a render's values.
+  const notifCtx = useRef({ recordOn, getVerse, todayDay, todayYmd });
+  notifCtx.current = { recordOn, getVerse, todayDay, todayYmd };
+  const routeNotification = useCallback((data: NotifData | null | undefined, deliveredAt: number | null | undefined): DeepLinkDest | null => {
+    const c = notifCtx.current;
+    return routeForNotification(data, {
+      now: new Date(),
+      deliveredAt,
+      todayYmd: c.todayYmd,
+      todayDay: c.todayDay,
+      isDone: (ymd, kind) => (kind === 'morning' ? c.recordOn(ymd).m : c.recordOn(ymd).e),
+      hasVerse: (day, kind) => c.getVerse(day, kind) != null,
+    });
+  }, []);
 
   // Handle notification taps — both the warm path (app already running)
   // and the cold path (app was killed; tap launches it). Expo exposes
@@ -171,11 +178,14 @@ export default function DeepLinkHandler() {
       const key = notifResponseKey(response);
       if (key === lastHandledNotifKey) return; // already routed this exact tap
       lastHandledNotifKey = key;
-      const slot = response.notification.request.content.data?.slot;
-      // notification_tap — normalize 'night' → 'evening' so it joins cleanly
-      // with prayer_complete/gospel_psalm_complete in BigQuery.
-      logEvent('notification_tap', { slot: slot === 'night' ? 'evening' : String(slot ?? 'unknown') });
-      const dest = routeForSlot(slot);
+      const data = response.notification.request.content.data as NotifData | undefined;
+      // expo stamps the delivery time on the response — the router's best
+      // evidence for WHICH day's reminder this was.
+      const deliveredAt = (response.notification as { date?: number }).date ?? null;
+      const dest = routeNotification(data, deliveredAt);
+      // notification_tap — 'night' → 'evening' so it joins prayer_complete /
+      // gospel_psalm_complete in BigQuery; `dest` says what the tap opened.
+      logEvent('notification_tap', { slot: slotForLog(data?.slot), dest: destForLog(dest) });
       suppressHotStartIfPrayer(dest);
       if (dest) resetTo(navigation, dest.screen, dest.params);
     };
@@ -189,7 +199,7 @@ export default function DeepLinkHandler() {
     const sub = Notifications.addNotificationResponseReceivedListener(handle);
 
     return () => { mounted = false; sub.remove(); };
-  }, [navigation]);
+  }, [navigation, routeNotification]);
 
   // Handle taps on the RICH Notifee morning/evening reminders (their own event
   // system, separate from expo's above). Covers three arrival paths:
@@ -200,12 +210,15 @@ export default function DeepLinkHandler() {
   useEffect(() => {
     let mounted = true;
 
-    const routeSlot = (slot: unknown, src: string) => {
+    // Notifee's events carry no delivery time; the router falls back to the
+    // trigger's own `fire` time (a reminder tapped before it fired today is
+    // yesterday's).
+    const routeData = (data: NotifData | null | undefined, src: string) => {
       if (!mounted) return;
-      const dest = routeForSlot(slot);
+      const dest = routeNotification(data, null);
       if (!dest) return;
       suppressHotStartIfPrayer(dest);
-      logEvent('notification_tap', { slot: slot === 'night' ? 'evening' : String(slot ?? 'unknown'), src });
+      logEvent('notification_tap', { slot: slotForLog(data?.slot), dest: destForLog(dest), src });
       resetTo(navigation, dest.screen, dest.params);
     };
 
@@ -218,7 +231,7 @@ export default function DeepLinkHandler() {
         // answered (pendingNotifRoute, 2026-09-24 review).
         const fresh = parsePendingRoute(pending);
         if (!fresh) return false;
-        routeSlot(fresh.slot, src);
+        routeData({ slot: fresh.slot, fire: fresh.fire }, src);
         return true;
       } catch { return false; }
     };
@@ -231,8 +244,8 @@ export default function DeepLinkHandler() {
         if (await drainPending('bg_action')) return;
         try {
           const initial = await notifee.getInitialNotification();
-          const slot = initial?.notification?.data?.slot;
-          if (slot) routeSlot(slot, 'cold');
+          const data = initial?.notification?.data as NotifData | undefined;
+          if (data?.slot) routeData(data, 'cold');
         } catch { /* no launching notification */ }
       })();
     }
@@ -240,8 +253,8 @@ export default function DeepLinkHandler() {
     // Warm taps (body or PRAY action) while the app is alive.
     const unsubFg = notifee.onForegroundEvent(({ type, detail }) => {
       if (type === EventType.PRESS || type === EventType.ACTION_PRESS) {
-        const slot = detail.notification?.data?.slot;
-        if (slot) routeSlot(slot, 'fg');
+        const data = detail.notification?.data as NotifData | undefined;
+        if (data?.slot) routeData(data, 'fg');
       }
     });
 
@@ -252,7 +265,7 @@ export default function DeepLinkHandler() {
     });
 
     return () => { mounted = false; unsubFg(); appSub.remove(); };
-  }, [navigation]);
+  }, [navigation, routeNotification]);
 
   // Handle deep-link URLs: email magic-link completion, widget taps, etc.
   // Same warm/cold split as notifications.
@@ -277,7 +290,7 @@ export default function DeepLinkHandler() {
         });
         return;
       }
-      const dest = routeForPath(deepLinkPath(url), { hasPlan: slug => !!getSummary(slug), kindByTime });
+      const dest = routeForPath(deepLinkPath(url), { hasPlan: slug => !!getSummary(slug), kindByTime: () => prayerKindAt(new Date()) });
       // Same rule for the widget's herbible://prayer link — an entry WE invited
       // into the prayer flow doesn't open with an ad either.
       suppressHotStartIfPrayer(dest);

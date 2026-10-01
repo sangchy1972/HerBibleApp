@@ -51,7 +51,9 @@ export default function ActivityRow({ item, trailing, border }: { item: Activity
   if (item.kind === 'prayer') {
     thumb = <Disc><Feather name={item.slot === 'morning' ? 'sun' : 'moon'} size={24} color={ROSE} /></Disc>;
     title = t(item.slot === 'morning' ? 'activity.prayerMorning' : 'activity.prayerEvening');
-    sub = t('activity.prayerSub');
+    sub = item.madeUp
+      ? t('activity.prayerMakeupSub', { date: new Date(item.at).toLocaleDateString(localeFor(lang), { month: 'short', day: 'numeric' }) })
+      : t('activity.prayerSub');
   } else if (item.kind === 'flame') {
     thumb = <Disc warm><FireFlame size={30} /></Disc>;
     title = t('activity.flame');

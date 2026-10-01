@@ -73,13 +73,16 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
       return;
     }
     if (type === EventType.PRESS || type === EventType.ACTION_PRESS) {
-      const slot = detail.notification?.data?.slot;
-      if (slot === 'morning' || slot === 'night') {
+      const data = detail.notification?.data;
+      const slot = data?.slot;
+      if (slot === 'morning' || slot === 'night' || slot === 'verse') {
         // `at` lets the readers age it out (pendingNotifRoute, 2026-09-24
         // review): a stash nobody drained — she swiped the launching app away
         // before the navigator mounted — must not route a plain open days
         // later into the prayer flow.
-        await AsyncStorage.setItem(PENDING_ROUTE_KEY, JSON.stringify({ slot, at: Date.now() }));
+        // `fire` lets the router tell a reminder tapped today from yesterday's
+        // (navigation/notifRoute).
+        await AsyncStorage.setItem(PENDING_ROUTE_KEY, JSON.stringify({ slot, at: Date.now(), ...(typeof data?.fire === 'string' ? { fire: data.fire } : {}) }));
       }
       const id = detail.notification?.id;
       if (id) await notifee.cancelNotification(id).catch(() => {});

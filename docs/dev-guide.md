@@ -1484,8 +1484,26 @@ priority 42), the overlay `PrayerJournalGuideHost` (root-mounted).
   **00:00** and stays startable all day (`inWindow = morning || hr >= 18` in
   PrayerScreen); evening opens at 18:00. The 06:00 gate and its "see past days"
   dead-zone prompt are gone — See Past Days lives only in the verse card's
-  ⋯ menu now. `PrayerContext`'s initial tab (`hr < 18` → morning) and
-  `DeepLinkHandler.kindByTime` follow the same rule.
+  ⋯ menu now. The boundary lives ONCE in `state/prayerClock`
+  (`EVENING_STARTS_HOUR` 18, `prayerKindAt`): `PrayerContext`'s initial tab,
+  the widget / deep-link entry and the notification router all read it.
+- **Notification taps** (`navigation/notifRoute`, pure + unit-tested, owner
+  2026-10-01): the user's two reminders and the 10:00 / 21:00 verse banners
+  carry `data.slot` morning | night and `data.fire` ("HH:MM"); a tap opens the
+  prayer they are about FOR THE DAY THEY WERE DELIVERED — today's when
+  delivered today, otherwise a make-up of that day (`PrayerFlow { kind, day,
+  makeupYmd }`, within the week, slot not done, verse available; else the
+  home). The delivery day is expo's response stamp when present, else `fire`:
+  a reminder tapped before its own fire time today is yesterday's. The HOURLY
+  verse banner carries `data.slot` 'verse' — a verse, not a prayer — and
+  opens the prayer the CLOCK says (`prayerKindAt`), or the home when that one
+  is already done; it never credits the evening before 18:00 and never hands
+  out a second credit. Before this the hourly banners carried morning/night
+  split at 15:00, so a 15:30 tap opened and credited the EVENING prayer three
+  hours before the home allows it, and the day lit the flame on half a
+  devotion. The Activity list marks a completion that landed on an earlier day
+  as a make-up (`madeUp`, `activity.prayerMakeupSub`) instead of posing as
+  that day's prayer.
 - **Make-up prayers** (owner 2026-09-13): the PAST days of the current week on the
   strip are tappable (a past day with a gap keeps a faint rose ring) and open
   `components/home/MakeupPrayerSheet.tsx` — the date as title, one row per slot:
@@ -2202,7 +2220,8 @@ now exposes its `records` read-only for this.
 Tapping a row in Profile → Notes or → Reflections used to drop her straight
 into the editor. Now it opens `components/NoteDetailSheet` first — a photo card
 (the prayer background of the slot she wrote in: `noteSlot(savedAt)`, before
-15:00 = morning, the same threshold as the reminder banners; flat black veil
+15:00 = morning — the note card's own threshold; the hourly banners split at
+18:00 like the rest of the app since 2026-10-01; flat black veil
 0.4 + bottom fade, exactly `StoryCard`'s backdrop) with the kind eyebrow, the
 long date, the verse reference and the verse text (Lora 600, ≤ 8 lines) on
 it; her own words below under a "Your note / Your reflection" label; then a
@@ -3859,6 +3878,7 @@ reading" row finally uses `prayer.continueReading.line`.
 | iOS interstitial videos froze halfway and "played muted" while the chapter narration ran under them (owner 2026-09-29): one `AVAudioSession` per process — expo-audio deactivates it 100 ms after any pause/clip end of ours and rewrites it on every mode write, under the ad's own player; the SDK's Ambient/SoloAmbient categories obey the silent switch our Playback session ignores | The app's own sound steps aside for an ad: every player registers `useAdAudioPause` (`services/adAudio`), `audioSession.ts` defers mode writes to the CLOSED flip. The Meta adapter is compiled in (`enabled: true` since 2026-07-26 — the head-of-file grep that called it disabled was wrong); the freeze is adapter-independent. §5 |
 | The mood check-in completion headline ("You've completed **9** check-ins this month") clipped the top of the 36 px count: the parent `<Text>` had `lineHeight: 32` for its 24 px words and the inline count inherited it — a fixed line height is anchored at the DESCENDER on both platforms (iOS TextKit `maximumLineHeight`, Android `CustomLineHeightSpan`), so a taller glyph overflows at the top, and on the first line the view bounds cut it (owner 2026-09-30) | An inline run that is larger than its paragraph needs the PARENT's `lineHeight` ≥ glyph top + descent of the big run (Lora digits: 0.716 em + 0.274 em → 36 px needs ≥ 35.7; now 40). Never give the inline run its own `lineHeight`: Android applies whichever span runs last on the line, iOS reads the paragraph style at the paragraph start. Compute from the font tables, not by eye |
 | iOS 2026-09-28: every user crashed once with `-[__NSDictionaryM setObject:forKeyedSubscript:]: key cannot be nil` from a serial-queue block that tail-calls the store — no app or SDK frame in any of the 20 reports; 7–10 s after the interstitial load request, two app versions, a two-hour burst, no AdMob change, nothing on Android | A crash that names no owner is made non-fatal at the Foundation boundary: `modules/nil-key-guard` (+load guard on the mutable-dictionary setters, concrete classes resolved from instances) refuses the illegal call and records a Crashlytics non-fatal with the DISPATCH QUEUE LABEL. Never leave a whole-population crash to "wait for the SDK", never spell a private class name — resolve it from an instance, and take the macOS Foundation harness as the receipt when the iOS platform is not installed |
+| The hourly verse banners carried a PRAYER slot by the hour (morning before 15:00, night after) while the app's own evening starts at 18:00: a 15:30 banner tap opened the evening prayer, credited it at 15:32, and the day lit the flame on half a devotion; a reminder tapped the morning after counted as TODAY's (owner 2026-10-01) | One clock boundary (`state/prayerClock`), one pure router (`navigation/notifRoute`): a verse banner opens the prayer the clock says or the home, a reminder opens the prayer for the day it was DELIVERED (a make-up when that was an earlier day). A notification that can be tapped at any hour must never carry the decision about WHICH day's prayer it is |
 
 Longer-standing patterns (CDN/slug curl-verify, layout container traces, shared-value
 reset at OPEN, real-data audits, audit-before-fix, never touching the owner's tree,

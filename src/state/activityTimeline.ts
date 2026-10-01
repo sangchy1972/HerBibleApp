@@ -21,7 +21,10 @@ export interface TimelineInput {
 }
 
 export type ActivityItem =
-  | { key: string; kind: 'prayer'; slot: 'morning' | 'evening'; at: number; timed: boolean }
+  // `madeUp`: the completion landed on a LATER calendar day than the one it
+  // counts for — a make-up (week strip, missed-prayer card, a reminder tapped
+  // the morning after). The row says so instead of posing as that day's prayer.
+  | { key: string; kind: 'prayer'; slot: 'morning' | 'evening'; at: number; timed: boolean; madeUp: boolean }
   | { key: string; kind: 'flame'; at: number; timed: boolean }
   | { key: string; kind: 'mood'; mood: string; note?: string; at: number; timed: boolean }
   | { key: string; kind: 'chapters'; count: number; chapters: string[]; at: number; timed: boolean }
@@ -62,8 +65,8 @@ export function buildActivityTimeline(input: TimelineInput, opts: { maxDays?: nu
   for (const [ymd, r] of Object.entries(input.prayers)) {
     if (!r) continue;
     const mAt = parseIso(r.mAt), eAt = parseIso(r.eAt);
-    if (r.m) push(ymd, { key: `prayer:m:${ymd}`, kind: 'prayer', slot: 'morning', at: mAt ?? noonOf(ymd) - 3_600_000 * 4, timed: mAt !== null });
-    if (r.e) push(ymd, { key: `prayer:e:${ymd}`, kind: 'prayer', slot: 'evening', at: eAt ?? noonOf(ymd) + 3_600_000 * 8, timed: eAt !== null });
+    if (r.m) push(ymd, { key: `prayer:m:${ymd}`, kind: 'prayer', slot: 'morning', at: mAt ?? noonOf(ymd) - 3_600_000 * 4, timed: mAt !== null, madeUp: mAt !== null && ymdOf(mAt) !== ymd });
+    if (r.e) push(ymd, { key: `prayer:e:${ymd}`, kind: 'prayer', slot: 'evening', at: eAt ?? noonOf(ymd) + 3_600_000 * 8, timed: eAt !== null, madeUp: eAt !== null && ymdOf(eAt) !== ymd });
     if (r.m && r.e) {
       const both = mAt !== null && eAt !== null ? Math.max(mAt, eAt) : null;
       push(ymd, { key: `flame:${ymd}`, kind: 'flame', at: (both ?? noonOf(ymd) + 3_600_000 * 8) + 1, timed: both !== null });

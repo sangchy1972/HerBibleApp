@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setItemCritical } from '../services/storageBudget';
 import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 import { setUserProps } from '../services/firebase';
+import { prayerKindAt } from './prayerClock';
 
 export type PrayerKind = 'morning' | 'evening';
 
@@ -110,7 +111,6 @@ function earlyBirdStreakOf(records: DayRecords): number {
 }
 
 export function PrayerProvider({ children }: { children: React.ReactNode }) {
-  const hr = new Date().getHours();
   // Initial tab follows the CALENDAR DAY, not the prayer-start window. The day
   // rolls at midnight, so from 00:00 the user is in the new day's MORNING
   // context (this matches the "Good Morning" greeting and the verse-of-the-day).
@@ -118,7 +118,7 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
   // (owner 2026-09-13 — the old 06:00 gate left a dead zone where nothing on
   // the home card was actionable), so the morning tab is live all day.
   // Previously `hr >= 6 && hr < 18`, which wrongly showed Evening from 00:00–06:00.
-  const [morning, setMorning] = useState(hr < 18);
+  const [morning, setMorning] = useState(prayerKindAt() === 'morning');   // EVENING_STARTS_HOUR, state/prayerClock
   const [records, setRecords] = useState<DayRecords>({});
   // Local calendar day; ticks at midnight (foreground resume + midnight timer)
   // so mDone/eDone/markDone all key off the SAME day even when the app is left

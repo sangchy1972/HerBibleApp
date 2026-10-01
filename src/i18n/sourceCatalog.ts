@@ -1485,6 +1485,7 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'activity.prayerMorning':        { en: 'Morning prayer', context: 'Timeline row title: the morning prayer flow was completed that day.' },
   'activity.prayerEvening':        { en: 'Evening prayer', context: 'Timeline row title: the evening prayer flow was completed that day.' },
   'activity.prayerSub':            { en: 'Prayer completed', context: 'Small line under a prayer row.' },
+  'activity.prayerMakeupSub':      { en: 'Made up on {date}', context: 'Small line under a prayer row that was completed on a LATER day than the one it counts for (a make-up). {date} = the day it was actually done, short form, e.g. "Oct 1".' },
   'activity.flame':                { en: 'Streak flame lit', context: 'Timeline row title: both prayers done that day, so the streak flame counts.' },
   'activity.flameSub':             { en: 'Morning and evening both done', context: 'Small line under the flame row.' },
   'activity.moodSub':              { en: 'Mood check-in', context: 'Small line under a mood row when she left no note (the row title is the mood name).' },

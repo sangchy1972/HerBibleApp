@@ -15,7 +15,7 @@ export const PENDING_ROUTE_KEY = 'notif:pendingRoute';
  *  that open's launch ad and ritual (2026-09-24 review). */
 export const PENDING_ROUTE_MAX_AGE_MS = 2 * 60_000;
 
-export interface PendingRoute { slot: string; at: number }
+export interface PendingRoute { slot: string; at: number; fire?: string }
 
 /** The stash when it is fresh, else null: missing, corrupt, older than
  *  PENDING_ROUTE_MAX_AGE_MS, from the future (a clock set back), or written
@@ -26,7 +26,8 @@ export function parsePendingRoute(raw: string | null, now: number = Date.now()):
     const p = JSON.parse(raw) as Partial<PendingRoute> | null;
     if (!p || typeof p.slot !== 'string' || typeof p.at !== 'number') return null;
     const age = now - p.at;
-    return age >= 0 && age <= PENDING_ROUTE_MAX_AGE_MS ? { slot: p.slot, at: p.at } : null;
+    if (age < 0 || age > PENDING_ROUTE_MAX_AGE_MS) return null;
+    return typeof p.fire === 'string' ? { slot: p.slot, at: p.at, fire: p.fire } : { slot: p.slot, at: p.at };
   } catch { return null; }
 }
 

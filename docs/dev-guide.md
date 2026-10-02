@@ -625,6 +625,13 @@ moodVerses` (decks + draw + warm-up), `__tests__/moodVerses.test.ts`.
 - **Re-cut**: drop the new pool at `data/mood-verses.json`, run the script,
   run the tests. Bump `v` in the pool (→ `MOOD_VERSES_VERSION`) only when ids
   change meaning; the deck key carries it.
+- **Tests**: a deck `newDeck()` deals is random. The "offline with cached
+  chapters" walk lays its deck by hand and makes the 5th card the one whose
+  chapter is unique in the pool — the sad core cards hold two same-chapter
+  pairs (sad-023/-067 Romans 8, sad-035/-066 John 14), so a dealt deck put a
+  chapter-mate ahead ~1 run in 27 and the draw rightly stopped on it, which
+  read as a load flake (2026-10-02). A premise that rides a deal must be true
+  by construction, never by seed; a budget trip shows as the -001 fallback.
 - Corpus typos the writers found and worked around (not fixed in the corpus):
   Almeida Isaiah 33:2 / 25:1 "ç Senhor"; Luther Job 19:25 / John 14:16 editor
   notes; Luther Ecclesiastes 5:12 "Schaf" for "Schlaf".

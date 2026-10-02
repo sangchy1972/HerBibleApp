@@ -255,26 +255,33 @@ describe('drawMoodVerse', () => {
   });
 
   test('offline with cached chapters: the draw walks the deck and finds a real card', async () => {
-    const deck = newDeck('sad', 0, null);
-    await AsyncStorage.setItem('moodDeck:v1:sad', JSON.stringify(deck));
-    // Everything fails except the chapter of the 5th card.
-    const fifth = MOOD_VERSE_POOLS.sad.verses.find(v => v.id === deck.order[4])!;
+    // Laid by hand, not dealt: `newDeck` shuffles with Math.random, and the
+    // sad core cards hold two chapter pairs (sad-023/-067 Romans 8, sad-035/
+    // -066 John 14), so ~1 deal in 27 put a mate ahead of the 5th card and
+    // "only that chapter loads" let the mate load first — the draw, rightly,
+    // stopped there. This 5th card is the only one of its chapter in the pool.
+    const pool = MOOD_VERSE_POOLS.sad.verses;
+    const chapterOf = (v: (typeof pool)[number]) => { const c = parseCoord(v.refs[0])!; return `${c.slug} ${c.chapter}`; };
+    const fifth = pool.find(v => pool.every(o => o === v || chapterOf(o) !== chapterOf(v)))!;
+    const others = pool.filter(v => v !== fifth).map(v => v.id);
+    const order = [...others.slice(0, 4), fifth.id, ...others.slice(4)];
+    await AsyncStorage.setItem('moodDeck:v1:sad', JSON.stringify({ order, pos: 0, lastId: null, gen: 0 }));
     const c5 = parseCoord(fifth.refs[0])!;
     mockFetch.mockReset();
     mockFetch.mockImplementation(async (_c, _b, slug, chapter) => {
       if (slug !== c5.slug || chapter !== c5.chapter) throw new Error('offline');
       return { verses: Array.from({ length: 180 }, (_, i) => ({ verse: i + 1, text: `${slug} ${chapter}:${i + 1}` })) };
     });
-    const c = await drawMoodVerse('sad', en, 2000);
+    const c = await drawMoodVerse('sad', en, SLOW);
     expect(c.fallback).toBe(false);
-    expect(c.entry.id).toBe(deck.order[4]);
+    expect(c.entry.id).toBe(fifth.id);
     expect(c.deckPos).toBe(4);
   });
 
   test('a card the sheet no longer wants is not burned', async () => {
     const deck = newDeck('calm', 0, null);
     await AsyncStorage.setItem('moodDeck:v1:calm', JSON.stringify(deck));
-    const c = await drawMoodVerse('calm', en, 2000, () => false);
+    const c = await drawMoodVerse('calm', en, SLOW, () => false);
     expect(c.fallback).toBe(false);
     const stored = JSON.parse((await AsyncStorage.getItem('moodDeck:v1:calm'))!);
     expect(stored.pos).toBe(0);

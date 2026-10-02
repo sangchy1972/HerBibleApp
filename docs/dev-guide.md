@@ -1596,6 +1596,31 @@ priority 42), the overlay `PrayerJournalGuideHost` (root-mounted).
   iTunes lookup, same as RatePromptSheet). Layout is constant by construction
   (`aspectRatio: 1`, fallback gradient renders inside the same box) — that is
   the defense against the frozen-touch-region bug; keep it if you restyle.
+- **Verse-card studio** (`components/ShareVerseSheet.tsx`, owner 2026-10-02,
+  after a competitor's "Share Verse" page): the sheet the verse page's Share
+  action, the home verse card and PlanDayWalk open is now ONE live preview of
+  the chosen size + a 4×2 background grid + the share row. Tiles: **her own
+  photo** first (a dashed plus tile; `expo-image-picker`, the permissionless
+  system picker — READ_MEDIA_* stay blocked, no iOS prompt; Android gets the
+  one-Continue informational note once per process, the ProfileScreen
+  pattern; `suppressNextHotStart()` before launching, because the picker is
+  another activity and a long browse would earn the hot-start ad on the way
+  back), then **today's prayer photo** (`bgSource`, when the caller has one),
+  then the six bundled scenes in `constants/shareBackgrounds.ts` — the two
+  `follow_him` heroes and four weekly-recap paintings, i.e. zero new bytes.
+  Sizes are chips (1:1 / 2:3 / 9:16); the preview box keeps one height
+  (`fitCard`, jest-covered) so switching never reflows the sheet, and the
+  sheet is sized from the window so it never scrolls (SE ≈ 140 pt preview).
+  ONE off-screen canvas, remounted per size × background (three permanent
+  ones were three full decodes of a 12 MP photo); `captureCard` waits (≤ 3 s)
+  for its backdrop's `onLoadEnd` so a tap right after a change never ships a
+  blank card; the canvas `<Image>` uses `resizeMethod="resize"` so Android
+  decodes a photo down to 1080 px. Her photo URI is sheet-local state, never
+  persisted (Pattern W). Events: `share {… format, bg}` (bg = today | photo |
+  art id), `share_card_save`, `share_bg_photo`. The prayer flow's verse page
+  also carries a **"Create image" pill** (`makeImageBtn`, slot tint) on the
+  page-dot baseline just left of the dot column — the owner's bottom-right
+  entry; it opens the same sheet as the Share action.
 
 ---
 

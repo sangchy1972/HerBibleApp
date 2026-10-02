@@ -1538,6 +1538,25 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
                 </TouchableOpacity>
               </View>
             </Animated.View>
+            {/* "Create image" — the owner's bottom-right way into the card
+                studio (ShareVerseSheet: background grid, her own photo, save,
+                share; 2026-10-02). The page dots own the corner itself, so the
+                pill sits just left of their column, centred on their "1 / 4"
+                line (bottom 37 + 6, pill 36 tall → bottom 25). Its top is then
+                insets.bottom + 61: under pageContent's 115-pt bottom band even
+                with a 48-pt three-button nav bar, so the longest verse's
+                Save / Notes / Share row never lands on it. Inside the verse
+                page, so it pages away with the verse. */}
+            <TouchableOpacity
+              onPress={() => setShowVerseShare(true)}
+              style={[styles.makeImageBtn, { bottom: insets.bottom + 25, backgroundColor: morning ? ROSE : LAV }]}
+              activeOpacity={0.8}
+              hitSlop={6}
+              accessibilityRole="button"
+            >
+              <Feather name="image" size={17} color="#FFFFFF" />
+              <Text style={styles.makeImageLabel} numberOfLines={1}>{t('prayerFlow.verse.makeImage')}</Text>
+            </TouchableOpacity>
           </View>
 
           {/* Context page — the verse's background note as its own reading
@@ -2180,6 +2199,26 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontFamily: FONTS.lato,
     letterSpacing: 0.2,
+  },
+  makeImageBtn: {
+    position: 'absolute',
+    right: 78,                                                                  // clear of the page-dot column (right 24, ~40 pt wide with its "1 / 4")
+    zIndex: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    maxWidth: 190,
+  },
+  makeImageLabel: {
+    fontSize: 13,
+    color: '#FFFFFF',
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+    flexShrink: 1,
   },
   pageBody: {
     fontSize: 19,                                                               // per user

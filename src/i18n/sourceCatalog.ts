@@ -293,7 +293,12 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
 
   // ─── Share verse sheet ───────────────────────────────────────────────────
   'shareVerse.title':              { en: 'Share verse',    context: 'Sheet title. The verse-share image picker.' },
-  'shareVerse.desc':               { en: '1. Pick a template ·  2. Choose where to share', context: 'Sub-title under sheet title showing two-step flow.' },
+  'shareVerse.desc':               { en: 'Pick a background and a size, then share', context: 'Sub-title under the share-verse sheet title. The sheet is a card studio: background grid (bundled art or her own photo), three sizes, then share / save.' },
+  'shareVerse.bg.yourPhoto':       { en: 'Your photo',     context: 'Label inside the first background tile of the share-verse sheet: tapping it opens the phone photo library so she can put her own photo behind the verse. ≤ 2 short lines; the tile is ~65 pt wide on small phones.' },
+  'shareVerse.btn.share':          { en: 'Share',          context: 'Button under the share-verse card — opens the system share sheet (every app that takes an image).' },
+  'shareVerse.photo.consent.title': { en: 'Use a photo from your library?', context: 'Android-only informational alert title shown once before the photo picker opens from the share-verse sheet. One Continue button, same pattern as profile.photo.consent.' },
+  'shareVerse.photo.consent.body':  { en: "Her Bible will read only the single photo you pick, as the background of your card. We don't scan or upload your library.", context: 'Body of that alert. Uses curly apostrophe.' },
+  'shareVerse.photo.failed':       { en: "Couldn't open your photos. Please try again.", context: 'Alert title when the photo picker fails to open (no body). Uses curly apostrophe.' },
   'shareVerse.format.square':      { en: 'Square',         context: 'Image-format label. 1:1.' },
   'shareVerse.format.portrait':    { en: 'Portrait',       context: 'Image-format label. 2:3.' },
   'shareVerse.format.story':       { en: 'Story',          context: 'Image-format label. 9:16 — matches Instagram/Facebook Story aspect.' },
@@ -480,6 +485,7 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'prayerFlow.verse.saved':        { en: 'Saved',          context: 'Verse-page action when verse has been saved.' },
   'prayerFlow.verse.notes':        { en: 'Notes',          context: 'Verse-page action button label.' },
   'prayerFlow.verse.share':        { en: 'Share',          context: 'Verse-page action button label.' },
+  'prayerFlow.verse.makeImage':    { en: 'Create image',   context: 'Rose pill at the bottom-right of the prayer flow verse page (beside the page dots). Opens the share-verse card studio: pick a background or her own photo, save or share. Keep short — one line in a pill.' },
   'prayerFlow.writeReflection':    { en: 'Write a Reflection', context: 'Button at the end of the Reflection page in the prayer flow (the practice page was retired 2026-09-24) that opens the reflection writing sheet. Title-case in English.' },
   'prayerFlow.amen':               { en: 'Amen',           context: 'Final ritual button at end of prayer flow. Title-case (capital A only). Liturgical "amen" — never translate to "agree" or similar.' },
   // ─── Prayer journal (docs/handoff-prayer-journal.md §9, 2026-09-24) ───

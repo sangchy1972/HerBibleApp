@@ -3,15 +3,8 @@ import { View, Text, Image, StyleSheet, type ImageSourcePropType } from 'react-n
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { ROSE, LAV, FONTS, SERIF_BODY } from '../constants/theme';
+import { VERSE_FORMATS, type VerseFormat } from '../constants/shareBackgrounds';
 import Logo from './shared/Logo';
-
-export type VerseFormat = 'square' | 'portrait' | 'story';
-
-export const VERSE_FORMATS: Record<VerseFormat, { label: string; w: number; h: number; ratio: string }> = {
-  square:   { label: 'Square',   w: 1080, h: 1080, ratio: '1:1' },
-  portrait: { label: 'Portrait', w: 1080, h: 1620, ratio: '2:3' },
-  story:    { label: 'Story',    w: 1080, h: 1920, ratio: '9:16' },
-};
 
 interface Props {
   format: VerseFormat;
@@ -23,9 +16,13 @@ interface Props {
   // background that was on screen when share was tapped, so the share card
   // matches what the user just saw.
   bgSource?: ImageSourcePropType;
+  // Fires when the backdrop has finished loading (or failed). The share
+  // sheet's full-size capture waits for it: a 1080 px canvas decodes its
+  // photo afresh, and a capture taken first ships a blank card.
+  onBgLoadEnd?: () => void;
 }
 
-export default function VerseCardArt({ format, reference, text, width, bgSource }: Props) {
+export default function VerseCardArt({ format, reference, text, width, bgSource, onBgLoadEnd }: Props) {
   const meta = VERSE_FORMATS[format];
   const height = (width * meta.h) / meta.w;
   const scale = width / meta.w;        // 1 when rendering full-size, < 1 for previews
@@ -48,7 +45,9 @@ export default function VerseCardArt({ format, reference, text, width, bgSource 
   return (
     <View style={[styles.canvas, { width, height }]}>
       {bgSource ? (
-        <Image source={bgSource} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+        // resizeMethod: a photo of her own can be 12 MP; Android then decodes
+        // it down to this canvas instead of holding the whole bitmap.
+        <Image source={bgSource} style={StyleSheet.absoluteFillObject} resizeMode="cover" resizeMethod="resize" onLoadEnd={onBgLoadEnd} />
       ) : (
         <LinearGradient
           colors={['#F9D6E2', '#E9C9F0', '#C9B7F4']}

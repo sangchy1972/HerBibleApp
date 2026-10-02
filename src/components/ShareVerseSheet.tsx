@@ -1,12 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, Linking, Platform, type ImageSourcePropType } from 'react-native';
+import {
+  View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, Linking, Platform, Image, useWindowDimensions,
+  type ImageSourcePropType,
+} from 'react-native';
 import { useSheetSurface } from '../state/promptSurface';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, G } from 'react-native-svg';
 import * as Sharing from 'expo-sharing';
 import * as MediaLibrary from 'expo-media-library';
+import * as ImagePicker from 'expo-image-picker';
 import { ensureGalleryWriteAccess, showGalleryDenied } from '../services/cardShare';
+import { suppressNextHotStart } from '../services/adFrequency';
 import Constants from 'expo-constants';
 import RNShare, { Social } from 'react-native-share';
 
@@ -24,8 +29,9 @@ import Animated, { FadeIn, Easing } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { useSharedValue, useAnimatedStyle, withTiming, runOnJS } from 'react-native-reanimated';
-import VerseCardArt, { VERSE_FORMATS, type VerseFormat } from './VerseCardArt';
-import { ROSE, TXT, TXTSUB, P } from '../constants/theme';
+import VerseCardArt from './VerseCardArt';
+import { FORMAT_ORDER, SHARE_ART, VERSE_FORMATS, fitCard, type VerseFormat } from '../constants/shareBackgrounds';
+import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
 import { useShare } from '../state/ShareContext';
 import { logEvent } from '../services/firebase';
 import { useT } from '../i18n/useT';
@@ -40,15 +46,30 @@ interface Props {
   reference: string;
   text: string;
   onClose: () => void;
-  // Optional photo backdrop — when present, every preview + the captured
-  // share image use this as the card background instead of the default
-  // pink/lav gradient. Pass the prayer-bg image that was on screen so
-  // the share matches what the user just saw.
+  // Today's prayer photo — the sheet's default background when present, so
+  // the card opens looking like the verse she just read. Without it the
+  // first bundled scene is the default.
   bgSource?: ImageSourcePropType;
 }
 
-const PREVIEW_W = 110;             // small width used for the in-sheet thumbnails
-const FORMATS: VerseFormat[] = ['square', 'portrait', 'story'];
+// The card studio (owner 2026-10-02, after the competitor's "Share Verse"
+// page): one live preview of the chosen size, the background grid under it —
+// her own photo first, then today's prayer photo, then the bundled scenes —
+// and the share row. Two tile keys are reserved; the art ids are the rest.
+const PHOTO = 'photo';
+const TODAY = 'today';
+const GRID_COLS = 4;
+const GRID_GAP = 8;
+// Everything in the sheet except the preview and the grid, in points (handle,
+// title, subtitle, chips, share row, paddings, the gap above the sheet, +5 %
+// iOS type). The preview takes what the window has left, within these bounds.
+const FIXED_CHROME_H = 280;
+const PREVIEW_MIN_H = 140;
+const PREVIEW_MAX_H = 360;
+// The Android photo picker is informational-noted once per process (Play
+// likes the transparency; iOS shows nothing — App Review 5.1.1(iv), see
+// ProfileScreen.pickPhoto). A second pick in the same session skips it.
+let photoNoteShown = false;
 
 type AppKey = 'facebook' | 'whatsapp' | 'instagram';
 
@@ -60,8 +81,6 @@ type AppKey = 'facebook' | 'whatsapp' | 'instagram';
 const CAPTURE_QUALITY = 0.8;
 const CAPTURE_FORMAT = 'jpg' as const;
 const CAPTURE_MIME = 'image/jpeg';
-
-// Friendly install-prompt copy uses these labels.
 
 // URL scheme + store deep links for each target app. The scheme is what we
 // hand to `Linking.canOpenURL` to detect installation; the store URLs are
@@ -96,12 +115,42 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
   useSheetSurface(true);
   const { recordShare } = useShare();
   const insets = useSafeAreaInsets();
+  const { width: winW, height: winH } = useWindowDimensions();
   const t = useT();
   const [selected, setSelected] = useState<VerseFormat>('square');
   const [busy, setBusy] = useState(false);
-  const fullRefs = useRef<Record<VerseFormat, ViewShot | null>>({
-    square: null, portrait: null, story: null,
-  });
+  const [bgKey, setBgKey] = useState<string>(bgSource ? TODAY : SHARE_ART[0].id);
+  // Her own photo: the picker's cache-file URI, held for this sheet only —
+  // never persisted (a sandbox path is worthless after an update, Pattern W).
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const cardBg: ImageSourcePropType | undefined =
+    bgKey === TODAY ? bgSource
+    : bgKey === PHOTO ? (photoUri ? { uri: photoUri } : undefined)
+    : SHARE_ART.find(a => a.id === bgKey)?.source;
+
+  // The sheet is sized from the window so it never scrolls: the preview takes
+  // what is left after the fixed chrome and the two grid rows (SE: ~140 pt,
+  // a 390-pt phone: ~300, Pro Max: the 360 cap).
+  const innerW = winW - 2 * (P + 4);
+  const tileW = Math.floor((innerW - (GRID_COLS - 1) * GRID_GAP) / GRID_COLS);
+  const gridH = 2 * tileW + GRID_GAP;
+  const previewH = Math.max(PREVIEW_MIN_H, Math.min(PREVIEW_MAX_H, winH - insets.top - insets.bottom - FIXED_CHROME_H - gridH));
+  const preview = fitCard(selected, innerW, previewH);
+
+  // ONE off-screen canvas — the selected size with the chosen background —
+  // remounted per combination (`canvasKey`). Three permanent canvases used to
+  // sit here; with a 12 MP photo of hers that is three full decodes. The
+  // capture waits until this canvas's backdrop has loaded (onBgLoadEnd stamps
+  // the key), bounded, so a tap right after a change never ships a blank card.
+  const canvasKey = `${selected}|${bgKey}|${photoUri ?? ''}`;
+  const canvasRef = useRef<ViewShot | null>(null);
+  const readyKeyRef = useRef<string>('');
+  const waitForCanvas = async () => {
+    if (!cardBg) return;
+    for (let i = 0; i < 60 && readyKeyRef.current !== canvasKey; i += 1) {
+      await new Promise(r => setTimeout(r, 50));
+    }
+  };
 
   // ONE shared value drives the entrance AND the swipe-down dismiss.
   //
@@ -170,10 +219,45 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
   };
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
+  // Her own photo behind the verse. The system picker (PHPicker / the Android
+  // photo picker) is permissionless: no READ_MEDIA_* — the manifest blocks
+  // them, Play's photo & video policy — and no prompt on iOS. The picked
+  // file is the picker's own cache copy; nothing of hers is read beyond it.
+  const pickPhoto = async () => {
+    if (busy) return;
+    if (Platform.OS === 'android' && !photoNoteShown) {
+      photoNoteShown = true;
+      await new Promise<void>(resolve => {
+        Alert.alert(
+          t('shareVerse.photo.consent.title'),
+          t('shareVerse.photo.consent.body'),
+          [{ text: t('common.continue'), onPress: () => resolve() }],
+          { cancelable: false },
+        );
+      });
+    }
+    // On Android the picker is another activity: the app backgrounds while
+    // she browses, and a ≥ 15 s browse would otherwise earn the hot-start
+    // interstitial on her way back to this very sheet. iOS presents PHPicker
+    // in-process — no background episode, so no suppression to spend there.
+    if (Platform.OS === 'android') suppressNextHotStart();
+    try {
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85, exif: false });
+      const uri = r.canceled ? null : r.assets?.[0]?.uri;
+      if (!uri) return;
+      setPhotoUri(uri);
+      setBgKey(PHOTO);
+      logEvent('share_bg_photo');
+    } catch {
+      Alert.alert(t('shareVerse.photo.failed'));
+    }
+  };
+
   // Capture the selected format as a tmp JPG. Reused by every action
   // (per-app share, download, system share sheet).
   const captureCard = async (): Promise<string> => {
-    const node = fullRefs.current[selected];
+    await waitForCanvas();
+    const node = canvasRef.current;
     if (!node) throw new Error('Card not ready');
     const uri = await captureRef(node, {
       format: CAPTURE_FORMAT,
@@ -182,6 +266,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
     });
     return uri.startsWith('file://') ? uri : `file://${uri}`;
   };
+  const shareParams = (method: string) => ({ content_type: 'verse', item_id: reference, method, format: selected, bg: bgKey });
 
   // Per-app share. On ANDROID react-native-share's `shareSingle` genuinely
   // attaches the image (ACTION_SEND + content:// stream + explicit package) and
@@ -276,10 +361,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
         if (!done) return;
       }
       recordShare();
-      logEvent('share', {
-        content_type: 'verse', item_id: reference,
-        method: target === 'stories' ? 'instagram_stories' : 'instagram',
-      });
+      logEvent('share', shareParams(target === 'stories' ? 'instagram_stories' : 'instagram'));
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (/cancel|dismiss|did not share/i.test(msg)) return;
@@ -288,7 +370,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
         const url = await captureCard();
         await Sharing.shareAsync(url, { mimeType: CAPTURE_MIME, dialogTitle: t('shareVerse.appShare.dialogTitle', { app: APP_CONFIG.instagram.label }) });
         recordShare();
-        logEvent('share', { content_type: 'verse', item_id: reference, method: 'instagram' });
+        logEvent('share', shareParams('instagram'));
       } catch {
         Alert.alert(t('error.couldNotShare'), msg);
       }
@@ -340,7 +422,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
         if (!done) return;                     // timed out — treat as a cancel
       }
       recordShare();
-      logEvent('share', { content_type: 'verse', item_id: reference, method: app });
+      logEvent('share', shareParams(app));
     } catch (e) {
       // react-native-share emits a generic "User did not share" on cancel,
       // which isn't an error worth alerting about.
@@ -353,7 +435,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
         const url = await captureCard();
         await Sharing.shareAsync(url, { mimeType: CAPTURE_MIME, dialogTitle: t('shareVerse.appShare.dialogTitle', { app: cfg.label }) });
         recordShare();
-        logEvent('share', { content_type: 'verse', item_id: reference, method: app });
+        logEvent('share', shareParams(app));
       } catch {
         Alert.alert(t('error.couldNotShare'), msg);
       }
@@ -383,6 +465,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
       const url = await captureCard();
       await MediaLibrary.saveToLibraryAsync(url);
       showToast(t('shareVerse.saveAlert.title'));
+      logEvent('share_card_save', { item_id: reference, format: selected, bg: bgKey });
     } catch (e) {
       Alert.alert(t('error.couldNotSave'), e instanceof Error ? e.message : t('common.tryAgain'));
     } finally {
@@ -405,7 +488,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
       }
       await Sharing.shareAsync(url, { mimeType: CAPTURE_MIME, dialogTitle: t('shareVerse.share.dialogTitle') });
       recordShare();
-      logEvent('share', { content_type: 'verse', item_id: reference, method: 'system' });
+      logEvent('share', shareParams('system'));
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (/cancel|dismiss/i.test(msg)) return;
@@ -414,6 +497,15 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
       setBusy(false);
     }
   };
+
+  // The grid: her photo first (a plus tile until she picks one), today's
+  // prayer photo when the caller has one, then the bundled scenes.
+  const tiles: { key: string; source: ImageSourcePropType | null }[] = [
+    { key: PHOTO, source: photoUri ? { uri: photoUri } : null },
+    ...(bgSource ? [{ key: TODAY, source: bgSource }] : []),
+    ...SHARE_ART.map(a => ({ key: a.id, source: a.source })),
+  ];
+  const meta = VERSE_FORMATS[selected];
 
   return (
     // box-none, so the ROOT can never swallow a touch on its own — only the
@@ -429,40 +521,75 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
 
       <GestureDetector gesture={pan}>
         <Animated.View
-          style={[styles.sheet, sheetStyle, { paddingBottom: insets.bottom + 8 }]}
-        >{/* +22 → +8 — chops ~14 px of empty space below the button row (user said ~30 px total below is plenty) */}
+          style={[styles.sheet, sheetStyle, { paddingBottom: insets.bottom + 8, maxHeight: winH - insets.top - 12 }]}
+        >
           <View style={styles.handle} />
           <Text style={styles.title}>{t('shareVerse.title')}</Text>
           <Text style={styles.desc}>{t('shareVerse.desc')}</Text>
 
-          <View style={styles.previewRow}>
-            {FORMATS.map(fmt => {
-              const meta = VERSE_FORMATS[fmt];
-              const previewH = (PREVIEW_W * meta.h) / meta.w;
-              const isSelected = selected === fmt;
+          {/* The live card — the size she picked, the background she picked. */}
+          <View style={[styles.previewBox, { height: previewH }]}>
+            <View style={[styles.previewFrame, { width: preview.width, height: preview.height }]}>
+              <VerseCardArt format={selected} reference={reference} text={text} width={preview.width} bgSource={cardBg} />
+            </View>
+          </View>
+
+          <View style={styles.chips}>
+            {FORMAT_ORDER.map(fmt => {
+              const on = selected === fmt;
               return (
                 <TouchableOpacity
                   key={fmt}
                   onPress={() => setSelected(fmt)}
                   activeOpacity={0.85}
-                  style={styles.previewItem}
+                  style={[styles.chip, on && styles.chipOn]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
                 >
-                  <View style={[
-                    styles.previewFrame,
-                    { width: PREVIEW_W, height: previewH },
-                    isSelected && styles.previewFrameSelected,
-                  ]}>
-                    <VerseCardArt format={fmt} reference={reference} text={text} width={PREVIEW_W} bgSource={bgSource} />
-                    {isSelected && (
-                      <View style={styles.previewCheck}>
-                        <Svg width={14} height={14} viewBox="0 0 24 24">
-                          <Path d="M5 12 L10 17 L19 7" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                        </Svg>
-                      </View>
-                    )}
-                  </View>
-                  <Text style={[styles.previewLabel, isSelected && { color: ROSE }]}>{t(FORMAT_LABEL_KEYS[fmt])}</Text>
-                  <Text style={styles.previewRatio}>{meta.ratio}</Text>
+                  <Text style={[styles.chipLabel, on && styles.chipLabelOn]}>{t(FORMAT_LABEL_KEYS[fmt])}</Text>
+                  <Text style={[styles.chipRatio, on && styles.chipRatioOn]}>{VERSE_FORMATS[fmt].ratio}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <View style={[styles.grid, { gap: GRID_GAP }]}>
+            {tiles.map(tile => {
+              const isPhoto = tile.key === PHOTO;
+              const isSel = bgKey === tile.key && !!tile.source;
+              // The photo tile picks when empty or already chosen (re-pick);
+              // with a photo in it and another tile chosen, a tap just selects.
+              const onPress = isPhoto && (!tile.source || isSel) ? pickPhoto : () => setBgKey(tile.key);
+              return (
+                <TouchableOpacity
+                  key={tile.key}
+                  onPress={onPress}
+                  activeOpacity={0.85}
+                  style={[styles.tile, { width: tileW, height: tileW }, isSel && styles.tileSelected, isPhoto && !tile.source && styles.tileEmpty]}
+                  accessibilityRole="button"
+                  accessibilityLabel={isPhoto ? t('shareVerse.bg.yourPhoto') : undefined}
+                  accessibilityState={{ selected: isSel }}
+                >
+                  {tile.source ? (
+                    <Image source={tile.source} style={StyleSheet.absoluteFillObject} resizeMode="cover" resizeMethod="resize" />
+                  ) : (
+                    <View style={styles.tileEmptyInner}>
+                      <Feather name="plus" size={18} color={ROSE} />
+                      <Text style={styles.tileEmptyLabel} numberOfLines={2}>{t('shareVerse.bg.yourPhoto')}</Text>
+                    </View>
+                  )}
+                  {isSel && (
+                    <View style={styles.tileCheck}>
+                      <Svg width={12} height={12} viewBox="0 0 24 24">
+                        <Path d="M5 12 L10 17 L19 7" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                      </Svg>
+                    </View>
+                  )}
+                  {isPhoto && !!tile.source && (
+                    <View style={styles.tileEdit}>
+                      <Feather name="edit-2" size={10} color="#FFFFFF" />
+                    </View>
+                  )}
                 </TouchableOpacity>
               );
             })}
@@ -472,39 +599,41 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
             {busy ? (
               <View style={styles.busyRow}>
                 <ActivityIndicator color={ROSE} />
-                <Text style={styles.busyText}>Preparing…</Text>
+                <Text style={styles.busyText}>{t('shareVerse.busy')}</Text>
               </View>
             ) : (
               <>
                 <AppButton label="Facebook"  brand="#1877F2" onPress={() => shareSelected('facebook')}  glyph={<FacebookGlyph />} />
                 <AppButton label="WhatsApp"  brand="#25D366" onPress={() => shareSelected('whatsapp')}  glyph={<WhatsAppGlyph />} />
                 <AppButton label="Instagram" brand="#E1306C" onPress={openInstagramPicker} glyph={<InstagramGlyph />} />
-                <AppButton label="Download"  brand="rgba(30,27,46,0.85)" onPress={downloadCard} glyph={<Feather name="download" size={20} color="#fff" />} />
-                <AppButton label="Share"     brand={ROSE} onPress={shareMore} glyph={<Feather name="share" size={20} color="#fff" />} />
+                <AppButton label={t('shareVerse.btn.save')}  brand="rgba(30,27,46,0.85)" onPress={downloadCard} glyph={<Feather name="download" size={20} color="#fff" />} />
+                <AppButton label={t('shareVerse.btn.share')} brand={ROSE} onPress={shareMore} glyph={<Feather name="share" size={20} color="#fff" />} />
               </>
             )}
           </View>
 
-          {/* Off-screen full-resolution canvases — captured on demand.
+          {/* The off-screen full-resolution canvas — captured on demand.
               Capture options match the runtime capture (JPG @ 0.8) so the
               ViewShot tree doesn't pre-allocate a PNG buffer we won't use. */}
           <View style={styles.offscreen} pointerEvents="none">
-            {FORMATS.map(fmt => {
-              const meta = VERSE_FORMATS[fmt];
-              return (
-                <ViewShot
-                  key={fmt}
-                  ref={r => { fullRefs.current[fmt] = r; }}
-                  options={{ format: CAPTURE_FORMAT, quality: CAPTURE_QUALITY, result: 'tmpfile' }}
-                  // Opaque backing: JPEG has no alpha, so any transparent pixel
-                  // (a rounded corner, an image that fails to load) flattens to
-                  // BLACK in the shared file. Same fix as the badge card.
-                  style={{ width: meta.w, height: meta.h, backgroundColor: '#FFFFFF' }}
-                >
-                  <VerseCardArt format={fmt} reference={reference} text={text} width={meta.w} bgSource={bgSource} />
-                </ViewShot>
-              );
-            })}
+            <ViewShot
+              key={canvasKey}
+              ref={r => { canvasRef.current = r; }}
+              options={{ format: CAPTURE_FORMAT, quality: CAPTURE_QUALITY, result: 'tmpfile' }}
+              // Opaque backing: JPEG has no alpha, so any transparent pixel
+              // (a rounded corner, an image that fails to load) flattens to
+              // BLACK in the shared file. Same fix as the badge card.
+              style={{ width: meta.w, height: meta.h, backgroundColor: '#FFFFFF' }}
+            >
+              <VerseCardArt
+                format={selected}
+                reference={reference}
+                text={text}
+                width={meta.w}
+                bgSource={cardBg}
+                onBgLoadEnd={() => { readyKeyRef.current = canvasKey; }}
+              />
+            </ViewShot>
           </View>
 
           {/* The one `entering=` left in this file, and deliberately: it is a
@@ -620,32 +749,44 @@ const styles = StyleSheet.create({
     alignSelf: 'center', marginBottom: 14,
   },
   title: { fontSize: 22, fontWeight: '700', color: TXT, textAlign: 'center', marginBottom: 6 },     // +10%
-  desc: { fontSize: 14, color: TXTSUB, textAlign: 'center', lineHeight: 21, marginBottom: 22 },     // +10%
-  previewRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'flex-end',
-    marginBottom: 24,
+  desc: { fontSize: 14, color: TXTSUB, textAlign: 'center', lineHeight: 21, marginBottom: 16 },     // +10%
+  // The preview box keeps one height across the three sizes (the card
+  // re-fits inside it), so switching Square → Story never reflows the sheet.
+  previewBox: { alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  previewFrame: { borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(30,27,46,0.06)' },
+  chips: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 14 },
+  chip: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    height: 34, paddingHorizontal: 14, borderRadius: 17,
+    borderWidth: 1.5, borderColor: 'rgba(30,27,46,0.12)',
   },
-  previewItem: { alignItems: 'center', gap: 6 },
-  previewFrame: {
-    borderRadius: 20,
-    overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: 'transparent',          // no outline by default
+  chipOn: { borderColor: ROSE, backgroundColor: 'rgba(230,63,105,0.08)' },
+  chipLabel: { fontSize: 13, fontWeight: '700', color: TXT },
+  chipLabelOn: { color: ROSE },
+  chipRatio: { fontSize: 12, fontWeight: '600', color: TXTSUB },
+  chipRatioOn: { color: ROSE, opacity: 0.8 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 },
+  tile: {
+    borderRadius: 12, overflow: 'hidden',
+    borderWidth: 2, borderColor: 'transparent',          // the rose ring is the only mark of the chosen one
+    backgroundColor: 'rgba(30,27,46,0.06)',
   },
-  previewFrameSelected: {
-    borderColor: ROSE,                   // rose ring is the only thing marking the chosen one
-  },
-  previewCheck: {
-    position: 'absolute',
-    top: 6, right: 6,
-    width: 22, height: 22, borderRadius: 11,
+  tileSelected: { borderColor: ROSE },
+  tileEmpty: { borderColor: 'rgba(230,63,105,0.45)', borderStyle: 'dashed', backgroundColor: 'rgba(230,63,105,0.05)' },
+  tileEmptyInner: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 4 },
+  tileEmptyLabel: { fontSize: 12, fontWeight: '700', color: ROSE, textAlign: 'center', fontFamily: FONTS.latoBold },
+  tileCheck: {
+    position: 'absolute', top: 5, right: 5,
+    width: 20, height: 20, borderRadius: 10,
     backgroundColor: ROSE,
     alignItems: 'center', justifyContent: 'center',
   },
-  previewLabel: { fontSize: 14, fontWeight: '700', color: TXT, marginTop: 4 },     // +10%
-  previewRatio: { fontSize: 12, color: TXTSUB, fontWeight: '600' },                 // +10%
+  tileEdit: {
+    position: 'absolute', bottom: 5, right: 5,
+    width: 20, height: 20, borderRadius: 10,
+    backgroundColor: 'rgba(30,27,46,0.55)',
+    alignItems: 'center', justifyContent: 'center',
+  },
   // App-button row. `marginHorizontal: -10` extends the row 10 px wider
   // than the rest of the sheet content on each side — the user found the
   // default sheet padding too tight around these 5 buttons. minHeight
@@ -674,7 +815,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   appLabel: { fontSize: 12, fontWeight: '600', color: TXT }, // 12.5 → 11.5 (single-line labels in a 5-button row) → 12: the app-wide floor (owner 2026-09-29)
-  // Mounted but completely off-screen — kept in the tree so view-shot can capture them.
+  // Mounted but completely off-screen — kept in the tree so view-shot can capture it.
   offscreen: { position: 'absolute', left: -10000, top: -10000, opacity: 0 },
 
   // Toast pinned to the bottom of the sheet for action confirmations.

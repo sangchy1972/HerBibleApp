@@ -65,6 +65,8 @@ import { plansBeforeGospel, latestYmd } from '../services/homeOrder';
 import { useGospelsPsalms } from '../state/GospelsPsalmsContext';
 import { logEvent } from '../services/firebase';
 import { useOnboarding } from '../state/OnboardingContext';
+import { prayerKindAt } from '../state/prayerClock';
+import { isInterstitialVisible, onInterstitialVisibility } from '../services/interstitialVisibility';
 import TabSection from '../components/shared/TabSection';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { useUILanguage } from '../state/UILanguageContext';
@@ -603,7 +605,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   // least one day completed but no `finishedAt` is active.
   const { records: planRecords } = usePlanCompletion();
   const { summary: planSummaries } = useFeaturedPlans();
-  const { answers: obAnswers } = useOnboarding();
+  const { answers: obAnswers, consumeFirstPrayer } = useOnboarding();
   // Share + More overlays live at the screen root so their absolute-fill
   // overlays are sized to the screen, not to the verse-card section. Render-
   // ing them inside VerseHeroCard sized them to the card and the share sheet
@@ -846,6 +848,24 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   useEffect(() => {
     setStartPrayer(() => navigation.navigate('PrayerFlow', { kind: morning ? 'morning' : 'evening' }));
   }, [setStartPrayer, navigation, morning]);
+
+  // Straight from the questionnaire into her first prayer (owner 2026-10-02:
+  // 53 % of new users skipped the home tour that used to come first). The
+  // flow is a modal route, so the tour and the morning sheet wait on the
+  // surface gate until she is back here. 400 ms lets the freshly mounted tab
+  // tree settle before the route presents; the timer is not cleared on
+  // purpose — the flag is spent, so a lost timer would lose the prayer.
+  useEffect(() => {
+    if (!isFocused || !consumeFirstPrayer()) return;
+    const go = () => { try { navigation.navigate('PrayerFlow', { kind: prayerKindAt() }); } catch { /* navigator gone */ } };
+    // The install's first ad may still be on screen from the questionnaire's
+    // end: a modal route must not present under it (dev-guide §5, iOS rule V).
+    if (isInterstitialVisible()) {
+      const off = onInterstitialVisibility(up => { if (!up) { off(); setTimeout(go, 500); } });
+      return;
+    }
+    setTimeout(go, 400);
+  }, [isFocused, consumeFirstPrayer, navigation]);
 
   // Measure once, 700 ms after we're focused and owed a tour. The delay matters:
   // TabSection's entrance animation settles at delay + 220 + 80 (≤330 ms) and a
@@ -1338,7 +1358,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
         <TabSection delay={70}>
           <View style={[styles.section, { paddingTop: 24 }]}>
             <StoryCard
-              onOpen={(id) => navTap('story', () => { try { logEvent('story_card_tap', { id, source: 'home' }); } catch {} navigation.navigate('Story', { id }); })}
+              onOpen={(id) => navTap('story', () => navigation.navigate('Story', { id, src: 'home' }))}
               onArchive={() => navTap('story_archive', () => navigation.navigate('StoryArchive'))}
             />
           </View>

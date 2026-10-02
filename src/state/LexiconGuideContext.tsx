@@ -3,8 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent } from '../services/firebase';
 import type { Rect } from './FirstRunTourContext';
 import {
-  LEXICON_GUIDE_DEFAULT, LEXICON_GUIDE_MAX_SHOWS, parseLexiconGuide, lexiconGuideSheetEligible,
-  noteWordShown, noteLongPressed, noteSheetShown, noteAcknowledged, type LexiconGuidePersisted,
+  LEXICON_GUIDE_DEFAULT, LEXICON_GUIDE_SEEN, parseLexiconGuide, lexiconGuideDue, lexiconGuideSheetEligible,
+  notePopupShown as recordPopupShown, noteLongPressed, noteSheetShown, noteAcknowledged, type LexiconGuidePersisted,
 } from './lexiconGuide';
 
 // Lexicon (word-study) guide — the stage machine and the plumbing between
@@ -14,22 +14,24 @@ import {
 //                          the things that end the spotlight (drawer, player,
 //                          verse toolbar, chapter change).
 //   • LexiconGuideTrigger  hosted by BibleScreen; takes the coordinator slot.
-//   • LexiconGuideHost     app root; draws the spotlight step.
-//   • LexiconSheet         renders the sheet callout (step two) itself.
-// Both steps burn their counters on DISPLAY: the sheet callout when it is on
-// screen, the spotlight when the overlay reports it armed (noteArmed) — an
-// anchor that never settles costs nothing. begin() spends only the session's
-// one attempt. Same conventions as BibleGuideContext: a synchronous stageRef
-// mirror, and begin() re-checks the caps because a trigger can remount while
-// the slot is still granted.
+//   • LexiconGuideHost     app root; draws the popup, then the spotlight.
+//   • LexiconSheet         renders the sheet callout itself.
+// Stages: idle → popup ("Show me" → word; "Not now" → idle) → word → idle.
+// The popup burns one of the three shows on DISPLAY (notePopupShown) and
+// that is the guide's `lexicon_guide_start`; `lexicon_guide_end` fires only
+// for a guide that started — an attempt whose card never painted ends
+// silently (that is how `end` once outnumbered `start`). begin() spends only
+// the session's one attempt and re-checks the cadence, because a trigger can
+// remount while the slot is still granted. Same conventions as
+// BibleGuideContext: a synchronous stageRef mirror.
 
 const KEY = 'lexiconGuide:v1';
 
 // Module-level on purpose: a provider remount (the cloud-restore tree epoch)
-// must not hand out the spotlight a second time in the same session.
+// must not hand out the guide a second time in the same session.
 let sessionShown = false;
 
-export type LexiconGuideStage = 'idle' | 'word';
+export type LexiconGuideStage = 'idle' | 'popup' | 'word';
 export interface LexiconGuideTarget { verse: number; index: number; text: string }
 
 interface LexiconGuideState {
@@ -47,12 +49,14 @@ interface LexiconGuideState {
   measureTarget: () => Promise<Rect | null>;
   /** BibleScreen's toast — used only when the spotlight could not be placed. */
   setFallbackHint: (fn: (() => void) | null) => void;
-  /** Starts the spotlight. False when the caps (re-checked here) say no. */
+  /** Starts the guide at the popup. False when the cadence (re-checked here) says no. */
   begin: () => boolean;
-  /** The overlay is on screen — burns the lifetime show. */
-  noteArmed: () => void;
+  /** The popup card is on screen — burns one of the three shows. */
+  notePopupShown: () => void;
+  /** "Show me" on the popup → the spotlight step. */
+  showMe: () => void;
   dismiss: (how: string) => void;
-  /** A word was long-pressed (the sheet is opening). Ends the spotlight as a success. */
+  /** A word was long-pressed (the sheet is opening). Ends the guide as a success. */
   noteSheetOpened: () => void;
   sheetHintEligible: boolean;
   noteSheetHintShown: () => void;
@@ -66,9 +70,7 @@ export function LexiconGuideProvider({ children }: { children: React.ReactNode }
   const readyRef = useRef(false);
   // Assume fully seen until storage says otherwise — the same "unreadable →
   // behave as seen" stance as the other guides.
-  const [persisted, setPersisted] = useState<LexiconGuidePersisted>(
-    () => ({ ...LEXICON_GUIDE_DEFAULT, wordShown: LEXICON_GUIDE_MAX_SHOWS, sheetShown: LEXICON_GUIDE_MAX_SHOWS }),
-  );
+  const [persisted, setPersisted] = useState<LexiconGuidePersisted>(LEXICON_GUIDE_SEEN);
   const persistedRef = useRef(persisted);
   persistedRef.current = persisted;
   const save = useCallback((next: LexiconGuidePersisted) => {
@@ -90,6 +92,8 @@ export function LexiconGuideProvider({ children }: { children: React.ReactNode }
   const [epoch, setEpoch] = useState(0);
   const epochRef = useRef(0);
   epochRef.current = epoch;
+  // The epoch whose popup painted — only that guide has a `start` to end.
+  const startedEpochRef = useRef(-1);
   const [shownThisSession, setShownThisSession] = useState(sessionShown);
   const [focused, setFocused] = useState(false);
 
@@ -106,13 +110,13 @@ export function LexiconGuideProvider({ children }: { children: React.ReactNode }
 
   const finish = useCallback((how: string) => {
     if (stageRef.current === 'idle') return;
-    logEvent('lexicon_guide_end', { how });
+    if (startedEpochRef.current === epochRef.current) logEvent('lexicon_guide_end', { how, at_step: stageRef.current });
     if (how === 'anchor_unmeasurable') { try { fallbackRef.current?.(); } catch {} }
     go('idle');
   }, [go]);
 
-  // A different verse (the chapter changed under the spotlight) ends the step;
-  // the same target reported again is a no-op, so a re-render never dismisses.
+  // A different verse (the chapter changed under the guide) ends it; the
+  // same target reported again is a no-op, so a re-render never dismisses.
   const setTarget = useCallback((t: LexiconGuideTarget | null) => {
     const cur = targetRef.current;
     const same = !!cur && !!t && cur.verse === t.verse && cur.index === t.index && cur.text === t.text;
@@ -125,27 +129,32 @@ export function LexiconGuideProvider({ children }: { children: React.ReactNode }
   const begin = useCallback((): boolean => {
     if (stageRef.current !== 'idle' || sessionShown || !readyRef.current) return false;
     const p = persistedRef.current;
-    if (p.acknowledged || p.longPressed || p.wordShown >= LEXICON_GUIDE_MAX_SHOWS) return false;
+    if (p.acknowledged || p.longPressed || !lexiconGuideDue(p, Date.now())) return false;
     if (!targetRef.current) return false;
     // The session's one attempt is spent here; the lifetime show only in
-    // noteArmed, once the hole is really on screen.
+    // notePopupShown, once the card is really on screen.
     sessionShown = true;
     setShownThisSession(true);
     setEpoch(e => e + 1);
     logEvent('lexicon_guide_attempt', {});
-    go('word');
+    go('popup');
     return true;
   }, [go]);
 
-  const armedEpochRef = useRef(-1);
-  const noteArmed = useCallback(() => {
-    if (stageRef.current !== 'word') return;
-    if (armedEpochRef.current === epochRef.current) return;   // once per attempt
-    armedEpochRef.current = epochRef.current;
+  const notePopupShown = useCallback(() => {
+    if (stageRef.current !== 'popup') return;
+    if (startedEpochRef.current === epochRef.current) return;   // once per attempt
+    startedEpochRef.current = epochRef.current;
     const p = persistedRef.current;
-    save(noteWordShown(p));
-    logEvent('lexicon_guide_start', { show: p.wordShown + 1 });
+    save(recordPopupShown(p, Date.now()));
+    logEvent('lexicon_guide_start', { show: p.shows.length + 1 });
   }, [save]);
+
+  const showMe = useCallback(() => {
+    if (stageRef.current !== 'popup') return;
+    logEvent('lexicon_guide_step', { step: 'word' });
+    go('word');
+  }, [go]);
 
   // The three writes below wait for hydration: before storage has been read,
   // `persisted` is the "fully seen" placeholder, and saving it would retire the
@@ -153,7 +162,7 @@ export function LexiconGuideProvider({ children }: { children: React.ReactNode }
   const noteSheetOpened = useCallback(() => {
     const p = persistedRef.current;
     if (readyRef.current && !p.longPressed) save(noteLongPressed(p));
-    if (stageRef.current === 'word') finish('long_pressed');
+    if (stageRef.current !== 'idle') finish('long_pressed');
   }, [save, finish]);
 
   const noteSheetHintShown = useCallback(() => {
@@ -169,8 +178,8 @@ export function LexiconGuideProvider({ children }: { children: React.ReactNode }
     logEvent('lexicon_guide_ack', {});
   }, [save]);
 
-  // Leaving the tab mid-step ends it — a scrim waiting on a screen she is no
-  // longer looking at is the failure the reader guide guards against too.
+  // Leaving the tab mid-guide ends it — a card or scrim waiting on a screen
+  // she is no longer looking at is the failure the reader guide guards against too.
   useEffect(() => {
     if (!focused && stageRef.current !== 'idle') finish('left_bible');
   }, [focused, finish]);
@@ -179,10 +188,10 @@ export function LexiconGuideProvider({ children }: { children: React.ReactNode }
 
   const value = useMemo<LexiconGuideState>(() => ({
     ready, stage, epoch, persisted, shownThisSession, focused, setFocused, target, setTarget,
-    setMeasurer, measureTarget, setFallbackHint, begin, noteArmed, dismiss: finish, noteSheetOpened,
+    setMeasurer, measureTarget, setFallbackHint, begin, notePopupShown, showMe, dismiss: finish, noteSheetOpened,
     sheetHintEligible, noteSheetHintShown, ackSheetHint,
   }), [ready, stage, epoch, persisted, shownThisSession, focused, target, setTarget, setMeasurer,
-       measureTarget, setFallbackHint, begin, noteArmed, finish, noteSheetOpened, sheetHintEligible,
+       measureTarget, setFallbackHint, begin, notePopupShown, showMe, finish, noteSheetOpened, sheetHintEligible,
        noteSheetHintShown, ackSheetHint]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

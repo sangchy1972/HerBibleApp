@@ -412,7 +412,28 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
     });
   }, [bank, progress.setIndex, daily.reached, lifecycle.retired]);
 
+  // Per-question event (2026-10-02; the doc's §9 gap — which questions are
+  // hard). Logged OUTSIDE the updaters, against the session on screen; the
+  // key ref keeps a double tap or a StrictMode replay from counting twice.
+  // A null session is the home card's first tap: position 0 of the set it is
+  // about to build.
+  const answerLoggedRef = useRef('');
+  const logAnswer = useCallback((s: Parameters<typeof currentPosition>[0], optionIndex: number) => {
+    if (s && s.phase !== 'answering') return;
+    const setIndex = s ? s.setIndex : progress.setIndex;
+    const round = s ? s.round : 0;
+    const pos = s ? currentPosition(s) : 0;
+    if (pos == null) return;
+    const q = questions[pos];
+    if (!q) return;
+    const key = `${setIndex}:${round}:${pos}`;
+    if (answerLoggedRef.current === key) return;
+    answerLoggedRef.current = key;
+    logEvent('quiz_question_answered', { set_index: setIndex, round, qid: q.id, correct: optionIndex === q.answerIndex ? 1 : 0 });
+  }, [questions, progress.setIndex]);
+
   const pick = useCallback((optionIndex: number) => {
+    logAnswer(session, optionIndex);
     setSession(prev => {
       if (!prev) return prev;
       const pos = currentPosition(prev);
@@ -424,7 +445,7 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
       // and unit-testable without the bank.
       return pickOption(prev, optionIndex, optionIndex === q.answerIndex);
     });
-  }, [questions]);
+  }, [questions, session, logAnswer]);
 
   // logEvent stays OUT of the updater — a state updater must be pure, or a
   // rebase / StrictMode replay double-counts the set start. The ref makes it
@@ -436,6 +457,7 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
       homeStartLogged.current = progress.setIndex;
       logEvent('quiz_set_start', { set_index: progress.setIndex, source: 'home' });
     }
+    if (session || (bank && !daily.reached && !lifecycle.retired)) logAnswer(session, optionIndex);
     setSession(prev => {
       let s = prev;
       if (!s) {
@@ -458,7 +480,7 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
       // lives in the reducer.
       return pickOption(s, optionIndex, optionIndex === q.answerIndex);
     });
-  }, [bank, session, questions, progress.setIndex, daily.reached, lifecycle.retired]);
+  }, [bank, session, questions, progress.setIndex, daily.reached, lifecycle.retired, logAnswer]);
 
   const next = useCallback(() => setSession(prev => (prev ? advance(prev) : prev)), []);
   const retry = useCallback(() => setSession(prev => {

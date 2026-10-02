@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { logEvent } from '../services/firebase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // Progress writes go through the storage guard: a full Android disk drops the
 // re-fetchable caches and retries instead of losing the write silently.
@@ -149,6 +150,9 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
           const nextRead = new Set(read);
           nextRead.add(k);
           persistRead(nextRead);
+          // The reader's one event (2026-10-02): until now reading was only
+          // visible through saves and highlights.
+          logEvent('chapter_read', { book: bookSlug, chapter });
           // Recap counter — only on a genuine unread→read transition, so
           // re-tapping an already-completed chapter can't inflate the week.
           persistCounts({ ...dailyCounts, [today]: (dailyCounts[today] ?? 0) + 1 });

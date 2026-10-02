@@ -530,6 +530,13 @@ Files: `components/mood/MoodInputCard` (the 3×3 clay grid + note + Save),
   coordinator, holds `useSheetSurface` instead, burns nothing — the 8 h
   re-ask rule is untouched). The timer sets `p => p ?? 'auto'` so it can
   never downgrade a manual open. `computeShouldShow` is unchanged.
+- **"Pray now" under the verse** (owner 2026-10-02): the mood ritual reached
+  36 % of the week's users, the prayer flow 28 %, so the verse step hands over
+  to the prayer the clock says is due (`prayerKindAt`) while it is still undone
+  today — a filled rose button above a quiet outlined Continue; `onPray`
+  dismisses the sheet and navigates to `PrayerFlow` 320 ms later (after the
+  260 ms slide-out, never during it). No `mood_verse` interstitial on this
+  path; the prayer's own `prayer_end` ad follows. Event `mood_verse_pray_tap`.
 - `DayDetailSheet` shows the clay face too (`MoodFace` 96) — `MoodEmoji`'s
   SVG faces remain only in the calendar cells / slider.
 - Tile labels: `numberOfLines={1}` + `maxFontSizeMultiplier={1.2}` — at the OS
@@ -1380,24 +1387,36 @@ returning in-band), not fire one scroll and resolve on faith — clamps, late mo
 and language-length reflows all leave a single blind scroll short. `revealMood` in
 PlanScreen is the reference implementation.
 
-### Lexicon guide (2 steps, each at most twice) — owner 2026-09-18
+### Lexicon guide (popup → spotlight, three reminders; sheet callout twice) — owner 2026-09-18 / 2026-10-02
 The long-press behind the KJV word study (§11c) is invisible until someone
-says so. Rules in `state/lexiconGuide.ts`; the stage machine is
-`LexiconGuideContext`, the slot `LexiconGuideTrigger` (hosted by BibleScreen,
-`surfaceRoutes: ['bible']`, `ignoresBudget`, priority 41), the overlay
-`LexiconGuideHost` (root-mounted), and step two lives in `LexiconSheet` itself.
+says so — one reader in 1,209 opened it in the week of 2026-09-25. Rules in
+`state/lexiconGuide.ts`; the stage machine is `LexiconGuideContext`, the slot
+`LexiconGuideTrigger` (hosted by BibleScreen, `surfaceRoutes: ['bible']`,
+`ignoresBudget`, priority 41), the overlay `LexiconGuideHost` (root-mounted:
+the popup, then the spotlight), and the sheet callout lives in `LexiconSheet`.
 
-- **Step 1 — the spotlight.** SpotlightCoach with an **interactive hole over
+- **Step 0 — the popup** (owner 2026-10-02): a `PromoCard` (the open-book
+  art, eyebrow "Word study", "Every word has a story", **Show me** / Not now)
+  on the reader. **Cadence** (`lexiconGuideDue`, jest): offered to anyone who
+  has never opened the word study — the first eligible visit, again the NEXT
+  CALENDAR DAY if she still has not long-pressed on her own, again seven days
+  after that; three in all, then silence. `shows[]` holds the display stamps;
+  the show burns when the card paints (`notePopupShown`), which is also the
+  guide's `lexicon_guide_start`; Not now / back end it (`lexicon_guide_end
+  {how, at_step}` — only a started guide ends with an event). A pre-cadence
+  record (`wordShown`) counts as that many shows long ago. "Show me" →
+
+- **Step 1 — the spotlight** (`lexicon_guide_step {step:'word'}`). SpotlightCoach with an **interactive hole over
   the first verse**; the word it names is marked in rose inside the verse
   (`TaggedVerseText highlightIndex` — colour + underline only, no weight
   change, so the measured row never reflows). `pickGuideWord` takes the first
   content word (not H853 / G3588) of three or more letters in the first tagged
   verse among the top three rows; a phrase like "In the beginning" is the
-  fallback. One button, "Got it". **The lifetime show burns when the overlay
-  ARMS** (`SpotlightCoach onArmed` → `noteArmed`), not at `begin()`, which
-  spends only the session's one attempt: an anchor that never settles bails
-  through `onUnmeasurable` without costing a show; after arming, the 30 s
-  watchdog is reported as `timeout`, not as unmeasurable (no fallback toast).
+  fallback. One button, "Got it". The spotlight costs nothing extra — the
+  popup already burned the show; `begin()` spends only the session's one
+  attempt. An anchor that never settles bails through `onUnmeasurable` (the
+  old hint toast as the fallback); after arming, the 30 s watchdog is
+  reported as `timeout`, not as unmeasurable (no fallback toast).
   **The long-press IS the step succeeding**:
   `onWordLongPress` calls `noteSheetOpened()`, which ends the step and records
   `longPressed` — and the sheet (a Modal) paints over the overlay anyway. A
@@ -1411,13 +1430,14 @@ says so. Rules in `state/lexiconGuide.ts`; the stage machine is
   once per opening and only once the card is on screen; latched per opening so
   reaching the cap does not remove a callout she is reading. "Got it" →
   `acknowledged` and the whole guide retires.
-- **Gating.** Step 1 needs: a target word, the reader tour idle AND already
+- **Gating.** The popup needs: a target word, the reader tour idle AND already
   seen (never both tours in one visit — the trigger also remembers the reader
   tour running this session), at most one ATTEMPT per app session (module-level
   flag, survives a provider remount), nothing up on the reader (`blocked` =
   drawer / player / search / font menu / verse toolbar / sheet / narration
   playing / a one-shot focus — the last two scroll the first verse away),
-  1.5 s of settle after the tagged chapter lands, and lifetime `wordShown < 2`.
+  1.5 s of settle after the tagged chapter lands, and the cadence above
+  (`lexiconGuideWordEligible(persisted, ctx, Date.now())`).
   Storage writes wait for hydration (a long-press in the first few hundred
   milliseconds must not persist the "fully seen" placeholder). It never shows to a user who has already
   long-pressed on her own. Step 2 needs `sheetShown < 2` and not acknowledged.
@@ -1471,6 +1491,18 @@ priority 42), the overlay `PrayerJournalGuideHost` (root-mounted).
 **Files** — `src/screens/PrayerFlow.tsx`, `src/components/WeeklyProgressView.tsx`,
 `src/screens/PrayerScreen.tsx` (home).
 
+- **Straight from the questionnaire into the first prayer** (owner 2026-10-02:
+  53 % of new users skipped the home tour that used to come first).
+  `OnboardingContext.finish()` arms `consumeFirstPrayer()`; the home consumes
+  it once on its first focus and opens `PrayerFlow { kind: prayerKindAt() }`
+  after 400 ms — or, when the install's first interstitial is still up, 500 ms
+  after it closes (`onInterstitialVisibility`; a modal route must never
+  present under an ad, rule V). The home tour and the morning sheet wait on
+  the surface gate until she is back on the home; a process death in between
+  simply lands her on the home.
+- **The flow's funnel**: `prayer_start {slot, is_redo, is_makeup, is_replay}`
+  on mount, `prayer_page_view {page, idx}` per swipe, `prayer_complete` at
+  Amen (2026-10-02 — until then only completions were visible).
 - The flow is a `fullScreenModal` route; the weekly screen is an absolute-fill overlay
   *inside* it (`showWeekly`), not a route. So: no `entering`-only animations you can't
   fall back from, and anything that navigates away must decide between `navigate` and

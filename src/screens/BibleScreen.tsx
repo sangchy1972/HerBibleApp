@@ -1816,7 +1816,6 @@ export default function BibleScreen() {
     if (!bedtime) { bedtimeArmedRef.current = false; return; }
     if (bedtimeArmedRef.current) return;
     bedtimeArmedRef.current = true;
-    logEvent('bedtime_psalm_open', { chapter, audio: audioSrc ? 1 : 0 });
     if (!audioSrc) return;
     setSleepMinutes(BEDTIME_SLEEP_MIN);
     openPlayer();

@@ -46,6 +46,7 @@ export default function LexiconSheet({ word, verseRef, onClose, onOpenEntry, onO
   const [entry, setEntry] = useState<LexiconEntry | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
   const [attempt, setAttempt] = useState(0);
+  const openedRef = useRef(false);
 
   // A new word → its content number.
   useEffect(() => { setId(ids.length ? primaryStrongs(ids) : null); }, [ids]);
@@ -57,7 +58,10 @@ export default function LexiconSheet({ word, verseRef, onClose, onOpenEntry, onO
     loadLexiconEntry(id)
       .then(e => { if (!alive) return; setEntry(e); setState('ready'); })
       .catch(() => { if (alive) setState('failed'); });
-    try { logEvent('lexicon_open', { id, ref: verseRef }); } catch {}
+    // One `lexicon_open` per opening of the sheet; a hop to a related word or
+    // a retry is a `lexicon_hop` (one reader's 129 "opens" in a week were hops).
+    try { logEvent(openedRef.current ? 'lexicon_hop' : 'lexicon_open', { id, ref: verseRef }); } catch {}
+    openedRef.current = true;
     return () => { alive = false; };
     // verseRef is context for the event only
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -71,7 +75,7 @@ export default function LexiconSheet({ word, verseRef, onClose, onOpenEntry, onO
   const guide = useLexiconGuide();
   const [hintUp, setHintUp] = useState(false);
   const hintCountedRef = useRef(false);
-  useEffect(() => { if (!visible) { setHintUp(false); hintCountedRef.current = false; } }, [visible]);
+  useEffect(() => { if (!visible) { setHintUp(false); hintCountedRef.current = false; openedRef.current = false; } }, [visible]);
   const hintEligible = guide.sheetHintEligible;
   const noteHintShown = guide.noteSheetHintShown;
   useEffect(() => {

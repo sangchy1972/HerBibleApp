@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { logEvent } from '../services/firebase';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Modal,
   useWindowDimensions, Platform, type NativeSyntheticEvent, type NativeScrollEvent,
@@ -85,7 +86,16 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
   const { slug, day } = route.params;
   const { loadPlan, loadedPlans } = useFeaturedPlans();
   const { lang: uiLang } = useUILanguage();
-  const { markDayComplete, records } = usePlanCompletion();
+  const { markDayComplete, records, hydrated } = usePlanCompletion();
+  // `plan_start` (2026-10-02): a day opened on a plan with no record yet —
+  // `plan_day_complete` alone could not say who started and left. Read once
+  // storage has hydrated; before that every plan looks unstarted.
+  const startLoggedRef = useRef(false);
+  useEffect(() => {
+    if (!hydrated || startLoggedRef.current) return;
+    startLoggedRef.current = true;
+    if (!records[slug]) logEvent('plan_start', { slug, day });
+  }, [hydrated, records, slug, day]);
   const { current: translation } = useTranslation();
   const { setHighlight, getColor } = useHighlights();
   const { verses: savedList, addVerse, removeVerse, hasVerse } = useSavedVerses();

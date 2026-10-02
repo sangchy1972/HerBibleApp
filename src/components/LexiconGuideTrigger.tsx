@@ -6,8 +6,8 @@ import { useNudgeCoordinator } from '../state/NudgeCoordinatorContext';
 import { NUDGE_PRIORITY } from '../state/nudgePriority';
 import { lexiconGuideWordEligible } from '../state/lexiconGuide';
 
-// Takes the coordinator slot for the word-study spotlight (step one of the
-// lexicon guide) and starts it once a tagged chapter has settled on screen.
+// Takes the coordinator slot for the word-study guide (the popup, then the
+// spotlight) and starts it once a tagged chapter has settled on screen.
 // Hosted by BibleScreen; renders nothing. Same shape as BibleGuideTrigger —
 // the comments there explain each guard.
 //
@@ -48,7 +48,7 @@ export default function LexiconGuideTrigger({ tagged, blocked }: { tagged: boole
     readerGuideSeen: reader.seen && !readerRan,
     shownThisSession: guide.shownThisSession,
     blocked,
-  });
+  }, Date.now());
   const eligibleRef = useRef(eligible);
   eligibleRef.current = eligible;
 
@@ -78,8 +78,8 @@ export default function LexiconGuideTrigger({ tagged, blocked }: { tagged: boole
         // bibleGuide: this teaches the reader, so the reader is the only place
         // it can run.
         surfaceRoutes: ['bible'],
-        // A feature tutorial with two lifetime shows — the per-open budget
-        // must not be able to eat one of them.
+        // A feature tutorial with three lifetime shows on a day-paced cadence —
+        // the per-open budget must not be able to eat one of them.
         ignoresBudget: true,
       });
     } else if (requestedRef.current) {

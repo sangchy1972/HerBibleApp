@@ -42,7 +42,7 @@ grep -rn "logEvent(" src/ App.tsx | grep -v "export function logEvent" | wc -l
 
 | 事件 | 参数 | 逻辑 |
 | --- | --- | --- |
-| `onboarding_start` | `app_language`, `flow_version` | 进入引导流 |
+| `onboarding_start` / `onboarding_resume` | `app_language`, `flow_version` | 进入引导流：每次安装只记一次 `start`（`onboarding:startLogged:v1`），中途退出再进记 `resume`（2026-10-02 前 `start` 每次重挂载都重发，一周 528 次 / 456 人） |
 | `onboarding_step_view` | `step_index`, `step_name`, `flow_version` | 每一步曝光 |
 | `onboarding_answer` | `step_name`, `question`, `value`（语言步额外带 `was_default`；话题步带 `value_count`） | 每题作答，4 个变体 |
 | `onboarding_notification_result` | `granted`, `source` | 系统通知授权结果 |
@@ -64,6 +64,7 @@ grep -rn "logEvent(" src/ App.tsx | grep -v "export function logEvent" | wc -l
 | 连续天数 | `streak_guide_start {remaining}` | `streak_guide_step {step}` | `streak_guide_end {how, at_step}` |
 | 计划发现 | `plan_guide_start {entry}` | `plan_guide_step {step}` | `plan_guide_end {how, at_step}` |
 | 祷告日志卡片（单步，2026-09-28） | `prayer_journal_guide_start` | — | `prayer_journal_guide_end {how}` |
+| 词典查词（弹窗 + 泡泡，2026-10-02） | `lexicon_guide_attempt`（抢到槽位）→ `lexicon_guide_start {show}`（弹窗真正显示，烧掉三次之一） | `lexicon_guide_step {step:'word'}`（点「带我看看」→ 泡泡） | `lexicon_guide_end {how, at_step}` — 只有发过 `start` 的那次才发 `end`（之前 `end` 多于 `start`，因为未显示就退出的尝试也记了 end）；另有 `lexicon_guide_sheet_hint {show}` / `lexicon_guide_ack` 是查词面板里的第二步 |
 
 祷告日志引导只有一步：`start` 在遮罩真正出现（anchor 测量稳定）时才记，所以没有 `start` 的 `end` 不会出现；
 `how` = `open`（点「去看看」）/ `card_tap`（透过高亮孔直接点卡片）/ `got_it` / `left_home` / `timeout`。
@@ -77,11 +78,15 @@ grep -rn "logEvent(" src/ App.tsx | grep -v "export function logEvent" | wc -l
 
 | 事件 | 参数 |
 | --- | --- |
-| `prayer_complete` | `slot`(morning/evening), `is_redo` |
+| `prayer_start` | `slot`, `is_redo`, `is_makeup`, `is_replay` | 祷告流程挂载（2026-10-02，补 §9 缺口）|
+| `prayer_page_view` | `page`(verse/context/reflection/prayer), `idx` | 每次翻页；首页 verse 由 `prayer_start` 代表 |
+| `prayer_complete` | `slot`(morning/evening), `is_redo`, `is_makeup` |
 | `prayer_audio_play` | `slot`, `lang`, `step`, `source` |
 | `listen_guide_shown` / `listen_guide_ack` | `reason`, `slot` |
 | `gospel_psalm_complete` | `slot`, `day`, `round` |
+| `chapter_read` | `book`, `chapter` | 一章首次从未读变已读（`ReadChaptersContext.markRead`）——读经本身的唯一事件（2026-10-02）|
 | `bible_audio_play` | `book`, `chapter`, `translation` |
+| `plan_start` | `slug`, `day` | 打开一个还没有任何记录的计划的某一天（hydrated 之后判断）|
 | `plan_day_complete` | `slug`, `day` |
 | `plan_complete` | `slug`, `total` |
 | `home_nav_tap` | `target` |
@@ -94,6 +99,9 @@ grep -rn "logEvent(" src/ App.tsx | grep -v "export function logEvent" | wc -l
 
 这正是那批「隐形挡板」问题的观测手段。日志故意放在导航之前，DebugView 里读起来是
 tap → screen_view。
+
+**2026-10-02 去重**：`story_card_tap` 已删，`story_open {id, n, src}` 的 `src`（home / archive / other）代替它；
+`lexicon_open` 现在每次打开面板只记一次，面板内跳相关词或重试记 `lexicon_hop`（之前一个人一周「打开」129 次，其实是跳词）。
 
 ---
 
@@ -108,7 +116,7 @@ tap → screen_view。
 | `bedtime_prompt_view` | `chapter` `audio`(0/1) | 睡前诗篇卡片出现（21:00–00:59，每晚一次） |
 | `bedtime_prompt_tap` | `chapter` `audio` | 点「现在听/读」 |
 | `bedtime_prompt_dismiss` | `chapter` | 点「今晚不用」（连续 3 次 → 休息 14 天） |
-| `bedtime_psalm_open` | `chapter` `audio` | 阅读器以 bedtime 模式打开（深色 + 有音频则叙述 + 15 分钟睡眠计时） |
+| ~~`bedtime_psalm_open`~~ | — | 已删（2026-10-02）：与 `bedtime_prompt_tap` 一一对应（34/30），阅读器的 bedtime 模式不再单独记 |
 | `touchpoints_topic` | + `season`(0/1) | 首页 TouchPoints 芯片是否来自她的 onboarding 答案 |
 
 ## 3d. 祷告日志（2026-09-24，docs/handoff-prayer-journal.md §7）
@@ -127,7 +135,7 @@ tap → screen_view。
 
 ## 3a. KJV False Friends（两副牌，2026-09-24）
 
-八个事件 `card_view` / `quiz_answered` / `explanation_opened` / `deep_note_opened` / `card_completed` / `card_abandoned` / `deck_progress` / `deck_completed` 全部带 `deck`（`kjv-false-friends` / `kjv-false-friends-2`，两副牌的区分键）、`deck_version`（内容版本，两副共用 "2.0"）、`card_id`、`install_id`。`card_view` 另带 `entry`：`sequence`（顺序进入）| `index`（索引页点开）| `cross_link`（跨牌组链接）| `related`（同牌组相关词）| `review`（复看已完成的卡）。`deck_progress` / `deck_completed` 按牌组各自触发。
+事件 `card_view` / `card_quiz_answered`（2026-10-02 前叫 `quiz_answered`，与圣经 Quiz 撞名）/ `explanation_opened` / `card_completed {total_ms, cards_completed}` / `card_abandoned` / `deck_completed` 全部带 `deck`（`kjv-false-friends` / `kjv-false-friends-2`，两副牌的区分键）、`deck_version`（内容版本，两副共用 "2.0"）、`card_id`、`install_id`。`card_view` 另带 `entry`：`sequence`（顺序进入）| `index`（索引页点开）| `cross_link`（跨牌组链接）| `related`（同牌组相关词）| `review`（复看已完成的卡）。`deck_completed` 按牌组触发。`deep_note_opened` 和 `deck_progress` 已删（2026-10-02）：三者在同一次点击里一起发（88/88/88），牌组累计数现在是 `card_completed.cards_completed`。
 
 ## 3b. 心情打卡 / 心情经文
 
@@ -136,6 +144,7 @@ tap → screen_view。
 | `mood_check_in` | `mood`, `backfill`, `hasNote`, `edit` |
 | `mood_verse_view` | `mood`, `verse_id`（如 `anxious-011`，跨语言不变）, `version`（她读的版本 id）, `deck_pos`（本副中的位置索引，跳过死卡后会跳号；兜底为 -1）, `deck_gen`（第几副，0 = 首副 core 优先）, `fallback`（离线时展示的打包经文） |
 | `mood_verse_topic_click` | `mood`, `verse_id`, `topic`（Topics 页 id） |
+| `mood_verse_pray_tap` | `mood`, `verse_id` | 经文页的「现在祷告」（2026-10-02）：当下该做的祷告还没做时才出现，关掉 sheet 后打开祷告流程 |
 
 冷启动 loading 页广告（2026-09-24）：`launch_ad` `{ ad: shown|skipped }`，与 ≥15 分钟回归的 `resume_replay` 同构。
 
@@ -144,6 +153,7 @@ tap → screen_view。
 | 事件 | 参数 |
 | --- | --- |
 | `quiz_set_start` | `set_index`（首页入口额外带 `source: 'home'`） |
+| `quiz_question_answered` | `set_index`, `round`, `qid`, `correct`(0/1) | 每答一题（2026-10-02，补 §9 缺口）：在 updater 之外、按当前会话记，key 去重防双击 |
 | `quiz_retry_round` | `set_index`, `round` |
 | `quiz_set_complete` | `set_index`, `first_pass_wrong`, `perfect` |
 | `quiz_draw_earned` | `completed_sets` |
@@ -178,6 +188,7 @@ tap → screen_view。
 | `iap_entitlement_lapsed` | — |
 | `unlock_achievement` | `achievement_id`, `rarity`, `category` |
 | `remove_ads_prompt` | `active_days`, `repeat` |
+| `paywall_buy_tap` | `plan`, `source`(screen/trial) | RemoveAdsScreen 的购买点击（2026-10-02）；onboarding 内的是 `onboarding_paywall_buy_tap` |
 
 ---
 
@@ -284,11 +295,9 @@ Firebase 的硬限制：属性名 ≤24 字符，字符串值 ≤36 字符。
 
 不是 bug，是当前埋点覆盖不到的问题——想回答这些问题需要先补埋点。
 
-- **祷告流内部的流失看不到。** 有 `prayer_complete`，没有 `prayer_start`，所以算不出
-  「进了祷告流但没做完」的比例。
-- **读经计划同理**，有 `plan_day_complete` / `plan_complete`，没有 `plan_start`。
-- **Quiz 没有单题事件。** 只有整组的 start/complete/retry，所以看不出**哪几道题**特别难、
-  哪些选项在误导人。650 道题里有没有烂题，现在的数据答不了。
+- ~~祷告流内部的流失~~ → `prayer_start` + `prayer_page_view`（2026-10-02）。
+- ~~读经计划的 start~~ → `plan_start`（2026-10-02）。
+- ~~Quiz 没有单题事件~~ → `quiz_question_answered`（2026-10-02）。
 - **`quiz_retry_round` 不带答错了哪几题**，只有 `round`。
 - 若干事件参数为空：`account_delete`、`iap_restore`、`iap_entitlement_lapsed`、
   `verse_save`、`tour_home_start/finish`、`bible_guide_books_used`。发生了但没有上下文。

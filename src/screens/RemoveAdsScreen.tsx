@@ -15,6 +15,7 @@ import Logo from '../components/shared/Logo';
 import type { RootStackScreenProps } from '../navigation/types';
 import { useT } from '../i18n/useT';
 import { initIap, fetchPrices, purchasePlan, restorePurchases } from '../services/iap';
+import { logEvent } from '../services/firebase';
 
 // Same gift art the onboarding trial sheet uses.
 const GIFT_BOX = require('../../assets/paywall/gift-box.png');
@@ -112,6 +113,7 @@ export default function RemoveAdsScreen({ navigation }: RootStackScreenProps<'Re
   const onTrial = async () => {
     if (busy) return;
     setBusy(true);
+    logEvent('paywall_buy_tap', { plan: 'annual', source: 'trial' });
     try {
       const outcome = await purchasePlan('annual');
       if (outcome === 'purchased') {
@@ -146,6 +148,9 @@ export default function RemoveAdsScreen({ navigation }: RootStackScreenProps<'Re
   const onSubscribe = async () => {
     if (busy) return;
     setBusy(true);
+    // The paywall's own conversion step (2026-10-02): `remove_ads_prompt`
+    // counted 329 users a week with nothing after it.
+    logEvent('paywall_buy_tap', { plan: selected, source: 'screen' });
     try {
       const outcome = await purchasePlan(selected);
       if (outcome === 'purchased') {

@@ -23,7 +23,7 @@ import { parseMarkdownLite } from '../services/falseFriends';
 // record, the done sheet, then the plan_end interstitial on the way out.
 // Reached from the home card and the archive.
 export default function StoryScreen({ navigation, route }: RootStackScreenProps<'Story'>) {
-  const { id } = route.params;
+  const { id, src } = route.params;
   const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
@@ -45,7 +45,7 @@ export default function StoryScreen({ navigation, route }: RootStackScreenProps<
   }, [lang, id, attempt]);
 
   useEffect(() => {
-    try { logEvent('story_open', { id, n: piece?.n ?? 0 }); } catch {}
+    try { logEvent('story_open', { id, n: piece?.n ?? 0, src: src ?? 'other' }); } catch {}
     // once per mount; the piece's n is context for the event only
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);

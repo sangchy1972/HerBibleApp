@@ -31,7 +31,7 @@ export default function StoryArchiveScreen({ navigation }: RootStackScreenProps<
   const row = ({ item }: { item: StoryIndexPiece }) => {
     const read = hydrated && isRead(item.id);
     return (
-      <TouchableOpacity onPress={() => navigation.navigate('Story', { id: item.id })} style={styles.row} activeOpacity={0.75} accessibilityRole="button">
+      <TouchableOpacity onPress={() => navigation.navigate('Story', { id: item.id, src: 'archive' })} style={styles.row} activeOpacity={0.75} accessibilityRole="button">
         <Thumb file={item.photo} />
         <View style={styles.rowText}>
           <Text style={styles.rowTitle} numberOfLines={2} maxFontSizeMultiplier={1.3}>{storyText(item.title, lang)}</Text>

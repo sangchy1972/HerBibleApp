@@ -86,7 +86,7 @@ export type RootStackParamList = {
   PlanVerseRead: { focus: BibleFocus; planSlug: string; day: number };
   PlanDayDone: { slug: string; day: number; firstOfDay?: boolean };
   /** "Her Story" reader — one story by id (dev-guide §11d). */
-  Story: { id: string };
+  Story: { id: string; src?: string };
   /** Every story that has opened on this device, newest first. */
   StoryArchive: undefined;
   /** The KJV False Friends deck (dev-guide §11e): the index, one card, the completion screen. */

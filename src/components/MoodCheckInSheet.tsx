@@ -21,6 +21,8 @@ import { useMoodCheckIn } from '../state/MoodCheckInContext';
 import { useSheetSurface } from '../state/promptSurface';
 import { useUILanguage } from '../state/UILanguageContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
+import { usePrayer } from '../state/PrayerContext';
+import { prayerKindAt } from '../state/prayerClock';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import Feather from '@expo/vector-icons/Feather';
 import type { RootStackParamList } from '../navigation/types';
@@ -225,6 +227,21 @@ function Sheet({ manual = false }: { manual?: boolean }) {
     dismiss();
   };
 
+  // "Pray now" under the verse (owner 2026-10-02): the mood ritual reaches a
+  // third of the week's users and the prayer flow a quarter, so the verse
+  // hands over to the prayer the clock says is due — only while that prayer
+  // is still undone today. The sheet slides out first (260 ms), then the
+  // modal route presents over the home; never during the exit. No mood_verse
+  // ad on this path: the prayer's own prayer_end ad follows.
+  const { mDone, eDone } = usePrayer();
+  const praySlot = prayerKindAt();
+  const prayPending = praySlot === 'morning' ? !mDone : !eDone;
+  const onPray = () => {
+    if (closingRef.current) return;
+    dismiss();
+    setTimeout(() => { try { navigation.navigate('PrayerFlow', { kind: praySlot }); } catch {} }, 320);
+  };
+
   const now = new Date();
   const dateLabel = now.toLocaleDateString(localeFor(lang), { weekday: 'long', month: 'long', day: 'numeric' });
   // Long-card Continue below the fold: the sheet centres short content, so a
@@ -300,6 +317,7 @@ function Sheet({ manual = false }: { manual?: boolean }) {
                 mood={saved}
                 dateLabel={dateLabel}
                 onContinue={onVerseContinue}
+                onPray={prayPending ? onPray : undefined}
                 onOpenTopic={openTopic}
                 onCard={(c) => attachTodayVerse({ id: c.entry.id, edition: edition.id, ref: c.ref })}
                 onRevealed={onRevealed}
@@ -414,8 +432,8 @@ function LoadingLines() {
   );
 }
 
-function VerseStep({ mood, dateLabel, onContinue, onOpenTopic, onCard, onRevealed, onCompose }: {
-  mood: Mood; dateLabel: string; onContinue: () => void; onOpenTopic: (topic: string) => void;
+function VerseStep({ mood, dateLabel, onContinue, onPray, onOpenTopic, onCard, onRevealed, onCompose }: {
+  mood: Mood; dateLabel: string; onContinue: () => void; onPray?: () => void; onOpenTopic: (topic: string) => void;
   onCard: (card: MoodVerseCard) => void; onRevealed: () => void;
   onCompose: (card: MoodVerseCard, type: 'request' | 'thanks') => void;
 }) {
@@ -537,9 +555,25 @@ function VerseStep({ mood, dateLabel, onContinue, onOpenTopic, onCard, onReveale
           <Feather name="chevron-right" size={16} color={ROSE} importantForAccessibility="no" />
         </TouchableOpacity>
       )}
-      <TouchableOpacity style={styles.doneBtn} activeOpacity={0.9} onPress={onContinue} accessibilityRole="button">
-        <Text style={styles.doneBtnText} maxFontSizeMultiplier={1.2}>{t('common.continue')}</Text>
-      </TouchableOpacity>
+      {onPray ? (
+        <>
+          <TouchableOpacity
+            style={styles.doneBtn}
+            activeOpacity={0.9}
+            onPress={() => { if (card) logEvent('mood_verse_pray_tap', { mood, verse_id: card.entry.id }); onPray(); }}
+            accessibilityRole="button"
+          >
+            <Text style={styles.doneBtnText} maxFontSizeMultiplier={1.2}>{t('moodVerse.prayNow')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.ghostBtn} activeOpacity={0.8} onPress={onContinue} accessibilityRole="button">
+            <Text style={styles.ghostBtnText} maxFontSizeMultiplier={1.2}>{t('common.continue')}</Text>
+          </TouchableOpacity>
+        </>
+      ) : (
+        <TouchableOpacity style={styles.doneBtn} activeOpacity={0.9} onPress={onContinue} accessibilityRole="button">
+          <Text style={styles.doneBtnText} maxFontSizeMultiplier={1.2}>{t('common.continue')}</Text>
+        </TouchableOpacity>
+      )}
     </>
   );
 
@@ -752,4 +786,7 @@ const styles = StyleSheet.create({
   },
   doneBtn: { marginTop: 26, backgroundColor: ROSE, height: 52, borderRadius: BTN_RADIUS, alignItems: 'center', justifyContent: 'center' },
   doneBtnText: { color: '#fff', fontSize: 17.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3 },
+  // Continue's quiet form while "Pray now" holds the filled slot above it.
+  ghostBtn: { marginTop: 10, height: 48, borderRadius: BTN_RADIUS, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(230,63,105,0.35)' },
+  ghostBtnText: { color: ROSE, fontSize: 16, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3 },
 });

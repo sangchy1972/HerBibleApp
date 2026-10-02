@@ -382,6 +382,13 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // freeze the value at flow mount so markDone (which fires inside the flow)
   // doesn't flip it before we get to the Continue branch.
   const isFirstEverRef = useRef<boolean>(!everPrayed && !notifRationaleShown);
+  // The flow's own funnel (2026-10-02): `prayer_start` on mount and a page
+  // view per swipe — `prayer_complete` alone could not say how many enter
+  // and leave, or on which page they leave.
+  useEffect(() => {
+    logEvent('prayer_start', { slot: morning ? 'morning' : 'evening', is_redo: isRedoRef.current, is_makeup: isMakeup, is_replay: isReplay });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { current: translation } = useTranslation();
   const prayerBg = usePrayerBackgrounds();
   const { stopNarration } = useAudioMini();
@@ -957,6 +964,10 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const onPageSelected = (e: { nativeEvent: { position: number } }) => {
     const landed = e.nativeEvent.position;
     setPage(landed);
+    logEvent('prayer_page_view', {
+      page: landed === prayIdx ? 'prayer' : landed === medIdx ? 'reflection' : hasCtxPage && landed === 1 ? 'context' : 'verse',
+      idx: landed,
+    });
     const inner = landed === medIdx ? meditationScrollRef
       : landed === prayIdx ? prayerScrollRef
       : hasCtxPage && landed === 1 ? ctxScrollRef

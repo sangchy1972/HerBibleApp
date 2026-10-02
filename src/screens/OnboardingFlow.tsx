@@ -204,7 +204,17 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
   // Analytics. `onboarding_start` once (app_language here = the DETECTED
   // language, pre-choice; the chosen one arrives via the `language` answer);
   // `onboarding_step_view` on every step → per-screen funnel in BigQuery.
-  useEffect(() => { logEvent('onboarding_start', { app_language: lang, flow_version: FLOW_VERSION }); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  // `onboarding_start` once per install; a relaunch mid-questionnaire is an
+  // `onboarding_resume` (the start re-fired on every remount: 528 events for
+  // 456 users in the week of 2026-09-25).
+  useEffect(() => {
+    const params = { app_language: lang, flow_version: FLOW_VERSION };
+    AsyncStorage.getItem('onboarding:startLogged:v1').then(v => {
+      if (v === '1') { logEvent('onboarding_resume', params); return; }
+      AsyncStorage.setItem('onboarding:startLogged:v1', '1').catch(() => {});
+      logEvent('onboarding_start', params);
+    }).catch(() => logEvent('onboarding_start', params));
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { logEvent('onboarding_step_view', { step_index: step, step_name: STEP_NAMES[step], flow_version: FLOW_VERSION }); }, [step]);
   // The final login screen is itself a login prompt — log it + record the source
   // so a sign-in here is attributed to onboarding in AuthContext's sign_up event.

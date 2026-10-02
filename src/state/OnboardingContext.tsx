@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const KEY_DONE = 'onboarding:done:v1';
@@ -24,6 +24,11 @@ interface OnboardingState {
   /** Save the questionnaire answers (merged with any prior). */
   saveAnswers: (a: OnboardingAnswers) => void;
   finish: () => void;
+  /** Set by finish(): the questionnaire just ended in THIS session, so the
+   *  home opens her first prayer instead of its tour (owner 2026-10-02 — 53 %
+   *  of new users skipped the tour that used to come first). Consumed once;
+   *  a process death in between simply lands her on the home. */
+  consumeFirstPrayer: () => boolean;
   // Tracks whether the post-Amen "Stay close to God" rationale has fired
   // for this user. Once true, we never show that screen again — fresh
   // taps on Amen go straight to home (or to the Weekly evening flow).
@@ -38,6 +43,12 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   const [done, setDone] = useState(false);
   const [answers, setAnswers] = useState<OnboardingAnswers>({});
   const [notifRationaleShown, setNotifRationaleShown] = useState(false);
+  const firstPrayerRef = useRef(false);
+  const consumeFirstPrayer = useCallback(() => {
+    if (!firstPrayerRef.current) return false;
+    firstPrayerRef.current = false;
+    return true;
+  }, []);
 
   useEffect(() => {
     Promise.all([
@@ -63,15 +74,17 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       });
     },
     finish: () => {
+      firstPrayerRef.current = true;
       setDone(true);
       AsyncStorage.setItem(KEY_DONE, '1').catch(() => {});
     },
+    consumeFirstPrayer,
     notifRationaleShown,
     markNotifRationaleShown: () => {
       setNotifRationaleShown(true);
       AsyncStorage.setItem(KEY_NOTIF_RATIONALE, '1').catch(() => {});
     },
-  }), [ready, done, answers, notifRationaleShown]);
+  }), [ready, done, answers, notifRationaleShown, consumeFirstPrayer]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

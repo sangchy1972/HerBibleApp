@@ -155,7 +155,7 @@ export function FalseFriendsProvider({ children }: { children: React.ReactNode }
     const next = recordAnswer(cur, id, option, card.rev, Date.now());
     if (next === cur) return;                       // already answered under this rev: the idempotency key
     persist(next);
-    event('quiz_answered', id, { chose_modern: option === 'option_modern' ? 1 : 0, ms_to_answer: Math.max(0, Math.round(msToAnswer)), content_rev: card.rev, rank: card.rank });
+    event('card_quiz_answered', id, { chose_modern: option === 'option_modern' ? 1 : 0, ms_to_answer: Math.max(0, Math.round(msToAnswer)), content_rev: card.rev, rank: card.rank });
   }, [hydrated, persist, event]);
 
   const markDayComplete = plans.markDayComplete;
@@ -165,12 +165,14 @@ export function FalseFriendsProvider({ children }: { children: React.ReactNode }
     const next = recordCompleted(cur, id, Date.now());
     if (next === cur) return;
     persist(next);
-    event('card_completed', id, { total_ms: Math.max(0, Math.round(totalMs)) });
+    // One event per completed card; the deck's running total rides on it
+    // (`deck_progress` and the S4 `deep_note_opened` used to fire alongside —
+    // three rows for one tap, 2026-10-02).
     const deck = byId.get(id)?.deck ?? 'kjv-false-friends';
     const deckCards = FALSE_FRIENDS_DECKS.find(d => d.id === deck)?.cards ?? FALSE_FRIENDS_CARDS;
     const s = deckStats(deckCards, next);
-    try { logEvent('deck_progress', { deck, deck_version: FALSE_FRIENDS_DECK_VERSION, install_id: installId, cards_completed: s.completed }); } catch {}
-  }, [hydrated, persist, event, installId]);
+    event('card_completed', id, { total_ms: Math.max(0, Math.round(totalMs)), cards_completed: s.completed });
+  }, [hydrated, persist, event]);
 
   // Each whole deck is one completed plan (badges + Activity), latched once
   // per deck — as an effect, so a device restored at 100/100 without the flag,

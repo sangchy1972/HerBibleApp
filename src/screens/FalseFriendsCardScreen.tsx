@@ -105,7 +105,7 @@ export default function FalseFriendsCardScreen({ navigation, route }: RootStackS
     pendingRef.current = next;
     setStage(next);
     if (next === 'S3') event('explanation_opened', id);
-    if (next === 'S4') { event('deep_note_opened', id); complete(id, nowActive()); }
+    if (next === 'S4') complete(id, nowActive());
   }, [card, stage, event, id, complete, nowActive]);
 
   const answerFn = ff.answer;

@@ -1,106 +1,102 @@
-# Release Notes — v1.7.3（7 语种 · 每条 ≤430 字符）
+# Release Notes — v1.7.5（7 语种 · 每条 ≤430 字符）
 
 > 面向用户、商店「新功能/更新说明」字段用。
 > 不提广告/权限/同意弹窗等技术项——只说用户看得见的改进；崩溃修复用一句概括。
 >
-> 1.7.3 = 商店在售的 1.7.0（2026-09-19）之后主线的全部改动。1.7.1（vc49 / iOS 42）和
-> 1.7.2（vc50 / iOS 43）虽然打了包，但从未上传商店，所以这份说明要把它们的内容一起写：
-> 祷告日志 + 神的信实（现在首页也有卡片和一步引导）、心情经文池、两张照片卡片（补祷告、睡前诗篇）、
-> 提醒 2.0（全屏、整段经文、每小时横幅按问卷答案个性化）、TouchPoints 芯片个性化、
-> KJV 易混词 Deck II（仅英文界面提及）、全局字号下限 12、答题卡片 −30%。
-> 修复类只写一句「稳定性修复」：涵盖 Android 挂载竞争守卫、前台服务超时、切页时弹窗与广告的呈现时机、
-> 首页黑屏、成就页黑底、相册保存、提醒经文日期。广告、权限、去广告权益之类不写。
+> 1.7.5 = 1.7.3（vc52 / iOS 44，2026-09-29）之后主线的全部改动：经文卡片工作台（背景网格、自己的照片、
+> 祷告页右下角「生成图片」）、查词引导（长按 KJV 词看原文，首次/次日/七天后三次提醒）、心情经文页的
+> 「现在祷告」、问卷结束直接进第一次祷告、提醒打开正确日期与时段的祷告、照片提醒弹窗加宽 20%。
+> 「还有」那一条回顾 1.7.3 的三件大事，给仍在 1.7.0 的用户看；若商店已经在售 1.7.3，可整条删掉。
+> 修复类只写一句「稳定性修复」：涵盖 iOS 的 nil-key 崩溃守卫与广告期间的音频会话、Android 1.7.3 vc51 的
+> 启动崩溃、心情完成页标题裁切。广告、权限、去广告权益之类不写。
 >
-> iOS 仍未启用 Associated Domains。语气沿用前几版：第二人称、温和、不用营销词。中文用「你」（繁中沿用「妳」）。
-> 每段都数过字数（UTF-16 单位，含换行），≤430：en-US 409 · zh-CN 195 · zh-TW 195 · de-DE 427 · fr-FR 428 · es-ES 427 · pt-BR 426。
+> 语气沿用前几版：第二人称、温和、不用营销词。中文用「你」（繁中沿用「妳」）。
+> 每段都数过字数（UTF-16 单位，含换行），≤430：en-US 384 · zh-CN 159 · zh-TW 159 · de-DE 422 · fr-FR 428 · es-ES 425 · pt-BR 421。
 
 ---
 
 ## 🇺🇸 English (U.S.)
 ```
-Bring it to God.
+Make it yours.
 
-• My Prayers: write a prayer, then mark it "God answered" or leave it in His hands
-• Every mood brings its own verse
-• A Psalm before sleep: an evening card reads it aloud, lights low, 15-minute timer
-• Missed a prayer? A card helps you complete that day
-• Reminders show the whole verse; topics follow what you told us
-• KJV False Friends: 89 more words
-• Larger small text, stability fixes
+• Verse cards: pick a background or use your own photo, then save or share. "Create image" sits on your prayer page
+• Press and hold any KJV word to see the Hebrew or Greek behind it
+• Your mood's verse now leads straight into prayer
+• Reminders open the right prayer for the right day
+• Also: My Prayers, a verse for every mood, a Psalm before sleep
+• Stability fixes
 ```
 
 ## 🇨🇳 简体中文
 ```
-把心事带到神面前。
+把它变成你的。
 
-• 我的祷告：写下一件事，之后标记「神回应了」或「交托了」，记一句神怎么回应的。首页也有了入口
-• 每种心情都配了一节为它挑选的经文
-• 睡前诗篇：晚上一张卡片，调暗屏幕为你朗读今晚的诗篇，15 分钟自动停止
-• 漏了一次祷告？一张卡片帮你把那天补完整
-• 提醒会显示完整经文；主题和经文横幅会跟随你在问卷里告诉我们的
-• 小字略微放大，答题卡片更紧凑
+• 经文卡片：挑一张背景，或用你自己的照片，然后保存或分享。祷告页右下角有「生成图片」
+• 长按 KJV 里的任何一个词，看看它背后的希伯来文或希腊文
+• 心情经文下面多了「现在祷告」，一步进入祷告
+• 提醒会打开对应那一天、那一刻的祷告
+• 还有：我的祷告、每种心情的经文、睡前诗篇
 • 稳定性修复
 ```
 
 ## 🇭🇰 繁體中文
 ```
-把心事帶到神面前。
+把它變成妳的。
 
-• 我的禱告：寫下一件事，之後標記「神回應了」或「交託了」，記一句神怎麼回應的。首頁也有了入口
-• 每種心情都配了一節為它挑選的經文
-• 睡前詩篇：晚上一張卡片，調暗螢幕為妳朗讀今晚的詩篇，15 分鐘自動停止
-• 漏了一次禱告？一張卡片幫妳把那天補完整
-• 提醒會顯示完整經文；主題和經文橫幅會跟隨妳在問卷裡告訴我們的
-• 小字略微放大，答題卡片更緊湊
+• 經文卡片：挑一張背景，或用妳自己的照片，然後儲存或分享。禱告頁右下角有「製作圖片」
+• 長按 KJV 裡的任何一個詞，看看它背後的希伯來文或希臘文
+• 心情經文下面多了「現在禱告」，一步進入禱告
+• 提醒會打開對應那一天、那一刻的禱告
+• 還有：我的禱告、每種心情的經文、睡前詩篇
 • 穩定性修復
 ```
 
 ## 🇩🇪 Deutsch
 ```
-Bring es vor Gott.
+Mach es zu deinem.
 
-• Meine Gebete: Schreib ein Gebet auf, markiere es später „Gott hat geantwortet“ oder lege es in seine Hände
-• Jede Stimmung bringt ihren eigenen Vers
-• Psalm vor dem Schlafen: eine Abendkarte liest ihn vor, gedämpft, 15-Minuten-Timer
-• Gebet verpasst? Eine Karte hilft, den Tag zu vervollständigen
-• Erinnerungen zeigen den ganzen Vers; Themen folgen deinen Angaben
-• Größere Kleinschrift, Stabilitätsfixes
+• Verskarten: Hintergrund oder eigenes Foto, dann speichern oder teilen. „Bild erstellen“ auf der Gebetsseite
+• Halte ein King-James-Wort gedrückt und sieh das Hebräische oder Griechische dahinter
+• Der Vers zu deiner Stimmung führt direkt ins Gebet
+• Erinnerungen öffnen das richtige Gebet zum richtigen Tag
+• Außerdem: Meine Gebete, ein Vers je Stimmung, ein Psalm vor dem Schlafen
+• Stabilitätsfixes
 ```
 
 ## 🇫🇷 Français
 ```
-Apporte-le à Dieu.
+Fais-en la tienne.
 
-• Mes prières : écris une prière, puis marque « Dieu a répondu » ou laisse-la entre ses mains
-• Chaque humeur a son propre verset
-• Un psaume avant de dormir : le soir, une carte le lit à voix haute, lumière tamisée, 15 min
-• Une prière manquée ? Une carte t'aide à compléter ce jour
-• Les rappels montrent tout le verset ; les thèmes suivent tes réponses
-• Petits textes plus grands, correctifs de stabilité
+• Cartes de versets : un fond ou ta propre photo, puis enregistre ou partage. « Créer une image » sur la page de prière
+• Appuie longuement sur un mot de la King James pour voir l’hébreu ou le grec derrière
+• Le verset de ton humeur mène directement à la prière
+• Les rappels ouvrent la bonne prière au bon jour
+• Aussi : Mes prières, un verset par humeur, un psaume avant de dormir
+• Correctifs de stabilité
 ```
 
 ## 🇪🇸 Español
 ```
-Tráelo ante Dios.
+Hazla tuya.
 
-• Mis oraciones: escribe una oración y luego márcala «Dios respondió» o déjala en sus manos
-• Cada ánimo trae su propio versículo
-• Un salmo antes de dormir: de noche, una tarjeta lo lee en voz alta, luz baja, 15 min
-• ¿Faltó una oración? Una tarjeta te ayuda a completar ese día
-• Recordatorios con el versículo completo; los temas siguen tus respuestas
-• Textos pequeños más grandes, mejoras de estabilidad
+• Tarjetas de versículos: un fondo o tu propia foto, y guarda o comparte. «Crear imagen» en la página de oración
+• Mantén pulsada una palabra de la King James para ver el hebreo o el griego detrás
+• El versículo de tu ánimo lleva directo a la oración
+• Los recordatorios abren la oración correcta del día correcto
+• Además: Mis oraciones, un versículo por ánimo, un salmo antes de dormir
+• Mejoras de estabilidad
 ```
 
 ## 🇧🇷 Português
 ```
-Leve a Deus.
+Faça do seu jeito.
 
-• Minhas orações: escreva uma oração e depois marque «Deus respondeu» ou deixe nas mãos dele
-• Cada humor traz seu próprio versículo
-• Um salmo antes de dormir: à noite, um cartão o lê em voz alta, luz baixa, 15 minutos
-• Faltou uma oração? Um cartão ajuda você a completar aquele dia
-• Os lembretes mostram o versículo inteiro; os temas seguem suas respostas
-• Textos pequenos maiores, correções de estabilidade
+• Cartões de versículos: um fundo ou sua própria foto, depois salve ou compartilhe. «Criar imagem» na página de oração
+• Toque e segure uma palavra da King James para ver o hebraico ou o grego por trás
+• O versículo do seu humor leva direto à oração
+• Os lembretes abrem a oração certa do dia certo
+• E mais: Minhas orações, um versículo por humor, um salmo antes de dormir
+• Correções de estabilidade
 ```
 
 ---
@@ -109,76 +105,73 @@ Leve a Deus.
 
 ```
 <en-US>
-Bring it to God.
+Make it yours.
 
-• My Prayers: write a prayer, then mark it "God answered" or leave it in His hands
-• Every mood brings its own verse
-• A Psalm before sleep: an evening card reads it aloud, lights low, 15-minute timer
-• Missed a prayer? A card helps you complete that day
-• Reminders show the whole verse; topics follow what you told us
-• KJV False Friends: 89 more words
-• Larger small text, stability fixes
+• Verse cards: pick a background or use your own photo, then save or share. "Create image" sits on your prayer page
+• Press and hold any KJV word to see the Hebrew or Greek behind it
+• Your mood's verse now leads straight into prayer
+• Reminders open the right prayer for the right day
+• Also: My Prayers, a verse for every mood, a Psalm before sleep
+• Stability fixes
 </en-US>
 <zh-CN>
-把心事带到神面前。
+把它变成你的。
 
-• 我的祷告：写下一件事，之后标记「神回应了」或「交托了」，记一句神怎么回应的。首页也有了入口
-• 每种心情都配了一节为它挑选的经文
-• 睡前诗篇：晚上一张卡片，调暗屏幕为你朗读今晚的诗篇，15 分钟自动停止
-• 漏了一次祷告？一张卡片帮你把那天补完整
-• 提醒会显示完整经文；主题和经文横幅会跟随你在问卷里告诉我们的
-• 小字略微放大，答题卡片更紧凑
+• 经文卡片：挑一张背景，或用你自己的照片，然后保存或分享。祷告页右下角有「生成图片」
+• 长按 KJV 里的任何一个词，看看它背后的希伯来文或希腊文
+• 心情经文下面多了「现在祷告」，一步进入祷告
+• 提醒会打开对应那一天、那一刻的祷告
+• 还有：我的祷告、每种心情的经文、睡前诗篇
 • 稳定性修复
 </zh-CN>
 <zh-TW>
-把心事帶到神面前。
+把它變成妳的。
 
-• 我的禱告：寫下一件事，之後標記「神回應了」或「交託了」，記一句神怎麼回應的。首頁也有了入口
-• 每種心情都配了一節為它挑選的經文
-• 睡前詩篇：晚上一張卡片，調暗螢幕為妳朗讀今晚的詩篇，15 分鐘自動停止
-• 漏了一次禱告？一張卡片幫妳把那天補完整
-• 提醒會顯示完整經文；主題和經文橫幅會跟隨妳在問卷裡告訴我們的
-• 小字略微放大，答題卡片更緊湊
+• 經文卡片：挑一張背景，或用妳自己的照片，然後儲存或分享。禱告頁右下角有「製作圖片」
+• 長按 KJV 裡的任何一個詞，看看它背後的希伯來文或希臘文
+• 心情經文下面多了「現在禱告」，一步進入禱告
+• 提醒會打開對應那一天、那一刻的禱告
+• 還有：我的禱告、每種心情的經文、睡前詩篇
 • 穩定性修復
 </zh-TW>
 <de-DE>
-Bring es vor Gott.
+Mach es zu deinem.
 
-• Meine Gebete: Schreib ein Gebet auf, markiere es später „Gott hat geantwortet“ oder lege es in seine Hände
-• Jede Stimmung bringt ihren eigenen Vers
-• Psalm vor dem Schlafen: eine Abendkarte liest ihn vor, gedämpft, 15-Minuten-Timer
-• Gebet verpasst? Eine Karte hilft, den Tag zu vervollständigen
-• Erinnerungen zeigen den ganzen Vers; Themen folgen deinen Angaben
-• Größere Kleinschrift, Stabilitätsfixes
+• Verskarten: Hintergrund oder eigenes Foto, dann speichern oder teilen. „Bild erstellen“ auf der Gebetsseite
+• Halte ein King-James-Wort gedrückt und sieh das Hebräische oder Griechische dahinter
+• Der Vers zu deiner Stimmung führt direkt ins Gebet
+• Erinnerungen öffnen das richtige Gebet zum richtigen Tag
+• Außerdem: Meine Gebete, ein Vers je Stimmung, ein Psalm vor dem Schlafen
+• Stabilitätsfixes
 </de-DE>
 <fr-FR>
-Apporte-le à Dieu.
+Fais-en la tienne.
 
-• Mes prières : écris une prière, puis marque « Dieu a répondu » ou laisse-la entre ses mains
-• Chaque humeur a son propre verset
-• Un psaume avant de dormir : le soir, une carte le lit à voix haute, lumière tamisée, 15 min
-• Une prière manquée ? Une carte t'aide à compléter ce jour
-• Les rappels montrent tout le verset ; les thèmes suivent tes réponses
-• Petits textes plus grands, correctifs de stabilité
+• Cartes de versets : un fond ou ta propre photo, puis enregistre ou partage. « Créer une image » sur la page de prière
+• Appuie longuement sur un mot de la King James pour voir l’hébreu ou le grec derrière
+• Le verset de ton humeur mène directement à la prière
+• Les rappels ouvrent la bonne prière au bon jour
+• Aussi : Mes prières, un verset par humeur, un psaume avant de dormir
+• Correctifs de stabilité
 </fr-FR>
 <es-ES>
-Tráelo ante Dios.
+Hazla tuya.
 
-• Mis oraciones: escribe una oración y luego márcala «Dios respondió» o déjala en sus manos
-• Cada ánimo trae su propio versículo
-• Un salmo antes de dormir: de noche, una tarjeta lo lee en voz alta, luz baja, 15 min
-• ¿Faltó una oración? Una tarjeta te ayuda a completar ese día
-• Recordatorios con el versículo completo; los temas siguen tus respuestas
-• Textos pequeños más grandes, mejoras de estabilidad
+• Tarjetas de versículos: un fondo o tu propia foto, y guarda o comparte. «Crear imagen» en la página de oración
+• Mantén pulsada una palabra de la King James para ver el hebreo o el griego detrás
+• El versículo de tu ánimo lleva directo a la oración
+• Los recordatorios abren la oración correcta del día correcto
+• Además: Mis oraciones, un versículo por ánimo, un salmo antes de dormir
+• Mejoras de estabilidad
 </es-ES>
 <pt-BR>
-Leve a Deus.
+Faça do seu jeito.
 
-• Minhas orações: escreva uma oração e depois marque «Deus respondeu» ou deixe nas mãos dele
-• Cada humor traz seu próprio versículo
-• Um salmo antes de dormir: à noite, um cartão o lê em voz alta, luz baixa, 15 minutos
-• Faltou uma oração? Um cartão ajuda você a completar aquele dia
-• Os lembretes mostram o versículo inteiro; os temas seguem suas respostas
-• Textos pequenos maiores, correções de estabilidade
+• Cartões de versículos: um fundo ou sua própria foto, depois salve ou compartilhe. «Criar imagem» na página de oração
+• Toque e segure uma palavra da King James para ver o hebraico ou o grego por trás
+• O versículo do seu humor leva direto à oração
+• Os lembretes abrem a oração certa do dia certo
+• E mais: Minhas orações, um versículo por humor, um salmo antes de dormir
+• Correções de estabilidade
 </pt-BR>
 ```

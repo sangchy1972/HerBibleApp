@@ -19,6 +19,17 @@
 // Cross-region borrowing happens ONLY in primary selection (target above the
 // local cap → borrow the US ladder). Secondary and safety net always stay on
 // the local region's own units.
+//
+// v1.1 (owner 2026-10-02, "上探只有一次和一层"): the ladder also EXPLORES — the
+// tier one rung above the primary is requested alongside it (pickExplore;
+// T2/WW at their cap borrow the US ladder upward, US stops at splash_25).
+// Price comparison (比价): an explore fill is shown first by floor as before,
+// and the explore tier is PROMOTED to primary once its last requests prove it
+// fills (adTierStats: ≥ EXPLORE_MIN_SAMPLES outcomes, rate ≥
+// EXPLORE_PROMOTE_RATE) — one rung per plan, so the climb is one tier per
+// ~80 s of steady fills, never a jump on one lucky impression. The formula
+// primary (target ×1.3) stays the floor of the climb: when the explore tier
+// stops filling, the plan falls back to it on the next cycle.
 
 export type Region = 'US' | 'T2' | 'WW';
 
@@ -143,6 +154,34 @@ export function pickSecondary(region: Region, lastEcpm: number): AdUnit {
   return ladder[idx - 1];
 }
 
+// ── Explore tier + price comparison (v1.1) ─────────────────────────────────
+/** Explore outcomes needed before the price comparison may promote. */
+export const EXPLORE_MIN_SAMPLES = 4;
+/** Fill rate (over adTierStats' window) that makes the higher tier bankable. */
+export const EXPLORE_PROMOTE_RATE = 0.5;
+
+/** What the planner may ask about a unit's recent real outcomes. */
+export interface TierStats { fillRate: (unitName: string) => { n: number; rate: number } }
+
+/**
+ * The tier one rung ABOVE a unit, in the ladder it belongs to. T2/WW at their
+ * local cap borrow the US ladder (lowest US floor above); a borrowed US tier
+ * climbs the US ladder; US at splash_25 → null; no-floor / newbie → null.
+ */
+export function pickExplore(region: Region, primary: AdUnit): AdUnit | null {
+  if (primary.floor <= 0) return null;
+  const local = LADDERS[region];
+  const i = local.findIndex(t => t.name === primary.name);
+  if (i >= 0) {
+    if (i + 1 < local.length) return local[i + 1];
+    if (region === 'US') return null;
+    return US_LADDER.find(t => t.floor > primary.floor) ?? null;
+  }
+  const j = US_LADDER.findIndex(t => t.name === primary.name);
+  if (j >= 0) return j + 1 < US_LADDER.length ? US_LADDER[j + 1] : null;
+  return null;
+}
+
 // ── Layer planning (the blended new/old composition, per owner Q12) ─────────
 // newbie runs while (dayIndex ≤ 2 OR imps < 2); it exits only when
 // dayIndex ≥ 3 AND imps ≥ 2. The ladder starts as soon as 2 values exist —
@@ -156,6 +195,12 @@ export interface LayerPlan {
   probe: AdUnit | null;
   primary: AdUnit | null;
   secondary: AdUnit | null;
+  /** v1.1: the tier one rung above the primary, requested on the explore
+   *  cadence; null at the top of the US ladder. */
+  explore: AdUnit | null;
+  /** v1.1: set when the price comparison promoted the explore tier to primary
+   *  this plan — the unit that was the formula primary. */
+  promotedFrom: AdUnit | null;
   /** The no-floor unit requested ALONGSIDE the bottom tier when target is
    *  below the local minimum (spec §④ ①). */
   extraNoFloor: AdUnit | null;
@@ -165,26 +210,42 @@ export interface LayerPlan {
 }
 
 export function planLayers(
-  region: Region, dayIndex: number, imps: number, last3: readonly number[],
+  region: Region, dayIndex: number, imps: number, last3: readonly number[], stats?: TierStats,
 ): LayerPlan {
   const ladderActive = imps >= 2 && last3.length >= 2;
   const newbie = dayIndex <= 2 || imps < 2;
   if (!ladderActive) {
     return {
       newbie: true, probe: PROBE_UNIT[region],
-      primary: null, secondary: null, extraNoFloor: null,
+      primary: null, secondary: null, explore: null, promotedFrom: null, extraNoFloor: null,
       net: NEW_USER_NET[region], netAlwaysOn: true,
     };
   }
   const last2 = last3.slice(-2);
   const targetEcpm = ((last2[0] + last2[1]) / 2) * 1000 * 1.3;
   const lastEcpm = last3[last3.length - 1] * 1000;
-  const { primary, alsoRequest } = pickPrimary(region, targetEcpm);
+  let { primary, alsoRequest } = pickPrimary(region, targetEcpm);
+  let explore = pickExplore(region, primary);
+  let promotedFrom: AdUnit | null = null;
+  // 比价: the explore tier pays more by construction (a higher floor); it is
+  // adopted only once it also FILLS — then it becomes the primary and the
+  // rung above it is explored next.
+  if (explore && stats) {
+    const s = stats.fillRate(explore.name);
+    if (s.n >= EXPLORE_MIN_SAMPLES && s.rate >= EXPLORE_PROMOTE_RATE) {
+      promotedFrom = primary;
+      primary = explore;
+      alsoRequest = undefined;
+      explore = pickExplore(region, primary);
+    }
+  }
   return {
     newbie,
     probe: null,
     primary,
     secondary: pickSecondary(region, lastEcpm),
+    explore,
+    promotedFrom,
     extraNoFloor: alsoRequest ?? null,
     net: LADDER_NO_FLOOR[region],
     netAlwaysOn: false,

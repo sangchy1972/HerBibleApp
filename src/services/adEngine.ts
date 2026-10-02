@@ -35,6 +35,14 @@
 // has no test-id equivalents). Debug devices must be registered as AdMob test
 // devices — that keeps live unit ids but serves test creatives.
 //
+// v1.1 EXPLORE LAYER (owner 2026-10-02: "上探只有一次和一层"): ladder users also
+// request the tier one rung ABOVE the primary every 20 s. Three real no-fills
+// COOL it down (5 → 15 → 45 → 60 min, reset at midnight) instead of tripping it
+// for the day — exploration keeps coming back. Price comparison (比价) lives in
+// adLadders.planLayers + adTierStats: an explore fill is shown first by floor,
+// and the explore tier becomes the primary once its recent requests prove it
+// fills (≥ 4 outcomes, ≥ 50 %), one rung per plan; `ad_tier_promote` logs it.
+//
 // iOS is deliberately untouched: it keeps the previous controller/preload
 // paths in ads.ts / usInterstitial.ts until its own unit set arrives.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -51,6 +59,7 @@ import {
   classifyRegion, planLayers, priorityOf, NEWBIE_UNIT, type AdUnit, type Region,
 } from './adLadders';
 import { adValueState, recordPaidValue } from './adValueStore';
+import { recordTierOutcome, resetTierStats, tierStats } from './adTierStats';
 
 // ── Cadence constants (owner-confirmed) ──────────────────────────────────────
 const TICK_MS = 1000;
@@ -62,6 +71,9 @@ const PRIMARY_GAP_MS = 30_000;     // primary: one attempt per 30s
 const SECONDARY_AFTER_PRIMARY_MS = 3000;   // secondary first send ≥3s after primary's
 const PROBE_BREAKER = 3;           // consecutive REAL no-fills → out for the day
 const PRIMARY_BREAKER = 6;
+const EXPLORE_GAP_MS = 20_000;     // explore: one attempt per 20s (the probe's cadence)
+const EXPLORE_STRIKES = 3;         // consecutive REAL no-fills → a cool-down, never the day
+const EXPLORE_COOLDOWN_MIN = [5, 15, 45, 60];   // per strike-out today, capped at the last
 const EXPIRY_MS = 50 * 60 * 1000;  // evict before AdMob's ~1h expiry
 // The global floor lives in ONE place now (constants/adPacing) — it used to be
 // re-typed here and in two other files, which is exactly the trap
@@ -87,6 +99,8 @@ interface UnitState {
   noFill: number;
   /** Consecutive errors of any kind (network backoff exponent). */
   attempts: number;
+  /** Explore strike-outs today — indexes EXPLORE_COOLDOWN_MIN. */
+  cooldowns: number;
   nextAt: number;
   /** Cache went full while this was in flight → drop the result on arrival. */
   abandoned: boolean;
@@ -173,7 +187,7 @@ function dayIndexSync(): number {
 
 function stateOf(name: string): UnitState {
   let s = units.get(name);
-  if (!s) { s = { inFlight: false, noFill: 0, attempts: 0, nextAt: 0, abandoned: false }; units.set(name, s); }
+  if (!s) { s = { inFlight: false, noFill: 0, attempts: 0, cooldowns: 0, nextAt: 0, abandoned: false }; units.set(name, s); }
   return s;
 }
 
@@ -219,7 +233,8 @@ function ensureDay(): void {
   if (day === today) return;
   day = today;
   tripped = new Set();
-  for (const s of units.values()) { s.noFill = 0; s.attempts = 0; s.nextAt = 0; }
+  for (const s of units.values()) { s.noFill = 0; s.attempts = 0; s.cooldowns = 0; s.nextAt = 0; }
+  resetTierStats();
   persistBreakers();
 }
 
@@ -229,17 +244,30 @@ interface Desired {
   gapMs: number;
   breakerLimit: number | null;
   /** 'probe' | 'primary' get request-level analytics; the fast loops don't. */
-  kind: 'newbie' | 'probe' | 'primary' | 'secondary' | 'net' | 'extra';
+  kind: 'newbie' | 'probe' | 'primary' | 'secondary' | 'net' | 'extra' | 'explore';
 }
+
+// The primary the last plan settled on — a change that came from the price
+// comparison is logged once (ad_tier_promote), not every second.
+let lastPlannedPrimary = '';
 
 function desiredRequests(): Desired[] {
   const region = currentRegion();
   const vs = adValueState();
-  const plan = planLayers(region, dayIndexSync(), vs.imps, vs.last3);
+  const plan = planLayers(region, dayIndexSync(), vs.imps, vs.last3, tierStats);
+  const primaryName = plan.primary?.name ?? '';
+  if (primaryName !== lastPlannedPrimary) {
+    if (plan.promotedFrom && plan.primary) {
+      const r = tierStats.fillRate(plan.primary.name);
+      logEvent('ad_tier_promote', { from: plan.promotedFrom.name, to: plan.primary.name, floor: plan.primary.floor, rate: Math.round(r.rate * 100), n: r.n });
+    }
+    lastPlannedPrimary = primaryName;
+  }
   const out: Desired[] = [];
   if (plan.newbie) out.push({ unit: NEWBIE_UNIT, gapMs: NEWBIE_GAP_MS, breakerLimit: null, kind: 'newbie' });
   if (plan.probe) out.push({ unit: plan.probe, gapMs: PROBE_GAP_MS, breakerLimit: PROBE_BREAKER, kind: 'probe' });
   if (plan.primary) out.push({ unit: plan.primary, gapMs: PRIMARY_GAP_MS, breakerLimit: PRIMARY_BREAKER, kind: 'primary' });
+  if (plan.explore) out.push({ unit: plan.explore, gapMs: EXPLORE_GAP_MS, breakerLimit: null, kind: 'explore' });
   if (plan.secondary) out.push({ unit: plan.secondary, gapMs: NET_GAP_MS, breakerLimit: null, kind: 'secondary' });
   if (plan.extraNoFloor) out.push({ unit: plan.extraNoFloor, gapMs: NET_GAP_MS, breakerLimit: null, kind: 'extra' });
   if (plan.netAlwaysOn || cache.length === 0) {
@@ -330,6 +358,7 @@ function request(d: Desired): void {
       st.inFlight = false;
       if (myEpoch !== epoch) { cleanup(); return; }
       st.noFill = 0; st.attempts = 0; st.nextAt = Date.now() + d.gapMs;
+      recordTierOutcome(d.unit.name, true);
       // Full-cache arrivals only bump the WORST slot if they beat it — so a
       // probe fill racing in behind two quick net fills still lands (the net
       // gets evicted), while a net arriving behind two ladder fills is simply
@@ -381,6 +410,19 @@ function request(d: Desired): void {
       }
       st.nextAt = Date.now() + d.gapMs;
       if (firstOpenGateActive()) gateSignalError('nofill');
+      recordTierOutcome(d.unit.name, false);
+      if (d.kind === 'explore') {
+        // A cool-down, never the day: the rung above is worth asking again later.
+        st.noFill += 1;
+        if (st.noFill >= EXPLORE_STRIKES) {
+          const mins = EXPLORE_COOLDOWN_MIN[Math.min(st.cooldowns, EXPLORE_COOLDOWN_MIN.length - 1)];
+          st.cooldowns += 1;
+          st.noFill = 0;
+          st.nextAt = Date.now() + mins * 60_000;
+          logEvent('ad_breaker', { unit: d.unit.name, kind: 'explore', strikes: EXPLORE_STRIKES, cooldown_min: mins });
+        }
+        return;
+      }
       if (d.breakerLimit != null) {
         st.noFill += 1;
         if (st.noFill >= d.breakerLimit) {
@@ -397,7 +439,7 @@ function request(d: Desired): void {
     // Request observability for the SLOW layers only (20s/30s pacing, breaker
     // bounded). The secondary/newbie/net loops run every 3-5s on no-fill —
     // logging those would flood analytics for zero insight.
-    if (d.kind === 'probe' || d.kind === 'primary') {
+    if (d.kind === 'probe' || d.kind === 'primary' || d.kind === 'explore') {
       logEvent('ad_request', { unit: d.unit.name, kind: d.kind, floor: d.unit.floor });
     }
   } catch { s.inFlight = false; }

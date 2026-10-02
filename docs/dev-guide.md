@@ -949,6 +949,27 @@ floor, no-floor last.
 - Never parse a localised number string — decimal separators differ by region (pt-BR).
 - iOS is untouched by this engine.
 
+**v1.1 — the explore layer + price comparison (owner 2026-10-02: "高价值广告上探只有一次和一层… 去往更高一层的 ecpm 上探，然后做好比价逻辑").**
+v1.0 explored upward only through the primary (lowest tier ≥ avg(last 2) × 1.3,
+30 s, 6 strikes → out for the day) and, for new users, one fixed probe unit
+(20 s, 3 strikes → out for the day). Now a ladder user also requests the
+**explore tier = one rung above the primary** (`adLadders.pickExplore`: same
+ladder; T2/WW at their cap borrow the US ladder upward; US stops at splash_25)
+on the probe cadence (20 s). Three real no-fills **cool it down** (5 → 15 → 45
+→ 60 min for the day's 1st/2nd/3rd/later strike-outs, reset at midnight) — never
+the day, so the rung above is asked again later. **比价**: an explore fill is
+shown first (priority by floor, unchanged), and the explore tier is **promoted
+to primary** by `planLayers` once `adTierStats` (per-unit window of the last 10
+real outcomes, session memory, reset at midnight; network errors are not
+outcomes) shows ≥ 4 outcomes with a fill rate ≥ 50 % — one rung per plan, so a
+steady filler climbs one tier per ~80 s and one lucky impression moves nothing;
+when the tier stops filling the plan falls back to the formula primary on the
+next cycle, and the 6-strike day breaker still guards the primary. The
+secondary, the nets and the new-user layers are untouched. Events: `ad_request`
+gains kind `explore`, `ad_breaker` kind `explore` carries `cooldown_min`, and
+`ad_tier_promote { from, to, floor, rate, n }` fires once per promotion. Tests:
+`__tests__/adLadders.test.ts` (explore + promotion), `__tests__/adTierStats.test.ts`.
+
 ### Order of operations
 Per-platform in `App.tsx`, and the iOS order is load-bearing — TWO App Review
 rejections define it:

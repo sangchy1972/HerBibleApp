@@ -4,9 +4,7 @@
 // here goes red before a build does.
 
 import {
-  US_LADDER, T2_LADDER, WW_LADDER, LADDERS,
-  NEWBIE_UNIT, SPLASH_0, WW_0, PROBE_UNIT, NEW_USER_NET, LADDER_NO_FLOOR,
-  T2_COUNTRIES, classifyRegion, pickPrimary, pickSecondary, planLayers, priorityOf,
+  US_LADDER, T2_LADDER, WW_LADDER, LADDERS, NEWBIE_UNIT, SPLASH_0, WW_0, PROBE_UNIT, NEW_USER_NET, LADDER_NO_FLOOR, T2_COUNTRIES, classifyRegion, pickPrimary, pickSecondary, planLayers, priorityOf, pickExplore, EXPLORE_MIN_SAMPLES, EXPLORE_PROMOTE_RATE,
 } from '../src/services/adLadders';
 
 describe('ladder integrity', () => {
@@ -250,5 +248,78 @@ describe('completeness self-check (spec §⑤-4)', () => {
         expect(ladder[i].floor).toBeGreaterThan(ladder[i - 1].floor);
       }
     }
+  });
+});
+
+describe('v1.1 explore tier — one rung above the primary (owner 2026-10-02)', () => {
+  it('climbs the local ladder one tier at a time', () => {
+    expect(pickExplore('US', US_LADDER[4])?.name).toBe(US_LADDER[5].name);
+    expect(pickExplore('T2', T2_LADDER[0])?.name).toBe(T2_LADDER[1].name);
+    expect(pickExplore('WW', WW_LADDER[10])?.name).toBe(WW_LADDER[11].name);
+  });
+  it('US stops at splash_25; T2/WW at their cap borrow the US ladder upward', () => {
+    expect(pickExplore('US', US_LADDER[US_LADDER.length - 1])).toBeNull();
+    // T2 cap $130 → lowest US floor above = $140 (splash_7)
+    expect(pickExplore('T2', T2_LADDER[T2_LADDER.length - 1])?.floor).toBe(140);
+    // WW cap $54 → $60 (splash_3)
+    expect(pickExplore('WW', WW_LADDER[WW_LADDER.length - 1])?.floor).toBe(60);
+  });
+  it('a borrowed US primary keeps climbing the US ladder', () => {
+    expect(pickExplore('T2', US_LADDER[8])?.name).toBe(US_LADDER[9].name);
+    expect(pickExplore('WW', US_LADDER[US_LADDER.length - 1])).toBeNull();
+  });
+  it('no-floor and newbie units have nothing above them', () => {
+    expect(pickExplore('US', LADDER_NO_FLOOR.US)).toBeNull();
+    expect(pickExplore('WW', { name: 'x', id: 'y', floor: -1 })).toBeNull();
+  });
+});
+
+describe('v1.1 planLayers — explore + price comparison', () => {
+  const noStats = { fillRate: () => ({ n: 0, rate: 0 }) };
+  it('the ladder plan carries the explore tier above the formula primary', () => {
+    // US, last2 raw 0.10/0.08 → target $117 → primary splash_6 ($120) → explore splash_7 ($140)
+    const plan = planLayers('US', 5, 4, [0.07, 0.10, 0.08], noStats);
+    expect(plan.primary?.floor).toBe(120);
+    expect(plan.explore?.floor).toBe(140);
+    expect(plan.promotedFrom).toBeNull();
+  });
+  it('the new-user plan has no explore tier (the probe is that layer)', () => {
+    const plan = planLayers('US', 0, 1, [0.1], noStats);
+    expect(plan.explore).toBeNull();
+    expect(plan.probe).not.toBeNull();
+  });
+  it('without stats the plan is the v1.0 plan plus the explore tier', () => {
+    const a = planLayers('WW', 5, 4, [0.01, 0.012, 0.011]);
+    const b = planLayers('WW', 5, 4, [0.01, 0.012, 0.011], noStats);
+    expect(a.primary).toEqual(b.primary);
+    expect(a.explore).toEqual(b.explore);
+  });
+  it('promotes the explore tier only once it has enough fills: n ≥ 4 and rate ≥ 0.5', () => {
+    const stats = (n: number, rate: number) => ({ fillRate: (name: string) => (name === 'HB_int_splash_7' ? { n, rate } : { n: 0, rate: 0 }) });
+    expect(planLayers('US', 5, 4, [0.07, 0.10, 0.08], stats(3, 1)).primary?.floor).toBe(120);     // too few samples
+    expect(planLayers('US', 5, 4, [0.07, 0.10, 0.08], stats(4, 0.25)).primary?.floor).toBe(120);  // fills too rarely
+    const promoted = planLayers('US', 5, 4, [0.07, 0.10, 0.08], stats(EXPLORE_MIN_SAMPLES, EXPLORE_PROMOTE_RATE));
+    expect(promoted.primary?.floor).toBe(140);          // splash_7 adopted
+    expect(promoted.explore?.floor).toBe(160);          // the next rung is explored
+    expect(promoted.promotedFrom?.floor).toBe(120);
+    expect(promoted.extraNoFloor).toBeNull();
+  });
+  it('promotion is one rung per plan, never a jump', () => {
+    const stats = { fillRate: () => ({ n: 10, rate: 1 }) };   // everything fills
+    const plan = planLayers('US', 5, 4, [0.07, 0.10, 0.08], stats);
+    expect(plan.primary?.floor).toBe(140);
+    expect(plan.explore?.floor).toBe(160);
+  });
+  it('a promoted T2 plan at the local cap explores the US ladder', () => {
+    // T2 last2 0.12/0.13 → target $162.5 → over the cap → borrow US: splash_9 ($180); explore splash_10 ($200)
+    const plan = planLayers('T2', 5, 4, [0.1, 0.12, 0.13], noStats);
+    expect(plan.primary?.name).toBe('HB_int_splash_9');
+    expect(plan.explore?.name).toBe('HB_int_splash_10');
+  });
+  it('the secondary is untouched by the explore layer', () => {
+    const stats = { fillRate: () => ({ n: 10, rate: 1 }) };
+    const a = planLayers('US', 5, 4, [0.07, 0.10, 0.08], noStats);
+    const b = planLayers('US', 5, 4, [0.07, 0.10, 0.08], stats);
+    expect(a.secondary).toEqual(b.secondary);
   });
 });

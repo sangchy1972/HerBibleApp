@@ -216,6 +216,7 @@ tap → screen_view。
 | `ad_request` / `us_ad_request` | `unit`, `kind`(probe/primary/**explore**), `floor`（US 路径带 `unit_idx`, `established`, `win_lo/hi`） | 发起请求。`explore` = 主层上一档的上探请求（v1.1，2026-10-02），每 20 s 一次 |
 | `ad_breaker` | `unit`, `kind`, `strikes`；`kind=explore` 另带 `cooldown_min` | 某个单元连续无填充被熔断；上探层不熔断整日，而是冷却 5/15/45/60 分钟后再试 |
 | `ad_tier_promote` | `from`, `to`, `floor`, `rate`(%), `n` | 比价晋级：上探档最近 n 次请求填充率 ≥ 50%（n ≥ 4）→ 它成为主层，再往上探一档（v1.1） |
+| `ad_day_anchor` | `unit`, `result`(fill/cooldown/promoted/expired) | 新一天的第一次上探锚在**昨日峰值 × 1.5** 对应的档位；这条记录该档位的结局（v1.1，2026-10-02） |
 | `ad_show_failed` | `path`(simple/onboarding/us/engine)，US/engine 另带 `placement` 与 `unit_idx`/`unit` | `show()` 之后系统拒绝呈现（iOS 上全屏路由正在收起、Android `onAdFailedToShow`）：广告作废、重新填充，`showing` 与可见标记同时复位（2026-09-28）。这条出现说明某个调用点在页面切换中途请求了展示 |
 | `ad_impression_custom` | `format`, `placement`, `unit`, `floor`, `value`, `currency`, `precision`；**安装首广告**改带 `value_omitted: 'first_open_ad'`、无 value | Android 在 paid 回调发（买量侧追踪点）；iOS 在展示时发、无 value |
 | `ad_paid` | `value`, `ecpm`, `currency`, `unit_idx`, `precision` | 付费回调 |

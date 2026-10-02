@@ -970,6 +970,30 @@ gains kind `explore`, `ad_breaker` kind `explore` carries `cooldown_min`, and
 `ad_tier_promote { from, to, floor, rate, n }` fires once per promotion. Tests:
 `__tests__/adLadders.test.ts` (explore + promotion), `__tests__/adTierStats.test.ts`.
 
+Three more owner rules the same day ("eCPM 第一天展示多了会衰减，第二天恢复一些…
+保底的广告单元也需要同时请求比价… 不可以按顺序连续请求三层"):
+- **Day-start anchor.** `adValueStore` now keeps `dayYmd` / `dayValues` /
+  `prevDayPeak` (the best impression of the last completed day with impressions;
+  an idle day never zeroes it). At the local day roll the engine arms a 30-min
+  window in which the explore tier is `pickExploreAt(region, primary, prevDayPeak
+  × 1000 × DAY_START_MULT)` — `DAY_START_MULT` 1.5, the top of the owner's
+  1.3–1.5 — i.e. the lowest tier at or above that anchor (local ladder, then the
+  US ladder above the cap), several rungs above the primary when yesterday's
+  peak says so. The PRIMARY keeps the ×1.3 formula (locked v1.0 decision) so a
+  day never starts with the primary dead. The anchor settles on the first fate
+  of that unit — `ad_day_anchor { unit, result: fill | cooldown | promoted |
+  expired }` — and exploration returns to the rung above the primary.
+- **The net is always in the comparison.** The ladder's no-floor unit is now
+  requested whenever it is not cached (it was cache-0 only): it sits in the
+  2-slot cache as the floor of the price comparison and any floored fill evicts
+  it (priority by floor, unchanged). New-user nets were always-on already.
+- **Anti-waterfall order.** A clean 100 → 80 → 60 sequence reads as a multi-call
+  waterfall to Google and gets throttled: every layer's gap is jittered ±25 %
+  (`GAP_JITTER`), the due requests of a cycle go out in RANDOM order, and the
+  secondary follows the primary's first send by a random 3–6 s (the ≥ 3 s rule
+  stands; only the fixed 3 is gone). Breakers, strike counts and cadences are
+  otherwise unchanged.
+
 ### Order of operations
 Per-platform in `App.tsx`, and the iOS order is load-bearing — TWO App Review
 rejections define it:

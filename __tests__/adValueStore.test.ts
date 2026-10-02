@@ -1,8 +1,7 @@
 // The paid-event ledger — the atomic write-back the layer gates depend on.
 
 import {
-  recordPaidValue, adValueState, adValueStats,
-  __resetAdValueStoreForTest, __sanitizeForTest,
+  recordPaidValue, adValueState, adValueStats, __resetAdValueStoreForTest, __sanitizeForTest, dayStartAnchorValue,
 } from '../src/services/adValueStore';
 
 beforeEach(() => __resetAdValueStoreForTest());
@@ -72,5 +71,38 @@ describe('sanitize — corrupt snapshots fall back to the new-user flow', () => 
     // 'x' filtered → last3 = [0.1, 0.2] which matches min(imps,3) = 2 → accepted
     expect(s?.last3).toEqual([0.1, 0.2]);
     expect(s?.values).toEqual([0.1, 0.2]);
+  });
+});
+
+describe('v1.1 per-day peak — the new day\'s first probe anchors on yesterday\'s best', () => {
+  const d = (ymd: string, h: number) => new Date(`${ymd}T${String(h).padStart(2, '0')}:00:00`);
+  beforeEach(() => __resetAdValueStoreForTest());
+  it('no completed day → no anchor', () => {
+    recordPaidValue(0.10, d('2026-10-01', 9));
+    expect(dayStartAnchorValue(d('2026-10-01', 12))).toBe(0);
+  });
+  it('the day rolls: the previous day\'s peak becomes the anchor, today starts fresh', () => {
+    recordPaidValue(0.12, d('2026-10-01', 9));
+    recordPaidValue(0.20, d('2026-10-01', 10));   // the peak
+    recordPaidValue(0.06, d('2026-10-01', 22));   // the decayed tail
+    expect(dayStartAnchorValue(d('2026-10-02', 8))).toBe(0.20);   // before any impression today
+    recordPaidValue(0.05, d('2026-10-02', 8));
+    const s = adValueState();
+    expect(s.dayYmd).toBe('2026-10-02');
+    expect(s.dayValues).toEqual([0.05]);
+    expect(s.prevDayPeak).toBe(0.20);
+    expect(dayStartAnchorValue(d('2026-10-02', 9))).toBe(0.20);
+  });
+  it('an idle day never zeroes the anchor', () => {
+    recordPaidValue(0.15, d('2026-10-01', 9));
+    expect(dayStartAnchorValue(d('2026-10-04', 9))).toBe(0.15);
+    recordPaidValue(0.03, d('2026-10-04', 9));
+    expect(adValueState().prevDayPeak).toBe(0.15);
+  });
+  it('older snapshots without the day fields still load', () => {
+    const raw = { v: 1, imps: 2, last3: [0.1, 0.2], max: 0.2, ltv: 0.3, values: [0.1, 0.2] };
+    // sanitize is reached through the test helper exported for it
+    const { __sanitizeForTest } = require('../src/services/adValueStore');
+    expect(__sanitizeForTest(raw)).toMatchObject({ dayYmd: '', dayValues: [], prevDayPeak: 0 });
   });
 });

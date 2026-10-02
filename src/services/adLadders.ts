@@ -155,6 +155,9 @@ export function pickSecondary(region: Region, lastEcpm: number): AdUnit {
 }
 
 // ── Explore tier + price comparison (v1.1) ─────────────────────────────────
+/** A new day's first upward probe: previous-day peak × this (owner 2026-10-02:
+ *  "乘以 1.3~1.5 的系数是最低要求" — the top of that range, on the recovered level). */
+export const DAY_START_MULT = 1.5;
 /** Explore outcomes needed before the price comparison may promote. */
 export const EXPLORE_MIN_SAMPLES = 4;
 /** Fill rate (over adTierStats' window) that makes the higher tier bankable. */
@@ -182,14 +185,34 @@ export function pickExplore(region: Region, primary: AdUnit): AdUnit | null {
   return null;
 }
 
+/**
+ * The explore tier for an eCPM ANCHOR (a new day's first probe): the lowest
+ * tier whose floor ≥ anchorEcpm — local ladder first, the US ladder above the
+ * local cap — provided it sits ABOVE the primary; otherwise the usual rung
+ * above the primary. US past $500 → splash_25 (or null when that IS the primary).
+ */
+export function pickExploreAt(region: Region, primary: AdUnit, anchorEcpm: number): AdUnit | null {
+  const usual = pickExplore(region, primary);
+  if (!(anchorEcpm > 0)) return usual;
+  const candidates = region === 'US' ? US_LADDER : [...LADDERS[region], ...US_LADDER];
+  const hit = candidates.find(t => t.floor >= anchorEcpm && t.floor > primary.floor)
+    ?? (US_LADDER[US_LADDER.length - 1].floor > primary.floor ? US_LADDER[US_LADDER.length - 1] : null);
+  if (!hit) return usual;
+  return !usual || hit.floor >= usual.floor ? hit : usual;
+}
+
 // ── Layer planning (the blended new/old composition, per owner Q12) ─────────
 // newbie runs while (dayIndex ≤ 2 OR imps < 2); it exits only when
 // dayIndex ≥ 3 AND imps ≥ 2. The ladder starts as soon as 2 values exist —
 // target needs avg(last 2) — regardless of day. The probe runs only while
 // imps < 2. So:
 //   imps < 2             → newbie + probe + net(always-on, NEW_USER_NET)
-//   imps ≥ 2 ∧ day ≤ 2   → newbie + primary + secondary + net(cache-0 only)
-//   imps ≥ 2 ∧ day ≥ 3   → primary + secondary + net(cache-0 only)
+//   imps ≥ 2 ∧ day ≤ 2   → newbie + primary + secondary + explore + net
+//   imps ≥ 2 ∧ day ≥ 3   → primary + secondary + explore + net
+// v1.1: the ladder's no-floor net is ALWAYS requested too (owner 2026-10-02:
+// "保底的广告单元也需要同时请求比价") — it sits in the cache as the floor of the
+// price comparison and is evicted by any floored fill; before this it was
+// requested only while the cache was empty.
 export interface LayerPlan {
   newbie: boolean;
   probe: AdUnit | null;
@@ -210,7 +233,7 @@ export interface LayerPlan {
 }
 
 export function planLayers(
-  region: Region, dayIndex: number, imps: number, last3: readonly number[], stats?: TierStats,
+  region: Region, dayIndex: number, imps: number, last3: readonly number[], stats?: TierStats, anchorEcpm = 0,
 ): LayerPlan {
   const ladderActive = imps >= 2 && last3.length >= 2;
   const newbie = dayIndex <= 2 || imps < 2;
@@ -225,7 +248,7 @@ export function planLayers(
   const targetEcpm = ((last2[0] + last2[1]) / 2) * 1000 * 1.3;
   const lastEcpm = last3[last3.length - 1] * 1000;
   let { primary, alsoRequest } = pickPrimary(region, targetEcpm);
-  let explore = pickExplore(region, primary);
+  let explore = anchorEcpm > 0 ? pickExploreAt(region, primary, anchorEcpm) : pickExplore(region, primary);
   let promotedFrom: AdUnit | null = null;
   // 比价: the explore tier pays more by construction (a higher floor); it is
   // adopted only once it also FILLS — then it becomes the primary and the
@@ -248,7 +271,7 @@ export function planLayers(
     promotedFrom,
     extraNoFloor: alsoRequest ?? null,
     net: LADDER_NO_FLOOR[region],
-    netAlwaysOn: false,
+    netAlwaysOn: true,
   };
 }
 

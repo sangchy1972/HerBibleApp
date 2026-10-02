@@ -4,7 +4,7 @@
 // here goes red before a build does.
 
 import {
-  US_LADDER, T2_LADDER, WW_LADDER, LADDERS, NEWBIE_UNIT, SPLASH_0, WW_0, PROBE_UNIT, NEW_USER_NET, LADDER_NO_FLOOR, T2_COUNTRIES, classifyRegion, pickPrimary, pickSecondary, planLayers, priorityOf, pickExplore, EXPLORE_MIN_SAMPLES, EXPLORE_PROMOTE_RATE,
+  US_LADDER, T2_LADDER, WW_LADDER, LADDERS, NEWBIE_UNIT, SPLASH_0, WW_0, PROBE_UNIT, NEW_USER_NET, LADDER_NO_FLOOR, T2_COUNTRIES, classifyRegion, pickPrimary, pickSecondary, planLayers, priorityOf, pickExplore, EXPLORE_MIN_SAMPLES, EXPLORE_PROMOTE_RATE, pickExploreAt, DAY_START_MULT,
 } from '../src/services/adLadders';
 
 describe('ladder integrity', () => {
@@ -172,13 +172,13 @@ describe('planLayers — who requests what, when', () => {
     }
   });
 
-  it('imps ≥ 2, day ≤ 2 → BLENDED: newbie + ladder, probe gone, net on cache-0 only', () => {
+  it('imps ≥ 2, day ≤ 2 → BLENDED: newbie + ladder, probe gone, net always on (v1.1)', () => {
     const p = planLayers('US', 1, 2, [0.10, 0.08]);
     expect(p.newbie).toBe(true);
     expect(p.probe).toBeNull();
     expect(p.primary!.name).toBe('HB_int_splash_6');   // target $117 → $120
     expect(p.secondary!.name).toBe('HB_int_splash_3'); // last $80 → tier−1
-    expect(p.netAlwaysOn).toBe(false);
+    expect(p.netAlwaysOn).toBe(true);
   });
 
   it('imps ≥ 2, day ≥ 3 → old user proper: newbie exits', () => {
@@ -321,5 +321,44 @@ describe('v1.1 planLayers — explore + price comparison', () => {
     const a = planLayers('US', 5, 4, [0.07, 0.10, 0.08], noStats);
     const b = planLayers('US', 5, 4, [0.07, 0.10, 0.08], stats);
     expect(a.secondary).toEqual(b.secondary);
+  });
+});
+
+describe('v1.1 day-start anchor + always-on net (owner 2026-10-02)', () => {
+  const noStats = { fillRate: () => ({ n: 0, rate: 0 }) };
+  it('DAY_START_MULT is the top of the owner\'s 1.3–1.5 range', () => {
+    expect(DAY_START_MULT).toBe(1.5);
+  });
+  it('the anchored explore is the lowest tier at or above the anchor, above the primary', () => {
+    // US primary splash_6 ($120); yesterday's peak raw 0.20 → anchor $300 → splash_15 ($300)
+    expect(pickExploreAt('US', US_LADDER[4], 0.20 * 1000 * DAY_START_MULT)?.floor).toBe(300);
+    // an anchor at or below the primary falls back to the rung above
+    expect(pickExploreAt('US', US_LADDER[4], 100)?.floor).toBe(140);
+    expect(pickExploreAt('US', US_LADDER[4], 0)?.floor).toBe(140);
+  });
+  it('T2/WW anchors above the local cap climb into the US ladder', () => {
+    expect(pickExploreAt('T2', T2_LADDER[3], 150)?.name).toBe('HB_int_splash_8');   // $160
+    expect(pickExploreAt('WW', WW_LADDER[2], 57)?.name).toBe('HB_int_splash_3');    // $60 (WW cap $54)
+  });
+  it('an anchor past $500 lands on splash_25, unless that is already the primary', () => {
+    expect(pickExploreAt('US', US_LADDER[10], 900)?.name).toBe('HB_int_splash_25');
+    expect(pickExploreAt('US', US_LADDER[US_LADDER.length - 1], 900)).toBeNull();
+  });
+  it('planLayers aims the first probe of the day at the anchor and keeps the formula primary', () => {
+    const plan = planLayers('US', 5, 4, [0.07, 0.10, 0.08], noStats, 0.20 * 1000 * DAY_START_MULT);
+    expect(plan.primary?.floor).toBe(120);
+    expect(plan.explore?.floor).toBe(300);
+  });
+  it('a filling anchored tier is promoted like any explore tier', () => {
+    const stats = { fillRate: (name: string) => (name === 'HB_int_splash_15' ? { n: 4, rate: 0.75 } : { n: 0, rate: 0 }) };
+    const plan = planLayers('US', 5, 4, [0.07, 0.10, 0.08], stats, 300);
+    expect(plan.primary?.floor).toBe(300);
+    expect(plan.explore?.floor).toBe(320);
+    expect(plan.promotedFrom?.floor).toBe(120);
+  });
+  it('the ladder\'s no-floor net is always requested now; the new-user net always was', () => {
+    expect(planLayers('US', 5, 4, [0.07, 0.10, 0.08], noStats).netAlwaysOn).toBe(true);
+    expect(planLayers('T2', 5, 4, [0.02, 0.03, 0.02], noStats).net.name).toBe('HB_int_splash_ww_0');
+    expect(planLayers('US', 0, 1, [0.1], noStats).netAlwaysOn).toBe(true);
   });
 });

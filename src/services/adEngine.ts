@@ -56,10 +56,11 @@ import { onAdPaid, normalizeValue } from './adRevenue';
 import { deviceRegion } from './deviceRegion';
 import { MIN_AD_INTERVAL_MS, type AdPlacement } from '../constants/adPacing';
 import {
-  classifyRegion, planLayers, priorityOf, NEWBIE_UNIT, type AdUnit, type Region,
+  classifyRegion, planLayers, priorityOf, NEWBIE_UNIT, DAY_START_MULT, type AdUnit, type Region,
 } from './adLadders';
 import { adValueState, recordPaidValue } from './adValueStore';
 import { recordTierOutcome, resetTierStats, tierStats } from './adTierStats';
+import { dayStartAnchorValue } from './adValueStore';
 
 // ── Cadence constants (owner-confirmed) ──────────────────────────────────────
 const TICK_MS = 1000;
@@ -74,6 +75,18 @@ const PRIMARY_BREAKER = 6;
 const EXPLORE_GAP_MS = 20_000;     // explore: one attempt per 20s (the probe's cadence)
 const EXPLORE_STRIKES = 3;         // consecutive REAL no-fills → a cool-down, never the day
 const EXPLORE_COOLDOWN_MIN = [5, 15, 45, 60];   // per strike-out today, capped at the last
+// v1.1 DAY-START ANCHOR (owner 2026-10-02): a user's eCPM decays through a day
+// and recovers overnight, so the day's FIRST upward probe aims at yesterday's
+// peak × DAY_START_MULT instead of the rung above the decayed primary. It stays
+// aimed there until that unit fills enough to be promoted, strikes out into a
+// cool-down, or this window passes — then exploration is the usual rung above.
+const DAY_START_ANCHOR_MS = 30 * 60_000;
+// Anti-waterfall (owner 2026-10-02: a clean 100 → 80 → 60 sequence reads as a
+// multi-call waterfall to Google and gets throttled): every layer's gap is
+// jittered ±25 %, the due requests of a cycle go out in RANDOM order, and the
+// secondary follows the primary's first send by a random 3–6 s, not a fixed 3.
+const GAP_JITTER = 0.25;
+const SECONDARY_AFTER_PRIMARY_JITTER_MS = 3000;
 const EXPIRY_MS = 50 * 60 * 1000;  // evict before AdMob's ~1h expiry
 // The global floor lives in ONE place now (constants/adPacing) — it used to be
 // re-typed here and in two other files, which is exactly the trap
@@ -128,7 +141,29 @@ let showing = false;
 // at that moment. One slot: a newer opportunity replaces an older one.
 let pendingShow: { placement: Placement; until: number } | null = null;
 let lastPrimarySentAt = 0;
+let secondaryAfterPrimaryMs = SECONDARY_AFTER_PRIMARY_MS;
 let routeLogged = false;
+// Day-start anchor: armed at the day roll, consumed by the explore unit's fate.
+let dayAnchorArmedAt = 0;
+let dayAnchorUnit = '';
+
+function jittered(ms: number): number {
+  return Math.round(ms * (1 - GAP_JITTER + Math.random() * 2 * GAP_JITTER));
+}
+
+function dayAnchorEcpm(): number {
+  if (dayAnchorArmedAt === 0) return 0;
+  if (Date.now() - dayAnchorArmedAt > DAY_START_ANCHOR_MS) { settleDayAnchor('expired'); return 0; }
+  return dayStartAnchorValue() * 1000 * DAY_START_MULT;
+}
+
+function settleDayAnchor(result: 'fill' | 'cooldown' | 'promoted' | 'expired'): void {
+  if (dayAnchorArmedAt === 0) return;
+  const unit = dayAnchorUnit;
+  dayAnchorArmedAt = 0;
+  dayAnchorUnit = '';
+  if (unit) logEvent('ad_day_anchor', { unit, result });
+}
 
 const adsOff = () => !deps || deps.isAdsRemoved();
 
@@ -235,6 +270,9 @@ function ensureDay(): void {
   tripped = new Set();
   for (const s of units.values()) { s.noFill = 0; s.attempts = 0; s.cooldowns = 0; s.nextAt = 0; }
   resetTierStats();
+  // The new day's first upward probe aims high (see DAY-START ANCHOR).
+  dayAnchorArmedAt = Date.now();
+  dayAnchorUnit = '';
   persistBreakers();
 }
 
@@ -254,12 +292,15 @@ let lastPlannedPrimary = '';
 function desiredRequests(): Desired[] {
   const region = currentRegion();
   const vs = adValueState();
-  const plan = planLayers(region, dayIndexSync(), vs.imps, vs.last3, tierStats);
+  const anchor = dayAnchorEcpm();
+  const plan = planLayers(region, dayIndexSync(), vs.imps, vs.last3, tierStats, anchor);
+  if (anchor > 0 && plan.explore) dayAnchorUnit = plan.explore.name;
   const primaryName = plan.primary?.name ?? '';
   if (primaryName !== lastPlannedPrimary) {
     if (plan.promotedFrom && plan.primary) {
       const r = tierStats.fillRate(plan.primary.name);
       logEvent('ad_tier_promote', { from: plan.promotedFrom.name, to: plan.primary.name, floor: plan.primary.floor, rate: Math.round(r.rate * 100), n: r.n });
+      if (plan.primary.name === dayAnchorUnit) settleDayAnchor('promoted');
     }
     lastPlannedPrimary = primaryName;
   }
@@ -350,15 +391,19 @@ function request(d: Desired): void {
   const cleanup = () => { subs.forEach(u => { try { u(); } catch {} }); };
   ad.__cleanup = cleanup;
   s.inFlight = true;
-  if (d.kind === 'primary') lastPrimarySentAt = Date.now();
+  if (d.kind === 'primary') {
+    lastPrimarySentAt = Date.now();
+    secondaryAfterPrimaryMs = SECONDARY_AFTER_PRIMARY_MS + Math.round(Math.random() * SECONDARY_AFTER_PRIMARY_JITTER_MS);
+  }
 
   try {
     subs.push(ad.addAdEventListener(deps.AdEventType.LOADED, () => {
       const st = stateOf(d.unit.name);
       st.inFlight = false;
       if (myEpoch !== epoch) { cleanup(); return; }
-      st.noFill = 0; st.attempts = 0; st.nextAt = Date.now() + d.gapMs;
+      st.noFill = 0; st.attempts = 0; st.nextAt = Date.now() + jittered(d.gapMs);
       recordTierOutcome(d.unit.name, true);
+      if (d.kind === 'explore' && d.unit.name === dayAnchorUnit) logEvent('ad_day_anchor', { unit: d.unit.name, result: 'fill' });
       // Full-cache arrivals only bump the WORST slot if they beat it — so a
       // probe fill racing in behind two quick net fills still lands (the net
       // gets evicted), while a net arriving behind two ladder fills is simply
@@ -408,7 +453,7 @@ function request(d: Desired): void {
         if (firstOpenGateActive()) gateSignalError('network');
         return;
       }
-      st.nextAt = Date.now() + d.gapMs;
+      st.nextAt = Date.now() + jittered(d.gapMs);
       if (firstOpenGateActive()) gateSignalError('nofill');
       recordTierOutcome(d.unit.name, false);
       if (d.kind === 'explore') {
@@ -420,6 +465,7 @@ function request(d: Desired): void {
           st.noFill = 0;
           st.nextAt = Date.now() + mins * 60_000;
           logEvent('ad_breaker', { unit: d.unit.name, kind: 'explore', strikes: EXPLORE_STRIKES, cooldown_min: mins });
+          if (d.unit.name === dayAnchorUnit) settleDayAnchor('cooldown');
         }
         return;
       }
@@ -453,13 +499,18 @@ function pump(): void {
   const now = Date.now();
   const desired = desiredRequests();
   const primaryDesired = desired.find(x => x.kind === 'primary');
+  // Random dispatch order within the cycle (anti-waterfall, see GAP_JITTER).
+  for (let i = desired.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [desired[i], desired[j]] = [desired[j], desired[i]];
+  }
   for (const d of desired) {
     // Secondary waits for the primary's first send (+3s, owner-confirmed) —
     // unless the primary is breaker-tripped or absent, in which case it runs on
     // its own ("熔断后当日剩余时间只跑副层 + 安全网").
     if (d.kind === 'secondary') {
       const primaryBlocked = !primaryDesired || tripped.has(primaryDesired.unit.name);
-      if (!primaryBlocked && (lastPrimarySentAt === 0 || now < lastPrimarySentAt + SECONDARY_AFTER_PRIMARY_MS)) continue;
+      if (!primaryBlocked && (lastPrimarySentAt === 0 || now < lastPrimarySentAt + secondaryAfterPrimaryMs)) continue;
     }
     request(d);
   }

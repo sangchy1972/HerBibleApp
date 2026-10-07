@@ -221,7 +221,7 @@ tap → screen_view。
 | `notification_tap` | `slot`(morning/evening/verse/plan/unknown)，`dest`(morning/evening/makeup_morning/makeup_evening/tabs/none)，Notifee 路径另带 `src`(cold/fg/bg_action/bg_resume) | 用户点了一条通知。`dest` 是路由器（`navigation/notifRoute`）的裁决：固定提醒按**送达日**开那天的祷告（隔天点 = 补做），整点经文横幅按**点击时刻**开当下该做的祷告、已做则回首页（2026-10-01） |
 | `ads_route` | `region`, `path` | 决定走哪条广告路径 |
 | `ad_loaded` | `path`(simple) | 全球简单路径的插页 **加载成功**（面包屑，非指标）。2026-09-28 的 iOS 全员崩溃发生在 `ads_route preload` 之后 7–10 s、中间无任何日志，从此把加载结果也写进 Crashlytics 日志，下一次报告能看出广告响应是否已到（2026-09-30） |
-| `ad_load_failed` | `path`(simple)，`code` | 同上路径的插页 **加载失败**（同一 ERROR 事件在 `showing` 为真时是"呈现被拒"，走 `ad_show_failed`） |
+| `ad_load_failed` | `path`(simple)，`code`，`retry_s`（下一次重试的秒数，2026-10-07 起） | 同上路径的插页 **加载失败**（同一 ERROR 事件在 `showing` 为真时是"呈现被拒"，走 `ad_show_failed`） |
 | `ads_init_timeout` | `step` | 初始化超时 |
 | `ads_adapters` | `ready`, `total`, `detail` | 中介适配器就绪情况 |
 | `ad_request` / `us_ad_request` | `unit`, `kind`(probe/primary/**explore**), `floor`（US 路径带 `unit_idx`, `established`, `win_lo/hi`） | 发起请求。`explore` = 主层上一档的上探请求（v1.1，2026-10-02），每 20 s 一次 |

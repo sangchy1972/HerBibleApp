@@ -330,6 +330,34 @@ let simpleShowing = false;
 const SIMPLE_EXPIRY_MS = 50 * 60 * 1000;      // same margin as the engine / US controller
 // A simple-path opportunity waiting for the next fill (see adEngine.pendingShow).
 let pendingSimple: { placement: AdPlacement; until: number } | null = null;
+// A load that FAILS is requested again (owner 2026-10-07: "iOS 一个广告都刷不出来").
+// Until now the simple path re-requested only after a close or a refused
+// present; a load error left `interstitial` set and `loaded` false, and every
+// other entry (foreground, an opportunity) preloaded only when the object was
+// MISSING — so the first failed load of a session (a no-fill seconds after init,
+// a network blip, the EEA first request after the consent sheet) ended ads for
+// the whole session, on every non-US iPhone, since the first interstitial
+// (c86b447, 2026-06-04). One load in flight at a time; retries back off
+// 10 → 20 → 40 → 60 s (±15 %) and a foreground or a show opportunity asks at
+// once instead of waiting for the timer.
+let simpleLoading = false;
+let simpleFailures = 0;
+let simpleRetryTimer: ReturnType<typeof setTimeout> | null = null;
+/** Retry delay after the n-th consecutive failed load (pure; `rand` in [0,1)). */
+export function simpleLoadRetryDelayMs(failures: number, rand: number = Math.random()): number {
+  const base = Math.min(10_000 * 2 ** Math.max(0, failures - 1), 60_000);
+  return Math.round(base * (0.85 + rand * 0.3));
+}
+function clearSimpleRetry(): void {
+  if (simpleRetryTimer != null) { clearTimeout(simpleRetryTimer); simpleRetryTimer = null; }
+}
+function scheduleSimpleRetry(ms: number): void {
+  clearSimpleRetry();
+  simpleRetryTimer = setTimeout(() => {
+    simpleRetryTimer = null;
+    if (!adsRemoved && !loaded && !simpleLoading) preload();
+  }, ms);
+}
 let lastShownAt = 0;
 
 // Onboarding interstitial state — independent of the regular path.
@@ -355,6 +383,7 @@ export async function setAdsRemoved(value: boolean): Promise<void> {
   // Tear the request machinery down on purchase so tickers + cached/in-flight
   // ads stop immediately (not just no-op behind the flag).
   if (value) {
+    clearSimpleRetry();
     try { stopUsController(); } catch {}
     try { stopAdEngine(); } catch {}
   }
@@ -524,6 +553,8 @@ function attachPaidListener(ad: any, adUnitName: string): void {
 
 function preload(): void {
   if (!InterstitialAdCls || adsRemoved) return;
+  if (simpleLoading) return;                  // one request in flight at a time
+  clearSimpleRetry();
   try {
     // No manual requestNonPersonalizedAdsOnly: with UMP integrated (initAds
     // gathers consent first), the SDK reads the user's consent (IAB TCF string)
@@ -533,6 +564,8 @@ function preload(): void {
     interstitial = InterstitialAdCls.createForAdRequest(INTERSTITIAL_UNIT_ID, {});
     loaded = false;
     interstitial.addAdEventListener(AdEventTypeEnum.LOADED, () => {
+      simpleLoading = false;
+      simpleFailures = 0;
       loaded = true;
       loadedAt = Date.now();
       // A breadcrumb, not a metric: the 2026-09-28 iOS crash (dev-guide §12)
@@ -560,10 +593,16 @@ function preload(): void {
     interstitial.addAdEventListener(AdEventTypeEnum.ERROR, (e: any) => {
       loaded = false;
       if (!simpleShowing) {
-        // A load failure (the same event carries a refused present below).
-        logEvent('ad_load_failed', { path: 'simple', code: String(e?.code ?? e?.message ?? '').slice(0, 60) });
+        // A load failure (the same event carries a refused present below):
+        // ask again after a backoff — never leave the session without a request.
+        simpleLoading = false;
+        simpleFailures += 1;
+        const retryMs = simpleLoadRetryDelayMs(simpleFailures);
+        logEvent('ad_load_failed', { path: 'simple', code: String(e?.code ?? e?.message ?? '').slice(0, 60), retry_s: Math.round(retryMs / 1000) });
+        scheduleSimpleRetry(retryMs);
         return;
       }
+      simpleLoading = false;
       simpleShowing = false;
       setInterstitialVisible(false);
       logEvent('ad_show_failed', { path: 'simple' });
@@ -579,8 +618,9 @@ function preload(): void {
     // turning "no revenue data" into "no ads at all". Analytics must never be
     // able to take the ad stack down with it.
     attachPaidListener(interstitial, 'ww_interstitial');
+    simpleLoading = true;
     interstitial.load();
-  } catch { /* swallow — maybeShow will just no-op until one loads */ }
+  } catch { simpleLoading = false; /* swallow — the next foreground / opportunity asks again */ }
 }
 
 function preloadOnboarding(): void {
@@ -783,7 +823,7 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
     preload();
   }
   if (!interstitial || !loaded) {
-    if (!interstitial) preload();
+    if (!interstitial || !simpleLoading) preload();   // nothing in flight → ask now
     pendingSimple = waitMs > 0 ? { placement, until: Date.now() + waitMs } : null;
     return;
   }
@@ -823,5 +863,5 @@ export function adsOnForeground(): void {
   if (isAdEngineActive()) { engineOnForeground(); return; }
   if (isUsControllerActive()) return;                 // own tickers + 50-min eviction
   if (loaded && Date.now() - loadedAt >= SIMPLE_EXPIRY_MS) { loaded = false; preload(); }
-  else if (!interstitial) preload();
+  else if (!interstitial || (!loaded && !simpleLoading)) preload();
 }

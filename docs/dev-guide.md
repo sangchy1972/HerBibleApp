@@ -700,6 +700,25 @@ paths' own `lastShownAt` variables stay private — **if you add a fourth show p
 `noteInterstitialShown()` there too**, or every trigger gated on the clock will believe no
 ad has ever shown and fire on the spot.
 
+### The non-US iOS path asks again after a failed load (2026-10-07)
+Owner, Greece, 1.7.3+: "ios 的广告播出绝对有问题，一个广告都刷不出来". Not consent
+(28-day `ads_held_for_consent`: 20 users), not the entitlement, not AdMob (iOS
+959 impressions / 7 d). The simple path — every non-US iPhone — made exactly
+ONE request per session when the first load failed: the ERROR handler set
+`loaded = false` and returned, while every re-request (`adsOnForeground`, an
+opportunity in `maybeShowInterstitial`) preloaded only when the `interstitial`
+object was MISSING. A no-fill seconds after init, a network blip or the EEA's
+first request right after the consent sheet therefore ended ads for the whole
+session — so since the first interstitial (c86b447, 2026-06-04). Now: one load
+in flight at a time (`simpleLoading`), a failed load schedules a retry that
+backs off 10 → 20 → 40 → 60 s ±15 % (`simpleLoadRetryDelayMs`, pure, tested),
+`ad_load_failed` carries `retry_s`, and a foreground or a show opportunity
+with nothing in flight asks at once instead of waiting for the timer;
+remove-ads clears the timer. The Android engine and the US controller had
+their own retries all along. Rule: a path that can fail must re-request or
+schedule one on EVERY error branch — a request path with a single shot is a
+session-long outage waiting for one bad second.
+
 ### iOS presenter rules — why an ad "dies before it finishes" (2026-09-29)
 The bridge presents from the TOPMOST presented view controller
 (`RNGoogleMobileAdsCommon.currentViewController`, skipping one that is being
@@ -3987,6 +4006,7 @@ reading" row finally uses `prayer.continueReading.line`.
 | iOS interstitial videos froze halfway and "played muted" while the chapter narration ran under them (owner 2026-09-29): one `AVAudioSession` per process — expo-audio deactivates it 100 ms after any pause/clip end of ours and rewrites it on every mode write, under the ad's own player; the SDK's Ambient/SoloAmbient categories obey the silent switch our Playback session ignores | The app's own sound steps aside for an ad: every player registers `useAdAudioPause` (`services/adAudio`), `audioSession.ts` defers mode writes to the CLOSED flip. The Meta adapter is compiled in (`enabled: true` since 2026-07-26 — the head-of-file grep that called it disabled was wrong); the freeze is adapter-independent. §5 |
 | The mood check-in completion headline ("You've completed **9** check-ins this month") clipped the top of the 36 px count: the parent `<Text>` had `lineHeight: 32` for its 24 px words and the inline count inherited it — a fixed line height is anchored at the DESCENDER on both platforms (iOS TextKit `maximumLineHeight`, Android `CustomLineHeightSpan`), so a taller glyph overflows at the top, and on the first line the view bounds cut it (owner 2026-09-30) | An inline run that is larger than its paragraph needs the PARENT's `lineHeight` ≥ glyph top + descent of the big run (Lora digits: 0.716 em + 0.274 em → 36 px needs ≥ 35.7; now 40). Never give the inline run its own `lineHeight`: Android applies whichever span runs last on the line, iOS reads the paragraph style at the paragraph start. Compute from the font tables, not by eye |
 | iOS 2026-09-28: every user crashed once with `-[__NSDictionaryM setObject:forKeyedSubscript:]: key cannot be nil` from a serial-queue block that tail-calls the store — no app or SDK frame in any of the 20 reports; 7–10 s after the interstitial load request, two app versions, a two-hour burst, no AdMob change, nothing on Android | A crash that names no owner is made non-fatal at the Foundation boundary: `modules/nil-key-guard` (+load guard on the mutable-dictionary setters, concrete classes resolved from instances) refuses the illegal call and records a Crashlytics non-fatal with the DISPATCH QUEUE LABEL. Never leave a whole-population crash to "wait for the SDK", never spell a private class name — resolve it from an instance, and take the macOS Foundation harness as the receipt when the iOS platform is not installed |
+| The non-US iOS interstitial path made ONE request per session: a failed load set `loaded = false` and returned, and every re-request ran only when the ad OBJECT was missing — the first no-fill / network blip / EEA post-consent miss ended ads for the session, from the first interstitial (2026-06-04) until the owner in Greece saw "一个广告都刷不出来" (2026-10-07) | Every error branch of a request path re-requests or schedules a retry (backoff + jitter, one in flight, foreground and opportunities ask at once). When a single device sees "no ads at all", read the path's ERROR branch before the console: a stuck state beats a config |
 | The hourly verse banners carried a PRAYER slot by the hour (morning before 15:00, night after) while the app's own evening starts at 18:00: a 15:30 banner tap opened the evening prayer, credited it at 15:32, and the day lit the flame on half a devotion; a reminder tapped the morning after counted as TODAY's (owner 2026-10-01) | One clock boundary (`state/prayerClock`), one pure router (`navigation/notifRoute`): a verse banner opens the prayer the clock says or the home, a reminder opens the prayer for the day it was DELIVERED (a make-up when that was an earlier day). A notification that can be tapped at any hour must never carry the decision about WHICH day's prayer it is |
 
 Longer-standing patterns (CDN/slug curl-verify, layout container traces, shared-value

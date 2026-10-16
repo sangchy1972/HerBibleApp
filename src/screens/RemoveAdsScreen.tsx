@@ -14,7 +14,11 @@ import { ROSE, BTN_RADIUS, TXT, TXTSUB, P, FONTS } from '../constants/theme';
 import Logo from '../components/shared/Logo';
 import type { RootStackScreenProps } from '../navigation/types';
 import { useT } from '../i18n/useT';
-import { initIap, fetchPrices, purchasePlan, restorePurchases } from '../services/iap';
+import { initIap, fetchPrices, purchasePlan, restorePurchases, lastPurchaseError } from '../services/iap';
+
+// The store's reason, appended as a technical token after the translated body
+// ("…try again in a moment. (item-unavailable)") — what support needs to hear.
+const withStoreCode = (body: string): string => { const c = lastPurchaseError(); return c ? `${body} (${c})` : body; };
 import { logEvent } from '../services/firebase';
 
 // Same gift art the onboarding trial sheet uses.
@@ -126,7 +130,7 @@ export default function RemoveAdsScreen({ navigation }: RootStackScreenProps<'Re
       } else if (outcome === 'pending') {
         Alert.alert(t('paywall.alert.pending.title'), t('paywall.alert.pending.body'));
       } else if (outcome === 'error' || outcome === 'unavailable') {
-        Alert.alert(t('paywall.alert.error.title'), t('paywall.alert.error.body'));
+        Alert.alert(t('paywall.alert.error.title'), withStoreCode(t('paywall.alert.error.body')));
       }
     } finally {
       setBusy(false);
@@ -162,7 +166,7 @@ export default function RemoveAdsScreen({ navigation }: RootStackScreenProps<'Re
       } else if (outcome === 'pending') {
         Alert.alert(t('paywall.alert.pending.title'), t('paywall.alert.pending.body'));
       } else if (outcome === 'error' || outcome === 'unavailable') {
-        Alert.alert(t('paywall.alert.error.title'), t('paywall.alert.error.body'));
+        Alert.alert(t('paywall.alert.error.title'), withStoreCode(t('paywall.alert.error.body')));
       }
       // 'cancelled' → user closed the store sheet; no alert.
     } finally {

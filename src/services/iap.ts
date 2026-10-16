@@ -53,6 +53,12 @@ const productsBySku = new Map<string, any>();
 // One-shot resolver bridging the global purchase listeners back to the
 // requestPurchase() call site (OpenIAP delivers results via events).
 let resolvePending: ((r: PurchaseOutcome) => void) | null = null;
+// The store's own reason for the last failed purchase (owner 2026-10-16: a
+// Samsung showed "Something went wrong" and nothing said WHY — the alert now
+// carries this code, and so does the iap_error event). '' = no failure yet.
+let lastPurchaseErrorCode = '';
+/** The error code of the most recent failed purchase attempt ('' if none). */
+export function lastPurchaseError(): string { return lastPurchaseErrorCode; }
 
 // Ceiling on a single purchase attempt. Generous — the user may be typing a
 // password, doing SCA, or reading the Play sheet — but finite, because the
@@ -91,6 +97,7 @@ async function handlePurchase(purchase: any): Promise<void> {
     // 'deferred' (iOS Ask-to-Buy), 'restored', 'unspecified', anything future.
     // The entitlement, if it ever lands, arrives via this same listener on a
     // later launch; what matters here is that the caller is released.
+    lastPurchaseErrorCode = 'state:' + String(purchase.purchaseState ?? 'unknown');
     logEvent('iap_unhandled_state', { product_id: purchase.productId, state: String(purchase.purchaseState ?? 'unknown') });
     settle('error');
   }
@@ -134,7 +141,10 @@ export async function initIap(): Promise<void> {
     unsubUpdate = iap.purchaseUpdatedListener((p: any) => { handlePurchase(p); });
     unsubError = iap.purchaseErrorListener((e: any) => {
       const cancelled = e?.code === 'user-cancelled' || e?.code === iap?.ErrorCode?.UserCancelled;
-      if (!cancelled) logEvent('iap_error', { code: String(e?.code ?? 'unknown') });
+      if (!cancelled) {
+        lastPurchaseErrorCode = String(e?.code ?? 'unknown').slice(0, 60);
+        logEvent('iap_error', { code: lastPurchaseErrorCode, message: String(e?.message ?? '').slice(0, 90) });
+      }
       settle(cancelled ? 'cancelled' : 'error');
     });
     // Re-grant on launch: safety net if AsyncStorage was cleared but the
@@ -176,7 +186,8 @@ export async function fetchPrices(): Promise<Partial<Record<PlanId, string>>> {
 
 // Launch the platform purchase sheet and resolve when the store answers.
 export async function purchasePlan(plan: PlanId): Promise<PurchaseOutcome> {
-  if (!connected || !iap?.requestPurchase) return 'unavailable';
+  if (!connected || !iap?.requestPurchase) { lastPurchaseErrorCode = connected ? 'no-request-api' : 'not-connected'; return 'unavailable'; }
+  lastPurchaseErrorCode = '';
   const sku = IAP_SKUS[plan];
   const isSub = plan !== 'lifetime';
   // Android subscriptions need the offer token from the fetched product.
@@ -198,6 +209,7 @@ export async function purchasePlan(plan: PlanId): Promise<PurchaseOutcome> {
     const cap = setTimeout(() => {
       if (!resolvePending) return;
       logEvent('iap_timeout', { product_id: sku });
+      lastPurchaseErrorCode = 'timeout';
       settle('error');
     }, PURCHASE_TIMEOUT_MS);
     const done = (o: PurchaseOutcome) => { clearTimeout(cap); resolve(o); };
@@ -210,8 +222,9 @@ export async function purchasePlan(plan: PlanId): Promise<PurchaseOutcome> {
           ? { apple: { sku }, google: { skus: [sku], subscriptionOffers } }
           : { apple: { sku }, google: { skus: [sku] } },
         type: isSub ? 'subs' : 'in-app',
-      })).catch(() => settle('error'));
-    } catch {
+      })).catch((e: any) => { lastPurchaseErrorCode = String(e?.code ?? e?.message ?? 'request-rejected').slice(0, 60); settle('error'); });
+    } catch (e: any) {
+      lastPurchaseErrorCode = String(e?.code ?? e?.message ?? 'request-threw').slice(0, 60);
       settle('error');
     }
   });

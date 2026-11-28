@@ -1928,7 +1928,9 @@ onboarding's paywall step in `OnboardingFlow`.
   `!== 'unknown'` granted ad-free before the money arrived). A restored lifetime
   writes `GRANT_SKU_KEY` like a fresh purchase does — the never-revoke-lifetime
   guard had nothing to read, and a launch where StoreKit resolved `[]` revoked a
-  paying user.
+  paying user. `resolveGrantSku` (2026-11-28) makes `GRANT_SKU_KEY` monotonic so
+  a later subscription SKU can never overwrite a persisted lifetime unlock
+  (`__tests__/iapOwnership.test.ts`).
 
 ---
 
@@ -3759,7 +3761,7 @@ A 1.6.2 (37) rebuild mapped every frame on the first try.
 The email system is SERVER-SIDE: a Cloudflare Worker + D1 + Brevo. The app only
 (a) syncs the data the Worker reads and (b) offers a preference-centre link.
 Spec of record: the content team's pack (`HANDOFF.md`, `01-integration-spec.md`,
-owner's folder `Desktop/Her Bible/icon/Claude outputs/`) — plus the owner's
+local folder `studio-assets/icon/Claude outputs/`, formerly `Desktop/Her Bible/icon/Claude outputs/`) — plus the owner's
 2026-09-05 decisions below, which override it where they differ.
 
 **Files**: `src/render.ts` (email_id + locale + vars → subject/preheader/html/text/

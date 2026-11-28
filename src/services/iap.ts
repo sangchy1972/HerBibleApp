@@ -301,8 +301,18 @@ export async function restorePurchases(): Promise<boolean> {
 }
 
 const GRANT_SKU_KEY = 'iap:grantSku:v1';
+/** Pure monotonic rule: once a lifetime unlock is recorded, a later subscription
+ *  SKU must never downgrade it and strip the never-revoke guard. */
+export function resolveGrantSku(existing: string | null | undefined, incoming: string): string {
+  if (existing === IAP_SKUS.lifetime) return IAP_SKUS.lifetime;
+  return incoming;
+}
 async function rememberGrantSku(productId: string): Promise<void> {
-  try { await AsyncStorage.setItem(GRANT_SKU_KEY, productId); } catch {}
+  try {
+    const existing = await AsyncStorage.getItem(GRANT_SKU_KEY);
+    const next = resolveGrantSku(existing, productId);
+    if (next !== existing) await AsyncStorage.setItem(GRANT_SKU_KEY, next);
+  } catch {}
 }
 async function grantedByLifetime(): Promise<boolean> {
   try { return (await AsyncStorage.getItem(GRANT_SKU_KEY)) === IAP_SKUS.lifetime; } catch { return true; }

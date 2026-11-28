@@ -3,7 +3,7 @@
 // 'unknown', and Play's queryPurchases lists a purchase still PENDING (cash
 // at a store, slow card auth) too — `!== 'unknown'` used to grant ad-free
 // before the money arrived (review 2026-09-24).
-import { IAP_SKUS, isOwnedPurchase } from '../src/services/iap';
+import { IAP_SKUS, isOwnedPurchase, resolveGrantSku } from '../src/services/iap';
 
 describe('isOwnedPurchase', () => {
   it('owns only our SKUs in the purchased state', () => {
@@ -20,5 +20,18 @@ describe('isOwnedPurchase', () => {
     expect(isOwnedPurchase({ purchaseState: 'purchased' })).toBe(false);
     expect(isOwnedPurchase(null)).toBe(false);
     expect(isOwnedPurchase(undefined)).toBe(false);
+  });
+});
+
+describe('resolveGrantSku', () => {
+  it('never downgrades a lifetime unlock to a subscription SKU', () => {
+    expect(resolveGrantSku(IAP_SKUS.lifetime, IAP_SKUS.monthly)).toBe(IAP_SKUS.lifetime);
+    expect(resolveGrantSku(IAP_SKUS.lifetime, IAP_SKUS.annual)).toBe(IAP_SKUS.lifetime);
+  });
+
+  it('upgrades a subscription SKU to lifetime and records fresh grants', () => {
+    expect(resolveGrantSku(IAP_SKUS.monthly, IAP_SKUS.lifetime)).toBe(IAP_SKUS.lifetime);
+    expect(resolveGrantSku(null, IAP_SKUS.annual)).toBe(IAP_SKUS.annual);
+    expect(resolveGrantSku(IAP_SKUS.monthly, IAP_SKUS.annual)).toBe(IAP_SKUS.annual);
   });
 });

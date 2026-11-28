@@ -74,3 +74,6 @@ handoff-next-app/
 .claude-flow/
 ruvector.db
 backup/
+
+# Consolidated local design/content source library (1.5+ GB, never upload to EAS)
+studio-assets/

@@ -16,7 +16,8 @@
 # gpHeroImages.ts together — never overwrite same-name keys (Cloudflare cache).
 set -euo pipefail
 
-SRC_DIR="${1:-/Users/liwencao/Desktop/Her Bible/gospel&psalms_nowatermark}"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SRC_DIR="${1:-${REPO_ROOT}/studio-assets/gospel&psalms_nowatermark}"
 OUT_DIR="${2:-/tmp/gp_heroes_jpg}"
 BUCKET="herbible-plans-7languages"
 PREFIX="backgrounds/gp/v1"

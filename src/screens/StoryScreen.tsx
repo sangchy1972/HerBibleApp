@@ -9,6 +9,7 @@ import { loadStoryArticle } from '../services/storiesService';
 import { useStories } from '../state/StoriesContext';
 import { usePlanCompletion } from '../state/PlanCompletionContext';
 import { useUILanguage } from '../state/UILanguageContext';
+import { useReaderTheme } from '../state/ReaderThemeContext';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import { showInterstitialAfterNavigation } from '../services/ads';
@@ -27,6 +28,7 @@ export default function StoryScreen({ navigation, route }: RootStackScreenProps<
   const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
+  const { palette: readerTheme } = useReaderTheme();
   const stories = useStories();
   const { hydrated } = usePlanCompletion();
   const piece = stories.pieceById(id);
@@ -78,21 +80,21 @@ export default function StoryScreen({ navigation, route }: RootStackScreenProps<
   const title = article?.title ?? (piece ? storyText(piece.title, lang) : '');
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: readerTheme.bg }]}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')}>
-          <Feather name="chevron-left" size={26} color={TXT} />
+          <Feather name="chevron-left" size={26} color={readerTheme.txt} />
         </TouchableOpacity>
         <Text style={styles.eyebrow} maxFontSizeMultiplier={1.3}>{t('story.eyebrow').toUpperCase()}</Text>
         <TouchableOpacity onPress={() => navigation.navigate('StoryArchive')} style={styles.headerBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('story.archive.title')}>
-          <Feather name="list" size={22} color={TXT} />
+          <Feather name="list" size={22} color={readerTheme.txt} />
         </TouchableOpacity>
       </View>
 
       {state === 'loading' && <ActivityIndicator size="large" color={ROSE} style={{ marginTop: 60 }} />}
       {state === 'failed' && (
         <View style={styles.failed}>
-          <Text style={styles.failedText} maxFontSizeMultiplier={1.3}>{t('story.error')}</Text>
+          <Text style={[styles.failedText, { color: readerTheme.sub }]} maxFontSizeMultiplier={1.3}>{t('story.error')}</Text>
           <TouchableOpacity onPress={() => setAttempt(n => n + 1)} style={styles.retry} activeOpacity={0.85} accessibilityRole="button">
             <Text style={styles.retryText}>{t('story.retry')}</Text>
           </TouchableOpacity>
@@ -101,8 +103,8 @@ export default function StoryScreen({ navigation, route }: RootStackScreenProps<
       {state === 'ready' && article && (
         <ContentFadeIn style={styles.body} key={`${lang}:${id}`}>
           <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]} showsVerticalScrollIndicator={false}>
-            <Text style={styles.title} maxFontSizeMultiplier={1.3}>{title}</Text>
-            <Text style={styles.meta} maxFontSizeMultiplier={1.3}>
+            <Text style={[styles.title, { color: readerTheme.txt }]} maxFontSizeMultiplier={1.3}>{title}</Text>
+            <Text style={[styles.meta, { color: readerTheme.sub }]} maxFontSizeMultiplier={1.3}>
               {t('story.n', { n: article.n })} · {t('story.minRead', { n: article.minutes })}
             </Text>
             {article.paragraphs.map(p => (
@@ -110,19 +112,19 @@ export default function StoryScreen({ navigation, route }: RootStackScreenProps<
                 {/* Writers mark the insight with **bold** (2-3 per piece, never
                     on the story itself — schema devotional-weekly-v2-bold);
                     the same lite parser the False Friends cards use. */}
-                <Text style={styles.para} maxFontSizeMultiplier={1.3}>
+                <Text style={[styles.para, { color: readerTheme.txt }]} maxFontSizeMultiplier={1.3}>
                   {parseMarkdownLite(p.text).map((r, k) => (
                     <Text key={k} style={[r.b && styles.paraBold, r.i && styles.paraItalic]}>{r.text}</Text>
                   ))}
                 </Text>
                 {p.id === article.verseAfter && (
-                  <View style={styles.verseBlock}>
+                  <View style={[styles.verseBlock, { backgroundColor: readerTheme.surface, borderWidth: 1, borderColor: readerTheme.border }]}>
                     <TouchableOpacity onPress={openVerse} hitSlop={6} accessibilityRole="button" style={styles.refRow}>
                       <Text style={styles.ref} maxFontSizeMultiplier={1.3}>{refLabel.toUpperCase()}</Text>
                       <Feather name="chevron-right" size={16} color={ROSE} />
                     </TouchableOpacity>
-                    <Text style={styles.verse} maxFontSizeMultiplier={1.3}>{article.verse}</Text>
-                    <Text style={styles.source} maxFontSizeMultiplier={1.3}>{article.verseSource}</Text>
+                    <Text style={[styles.verse, { color: readerTheme.txt }]} maxFontSizeMultiplier={1.3}>{article.verse}</Text>
+                    <Text style={[styles.source, { color: readerTheme.sub }]} maxFontSizeMultiplier={1.3}>{article.verseSource}</Text>
                   </View>
                 )}
               </React.Fragment>

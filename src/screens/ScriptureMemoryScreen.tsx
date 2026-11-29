@@ -689,10 +689,10 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.merriweather,
     color: TXT,
   },
-  blankInline: { fontFamily: FONTS.latoBold, fontWeight: '700' },
-  blankActive: { color: ROSE, backgroundColor: ROSE_WASH },
-  blankPending: { color: TXTSUB, backgroundColor: INK_06 },
-  blankFilled: { color: VERDICT_GREEN, backgroundColor: GREEN_WASH },
+  blankInline: { fontFamily: FONTS.latoBold, fontWeight: '700', textDecorationLine: 'underline' },
+  blankActive: { color: ROSE },
+  blankPending: { color: TXTSUB },
+  blankFilled: { color: VERDICT_GREEN },
 
   choicesWrap: {
     flexDirection: 'row',

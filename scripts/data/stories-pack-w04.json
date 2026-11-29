@@ -1,0 +1,435 @@
+{
+  "schema": "devotional-weekly-v2-bold",
+  "batch": "w04",
+  "pieces": [
+    {
+      "id": "w04-01-waiting",
+      "theme": "waiting for medical or life news / fear not",
+      "photo": "loading-11.jpg",
+      "verse_ref": "Isaiah 41:10",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Chair Outside Exam Room Four",
+          "intro": "The hallway before the call felt endless.",
+          "verse": "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee",
+          "p": {
+            "1": "The clinic hallway smelled like lemon cleaner and lukewarm coffee. I sat with my coat folded across my knees, refreshing the patient portal on my phone every four minutes as if a screen could hurry a lab report along.",
+            "2": "Across from me a wall clock ticked slightly off-beat. Every time the heavy frosted door clicked open and a nurse stepped out holding a clipboard, my ribs tightened before she even read a surname aloud.",
+            "3": "The hardest part of hard seasons is rarely the moment you finally know. It is the hallway before the answer. In that suspended stretch between the scan and the phone call, my mind became a tireless scriptwriter, drafting six versions of disaster before lunch.",
+            "4": "I sat there mentally rearranging my whole autumn—who would pick up my sister from the airport, which bills I could pause, how I would tell my mother without letting my voice shake. None of those things had actually happened yet, yet my shoulders were already bruised from carrying them.",
+            "5": "A well-meaning friend had texted me that morning to say, 'Try not to think about it—everything is going to come back fine.' I stared at the message with a quiet ache. Sometimes nobody in the room can promise how the envelope will read.",
+            "6": "What scared me most was not only the possibility of bad news. It was the sudden feeling that if the floor gave way, I would be standing on it alone, trying to hold myself upright with shaking hands.",
+            "7": "**Fear grows loudest when we picture tomorrow without God already standing inside it.** My imagination had painted every detail of the worst-case scenario—the hospital parking garage, the sleepless nights, the hard conversations—and accidentally left God sitting outside in the lobby.",
+            "8": "Slowly I locked my phone and set it face-down on my wool coat. I looked at my own clenched fingers and let them open onto my palms. Nothing in the hallway had changed, yet the room felt less narrow the moment I stopped rehearsing catastrophes.",
+            "9": "**God does not wait for the good report before He sits down beside you.** Centuries ago, to a frightened people facing an uncertain horizon, He did not begin by explaining the whole future—He began by naming His presence.",
+            "10": "Notice the order of His promise: first 'I am with thee,' and only then 'I will strengthen thee; yea, I will help thee.' You do not have to manufacture enough courage today to handle next month. Strength arrives at the exact pace of the step you are actually taking, not the ten steps your worry invented.",
+            "11": "Right now, place one hand lightly over your chest and take one unhurried breath out. Name the exact unanswered thing sitting heavy on your mind today, and tell Him plainly: 'I do not know how this turns out, but You are already in this room with me.'",
+            "12": "**Whatever the news brings, you will not walk into tomorrow ahead of His hand.**"
+          }
+        },
+        "zh-CN": {
+          "title": "四号诊室外的那张椅子",
+          "intro": "等结果的那几天，比消息本身更沉。",
+          "verse": "你不要害怕，因为我与你同在；不要惊惶，因为我是你的神。我必坚固你，我必帮助你",
+          "p": {
+            "1": "门诊走廊里飘着柠檬消毒水和微温咖啡混在一起的味道。我把外套叠好搭在膝盖上，每隔四五分钟就忍不住点开手机里的检验报告页往下拉，好像多刷新一次，化验室就会早一点出结果。",
+            "2": "对面墙上的挂钟走得微微发涩。每次磨砂玻璃门轻轻一响，有护士拿着夹板走出来，她还没念出姓氏，我的胸口就已经先收紧了一寸。",
+            "3": "后来我才发现，难熬的往往不是知道答案的那一刻，而是答案落定之前的这段走廊。在拍完片子到接到电话的空白里，我的脑子像个不知疲倦的编剧，不到中午就替自己写好了六套最坏的剧本。",
+            "4": "我坐在塑料长椅上，心里已经把整个秋天都重新安排了一遍：谁替我去机场接妹妹，哪几笔账单要先缓一缓，怎么给母亲打电话才不会让声音发抖。这些事明明一件都还没发生，我的肩膀却已经被它们压得发酸。",
+            "5": "那天早上，有位好心的朋友发来消息说：“别胡思乱想，肯定没事的。”我看着屏幕，心里却有点说不出的孤单。因为谁都明白，在报告拆开之前，没有哪个人真的能替明天打包票。",
+            "6": "最让我发慌的，其实不只是可能听见坏消息，而是心里忽然冒出一种念头：万一脚下的地板真的塌了，我是不是只能一个人站在那儿，用发抖的手勉强撑住自己。",
+            "7": "**恐惧之所以越滚越大，常常是因为我们在想象明天时，不小心把神留在了门外。** 我的脑海把最糟的画面描摹得清清楚楚——医院的地下车库、整夜睡不着的房间、难以开口的电话——却偏偏忘了把一直牵着我的那双手画进去。",
+            "8": "我慢慢锁上手机，屏幕朝下扣在毛呢外套上。低头看见自己攥得发白的指节，才一点点把掌心摊开。走廊里什么都没有改变，可当我停下替明天排练灾难时，空气忽然没有那么逼仄了。",
+            "9": "**神从来不是等到好消息传来，才肯在你身旁坐下。** 很久以前，对着同样面对未知、心里发怵的子民，祂并没有先解释完所有结局，而是先给出了同在的应许。",
+            "10": "留意这句应许的次序：先是“我与你同在”，接着才是“我必坚固你，我必帮助你”。你不必在今天就攒够下个月才用得上的力气；神给的恩典，从来都是按着你此刻正踩下去的那一步来供应，而不是按着焦虑虚构出来的十步。",
+            "11": "现在，不妨把一只手轻轻放在胸口，慢慢吐出一口长气。把今天悬在你心头、还没有答案的那件事直接告诉祂：“我不知道结果会怎样，但我知道你已经在这间屋子里陪着我。”",
+            "12": "**无论明天递来怎样的消息，你都不会独自走进祂尚未先到的地方。**"
+          }
+        },
+        "zh-TW": {
+          "title": "四號診間外的那張椅子",
+          "intro": "等結果的那幾天，比消息本身更沉。",
+          "verse": "你不要害怕，因為我與你同在；不要驚惶，因為我是你的神。我必堅固你，我必幫助你",
+          "p": {
+            "1": "門診走廊裡飄著檸檬消毒水和微溫咖啡混在一起的味道。我把外套摺好搭在膝蓋上，每隔四五分鐘就忍不住點開手機裡的檢驗報告頁往下拉，好像多重新整理一次，化驗室就會早一點出結果。",
+            "2": "對面牆上的掛鐘走得微微發澀。每次霧面玻璃門輕輕一響，有護理師拿著夾板走出來，她還沒唸出姓氏，我的胸口就已經先收緊了一寸。",
+            "3": "後來我才發現，難熬的往往不是知道答案的那一刻，而是答案落定之前的這段走廊。在做完檢查到接到電話的空白裡，我的腦子像個不知疲倦的編劇，不到中午就替自己寫好了六套最壞的劇本。",
+            "4": "我坐在塑膠長椅上，心裡已經把整個秋天都重新安排了一遍：誰替我去機場接妹妹，哪幾筆帳單要先緩一緩，怎麼打電話給母親才不會讓聲音發抖。這些事明明一件都還沒發生，我的肩膀卻已經被它們壓得發痠。",
+            "5": "那天早上，有位好心的朋友傳來訊息說：「別胡思亂想，一定沒事的。」我看著螢幕，心裡卻有點說不出的孤單。因為誰都明白，在報告拆開之前，沒有哪個人真的能替明天打包票。",
+            "6": "最讓我發慌的，其實不只是可能聽見壞消息，而是心裡忽然冒出一種念頭：萬一腳下的地板真的塌了，我是不是只能一個人站在那裡，用發抖的手勉強撐住自己。",
+            "7": "**恐懼之所以越滾越大，常常是因為我們在想像明天時，不小心把神留在了門外。** 我的腦海把最糟的畫面描摹得清清楚楚——醫院的地下停車場、整夜睡不著的房間、難以開口的電話——卻偏偏忘了把一直牽著我的那雙手畫進去。",
+            "8": "我慢慢鎖上手機，螢幕朝下扣在毛呢外套上。低頭看見自己攥得發白的指節，才一點點把掌心攤開。走廊裡什麼都沒有改變，可當我停下替明天排練災難時，空氣忽然沒有那麼逼仄了。",
+            "9": "**神從來不是等到好消息傳來，才肯在妳身旁坐下。** 很久以前，對著同樣面對未知、心裡發怵的子民，祂並沒有先解釋完所有結局，而是先給出了同在的應許。",
+            "10": "留意這句應許的次序：先是「我與你同在」，接著才是「我必堅固你，我必幫助你」。妳不必在今天就攢夠下個月才用得上的力氣；神給的恩典，從來都是按著妳此刻正踩下去的那一步來供應，而不是按著焦慮虛構出來的十步。",
+            "11": "現在，不妨把一隻手輕輕放在胸口，慢慢吐出一口長氣。把今天懸在妳心頭、還沒有答案的那件事直接告訴祂：「我不知道結果會怎樣，但我知道祢已經在這間屋子裡陪著我。」",
+            "12": "**無論明天遞來怎樣的消息，妳都不會獨自走進祂尚未先到的地方。**"
+          }
+        },
+        "es": {
+          "title": "La silla frente a la consulta cuatro",
+          "intro": "Esperar la llamada pesaba más que todo.",
+          "verse": "No temas, que yo soy contigo; no desmayes, que yo soy tu Dios que te esfuerzo: siempre te ayudaré",
+          "p": {
+            "1": "El pasillo de la clínica olía a limpiador de limón y a café tibio. Me senté con el abrigo doblado sobre las rodillas, actualizando el portal médico en mi teléfono cada cuatro minutos, como si mirar la pantalla pudiera apresurar al laboratorio.",
+            "2": "Frente a mí, el reloj de pared marcaba los segundos con un leve tropiezo. Cada vez que la puerta esmerilada se abría y una enfermera salía con su carpeta, el pecho se me encogía antes siquiera de que pronunciara un apellido.",
+            "3": "Lo más duro de las pruebas casi nunca es el instante en que por fin sabes. Es el pasillo anterior a la respuesta. En esa pausa entre el estudio y la llamada, mi cabeza se volvió una guionista incansable, redactando seis desastres distintos antes del mediodía.",
+            "4": "Sentada allí, reorganizaba mentalmente todo el otoño: quién recogería a mi hermana en el aeropuerto, qué recibos podía aplazar, cómo hablaría con mi madre sin que me temblara la voz. Nada de eso había ocurrido, pero mis hombros ya dolían como si lo estuviera cargando.",
+            "5": "Una amiga bienintencionada me escribió esa mañana: 'No pienses en eso, seguro todo sale bien'. Miré el mensaje con un nudo suave en la garganta. A veces nadie en la sala puede prometer qué dirá el sobre.",
+            "6": "Lo que más me asustaba no era solo la posibilidad de una mala noticia. Era la sensación repentina de que, si el suelo cedía bajo mis pies, tendría que sostenerme sola con las manos temblando.",
+            "7": "**El miedo se vuelve enorme cuando imaginamos el mañana sin ver a Dios ya de pie dentro de él.** Mi mente había pintado cada detalle del peor escenario —el aparcamiento del hospital, las noches en vela, las llamadas difíciles— y había dejado a Dios esperando fuera.",
+            "8": "Despacio bloqueé el teléfono y lo dejé boca abajo sobre el abrigo. Miré mis nudillos tensos y abrí poco a poco las palmas. Nada había cambiado en el pasillo, pero el aire dejó de apretar en cuanto dejé de ensayar tragedias.",
+            "9": "**Dios no espera un buen diagnóstico para sentarse a tu lado.** Hace siglos, ante un pueblo asustado frente a un horizonte incierto, no comenzó explicando todo el futuro; comenzó asegurando Su presencia.",
+            "10": "Observa el orden de Su promesa: primero 'yo soy contigo', y después 'te esfuerzo: siempre te ayudaré'. No necesitas fabricar hoy la valentía del mes que viene. La fuerza llega al ritmo exacto del paso que estás dando ahora, no de los diez pasos que inventó tu angustia.",
+            "11": "Ahora mismo, apoya una mano sobre tu pecho y suelta el aire despacio. Nombra delante de Él ese asunto pendiente que hoy te inquieta y dile con sencillez: 'No sé cómo terminará esto, pero sé que Tú ya estás aquí conmigo'.",
+            "12": "**Traiga lo que traiga la respuesta, no entrarás en el mañana antes que Su mano.**"
+          }
+        },
+        "pt": {
+          "title": "A cadeira em frente à sala quatro",
+          "intro": "Esperar o exame pesava mais que a resposta.",
+          "verse": "Não temas, porque eu sou contigo; não te assombres, porque eu sou teu Deus; eu te fortaleço, e te ajudo",
+          "p": {
+            "1": "O corredor da clínica cheirava a desinfetante de limão e café morno. Sentei-me com o casaco dobrado no colo, atualizando o aplicativo de exames a cada quatro minutos, como se a tela pudesse apressar o laboratório.",
+            "2": "Na parede à minha frente, o relógio fazia um estalo leve fora do compasso. Toda vez que a porta fosca se abria e uma enfermeira aparecia com a prancheta, meu peito apertava antes mesmo de ela chamar um sobrenome.",
+            "3": "O mais difícil das fases duras raramente é o momento em que finalmente sabemos. É o corredor antes da resposta. Naquele espaço suspenso entre o exame e o telefonema, minha mente virou uma roteirista incansável, escrevendo seis desfechos terríveis antes do almoço.",
+            "4": "Ali sentada, eu já reorganizava o semestre inteiro: quem buscaria minha irmã no aeroporto, quais contas poderiam esperar, como eu falaria com minha mãe sem deixar a voz falhar. Nada disso tinha acontecido, mas meus ombros já doíam de carregar tudo.",
+            "5": "Uma amiga querida mandou mensagem cedo: 'Nem pense nisso, vai dar tudo certo'. Olhei para a tela com um aperto silencioso. Às vezes ninguém na sala consegue garantir o que está escrito dentro do envelope.",
+            "6": "O que mais me assustava não era só a chance de uma notícia difícil. Era a impressão súbita de que, se o chão cedesse, eu ficaria ali sozinha tentando me manter de pé com as mãos trêmulas.",
+            "7": "**O medo cresce quando desenhamos o amanhã sem perceber que Deus já está lá dentro.** Minha imaginação tinha pintado cada detalhe do pior cenário — o estacionamento do hospital, as noites em claro, as ligações difíceis — e esquecera de incluir quem nunca me deixou.",
+            "8": "Devagar, bloqueei o celular e o virei para baixo sobre o casaco. Olhei para os meus dedos fechados com força e abri as palmas aos poucos. Nada mudara no corredor, mas o ar ficou menos pesado assim que parei de ensaiar desastres.",
+            "9": "**Deus não espera um bom resultado para se sentar ao seu lado.** Séculos atrás, diante de um povo temeroso frente a um futuro incerto, Ele não começou explicando todos os detalhes do caminho; começou afirmando Sua presença.",
+            "10": "Repare na ordem da promessa: primeiro 'eu sou contigo', e só depois 'eu te fortaleço, e te ajudo'. Você não precisa produzir hoje a coragem do mês inteiro. A força chega no compasso exato do passo que você está dando agora, não dos dez passos que a ansiedade inventou.",
+            "11": "Neste instante, coloque a mão com leveza sobre o peito e solte o ar sem pressa. Diga a Ele exatamente qual espera pesa em você hoje, com palavras simples: 'Eu não sei qual será a resposta, mas sei que o Senhor já está nesta sala comigo'.",
+            "12": "**Venha a notícia que vier, você não atravessará o amanhã sem a mão dEle à frente.**"
+          }
+        },
+        "fr": {
+          "title": "La chaise devant le cabinet quatre",
+          "intro": "Attendre l'appel pesait plus que la réponse.",
+          "verse": "Ne crains rien, car je suis avec toi; Ne promène pas des regards inquiets, car je suis ton Dieu; Je te fortifie, je viens à ton secours",
+          "p": {
+            "1": "Le couloir de la clinique sentait le nettoyant au citron et le café tiède. J'étais assise, mon manteau plié sur les genoux, à rafraîchir le portail médical sur mon téléphone toutes les quatre minutes, comme si l'écran pouvait presser le laboratoire.",
+            "2": "En face de moi, l'horloge murale battait avec un léger décalage. Chaque fois que la porte dépolie s'ouvrait et qu'une infirmière apparaissait avec un dossier, ma poitrine se serrait avant même qu'elle ne prononce un nom.",
+            "3": "Le plus pénible dans les saisons d'épreuve est rarement l'instant où l'on sait enfin. C'est le couloir avant la réponse. Dans cet entre-deux suspendu entre l'examen et l'appel, mon esprit est devenu un scénariste infatigable, écrivant six catastrophes avant midi.",
+            "4": "Assise sur cette chaise, je réorganisais déjà tout mon automne : qui irait chercher ma sœur à l'aéroport, quelles factures reporter, comment parler à ma mère sans que ma voix tremble. Rien de tout cela n'était arrivé, pourtant mes épaules étaient déjà meurtries de le porter.",
+            "5": "Une amie bienveillante m'avait écrit le matin : « N'y pense pas, tout ira bien. » J'ai fixé son message avec un pincement discret. Parfois personne dans la pièce ne peut promettre ce que contiendra l'enveloppe.",
+            "6": "Ce qui m'effrayait le plus n'était pas seulement l'éventualité d'une mauvaise nouvelle. C'était l'impression soudaine que, si le sol se dérobait, je resterais là seule à essayer de tenir debout les mains tremblantes.",
+            "7": "**La peur enfle dès que nous imaginons demain sans voir que Dieu s'y tient déjà.** Mon esprit avait peint chaque détail du pire scénario — le parking de l'hôpital, les nuits blanches, les appels pénibles — en laissant Dieu dehors dans le hall.",
+            "8": "Doucement, j'ai verrouillé mon téléphone et je l'ai posé face contre mon manteau. J'ai regardé mes doigts crispés et je les ai ouverts paume vers le ciel. Rien n'avait changé dans le couloir, mais l'air a semblé moins étroit dès que j'ai cessé de répéter le pire.",
+            "9": "**Dieu n'attend pas un bon compte rendu pour venir s'asseoir près de vous.** Il y a des siècles, face à un peuple inquiet devant un horizon obscur, Il n'a pas commencé par tout expliquer ; Il a commencé par promettre Sa présence.",
+            "10": "Remarquez l'ordre de Sa parole : d'abord « je suis avec toi », ensuite seulement « je te fortifie, je viens à ton secours ». Vous n'avez pas à fabriquer aujourd'hui le courage du mois prochain. La force arrive au rythme exact du pas présent, jamais au rythme des dix pas inventés par l'angoisse.",
+            "11": "Maintenant, posez doucement une main sur votre poitrine et expirez lentement. Nommez devant Lui cette attente précise qui vous pèse aujourd'hui, et dites simplement : « J'ignore l'issue, mais je sais que Tu es déjà dans cette pièce avec moi. »",
+            "12": "**Quelle que soit la réponse, vous n'entrerez pas dans demain avant Sa main.**"
+          }
+        },
+        "de": {
+          "title": "Der Stuhl vor Zimmer vier",
+          "intro": "Das Warten auf den Anruf schien endlos.",
+          "verse": "Fürchte dich nicht, ich bin mit dir; weiche nicht, denn ich bin dein Gott; ich stärke dich, ich helfe dir auch",
+          "p": {
+            "1": "Der Klinikflur roch nach Zitronenreiniger und lauwarmem Kaffee. Ich saß da mit dem gefalteten Mantel auf den Knien und aktualisierte alle vier Minuten das Patientenportal auf meinem Handy, als könnte ein Bildschirm das Labor beschleunigen.",
+            "2": "Gegenüber tickte eine Wanduhr leicht unrund. Jedes Mal, wenn die schwere Milchglastür aufging und eine Schwester mit einem Klemmbrett heraustrat, zog sich mein Brustkorb zusammen, noch bevor sie einen Nachnamen las.",
+            "3": "Das Schwerste an bangen Zeiten ist selten der Moment, in dem man endlich Bescheid weiß. Es ist der Flur vor der Antwort. In dieser Schwebe zwischen Untersuchung und Anruf wurde mein Kopf zu einem rastlosen Drehbuchautor, der noch vor dem Mittag sechs Katastrophen entwarf.",
+            "4": "Ich saß auf diesem Stuhl und ordnete im Stillen meinen ganzen Herbst neu: wer meine Schwester vom Flughafen abholt, welche Rechnungen warten können, wie ich es meiner Mutter sage, ohne dass meine Stimme bricht. Nichts davon war geschehen, doch meine Schultern schmerzten schon vom Tragen.",
+            "5": "Eine liebe Freundin hatte mir morgens geschrieben: ‚Denk nicht daran, es wird bestimmt alles gut.‘ Ich sah auf die Nachricht mit einem leisen Ziehen im Herzen. Manchmal kann niemand im Raum versprechen, was in dem Umschlag steht.",
+            "6": "Am meisten ängstigte mich nicht allein die Möglichkeit einer schlechten Nachricht. Es war das plötzliche Gefühl, dass ich allein dastünde, wenn der Boden nachgibt, und mich mit zitternden Händen selbst halten müsste.",
+            "7": "**Angst wird am lautesten, wenn wir uns das Morgen ausmalen, ohne dass Gott bereits darin steht.** Meine Fantasie hatte jedes Detail des schlimmsten Falls gezeichnet — das Krankenhausparkhaus, die schlaflosen Nächte, die schweren Gespräche — und Gott versehentlich draußen im Flur gelassen.",
+            "8": "Langsam sperrte ich mein Handy und legte es mit dem Bildschirm nach unten auf den Wollmantel. Ich sah meine verkrampften Finger an und öffnete die Handflächen. Im Flur hatte sich nichts verändert, doch die Luft wurde weiter, sobald ich aufhörte, Unglück zu proben.",
+            "9": "**Gott wartet nicht erst auf einen guten Befund, bevor Er sich neben dich setzt.** Schon vor Jahrhunderten begann Er bei einem verängstigten Volk nicht damit, die gesamte Zukunft zu erklären — Er begann damit, Seine Nähe zuzusagen.",
+            "10": "Achte auf die Reihenfolge Seines Versprechens: zuerst ‚ich bin mit dir‘, und erst danach ‚ich stärke dich, ich helfe dir auch‘. Du musst heute nicht genug Mut für den ganzen nächsten Monat aufbringen. Kraft kommt im genauen Takt des Schritts, den du gerade gehst, nicht für die zehn Schritte deiner Sorge.",
+            "11": "Leg jetzt eine Hand sanft auf dein Herz und atme einmal ruhig aus. Nenne Ihm genau das Ungeklärte, das heute schwer auf dir liegt, und sag schlicht: ‚Ich weiß nicht, wie es ausgeht, aber Du bist schon hier im Raum mit mir.‘",
+            "12": "**Was auch immer die Antwort bringt, du gehst nicht einen Schritt vor Seiner Hand ins Morgen.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w04-02-small",
+      "theme": "unseen daily faithfulness / day of small things",
+      "photo": "loading-16.jpg",
+      "verse_ref": "Zechariah 4:10",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Blue Plastic Pillbox",
+          "intro": "Nobody applauds the quiet daily care.",
+          "verse": "For who hath despised the day of small things?",
+          "p": {
+            "1": "Every Sunday evening after dinner I sit at the kitchen table with seven tiny blue compartments lined up beside a saucer of white and yellow tablets. I fill my mother's weekly pillbox twice over—once to sort them, and a second time to double-check every Tuesday and Friday morning.",
+            "2": "Then I rinse a bowl of green grapes, slice a few soft pears for her breakfast, wipe the crumbs off the counter, and pack my own lunch for Monday. By nine o'clock the kitchen is quiet again, and not a single thing I did looks remarkable enough to mention out loud.",
+            "3": "Lately I had started feeling strangely invisible inside days like that. Everywhere I looked, people seemed to be announcing big callings—launching businesses, speaking on stages, documenting transformations with neat before-and-after photos.",
+            "4": "Meanwhile my week was stitched together out of errands that undo themselves by sunrise: laundry folded only to be worn, counters wiped only to get sticky again, check-in calls that last eleven minutes and leave no trophy behind.",
+            "5": "One Tuesday night, staring at a sink full of rinsed mugs, a tired question crept up on me: if my whole season is made of chores this tiny, does any of it actually count for God?",
+            "6": "We borrow the world's measuring tape without even noticing. We assume holy work has to be loud, large, and clearly visible from a distance. Yet most of the people who shaped our own faith never stood under a spotlight—they poured tea, drove us to practice, and kept showing up when it was ordinary.",
+            "7": "**Heaven does not measure faithfulness by the size of the room watching.** A single steady act of care done without fanfare often costs more love than a grand gesture cheered by a crowd.",
+            "8": "In the book of Zechariah, a weary handful of exiles were trying to rebuild a ruined temple with scarce stone and sore backs. Older bystanders sighed because the new foundation looked embarrassingly small compared to the splendor they remembered.",
+            "9": "**God interrupted their discouragement with a question that still reaches straight into quiet kitchens.**",
+            "10": "'Who hath despised the day of small things?' The prophet went on to say that the eyes of the Lord actually rejoice to see the humble plumb line in ordinary hands. God is never embarrassed by modest beginnings or repetitive kindness—He delights in them, because faithfulness is always built one small brick at a time.",
+            "11": "Tomorrow, pick one completely unglamorous task—washing a pot, folding a sweater, sending a short text to check on someone tired—and before you begin, whisper: 'Lord, this small thing is for You.'",
+            "12": "**Nothing offered in love is ever too small for the eyes of God to notice.**"
+          }
+        },
+        "zh-CN": {
+          "title": "周日晚上的蓝色药盒",
+          "intro": "撑起生活的细碎小事，从来没有掌声。",
+          "verse": "谁藐视这日的事为小呢？",
+          "p": {
+            "1": "每个周日晚饭后，我都会坐在餐桌边，把一排七格的蓝色药盒摆在瓷碟旁。碟子里是母亲这周要吃的白色和淡黄色药片，我总是分装一遍，再从周一到周日核对一遍，生怕漏了周二或周五早上的那半粒。",
+            "2": "接着我去洗一碗青提，切好几块软梨放进保鲜盒留给她明天配早餐，再擦净料理台上的水渍，顺手装好自己周一要带的午饭。到了晚上九点，厨房重新安静下来，我做过的每一件事都小得根本不值一提。",
+            "3": "最近这阵子，我在这样日复一日的琐碎里，渐渐生出一种说不出的透明感。打开手机，到处都是轰轰烈烈的呼召与突破——有人创业成功，有人站上讲台分享，有人把焕然一新的人生拍成光鲜的对比照。",
+            "4": "而我的日子，却是由一连串天一亮就会打回原形的杂务缝起来的：叠好的衣服明天又会弄乱，擦亮的台面转眼又沾上水痕，每天十一分钟的报平安电话，挂断之后什么勋章都不会留下。",
+            "5": "有个周二深夜，我对着水槽里刚冲净的几个马克杯发呆，心里忽然冒出一个疲惫的念头：如果我这一整段人生，全是由这么微不足道的小事拼成的，它们在神眼里到底算不算数？",
+            "6": "我们不知不觉借用了世界的尺子，总以为属灵的服侍必须声势浩大、一眼就能被远处的目光看见。可回头想想，真正托住我们生命的，从来不是站在聚光灯下的人，而是那些默默泡茶、雨天顺路接送、在寻常日子里一再守约的背影。",
+            "7": "**天上衡量忠心，从来不按台下有多少双眼睛在鼓掌。** 无人喝彩时依然温和递出的一份照顾，里面藏着的爱，往往比万众瞩目的壮举还要沉甸甸。",
+            "8": "在撒迦利亚书里，一群疲惫的归回者正拿着有限的石料重建荒废的圣殿。旁观的长辈看着那片寒酸的地基直叹气，觉得比起昔日的辉煌，眼前这点动静实在小得拿不出手。",
+            "9": "**神却用一句反问打断了他们的灰心，而这句反问至今仍轻轻落在每一间安静的厨房里。**",
+            "10": "“谁藐视这日的事为小呢？”先知接着说，耶和华的眼目看见那条握在平凡手里的准绳，反而欢喜。神从不嫌弃微小的开端，也不轻看重复的善意——因为长久的忠心，本来就是一块小砖接一块小砖垒起来的。",
+            "11": "明天，挑一件最不起眼的小事——刷一只锅、叠一件毛衣，或是给疲惫的亲友发一句简短的问候——动手之前在心里轻声说：“主啊，这件小事，我为你而做。”",
+            "12": "**凡带着爱献上的细微之举，在神的眼里从来都不算小。**"
+          }
+        },
+        "zh-TW": {
+          "title": "週日晚上的藍色藥盒",
+          "intro": "撐起生活的細碎小事，從來沒有掌聲。",
+          "verse": "誰藐視這日的事為小呢？",
+          "p": {
+            "1": "每個週日晚飯後，我都會坐在餐桌邊，把一排七格的藍色藥盒擺在瓷碟旁。碟子裡是母親這週要吃的白色和淡黃色藥片，我總是分裝一遍，再從週一到週日核對一遍，生怕漏了週二或週五早上的那半顆。",
+            "2": "接著我去洗一碗青提，切好幾塊軟梨放進保鮮盒留給她明天配早餐，再擦淨流理台上的水漬，順手裝好自己週一要帶的午飯。到了晚上九點，廚房重新安靜下來，我做過的每一件事都小得根本不值一提。",
+            "3": "最近這陣子，我在這樣日復一日的瑣碎裡，漸漸生出一種說不出的透明感。打開手機，到處都是轟轟烈烈的呼召與突破——有人創業成功，有人站上講台分享，有人把煥然一新的人生拍成光鮮的對比照。",
+            "4": "而我的日子，卻是由一連串天一亮就會打回原形的雜務縫起來的：摺好的衣服明天又會弄亂，擦亮的流理台轉眼又沾上水痕，每天十一分鐘的報平安電話，掛斷之後什麼勳章都不會留下。",
+            "5": "有個週二深夜，我對著水槽裡剛沖淨的幾個馬克杯發呆，心裡忽然冒出一個疲憊的念頭：如果我這一整段人生，全是由這麼微不足道的小事拼成的，它們在神眼裡到底算不算數？",
+            "6": "我們不知不覺借用了世界的尺子，總以為屬靈的服事必須聲勢浩大、一眼就能被遠處的目光看見。可回頭想想，真正托住我們生命的，從來不是站在聚光燈下的人，而是那些默默泡茶、雨天順路接送、在尋常日子裡一再守約的背影。",
+            "7": "**天上衡量忠心，從來不按台下有多少雙眼睛在鼓掌。** 無人喝采時依然溫和遞出的一份照顧，裡面藏著的愛，往往比萬眾矚目的壯舉還要沉甸甸。",
+            "8": "在撒迦利亞書裡，一群疲憊的歸回者正拿著有限的石料重建荒廢的聖殿。旁觀的長輩看著那片寒酸的地基直嘆氣，覺得比起昔日的輝煌，眼前這點動靜實在小得拿不出手。",
+            "9": "**神卻用一句反問打斷了他們的灰心，而這句反問至今仍輕輕落在每一間安靜的廚房裡。**",
+            "10": "「誰藐視這日的事為小呢？」先知接著說，耶和華的眼目看見那條握在平凡手裡的準繩，反而歡喜。神從不嫌棄微小的開端，也不輕看重複的善意——因為長久的忠心，本來就是一塊小磚接一塊小磚壘起來的。",
+            "11": "明天，挑一件最不起眼的小事——洗一只鍋、摺一件毛衣，或是給疲憊的親友傳一句簡短的問候——動手之前在心裡輕聲說：「主啊，這件小事，我為祢而做。」",
+            "12": "**凡帶著愛獻上的細微之舉，在神的眼裡從來都不算小。**"
+          }
+        },
+        "es": {
+          "title": "El pastillero azul del domingo",
+          "intro": "Nadie aplaude el cuidado de cada día.",
+          "verse": "los que menospreciaron el día de las pequeñeces se alegrarán",
+          "p": {
+            "1": "Cada domingo después de cenar me siento a la mesa de la cocina con siete compartimentos azules alineados junto a un platito de pastillas blancas y amarillas. Lleno el pastillero semanal de mi madre dos veces: una para repartirlas y otra para revisar con calma cada martes y cada viernes.",
+            "2": "Luego lavo un puñado de uvas verdes, corto unas peras blandas para su desayuno, paso el paño por la encimera y preparo mi almuerzo del lunes. A las nueve la cocina vuelve al silencio, y nada de lo que hice parece lo bastante grande para contarlo en voz alta.",
+            "3": "Últimamente me había sentido extrañamente invisible dentro de días así. Por todas partes veía gente anunciando grandes llamados: abriendo proyectos, hablando en escenarios, mostrando cambios llamativos con fotos de antes y después.",
+            "4": "Mientras tanto, mi semana estaba cosida con tareas que se deshacen al amanecer: ropa doblada que pronto vuelve al cesto, superficies limpias que vuelven a mancharse, llamadas de once minutos que no dejan ningún trofeo.",
+            "5": "Una noche de martes, mirando un fregadero lleno de tazas enjuagadas, me asaltó una pregunta cansada: si toda mi temporada está hecha de gestos tan pequeños, ¿de verdad cuenta algo de esto delante de Dios?",
+            "6": "Sin darnos cuenta usamos la cinta métrica del mundo. Suponemos que lo sagrado debe ser ruidoso, enorme y visible desde lejos. Sin embargo, casi todas las personas que sostuvieron nuestra fe jamás estuvieron bajo un foco: sirvieron té, nos llevaron bajo la lluvia y aparecieron fielmente en lo cotidiano.",
+            "7": "**El cielo no mide la fidelidad por el tamaño del público que mira.** Un cuidado constante ofrecido sin aplausos suele costar más amor que un gesto grandioso celebrado por muchos.",
+            "8": "En el libro de Zacarías, un grupo agotado intentaba reconstruir un templo en ruinas con pocas piedras y espaldas adoloridas. Los mayores suspiraban porque los cimientos parecían demasiado humildes frente a la gloria que recordaban.",
+            "9": "**Dios rompió aquel desaliento prometiendo alegría precisamente sobre lo que parecía demasiado pequeño.**",
+            "10": "Incluso quienes menospreciaron el día de las pequeñeces se alegrarán al ver la plomada en manos sencillas bajo la mirada atenta del Señor. Dios nunca se avergüenza de los comienzos humildes ni de la bondad repetida; Él se goza en ellos, porque la fidelidad siempre se edifica ladrillo a ladrillo.",
+            "11": "Mañana elige una sola tarea sin brillo —fregar una olla, doblar un suéter o enviar un mensaje breve a alguien cansado— y antes de empezar susurra: 'Señor, esta pequeñez es para Ti'.",
+            "12": "**Nada ofrecido con amor es demasiado pequeño para que los ojos de Dios lo celebren.**"
+          }
+        },
+        "pt": {
+          "title": "O porta-remédios azul de domingo",
+          "intro": "Ninguém aplaude o cuidado de todo dia.",
+          "verse": "Ora, quem despreza o dia das coisas pequenas?",
+          "p": {
+            "1": "Todo domingo depois do jantar eu me sento à mesa da cozinha com sete divisórias azuis alinhadas ao lado de um pires cheio de comprimidos brancos e amarelos. Encho o porta-remédios semanal da minha mãe duas vezes: uma para separar e outra para conferir com cuidado cada terça e sexta de manhã.",
+            "2": "Depois lavo um punhado de uvas verdes, corto umas peras macias para o café da manhã dela, passo o pano na bancada e preparo minha marmita de segunda. Às nove horas a cozinha silencia, e nada do que fiz parece grande o bastante para virar assunto.",
+            "3": "Ultimamente eu vinha me sentindo meio invisível dentro de dias assim. Para onde eu olhava, havia gente anunciando grandes chamados — abrindo negócios, falando em palcos, publicando viradas impressionantes com fotos de antes e depois.",
+            "4": "Enquanto isso, minha semana era costurada por tarefas que se desfazem antes do sol nascer: roupa dobrada que logo volta ao cesto, pia limpa que volta a encher, telefonemas de onze minutos que não rendem medalha nenhuma.",
+            "5": "Numa noite de terça-feira, olhando algumas canecas enxaguadas no escorredor, uma pergunta cansada subiu ao meu pensamento: se toda esta estação é feita de coisas tão miúdas, será que isso realmente conta para Deus?",
+            "6": "Sem perceber, pegamos emprestada a régua do mundo. Achamos que o trabalho sagrado precisa ser barulhento, enorme e visto de longe. No entanto, quase todas as pessoas que firmaram nossa fé nunca pisaram num palco: passaram café, dirigiram na chuva e permaneceram fiéis no comum.",
+            "7": "**O céu não mede a fidelidade pelo tamanho da plateia que assiste.** Um gesto constante de cuidado, feito sem aplausos, muitas vezes custa mais amor do que uma cena grandiosa elogiada pela multidão.",
+            "8": "No livro de Zacarias, um punhado de pessoas cansadas tentava reconstruir o templo em ruínas com poucas pedras e braços doloridos. Os mais velhos suspiravam porque o alicerce parecia pequeno demais diante da glória antiga.",
+            "9": "**Deus interrompeu aquele desânimo com uma pergunta que ainda entra devagar pelas cozinhas silenciosas.**",
+            "10": "'Ora, quem despreza o dia das coisas pequenas?' O profeta continuou dizendo que os olhos do Senhor se alegram ao ver o prumo simples nas mãos comuns. Deus jamais se envergonha de começos modestos nem da bondade repetida — Ele se alegra neles, pois a fidelidade se constrói um tijolo por vez.",
+            "11": "Amanhã, escolha uma tarefa sem nenhum glamour — lavar uma panela, dobrar um casaco ou mandar uma mensagem curta para alguém cansado — e antes de começar sussurre: 'Senhor, esta coisa pequena é para Ti'.",
+            "12": "**Nada oferecido em amor é pequeno demais para alegrar os olhos de Deus.**"
+          }
+        },
+        "fr": {
+          "title": "Le pilulier bleu du dimanche soir",
+          "intro": "Personne n'applaudit les gestes discrets.",
+          "verse": "ceux qui méprisaient le jour des faibles commencements se réjouiront",
+          "p": {
+            "1": "Chaque dimanche soir après le dîner, je m'assieds à la table de la cuisine avec sept petits compartiments bleus alignés près d'une soucoupe de comprimés blancs et jaunes. Je remplis le pilulier de ma mère en deux temps : une fois pour trier, une seconde pour vérifier chaque mardi et chaque vendredi matin.",
+            "2": "Ensuite je rince une grappe de raisins verts, je coupe deux poires mûres pour son petit-déjeuner, j'essuie les miettes sur le comptoir et je prépare mon déjeuner du lundi. À neuf heures, la cuisine redevient silencieuse, et rien de ce que j'ai fait ne semble assez grand pour être raconté.",
+            "3": "Ces derniers temps, je me sentais curieusement transparente dans ce genre de journées. Partout autour de moi, d'autres annonçaient de grandes vocations — lancer un projet, parler sur une scène, exposer des transformations spectaculaires en images.",
+            "4": "Pendant ce temps, ma semaine était cousue de tâches qui se défont dès l'aube : du linge plié pour être aussitôt porté, un plan de travail essuyé qui colle à nouveau le soir, des appels de onze minutes qui ne laissent aucun trophée.",
+            "5": "Un mardi soir, devant un évier rempli de tasses rincées, une question lasse m'a traversée : si toute ma saison est faite de gestes aussi minuscules, cela compte-t-il vraiment aux yeux de Dieu ?",
+            "6": "Sans y prendre garde, nous empruntons la règle du monde. Nous imaginons que ce qui est sacré doit être bruyant, immense et visible de loin. Pourtant, la plupart de ceux qui ont façonné notre foi n'ont jamais connu les projecteurs : ils ont servi le thé, conduit sous la pluie et tenu bon dans l'ordinaire.",
+            "7": "**Le ciel ne mesure pas la fidélité au nombre de regards qui applaudissent.** Un soin discret répété sans témoin demande souvent plus d'amour qu'un grand élan acclamé par la foule.",
+            "8": "Dans le livre de Zacharie, une poignée d'exilés fatigués tentaient de rebâtir un temple en ruines avec peu de pierres et le dos brisé. Les anciens soupiraient parce que les fondations paraissaient bien modestes face à la splendeur d'autrefois.",
+            "9": "**Dieu a brisé ce découragement en promettant la joie là même où tout semblait trop humble.**",
+            "10": "Même ceux qui méprisaient le jour des faibles commencements se réjouiront en voyant le fil à plomb dans des mains ordinaires sous le regard du Seigneur. Dieu n'est jamais gêné par les débuts discrets ni par la bonté quotidienne ; Il y prend plaisir, car la fidélité se bâtit pierre après pierre.",
+            "11": "Demain, choisissez une tâche sans éclat — laver une casserole, plier un pull ou envoyer un court message à quelqu'un de fatigué — et murmurez avant de commencer : « Seigneur, ce petit geste est pour Toi. »",
+            "12": "**Rien de ce qui est offert par amour n'est trop petit pour réjouir le regard de Dieu.**"
+          }
+        },
+        "de": {
+          "title": "Die blaue Tablettenbox am Sonntag",
+          "intro": "Stille Handgriffe bekommen kaum Applaus.",
+          "verse": "Denn wer ist, der diese geringen Tage verachte?",
+          "p": {
+            "1": "Jeden Sonntagabend nach dem Essen sitze ich am Küchentisch vor sieben kleinen blauen Fächern und einer Untertasse voller weißer und gelber Tabletten. Ich fülle die Wochenbox meiner Mutter immer zweimal — zuerst zum Sortieren, und ein zweites Mal, um jeden Dienstag- und Freitagmorgen nachzuprüfen.",
+            "2": "Danach wasche ich grüne Trauben, schneide weiche Birnen für ihr Frühstück klein, wische die Krümel von der Arbeitsplatte und packe mein eigenes Mittagessen für Montag. Um neun Uhr ist die Küche still, und nichts von dem, was ich getan habe, klingt groß genug, um davon zu erzählen.",
+            "3": "In letzter Zeit fühlte ich mich in solchen Tagen seltsam unsichtbar. Überall schienen andere große Berufungen zu verkünden — eigene Firmen zu gründen, auf Bühnen zu sprechen und eindrucksvolle Vorher-Nachher-Bilder zu teilen.",
+            "4": "Meine Woche dagegen bestand aus Handgriffen, die am nächsten Morgen wieder von vorn beginnen: gefaltete Wäsche, die gleich getragen wird, gewischte Flächen, die bald wieder kleben, elfminütige Anrufe ohne Pokal.",
+            "5": "An einem Dienstagabend, als ich vor einem Becken voller gespülter Tassen stand, schlich sich eine müde Frage ein: Wenn mein ganzer Lebensabschnitt aus so winzigen Aufgaben besteht, zählt das bei Gott überhaupt?",
+            "6": "Ohne es zu merken, borgen wir uns das Maßband der Welt. Wir meinen, heilige Arbeit müsse laut, groß und weithin sichtbar sein. Dabei standen die meisten Menschen, die unseren Glauben geprägt haben, nie im Scheinwerferlicht — sie gossen Tee ein, fuhren uns durch den Regen und blieben im Alltag treu.",
+            "7": "**Der Himmel misst Treue nicht an der Größe des Publikums.** Ein stiller Dienst ohne Beifall kostet oft mehr Liebe als eine große Geste vor jubelnden Augen.",
+            "8": "Im Buch Sacharja versuchte eine erschöpfte Handvoll Rückkehrer, einen zerstörten Tempel mit kargen Steinen und schmerzenden Rücken wieder aufzubauen. Die Älteren seufzten, weil das neue Fundament neben dem früheren Glanz beschämend klein wirkte.",
+            "9": "**Gott unterbrach ihre Entmutigung mit einer Frage, die bis heute mitten in stille Küchen hineinreicht.**",
+            "10": "‚Denn wer ist, der diese geringen Tage verachte?‘ Der Prophet fährt fort, dass Gottes Augen sich freuen, wenn sie das schlichte Senkblei in gewöhnlichen Händen sehen. Gott schämt sich nie für bescheidene Anfänge oder alltägliche Güte — Er freut sich an ihnen, weil Treue immer Stein für Stein wächst.",
+            "11": "Such dir morgen eine ganz unscheinbare Aufgabe aus — einen Topf spülen, einen Pullover falten oder einer müden Freundin kurz schreiben — und flüstere vorher: ‚Herr, dieses Kleine ist für Dich.‘",
+            "12": "**Nichts, was aus Liebe geschieht, ist je zu gering für die Augen Gottes.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w04-03-again",
+      "theme": "starting over / mercies new every morning",
+      "photo": "loading-24.jpg",
+      "verse_ref": "Lamentations 3:23",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "One Unpacked Mug on the Counter",
+          "intro": "Starting over felt like defeat—until dawn.",
+          "verse": "They are new every morning: great is thy faithfulness.",
+          "p": {
+            "1": "The first morning in the smaller apartment, my boots were still in a taped carton by the radiator and the bedroom curtains had not been hung yet. Pale light spilled straight across the bare floorboards at six-fifteen.",
+            "2": "I had found the kettle the night before and exactly one chipped stoneware mug. Standing barefoot beside the counter while the water hissed, I looked at the stack of brown boxes with 'kitchen' scrawled in black marker and felt an old heaviness settle behind my ribs.",
+            "3": "Starting over has a sharp sting when you thought a chapter was settled for good. Whether it is a job that vanished, a promise someone broke, or a year that simply emptied your reserves, packing up what used to be home can feel like signing a receipt for failure.",
+            "4": "I poured the hot water over my tea bag and heard a quiet, unkind voice inside my head: 'You should be past this by now. You already spent your best years back there.'",
+            "5": "It is easy to treat God's grace like a single savings account—to believe that if you made mistakes in the last season, or poured yourself out into something that ended, there cannot be much left for whatever comes next.",
+            "6": "I carried my mug over to the bare window and watched a bakery truck turn the corner on the street below. Across the alley, a woman on a third-floor balcony was watering two pots of rosemary in her bathrobe. Ordinary life was beginning again, unbothered by what had closed yesterday.",
+            "7": "**God never serves reheated mercy from last year's disappointments.** What meets you at dawn is not the leftover scrap of grace you failed to keep—it is a fresh portion made specifically for today.",
+            "8": "We often forget where the famous words about God's morning mercies were actually written. They did not come from a mountaintop retreat or a year of smooth sailing. They were written in Lamentations, right in the middle of ashes and collapsed walls, by a prophet mourning a city he loved.",
+            "9": "**Even surrounded by boxes and unfinished ruins, he lifted his eyes and noticed the sunrise.**",
+            "10": "'They are new every morning: great is thy faithfulness.' Notice that word: new. Not recycled, not grudging, not diminished by how many times you had to begin again. God's faithfulness does not run dry because a chapter closed; it meets you right on the bare floorboards of the next one.",
+            "11": "Tomorrow morning, before you touch your phone or replay yesterday's regrets, stand by a window for thirty quiet seconds. Let the daylight touch your face and receive this day as an untouched beginning from His hand.",
+            "12": "**A closed door does not end your story; His mercy is already awake ahead of you.**"
+          }
+        },
+        "zh-CN": {
+          "title": "流理台上的第一只马克杯",
+          "intro": "重新开始像认输一样难，直到天亮。",
+          "verse": "每早晨，这都是新的；你的诚实极其广大！",
+          "p": {
+            "1": "搬进那间更小的公寓的第一个早晨，靴子还封在暖气片旁的纸箱里，卧室的窗帘也还没来得及挂上。六点十五分，淡白的天光直直照过光秃秃的木地板。",
+            "2": "前一晚我只翻出了电水壶，和唯一一只杯口磕了点釉的粗陶马克杯。赤脚站在灶台边听水烧开时，我看着墙角摞成一排、用黑记号笔写着“厨房”的纸箱，胸口深处忽然沉了一下。",
+            "3": "原以为早已安顿好的人生突然要推倒重来，那种酸涩很扎人。不管是一份戛然而止的工作、一段走散的关系，还是把精力几乎掏空的这一年，把曾经称为家的一切重新装箱，总让人觉得像是在给失败签字。",
+            "4": "我把热水倒进茶包里，脑海里很快响起一个冷冰冰的声音：“你都这个年纪了，早该稳下来了。你最好的那几年，已经花在上一程里了。”",
+            "5": "我们很容易把神的恩典当成一张存折，以为上一程走过弯路、或是把心血倾注在了最终散场的地方，往后剩下的份额就所剩无几了。",
+            "6": "我端着杯子走到还没挂窗帘的窗边。楼下街角，一辆送面包的货车慢慢转过弯；对面三楼阳台上，有位穿着睡袍的女士正给两盆迷迭香浇水。寻常日子又一次开始了，完全没被昨天的散场绊住脚。",
+            "7": "**神从来不把去年剩下的恩典热一热再端给你。** 天亮时迎面而来的，不是你没守住的那点残渣，而是单单为今天预备的新鲜份量。",
+            "8": "我们常常忘了，那句关于“每早晨都是新的”的名言究竟写在哪里。它不是写在春风得意的山顶，也不是写在顺遂无虞的年份；它写在耶利米哀歌里，写在瓦砾和焦土中间，出于一位正为倾颓之城落泪的先知之手。",
+            "9": "**哪怕四周仍是纸箱与未收拾完的废墟，他仍抬起头，看见了清晨的光。**",
+            "10": "“每早晨，这都是新的；你的诚实极其广大！”留意那个词：新的。不是凑合的，不是勉强的，也不会因为你重新开始过几次就打了折扣。神的信实不会因一章合上而枯竭，它正站在下一程光秃秃的地板上迎着你。",
+            "11": "明天早上，在拿起手机、或是在心里重播昨天的遗憾之前，先走到窗边安静站三十秒。让清晨的光落在脸上，把这一天当作祂递来的一张崭新白纸接在手里。",
+            "12": "**一扇关上的门写不完你的故事；祂的怜悯早已比你更早醒来。**"
+          }
+        },
+        "zh-TW": {
+          "title": "流理台上的第一只馬克杯",
+          "intro": "重新開始像認輸一樣難，直到天亮。",
+          "verse": "每早晨，這都是新的；你的誠實極其廣大！",
+          "p": {
+            "1": "搬進那間更小的公寓的第一個早晨，靴子還封在暖氣片旁的紙箱裡，臥室的窗簾也還沒來得及掛上。六點十五分，淡白的天光直直照過光禿禿的木地板。",
+            "2": "前一晚我只翻出了電熱水壺，和唯一一只杯口磕了點釉的粗陶馬克杯。赤腳站在流理台邊聽水燒開時，我看著牆角疊成一排、用黑奇異筆寫著「廚房」的紙箱，胸口深處忽然沉了一下。",
+            "3": "原以為早已安頓好的人生突然要推倒重來，那種酸澀很扎人。不管是一份戛然而止的工作、一段走散的關係，還是把精力幾乎掏空的這一年，把曾經稱為家的一切重新裝箱，總讓人覺得像是在替失敗簽字。",
+            "4": "我把熱水倒進茶包裡，腦海裡很快響起一個冷冰冰的聲音：「妳都這個年紀了，早該穩下來了。妳最好的那幾年，已經花在上一程裡了。」",
+            "5": "我們很容易把神的恩典當成一本存摺，以為上一程走過彎路、或是把心血傾注在最終散場的地方，往後剩下的份額就所剩無幾了。",
+            "6": "我端著杯子走到還沒掛窗簾的窗邊。樓下街角，一輛送麵包的貨車慢慢轉過彎；對面三樓陽台上，有位穿著睡袍的女士正替兩盆迷迭香澆水。尋常日子又一次開始了，完全沒被昨天的散場絆住腳。",
+            "7": "**神從來不把去年剩下的恩典熱一熱再端給妳。** 天亮時迎面而來的，不是妳沒守住的那點殘渣，而是單單為今天預備的新鮮份量。",
+            "8": "我們常常忘了，那句關於「每早晨都是新的」的名言究竟寫在哪裡。它不是寫在春風得意的山頂，也不是寫在順遂無虞的年份；它寫在耶利米哀歌裡，寫在瓦礫和焦土中間，出於一位正為傾頹之城落淚的先知之手。",
+            "9": "**哪怕四周仍是紙箱與未收拾完的廢墟，他仍抬起頭，看見了清晨的光。**",
+            "10": "「每早晨，這都是新的；你的誠實極其廣大！」留意那個詞：新的。不是湊合的，不是勉強的，也不會因為妳重新開始過幾次就打了折扣。神的信實不會因一章闔上而枯竭，它正站在下一程光禿禿的地板上迎著妳。",
+            "11": "明天早上，在拿起手機、或是在心裡重播昨天的遺憾之前，先走到窗邊安靜站三十秒。讓清晨的光落在臉上，把這一天當作祂遞來的一張嶄新白紙接在手裡。",
+            "12": "**一扇關上的門寫不完妳的故事；祂的憐憫早已比妳更早醒來。**"
+          }
+        },
+        "es": {
+          "title": "Una sola taza sobre la encimera",
+          "intro": "Volver a empezar dolía, hasta el alba.",
+          "verse": "Nuevas son cada mañana; grande es tu fidelidad.",
+          "p": {
+            "1": "La primera mañana en el piso más pequeño, mis botas seguían dentro de una caja cerrada junto al radiador y aún no había colgado las cortinas del dormitorio. A las seis y cuarto una luz pálida cruzó de lleno las tablas desnudas del suelo.",
+            "2": "La noche anterior solo había encontrado el hervidor y una única taza de barro algo desportillada. Descalza junto a la encimera mientras el agua rompía a hervir, miré la pila de cajas marrones marcadas con la palabra 'cocina' y sentí un peso antiguo instalarse en el pecho.",
+            "3": "Empezar de nuevo escuece cuando pensabas que un capítulo ya estaba resuelto para siempre. Sea un empleo que desapareció, una promesa rota o un año que te dejó sin reservas, empacar lo que fue hogar puede sentirse como firmar el recibo de un fracaso.",
+            "4": "Vertí el agua caliente sobre la bolsita de té y oí una voz fría dentro de mi cabeza: 'Ya deberías haber superado esta etapa. Tus mejores años se quedaron atrás'.",
+            "5": "Es fácil imaginar la gracia de Dios como una cuenta limitada, creyendo que si te equivocaste en la temporada anterior o invertiste el alma en algo que terminó, apenas queda nada para lo que sigue.",
+            "6": "Llevé mi taza hasta la ventana sin cortinas y vi doblar la esquina al camión de la panadería. En el balcón de enfrente, una mujer en bata regaba dos macetas de romero. La vida sencilla volvía a ponerse en marcha, sin quedarse atrapada en lo que se cerró ayer.",
+            "7": "**Dios jamás recalienta misericordia sobrante de las decepciones del año pasado.** Lo que te espera al amanecer no son migajas de una gracia gastada, sino una porción fresca preparada expresamente para hoy.",
+            "8": "A menudo olvidamos dónde se escribieron esas famosas palabras sobre la misericordia matutina. No nacieron en un retiro tranquilo ni en un año fácil. Se escribieron en Lamentaciones, en medio de cenizas y muros caídos, por un profeta que lloraba por su ciudad.",
+            "9": "**Aun rodeado de cajas y ruinas sin recoger, levantó la vista y descubrió el amanecer.**",
+            "10": "'Nuevas son cada mañana; grande es tu fidelidad.' Detente en esa palabra: nuevas. No recicladas, no entregadas a regañadientes ni reducidas por las veces que tuviste que reiniciar. La fidelidad de Dios no se agota cuando una puerta se cierra; te sale al encuentro sobre el suelo desnudo del nuevo comienzo.",
+            "11": "Mañana temprano, antes de mirar el teléfono o repasar reproches de ayer, párate treinta segundos junto a una ventana. Deja que la claridad toque tu rostro y recibe este día como un comienzo intacto de Su mano.",
+            "12": "**Una puerta cerrada no termina tu historia; Su misericordia ya despertó antes que tú.**"
+          }
+        },
+        "pt": {
+          "title": "Uma única caneca sobre a pia",
+          "intro": "Recomeçar parecia derrota até o dia clarear.",
+          "verse": "Renovam-se cada manhã. Grande é a tua fidelidade.",
+          "p": {
+            "1": "Na primeira manhã no apartamento menor, minhas botas ainda estavam numa caixa lacrada perto da parede e as cortinas do quarto não tinham sido penduradas. Às seis e quinze, uma claridade pálida atravessou o piso descoberto.",
+            "2": "Na noite anterior eu só conseguira achar a chaleira e uma única caneca de cerâmica lascada na borda. Descalça perto da pia enquanto a água chiava, olhei para a pilha de caixas pardas escritas 'cozinha' em pincel preto e senti um peso antigo pousar no peito.",
+            "3": "Recomeçar arde quando a gente achava que certa fase já estava firmada de vez. Seja um trabalho que acabou, uma promessa que falhou ou um ano que drenou suas forças, encaixotar o que antes era casa pode parecer assinar um atestado de derrota.",
+            "4": "Despejei a água quente sobre o sachê de chá e ouvi uma voz dura por dentro: 'Você já devia ter passado dessa fase. Seus melhores anos ficaram para trás'.",
+            "5": "É fácil tratar a graça de Deus como uma poupança que vai acabando — acreditar que, se houve erros na estação passada ou entrega demais em algo que terminou, restou muito pouco para o que vem pela frente.",
+            "6": "Levei minha caneca até a janela sem cortina e vi o caminhão da padaria dobrar a esquina lá embaixo. Do outro lado da rua, uma mulher de roupão regava dois vasos de alecrim na sacada. A vida simples voltava a andar, sem ficar presa ao que se fechou ontem.",
+            "7": "**Deus nunca serve misericórdia requentada das frustrações do ano passado.** O que encontra você ao amanhecer não é sobra de uma graça gasta, mas uma porção nova preparada exatamente para o dia de hoje.",
+            "8": "Muitas vezes esquecemos onde aquelas palavras conhecidas sobre a misericórdia matinal foram escritas. Elas não surgiram num retiro tranquilo nem num ano sem sobressaltos. Nasceram em Lamentações, no meio de cinzas e muros caídos, na voz de um profeta que chorava por sua cidade.",
+            "9": "**Mesmo cercado de caixas e ruínas ainda abertas, ele ergueu os olhos e percebeu o sol nascer.**",
+            "10": "'Renovam-se cada manhã. Grande é a tua fidelidade.' Repare nesse verbo: renovam-se. Não são recicladas, nem entregues com má vontade, nem diminuídas pelas vezes em que você precisou recomeçar. A fidelidade de Deus não seca quando um capítulo termina; ela encontra você no chão ainda vazio do capítulo seguinte.",
+            "11": "Amanhã cedo, antes de pegar o celular ou reprisar os lamentos de ontem, fique trinta segundos em silêncio perto de uma janela. Deixe a luz tocar seu rosto e receba este dia como um começo intocado vindo das mãos dEle.",
+            "12": "**Uma porta fechada não encerra sua história; a misericórdia dEle já acordou antes de você.**"
+          }
+        },
+        "fr": {
+          "title": "Une seule tasse sur le comptoir",
+          "intro": "Recommencer pesait lourd avant l'aube.",
+          "verse": "Elles se renouvellent chaque matin. Oh! Que ta fidélité est grande!",
+          "p": {
+            "1": "Le premier matin dans l'appartement plus petit, mes bottes dormaient encore dans un carton scotché près du radiateur et les rideaux de la chambre n'étaient pas posés. À six heures quinze, une lumière pâle a glissé directement sur le parquet nu.",
+            "2": "La veille au soir, je n'avais retrouvé que la bouilloire et une seule tasse en grès légèrement ébréchée. Pieds nus devant le comptoir pendant que l'eau frémissait, j'ai regardé la pile de cartons bruns marqués « cuisine » au feutre noir et une lourdeur ancienne s'est posée sur ma poitrine.",
+            "3": "Recommencer pique au vif quand on croyait un chapitre enfin stabilisé. Qu'il s'agisse d'un emploi disparu, d'une promesse brisée ou d'une année qui a vidé vos réserves, remettre en carton ce qui était un foyer donne parfois l'impression de signer un aveu d'échec.",
+            "4": "J'ai versé l'eau brûlante sur mon sachet de thé et une voix dure s'est élevée en moi : « À ton âge, tu devrais être plus loin. Tes meilleures années sont déjà derrière toi. »",
+            "5": "On imagine vite la grâce de Dieu comme un compte unique qui s'épuise — comme si les faux pas de la saison passée ou l'énergie donnée à une histoire finie ne laissaient presque plus rien pour la suite.",
+            "6": "J'ai porté ma tasse jusqu'à la fenêtre nue et j'ai vu la camionnette du boulanger tourner au coin de la rue. En face, sur un balcon du troisième, une femme en peignoir arrosait deux pots de romarin. La vie simple repartait, sans rester prisonnière de ce qui s'était refermé hier.",
+            "7": "**Dieu ne réchauffe jamais les restes de miséricorde des déceptions d'hier.** Ce qui vient à votre rencontre à l'aube n'est pas le fond d'une grâce usée, mais une part toute neuve préparée pour ce jour précis.",
+            "8": "On oublie souvent où ces paroles célèbres sur les bontés du matin ont été écrites. Elles ne sont pas nées au sommet d'une montagne ni durant une année facile. Elles ont été tracées dans les Lamentations, au milieu des cendres et des murs effondrés, par un prophète en deuil de sa ville.",
+            "9": "**Même entouré de cartons et de ruines inachevées, il a levé les yeux et vu le jour poindre.**",
+            "10": "« Elles se renouvellent chaque matin. Oh! Que ta fidélité est grande! » Arrêtez-vous sur ce verbe : elles se renouvellent. Elles ne sont ni recyclées, ni accordées à contrecœur, ni amoindries par le nombre de vos nouveaux départs. La fidélité de Dieu ne tarit pas lorsqu'une page se tourne ; elle vous attend déjà sur le parquet nu du matin suivant.",
+            "11": "Demain matin, avant de toucher votre téléphone ou de rejouer les regrets d'hier, restez trente secondes en silence près d'une fenêtre. Laissez la clarté effleurer votre visage et recevez cette journée comme un commencement intact venu de Sa main.",
+            "12": "**Une porte fermée ne clôt pas votre histoire ; Sa miséricorde est déjà éveillée avant vous.**"
+          }
+        },
+        "de": {
+          "title": "Eine Tasse auf der leeren Platte",
+          "intro": "Neu anzufangen schmerzte — bis zum Morgen.",
+          "verse": "Sie ist alle Morgen neu, und deine Treue ist groß.",
+          "p": {
+            "1": "Am ersten Morgen in der kleineren Wohnung steckten meine Stiefel noch in einem zugeklebten Karton an der Heizung, und im Schlafzimmer hingen noch keine Vorhänge. Um Viertel nach sechs fiel blasses Licht direkt über die nackten Dielen.",
+            "2": "Am Abend zuvor hatte ich nur den Wasserkocher und genau eine leicht angeschlagene Steinguttasse gefunden. Barfuß an der Arbeitsplatte, während das Wasser zischte, sah ich auf den Stapel brauner Kartons mit der schwarzen Aufschrift ‚Küche‘, und eine vertraute Schwere legte sich hinter meine Rippen.",
+            "3": "Von vorn anzufangen brennt, wenn man dachte, ein Kapitel sei längst sicher verstaut. Ob eine verlorene Stelle, ein gebrochenes Versprechen oder ein Jahr, das alle Reserven leerte — einzupacken, was einmal Zuhause war, fühlt sich leicht an, als unterschreibe man ein Scheitern.",
+            "4": "Ich goss heißes Wasser über den Teebeutel und hörte eine kühle Stimme in meinem Kopf: ‚Über diesen Punkt solltest du längst hinaus sein. Deine besten Jahre hast du dort gelassen.‘",
+            "5": "Schnell denken wir bei Gottes Gnade an ein einziges Sparkonto — als bliebe kaum noch etwas übrig, wenn wir im letzten Abschnitt Fehler gemacht oder unser Herz in etwas gelegt haben, das zu Ende ging.",
+            "6": "Ich trug meine Tasse ans kahle Fenster und sah unten einen Bäckerwagen um die Ecke biegen. Gegenüber auf einem Balkon im dritten Stock goss eine Frau im Bademantel zwei Töpfe Rosmarin. Das gewöhnliche Leben setzte wieder ein, unbeeindruckt von dem, was gestern endete.",
+            "7": "**Gott wärmt niemals alte Barmherzigkeit aus den Enttäuschungen des Vorjahres auf.** Was dir im Morgengrauen begegnet, ist kein Rest, den du nicht halten konntest, sondern eine frische Portion eigens für heute.",
+            "8": "Oft vergessen wir, wo die berühmten Worte über Gottes Morgenbarmherzigkeit tatsächlich entstanden sind. Sie kamen nicht von einer ruhigen Bergkuppe und nicht aus einem leichten Jahr. Sie stehen in den Klageliedern, mitten zwischen Asche und eingestürzten Mauern, geschrieben von einem Propheten in Trauer um seine Stadt.",
+            "9": "**Selbst umringt von Kartons und offenen Trümmern hob er den Blick und bemerkte das Morgenlicht.**",
+            "10": "‚Sie ist alle Morgen neu, und deine Treue ist groß.‘ Halt einen Moment bei diesem Wort inne: neu. Nicht recycelt, nicht widerwillig, nicht geschrumpft durch die vielen Male, die du wieder beginnen musstest. Gottes Treue versiegt nicht, wenn ein Kapitel schließt; sie wartet schon auf den leeren Dielen des nächsten.",
+            "11": "Stell dich morgen früh, bevor du dein Handy anfasst oder gestrige Vorwürfe abspielst, für dreißig ruhige Sekunden ans Fenster. Lass das Tageslicht dein Gesicht berühren und nimm diesen Tag als unberührten Anfang aus Seiner Hand an.",
+            "12": "**Eine geschlossene Tür beendet deine Geschichte nicht; Seine Barmherzigkeit ist schon vor dir wach.**"
+          }
+        }
+      }
+    }
+  ]
+}

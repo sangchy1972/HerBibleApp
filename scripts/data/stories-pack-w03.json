@@ -1,0 +1,435 @@
+{
+  "schema": "devotional-weekly-v2-bold",
+  "batch": "w03",
+  "pieces": [
+    {
+      "id": "w03-01-timeline",
+      "theme": "comparing timelines / trusting God's pace",
+      "photo": "loading-01.jpg",
+      "verse_ref": "Ecclesiastes 3:11",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Seat Beside the Coat Rack",
+          "intro": "Everyone my age seemed two chapters ahead.",
+          "verse": "He hath made every thing beautiful in his time",
+          "p": {
+            "1": "Last Saturday I drove two hours to my college roommate's baby shower. I brought a yellow knit blanket I had wrapped twice so the corners looked sharp, and I genuinely meant the card I wrote inside.",
+            "2": "Halfway through the afternoon someone passed a Polaroid camera around the living room. Two friends from our old dorm sat on the sofa comparing pediatricians. Another was scrolling through tile samples for a kitchen remodel. When it came my turn to talk about my year, I mentioned a pottery class and a new dentist, and laughed a little too quickly.",
+            "3": "Nothing cruel happened in that room. Nobody pitied me or asked rude questions. Yet on the drive back down the highway, with the sunset flattening across the windshield, a familiar arithmetic started running in my head.",
+            "4": "Thirty-three. Still renting the apartment with the radiators that bang at five in the morning. Still eating soup over the sink on Thursdays. Somewhere between my twenties and now, I had quietly started treating other women's milestones like a clock that proved I was late.",
+            "5": "When I got home I left my heels by the door and did not turn on the overhead light. I sat on the edge of the bed in my dress and realized how exhausting it is to measure your own life by a calendar you never wrote.",
+            "6": "Looking back over the past four years, though, they were hardly empty. Those were the years I learned how to sit with my father during chemo without panicking. They were the years I climbed out of debt, found a church where people know my voice, and stopped shrinking every time someone raised theirs.",
+            "7": "**None of those things fit on a linen invitation card, so I kept counting them as delays instead of growth.** Comparison has a narrow lens. It only photographs the finished room, never the wiring behind the wall.",
+            "8": "Whenever I assume God forgot my address, I am usually confusing speed with care. A fruit tree pulled out of the ground early does not become sweet faster. Roots take the seasons nobody claps for.",
+            "9": "**You are not behind because your season looks quieter than the table next to yours.** Even the old preacher in Ecclesiastes, who watched every human race run itself breathless, paused to notice how God actually works.",
+            "10": "In His time. Not on the schedule of a group chat, and not ten minutes after everyone else's announcement. Beautiful in its own season means what God is shaping in you right now has its own proper hour—and rushing it would steal the very strength you will need when it arrives.",
+            "11": "Tonight, take a scrap of paper and write down three quiet things God grew in you over the last two years—things nobody threw a party for. Hold the paper for a minute and thank Him for them by name.",
+            "12": "**Your life is not stalled in a waiting room; it is ripening right on schedule.**"
+          }
+        },
+        "zh-CN": {
+          "title": "散场后的那段回程",
+          "intro": "同龄人好像都翻篇了，只有我停在原地。",
+          "verse": "神造万物，各按其时成为美好",
+          "p": {
+            "1": "上周六，我开了两个小时车去参加大学室友的新生儿派对。礼物是一条浅黄色的针织小毯子，我包了两遍才把边角折整齐，贺卡里写的每句祝福也都是真心的。",
+            "2": "聚会过半，客厅里传起了拍立得。两个旧日同窗坐在沙发上聊儿科医生，另一个正低头翻看新房厨房的瓷砖图样。轮到聊我这一年时，我只说了新报的陶艺课和换了家牙医，说完自己先笑了一声，快得有点发紧。",
+            "3": "那个下午没有人怠慢我，也没有人多嘴催问。可回程开在高速上，夕阳平平地照进挡风玻璃时，心里那套熟悉的算法又自己跑了起来。",
+            "4": "三十三岁。依然租着清晨五点暖气片会哐当响的老公寓，依然在周四晚上端着碗站在水槽边喝汤。不知从哪一年起，我开始把别人的喜讯当成倒计时，每响一次，就觉得自己又落后了一截。",
+            "5": "到家后我把高跟鞋留在玄关，没开顶灯，穿着裙子坐在床沿。那一刻我才突然觉得累——拿着别人的人生课表给自己打分，真是一件把人掏空的事。",
+            "6": "可回头看过去这四年，它真的是一片空白吗？正是在这些年里，我学会了陪父亲做化疗时不慌张；我一笔笔还清了欠款，找到了一间人们听得懂我声音的教会，也不再因为别人提高嗓门就立刻缩回去。",
+            "7": "**这些事印不到烫金请柬上，于是我顺手把它们都算成了耽搁，而不是成长。** 比较的镜头向来很窄，它只拍完工后的客厅，从来不拍墙里慢慢布好的水电。",
+            "8": "每当我怀疑神忘了我的门牌号，多半是把快慢错当成了偏爱。提早催熟的果子不会更甜，扎根这件事本来就发生在没人鼓掌的季节里。",
+            "9": "**你的季节比邻桌安静，并不代表你掉队了。** 连看尽人间奔忙的传道书作者，也在喧嚣中间停下来，说出了神做事的节奏。",
+            "10": "各按其时。不是按朋友圈的进度条，也不是非要紧跟在谁的喜讯后面。各按其时成为美好，意思是神此刻在你里面动的工作自有它最合适的时刻——硬要提前拆封，反而会拿走你以后最需要的力量。",
+            "11": "今晚找一张便签，写下过去两年里神在你生命里悄悄长出来的三件小事——那些没人替你办酒席庆祝、却实实在在改变过你的事。捏着纸条安静一分钟，一件一件向神道谢。",
+            "12": "**你的人生没有卡在候车室里，它正在神的时间里慢慢成熟。**"
+          }
+        },
+        "zh-TW": {
+          "title": "散場後的那段回程",
+          "intro": "同齡人好像都往前走了，只有我停在原地。",
+          "verse": "神造萬物，各按其時成為美好",
+          "p": {
+            "1": "上週六，我開了兩個小時車去參加大學室友的寶寶派對。禮物是一條淺黃色的針織小毯子，我包了兩遍才把邊角折整齊，卡片裡寫的每句祝福也都是真心的。",
+            "2": "聚會過半，客廳裡傳起了拍立得。兩個舊日同窗坐在沙發上聊小兒科醫師，另一個正低頭翻看新家廚房的磁磚樣本。輪到聊我這一年時，我只提了新報的陶藝課和換了間牙醫，說完自己先笑了一聲，快得有點發緊。",
+            "3": "那個下午沒有人冷落我，也沒有人多嘴探問。可回程開在高速公路上，夕陽平平地照進擋風玻璃時，心裡那套熟悉的算法又自己跑了起來。",
+            "4": "三十三歲。依然租著清晨五點管線會作響的老公寓，依然在週四晚上端著碗站在水槽邊喝湯。不知從哪一年起，我開始把別人的喜訊當成倒數計時，每響一次，就覺得自己又落後了一截。",
+            "5": "到家後我把高跟鞋留在玄關，沒開頂燈，穿著洋裝坐在床沿。那一刻我才突然覺得累——拿著別人的人生課表給自己打分數，真是一件把人掏空的事。",
+            "6": "可回頭看過去這四年，它真的是一片空白嗎？正是在這些年裡，我學會了陪父親做化療時不慌張；我一筆筆還清了欠款，找到了一間人們聽得懂我聲音的教會，也不再因為別人提高音量就立刻退縮。",
+            "7": "**這些事印不到燙金喜帖上，於是我順手把它們都算成了耽擱，而不是成長。** 比較的鏡頭向來很窄，它只拍完工後的客廳，從來不拍牆裡慢慢接好的管線。",
+            "8": "每當我懷疑神忘了我的門牌號碼，多半是把快慢錯當成了偏愛。提早催熟的果子不會更甜，扎根這件事本來就發生在沒人鼓掌的季節裡。",
+            "9": "**妳的季節比鄰桌安靜，並不代表妳掉隊了。** 連看盡人間奔忙的傳道書作者，也在喧囂中間停下來，說出了神做事的節奏。",
+            "10": "各按其時。不是按社群動態的進度條，也不是非要緊跟在誰的喜訊後面。各按其時成為美好，意思是神此刻在妳裡面動的工作自有它最合適的時刻——硬要提前拆封，反而會拿走妳以後最需要的力量。",
+            "11": "今晚找一張便條紙，寫下過去兩年裡神在妳生命裡悄悄長出來的三件小事——那些沒人替妳辦聚會慶祝、卻實實在在改變過妳的事。握著紙條安靜一分鐘，一件一件向神道謝。",
+            "12": "**妳的人生沒有卡在候車室裡，它正在神的時間裡慢慢成熟。**"
+          }
+        },
+        "es": {
+          "title": "El camino de vuelta a casa",
+          "intro": "Todas parecían dos capítulos por delante.",
+          "verse": "Todo lo hizo hermoso en su tiempo",
+          "p": {
+            "1": "El sábado pasado conduje dos horas hasta el baby shower de mi compañera de universidad. Llevé una manta amarilla de punto que envolví dos veces para que las esquinas quedaran perfectas, y cada línea que escribí en la tarjeta era sincera.",
+            "2": "A mitad de la tarde alguien pasó una cámara instantánea por la sala. Dos amigas del antiguo piso comparaban pediatras en el sofá. Otra enseñaba muestras de azulejos para reformar su cocina. Cuando me tocó hablar de mi año, mencioné una clase de cerámica y un dentista nuevo, y me reí demasiado deprisa.",
+            "3": "No ocurrió nada hiriente en aquella casa. Nadie me miró con lástima ni hizo preguntas incómodas. Sin embargo, al volver por la carretera con el atardecer de frente, volvió a encenderse esa vieja aritmética en mi cabeza.",
+            "4": "Treinta y tres años. Siguiendo de alquiler en un piso cuyas tuberías golpean a las cinco de la mañana. Cenando sopa de pie junto al fregadero los jueves. Sin darme cuenta había convertido los logros de otras mujeres en un reloj que demostraba que yo llegaba tarde.",
+            "5": "Al entrar en casa dejé los tacones en la puerta sin encender la luz del techo. Me senté en el borde de la cama con el vestido puesto y sentí lo agotador que resulta medir la propia vida con un calendario que jamás escribí.",
+            "6": "Pero al mirar atrás estos últimos cuatro años, no estuvieron vacíos en absoluto. Fueron los años en que aprendí a acompañar a mi padre en la quimioterapia sin derrumbarme. Pagué mis deudas paso a paso, hallé una iglesia donde conocen mi voz y dejé de encogerme cada vez que alguien levanta la suya.",
+            "7": "**Nada de eso cabe en una invitación impresa, así que lo apuntaba como retraso en lugar de crecimiento.** La comparación tiene un lente muy estrecho: solo fotografía el salón terminado, nunca el cableado oculto detrás de la pared.",
+            "8": "Cuando sospecho que Dios olvidó mi dirección, casi siempre estoy confundiendo rapidez con cuidado. Arrancar una fruta antes de tiempo no la vuelve más dulce. Las raíces crecen en estaciones donde nadie aplaude.",
+            "9": "**No vas atrasada solo porque tu etapa suene más silenciosa que la mesa de al lado.** Incluso el sabio de Eclesiastés, cansado de ver a todos correr sin aliento, se detuvo para señalar el ritmo real de Dios.",
+            "10": "En su tiempo. No según el horario de un grupo de mensajes, ni diez minutos después del anuncio de otra persona. Hermoso en su tiempo significa que lo que Dios está formando en ti hoy tiene su propia hora exacta, y forzarla te quitaría la fuerza que necesitarás cuando llegue.",
+            "11": "Esta noche toma un trozo de papel y anota tres cosas discretas que Dios hizo crecer en ti durante los últimos dos años—cosas por las que nadie organizó una fiesta. Sostén ese papel un minuto y dale gracias por cada una.",
+            "12": "**Tu vida no está atascada en una sala de espera; está madurando justo a tiempo.**"
+          }
+        },
+        "pt": {
+          "title": "A estrada de volta para casa",
+          "intro": "Todo mundo parecia dois capítulos à frente.",
+          "verse": "Tudo fez formoso em seu tempo",
+          "p": {
+            "1": "No sábado passado dirigi duas horas até o chá de bebê da minha colega de faculdade. Levei uma manta amarela de tricô que embrulhei duas vezes para os cantos ficarem retos, e cada palavra no cartão era verdadeira.",
+            "2": "No meio da tarde alguém passou uma câmera instantânea pela sala. Duas amigas do antigo apartamento comparavam pediatras no sofá. Outra mostrava amostras de azulejos para a reforma da cozinha. Quando perguntaram do meu ano, citei uma aula de cerâmica e um dentista novo, e ri rápido demais.",
+            "3": "Nada cruel aconteceu naquela sala. Ninguém teve pena de mim nem fez perguntas invasivas. Mesmo assim, dirigindo de volta pela estrada com o pôr do sol no para-brisa, aquela conta antiga começou a rodar na minha cabeça.",
+            "4": "Trinta e três anos. Ainda alugando o apartamento com encanamento barulhento às cinco da manhã. Ainda tomando sopa em pé perto da pia às quintas. Sem perceber, eu tinha transformado os marcos de outras mulheres num relógio provando que eu estava atrasada.",
+            "5": "Quando cheguei, deixei os sapatos na entrada e nem acendi a luz do teto. Sentei na beira da cama ainda de vestido e senti como cansa medir a própria vida por um calendário que eu nunca escrevi.",
+            "6": "Olhando para os últimos quatro anos, porém, eles não foram vazios. Foram os anos em que aprendi a acompanhar meu pai na quimioterapia sem entrar em pânico. Quitei minhas dívidas, encontrei uma igreja onde reconhecem a minha voz e parei de me encolher toda vez que alguém altera o tom.",
+            "7": "**Nada disso cabe num convite elegante, então eu chamava de atraso o que na verdade era crescimento.** A comparação tem lente estreita: fotografa apenas a sala pronta, nunca a fiação firme atrás da parede.",
+            "8": "Sempre que imagino que Deus esqueceu meu endereço, estou confundindo pressa com cuidado. Fruta colhida cedo demais não fica mais doce. Raízes crescem justamente nas estações em que ninguém aplaude.",
+            "9": "**Você não está atrasada só porque a sua estação é mais silenciosa que a da mesa ao lado.** Até o pregador de Eclesiastes, cansado de ver todo mundo correr sem fôlego, parou para apontar o ritmo de Deus.",
+            "10": "Em seu tempo. Não no cronograma de um grupo de mensagens, nem dez minutos depois do anúncio de outra pessoa. Formoso em seu tempo quer dizer que o que Deus constrói em você hoje tem a hora certa—e apressar isso roubaria a firmeza de que você vai precisar quando chegar.",
+            "11": "Hoje à noite, pegue um papel e anote três coisas discretas que Deus fez crescer em você nos últimos dois anos—coisas sem festa nem foto. Segure esse papel por um minuto e agradeça por cada uma pelo nome.",
+            "12": "**Sua vida não está parada numa sala de espera; ela está amadurecendo na hora exata.**"
+          }
+        },
+        "fr": {
+          "title": "La route du retour",
+          "intro": "Tout le monde semblait deux chapitres devant.",
+          "verse": "Il fait toute chose bonne en son temps",
+          "p": {
+            "1": "Samedi dernier, j'ai roulé deux heures pour la fête de naissance de mon ancienne colocataire d'université. J'avais apporté une couverture jaune en tricot que j'avais emballée deux fois pour que les plis soient nets, et chaque mot sur la carte venait du cœur.",
+            "2": "Au milieu de l'après-midi, quelqu'un a fait tourner un appareil photo instantané dans le salon. Deux amies comparaient des pédiatres sur le canapé. Une autre montrait des échantillons de carrelage pour sa cuisine. Quand mon tour est venu de raconter mon année, j'ai parlé d'un cours de poterie et d'un nouveau dentiste, avec un rire un peu trop vif.",
+            "3": "Rien de blessant ne s'est passé dans cette pièce. Personne ne m'a plainte ni posé de question indiscrète. Pourtant, sur l'autoroute du retour, face au soleil couchant, un vieux calcul a recommencé dans ma tête.",
+            "4": "Trente-trois ans. Toujours locataire de cet appartement dont les radiateurs claquent à cinq heures du matin. Toujours à manger ma soupe près de l'évier le jeudi soir. Sans m'en rendre compte, j'avais pris les étapes des autres femmes pour une horloge prouvant mon retard.",
+            "5": "En rentrant, j'ai posé mes chaussures près de la porte sans allumer le plafonnier. Je me suis assise au bord du lit en robe et j'ai mesuré combien il est épuisant de juger sa vie sur un calendrier qu'on n'a jamais écrit.",
+            "6": "Pourtant, ces quatre dernières années n'ont pas été vides. Ce sont les années où j'ai appris à rester près de mon père pendant sa chimiothérapie sans céder à la panique. J'ai remboursé mes dettes, trouvé une église où l'on connaît ma voix, et cessé de me faire toute petite dès qu'on hausse le ton.",
+            "7": "**Rien de tout cela ne s'imprime sur un carton d'invitation, alors j'appelais cela un retard au lieu d'y voir une croissance.** La comparaison a le regard étroit : elle photographie la pièce finie, jamais les fondations cachées derrière les murs.",
+            "8": "Quand je crois que Dieu a oublié mon adresse, je confonds presque toujours vitesse et tendresse. Un fruit cueilli trop tôt n'en est pas plus doux. Les racines poussent dans les saisons où personne n'applaudit.",
+            "9": "**Tu n'es pas en retard simplement parce que ta saison est plus silencieuse que la table d'à côté.** Même l'auteur de l'Ecclésiaste, las de voir chacun s'essouffler, s'est arrêté pour observer la cadence de Dieu.",
+            "10": "En son temps. Pas au rythme d'un fil de messages, ni dix minutes après la grande nouvelle d'une autre. Bonne en son temps signifie que ce que Dieu façonne en toi aujourd'hui a son heure juste—et vouloir l'arracher plus tôt te priverait de la force dont tu auras besoin ce jour-là.",
+            "11": "Ce soir, prends un bout de papier et note trois choses discrètes que Dieu a fait grandir en toi ces deux dernières années—des victoires sans fête ni photo. Garde ce papier une minute et remercie-Le pour chacune d'elles.",
+            "12": "**Ta vie n'est pas bloquée en salle d'attente ; elle mûrit exactement à l'heure.**"
+          }
+        },
+        "de": {
+          "title": "Die Fahrt nach Hause",
+          "intro": "Alle in meinem Alter wirkten schon weiter.",
+          "verse": "Er aber tut alles fein zu seiner Zeit",
+          "p": {
+            "1": "Letzten Samstag fuhr ich zwei Stunden zur Babyparty meiner früheren Mitbewohnerin. Ich brachte eine gelbe Strickdecke mit, die ich zweimal eingepackt hatte, damit die Ecken sauber waren, und jedes Wort auf der Karte meinte ich ehrlich.",
+            "2": "Mitten am Nachmittag ging eine Sofortbildkamera durch das Wohnzimmer. Zwei Freundinnen auf dem Sofa verglichen Kinderärzte. Eine andere zeigte Fliesenmuster für ihre neue Küche. Als ich von meinem Jahr erzählte, nannte ich einen Töpferkurs und meinen neuen Zahnarzt und lachte ein wenig zu schnell.",
+            "3": "In diesem Zimmer geschah nichts Böses. Niemand bemitleidete mich oder stellte neugierige Fragen. Doch auf der Rückfahrt über die Autobahn, als die Abendsonne flach auf die Windschutzscheibe fiel, lief im Kopf wieder die alte Rechnung an.",
+            "4": "Dreiunddreißig. Immer noch in der Mietwohnung mit der Heizung, die morgens um fünf klopft. Donnerstags immer noch Suppe im Stehen an der Spüle. Irgendwann hatte ich angefangen, die Meilensteine anderer Frauen als Uhr zu lesen, die mir mein Zuspätkommen bewies.",
+            "5": "Zuhause ließ ich meine Schuhe im Flur stehen und machte das Deckenlicht gar nicht erst an. Ich setzte mich im Kleid auf die Bettkante und merkte, wie müde es macht, das eigene Leben an einem Kalender zu messen, den man selbst nie geschrieben hat.",
+            "6": "Dabei waren die letzten vier Jahre kaum leer. In diesen Jahren lernte ich, bei der Chemotherapie meines Vaters ruhig sitzen zu bleiben. Ich zahlte meine Schulden ab, fand eine Gemeinde, in der man meine Stimme kennt, und hörte auf zusammenzuzucken, sobald jemand laut wird.",
+            "7": "**Nichts davon passt auf eine Einladungskarte, also verbuchte ich es als Verzögerung statt als Wachstum.** Der Vergleich hat ein enges Objektiv: Er fotografiert nur das fertige Zimmer, niemals die Leitungen hinter der Wand.",
+            "8": "Immer wenn ich vermute, Gott habe meine Adresse vergessen, verwechsle ich Tempo mit Fürsorge. Eine Frucht wird nicht süßer, wenn man sie zu früh pflückt. Wurzeln wachsen in Jahreszeiten, in denen niemand klatscht.",
+            "9": "**Du hängst nicht hinterher, nur weil deine Jahreszeit leiser aussieht als am Nebentisch.** Selbst der Prediger Salomo, der das ganze menschliche Rennen beobachtete, hielt inne und benannte Gottes eigenen Takt.",
+            "10": "Zu seiner Zeit. Nicht nach dem Takt einer Chatgruppe und nicht zehn Minuten nach der Nachricht einer Freundin. Fein zu seiner Zeit heißt: Was Gott heute in dir formt, hat seine eigene Stunde—und es zu überstürzen würde dir genau die Kraft nehmen, die du dann brauchst.",
+            "11": "Nimm dir heute Abend einen Zettel und schreib drei stille Dinge auf, die Gott in den letzten zwei Jahren in dir wachsen ließ—Dinge ohne Feier und Applaus. Halt den Zettel eine Minute fest und danke Ihm einzeln dafür.",
+            "12": "**Dein Leben steckt nicht im Wartezimmer fest; es reift genau im richtigen Takt.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w03-02-enough",
+      "theme": "exhaustion and permission to rest",
+      "photo": "loading-04.jpg",
+      "verse_ref": "Matthew 11:28",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Basket I Left Unfolded",
+          "intro": "I felt guilty every time I sat down.",
+          "verse": "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
+          "p": {
+            "1": "It was eleven-forty on a Tuesday night and I was standing in the hallway matching socks. My eyes were stinging, the dishwasher was humming behind me, and three emails from work were still flagged yellow on my phone.",
+            "2": "Nobody had asked me to finish that laundry before midnight. The household would have survived until morning with mismatched socks. Still, every time I thought about leaving the basket on the chair, a sharp little voice in my chest called it laziness.",
+            "3": "I learned that rule young. In our house the useful person was the loved person. You earned your chair by clearing the table first. Years later I had carried the same bargain into adulthood—into my job, my friendships, even my prayers.",
+            "4": "I was even treating rest like a reward I never quite qualified for. Once the inbox was empty, once the kitchen shone, once everyone around me felt steady, then I would sit quietly with God. Naturally that evening never arrived.",
+            "5": "That Tuesday I dropped a towel on the floor, bent to pick it up, and found myself sitting down on the carpet beside the basket instead. I did not plan a spiritual moment. My legs simply gave out first.",
+            "6": "Sitting there in the dim hallway, I realized I was not keeping the world together. I was just terrified of finding out whether I still mattered if I stopped performing for twenty minutes.",
+            "7": "**Exhaustion can disguise itself as faithfulness for years.** We call it being dependable, being generous, holding everything together. Underneath, it often means we quietly believe God's love runs on our stamina.",
+            "8": "You cannot earn a gift that has already been paid for. And you cannot hear the Shepherd's voice very well when you are sprinting from chore to chore trying to prove you deserve a place in the fold.",
+            "9": "**Jesus never waited for tired people to finish their list before inviting them closer.** He looked straight at ordinary people wearing themselves thin and spoke one of the gentlest sentences in Scripture.",
+            "10": "Notice whom He calls. Not the rested, not the organized, not the woman who checked every box before dark. Those who labour and are heavy laden. Your weariness is not what disqualifies you from coming to Him—it is the exact ticket He named.",
+            "11": "Tonight, leave one harmless task unfinished on purpose. Leave the folded clothes on the chair or one non-urgent message until tomorrow. Sit for five minutes with open hands and tell Jesus, \"I am laying this down before it is done. Keep watch while I rest.\"",
+            "12": "**Stopping does not make you less faithful; it reminds you who actually holds the house together.**"
+          }
+        },
+        "zh-CN": {
+          "title": "没叠完的那篮衣服",
+          "intro": "只要一坐下来，心里就会泛起愧疚。",
+          "verse": "凡劳苦担重担的人可以到我这里来，我就使你们得安息。",
+          "p": {
+            "1": "周二晚上十一点四十，我还站在走廊里把袜子一双双配对。眼睛干得发涩，身后洗碗机嗡嗡作响，手机里还有三封标了黄旗的工作邮件没回。",
+            "2": "其实没人逼我在午夜前叠完这篮衣服。哪怕明早袜子没配齐，日子也照样过得下去。可每当我想把篮子留在椅子上先去睡，胸口就有个尖细的声音冒出来，管那叫偷懒。",
+            "3": "这条规矩我很早就学会了。在从前的家里，有用的人才讨人喜欢，总得先把桌子收拾干净，才有资格坐下来喘口气。长大以后，我把同一套交易带进了职场、友情，甚至带进了祷告。",
+            "4": "连休息都被我当成一份永远够不着的奖赏。等收件箱清零了，等厨房擦亮了，等身边每个人都安顿妥帖了，我再好好安静在神面前。可想而知，那样的夜晚从来没来过。",
+            "5": "那个周二，一条毛巾滑落在地，我弯腰去捡，顺势就坐在了衣篮旁的地毯上。不是刻意安排什么灵修时刻，纯粹是两条腿先撑不住了。",
+            "6": "坐在昏暗的走廊里我才明白，我并没有在托住整个世界。我只是害怕，如果自己停下来二十分钟不干活，会不会就不再重要了。",
+            "7": "**筋疲力尽常常可以伪装成忠心，一伪装就是好几年。** 我们管它叫靠谱、叫体贴、叫一个人扛住全局；可拨开表层，里面往往藏着一个悄悄的念头——仿佛神的爱也要靠我的体力去换。",
+            "8": "白白赐下的恩典，是赚不来的。人若整天在一件件杂事之间狂奔，只为证明自己配得留在羊圈里，又怎么听得清牧人的声音呢。",
+            "9": "**耶稣从来没让疲惫的人先把清单勾完，才准他们靠近。** 祂看着那些把自己磨得透支的普通人，说出了圣经里最温柔的邀请之一。",
+            "10": "留意祂呼唤的对象。不是精力充沛的人，不是把一天安排得滴水不漏的人，而是劳苦担重担的人。你的疲惫并不是你被拒之门外的理由——它恰恰是耶稣亲口点名的入场券。",
+            "11": "今晚，刻意留下一件无关紧要的家务不做完。让衣服留在椅子上，或者把一条不急的消息留到明天。摊开双手坐五分钟，轻轻对主说：「主啊，事情还没做完，我先放下了。我休息的时候，求你替我看顾。」",
+            "12": "**停下来并不会让你变得不忠心，它只是提醒你：真正托住这个家的，从来不是你一个人。**"
+          }
+        },
+        "zh-TW": {
+          "title": "沒摺完的那籃衣服",
+          "intro": "只要一坐下來，心裡就會泛起愧疚。",
+          "verse": "凡勞苦擔重擔的人可以到我這裡來，我就使你們得安息。",
+          "p": {
+            "1": "週二晚上十一點四十，我還站在走廊裡把襪子一雙雙配對。眼睛乾得發澀，身後洗碗機嗡嗡作響，手機裡還有三封標了黃旗的工作信件沒回。",
+            "2": "其實沒人逼我在午夜前摺完這籃衣服。哪怕明早襪子沒配齊，日子也照樣過得下去。可每當我想把籃子留在椅子上先去睡，胸口就有個尖細的聲音冒出來，管那叫偷懶。",
+            "3": "這條規矩我很早就學會了。在從前的家裡，有用的人才討人喜歡，總得先把桌子收拾乾淨，才有資格坐下來喘口氣。長大以後，我把同一套交易帶進了職場、友情，甚至帶進了禱告。",
+            "4": "連休息都被我當成一份永遠構不著的獎賞。等收件匣清零了，等廚房擦亮了，等身邊每個人都安頓妥貼了，我再好好安靜在神面前。可想而知，那樣的夜晚從來沒來過。",
+            "5": "那個週二，一條毛巾滑落在地，我彎腰去撿，順勢就坐在了衣籃旁的地毯上。不是刻意安排什麼靈修時刻，純粹是兩條腿先撐不住了。",
+            "6": "坐在昏暗的走廊裡我才明白，我並沒有在托住整個世界。我只是害怕，如果自己停下來二十分鐘不幹活，會不會就不再重要了。",
+            "7": "**筋疲力盡常常可以偽裝成忠心，一偽裝就是好幾年。** 我們管它叫可靠、叫體貼、叫一個人扛住全局；可撥開表層，裡面往往藏著一個悄悄的念頭——彷彿神的愛也要靠我的體力去換。",
+            "8": "白白賜下的恩典，是賺不來的。人若整天在一件件雜事之間狂奔，只為證明自己配得留在羊圈裡，又怎麼聽得清牧人的聲音呢。",
+            "9": "**耶穌從來沒讓疲憊的人先把清單勾完，才准他們靠近。** 祂看著那些把自己磨得透支的普通人，說出了聖經裡最溫柔的邀請之一。",
+            "10": "留意祂呼喚的對象。不是精力充沛的人，不是把一天安排得滴水不漏的人，而是勞苦擔重擔的人。妳的疲憊並不是妳被拒之門外的理由——它恰恰是耶穌親口點名的入場券。",
+            "11": "今晚，刻意留下一件無關緊要的家事不做完。讓衣服留在椅子上，或者把一條不急的訊息留到明天。攤開雙手坐五分鐘，輕輕對主說：「主啊，事情還沒做完，我先放下了。我休息的時候，求祢替我看顧。」",
+            "12": "**停下來並不會讓妳變得不忠心，它只是提醒妳：真正托住這個家的，從來不是妳一個人。**"
+          }
+        },
+        "es": {
+          "title": "La cesta que dejé sin doblar",
+          "intro": "Sentía culpa cada vez que me sentaba.",
+          "verse": "Venid á mí todos los que estáis trabajados y cargados, que yo os haré descansar.",
+          "p": {
+            "1": "Eran las once y cuarenta de un martes por la noche y yo seguía de pie en el pasillo emparejando calcetines. Me ardían los ojos, el lavavajillas zumbaba detrás y en el teléfono quedaban tres correos del trabajo marcados en amarillo.",
+            "2": "Nadie me había pedido terminar la colada antes de medianoche. La casa habría amanecido igual de bien con los calcetines sueltos. Aun así, cada vez que pensaba en dejar la cesta sobre la silla, una vocecita afilada me llamaba perezosa.",
+            "3": "Aprendí esa regla de niña. En nuestra casa la persona útil era la persona querida. Te ganabas la silla recogiendo primero la mesa. Años después había llevado el mismo trato a mi trabajo, a mis amistades e incluso a mi oración.",
+            "4": "Trataba el descanso como un premio que nunca terminaba de merecer. Cuando la bandeja estuviera vacía, cuando la cocina brillara, cuando todos a mi alrededor estuvieran bien, entonces me sentaría en calma con Dios. Por supuesto, esa noche nunca llegaba.",
+            "5": "Aquel martes se me cayó una toalla al suelo; me agaché a recogerla y terminé sentada en la alfombra junto a la cesta. No planeé un momento espiritual. Simplemente las piernas cedieron primero.",
+            "6": "Sentada en el pasillo a media luz entendí que no estaba sosteniendo el mundo. Solo tenía miedo de descubrir si seguiría valiendo lo mismo al dejar de rendir durante veinte minutos.",
+            "7": "**El agotamiento puede disfrazarse de fidelidad durante años.** Lo llamamos ser responsable, ser servicial, sostenerlo todo. Debajo suele esconderse la sospecha de que el amor de Dios depende de nuestra resistencia.",
+            "8": "No puedes ganarte un regalo que ya fue pagado. Y cuesta mucho oír la voz del Pastor cuando corres de tarea en tarea intentando probar que mereces un sitio en Su casa.",
+            "9": "**Jesús jamás esperó a que la gente cansada terminara su lista antes de invitarla a acercarse.** Miró a personas comunes desgastadas por el peso diario y pronunció una de las frases más tiernas de la Escritura.",
+            "10": "Fíjate a quién llama. No a las que ya descansaron ni a quienes tacharon cada pendiente antes del anochecer, sino a las trabajadas y cargadas. Tu cansancio no te descalifica para acercarte a Él; es justo la señal que Él nombró.",
+            "11": "Esta noche deja sin terminar a propósito una tarea pequeña. Deja la ropa en la silla o un mensaje sin urgencia para mañana. Siéntate cinco minutos con las manos abiertas y dile a Jesús: «Suelto esto antes de acabarlo. Cuida Tú mientras descanso».",
+            "12": "**Detenerte no te hace menos fiel; te recuerda quién sostiene de verdad tu casa.**"
+          }
+        },
+        "pt": {
+          "title": "O cesto que deixei por dobrar",
+          "intro": "Eu sentia culpa toda vez que me sentava.",
+          "verse": "Vinde a mim, todos os que estai cansados e oprimidos, e eu vos aliviarei.",
+          "p": {
+            "1": "Eram onze e quarenta de uma terça-feira à noite e eu ainda estava de pé no corredor juntando meias. Meus olhos ardiam, a lava-louças zumbia atrás de mim e três e-mails do trabalho seguiam marcados no celular.",
+            "2": "Ninguém tinha me pedido para terminar aquela roupa antes da meia-noite. A casa sobreviveria até o amanhecer com meias soltas. Mesmo assim, sempre que eu pensava em largar o cesto na cadeira, uma vozinha afiada no peito chamava isso de preguiça.",
+            "3": "Aprendi essa regra cedo. Lá em casa, quem era útil era amada. Você conquistava a cadeira tirando a mesa antes. Anos depois, eu tinha levado o mesmo acordo para o trabalho, para as amizades e até para as minhas orações.",
+            "4": "Eu tratava o descanso como um prêmio que nunca conseguia alcançar. Quando a caixa de entrada zerasse, quando a cozinha brilhasse, quando todos ao redor estivessem bem, então eu me sentaria quieta com Deus. Claro que essa noite nunca chegava.",
+            "5": "Naquela terça-feira uma toalha escorregou para o chão; me abaixei para pegar e acabei sentada no tapete ao lado do cesto. Não planejei um momento espiritual. Minhas pernas simplesmente cederam primeiro.",
+            "6": "Sentada ali na meia-luz do corredor percebi que eu não estava segurando o mundo inteiro. Eu só tinha medo de descobrir se ainda teria valor caso parasse de produzir por vinte minutos.",
+            "7": "**A exaustão sabe se disfarçar de fidelidade por anos.** Chamamos de ser confiável, generosa, dar conta de tudo. Por baixo, muitas vezes acreditamos que o amor de Deus depende do nosso fôlego.",
+            "8": "Você não consegue merecer um presente que já foi pago. E é difícil ouvir a voz do Pastor enquanto corremos de tarefa em tarefa tentando provar que merecemos um lugar no rebanho.",
+            "9": "**Jesus nunca esperou que os cansados terminassem a lista antes de chamá-los para perto.** Ele olhou para pessoas comuns esgotadas pelo peso do dia e disse uma das frases mais gentis das Escrituras.",
+            "10": "Repare em quem Ele chama. Não quem já descansou, nem quem marcou todos os itens antes de escurecer, mas os cansados e oprimidos. O seu cansaço não impede você de chegar perto dEle—é exatamente o convite que Ele anunciou.",
+            "11": "Hoje à noite, deixe de propósito uma tarefa pequena inacabada. Deixe as roupas na cadeira ou uma mensagem sem pressa para amanhã. Sente-se cinco minutos de mãos abertas e diga a Jesus: \"Eu entrego isso antes de terminar. Cuida de tudo enquanto eu descanso.\"",
+            "12": "**Parar não torna você menos fiel; apenas lembra quem realmente sustenta a casa.**"
+          }
+        },
+        "fr": {
+          "title": "La panière laissée en chemin",
+          "intro": "Je culpabilisais dès que je m'asseyais.",
+          "verse": "Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.",
+          "p": {
+            "1": "Il était vingt-trois heures quarante un mardi soir et je me tenais encore dans le couloir à trier des chaussettes. Mes yeux piquaient, le lave-vaisselle ronronnait derrière moi et trois courriels du bureau restaient signalés sur mon téléphone.",
+            "2": "Personne ne m'avait demandé de finir ce linge avant minuit. La maison aurait survécu jusqu'au matin sans chaussettes assorties. Pourtant, chaque fois que je songeais à poser la panière sur une chaise, une petite voix sèche parlait de paresse.",
+            "3": "J'ai appris cette règle très jeune. Chez nous, la personne utile était la personne aimée. On méritait sa place en débarrassant d'abord la table. Des années plus tard, j'avais emporté le même marché dans mon travail, mes amitiés et jusqu'à mes prières.",
+            "4": "Je considérais le repos comme une récompense jamais tout à fait méritée. Quand la boîte de réception serait vide, quand la cuisine brillerait, quand tout le monde irait bien, alors je m'assiérais tranquillement avec Dieu. Ce soir-là n'arrivait jamais.",
+            "5": "Ce mardi, une serviette m'a échappé des mains ; en me baissant pour la ramasser, je me suis assise sur le tapis contre la panière. Je n'avais pas prévu un moment spirituel. Mes jambes ont simplement lâché avant ma tête.",
+            "6": "Assise dans la pénombre du couloir, j'ai compris que je ne tenais pas le monde à bout de bras. J'avais seulement peur de savoir si je compterais encore en m'arrêtant de prouver ma valeur pendant vingt minutes.",
+            "7": "**L'épuisement peut se déguiser en fidélité pendant des années.** On appelle cela être fiable, dévouée, tout porter. En dessous se cache souvent l'idée que l'amour de Dieu dépend de notre endurance.",
+            "8": "On ne gagne pas un cadeau déjà offert. Et l'on entend mal la voix du Berger quand on court d'une tâche à l'autre pour prouver qu'on mérite sa place dans la bergerie.",
+            "9": "**Jésus n'a jamais attendu que les gens épuisés finissent leur liste avant de les appeler près de Lui.** Il a regardé des vies ordinaires usées par l'effort et prononcé l'une des phrases les plus douces de l'Écriture.",
+            "10": "Regarde à qui Il s'adresse. Pas à celles qui sont reposées, ni à celles qui ont tout coché avant la nuit, mais à celles qui sont fatiguées et chargées. Ta lassitude ne t'écarte pas de Lui : elle est précisément l'invitation qu'Il a nommée.",
+            "11": "Ce soir, laisse volontairement une petite tâche inachevée. Laisse le linge sur la chaise ou un message sans urgence pour demain. Assieds-toi cinq minutes, les mains ouvertes, et dis à Jésus : « Je pose cela avant que ce soit fini. Veille pendant que je me repose. »",
+            "12": "**T'arrêter ne te rend pas moins fidèle ; cela te rappelle qui soutient vraiment la maison.**"
+          }
+        },
+        "de": {
+          "title": "Der Korb, der stehen blieb",
+          "intro": "Sobald ich mich setzte, plagte mich Schuld.",
+          "verse": "Kommet her zu mir alle, die ihr mühselig und beladen seid; ich will euch erquicken.",
+          "p": {
+            "1": "Es war Dienstagabend um elf Uhr vierzig, und ich stand noch im Flur und sortierte Socken. Meine Augen brannten, hinter mir brummte die Spülmaschine, und auf dem Handy warteten noch drei markierte Arbeitsmails.",
+            "2": "Niemand hatte mich gebeten, die Wäsche vor Mitternacht zu schaffen. Der Haushalt hätte bis zum Morgen auch mit einzelnen Socken überlebt. Trotzdem nannte eine spitze kleine Stimme in mir jeden Gedanken ans Aufhören sofort Faulheit.",
+            "3": "Diese Regel hatte ich früh gelernt. Bei uns zu Hause wurde geliebt, wer nützlich war. Seinen Stuhl verdiente man sich, indem man erst den Tisch abräumte. Jahre später hatte ich denselben Handel in meinen Beruf, meine Freundschaften und sogar ins Gebet mitgenommen.",
+            "4": "Selbst Ruhe behandelte ich wie einen Preis, für den ich noch nicht gut genug war. Wenn das Postfach leer wäre, wenn die Küche glänzte, wenn alle um mich herum versorgt wären, dann würde ich still vor Gott sitzen. Natürlich kam dieser Abend nie.",
+            "5": "An jenem Dienstag fiel mir ein Handtuch zu Boden. Ich bückte mich danach und setzte mich stattdessen einfach neben dem Wäschekorb auf den Teppich. Das war kein geplanter frommer Moment. Meine Beine gaben schlicht zuerst nach.",
+            "6": "Dort im halbdunklen Flur merkte ich, dass ich gar nicht die Welt zusammenhielt. Ich hatte bloß Angst herauszufinden, ob ich noch zähle, wenn ich zwanzig Minuten lang nichts leiste.",
+            "7": "**Erschöpfung kann sich jahrelang als Treue verkleiden.** Wir nennen es verlässlich sein, hilfsbereit sein, alles zusammenhalten. Darunter steckt oft der stille Glaube, Gottes Liebe hänge von unserer Ausdauer ab.",
+            "8": "Ein Geschenk, das längst bezahlt ist, lässt sich nicht verdienen. Und die Stimme des Hirten hört man schlecht, wenn man von Aufgabe zu Aufgabe rennt, um sich seinen Platz zu beweisen.",
+            "9": "**Jesus hat nie gewartet, bis erschöpfte Menschen ihre Liste abgehakt hatten, bevor Er sie zu sich rief.** Er sah ganz normale Menschen an, die sich aufrieben, und sprach einen der freundlichsten Sätze der Bibel.",
+            "10": "Schau genau hin, wen Er ruft. Nicht die Ausgeruhten, nicht die Perfekten, sondern die Mühseligen und Beladenen. Deine Müdigkeit schließt dich nicht von Ihm aus—sie ist genau die Einladung, die Er genannt hat.",
+            "11": "Lass heute Abend bewusst eine harmlose Aufgabe liegen. Lass die Wäsche auf dem Stuhl oder eine unwichtige Nachricht bis morgen warten. Setz dich fünf Minuten mit offenen Händen hin und sag Jesus: „Ich lege das ab, bevor es fertig ist. Wache Du, während ich ruhe.“",
+            "12": "**Aufzuhören macht dich nicht weniger treu; es erinnert dich daran, wer dieses Haus wirklich trägt.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w03-03-forgive",
+      "theme": "forgiving when the apology never comes",
+      "photo": "loading-07.jpg",
+      "verse_ref": "Ephesians 4:32",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Apology That Never Came",
+          "intro": "She moved on. I kept replaying the sentence.",
+          "verse": "And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you.",
+          "p": {
+            "1": "Two winters ago someone I trusted repeated something I had told her in tears to half of our circle. By the time it reached me again, it had grown edges I did not recognize.",
+            "2": "I waited for her phone call. Every time my screen lit up that month, I rehearsed two versions of how I would answer—one cool and composed, the other finally honest about how much it had stung.",
+            "3": "The call never came. A few weeks later she sent a cheerful link about a bakery sale, as if the floor between us had never cracked. Seeing that normal message somehow hurt more than the original gossip.",
+            "4": "For almost a year I carried our argument around like loose coins in my coat pocket. Whenever I drove past her street or heard her laugh at a gathering, my shoulders locked before my mind caught up. I told myself I was simply protecting my boundaries.",
+            "5": "One afternoon I caught myself rehearsing my speech to her while chopping onions for dinner. My daughter asked why I looked so angry at the cutting board. That question stopped me cold.",
+            "6": "She was out living her Tuesday without thinking of me once, and I was letting her rent half my kitchen for free. Holding out for an apology had not made her accountable; it had only kept me tethered to the worst afternoon of last winter.",
+            "7": "**Unforgiveness feels like armor, until you notice it is heavier on you than on the person who hurt you.** Forgiving does not mean pretending what happened was small, or inviting someone back into your closest trust.",
+            "8": "It means taking the debt slip out of your own fist and handing the ledger to the only Judge who sees every word plainly. Wisdom can still keep a sensible door closed while your heart refuses to grow bitter behind it.",
+            "9": "**We never forgive because the other person earned it; we forgive because we know what it cost to cancel our own debt.** Paul writes to real churches full of bruised friendships and points straight to that source.",
+            "10": "Even as God for Christ's sake hath forgiven you. Notice where the strength comes from. Not from digging deeper into your own patience—mine ran dry in week two—but from remembering how tenderly Christ handled every place where I myself needed mercy.",
+            "11": "If someone's name still tightens your jaw today, speak it quietly before God. You do not have to feel warm yet. Pray plainly: \"Lord, I release my right to stay angry at her. I hand this hurt to You; soften what has gone hard in me.\"",
+            "12": "**Letting go of the apology you never got is how you take your own peace back.**"
+          }
+        },
+        "zh-CN": {
+          "title": "那句没等来的道歉",
+          "intro": "她早就翻篇了，只有我还在重播那句话。",
+          "verse": "并要以恩慈相待，存怜悯的心，彼此饶恕，正如神在基督里饶恕了你们一样。",
+          "p": {
+            "1": "前年冬天，一个我十分信任的朋友把我流着泪托付她的心事，转头告诉了圈子里大半的人。等话绕一圈传回我耳朵里时，已经长出了连我自己都认不出的棱角。",
+            "2": "那一个月，我一直在等她的电话。手机屏幕每次亮起，我都在脑海里排练两种接法——一种礼貌克制，另一种则终于把那份刺痛摊开说透。",
+            "3": "电话始终没有来。几周后，她发来一条轻快的面包店打折链接，好像我们之间的地板从来没裂开过。那条平常的消息，反而比最初的传话更让人难受。",
+            "4": "差不多整整一年，我都把那场没吵成的架揣在兜里，像一把硌手的硬币。每次开车路过她住的街，或在聚会里听见她的笑声，脑子还没转过来，肩膀先绷紧了。我告诉自己，这只是在守住边界。",
+            "5": "直到有天傍晚，我一边切洋葱做晚饭，一边又在心里默念要质问她的话。女儿抬头问我，为什么对着砧板这么生气。那句话让我一下子停住了手。",
+            "6": "她照常过着自己的周二，恐怕早就不记得那件事了；而我却让她在我的厨房里白白占了一半地方。死等一句道歉并没有让她承担责任，只是把我拴在了前年冬天最难堪的那个下午。",
+            "7": "**不肯饶恕一开始像副铠甲，戴久了才发现，压垮的从来不是伤你的人，而是你自己。** 饶恕不是假装那件事微不足道，也不是必须把对方请回最亲密的位置。",
+            "8": "饶恕是把攥在手心的欠条松开，交给唯一看得清每一句话的公义审判者。智慧依然可以保留合宜的距离，同时不让心在门后慢慢长出苦毒。",
+            "9": "**我们饶恕，从来不是因为对方配得，而是因为我们知道自己那笔债被免去时付了多大的代价。** 保罗写信给满是摩擦的真实教会时，直接指出了这份力量的源头。",
+            "10": "正如神在基督里饶恕了你们一样。留意力量从哪里来：不是从我自己的好脾气里硬挤出来——我的耐性第二周就见底了——而是回想基督怎样温柔地接住过我同样需要怜悯的那些角落。",
+            "11": "如果今天还有谁的名字会让你下意识攥紧拳头，在神面前轻轻念出这个名字。不必勉强自己立刻热络，只要诚实地祷告：「主啊，我放下继续生她气的权利，把这份委屈交给你，求你松开我心里发硬的地方。」",
+            "12": "**放下那句没等来的道歉，你才能把自己的平安真正拿回来。**"
+          }
+        },
+        "zh-TW": {
+          "title": "那句沒等來的道歉",
+          "intro": "她早就翻篇了，只有我還在重播那句話。",
+          "verse": "並要以恩慈相待，存憐憫的心，彼此饒恕，正如神在基督裡饒恕了你們一樣。",
+          "p": {
+            "1": "前年冬天，一個我十分信任的朋友把我流著淚託付她的心事，轉頭告訴了圈子裡大半的人。等話繞一圈傳回我耳朵裡時，已經長出了連我自己都認不出的稜角。",
+            "2": "那一個月，我一直在等她的電話。手機螢幕每次亮起，我都在腦海裡排練兩種接法——一種禮貌克制，另一種則終於把那份刺痛攤開說透。",
+            "3": "電話始終沒有來。幾週後，她傳來一條輕快的麵包店折扣連結，好像我們之間的地板從來沒裂開過。那條尋常的訊息，反而比最初的傳話更讓人難受。",
+            "4": "差不多整整一年，我都把那場沒吵成的架揣在口袋裡，像一把硌手的硬幣。每次開車路過她住的街，或在聚會裡聽見她的笑聲，腦袋還沒轉過來，肩膀先繃緊了。我告訴自己，這只是在守住界線。",
+            "5": "直到有天傍晚，我一邊切洋蔥做晚飯，一邊又在心裡默念要質問她的話。女兒抬頭問我，為什麼對著砧板這麼生氣。那句話讓我一下子停住了手。",
+            "6": "她照常過著自己的週二，恐怕早就不記得那件事了；而我卻讓她在我的廚房裡白白佔了一半地方。死等一句道歉並沒有讓她承擔責任，只是把我拴在了前年冬天最難堪的那個下午。",
+            "7": "**不肯饒恕一開始像副鎧甲，戴久了才發現，壓垮的從來不是傷妳的人，而是妳自己。** 饒恕不是假裝那件事微不足道，也不是必須把對方請回最親密的位置。",
+            "8": "饒恕是把攥在手心的欠條鬆開，交給唯一看得清每一句話的公義審判者。智慧依然可以保留合宜的距離，同時不讓心在門後慢慢長出苦毒。",
+            "9": "**我們饒恕，從來不是因為對方配得，而是因為我們知道自己那筆債被免去時付了多大的代價。** 保羅寫信給滿是摩擦的真實教會時，直接指出了這份力量的源頭。",
+            "10": "正如神在基督裡饒恕了你們一樣。留意力量從哪裡來：不是從我自己的好脾氣裡硬擠出來——我的耐性第二週就見底了——而是回想基督怎樣溫柔地接住過我同樣需要憐憫的那些角落。",
+            "11": "如果今天還有誰的名字會讓妳下意識攥緊拳頭，在神面前輕輕念出這個名字。不必勉強自己立刻熱絡，只要誠實地禱告：「主啊，我放下繼續生她氣的權利，把這份委屈交給祢，求祢鬆開我心裡發硬的地方。」",
+            "12": "**放下那句沒等來的道歉，妳才能把自己的平安真正拿回來。**"
+          }
+        },
+        "es": {
+          "title": "La disculpa que nunca llegó",
+          "intro": "Ella siguió adelante; yo repetía la frase.",
+          "verse": "Antes sed los unos con los otros benignos, misericordiosos, perdonándoos los unos á los otros, como también Dios os perdonó en Cristo.",
+          "p": {
+            "1": "Hace dos inviernos, alguien en quien confiaba repitió a medio grupo algo que le había contado entre lágrimas. Cuando la historia volvió a mis oídos, tenía bordes duros que ni siquiera reconocí.",
+            "2": "Esperé su llamada. Cada vez que se iluminaba mi teléfono aquel mes, ensayaba dos respuestas: una serena y medida, y otra al fin sincera sobre lo mucho que me había dolido.",
+            "3": "La llamada jamás llegó. Semanas después me envió un enlace alegre sobre ofertas en una panadería, como si el suelo entre nosotras nunca se hubiera agrietado. Ese mensaje cotidiano dolió aún más que el comentario original.",
+            "4": "Durante casi un año cargué aquella discusión como monedas sueltas en el bolsillo del abrigo. Al pasar por su calle o escuchar su risa en una reunión, mis hombros se tensaban solos. Yo me repetía que simplemente cuidaba mis límites.",
+            "5": "Una tarde me sorprendí ensayando mi discurso contra ella mientras picaba cebolla para la cena. Mi hija me preguntó por qué miraba la tabla con tanta rabia. Esa pregunta me detuvo en seco.",
+            "6": "Ella seguía viviendo su martes sin acordarse de mí, mientras yo le alquilaba gratis la mitad de mi cocina. Esperar una disculpa no la había hecho responsable; solo me había dejado atada a la peor tarde del invierno pasado.",
+            "7": "**La falta de perdón parece armadura hasta que notas que pesa más sobre ti que sobre quien te hirió.** Perdonar no significa fingir que fue algo pequeño ni devolver a cualquiera tu confianza más íntima.",
+            "8": "Significa soltar el recibo de la deuda y entregar el cuaderno al único Juez que conoce cada palabra. La prudencia puede mantener una puerta cerrada sin permitir que el corazón se endurezca detrás.",
+            "9": "**Nunca perdonamos porque la otra persona se lo haya ganado; perdonamos porque sabemos cuánto costó cancelar nuestra propia deuda.** Pablo escribe a comunidades reales llenas de roces y apunta directo a esa fuente.",
+            "10": "Como también Dios os perdonó en Cristo. Observa de dónde brota esa fuerza. No de rascar más fondo en tu paciencia—la mía se agotó en la segunda semana—sino de recordar con cuánta ternura trató Cristo cada lugar donde tú misma necesitaste misericordia.",
+            "11": "Si hoy el nombre de alguien todavía te tensa la mandíbula, pronúncialo en voz baja delante de Dios. No hace falta sentir calor todavía. Ora con sencillez: «Señor, entrego mi derecho a seguir enfadada con ella. Te confío esta herida; ablanda lo que se ha endurecido en mí».",
+            "12": "**Soltar la disculpa que nunca llegó es la forma de recuperar tu propia paz.**"
+          }
+        },
+        "pt": {
+          "title": "O pedido de desculpas que não veio",
+          "intro": "Ela seguiu em frente; eu repetia a cena.",
+          "verse": "Antes sede bondosos uns para com os outros, compassivos, perdoando-vos uns aos outros, como também Deus vos perdoou em Cristo.",
+          "p": {
+            "1": "Há dois invernos, alguém em quem eu confiava espalhou para metade do grupo algo que eu tinha contado chorando. Quando a história voltou aos meus ouvidos, já tinha arestas duras que eu nem reconhecia.",
+            "2": "Fiquei esperando a ligação dela. Cada vez que a tela do celular acendia naquele mês, eu ensaiava duas respostas: uma fria e elegante, e outra finalmente honesta sobre o quanto aquilo tinha doído.",
+            "3": "A ligação nunca veio. Algumas semanas depois ela mandou um link animado sobre promoção numa padaria, como se o chão entre nós nunca tivesse rachado. Receber aquela mensagem comum doeu mais do que a fofoca inicial.",
+            "4": "Por quase um ano carreguei aquela briga silenciosa como moedas pesadas no bolso do casaco. Sempre que passava pela rua dela ou ouvia sua risada num encontro, meus ombros travavam antes mesmo de eu pensar. Eu dizia a mim mesma que era só autopreservação.",
+            "5": "Numa tarde me peguei ensaiando meu discurso contra ela enquanto picava cebola para o jantar. Minha filha perguntou por que eu estava olhando com tanta raiva para a tábua. Aquela pergunta me paralisou.",
+            "6": "Ela estava vivendo a terça-feira dela sem pensar em mim uma única vez, enquanto eu deixava que ocupasse metade da minha cozinha de graça. Exigir um pedido de desculpas não a fez assumir nada; só me manteve presa à pior tarde do inverno passado.",
+            "7": "**A falta de perdão parece armadura até você perceber que ela pesa mais em você do que em quem a feriu.** Perdoar não é fingir que foi pouco, nem devolver a intimidade de antes.",
+            "8": "É abrir a mão que segura a cobrança e entregar a conta ao único Juiz que conhece cada palavra. A sabedoria ainda pode manter um limite saudável enquanto o coração recusa endurecer atrás da porta.",
+            "9": "**Nunca perdoamos porque a outra pessoa mereceu; perdoamos porque sabemos quanto custou quitar a nossa própria dívida.** Paulo escreve a igrejas reais cheias de feridas e aponta direto para essa fonte.",
+            "10": "Como também Deus vos perdoou em Cristo. Veja de onde vem a força. Não de cavar mais fundo na própria paciência—a minha acabou na segunda semana—mas de lembrar a ternura com que Cristo cuidou de cada parte onde eu mesma precisei de misericórdia.",
+            "11": "Se o nome de alguém ainda trava o seu peito hoje, diga esse nome baixinho diante de Deus. Você não precisa sentir afeto agora. Ore com simplicidade: \"Senhor, eu abro mão do direito de continuar com raiva dela. Entrego esta ferida a Ti; amolece o que ficou duro em mim.\"",
+            "12": "**Soltar a desculpa que nunca chegou é o jeito de tomar de volta a sua própria paz.**"
+          }
+        },
+        "fr": {
+          "title": "Les excuses jamais venues",
+          "intro": "Elle avançait ; moi, je rejouais la scène.",
+          "verse": "Soyez bons les uns envers les autres, compatissants, vous pardonnant réciproquement, comme Dieu vous a pardonné en Christ.",
+          "p": {
+            "1": "Il y a deux hivers, une femme en qui j'avais confiance a répété à la moitié de notre entourage ce que je lui avais confié en larmes. Quand mes mots me sont revenus, ils avaient pris des angles durs que je ne reconnaissais plus.",
+            "2": "J'ai attendu son appel. Chaque fois que mon écran s'allumait ce mois-là, je répétais deux réponses : l'une calme et distante, l'autre enfin franche sur la blessure qu'elle avait laissée.",
+            "3": "L'appel n'est jamais venu. Quelques semaines plus tard, elle m'a envoyé un lien enjoué pour une promotion de boulangerie, comme si le sol entre nous ne s'était jamais fissuré. Ce message ordinaire m'a blessée plus encore que la première trahison.",
+            "4": "Pendant presque un an, j'ai transporté notre dispute comme des pièces lourdes au fond de ma poche. En passant dans sa rue ou en entendant son rire, mes épaules se figeaient avant même ma pensée. Je me disais que je protégeais simplement mes limites.",
+            "5": "Un soir, je me suis surprise à réciter mes reproches en coupant des oignons pour le dîner. Ma fille m'a demandé pourquoi j'avais l'air si fâchée contre la planche à découper. Sa question m'a figée sur place.",
+            "6": "Elle vivait tranquillement son mardi sans songer à moi, pendant que je lui laissais occuper la moitié de ma cuisine gratuitement. Attendre des excuses ne l'avait pas rendue plus juste ; cela m'avait seulement gardée attachée au pire après-midi de l'hiver dernier.",
+            "7": "**Le refus de pardonner ressemble à une armure, jusqu'au jour où il pèse plus lourd sur toi que sur celle qui t'a blessée.** Pardonner ne veut pas dire minimiser le mal ni rouvrir toute ta confiance.",
+            "8": "C'est desserrer le poing qui tient la reconnaissance de dette et remettre le dossier au seul Juge qui voit tout. La sagesse peut laisser une porte prudemment fermée sans que le cœur s'aigrisse derrière.",
+            "9": "**On ne pardonne jamais parce que l'autre l'a mérité ; on pardonne parce qu'on sait ce qu'il en a coûté d'effacer notre propre dette.** Paul écrit à des Églises réelles marquées par les tensions et montre cette source.",
+            "10": "Comme Dieu vous a pardonné en Christ. Regarde d'où vient cette force. Pas du fond de ma propre patience—la mienne s'est vidée dès la deuxième semaine—mais du souvenir de la douceur avec laquelle le Christ a accueilli mes propres failles.",
+            "11": "Si un prénom te serre encore la gorge aujourd'hui, prononce-le doucement devant Dieu. Tu n'as pas besoin d'éprouver déjà de la chaleur. Prie simplement : « Seigneur, je renonce à mon droit de rester en colère contre elle. Je Te remets cette douleur ; attendris ce qui s'est durci en moi. »",
+            "12": "**Lâcher les excuses qui ne viendront jamais, c'est reprendre enfin ta propre paix.**"
+          }
+        },
+        "de": {
+          "title": "Die Entschuldigung, die ausblieb",
+          "intro": "Sie ging weiter. Ich ließ es nicht los.",
+          "verse": "Seid aber untereinander freundlich, herzlich und vergebet einer dem andern, gleichwie Gott euch auch vergeben hat in Christo.",
+          "p": {
+            "1": "Vor zwei Wintern erzählte jemand, dem ich vertraute, die Hälfte unseres Kreises weiter, was ich ihr unter Tränen anvertraut hatte. Als die Geschichte zu mir zurückkam, hatte sie scharfe Kanten, die ich nicht wiedererkannte.",
+            "2": "Ich wartete auf ihren Anruf. Jedes Mal, wenn mein Handy in jenem Monat aufleuchtete, probte ich zwei Antworten—eine gefasste und eine endlich ehrliche darüber, wie sehr es geschmerzt hatte.",
+            "3": "Der Anruf kam nie. Einige Wochen später schickte sie mir fröhlich einen Link zu einer Bäckereiaktion, als wäre der Boden zwischen uns nie gerissen. Diese harmlose Nachricht tat seltsamerweise mehr weh als der Vertrauensbruch selbst.",
+            "4": "Fast ein Jahr lang trug ich unseren Streit wie schweres Kleingeld in der Manteltasche mit mir herum. Wenn ich an ihrer Straße vorbeifuhr oder ihr Lachen hörte, verkrampften sich meine Schultern von selbst. Ich nannte das schlicht meine Grenzen schützen.",
+            "5": "Eines Abends ertappte ich mich beim Zwiebelschneiden, wie ich wieder meine Rede an sie probte. Meine Tochter fragte, warum ich das Schneidebrett so böse anschaue. Diese Frage ließ mich sofort innehalten.",
+            "6": "Sie lebte ganz ruhig ihren Dienstag, ohne an mich zu denken, während ich ihr umsonst die halbe Küche überließ. Auf eine Entschuldigung zu bestehen hatte sie nicht verändert—es hatte bloß mich an den schlimmsten Nachmittag jenes Winters gekettet.",
+            "7": "**Unversöhnlichkeit fühlt sich wie ein Panzer an, bis man merkt, dass er einen selbst schwerer drückt als den anderen.** Vergeben heißt nicht, das Unrecht kleinzureden oder blind jedes Vertrauen zurückzugeben.",
+            "8": "Es heißt, den Schuldschein aus der eigenen Faust zu lösen und ihn dem einzigen Richter zu übergeben, der jedes Wort klar sieht. Klugheit darf eine Tür vorsichtig geschlossen halten, ohne dass das Herz dahinter bitter wird.",
+            "9": "**Wir vergeben nie, weil der andere es verdient hat; wir vergeben, weil wir wissen, was es gekostet hat, unsere eigene Schuld zu streichen.** Paulus schreibt an echte Gemeinden voller Reibung und weist genau dorthin.",
+            "10": "Gleichwie Gott euch auch vergeben hat in Christo. Achte darauf, woher diese Kraft kommt. Nicht aus tieferem Graben in meiner Geduld—die war nach zwei Wochen leer—sondern aus der Erinnerung, wie barmherzig Christus mit meinen eigenen wunden Stellen umging.",
+            "11": "Wenn ein Name dir heute noch den Kiefer anspannt, sprich ihn leise vor Gott aus. Du musst noch nichts Warmes fühlen. Bete schlicht: „Herr, ich gebe mein Recht ab, wütend auf sie zu bleiben. Ich lege diesen Schmerz in Deine Hand; mach weich, was in mir hart geworden ist.“",
+            "12": "**Die ausgebliebene Entschuldigung loszulassen ist der Weg, deinen eigenen Frieden zurückzuholen.**"
+          }
+        }
+      }
+    }
+  ]
+}

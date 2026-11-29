@@ -86,6 +86,7 @@
       "./plugins/withKotlinGradlePlugin.js",
       "./plugins/withAdMobMediation.js",
       "./plugins/withMetaAdvertiserTracking.js",
+      "./plugins/withIosVerseWidget.js",
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
       "@react-native-firebase/crashlytics",
@@ -279,7 +280,24 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "098a8f35-7f65-4e4b-8263-da7af4173750"
+        "projectId": "098a8f35-7f65-4e4b-8263-da7af4173750",
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "HerBibleVerseWidget",
+                  "bundleIdentifier": "com.holy.bible.kjv.audio.prayer.VerseWidget",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.holy.bible.kjv.audio.prayer"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
       }
     },
     "owner": "sangchy1972"

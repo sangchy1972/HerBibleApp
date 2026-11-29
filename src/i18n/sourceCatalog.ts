@@ -1877,4 +1877,17 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'policy.ack.lexicon.b1':      { en: 'King James Version with Strong\'s numbers and morphology — CrossWire Bible Society, KJV module 3.1, offered freely for any purpose.', context: 'Acknowledgment bullet. Keep the proper names and module version.' },
   'policy.ack.lexicon.b2':      { en: 'Hebrew and Greek definitions — STEP Bible (Tyndale House, Cambridge), TBESH and TBESG lexicons, CC BY 4.0, www.STEPBible.org.', context: 'Acknowledgment bullet. Keep names, codes, licence and URL.' },
   'policy.ack.lexicon.b3':      { en: 'Brown-Driver-Briggs Hebrew lexicon — Open Scriptures Hebrew Lexicon project, CC BY 4.0; the 1906 text is in the public domain. Abbott-Smith\'s Manual Greek Lexicon (1922) is in the public domain.', context: 'Acknowledgment bullet. Keep names, licence and years.' },
+
+  // ─── P0 upgrades (2026-11-28): Amen sheet, reading theme, audio companion ─
+  'comments.subtitle':                 { en: 'Encouraging prayers & reflections for today\'s verse', context: 'Subtitle under the title of the daily-verse Amen/Reflections sheet.' },
+  'comments.placeholder':              { en: 'Write your own Amen or prayer…', context: 'TextInput placeholder inside the daily-verse Amen/Reflections sheet.' },
+  'comments.post':                     { en: 'Amen', context: 'Submit button next to the local Amen input inside CommentsSheet. Short, 1 word.' },
+  'comments.youLabel':                 { en: 'You', context: 'Small rose badge above a personal Amen written by the reader herself.' },
+  'settings.readingTheme':             { en: 'Reading theme', context: 'Settings row label for choosing the global reading appearance (Light / Sepia / Dark).' },
+  'settings.readingTheme.light':       { en: 'Light', context: 'Quick reading-theme pill in Settings: bright day paper.' },
+  'settings.readingTheme.sepia':       { en: 'Warm', context: 'Quick reading-theme pill in Settings: warm cream/sepia paper for eye comfort.' },
+  'settings.readingTheme.dark':        { en: 'Dark', context: 'Quick reading-theme pill in Settings: low-light night mode.' },
+  'bibleAudio.switchEdition.title':    { en: 'Listen with audio Bible', context: 'Alert title when tapping Listen on a modern edition that has no matching narration yet.' },
+  'bibleAudio.switchEdition.body':     { en: '{current} does not have audio narration yet. Switch to {audioEdition} to listen with verse highlighting?', context: 'Alert body explaining why switching editions unlocks narration. Keep {current} and {audioEdition}.' },
+  'bibleAudio.switchEdition.cta':      { en: 'Switch & listen', context: 'Confirm button in the audio-edition switch alert.' },
 };

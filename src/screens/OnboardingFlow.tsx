@@ -29,6 +29,7 @@ import { deviceRegion } from '../services/deviceRegion';
 import { flushPendingRemount } from '../services/cloudBackup';
 import { maybeShowOnboardingInterstitial } from '../services/ads';
 import { initIap, fetchPrices, purchasePlan, restorePurchases, type PlanId } from '../services/iap';
+import { fallbackPricesForRegion } from '../services/iapDisplay';
 import { scaleFont } from '../utils/iosTypeScale';
 
 // New-user onboarding (first launch only — gated in RootNavigator). Flow v4:
@@ -58,8 +59,8 @@ const PAY_PLANS: ReadonlyArray<{ id: PlanId; labelKey: string; save?: number; be
   { id: 'annual',   labelKey: 'paywall.plan.annual',   save: 58 },
   { id: 'monthly',  labelKey: 'paywall.plan.monthly' },
 ];
-// Static fallbacks until (or if) the store answers with localized prices.
-const OB_FALLBACK_PRICES: Record<PlanId, string> = { lifetime: 'NT$670', annual: 'NT$420', monthly: 'NT$84' };
+// Region-matched fallbacks until (or if) the store answers with localized prices.
+const getFallbackObPrices = () => fallbackPricesForRegion(deviceRegion());
 
 // Hosted legal pages — linked from the paywall footer and the login page.
 const LEGAL_TERMS_URL = 'https://covers.everlandapps.com/legal/support.html';
@@ -296,7 +297,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
 
   // ── Onboarding paywall (step 'paywall') ───────────────────────────────────
   const [selectedPlan, setSelectedPlan] = useState<PlanId>('lifetime');
-  const [obPrices, setObPrices] = useState<Record<PlanId, string>>(OB_FALLBACK_PRICES);
+  const [obPrices, setObPrices] = useState<Record<PlanId, string>>(getFallbackObPrices);
   const [payBusy, setPayBusy] = useState(false);
   const [notifyBusy, setNotifyBusy] = useState(false);   // notify step: OS-permission request in flight
   const [showTrialSheet, setShowTrialSheet] = useState(false);
@@ -951,10 +952,9 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
         )}
       </Modal>
 
-      {/* Free-trial offer sheet — shown when the paywall's X is tapped (one
-          last soft pitch before onboarding continues). Declining it in ANY way
-          (X, backdrop, swipe-down) moves on to the next step. */}
-      <Modal visible={showTrialSheet} transparent animationType="none" onRequestClose={declineTrial} statusBarTranslucent>
+      {/* Free-trial offer sheet — conditionally mounted (dev-guide §2 rule 1). */}
+      {showTrialSheet && (
+      <Modal visible transparent animationType="none" onRequestClose={declineTrial} statusBarTranslucent>
         <View style={styles.trialOverlay}>
           <TouchableOpacity style={styles.trialBackdrop} activeOpacity={1} onPress={declineTrial} />
           <GestureDetector gesture={trialPan}>
@@ -983,6 +983,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
           </GestureDetector>
         </View>
       </Modal>
+      )}
 
     </View>
   );

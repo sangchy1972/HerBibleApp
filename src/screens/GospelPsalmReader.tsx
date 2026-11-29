@@ -18,6 +18,7 @@ import { useGospelsPsalms, type Slot } from '../state/GospelsPsalmsContext';
 import { useAudioMini } from '../state/AudioMiniContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { useTranslation } from '../state/TranslationsContext';
+import { useReaderTheme } from '../state/ReaderThemeContext';
 import { fetchChapter, type Verse } from '../services/bibleService';
 import { localizeBookName } from '../constants/bibleBookNames';
 import { useT } from '../i18n/useT';
@@ -67,6 +68,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
   const { total, round, markDone, morning: mView, evening: eView, planComplete } = useGospelsPsalms();
   const prayerBg = usePrayerBackgrounds();
   const { current: translation } = useTranslation();
+  const { palette: readerTheme } = useReaderTheme();
   const morning = slot === 'morning';
   // Per-slot view — morning and evening advance independently, so THIS
   // reader renders its own slot's current day.
@@ -249,18 +251,18 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
   const onContentSizeChange = (_w: number, h: number) => { contentH.current = h; maybeUnlockShort(); };
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: readerTheme.bg }]}>
       {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
+      <View style={[styles.header, { paddingTop: insets.top + 6, backgroundColor: readerTheme.bg }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={12} style={styles.headerBtn}>
-          <Feather name="chevron-left" size={26} color={TXT} />
+          <Feather name="chevron-left" size={26} color={readerTheme.txt} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('gp.readerTitle')}</Text>
+        <Text style={[styles.headerTitle, { color: readerTheme.txt }]}>{t('gp.readerTitle')}</Text>
         <TouchableOpacity onPress={() => setMusicOn(m => !m)} hitSlop={12} style={styles.headerBtn} disabled={!audioSource}>
           <Feather
             name="music"
             size={22}
-            color={!audioSource ? 'rgba(30,27,46,0.25)' : musicOn ? accent : TXT}
+            color={!audioSource ? readerTheme.dimTxt : musicOn ? accent : readerTheme.txt}
           />
         </TouchableOpacity>
       </View>
@@ -314,16 +316,16 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
                   onError={() => setPsalmArtBroken(true)}
                 />
               )}
-              <Text style={styles.sectionCaption}>{s.caption}</Text>
+              <Text style={[styles.sectionCaption, { color: readerTheme.txt }]}>{s.caption}</Text>
               <View style={styles.refRow}>
-                <View style={styles.refLine} />
-                <Text style={styles.refText}>{s.reference}</Text>
-                <View style={styles.refLine} />
+                <View style={[styles.refLine, { backgroundColor: readerTheme.border }]} />
+                <Text style={[styles.refText, { color: readerTheme.sub }]}>{s.reference}</Text>
+                <View style={[styles.refLine, { backgroundColor: readerTheme.border }]} />
               </View>
               {/* Each verse rendered as its own paragraph so we can give a 10px
                   after-gap (per user); Merriweather body, line-height −10%. */}
               {s.body.split('\n').filter(Boolean).map((para, j) => (
-                <Text key={j} style={styles.body}>{para}</Text>
+                <Text key={j} style={[styles.body, { color: readerTheme.txt }]}>{para}</Text>
               ))}
             </Animated.View>
           ))}

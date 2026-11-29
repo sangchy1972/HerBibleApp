@@ -88,3 +88,6 @@ ruvector.db
 
 # Consolidated local design/content source library (formerly Desktop/Her Bible)
 studio-assets/
+
+# Local Obsidian vault metadata
+.obsidian/

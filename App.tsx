@@ -44,6 +44,7 @@ import { PrayerProvider } from './src/state/PrayerContext';
 import { NotesProvider } from './src/state/NotesContext';
 import { PrayersProvider } from './src/state/PrayersContext';
 import { TranslationsProvider } from './src/state/TranslationsContext';
+import { ReaderThemeProvider } from './src/state/ReaderThemeContext';
 import { UILanguageProvider, useUILanguage } from './src/state/UILanguageContext';
 import { SavedVersesProvider } from './src/state/SavedVersesContext';
 import { ActivityProvider } from './src/state/ActivityContext';
@@ -379,6 +380,7 @@ export default function App() {
                     <ReadChaptersProvider>
                       <ActivityProvider>
                         <TranslationsProvider>
+                          <ReaderThemeProvider>
                           <FeaturedPlansProvider>
                             <PlanCompletionProvider>
                           <StoriesProvider>
@@ -557,6 +559,7 @@ export default function App() {
                           </StoriesProvider>
                             </PlanCompletionProvider>
                           </FeaturedPlansProvider>
+                          </ReaderThemeProvider>
                         </TranslationsProvider>
                       </ActivityProvider>
                     </ReadChaptersProvider>

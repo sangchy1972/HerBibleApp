@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, TextInput,
+  View, Text, ScrollView, TouchableOpacity, TextInput, Alert,
   StyleSheet, ActivityIndicator, AppState, useWindowDimensions, Platform, Modal, BackHandler,
   type NativeSyntheticEvent, type NativeScrollEvent,
 } from 'react-native';
@@ -21,6 +21,9 @@ import { safeEntering } from '../utils/safeEntering';
 import { ROSE, BTN_RADIUS, LAV, TXT, TXTSUB, P, FONTS, SERIF_BODY, SCREEN_BG } from '../constants/theme';
 import { RECENT_SEARCHES } from '../constants/data';
 import { useTranslation, TRANSLATIONS } from '../state/TranslationsContext';
+import { audioCompanionEdition } from '../constants/editions';
+import { READER_THEMES, READER_THEME_OPTS, isReaderThemeId } from '../constants/readerThemes';
+import { useReaderTheme } from '../state/ReaderThemeContext';
 import { useT } from '../i18n/useT';
 import { useSavedVerses } from '../state/SavedVersesContext';
 import { useActivity } from '../state/ActivityContext';
@@ -464,14 +467,7 @@ function SearchOverlay({
 // `rose` was removed from position 2 (the user pointed out the duplicate
 // pink); cream now sits at position 2 and the rest of the spectrum fills
 // the row.
-const THEME_OPTS = [
-  { id: 'default', color: SCREEN_BG },                                           // matches the app screen bg (Prayer/Plan/Profile) exactly
-  { id: 'cream',   color: '#FAF6E8' },
-  { id: 'rose',    color: '#FBEEEE' },
-  { id: 'sage',    color: '#EAF1E6' },
-  { id: 'sky',     color: '#EAF2FB' },
-  { id: 'dark',    color: '#1A1620' },
-];
+const THEME_OPTS = READER_THEME_OPTS;
 
 interface ReaderSheetProps {
   onClose: () => void;
@@ -715,14 +711,7 @@ function ReaderSheet({
   );
 }
 
-const THEMES: Record<string, { bg: string; txt: string; sub: string }> = {
-  default: { bg: SCREEN_BG, txt: TXT, sub: TXTSUB },                              // SCREEN_BG — unified with the Prayer/Plan/Profile background; picker swatch (THEME_OPTS[0]) stays in sync
-  cream: { bg: '#FAF6E8', txt: '#3A2E1F', sub: '#7A6A52' },
-  rose: { bg: '#FBEEEE', txt: '#4A2530', sub: '#876672' },
-  sage: { bg: '#EAF1E6', txt: '#26331F', sub: '#5C6B53' },
-  sky: { bg: '#EAF2FB', txt: '#1F2F4A', sub: '#6B7B96' },
-  dark: { bg: '#1A1620', txt: '#F5F0EC', sub: '#9C95A6' },
-};
+const THEMES = READER_THEMES;
 
 // Render-null leaf that owns the HIGH-FREQUENCY expo-audio status
 // subscription. useAudioPlayerStatus re-renders its component on every
@@ -785,7 +774,8 @@ export default function BibleScreen() {
   const route = useRoute<RouteProp<TabParamList, 'bible'>>();
   const navigation = useNavigation();
   const t = useT();
-  const { current: translation, pending: pendingDl } = useTranslation();
+  const { current: translation, pending: pendingDl, chooseEdition } = useTranslation();
+  const { themeId: sharedTheme, setThemeId: setSharedTheme } = useReaderTheme();
   // Heads-up shown when the user opens the reader while the Bible for the
   // newly-chosen language is still downloading — it auto-swaps in when ready.
   const [dlNotice, setDlNotice] = useState<string | null>(null);
@@ -964,7 +954,10 @@ export default function BibleScreen() {
   // body a warm, editorial feel out of the box. Users can still pick Serif
   // (Source Serif 4) or Inter from the type-controls sheet.
   const [font, setFont] = useState<FontChoice>('Merriweather');
-  const [theme, setTheme] = useState('default');
+  const theme = sharedTheme;
+  const setTheme = useCallback((v: string) => {
+    if (isReaderThemeId(v)) setSharedTheme(v);
+  }, [setSharedTheme]);
   // Bedtime visit (owner 2026-09-24): she came from the "A Psalm before
   // sleep" card. A visit-long dark override — never persisted, so tomorrow's
   // reading is in her own theme again; cleared on blur or when she picks a
@@ -999,12 +992,12 @@ export default function BibleScreen() {
           // installs don't render with a missing fontFamily.
           if (s.font === 'Merriweather' || s.font === 'Lora' || s.font === 'Lato' || s.font === 'Sans') setFont(s.font);
           else if ((s.font as unknown) === 'Serif' || (s.font as unknown) === 'Inter') setFont('Merriweather');
-          if (typeof s.theme === 'string' && s.theme in THEMES) setTheme(s.theme);
+          if (typeof s.theme === 'string' && isReaderThemeId(s.theme)) setSharedTheme(s.theme);
         } catch {}
       }
       setSettingsHydrated(true);
     });
-  }, []);
+  }, [setSharedTheme]);
   // Debounced persist: every change to any of the five settings schedules
   // a 300 ms timer; subsequent changes within the window cancel + reset
   // the timer. Prevents AsyncStorage thrashing during slider drags
@@ -1681,7 +1674,27 @@ export default function BibleScreen() {
     } catch { /* controls unavailable */ }
   }, [audioPlayer, currentBook?.name, bookSlug, chapter]);
 
+  const audioCompanion = useMemo(() => audioCompanionEdition(translation), [translation]);
+  const pendingCompanionPlayRef = useRef(false);
   const openPlayer = () => {
+    if (!translation.audio && audioCompanion) {
+      Alert.alert(
+        t('bibleAudio.switchEdition.title'),
+        t('bibleAudio.switchEdition.body', { current: translation.edition, audioEdition: audioCompanion.edition }),
+        [
+          { text: t('common.cancel'), style: 'cancel' },
+          {
+            text: t('bibleAudio.switchEdition.cta'),
+            onPress: () => {
+              pendingCompanionPlayRef.current = true;
+              chooseEdition(audioCompanion.id);
+              logEvent('bible_audio_switch_edition', { from: translation.id, to: audioCompanion.id });
+            },
+          },
+        ],
+      );
+      return;
+    }
     setShowPlayer(true);
     // Genuine "user chose to listen" tap (pink headphones button) — distinct
     // from auto-resume on chapter change. book/chapter/translation = what's played.
@@ -1694,6 +1707,13 @@ export default function BibleScreen() {
     lockAssertedFor.current = null;
     if (!audioPlayer.playing) { try { audioPlayer.play(); } catch {} }
   };
+  useEffect(() => {
+    if (!pendingCompanionPlayRef.current || !audioSrc) return;
+    pendingCompanionPlayRef.current = false;
+    setShowPlayer(true);
+    lockAssertedFor.current = null;
+    try { audioPlayer.play(); } catch {}
+  }, [audioSrc, audioPlayer]);
   // Player verse-nav at a chapter boundary advances the chapter AND flags it
   // to auto-resume — the chapter-change effect below pauses on the swap, and
   // the resume effect re-plays once the new chapter's source is in.
@@ -2378,11 +2398,10 @@ export default function BibleScreen() {
             • idle / paused → static headphones
             • playing       → a slowly SPINNING music note, so "live" is
               obvious and the tap still leads to the full transport. */}
-      {/* Not mounted at all for an edition the narration wasn't read from
-          (constants/editions.ts `audio`) — the recordings are KJV / RV1909 /
-          Almeida, and a modern text under a mismatched voice is worse than no
-          Listen. The reader guide skips its audio step when this ref is empty. */}
-      {translation.audio && (
+      {/* Shown whenever this edition has narration OR a same-language companion
+          edition has narration (e.g. BSB → KJV, PDDPT → RV1909, BLivre → Almeida):
+          tapping on a modern edition offers a one-tap switch instead of hiding Listen. */}
+      {(translation.audio || audioCompanion) && (
       <TouchableOpacity
         ref={guideAudioRef}
         onPress={openPlayer}

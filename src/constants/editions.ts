@@ -90,3 +90,13 @@ export function editionsFor(code: LanguageCode): Edition[] {
 export function defaultEditionFor(code: LanguageCode): EditionId {
   return (editionsFor(code)[0] ?? editionById(code)).id;
 }
+
+/** When a reader is on a modern edition that has no matching narration yet
+ *  (e.g. en-bsb, es-pddpt, pt-blivre), returns the same-language edition that
+ *  DOES carry narration (KJV, RV1909, Almeida) so the Listen button can offer
+ *  a one-tap switch instead of vanishing. Returns null if the edition already
+ *  has audio or if no edition in that language has audio. */
+export function audioCompanionEdition(edition: Edition): Edition | null {
+  if (edition.audio) return null;
+  return EDITIONS.find(e => e.code === edition.code && e.audio) ?? null;
+}

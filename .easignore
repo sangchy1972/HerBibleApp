@@ -77,3 +77,10 @@ backup/
 
 # Consolidated local design/content source library (1.5+ GB, never upload to EAS)
 studio-assets/
+
+# Local IDE / agent tooling metadata
+.obsidian/
+.agents/
+.claude/
+skills-lock.json
+*.ipa

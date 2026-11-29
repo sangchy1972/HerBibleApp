@@ -7,7 +7,9 @@ import Feather from '@expo/vector-icons/Feather';
 import Glass from '../components/shared/Glass';
 import LanguageBibleSheet from '../components/LanguageBibleSheet';
 import OverlayCardsSheet from '../components/OverlayCardsSheet';
-import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { ROSE, TXT, TXTSUB, P, FONTS, INK_06, INK_10, BTN_RADIUS } from '../constants/theme';
+import { QUICK_READER_THEMES } from '../constants/readerThemes';
+import { useReaderTheme } from '../state/ReaderThemeContext';
 import { useT } from '../i18n/useT';
 import { useTranslation } from '../state/TranslationsContext';
 import { overlayCardsSupported, canDrawOverlays } from '../../modules/expo-overlay-cards';
@@ -29,6 +31,7 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
   const insets = useSafeAreaInsets();
   const t = useT();
   const { current: currentTranslation } = useTranslation();
+  const { themeId, setThemeId } = useReaderTheme();
 
   const [showLangSheet, setShowLangSheet] = useState(false);
   const [showOverlaySheet, setShowOverlaySheet] = useState(false);
@@ -86,7 +89,7 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.row, overlayCardsSupported() && styles.rowBorder]}
+            style={[styles.row, styles.rowBorder]}
             activeOpacity={0.7}
             onPress={() => setShowLangSheet(true)}
           >
@@ -97,6 +100,33 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
             <Text style={styles.rowValue}>{currentTranslation.nativeName}</Text>
             <Feather name="chevron-right" size={18} color={TXTSUB} />
           </TouchableOpacity>
+
+          <View style={[styles.row, styles.themeRowWrap, overlayCardsSupported() && styles.rowBorder]}>
+            <View style={styles.themeHeader}>
+              <View style={styles.rowIcon}>
+                <Feather name="moon" size={18} color={TXT} />
+              </View>
+              <Text style={styles.rowLabel}>{t('settings.readingTheme')}</Text>
+            </View>
+            <View style={styles.themePills}>
+              {QUICK_READER_THEMES.map(opt => {
+                const active = themeId === opt.id;
+                return (
+                  <TouchableOpacity
+                    key={opt.id}
+                    activeOpacity={0.85}
+                    onPress={() => setThemeId(opt.id)}
+                    style={[styles.themePill, active && styles.themePillActive]}
+                  >
+                    <View style={[styles.themeDot, { backgroundColor: opt.swatch }]} />
+                    <Text style={[styles.themePillText, active && styles.themePillTextActive]} numberOfLines={1}>
+                      {t(opt.labelKey)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
 
           {/* Daily overlay cards — the permanent entry whose main job is
               reminding users who never enabled them (owner 2026-08-16). Status
@@ -164,6 +194,35 @@ const styles = StyleSheet.create({
   },
   rowLabel: { flex: 1, fontSize: 15.5, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.3 },
   rowValue: { fontSize: 14, color: TXTSUB, marginRight: 2, maxWidth: 120 },
+  themeRowWrap: { flexDirection: 'column', alignItems: 'stretch', gap: 12 },
+  themeHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  themePills: { flexDirection: 'row', gap: 8 },
+  themePill: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    borderRadius: BTN_RADIUS,
+    backgroundColor: INK_06,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  themePillActive: {
+    borderColor: ROSE,
+    backgroundColor: '#FFFFFF',
+  },
+  themeDot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 1,
+    borderColor: INK_10,
+  },
+  themePillText: { fontSize: 13, color: TXTSUB, fontFamily: FONTS.lato },
+  themePillTextActive: { color: ROSE, fontWeight: '700', fontFamily: FONTS.latoBold },
   toast: {
     position: 'absolute',
     alignSelf: 'center',

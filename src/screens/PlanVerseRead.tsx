@@ -7,6 +7,7 @@ import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
 import { fetchChapter, type Chapter } from '../services/bibleService';
 import { adjustFocus } from '../constants/versification';
 import { useTranslation } from '../state/TranslationsContext';
+import { useReaderTheme } from '../state/ReaderThemeContext';
 import { localizeBookName, englishBookName } from '../constants/bibleBookNames';
 import type { RootStackScreenProps } from '../navigation/types';
 import { useT } from '../i18n/useT';
@@ -30,6 +31,7 @@ export default function PlanVerseRead({ route, navigation }: RootStackScreenProp
   const insets = useSafeAreaInsets();
   const { focus: incoming } = route.params;
   const { current: translation } = useTranslation();
+  const { palette: readerTheme } = useReaderTheme();
   const focus = adjustFocus(translation.code, incoming);
 
   // Mirror the Bible reader's typography EXACTLY: Merriweather at the user's
@@ -85,23 +87,23 @@ export default function PlanVerseRead({ route, navigation }: RootStackScreenProp
   const headerTitle = `${bookName} ${focus.chapter}`;
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + 8 }]}>
+    <View style={[styles.root, { paddingTop: insets.top + 8, backgroundColor: readerTheme.bg }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} hitSlop={10}>
-          <Feather name="chevron-left" size={26} color={TXT} />
+          <Feather name="chevron-left" size={26} color={readerTheme.txt} />
         </TouchableOpacity>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Text style={styles.headerSubtitle}>{t('plan.verseRead.back')}</Text>
-          <Text style={styles.headerTitle} numberOfLines={1}>{headerTitle}</Text>
+          <Text style={[styles.headerTitle, { color: readerTheme.txt }]} numberOfLines={1}>{headerTitle}</Text>
         </View>
         <View style={styles.headerBtn} />
       </View>
-      <View style={styles.divider} />
+      <View style={[styles.divider, { backgroundColor: readerTheme.border }]} />
 
       {error ? (
         <View style={styles.empty}>
-          <Feather name="cloud-off" size={36} color={TXTSUB} />
-          <Text style={styles.emptyText}>{error}</Text>
+          <Feather name="cloud-off" size={36} color={readerTheme.sub} />
+          <Text style={[styles.emptyText, { color: readerTheme.sub }]}>{error}</Text>
         </View>
       ) : !chapter ? (
         <View style={styles.loading}><ActivityIndicator color={ROSE} /></View>
@@ -111,7 +113,7 @@ export default function PlanVerseRead({ route, navigation }: RootStackScreenProp
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]}
         >
-          <Text style={styles.chapterLabel}>{t('plan.verseRead.chapter', { n: focus.chapter })}</Text>
+          <Text style={[styles.chapterLabel, { color: readerTheme.sub }]}>{t('plan.verseRead.chapter', { n: focus.chapter })}</Text>
 
           {/* Each verse is its own paragraph block (matches the Bible reader /
               plan walk) — the old inline single-Text made verses 3+ clump into
@@ -128,7 +130,7 @@ export default function PlanVerseRead({ route, navigation }: RootStackScreenProp
               >
                 <Text style={[
                   bodyType,
-                  { color: inFocus ? TXT : 'rgba(30,27,46,0.38)' },
+                  { color: inFocus ? readerTheme.txt : readerTheme.dimTxt },
                   inFocus ? styles.focusHl : null,
                 ]}>
                   <Text style={[styles.verseNum, { color: inFocus ? ROSE : 'rgba(230,63,105,0.45)' }]}>{v.verse}{'  '}</Text>

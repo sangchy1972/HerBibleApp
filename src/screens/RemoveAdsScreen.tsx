@@ -15,6 +15,8 @@ import Logo from '../components/shared/Logo';
 import type { RootStackScreenProps } from '../navigation/types';
 import { useT } from '../i18n/useT';
 import { initIap, fetchPrices, purchasePlan, restorePurchases, lastPurchaseError } from '../services/iap';
+import { fallbackPricesForRegion } from '../services/iapDisplay';
+import { deviceRegion } from '../services/deviceRegion';
 
 // The store's reason, appended as a technical token after the translated body
 // ("…try again in a moment. (item-unavailable)") — what support needs to hear.
@@ -56,19 +58,15 @@ const PLANS: PlanRow[] = [
   { id: 'monthly',  labelKey: 'paywall.plan.monthly',  priceKey: 'paywall.plan.monthly.priceLine' },
 ];
 
-// Static fallback display prices, only shown until (or if) the store answers
-// with real localized prices via fetchPrices().
-const FALLBACK_PRICES: Record<PlanId, string> = {
-  lifetime: 'NT$670',
-  annual:   'NT$420',
-  monthly:  'NT$84',
-};
+// Region-appropriate fallback display prices, only shown until (or if) the
+// store answers with real localized prices via fetchPrices().
+const getFallbackPrices = () => fallbackPricesForRegion(deviceRegion());
 
 export default function RemoveAdsScreen({ navigation }: RootStackScreenProps<'RemoveAds'>) {
   const t = useT();
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<PlanId>('lifetime');
-  const [prices, setPrices] = useState<Record<PlanId, string>>(FALLBACK_PRICES);
+  const [prices, setPrices] = useState<Record<PlanId, string>>(getFallbackPrices);
   const [busy, setBusy] = useState(false);
 
   // ── The 7-day-trial sheet, offered when the paywall is CLOSED ─────────────
@@ -264,10 +262,9 @@ export default function RemoveAdsScreen({ navigation }: RootStackScreenProps<'Re
         </View>
       </View>
 
-      {/* Free-trial offer sheet — one last soft pitch when the paywall's X is
-          tapped, mirroring onboarding's. Declining it in ANY way (X, backdrop,
-          swipe-down) leaves the screen. */}
-      <Modal visible={showTrial} transparent animationType="none" onRequestClose={declineTrial} statusBarTranslucent>
+      {/* Free-trial offer sheet — conditionally mounted (dev-guide §2 rule 1). */}
+      {showTrial && (
+      <Modal visible transparent animationType="none" onRequestClose={declineTrial} statusBarTranslucent>
         <View style={styles.trialOverlay}>
           <TouchableOpacity style={styles.trialBackdrop} activeOpacity={1} onPress={declineTrial} />
           <GestureDetector gesture={trialPan}>
@@ -294,6 +291,7 @@ export default function RemoveAdsScreen({ navigation }: RootStackScreenProps<'Re
           </GestureDetector>
         </View>
       </Modal>
+      )}
     </View>
   );
 }

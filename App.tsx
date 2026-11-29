@@ -62,6 +62,7 @@ import { PrayerBackgroundsProvider } from './src/state/PrayerBackgroundsContext'
 import { ShareProvider } from './src/state/ShareContext';
 import { AchievementsProvider } from './src/state/AchievementsContext';
 import { QuizProvider } from './src/state/QuizContext';
+import { ScriptureMemoryProvider } from './src/state/ScriptureMemoryContext';
 import { BadgesProvider } from './src/state/BadgesContext';
 import { FeaturedPlansProvider } from './src/state/FeaturedPlansContext';
 import { PlanCompletionProvider } from './src/state/PlanCompletionContext';
@@ -395,6 +396,7 @@ export default function App() {
                                     the tree shallow. Needs the UI language to
                                     know which CDN bank to fetch. */}
                                 <QuizProviderWithLanguage>
+                                <ScriptureMemoryProvider>
                                 <BadgesProvider>
                                 <OnboardingProvider>
                                 {/* Must sit ABOVE MoodCheckInProvider and
@@ -549,6 +551,7 @@ export default function App() {
                                 </FirstRunTourProvider>
                                 </OnboardingProvider>
                                 </BadgesProvider>
+                                </ScriptureMemoryProvider>
                                 </QuizProviderWithLanguage>
                               </AchievementsProvider>
                             </ShareProvider>

@@ -30,7 +30,9 @@ import type { DeepLinkDest } from './deepLinkRoutes';
 // start the launch overlay's `cold_start` ad reads the same flag
 // (`requestLaunchAd`), so a reminder tap never opens on an ad either.
 function suppressHotStartIfPrayer(dest: { screen: keyof RootStackParamList } | null): void {
-  if (dest?.screen === 'PrayerFlow') suppressNextHotStart();
+  if (dest?.screen === 'PrayerFlow' || dest?.screen === 'ScriptureMemory' || dest?.screen === 'Quiz') {
+    suppressNextHotStart();
+  }
 }
 
 // `herbible://finishSignIn?<query>` (bounced from everlandapps.com/finishSignIn
@@ -77,6 +79,8 @@ Notifications.setNotificationHandler({
 // What the tap resolved to, for the notification_tap event.
 function destForLog(dest: DeepLinkDest | null): string {
   if (!dest) return 'none';
+  if (dest.screen === 'ScriptureMemory') return 'memory';
+  if (dest.screen === 'Quiz') return 'quiz';
   if (dest.screen !== 'PrayerFlow') return 'tabs';
   const p = (dest.params ?? {}) as { kind?: string; makeupYmd?: string };
   return `${p.makeupYmd ? 'makeup_' : ''}${p.kind ?? 'prayer'}`;

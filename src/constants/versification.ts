@@ -100,3 +100,49 @@ export function adjustFocus(code: string, focus: BibleFocus): BibleFocus {
     default:   return focus;
   }
 }
+
+export interface VerseCoord {
+  chapter: number;
+  verse: number;
+}
+
+/** Map a single canonical (KJV) `(chapter, verse)` to the storage numbering of `code`. */
+export function fromCanonicalVerse(code: string, bookSlug: string, chapter: number, verse: number): VerseCoord {
+  const adjusted = adjustFocus(code, { bookSlug, chapter, verseStart: verse, verseEnd: verse });
+  return { chapter: adjusted.chapter, verse: adjusted.verseStart };
+}
+
+/**
+ * Inverse of `fromCanonicalVerse`: map a storage `(chapter, verse)` in `code`
+ * back to canonical KJV numbering. Returns `null` for Luther/LSG Psalm
+ * superscription verses (v1 or v1-2) that have no numbered KJV verse.
+ */
+export function toCanonicalVerse(code: string, bookSlug: string, chapter: number, verse: number): VerseCoord | null {
+  if (code === 'de') {
+    if (bookSlug === 'psalms') {
+      const offset = LUTH_PLUS_2.has(chapter) ? 2 : LUTH_PLUS_1.has(chapter) ? 1 : 0;
+      if (offset > 0) {
+        const canonical = verse - offset;
+        return canonical >= 1 ? { chapter, verse: canonical } : null;
+      }
+      return { chapter, verse };
+    }
+    if (bookSlug === 'joel') {
+      if (chapter === 3) return { chapter: 2, verse: verse + 27 };
+      if (chapter === 4) return { chapter: 3, verse };
+      return { chapter, verse };
+    }
+    if (bookSlug === 'malachi' && chapter === 3 && verse >= 19) {
+      return { chapter: 4, verse: verse - 18 };
+    }
+    return { chapter, verse };
+  }
+  if (code === 'fr' && bookSlug === 'psalms') {
+    const offset = LSG_PLUS_2.has(chapter) ? 2 : LSG_PLUS_1.has(chapter) ? 1 : 0;
+    if (offset > 0) {
+      const canonical = verse - offset;
+      return canonical >= 1 ? { chapter, verse: canonical } : null;
+    }
+  }
+  return { chapter, verse };
+}

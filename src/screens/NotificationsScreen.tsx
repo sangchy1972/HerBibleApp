@@ -1,10 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking, AppState, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import * as Notifications from 'expo-notifications';
-import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { ROSE, ROSE_WASH, TXT, TXTSUB, P, FONTS, BTN_RADIUS, INK_06 } from '../constants/theme';
 import { useNotifications, formatHHMM, type NotifKey } from '../state/NotificationsContext';
+import {
+  getInteractiveSlotMode, hydrateInteractiveSlotMode, setInteractiveSlotMode, subscribeInteractiveSlotMode,
+} from '../state/interactiveSlotPrefs';
 import TimePickerSheet from '../components/TimePickerSheet';
 import WideSwitch from '../components/WideSwitch';
 import { useT } from '../i18n/useT';
@@ -41,6 +44,8 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
   // Whole hours since a reminder last reached the phone, only once that is
   // long enough to mean the phone is blocking us (state/notifDelivery).
   const [staleHours, setStaleHours] = useState<number | null>(null);
+  const interactiveMode = useSyncExternalStore(subscribeInteractiveSlotMode, getInteractiveSlotMode);
+  useEffect(() => { void hydrateInteractiveSlotMode(); }, []);
   const t = useT();
 
   const refreshPermission = useCallback(() => {
@@ -249,6 +254,38 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
           );
         })}
 
+        {/* Interactive prompt preference (v1.8.0 A2): switches BOTH the daily
+            interactive notification and the Android launcher overlay card
+            between Scripture Memory (default) and Bible Quiz. */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>{t('notif.interactive.title')}</Text>
+          </View>
+          <View style={[styles.sectionBody, styles.interactiveBody]}>
+            <Text style={styles.interactiveDesc}>{t('notif.interactive.desc')}</Text>
+            <View style={styles.modeRow}>
+              {([
+                { id: 'memory' as const, label: t('notif.interactive.memory') },
+                { id: 'quiz' as const,   label: t('notif.interactive.quiz') },
+              ]).map(opt => {
+                const active = interactiveMode === opt.id;
+                return (
+                  <TouchableOpacity
+                    key={opt.id}
+                    activeOpacity={0.85}
+                    onPress={() => setInteractiveSlotMode(opt.id)}
+                    style={[styles.modePill, active && styles.modePillActive]}
+                  >
+                    <Text style={[styles.modePillText, active && styles.modePillTextActive]} numberOfLines={1}>
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+
         {/* Other notifications — always-on extras (daily devotionals + win-back),
             shown read-only on the next screen. */}
         <TouchableOpacity
@@ -355,4 +392,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF', paddingHorizontal: P, paddingVertical: 18, marginTop: 6,
   },
   otherEntryLabel: { ...LORA_BOLD, fontSize: 17, color: TXT },
+  interactiveBody: { paddingHorizontal: P, paddingVertical: 14, gap: 12 },
+  interactiveDesc: { fontSize: 13.5, fontFamily: FONTS.lato, color: TXTSUB, lineHeight: 20 },
+  modeRow: { flexDirection: 'row', gap: 10 },
+  modePill: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: BTN_RADIUS,
+    backgroundColor: INK_06,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  modePillActive: { backgroundColor: ROSE_WASH, borderColor: ROSE },
+  modePillText: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXTSUB },
+  modePillTextActive: { color: ROSE },
 });

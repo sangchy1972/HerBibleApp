@@ -30,6 +30,7 @@ export type AdPlacement =
   | 'gospel_end'
   | 'plan_end'
   | 'quiz_retry'
+  | 'memory_end'  // Leaving Scripture Memory after completing all 3 steps (respects global 60s floor)
   | 'mood_verse'  // Continue on the mood check-in's verse card, 400 ms after the tap
   | 'false_friend' // Next word / Finish deck after a False Friends card is completed (not on a review flip)
   | 'topic_page'   // a forward step inside Topics: list → topic, topic → question, topic → related topic

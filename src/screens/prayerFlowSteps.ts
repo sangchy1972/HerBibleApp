@@ -34,3 +34,17 @@ export function nextStep(step: number): number | null {
   if (step === STEP_REFLECTION) return STEP_PRAYER;
   return null;
 }
+
+/**
+ * Strip falsy slots before passing children to react-native-pager-view.
+ *
+ * PagerView's childrenWithOverriddenStyle runs `React.Children.map(children, child =>
+ * React.cloneElement(child, { style: [child.props.style, ...] }))`. In React 19,
+ * `Children.map` still invokes its callback with `null` for `{cond && <View />}`
+ * when `cond` is false, crashing synchronously with
+ * `TypeError: Cannot read properties of null (reading 'props')` on holiday/batch-1
+ * verses that have no `contextNote`.
+ */
+export function compactPagerPages<T>(pages: ReadonlyArray<T | false | null | undefined>): T[] {
+  return pages.filter((p): p is T => Boolean(p));
+}

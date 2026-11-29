@@ -12,6 +12,10 @@ import {
   getOverlayCardsEnabled, hydrateOverlayCardsEnabled, subscribeOverlayCardsEnabled,
   isOverlayCardsHydrated,
 } from '../state/overlayCardsPrefs';
+import {
+  getInteractiveSlotMode, hydrateInteractiveSlotMode, subscribeInteractiveSlotMode,
+} from '../state/interactiveSlotPrefs';
+import { buildOverlayMemoryCard } from '../services/scriptureMemory';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import {
@@ -50,7 +54,11 @@ export default function OverlayCardsSync() {
   // The Profile sheet's master switch. Flipping OFF must tear the alarms down,
   // not just stop refreshing content.
   const enabled = useSyncExternalStore(subscribeOverlayCardsEnabled, getOverlayCardsEnabled);
-  useEffect(() => { void hydrateOverlayCardsEnabled(); }, []);
+  const interactiveMode = useSyncExternalStore(subscribeInteractiveSlotMode, getInteractiveSlotMode);
+  useEffect(() => {
+    void hydrateOverlayCardsEnabled();
+    void hydrateInteractiveSlotMode();
+  }, []);
 
   useEffect(() => {
     if (!overlayCardsSupported()) return;
@@ -139,21 +147,53 @@ export default function OverlayCardsSync() {
       });
     }
 
-    // Quiz card — roams the WHOLE day now (owner 2026-08-21), capped at two
-    // successful shows natively; no alarm anchor, the rotation carries it.
-    // The teaser question is the first of the set she would land in next —
-    // resolved by QuizContext exactly the way the home card resolves it.
-    const q = quiz.ready && quiz.bank ? quiz.questions[0] : undefined;
-    if (q) {
-      cards.push({
-        slot: 'quiz',
-        hour: 12, minute: 0,   // nominal — no alarm is armed for this slot
-        kind: 'quiz',
-        deepLink: 'herbible://quiz?src=overlay',
-        badge: t('overlayCards.quizBadge'),
-        question: q.question,
-        options: [...q.options],
-      });
+    // Roaming interactive card (v1.8.0 A2): defaults to Scripture Memory
+    // (1-blank interactive cloze preview → herbible://memory?src=overlay),
+    // switchable back to Bible Quiz in Notifications or Overlay Cards settings.
+    // Strictly content-only — zero ads or paywall promos in overlay windows.
+    if (interactiveMode === 'memory') {
+      const memVerse = m ?? ev;
+      if (memVerse && memVerse.modernText.trim()) {
+        const clozeCard = buildOverlayMemoryCard(
+          memVerse.modernText,
+          memVerse.reference.full_reference,
+          `overlay:${todayDay}`,
+        );
+        if (clozeCard) {
+          cards.push({
+            slot: 'quiz',
+            hour: 12, minute: 0,   // nominal — no alarm is armed for this slot
+            kind: 'quiz',
+            deepLink: 'herbible://memory?src=overlay',
+            badge: t('overlayCards.memoryBadge'),
+            question: clozeCard.question,
+            options: clozeCard.options,
+          });
+        } else {
+          cards.push({
+            slot: 'quiz',
+            hour: 12, minute: 0,
+            kind: 'plan',
+            deepLink: 'herbible://memory?src=overlay',
+            badge: t('overlayCards.memoryBadge'),
+            question: `${memVerse.reference.full_reference} — ${memVerse.modernText}`,
+            ctaLabel: t('memory.home.start'),
+          });
+        }
+      }
+    } else {
+      const q = quiz.ready && quiz.bank ? quiz.questions[0] : undefined;
+      if (q) {
+        cards.push({
+          slot: 'quiz',
+          hour: 12, minute: 0,   // nominal — no alarm is armed for this slot
+          kind: 'quiz',
+          deepLink: 'herbible://quiz?src=overlay',
+          badge: t('overlayCards.quizBadge'),
+          question: q.question,
+          options: [...q.options],
+        });
+      }
     }
 
     // Plan card — "Continue with Your Bible Plan" over the most recently
@@ -209,7 +249,7 @@ export default function OverlayCardsSync() {
       body: t('overlayCards.svcBody'),
     }, state);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getVerse, todayDay, imageFor, loaded, quiz.ready, quiz.bank, quiz.questions, settings, t, fgTick, enabled, hydrated, mDone, eDone, planRecords, planSummaries, getSummary]);
+  }, [getVerse, todayDay, imageFor, loaded, quiz.ready, quiz.bank, quiz.questions, settings, t, fgTick, enabled, hydrated, interactiveMode, mDone, eDone, planRecords, planSummaries, getSummary]);
 
   // ── Boot greeting (owner 2026-09-23) ────────────────────────────────────────
   // Today's two verses + art paths, mirrored for the native boot / update

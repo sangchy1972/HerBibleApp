@@ -14,50 +14,68 @@ interface ReaderThemeContextValue {
   themeId: ReaderThemeId;
   palette: ReaderThemePalette;
   setThemeId: (id: ReaderThemeId) => void;
+  /** Words of Jesus in Red (free reader toggle, synced across Aa sheet & Settings). */
+  redLetter: boolean;
+  setRedLetter: (enabled: boolean) => void;
 }
 
 const ReaderThemeContext = createContext<ReaderThemeContextValue>({
   themeId: 'default',
   palette: readerThemePalette('default'),
   setThemeId: () => {},
+  redLetter: true,
+  setRedLetter: () => {},
 });
+
+function mergeReaderSetting(patch: Record<string, unknown>): void {
+  AsyncStorage.getItem(READER_SETTINGS_KEY)
+    .then(raw => {
+      let base: Record<string, unknown> = {};
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) base = parsed;
+        } catch { /* start fresh */ }
+      }
+      return AsyncStorage.setItem(READER_SETTINGS_KEY, JSON.stringify({ ...base, ...patch }));
+    })
+    .catch(() => {});
+}
 
 export function ReaderThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeId, setThemeIdState] = useState<ReaderThemeId>('default');
+  const [redLetter, setRedLetterState] = useState<boolean>(true);
 
   useEffect(() => {
     let alive = true;
     AsyncStorage.getItem(READER_SETTINGS_KEY).then(raw => {
       if (!alive || !raw) return;
       try {
-        const parsed = JSON.parse(raw) as { theme?: unknown };
+        const parsed = JSON.parse(raw) as { theme?: unknown; redLetter?: unknown };
         if (isReaderThemeId(parsed?.theme)) setThemeIdState(parsed.theme);
-      } catch { /* keep default */ }
+        if (typeof parsed?.redLetter === 'boolean') setRedLetterState(parsed.redLetter);
+      } catch { /* keep defaults */ }
     }).catch(() => {});
     return () => { alive = false; };
   }, []);
 
   const setThemeId = useCallback((next: ReaderThemeId) => {
     setThemeIdState(next);
-    AsyncStorage.getItem(READER_SETTINGS_KEY)
-      .then(raw => {
-        let base: Record<string, unknown> = {};
-        if (raw) {
-          try {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) base = parsed;
-          } catch { /* start fresh */ }
-        }
-        return AsyncStorage.setItem(READER_SETTINGS_KEY, JSON.stringify({ ...base, theme: next }));
-      })
-      .catch(() => {});
+    mergeReaderSetting({ theme: next });
+  }, []);
+
+  const setRedLetter = useCallback((next: boolean) => {
+    setRedLetterState(next);
+    mergeReaderSetting({ redLetter: next });
   }, []);
 
   const value = useMemo<ReaderThemeContextValue>(() => ({
     themeId,
     palette: readerThemePalette(themeId),
     setThemeId,
-  }), [themeId, setThemeId]);
+    redLetter,
+    setRedLetter,
+  }), [themeId, setThemeId, redLetter, setRedLetter]);
 
   return <ReaderThemeContext.Provider value={value}>{children}</ReaderThemeContext.Provider>;
 }

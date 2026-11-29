@@ -16,23 +16,27 @@ import type { TaggedSegment } from '../../constants/lexicon';
 // paints a nested span's background as a full-line-height block.
 export type TaggedWord = [string, string, string];
 
-export default function TaggedVerseText({ segs, onPress, onWordLongPress, highlightIndex }: {
+export default function TaggedVerseText({ segs, onPress, onWordLongPress, highlightIndex, redLetterColor }: {
   segs: TaggedSegment[];
   onPress: () => void;
   onWordLongPress: (word: TaggedWord) => void;
   highlightIndex?: number;
+  redLetterColor?: string;
 }) {
   return (
     <>
       {segs.map((s, i) => (typeof s === 'string'
-        ? s
+        ? (redLetterColor ? <Text key={i} style={{ color: redLetterColor }}>{s}</Text> : s)
         : (
           <Text
             key={i}
             onPress={onPress}
             onLongPress={() => onWordLongPress(s)}
             suppressHighlighting
-            style={i === highlightIndex ? styles.mark : undefined}
+            style={[
+              redLetterColor ? { color: redLetterColor } : undefined,
+              i === highlightIndex ? styles.mark : undefined,
+            ]}
           >
             {s[0]}
           </Text>

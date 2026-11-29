@@ -30,7 +30,7 @@ const APP_VERSION =
   Constants.expoConfig?.version ?? Constants.nativeAppVersion ?? '\u2014';
 
 import Logo from '../components/shared/Logo';
-import { ROSE, BTN_RADIUS, LAV, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { ROSE, ROSE_WASH, BTN_RADIUS, CARD_RADIUS, LAV, TXT, TXTSUB, P, FONTS, INK_06 } from '../constants/theme';
 import { getHighlightColor } from '../constants/highlightColors';
 import { useUILanguage, type UILanguageCode } from '../state/UILanguageContext';
 import { localeFor } from '../i18n/locale';
@@ -55,6 +55,8 @@ import NoteDetailSheet from '../components/NoteDetailSheet';
 import SavedToast, { useToast } from '../components/shared/SavedToast';
 import WidgetPreview from '../components/WidgetPreview';
 import { useDailyVerses } from '../state/DailyVersesContext';
+import { useReadChapters, TOTAL_BIBLE_CHAPTERS } from '../state/ReadChaptersContext';
+import { useScriptureMemory } from '../state/ScriptureMemoryContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { useSheetPan, SheetBackdrop } from '../components/shared/sheetPan';
 import { NotesTile } from '../components/ProfileTiles';
@@ -324,6 +326,8 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
   const { notes, removeNote } = useNotes();
   const { totalCheckIns } = useMoodCheckIn();
   const { earned, earnedCount } = useAchievements();
+  const { chaptersRead, percent: bibleReadPercent } = useReadChapters();
+  const { masteredCount: memoryMasteredCount, streak: memoryStreak } = useScriptureMemory();
   // Second prefetch channel: warm the badge-art cache on the first Profile
   // visit too (the badge wall lives here). Idempotent with the home-screen one.
   const { prefetchAll: prefetchBadges } = useBadges();
@@ -708,6 +712,32 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
       </View>
       </TabSection>
 
+      {/* 66-Book Bible Reading Map + Scripture Memory quick entries (v1.8.0) */}
+      <TabSection delay={60}>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('BibleReadingMap')}
+          activeOpacity={0.85}
+          style={styles.readingMapCard}
+        >
+          <View style={styles.readingMapIcon}>
+            <Feather name="map" size={18} color={ROSE} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={styles.readingMapTop}>
+              <Text style={styles.readingMapTitle} numberOfLines={1}>{t('readingMap.title')}</Text>
+              <Text style={styles.readingMapPct}>{bibleReadPercent}%</Text>
+            </View>
+            <View style={styles.readingMapTrack}>
+              <View style={[styles.readingMapFill, { width: `${bibleReadPercent}%` }]} />
+            </View>
+            <Text style={styles.readingMapSub} numberOfLines={1}>
+              {t('readingMap.chaptersProgress', { read: chaptersRead, total: TOTAL_BIBLE_CHAPTERS })}
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={TXTSUB} />
+        </TouchableOpacity>
+      </TabSection>
+
       {/* Faith Achievement — preview up to 4 most-recent badges + a CTA into
           the full gallery. Hidden until the user has earned at least one. */}
       {earnedCount > 0 && (
@@ -783,10 +813,14 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
       <TabSection delay={140}>
       <Text style={[styles.sectionTitle, { marginTop: 28, marginBottom: 14 }]}>{t('profile.section.quiz')}</Text>
       <View style={styles.notesRow}>
+        <NotesTile label={t('memory.profile.tile', { n: memoryMasteredCount })} icon="bookmark" onPress={() => navigation.navigate('ScriptureMemory', { source: 'today' })} />
         <NotesTile label={t('profile.quiz.tile.progress')} icon="bar-chart-2" onPress={() => navigation.navigate('QuizProgress')} />
         <NotesTile label={t('profile.quiz.tile.cards')}    icon="layers"      onPress={() => navigation.navigate('CardCollection')} />
         <NotesTile label={t('profile.quiz.tile.puzzle')}   icon="image"       onPress={() => navigation.navigate('PuzzleCollection')} />
       </View>
+      {memoryStreak > 0 && (
+        <Text style={styles.memoryStreakSub}>{t('memory.profile.streakSub', { n: memoryStreak, mastered: memoryMasteredCount })}</Text>
+      )}
       </TabSection>
 
       {/* Widget section — ANDROID ONLY. iOS provides no API to programmatically
@@ -1624,6 +1658,43 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     opacity: 0.7,
   },
+  readingMapCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS,
+    padding: 14,
+    marginTop: 14,
+    borderWidth: 1,
+    borderColor: INK_06,
+  },
+  readingMapIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: ROSE_WASH,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  readingMapTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  readingMapTitle: { fontSize: 15, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
+  readingMapPct: { fontSize: 14, fontFamily: FONTS.latoBold, fontWeight: '700', color: ROSE },
+  readingMapTrack: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: INK_06,
+    overflow: 'hidden',
+    marginBottom: 5,
+  },
+  readingMapFill: { height: '100%', borderRadius: 3, backgroundColor: ROSE },
+  readingMapSub: { fontSize: 12.5, fontFamily: FONTS.lato, color: TXTSUB },
+  memoryStreakSub: { fontSize: 12.5, fontFamily: FONTS.lato, color: TXTSUB, marginTop: 8 },
 
   // Language-switch confirm dialog — branded, centered card (replaces the OS Alert).
 });

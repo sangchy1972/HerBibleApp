@@ -50,6 +50,7 @@ import { dailyCount, type VerseSlot } from '../state/verseCommentsFeed';
 import { hydrateCommentLikes } from '../state/verseCommentLikes';
 import MyReadingPlansCard from '../components/MyReadingPlansCard';
 import QuizChallengeCard from '../components/home/QuizChallengeCard';
+import ScriptureMemoryCard from '../components/home/ScriptureMemoryCard';
 import RatePromptHost from '../components/RatePromptHost';
 import StreakGuideTrigger from '../components/StreakGuideTrigger';
 import PlanGuideTrigger from '../components/PlanGuideTrigger';
@@ -1331,6 +1332,19 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
           onSeeAll={() => navTap('touchpoints_all', () => navigation.navigate('Topics'))}
         />
       </View>
+      </TabSection>
+
+      {/* Scripture Memory — 3-step ~1-min verse memorization card (v1.8.0 A2).
+          Sits right above Quiz Challenge so both interactive habits stay easy to
+          discover on Home. */}
+      <TabSection delay={67}>
+        <ScriptureMemoryCard
+          verseRef={dailyVerse
+            ? localizeReference(translation.code, displayRefFor(dailyVerse, translation.code))
+            : ''}
+          verseText={dailyVerse?.modernText || ''}
+          onPress={() => navigation.navigate('ScriptureMemory', { source: 'today' })}
+        />
       </TabSection>
 
       {/* Quiz Challenge — directly below My Reading Plans (per user). Renders

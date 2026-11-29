@@ -19,7 +19,9 @@ export type TabParamList = {
   // `bedtime` (owner 2026-09-24): arrived from the "A Psalm before sleep"
   // card — the reader dims to the dark theme for this visit and, where the
   // edition has narration, starts it with a 15-minute sleep timer.
-  bible: { focus?: BibleFocus; bedtime?: boolean } | undefined;
+  // `jump` (v1.8.0): one-shot chapter jump (e.g. from 66-Book Bible Reading Map)
+  // that lands cleanly on a chapter without dimming verses like `focus`.
+  bible: { focus?: BibleFocus; bedtime?: boolean; jump?: { bookSlug: string; chapter: number } } | undefined;
   // `reset` is a one-shot directive (a timestamp from the caller). When
   // present, PlanScreen forces tab → 'current', scrolls the page to the
   // top, and replays its fade-in. Used by the Profile "My Plan" tile so
@@ -94,6 +96,10 @@ export type RootStackParamList = {
   /** `entry` is the card_view discriminator (addendum §A5): how she got here. */
   FalseFriendsCard: { id: string; entry?: 'sequence' | 'index' | 'cross_link' | 'related' };
   FalseFriendsDone: { deck?: 'kjv-false-friends' | 'kjv-false-friends-2' } | undefined;
+  /** 66-book Bible Reading Map (v1.8.0 A1.3). */
+  BibleReadingMap: undefined;
+  /** 3-step Scripture Memory practice (v1.8.0 A2). */
+  ScriptureMemory: { ref?: string; text?: string; source?: 'today' | 'saved' | 'bank' | 'overlay' | 'notif' } | undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

@@ -33,6 +33,8 @@ import StoryArchiveScreen from '../screens/StoryArchiveScreen';
 import FalseFriendsIndexScreen from '../screens/FalseFriendsIndexScreen';
 import FalseFriendsCardScreen from '../screens/FalseFriendsCardScreen';
 import FalseFriendsDoneScreen from '../screens/FalseFriendsDoneScreen';
+import BibleReadingMapScreen from '../screens/BibleReadingMapScreen';
+import ScriptureMemoryScreen from '../screens/ScriptureMemoryScreen';
 import FeaturedPlanDetail from '../screens/FeaturedPlanDetail';
 import PlanCategoryScreen from '../screens/PlanCategoryScreen';
 import PlanDayWalk from '../screens/PlanDayWalk';
@@ -256,6 +258,16 @@ export default function RootNavigator() {
         name="PlanDayDone"
         component={PlanDayDone}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 280 }}
+      />
+      <Stack.Screen
+        name="BibleReadingMap"
+        component={BibleReadingMapScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="ScriptureMemory"
+        component={ScriptureMemoryScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 300 }}
       />
     </Stack.Navigator>
   );

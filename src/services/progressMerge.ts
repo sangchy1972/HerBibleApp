@@ -15,6 +15,7 @@ export type Snapshot = Record<string, string>;
 import { mergeEmailProfile, type EmailProfile } from './emailProfile';
 import { mergeFalseFriendsProgress } from './falseFriends';
 import type { FalseFriendsProgress } from '../constants/falseFriends';
+import { mergeMemoryProgress, type MemoryProgressV1 } from './scriptureMemory';
 
 type Merger = (local: string | undefined, remote: string | undefined) => string | undefined;
 
@@ -335,6 +336,9 @@ export const MERGERS: Record<string, Merger> = {
   'falseFriends:progress:v1': jsonMerger<FalseFriendsProgress>((l, r) => mergeFalseFriendsProgress(l, r)),
   'falseFriends:deck-done:v1': sticky1,   // the deck's one plan record is already in plan-completion; the latch travels so a restored phone does not fire it again
   'falseFriends:deck-done:v1:kjv-false-friends-2': sticky1,
+  // Scripture Memory progress (v1.8.0 A2): union mastered verses + dates, max sessions.
+  'scriptureMemory:v1': jsonMerger<MemoryProgressV1>((l, r) => mergeMemoryProgress(l, r)),
+  'interactiveSlot:mode:v1': preferLocal,
   // Settings & onboarding (device's current choice wins; empty device restores)
   'onboarding:answers:v1': preferLocal,
   'onboarding:done:v1': sticky1,

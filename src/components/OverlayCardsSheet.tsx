@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSheetPan, SheetBackdrop } from './shared/sheetPan';
 import { useSheetSurface } from '../state/promptSurface';
-import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { ROSE, ROSE_WASH, TXT, TXTSUB, P, FONTS, BTN_RADIUS, INK_06 } from '../constants/theme';
 import WideSwitch from './WideSwitch';
 import {
   canDrawOverlays, openOverlaySettings,
@@ -15,6 +15,9 @@ import {
 import {
   getOverlayCardsEnabled, setOverlayCardsEnabled, subscribeOverlayCardsEnabled,
 } from '../state/overlayCardsPrefs';
+import {
+  getInteractiveSlotMode, hydrateInteractiveSlotMode, setInteractiveSlotMode, subscribeInteractiveSlotMode,
+} from '../state/interactiveSlotPrefs';
 import { useT } from '../i18n/useT';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -31,6 +34,8 @@ export default function OverlayCardsSheet({ onClose }: { onClose: () => void }) 
   // Register with the prompt-surface gate so a nudge can't ambush the sheet.
   useSheetSurface(true);
   const enabled = useSyncExternalStore(subscribeOverlayCardsEnabled, getOverlayCardsEnabled);
+  const interactiveMode = useSyncExternalStore(subscribeInteractiveSlotMode, getInteractiveSlotMode);
+  useEffect(() => { void hydrateInteractiveSlotMode(); }, []);
   const [granted, setGranted] = useState(() => canDrawOverlays());
   const [miuiOk, setMiuiOk] = useState<boolean | null>(() => (isMiuiDevice() ? miuiBackgroundPopupAllowed() : true));
   // Keep-alive (owner 2026-09-16): the unlock listener is a foreground service
@@ -76,6 +81,29 @@ export default function OverlayCardsSheet({ onClose }: { onClose: () => void }) 
           <View style={[styles.stepRow, styles.stepBorder]}>
             <Text style={styles.stepLabel}>{t('overlayCards.master')}</Text>
             <WideSwitch value={enabled} onValueChange={setOverlayCardsEnabled} />
+          </View>
+          <View style={[styles.modeWrap, styles.stepBorder]}>
+            <Text style={styles.modeTitle}>{t('notif.interactive.title')}</Text>
+            <View style={styles.modeRow}>
+              {([
+                { id: 'memory' as const, label: t('notif.interactive.memory') },
+                { id: 'quiz' as const,   label: t('notif.interactive.quiz') },
+              ]).map(opt => {
+                const active = interactiveMode === opt.id;
+                return (
+                  <TouchableOpacity
+                    key={opt.id}
+                    activeOpacity={0.85}
+                    onPress={() => setInteractiveSlotMode(opt.id)}
+                    style={[styles.modePill, active && styles.modePillActive]}
+                  >
+                    <Text style={[styles.modePillText, active && styles.modePillTextActive]} numberOfLines={1}>
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
           {stepRow(t('overlayCards.stepSaw'), granted, () => { openOverlaySettings(); }, false)}
           {/* miuiOk === null (unknowable) deliberately renders as not-done: the
@@ -133,4 +161,20 @@ const styles = StyleSheet.create({
   },
   stepLabel: { flex: 1, fontSize: 15.5, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.3 },
   stepState: { fontSize: 14, color: TXTSUB, fontWeight: '600' },
+  modeWrap: { paddingVertical: 14, gap: 10 },
+  modeTitle: { fontSize: 14.5, color: TXT, fontFamily: FONTS.latoBold, fontWeight: '700' },
+  modeRow: { flexDirection: 'row', gap: 10 },
+  modePill: {
+    flex: 1,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    borderRadius: BTN_RADIUS,
+    backgroundColor: INK_06,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  modePillActive: { backgroundColor: ROSE_WASH, borderColor: ROSE },
+  modePillText: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXTSUB },
+  modePillTextActive: { color: ROSE },
 });

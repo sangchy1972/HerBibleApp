@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Alert, AppState, Linking, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
@@ -10,6 +10,10 @@ import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 import { NOTIF_IDS, SLOTS, pickDailyVariant, type NotifKey } from './reminderContent';
 import { syncNotifeeReminders, syncNotifeeExtras, syncHourlyVerseBanner, clearDeliveredBanners, whenNotifeeIdle } from './notifeeReminders';
 import { clearDelivered } from './notifDelivery';
+import {
+  getInteractiveSlotMode, hydrateInteractiveSlotMode, subscribeInteractiveSlotMode,
+  type InteractiveSlotMode,
+} from './interactiveSlotPrefs';
 
 // ─── Public types ─────────────────────────────────────────────────────────
 
@@ -237,6 +241,10 @@ export const OTHER_NOTIFICATIONS: OtherNotifInfo[] = [
 const WINBACK_ID_PREFIX = 'her-bible.notif.winback.';
 const WINBACK_DAYS = [1, 2, 3, 5, 7, 10, 14, 21, 30] as const;
 const WINBACK_HOUR = 10;
+// Daily interactive prompt slot (v1.8.0 A2): defaults to Scripture Memory,
+// switchable to Bible Quiz in Notifications or Overlay Cards settings.
+const INTERACTIVE_NOTIF_ID = 'her-bible.notif.interactive';
+const INTERACTIVE_HOUR = 15;
 
 // Day-of-year rotation with a per-key salt (mirrors pickDailyVariant).
 function pickVariant(saltKey: string, count: number): number {
@@ -291,10 +299,15 @@ function nextFreeSlot(hour: number, minute: number, taken: Set<number>): { hour:
 // stable identifiers replace, never stack.
 const cancelAllExtras = () => Promise.all([
   ...EXTRA_KEYS.map(k => Notifications.cancelScheduledNotificationAsync(EXTRA_IDS[k]).catch(() => {})),
+  Notifications.cancelScheduledNotificationAsync(INTERACTIVE_NOTIF_ID).catch(() => {}),
   ...WINBACK_DAYS.map(d => Notifications.cancelScheduledNotificationAsync(`${WINBACK_ID_PREFIX}${d}`).catch(() => {})),
 ]);
 
-async function syncExtraNotifications(settings: NotifMap, lang: UILanguageCode): Promise<void> {
+async function syncExtraNotifications(
+  settings: NotifMap,
+  lang: UILanguageCode,
+  interactiveMode: InteractiveSlotMode,
+): Promise<void> {
   // Check permission FIRST, before touching anything. A transient read failure
   // must NOT wipe an already-armed schedule (that would silently kill win-back
   // for the exact inactive users it targets). On throw → leave things as-is.
@@ -310,10 +323,34 @@ async function syncExtraNotifications(settings: NotifMap, lang: UILanguageCode):
   // are now Notifee BIG PICTURES (see notifeeReminders.syncNotifeeExtras). We
   // STILL cancel their legacy expo ids in cancelAllExtras() above so an upgraded
   // install's old plain-text schedules are torn down and can't double-fire next
-  // to the new big-picture versions. Expo now owns ONLY the win-back series here.
+  // to the new big-picture versions. Expo owns the interactive prompt + win-back here.
   const taken = new Set<number>();
   for (const s of SLOTS) if (settings[s].enabled) taken.add(settings[s].hour * 60 + settings[s].minute);
   const wb = nextFreeSlot(WINBACK_HOUR, 0, taken);
+  const interactiveTime = nextFreeSlot(INTERACTIVE_HOUR, 0, taken);
+
+  await Notifications.scheduleNotificationAsync({
+    identifier: INTERACTIVE_NOTIF_ID,
+    content: {
+      title: lookupString(
+        interactiveMode === 'memory' ? 'notif.push.memory.title' : 'notif.push.quiz.title',
+        lang,
+      ),
+      body: lookupString(
+        interactiveMode === 'memory' ? 'notif.push.memory.body' : 'notif.push.quiz.body',
+        lang,
+      ),
+      sound: 'default',
+      categoryIdentifier: ACTION_CATEGORY,
+      data: { slot: interactiveMode },
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DAILY,
+      hour: interactiveTime.hour,
+      minute: interactiveTime.minute,
+      ...(Platform.OS === 'android' ? { channelId: ANDROID_CHANNEL } : {}),
+    },
+  }).catch(() => {});
 
   const now = Date.now();
   await Promise.all(WINBACK_DAYS.map(d => {
@@ -351,11 +388,16 @@ async function syncExtraNotifications(settings: NotifMap, lang: UILanguageCode):
 // skipped within the window is a no-op because nothing has changed.
 let extraSyncChain: Promise<void> = Promise.resolve();
 let lastExtraSyncAt = 0;
-function requestExtraSync(settings: NotifMap, lang: UILanguageCode, debounceMs = 0): Promise<void> {
+function requestExtraSync(
+  settings: NotifMap,
+  lang: UILanguageCode,
+  interactiveMode: InteractiveSlotMode,
+  debounceMs = 0,
+): Promise<void> {
   const now = Date.now();
   if (debounceMs > 0 && now - lastExtraSyncAt < debounceMs) return extraSyncChain;
   lastExtraSyncAt = now;
-  extraSyncChain = extraSyncChain.then(() => syncExtraNotifications(settings, lang)).catch(() => {});
+  extraSyncChain = extraSyncChain.then(() => syncExtraNotifications(settings, lang, interactiveMode)).catch(() => {});
   return extraSyncChain;
 }
 
@@ -429,6 +471,8 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
   // change which is coincidence rather than intent.
   const [ready, setReady] = useState(false);
   const [permissionGranted, setPermissionGranted] = useState(false);
+  const interactiveMode = useSyncExternalStore(subscribeInteractiveSlotMode, getInteractiveSlotMode);
+  useEffect(() => { void hydrateInteractiveSlotMode(); }, []);
   const prayer = usePrayer();
   const todayYmd = useCurrentDayYmd();
 
@@ -521,8 +565,8 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     if (!ready) return;
     syncScheduledNotifications(settings, lang);
     syncRichReminders(settings, lang);  // rich Notifee morning/night reminders
-    requestExtraSync(settings, lang);   // always-on extras + win-back (serialized; gated on OS permission inside)
-  }, [ready, settings, lang]);
+    requestExtraSync(settings, lang, interactiveMode);   // interactive prompt + win-back (serialized; gated on OS permission inside)
+  }, [ready, settings, lang, interactiveMode]);
 
   // 5) Re-sync every time the app returns to the foreground. A DAILY trigger
   //    bakes ONE day's title/body at schedule time and then repeats THAT exact
@@ -540,7 +584,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
       // Always re-sync extras on resume — this re-bakes the day's variant AND
       // pushes the win-back series out, so an active user never receives one.
       // Debounced so rapid app-switching can't trigger a cancel/schedule storm.
-      requestExtraSync(settings, lang, 60_000);
+      requestExtraSync(settings, lang, interactiveMode, 60_000);
       if (SLOTS.some(s => settings[s].enabled)) syncScheduledNotifications(settings, lang);
       // Re-bake the rich Notifee reminders too so their daily-variant content
       // (baked once into the trigger) advances to the current day's copy. Called
@@ -554,7 +598,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
       clearDeliveredBanners();
     });
     return () => sub.remove();
-  }, [ready, settings, lang]);
+  }, [ready, settings, lang, interactiveMode]);
 
   // 6) (Removed) The leave-triggered "background re-engagement" nudge. Per user
   //    feedback it was unnecessary (and awkward — firing after they'd already

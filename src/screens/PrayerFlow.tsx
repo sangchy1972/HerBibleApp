@@ -66,7 +66,7 @@ const LOTTIE_PRAYER_HANDS = require('../../assets/lottie/prayer-hands.json');
 const LOTTIE_CONFETTI = require('../../assets/lottie/confetti.json');
 import { prepareVerseAudio, prepareHolidayVerseAudio, verseIdFor } from '../services/dailyVerseAudioService';
 import { DAILY_VERSE_AUDIO_LANG, resolveDailyVerseAudioLang, resolveHolidayVerseAudioLang, isDailyVerseAudioAvailable, isHolidayVerseAudioAvailable } from '../constants/dailyVerseAudioCdn';
-import { stepForPage, pageForStep, nextStep, STEP_VERSE, STEP_REFLECTION, STEP_PRAYER } from './prayerFlowSteps';
+import { stepForPage, pageForStep, nextStep, compactPagerPages, STEP_VERSE, STEP_REFLECTION, STEP_PRAYER } from './prayerFlowSteps';
 import { fetchStepTimings, type SentenceTiming } from '../services/verseHighlight';
 import HighlightedText from '../components/HighlightedText';
 import type { RootStackScreenProps } from '../navigation/types';
@@ -1507,197 +1507,204 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
           // Practice / Closing Prayer) scroll to their end and then reliably
           // swipe to the next page on every device (Xiaomi / Redmi / Samsung
           // included) — the structural fix for "can't scroll to the next page".
+          //
+          // CRITICAL: children MUST be compacted via compactPagerPages() — never
+          // pass `{hasCtxPage && <View />}` directly as a JSX child of PagerView.
+          // In React 19, react-native-pager-view's childrenWithOverriddenStyle
+          // passes `null` into cloneElement for boolean `false` children, throwing
+          // `Cannot read properties of null (reading 'props')` on every holiday
+          // verse (Thanksgiving, Advent, Christmas, etc.) that has no contextNote.
           ref={pagerRef}
           orientation="vertical"
           initialPage={0}
           onPageSelected={onPageSelected}
           style={StyleSheet.absoluteFillObject}
         >
-          <View key="verse" style={styles.pagerPageCenter}>
-            <Animated.View style={styles.pageContent}>
-              <Text style={styles.verseCaption}>{verseCaption}</Text>
-              {/* ⓘ opens the per-language background note (schema 3.2's
-                  context_note — owner 2026-08-30). Rendered only when the
-                  entry carries one, so batch-1 cache/holiday verses without
-                  it keep the plain reference line. */}
-              <View style={styles.pageRefRow}>
-                <Text style={[styles.pageRef, styles.pageRefInRow]}>{verseRef}</Text>
-              </View>
-              <NarratedBody
-                player={readPlayer}
-                text={verseText}
-                timings={timingFor(0)}
-                active={listenOn && listenStep === STEP_VERSE}
-                style={styles.pageVerse}
-                highlightStyle={spokenHl}
-              />
-              {/* Save / Notes / Share — mirrors the home verse-card affordances.
-                  Lives inside the verse page so it scrolls away with the next
-                  page (it shouldn't follow the user into Meditation / etc.). */}
-              <View style={styles.verseActions}>
-                <TouchableOpacity onPress={toggleVerseSaved} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
-                  <Ionicons name={verseIsSaved ? 'heart' : 'heart-outline'} size={26} color="#FFFFFF" />
-                  <Text style={styles.verseActionLabel}>{t(verseIsSaved ? 'prayerFlow.verse.saved' : 'prayerFlow.verse.save')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setShowVerseNote(true)} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
-                  <Feather name="edit-2" size={24} color="#FFFFFF" />
-                  <Text style={styles.verseActionLabel}>{t('prayerFlow.verse.notes')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setShowVerseShare(true)} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
-                  <Feather name="share-2" size={24} color="#FFFFFF" />
-                  <Text style={styles.verseActionLabel}>{t('prayerFlow.verse.share')}</Text>
-                </TouchableOpacity>
-              </View>
-            </Animated.View>
-            {/* "Create image" — the owner's bottom-right way into the card
-                studio (ShareVerseSheet: background grid, her own photo, save,
-                share; 2026-10-02). The page dots own the corner itself, so the
-                pill sits just left of their column, centred on their "1 / 4"
-                line (bottom 37 + 6, pill 36 tall → bottom 25). Its top is then
-                insets.bottom + 61: under pageContent's 115-pt bottom band even
-                with a 48-pt three-button nav bar, so the longest verse's
-                Save / Notes / Share row never lands on it. Inside the verse
-                page, so it pages away with the verse. */}
-            <TouchableOpacity
-              onPress={() => setShowVerseShare(true)}
-              style={[styles.makeImageBtn, { bottom: insets.bottom + 25, backgroundColor: morning ? ROSE : LAV }]}
-              activeOpacity={0.8}
-              hitSlop={6}
-              accessibilityRole="button"
-            >
-              <Feather name="image" size={17} color="#FFFFFF" />
-              <Text style={styles.makeImageLabel} numberOfLines={1}>{t('prayerFlow.verse.makeImage')}</Text>
-            </TouchableOpacity>
-          </View>
+          {compactPagerPages([
+            <View key="verse" style={styles.pagerPageCenter}>
+              <Animated.View style={styles.pageContent}>
+                <Text style={styles.verseCaption}>{verseCaption}</Text>
+                {/* ⓘ opens the per-language background note (schema 3.2's
+                    context_note — owner 2026-08-30). Rendered only when the
+                    entry carries one, so batch-1 cache/holiday verses without
+                    it keep the plain reference line. */}
+                <View style={styles.pageRefRow}>
+                  <Text style={[styles.pageRef, styles.pageRefInRow]}>{verseRef}</Text>
+                </View>
+                <NarratedBody
+                  player={readPlayer}
+                  text={verseText}
+                  timings={timingFor(0)}
+                  active={listenOn && listenStep === STEP_VERSE}
+                  style={styles.pageVerse}
+                  highlightStyle={spokenHl}
+                />
+                {/* Save / Notes / Share — mirrors the home verse-card affordances.
+                    Lives inside the verse page so it scrolls away with the next
+                    page (it shouldn't follow the user into Meditation / etc.). */}
+                <View style={styles.verseActions}>
+                  <TouchableOpacity onPress={toggleVerseSaved} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
+                    <Ionicons name={verseIsSaved ? 'heart' : 'heart-outline'} size={26} color="#FFFFFF" />
+                    <Text style={styles.verseActionLabel}>{t(verseIsSaved ? 'prayerFlow.verse.saved' : 'prayerFlow.verse.save')}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setShowVerseNote(true)} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
+                    <Feather name="edit-2" size={24} color="#FFFFFF" />
+                    <Text style={styles.verseActionLabel}>{t('prayerFlow.verse.notes')}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setShowVerseShare(true)} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
+                    <Feather name="share-2" size={24} color="#FFFFFF" />
+                    <Text style={styles.verseActionLabel}>{t('prayerFlow.verse.share')}</Text>
+                  </TouchableOpacity>
+                </View>
+              </Animated.View>
+              {/* "Create image" — the owner's bottom-right way into the card
+                  studio (ShareVerseSheet: background grid, her own photo, save,
+                  share; 2026-10-02). The page dots own the corner itself, so the
+                  pill sits just left of their column, centred on their "1 / 4"
+                  line (bottom 37 + 6, pill 36 tall → bottom 25). Its top is then
+                  insets.bottom + 61: under pageContent's 115-pt bottom band even
+                  with a 48-pt three-button nav bar, so the longest verse's
+                  Save / Notes / Share row never lands on it. Inside the verse
+                  page, so it pages away with the verse. */}
+              <TouchableOpacity
+                onPress={() => setShowVerseShare(true)}
+                style={[styles.makeImageBtn, { bottom: insets.bottom + 25, backgroundColor: morning ? ROSE : LAV }]}
+                activeOpacity={0.8}
+                hitSlop={6}
+                accessibilityRole="button"
+              >
+                <Feather name="image" size={17} color="#FFFFFF" />
+                <Text style={styles.makeImageLabel} numberOfLines={1}>{t('prayerFlow.verse.makeImage')}</Text>
+              </TouchableOpacity>
+            </View>,
 
-          {/* Context page — the verse's background note as its own reading
-              page (owner 2026-09-05; replaces the old ⓘ dialog + coach).
-              Conditional child: PagerView only carries it when the entry has
-              a note, so batch-1 cache / holiday days keep the 3-page flow.
-              No NarratedBody — this page has no narration step by design
-              (see the hasCtxPage invariant above). */}
-          {hasCtxPage && (
-            <View key="context" style={styles.pagerPage}>
+            // Context page — the verse's background note as its own reading
+            // page (owner 2026-09-05; replaces the old ⓘ dialog + coach).
+            // Omitted cleanly via compactPagerPages when the entry has no note
+            // (holiday / batch-1 cache days keep the 3-page flow).
+            hasCtxPage ? (
+              <View key="context" style={styles.pagerPage}>
+                <ScrollView
+                  ref={ctxScrollRef}
+                  showsVerticalScrollIndicator={false}
+                  nestedScrollEnabled
+                  overScrollMode="never"   // see meditation page — one-swipe page hand-off
+                  bounces={false}          // iOS counterpart — see meditation page
+                  {...deepPageScrollProps(1)}
+                  style={styles.pageScroll}
+                  contentContainerStyle={styles.pageScrollContent}
+                >
+                  <Animated.View style={[styles.pageContent, { paddingTop: insets.top + DEEP_PAGE_TOP }]}>
+                    <Text style={[styles.pageCaption, styles.deepPageCaption]}>{t('prayerFlow.ctxGuide.title')}</Text>
+                    <Text style={[styles.pageBody, styles.prayerBody]}>{dailyVerse?.contextNote}</Text>
+                  </Animated.View>
+                </ScrollView>
+              </View>
+            ) : null,
+
+            <View key="meditation" style={styles.pagerPage}>
+              {/* Inner ScrollView for long reflections. nestedScrollEnabled keeps
+                  Android scrolling this content first; PagerView natively hands the
+                  swipe off to the next page once it reaches the bottom edge. */}
               <ScrollView
-                ref={ctxScrollRef}
+                ref={meditationScrollRef}
+                showsVerticalScrollIndicator={false}
+                nestedScrollEnabled
+                // Android overscroll glow eats the boundary swipe, so the pager
+                // only advanced after the ScrollView finished its stretch/settle
+                // — that's the "needs 3 swipes to reach Today's Practice" bug.
+                // "never" hands the edge gesture straight to PagerView in ONE
+                // swipe (and lets short, non-scrolling pages advance instantly).
+                overScrollMode="never"
+                // iOS counterpart of overScrollMode="never": the rubber-band
+                // bounce at the content edge also swallows the hand-off swipe, so
+                // iOS needed multiple swipes too. bounces=false lets the edge
+                // gesture pass straight to PagerView in one swipe.
+                bounces={false}
+                // Drives the page hand-off from JS — see the EDGE HAND-OFF note.
+                {...deepPageScrollProps(medIdx)}
+                style={styles.pageScroll}
+                contentContainerStyle={styles.pageScrollContent}
+              >
+                <Animated.View style={[styles.pageContent, styles.meditationContent, { paddingTop: insets.top + DEEP_PAGE_TOP }]}>
+                  <Text style={[styles.pageCaption, styles.deepPageCaption]}>{meditationCaption}</Text>
+                  {/* Per-paragraph render preserves the 36px paragraph spacing
+                      (pageBody.marginBottom). Highlight stays correct because
+                      each paragraph's text only contains its OWN sentences, so
+                      buildSegments matches just those (others simply don't match
+                      and are skipped). */}
+                  {meditationParas.map((p, i) => (
+                    <NarratedBody
+                      key={i}
+                      player={readPlayer}
+                      text={p}
+                      timings={timingFor(1)}
+                      active={listenOn && listenStep === STEP_REFLECTION}
+                      // Reflection body matches the Closing Prayer body (Merriweather
+                      // 18.3 / lh 29.7) per user — same serif voice across the
+                      // Reflection / Practice / Prayer deep pages.
+                      style={[styles.pageBody, styles.prayerBody]}
+                      highlightStyle={spokenHl}
+                    />
+                  ))}
+                  {/* "Write a Reflection" closes the Reflection page now that the
+                      practice page is gone (owner 2026-09-24) — the writing
+                      feature itself stays exactly as it was (note sheet, saved
+                      as a 'reflection' journal entry). */}
+                  <TouchableOpacity
+                    style={styles.reflectBtn}
+                    onPress={openNoteSheet}
+                    activeOpacity={0.9}
+                  >
+                    <Feather name="edit-2" size={18} color={morning ? ROSE : LAV} />
+                    <Text style={[styles.reflectText, { color: morning ? ROSE : LAV }]}>{t('prayerFlow.writeReflection')}</Text>
+                  </TouchableOpacity>
+                </Animated.View>
+              </ScrollView>
+            </View>,
+
+            <View key="prayer" style={styles.pagerPage}>
+              <ScrollView
+                ref={prayerScrollRef}
                 showsVerticalScrollIndicator={false}
                 nestedScrollEnabled
                 overScrollMode="never"   // see meditation page — one-swipe page hand-off
                 bounces={false}          // iOS counterpart — see meditation page
-                {...deepPageScrollProps(1)}
+                {...deepPageScrollProps(prayIdx)}
                 style={styles.pageScroll}
                 contentContainerStyle={styles.pageScrollContent}
               >
-                <Animated.View style={[styles.pageContent, { paddingTop: insets.top + DEEP_PAGE_TOP }]}>
-                  <Text style={[styles.pageCaption, styles.deepPageCaption]}>{t('prayerFlow.ctxGuide.title')}</Text>
-                  <Text style={[styles.pageBody, styles.prayerBody]}>{dailyVerse?.contextNote}</Text>
-                </Animated.View>
-              </ScrollView>
-            </View>
-          )}
-
-          <View key="meditation" style={styles.pagerPage}>
-            {/* Inner ScrollView for long reflections. nestedScrollEnabled keeps
-                Android scrolling this content first; PagerView natively hands the
-                swipe off to the next page once it reaches the bottom edge. */}
-            <ScrollView
-              ref={meditationScrollRef}
-              showsVerticalScrollIndicator={false}
-              nestedScrollEnabled
-              // Android overscroll glow eats the boundary swipe, so the pager
-              // only advanced after the ScrollView finished its stretch/settle
-              // — that's the "needs 3 swipes to reach Today's Practice" bug.
-              // "never" hands the edge gesture straight to PagerView in ONE
-              // swipe (and lets short, non-scrolling pages advance instantly).
-              overScrollMode="never"
-              // iOS counterpart of overScrollMode="never": the rubber-band
-              // bounce at the content edge also swallows the hand-off swipe, so
-              // iOS needed multiple swipes too. bounces=false lets the edge
-              // gesture pass straight to PagerView in one swipe.
-              bounces={false}
-              // Drives the page hand-off from JS — see the EDGE HAND-OFF note.
-              {...deepPageScrollProps(medIdx)}
-              style={styles.pageScroll}
-              contentContainerStyle={styles.pageScrollContent}
-            >
-              <Animated.View style={[styles.pageContent, styles.meditationContent, { paddingTop: insets.top + DEEP_PAGE_TOP }]}>
-                <Text style={[styles.pageCaption, styles.deepPageCaption]}>{meditationCaption}</Text>
-                {/* Per-paragraph render preserves the 36px paragraph spacing
-                    (pageBody.marginBottom). Highlight stays correct because
-                    each paragraph's text only contains its OWN sentences, so
-                    buildSegments matches just those (others simply don't match
-                    and are skipped). */}
-                {meditationParas.map((p, i) => (
+                <Animated.View style={[styles.pageContent, { paddingTop: insets.top + DEEP_PAGE_TOP, paddingBottom: insets.bottom + 100 }]}>
+                  <Text style={[styles.pageCaption, styles.deepPageCaption, styles.prayerCaption]}>{prayerCaption}</Text>
                   <NarratedBody
-                    key={i}
                     player={readPlayer}
-                    text={p}
-                    timings={timingFor(1)}
-                    active={listenOn && listenStep === STEP_REFLECTION}
-                    // Reflection body matches the Closing Prayer body (Merriweather
-                    // 18.3 / lh 29.7) per user — same serif voice across the
-                    // Reflection / Practice / Prayer deep pages.
+                    text={prayerBody}
+                    timings={timingFor(3)}
+                    active={listenOn && listenStep === STEP_PRAYER}
                     style={[styles.pageBody, styles.prayerBody]}
                     highlightStyle={spokenHl}
                   />
-                ))}
-                {/* "Write a Reflection" closes the Reflection page now that the
-                    practice page is gone (owner 2026-09-24) — the writing
-                    feature itself stays exactly as it was (note sheet, saved
-                    as a 'reflection' journal entry). */}
-                <TouchableOpacity
-                  style={styles.reflectBtn}
-                  onPress={openNoteSheet}
-                  activeOpacity={0.9}
-                >
-                  <Feather name="edit-2" size={18} color={morning ? ROSE : LAV} />
-                  <Text style={[styles.reflectText, { color: morning ? ROSE : LAV }]}>{t('prayerFlow.writeReflection')}</Text>
-                </TouchableOpacity>
-              </Animated.View>
-            </ScrollView>
-          </View>
-
-          <View key="prayer" style={styles.pagerPage}>
-            <ScrollView
-              ref={prayerScrollRef}
-              showsVerticalScrollIndicator={false}
-              nestedScrollEnabled
-              overScrollMode="never"   // see meditation page — one-swipe page hand-off
-              bounces={false}          // iOS counterpart — see meditation page
-              {...deepPageScrollProps(prayIdx)}
-              style={styles.pageScroll}
-              contentContainerStyle={styles.pageScrollContent}
-            >
-              <Animated.View style={[styles.pageContent, { paddingTop: insets.top + DEEP_PAGE_TOP, paddingBottom: insets.bottom + 100 }]}>
-                <Text style={[styles.pageCaption, styles.deepPageCaption, styles.prayerCaption]}>{prayerCaption}</Text>
-                <NarratedBody
-                  player={readPlayer}
-                  text={prayerBody}
-                  timings={timingFor(3)}
-                  active={listenOn && listenStep === STEP_PRAYER}
-                  style={[styles.pageBody, styles.prayerBody]}
-                  highlightStyle={spokenHl}
-                />
-                {/* Amen sits at the END of the prayer content (per user): scroll
-                    through the prayer, then the button with 100 px of breathing
-                    room above (marginTop) and below (the page's paddingBottom). */}
-                {/* "Add my own prayer" (prayer journal, 2026-09-24): a text link
-                    with its own 24 dp of air above Amen so a reach for one never
-                    lands on the other; opens the compose sheet with NO verse
-                    pre-filled (this page's verse is the day's, not her promise).
-                    She stays on this page afterwards and taps Amen herself; the
-                    prayer_end interstitial after Amen is unchanged (owner). */}
-                <TouchableOpacity onPress={() => setShowPrayerCompose(true)} style={styles.addPrayerLink} hitSlop={8} activeOpacity={0.7} accessibilityRole="button">
-                  <Feather name="edit-3" size={15} color={morning ? ROSE : LAV} />
-                  <Text style={[styles.addPrayerText, { color: morning ? ROSE : LAV }]} maxFontSizeMultiplier={1.3}>{t('prayerFlow.addMyPrayer')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={handleAmen} style={[styles.amenBtn, styles.amenBtnAfterLink]} activeOpacity={0.9}>
-                  <Text style={[styles.amenText, { color: morning ? ROSE : LAV }]}>{t('prayerFlow.amen')}</Text>
-                </TouchableOpacity>
-                <Text style={styles.prayedCount}>{t('prayerFlow.prayedCount', { count: formatThousands(prayedTodayCount()) })}</Text>
-              </Animated.View>
-            </ScrollView>
-          </View>
+                  {/* Amen sits at the END of the prayer content (per user): scroll
+                      through the prayer, then the button with 100 px of breathing
+                      room above (marginTop) and below (the page's paddingBottom). */}
+                  {/* "Add my own prayer" (prayer journal, 2026-09-24): a text link
+                      with its own 24 dp of air above Amen so a reach for one never
+                      lands on the other; opens the compose sheet with NO verse
+                      pre-filled (this page's verse is the day's, not her promise).
+                      She stays on this page afterwards and taps Amen herself; the
+                      prayer_end interstitial after Amen is unchanged (owner). */}
+                  <TouchableOpacity onPress={() => setShowPrayerCompose(true)} style={styles.addPrayerLink} hitSlop={8} activeOpacity={0.7} accessibilityRole="button">
+                    <Feather name="edit-3" size={15} color={morning ? ROSE : LAV} />
+                    <Text style={[styles.addPrayerText, { color: morning ? ROSE : LAV }]} maxFontSizeMultiplier={1.3}>{t('prayerFlow.addMyPrayer')}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={handleAmen} style={[styles.amenBtn, styles.amenBtnAfterLink]} activeOpacity={0.9}>
+                    <Text style={[styles.amenText, { color: morning ? ROSE : LAV }]}>{t('prayerFlow.amen')}</Text>
+                  </TouchableOpacity>
+                  <Text style={styles.prayedCount}>{t('prayerFlow.prayedCount', { count: formatThousands(prayedTodayCount()) })}</Text>
+                </Animated.View>
+              </ScrollView>
+            </View>,
+          ])}
         </PagerView>
       )}
 

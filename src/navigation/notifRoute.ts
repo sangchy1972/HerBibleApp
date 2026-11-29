@@ -75,6 +75,8 @@ function deliveredYmd(data: NotifData | null | undefined, ctx: NotifRouteCtx): s
 export function routeForNotification(data: NotifData | null | undefined, ctx: NotifRouteCtx): DeepLinkDest | null {
   const slot = data?.slot;
   if (slot === 'plan') return { screen: 'Tabs' };
+  if (slot === 'memory') return { screen: 'ScriptureMemory', params: { source: 'notif' } };
+  if (slot === 'quiz') return { screen: 'Quiz' };
   if (slot === 'verse') {
     const kind = prayerKindAt(ctx.now);
     return ctx.isDone(ctx.todayYmd, kind) ? { screen: 'Tabs' } : { screen: 'PrayerFlow', params: { kind } };

@@ -214,6 +214,7 @@ export default function RemoveAdsScreen({ navigation }: RootStackScreenProps<'Re
 
         <View style={styles.featureRow}>
           <Feature label={t('paywall.feature.noAds')} />
+          <Feature label={t('paywall.feature.parallel')} />
           <Feature label={t('paywall.feature.future')} />
         </View>
 

@@ -74,6 +74,9 @@ const EXCLUDED = new Set([
   // every-3rd-navigation ad within seconds of the one the retry just fired, and
   // the global floor (constants/adPacing) would silently drop one of the two.
   'Quiz', 'QuizProgress', 'PuzzleCollection', 'CardCollection',
+  // Scripture Memory is a focused 3-step practice flow with its own natural
+  // `memory_end` interstitial on exit after completion (v1.8.0 A2).
+  'ScriptureMemory',
   // Her Story's reader fires its own plan_end ad on Complete (dev-guide §11d),
   // exactly like PlanDayDone; the False Friends card is a quiz-before-answer
   // flow that must not be interrupted on the way in (§11e, spec §3). Their

@@ -39,6 +39,8 @@ export function routeForPath(path: string | null, deps: RouteDeps): DeepLinkDest
   if (p === '' || p === 'home' || p === 'verse-of-day') return { screen: 'Tabs' };
   if (p === 'prayer') return { screen: 'PrayerFlow', params: { kind: deps.kindByTime() } };
   if (p === 'quiz') return { screen: 'Quiz' };
+  if (p === 'memory' || p === 'scripture-memory') return { screen: 'ScriptureMemory', params: { source: 'overlay' } };
+  if (p === 'reading-map' || p === 'bible-map') return { screen: 'BibleReadingMap' };
   if (p === 'badges') return { screen: 'Achievement' };
   if (p === 'plans' || p === 'plan') return { screen: 'Tabs', params: { screen: 'plan', params: { tab: 'explore' } } };
   if (p.startsWith('plan/')) {

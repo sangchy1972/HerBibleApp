@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, AppState } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, AppState, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
@@ -31,7 +31,7 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
   const insets = useSafeAreaInsets();
   const t = useT();
   const { current: currentTranslation } = useTranslation();
-  const { themeId, setThemeId } = useReaderTheme();
+  const { themeId, setThemeId, redLetter, setRedLetter, palette } = useReaderTheme();
 
   const [showLangSheet, setShowLangSheet] = useState(false);
   const [showOverlaySheet, setShowOverlaySheet] = useState(false);
@@ -101,7 +101,7 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
             <Feather name="chevron-right" size={18} color={TXTSUB} />
           </TouchableOpacity>
 
-          <View style={[styles.row, styles.themeRowWrap, overlayCardsSupported() && styles.rowBorder]}>
+          <View style={[styles.row, styles.themeRowWrap, styles.rowBorder]}>
             <View style={styles.themeHeader}>
               <View style={styles.rowIcon}>
                 <Feather name="moon" size={18} color={TXT} />
@@ -126,6 +126,22 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
                 );
               })}
             </View>
+          </View>
+
+          <View style={[styles.row, overlayCardsSupported() && styles.rowBorder]}>
+            <View style={styles.rowIcon}>
+              <Text style={[styles.redLetterGlyph, { color: palette.redLetter }]}>A</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowLabel}>{t('bibleReader.redLetter.title')}</Text>
+              <Text style={styles.rowSub} numberOfLines={1}>{t('bibleReader.redLetter.sub')}</Text>
+            </View>
+            <Switch
+              value={redLetter}
+              onValueChange={setRedLetter}
+              trackColor={{ false: INK_10, true: `${ROSE}66` }}
+              thumbColor={redLetter ? ROSE : '#FFFFFF'}
+            />
           </View>
 
           {/* Daily overlay cards — the permanent entry whose main job is
@@ -193,6 +209,8 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   rowLabel: { flex: 1, fontSize: 15.5, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.3 },
+  rowSub: { fontSize: 12, color: TXTSUB, fontFamily: FONTS.lato, marginTop: 2 },
+  redLetterGlyph: { fontSize: 17, fontFamily: FONTS.loraBold, fontWeight: '600' },
   rowValue: { fontSize: 14, color: TXTSUB, marginRight: 2, maxWidth: 120 },
   themeRowWrap: { flexDirection: 'column', alignItems: 'stretch', gap: 12 },
   themeHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },

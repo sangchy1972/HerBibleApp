@@ -13,6 +13,8 @@ export interface ReaderThemePalette {
   sub: string;
   dimTxt: string;
   border: string;
+  /** Words-of-Jesus ink, calibrated for >= 4.5:1 WCAG AA contrast on both bg and surface. */
+  redLetter: string;
   isDark: boolean;
 }
 
@@ -25,6 +27,7 @@ export const READER_THEMES: Record<ReaderThemeId, ReaderThemePalette> = {
     sub: TXTSUB,
     dimTxt: 'rgba(30,27,46,0.38)',
     border: INK_06,
+    redLetter: '#A81B34',
     isDark: false,
   },
   cream: {
@@ -35,6 +38,7 @@ export const READER_THEMES: Record<ReaderThemeId, ReaderThemePalette> = {
     sub: '#7A6A52',
     dimTxt: 'rgba(58,46,31,0.42)',
     border: 'rgba(58,46,31,0.10)',
+    redLetter: '#9E1A32',
     isDark: false,
   },
   rose: {
@@ -45,6 +49,7 @@ export const READER_THEMES: Record<ReaderThemeId, ReaderThemePalette> = {
     sub: '#876672',
     dimTxt: 'rgba(74,37,48,0.42)',
     border: 'rgba(74,37,48,0.09)',
+    redLetter: '#9A1730',
     isDark: false,
   },
   sage: {
@@ -55,6 +60,7 @@ export const READER_THEMES: Record<ReaderThemeId, ReaderThemePalette> = {
     sub: '#5C6B53',
     dimTxt: 'rgba(38,51,31,0.42)',
     border: 'rgba(38,51,31,0.09)',
+    redLetter: '#981830',
     isDark: false,
   },
   sky: {
@@ -65,6 +71,7 @@ export const READER_THEMES: Record<ReaderThemeId, ReaderThemePalette> = {
     sub: '#6B7B96',
     dimTxt: 'rgba(31,47,74,0.42)',
     border: 'rgba(31,47,74,0.09)',
+    redLetter: '#981830',
     isDark: false,
   },
   dark: {
@@ -75,6 +82,7 @@ export const READER_THEMES: Record<ReaderThemeId, ReaderThemePalette> = {
     sub: '#9C95A6',
     dimTxt: 'rgba(245,240,236,0.38)',
     border: 'rgba(255,255,255,0.08)',
+    redLetter: '#FF8FA0',
     isDark: true,
   },
 };

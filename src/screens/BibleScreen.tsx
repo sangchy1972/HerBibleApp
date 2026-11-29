@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, TextInput, Alert,
+  View, Text, ScrollView, TouchableOpacity, TextInput, Alert, Switch,
   StyleSheet, ActivityIndicator, AppState, useWindowDimensions, Platform, Modal, BackHandler,
   type NativeSyntheticEvent, type NativeScrollEvent,
 } from 'react-native';
@@ -18,18 +18,28 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { safeEntering } from '../utils/safeEntering';
-import { ROSE, BTN_RADIUS, LAV, TXT, TXTSUB, P, FONTS, SERIF_BODY, SCREEN_BG } from '../constants/theme';
+import { ROSE, ROSE_WASH, BTN_RADIUS, CARD_RADIUS, LAV, TXT, TXTSUB, P, FONTS, SERIF_BODY, SCREEN_BG, INK_06, INK_10 } from '../constants/theme';
 import { RECENT_SEARCHES } from '../constants/data';
 import { useTranslation, TRANSLATIONS } from '../state/TranslationsContext';
-import { audioCompanionEdition } from '../constants/editions';
+import { audioCompanionEdition, EDITIONS, editionById, type EditionId } from '../constants/editions';
 import { READER_THEMES, READER_THEME_OPTS, isReaderThemeId } from '../constants/readerThemes';
 import { useReaderTheme } from '../state/ReaderThemeContext';
+import { isRedLetterVerse, splitRedLetterSegments } from '../services/redLetter';
+import {
+  alignParallelVerses, parallelChapterKey, resolveParallelAccess, secondaryChaptersNeeded,
+} from '../services/parallelVerses';
+import {
+  defaultSecondaryEdition, editionShortLabel, loadParallelPrefs, saveParallelPrefs,
+  loadParallelPreviewChapter, saveParallelPreviewChapter,
+} from '../state/parallelPrefs';
+import { areAdsRemoved } from '../services/ads';
+import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
 import { useSavedVerses } from '../state/SavedVersesContext';
 import { useActivity } from '../state/ActivityContext';
 import { useHighlights } from '../state/HighlightsContext';
 import { useBookmarks } from '../state/BookmarksContext';
-import { useReadChapters } from '../state/ReadChaptersContext';
+import { useReadChapters, TOTAL_BIBLE_CHAPTERS } from '../state/ReadChaptersContext';
 import ShareVerseSheet from '../components/ShareVerseSheet';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import VerseNoteSheet from '../components/VerseNoteSheet';
@@ -109,12 +119,15 @@ const TOOLBAR_LABEL_KEY: Record<typeof TOOLBAR_ACTIONS[number]['label'], string>
   Explore: 'verseToolbar.explore',
 };
 
-function BookDrawer({ onClose, books, currentSlug, currentChapter, onPick }: {
+function BookDrawer({ onClose, books, currentSlug, currentChapter, onPick, chaptersRead, readingPercent, onOpenReadingMap }: {
   onClose: () => void;
   books: BookSummary[];
   currentSlug: string;
   currentChapter: number;
   onPick: (slug: string, chapter: number) => void;
+  chaptersRead: number;
+  readingPercent: number;
+  onOpenReadingMap: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const t = useT();
@@ -189,6 +202,29 @@ function BookDrawer({ onClose, books, currentSlug, currentChapter, onPick }: {
             <Feather name="x" size={22} color={TXT} />
           </TouchableOpacity>
         </View>
+
+        <TouchableOpacity
+          onPress={onOpenReadingMap}
+          activeOpacity={0.85}
+          style={styles.readingMapBanner}
+        >
+          <View style={styles.readingMapBannerIcon}>
+            <Feather name="map" size={16} color={ROSE} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={styles.readingMapBannerTop}>
+              <Text style={styles.readingMapBannerTitle} numberOfLines={1}>{t('readingMap.title')}</Text>
+              <Text style={styles.readingMapBannerPct}>{readingPercent}%</Text>
+            </View>
+            <View style={styles.readingMapBannerTrack}>
+              <View style={[styles.readingMapBannerFill, { width: `${readingPercent}%` }]} />
+            </View>
+            <Text style={styles.readingMapBannerSub} numberOfLines={1}>
+              {t('readingMap.chaptersProgress', { read: chaptersRead, total: TOTAL_BIBLE_CHAPTERS })}
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={TXTSUB} />
+        </TouchableOpacity>
 
         <View
           style={styles.pillRow}
@@ -481,6 +517,9 @@ interface ReaderSheetProps {
   setFont: (v: FontChoice) => void;
   theme: string;
   setTheme: (v: string) => void;
+  redLetter: boolean;
+  setRedLetter: (v: boolean) => void;
+  redLetterColor: string;
   /** insets.bottom while the tab bar is collapsed (immersive reading): the
    *  sheet then sits on the bare window edge under the nav bar / home indicator. */
   bottomInset: number;
@@ -602,7 +641,8 @@ function SliderRow({ label, value, display, min, max, step, onChange }: {
 
 function ReaderSheet({
   onClose, fontSize, setFontSize, lineH, setLineH,
-  paragraphSpacing, setParagraphSpacing, font, setFont, theme, setTheme, bottomInset,
+  paragraphSpacing, setParagraphSpacing, font, setFont, theme, setTheme,
+  redLetter, setRedLetter, redLetterColor, bottomInset,
 }: ReaderSheetProps) {
   const t = useT();
   // Theme swatches must always fit ONE row regardless of device width: 6 dots,
@@ -706,6 +746,125 @@ function ReaderSheet({
             );
           })}
         </View>
+
+        <View style={styles.redLetterRow}>
+          <View style={styles.redLetterBadge}>
+            <Text style={[styles.redLetterGlyph, { color: redLetterColor }]}>A</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.redLetterTitle}>{t('bibleReader.redLetter.title')}</Text>
+            <Text style={styles.redLetterSub} numberOfLines={1}>{t('bibleReader.redLetter.sub')}</Text>
+          </View>
+          <Switch
+            value={redLetter}
+            onValueChange={setRedLetter}
+            trackColor={{ false: INK_10, true: `${ROSE}66` }}
+            thumbColor={redLetter ? ROSE : '#FFFFFF'}
+          />
+        </View>
+      </Animated.View>
+    </View>
+  );
+}
+
+function ParallelCompareSheet({
+  onClose,
+  primaryId,
+  enabled,
+  secondaryId,
+  isPremium,
+  hasUsedPreview,
+  bottomInset,
+  onToggle,
+  onPickSecondary,
+  onUpgrade,
+}: {
+  onClose: () => void;
+  primaryId: EditionId;
+  enabled: boolean;
+  secondaryId: EditionId;
+  isPremium: boolean;
+  hasUsedPreview: boolean;
+  bottomInset: number;
+  onToggle: (next: boolean) => void;
+  onPickSecondary: (id: EditionId) => void;
+  onUpgrade: () => void;
+}) {
+  useSheetSurface(true);
+  const t = useT();
+  const candidates = useMemo(
+    () => EDITIONS.filter(e => e.id !== primaryId),
+    [primaryId],
+  );
+  return (
+    <View style={styles.readerOverlay}>
+      <Animated.View
+        entering={safeEntering(FadeIn.duration(240))}
+        style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,16,28,0.55)' }]}
+      >
+        <TouchableOpacity style={StyleSheet.absoluteFillObject} onPress={onClose} />
+      </Animated.View>
+      <Animated.View
+        entering={safeEntering(SlideInDown.duration(360).easing(Easing.out(Easing.cubic)))}
+        style={[styles.readerSheet, styles.parallelSheet, bottomInset > 0 && { paddingBottom: 28 + bottomInset }]}
+      >
+        <View style={styles.sheetHandle} />
+        <View style={styles.readerHeader}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.readerTitle}>{t('bibleReader.parallel.title')}</Text>
+            <Text style={styles.parallelSheetSub}>
+              {isPremium
+                ? t('bibleReader.parallel.subPremium')
+                : hasUsedPreview
+                  ? t('bibleReader.parallel.subPreviewUsed')
+                  : t('bibleReader.parallel.subPreviewFree')}
+            </Text>
+          </View>
+          <TouchableOpacity onPress={onClose} hitSlop={10}>
+            <Feather name="x" size={22} color={TXT} />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.parallelToggleRow}>
+          <Text style={styles.parallelToggleLabel}>{t('bibleReader.parallel.toggle')}</Text>
+          <Switch
+            value={enabled}
+            onValueChange={onToggle}
+            trackColor={{ false: INK_10, true: `${ROSE}66` }}
+            thumbColor={enabled ? ROSE : '#FFFFFF'}
+          />
+        </View>
+
+        <Text style={styles.readerSectionLabel}>{t('bibleReader.parallel.pickVersion')}</Text>
+        <ScrollView style={styles.parallelList} showsVerticalScrollIndicator={false}>
+          {candidates.map(ed => {
+            const active = ed.id === secondaryId;
+            return (
+              <TouchableOpacity
+                key={ed.id}
+                activeOpacity={0.8}
+                onPress={() => onPickSecondary(ed.id)}
+                style={[styles.parallelEdRow, active && styles.parallelEdRowActive]}
+              >
+                <View style={styles.parallelEdBadge}>
+                  <Text style={styles.parallelEdBadgeText} numberOfLines={1}>{editionShortLabel(ed.id)}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.parallelEdName} numberOfLines={1}>{ed.edition}</Text>
+                  <Text style={styles.parallelEdLang} numberOfLines={1}>{ed.nativeName}</Text>
+                </View>
+                {active && <Feather name="check" size={18} color={ROSE} />}
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {!isPremium && (
+          <TouchableOpacity onPress={onUpgrade} activeOpacity={0.85} style={styles.parallelUpgradeBtn}>
+            <Feather name="star" size={15} color="#FFFFFF" />
+            <Text style={styles.parallelUpgradeBtnText}>{t('bibleReader.parallel.unlockCta')}</Text>
+          </TouchableOpacity>
+        )}
       </Animated.View>
     </View>
   );
@@ -775,7 +934,7 @@ export default function BibleScreen() {
   const navigation = useNavigation();
   const t = useT();
   const { current: translation, pending: pendingDl, chooseEdition } = useTranslation();
-  const { themeId: sharedTheme, setThemeId: setSharedTheme } = useReaderTheme();
+  const { themeId: sharedTheme, setThemeId: setSharedTheme, redLetter, setRedLetter } = useReaderTheme();
   // Heads-up shown when the user opens the reader while the Bible for the
   // newly-chosen language is still downloading — it auto-swaps in when ready.
   const [dlNotice, setDlNotice] = useState<string | null>(null);
@@ -784,7 +943,7 @@ export default function BibleScreen() {
   const { markToday } = useActivity();
   const { setHighlight, getColor } = useHighlights();
   const { isBookmarked, toggleBookmark } = useBookmarks();
-  const { markRead, markUnread, isRead, readDates } = useReadChapters();
+  const { markRead, markUnread, isRead, readDates, chaptersRead, percent: readingPercent } = useReadChapters();
   // Confirm-dialog state for "mark as unread" (tapping an already-completed
   // chapter button). Holds the {bookSlug, chapter} to revert, or null.
   const [unreadConfirm, setUnreadConfirm] = useState<{ bookSlug: string; chapter: number } | null>(null);
@@ -876,6 +1035,16 @@ export default function BibleScreen() {
       return undefined;
     }, [route.params?.focus]),
   );
+  // One-shot chapter jump from 66-book Bible Reading Map (no verse dimming).
+  useEffect(() => {
+    const jump = route.params?.jump;
+    if (!jump) return;
+    focusVisitRef.current = false;
+    setFocusRange(null);
+    goToChapter(jump.bookSlug, jump.chapter);
+    navigation.setParams({ jump: undefined } as never);
+  }, [route.params?.jump, goToChapter, navigation]);
+
   // Consume a one-shot focus from the home-screen verse card. Sets state but
   // does NOT touch last-read — viewing a verse from the card is not reading
   // progress. The visit ref above blocks the rehydrate from clobbering us.
@@ -1008,13 +1177,119 @@ export default function BibleScreen() {
     if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
     persistTimerRef.current = setTimeout(() => {
       AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify({
-        fontSize, lineH, paragraphSpacing, font, theme,
+        fontSize, lineH, paragraphSpacing, font, theme, redLetter,
       })).catch(() => {});
     }, 300);
     return () => {
       if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
     };
-  }, [fontSize, lineH, paragraphSpacing, font, theme, settingsHydrated]);
+  }, [fontSize, lineH, paragraphSpacing, font, theme, redLetter, settingsHydrated]);
+
+  // ─── Parallel / Compare Versions (v1.8.0 A1.1) ────────────────────────
+  const [isPremium, setIsPremium] = useState(areAdsRemoved);
+  useFocusEffect(useCallback(() => { setIsPremium(areAdsRemoved()); }, []));
+  const [parallelEnabled, setParallelEnabled] = useState(false);
+  const [parallelSecondaryId, setParallelSecondaryId] = useState<EditionId | null>(null);
+  const [parallelPreviewKey, setParallelPreviewKey] = useState<string | null>(null);
+  const [parallelPickerOpen, setParallelPickerOpen] = useState(false);
+  const [parallelVerses, setParallelVerses] = useState<Map<number, { text: string; secondaryVerse: number; secondaryChapter: number }>>(new Map());
+  const [parallelLoading, setParallelLoading] = useState(false);
+  const [parallelError, setParallelError] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all([loadParallelPrefs(), loadParallelPreviewChapter()]).then(([prefs, preview]) => {
+      if (!alive) return;
+      setParallelEnabled(prefs.enabled);
+      setParallelSecondaryId(prefs.secondaryId);
+      setParallelPreviewKey(preview);
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const resolvedSecondaryId: EditionId = useMemo(() => {
+    if (parallelSecondaryId && parallelSecondaryId !== translation.id) {
+      return parallelSecondaryId;
+    }
+    return defaultSecondaryEdition(translation);
+  }, [parallelSecondaryId, translation]);
+  const secondaryEdition = useMemo(() => editionById(resolvedSecondaryId), [resolvedSecondaryId]);
+  const currentChapterKey = parallelChapterKey(bookSlug, chapter);
+  const parallelAccess = useMemo(
+    () => resolveParallelAccess({
+      isPremium,
+      previewChapterKey: parallelPreviewKey,
+      currentChapterKey,
+    }),
+    [isPremium, parallelPreviewKey, currentChapterKey],
+  );
+  const parallelCanRender = parallelEnabled && parallelAccess !== 'paywall';
+
+  const setParallelMode = useCallback((nextEnabled: boolean, nextSecondaryId?: EditionId) => {
+    const chosenId = nextSecondaryId ?? resolvedSecondaryId;
+    setParallelEnabled(nextEnabled);
+    setParallelSecondaryId(chosenId);
+    saveParallelPrefs({ enabled: nextEnabled, secondaryId: chosenId });
+    if (nextEnabled && !isPremium && !parallelPreviewKey) {
+      const k = parallelChapterKey(bookSlug, chapter);
+      setParallelPreviewKey(k);
+      saveParallelPreviewChapter(k);
+    }
+    if (nextEnabled) {
+      logEvent('bible_parallel_toggle', { enabled: true, primary: translation.id, secondary: chosenId });
+    }
+  }, [resolvedSecondaryId, isPremium, parallelPreviewKey, bookSlug, chapter, translation.id]);
+
+  // Fetch + versification-align secondary edition verses whenever parallel mode
+  // is active and unlocked (or inside the 1-chapter free preview).
+  useEffect(() => {
+    if (!parallelCanRender || verses.length === 0) {
+      setParallelVerses(new Map());
+      setParallelLoading(false);
+      setParallelError(false);
+      return;
+    }
+    let cancelled = false;
+    setParallelLoading(true);
+    setParallelError(false);
+    const neededChapters = secondaryChaptersNeeded(
+      translation.code,
+      secondaryEdition.code,
+      bookSlug,
+      chapter,
+      verses,
+    );
+    Promise.all(
+      neededChapters.map(async ch => {
+        const data = await fetchChapter(secondaryEdition.id, secondaryEdition.source, bookSlug, ch);
+        return [ch, data.verses] as const;
+      }),
+    )
+      .then(entries => {
+        if (cancelled) return;
+        const byChapter: Record<number, Verse[]> = {};
+        for (const [ch, list] of entries) byChapter[ch] = list;
+        const aligned = alignParallelVerses(
+          translation.code,
+          secondaryEdition.code,
+          bookSlug,
+          chapter,
+          verses,
+          byChapter,
+        );
+        setParallelVerses(aligned);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setParallelVerses(new Map());
+          setParallelError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setParallelLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [parallelCanRender, verses, translation.code, secondaryEdition.id, secondaryEdition.code, secondaryEdition.source, bookSlug, chapter, retryTick]);
   const [selVerse, setSelVerse] = useState<number | null>(null);
   // The lexicon guide (dev-guide §7): a spotlight on one word of the first
   // verse, then a callout in the sheet. This screen picks the word, lends the
@@ -2008,6 +2283,9 @@ export default function BibleScreen() {
             false because a plain wrapper View gets flattened away on Android,
             and a flattened view has no window rect to measure. */}
         <View ref={guideToolsRef} collapsable={false} style={styles.headerTools}>
+          <TouchableOpacity onPress={() => setParallelPickerOpen(true)} style={styles.headerBtn} hitSlop={8}>
+            <Feather name="columns" size={21} color={parallelEnabled ? ROSE : TH.txt} />
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => setSearchOpen(true)} style={styles.headerBtn} hitSlop={8}>
             <Feather name="search" size={22} color={TH.txt} />
           </TouchableOpacity>
@@ -2035,6 +2313,64 @@ export default function BibleScreen() {
         scrollEventThrottle={16}
       >
         <Text style={[styles.chapterTitle, { color: TH.txt }]}>{bookTitle} {chapter}</Text>
+
+        {/* Parallel / Compare Versions bar or 1-chapter preview paywall prompt */}
+        {parallelEnabled && parallelAccess === 'paywall' && (
+          <View style={[styles.parallelGateCard, { backgroundColor: TH.surface, borderColor: TH.border }]}>
+            <View style={styles.parallelGateHead}>
+              <Feather name="columns" size={18} color={ROSE} />
+              <Text style={[styles.parallelGateTitle, { color: TH.txt }]}>{t('bibleReader.parallel.gateTitle')}</Text>
+            </View>
+            <Text style={[styles.parallelGateBody, { color: TH.sub }]}>{t('bibleReader.parallel.gateBody')}</Text>
+            <View style={styles.parallelGateActions}>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('RemoveAds')}
+                activeOpacity={0.85}
+                style={styles.parallelGateCta}
+              >
+                <Text style={styles.parallelGateCtaText}>{t('bibleReader.parallel.unlockCta')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setParallelMode(false)}
+                activeOpacity={0.75}
+                style={styles.parallelGateDismiss}
+              >
+                <Text style={[styles.parallelGateDismissText, { color: TH.sub }]}>{t('bibleReader.parallel.turnOff')}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
+        {parallelEnabled && parallelAccess !== 'paywall' && (
+          <View style={[styles.parallelActiveBar, { backgroundColor: TH.surface, borderColor: TH.border }]}>
+            <TouchableOpacity
+              onPress={() => setParallelPickerOpen(true)}
+              activeOpacity={0.8}
+              style={styles.parallelActiveLeft}
+            >
+              <Feather name="columns" size={15} color={ROSE} />
+              <Text style={[styles.parallelActiveText, { color: TH.txt }]} numberOfLines={1}>
+                {editionShortLabel(translation.id)}  ↔  {editionShortLabel(secondaryEdition.id)}
+              </Text>
+              {parallelAccess === 'preview_active' && (
+                <View style={styles.parallelPreviewTag}>
+                  <Text style={styles.parallelPreviewTagText}>{t('bibleReader.parallel.freePreviewBadge')}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+            {parallelLoading ? (
+              <ActivityIndicator size="small" color={ROSE} />
+            ) : (
+              <TouchableOpacity onPress={() => setParallelMode(false)} hitSlop={8}>
+                <Feather name="x" size={17} color={TH.sub} />
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+
+        {parallelCanRender && parallelError && !parallelLoading && (
+          <Text style={[styles.parallelErrText, { color: TH.sub }]}>{t('bibleReader.parallel.loadError')}</Text>
+        )}
 
         {loading && verses.length === 0 && (
           // Larger ROSE spinner during chapter transitions. iOS renders this
@@ -2132,16 +2468,51 @@ export default function BibleScreen() {
                   dimmed && { opacity: 0.32 },
                 ]}>
                   <Text style={[styles.verseNum, { color: LAV, fontSize: readerFont * 0.72 }]}>{v.verse}  </Text>
+                  {parallelCanRender && (
+                    <Text style={[styles.parallelInlineBadge, { color: TH.sub }]}>[{editionShortLabel(translation.id)}] </Text>
+                  )}
                   {tagsByVerse.has(v.verse) ? (
                     <TaggedVerseText
                       segs={tagsByVerse.get(v.verse) as TaggedSegment[]}
                       onPress={() => handleVerseTap(i)}
                       onWordLongPress={(w) => onWordLongPress(w, v.verse)}
                       highlightIndex={lexGuideStage === 'word' && lexGuideTarget?.verse === v.verse ? lexGuideTarget.index : undefined}
+                      redLetterColor={redLetter && isRedLetterVerse(bookSlug, chapter, v.verse) ? TH.redLetter : undefined}
                     />
-                  ) : v.text}
+                  ) : (
+                    redLetter && isRedLetterVerse(bookSlug, chapter, v.verse)
+                      ? splitRedLetterSegments(bookSlug, chapter, v.verse, v.text).map((seg, si) => (
+                          <Text key={si} style={seg.red ? { color: TH.redLetter } : undefined}>{seg.text}</Text>
+                        ))
+                      : v.text
+                  )}
                 </Text>
               </TouchableOpacity>
+              {parallelCanRender && parallelVerses.has(v.verse) && (() => {
+                const pv = parallelVerses.get(v.verse)!;
+                const pvRed = redLetter && isRedLetterVerse(bookSlug, pv.secondaryChapter, pv.secondaryVerse);
+                return (
+                  <View style={[styles.parallelSecondBox, { borderLeftColor: ROSE, backgroundColor: TH.surface }]}>
+                    <Text style={[
+                      styles.verse,
+                      {
+                        fontFamily: FONT_FAMILY[font],
+                        fontSize: Math.max(12, readerFont - 1),
+                        lineHeight: Math.max(12, readerFont - 1) * lineH,
+                        color: TH.txt,
+                      },
+                      dimmed && { opacity: 0.32 },
+                    ]}>
+                      <Text style={[styles.parallelSecondTag, { color: ROSE }]}>{editionShortLabel(secondaryEdition.id)}  </Text>
+                      {pvRed
+                        ? splitRedLetterSegments(bookSlug, pv.secondaryChapter, pv.secondaryVerse, pv.text).map((seg, si) => (
+                            <Text key={si} style={seg.red ? { color: TH.redLetter } : undefined}>{seg.text}</Text>
+                          ))
+                        : pv.text}
+                    </Text>
+                  </View>
+                );
+              })()}
               {exploreIdx === i && (
                 <View style={styles.explainInline}>
                   <View style={styles.explainHeader}>
@@ -2458,7 +2829,7 @@ export default function BibleScreen() {
       {/* The lexicon guide's slot: the word-study spotlight, after the reader tour. */}
       <LexiconGuideTrigger
         tagged={lexGuideTarget != null}
-        blocked={drawer || showPlayer || searchOpen || fontMenu || selVerse != null || lexWord != null
+        blocked={drawer || showPlayer || searchOpen || fontMenu || parallelPickerOpen || selVerse != null || lexWord != null
           || audioPlaying || focusRange != null}
       />
 
@@ -2470,6 +2841,12 @@ export default function BibleScreen() {
           currentSlug={bookSlug}
           currentChapter={chapter}
           onPick={(slug, ch) => { goToChapter(slug, ch); setDrawer(false); }}
+          chaptersRead={chaptersRead}
+          readingPercent={readingPercent}
+          onOpenReadingMap={() => {
+            setDrawer(false);
+            navigation.navigate('BibleReadingMap');
+          }}
         />
       )}
       {searchOpen && (
@@ -2491,7 +2868,29 @@ export default function BibleScreen() {
           paragraphSpacing={paragraphSpacing} setParagraphSpacing={setParagraphSpacing}
           font={font} setFont={setFont}
           theme={theme} setTheme={(v) => { setBedtime(false); setTheme(v); }}
+          redLetter={redLetter} setRedLetter={setRedLetter}
+          redLetterColor={TH.redLetter}
           bottomInset={immersiveLift}
+        />
+      )}
+      {parallelPickerOpen && (
+        <ParallelCompareSheet
+          onClose={() => setParallelPickerOpen(false)}
+          primaryId={translation.id}
+          enabled={parallelEnabled}
+          secondaryId={resolvedSecondaryId}
+          isPremium={isPremium}
+          hasUsedPreview={!!parallelPreviewKey && parallelPreviewKey !== currentChapterKey}
+          bottomInset={immersiveLift}
+          onToggle={(next) => setParallelMode(next)}
+          onPickSecondary={(id) => {
+            setParallelMode(true, id);
+            setParallelPickerOpen(false);
+          }}
+          onUpgrade={() => {
+            setParallelPickerOpen(false);
+            navigation.navigate('RemoveAds');
+          }}
         />
       )}
       {shareVerse && (
@@ -3245,4 +3644,169 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // ── Reading Map banner in BookDrawer (v1.8.0 A1.3) ──
+  readingMapBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 12,
+    marginBottom: 14,
+    borderRadius: CARD_RADIUS,
+    backgroundColor: ROSE_WASH,
+    borderWidth: 1,
+    borderColor: `${ROSE}22`,
+  },
+  readingMapBannerIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  readingMapBannerTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 5,
+  },
+  readingMapBannerTitle: { fontSize: 14, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
+  readingMapBannerPct: { fontSize: 13, fontFamily: FONTS.latoBold, fontWeight: '700', color: ROSE },
+  readingMapBannerTrack: {
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: INK_10,
+    overflow: 'hidden',
+    marginBottom: 4,
+  },
+  readingMapBannerFill: { height: '100%', borderRadius: 3, backgroundColor: ROSE },
+  readingMapBannerSub: { fontSize: 12, fontFamily: FONTS.lato, color: TXTSUB },
+
+  // ── Words of Jesus in Red row in ReaderSheet (v1.8.0 A1.2) ──
+  redLetterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 20,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: INK_06,
+  },
+  redLetterBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: ROSE_WASH,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  redLetterGlyph: { fontSize: 18, fontFamily: FONTS.loraBold, fontWeight: '600' },
+  redLetterTitle: { fontSize: 14.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
+  redLetterSub: { fontSize: 12, fontFamily: FONTS.lato, color: TXTSUB, marginTop: 2 },
+
+  // ── Parallel / Compare Versions UI (v1.8.0 A1.1) ──
+  parallelActiveBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: BTN_RADIUS,
+    borderWidth: 1,
+    marginBottom: 18,
+    gap: 10,
+  },
+  parallelActiveLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  parallelActiveText: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700' },
+  parallelPreviewTag: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    backgroundColor: ROSE_WASH,
+  },
+  parallelPreviewTagText: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700', color: ROSE },
+  parallelErrText: { fontSize: 13, fontFamily: FONTS.lato, textAlign: 'center', marginBottom: 14 },
+  parallelInlineBadge: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700' },
+  parallelSecondBox: {
+    marginTop: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderLeftWidth: 2.5,
+    borderRadius: 8,
+  },
+  parallelSecondTag: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700' },
+  parallelGateCard: {
+    borderRadius: CARD_RADIUS,
+    borderWidth: 1,
+    padding: 16,
+    marginBottom: 20,
+  },
+  parallelGateHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+  parallelGateTitle: { fontSize: 16, fontFamily: FONTS.loraBold, fontWeight: '600' },
+  parallelGateBody: { fontSize: 13.5, fontFamily: FONTS.lato, lineHeight: 20, marginBottom: 14 },
+  parallelGateActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  parallelGateCta: {
+    flex: 1,
+    height: 42,
+    borderRadius: BTN_RADIUS,
+    backgroundColor: ROSE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  parallelGateCtaText: { color: '#FFFFFF', fontSize: 14, fontFamily: FONTS.latoBold, fontWeight: '700' },
+  parallelGateDismiss: { paddingHorizontal: 12, paddingVertical: 10 },
+  parallelGateDismissText: { fontSize: 13.5, fontFamily: FONTS.latoBold, fontWeight: '700' },
+
+  parallelSheet: { maxHeight: '82%' },
+  parallelSheetSub: { fontSize: 12.5, fontFamily: FONTS.lato, color: TXTSUB, marginTop: 2 },
+  parallelToggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: BTN_RADIUS,
+    backgroundColor: SCREEN_BG,
+    marginBottom: 16,
+  },
+  parallelToggleLabel: { fontSize: 15, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
+  parallelList: { maxHeight: 300, marginBottom: 14 },
+  parallelEdRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 11,
+    paddingHorizontal: 12,
+    borderRadius: BTN_RADIUS,
+    marginBottom: 6,
+    backgroundColor: SCREEN_BG,
+  },
+  parallelEdRowActive: {
+    backgroundColor: ROSE_WASH,
+    borderWidth: 1,
+    borderColor: `${ROSE}40`,
+  },
+  parallelEdBadge: {
+    minWidth: 58,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: INK_06,
+  },
+  parallelEdBadgeText: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
+  parallelEdName: { fontSize: 14, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
+  parallelEdLang: { fontSize: 12, fontFamily: FONTS.lato, color: TXTSUB, marginTop: 1 },
+  parallelUpgradeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    height: 46,
+    borderRadius: BTN_RADIUS,
+    backgroundColor: ROSE,
+  },
+  parallelUpgradeBtnText: { color: '#FFFFFF', fontSize: 14.5, fontFamily: FONTS.latoBold, fontWeight: '700' },
 });

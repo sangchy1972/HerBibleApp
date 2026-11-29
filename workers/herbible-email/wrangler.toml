@@ -31,7 +31,10 @@ routes = [
 ]
 
 [triggers]
-crons = ["*/5 * * * *"]
+# Every 15 minutes (96 runs/day vs 288 at */5): cuts D1 reads by 2/3 while
+# still hitting the 1-hour 09:00 welcome slot 4x and draining the 33-hour
+# devotional window well within Brevo's 300/day cap.
+crons = ["*/15 * * * *"]
 
 [[d1_databases]]
 binding = "DB"

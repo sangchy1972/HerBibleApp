@@ -249,4 +249,30 @@ describe('runScheduled', () => {
     expect(r.errors[0]).toMatch(/scan: boom/);
     expect(await store.getState('scan:since')).toBeNull();
   });
+
+  test('reuses distinctTimezones once per run and batches same-day devotional zones into one query', async () => {
+    const store = new MemoryStore();
+    const net = fakeNet();
+    // Both zones are on Wednesday 2026-09-09 inside the 12:00-20:59 window at 18:00 UTC.
+    const wedUtc18 = Date.UTC(2026, 8, 9, 18, 0, 0);
+    await store.upsertProfile(reader('z1', { timezone: 'America/Sao_Paulo' }), wedUtc18 - 20 * DAY);      // 15:00 Wed
+    await store.upsertProfile(reader('z2', { timezone: 'America/New_York' }), wedUtc18 - 20 * DAY);       // 14:00 Wed
+    await store.upsertProfile(reader('z3', { timezone: 'Europe/London' }), wedUtc18 - 20 * DAY);          // 19:00 Wed
+
+    let tzCalls = 0;
+    let devotionalBatchCalls = 0;
+    const origTz = store.distinctTimezones.bind(store);
+    const origProfiles = store.profilesInTimezones.bind(store);
+    store.distinctTimezones = async () => { tzCalls++; return origTz(); };
+    store.profilesInTimezones = async (zones, limit, notDecided) => {
+      if (notDecided) devotionalBatchCalls++;
+      return origProfiles(zones, limit, notDecided);
+    };
+
+    const r = await runScheduled(env(), store, { fetchImpl: net.fetch, now: wedUtc18 });
+    expect(r.errors).toEqual([]);
+    expect(r.sent).toBe(3);
+    expect(tzCalls).toBe(1);
+    expect(devotionalBatchCalls).toBe(1);
+  });
 });

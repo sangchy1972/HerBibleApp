@@ -30,6 +30,10 @@ CREATE TABLE IF NOT EXISTS user_email_profile (
 );
 CREATE INDEX IF NOT EXISTS ix_profile_locale ON user_email_profile(locale, timezone);
 CREATE INDEX IF NOT EXISTS ix_profile_signed_up ON user_email_profile(signed_up_at);
+-- Covering timezone lookup + ORDER BY updated_at ASC for distinctTimezones()
+-- and profilesInTimezones(). Without a timezone-leading index every cron tick
+-- full-scanned user_email_profile and hit Cloudflare D1's 5M daily rows_read cap.
+CREATE INDEX IF NOT EXISTS ix_profile_tz_updated ON user_email_profile(timezone, updated_at);
 
 -- Append-only; never delete (CASL / LGPD evidence — the exact text she agreed to).
 CREATE TABLE IF NOT EXISTS email_consent_log (

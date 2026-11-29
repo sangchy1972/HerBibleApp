@@ -223,17 +223,26 @@ export async function runScheduled(env: Env, store: Store, deps: CronDeps = {}):
     report.errors.push(`scan: ${String((e as Error).message ?? e).slice(0, 200)}`);
   }
 
+  // Cache distinctTimezones() once per run (sections 3 and 4 both need it).
+  let cachedTimezones: string[] | null = null;
+  const getTimezones = async (): Promise<string[]> => {
+    if (!cachedTimezones) cachedTimezones = await store.distinctTimezones();
+    return cachedTimezones;
+  };
+
   // ── 3. the 09:00-local slot ───────────────────────────────────────────────
   try {
-    const zones = (await store.distinctTimezones()).filter(tz => localParts(new Date(now), tz).hour === 9);
-    if (zones.length) {
-      const profiles = await store.profilesInTimezones(zones, 40);
-      for (const profile of profiles) {
-        if (sendsLeftThisRun <= 0) break;
-        if (profile.signed_up_at == null || now - profile.signed_up_at < 2 * DAY) continue;   // cheap pre-filter
-        const local = localParts(new Date(now), profile.timezone);
-        const jobs = await buildWelcomeJobs({ now, profile, local, store, baseUrl: env.PUBLIC_BASE_URL, welcomePlanSlug: env.WELCOME_PLAN_SLUG });
-        await sendJobs(profile, jobs);
+    if (sendsLeftThisRun > 0) {
+      const zones = (await getTimezones()).filter(tz => localParts(new Date(now), tz).hour === 9);
+      if (zones.length) {
+        const profiles = await store.profilesInTimezones(zones, 40);
+        for (const profile of profiles) {
+          if (sendsLeftThisRun <= 0) break;
+          if (profile.signed_up_at == null || now - profile.signed_up_at < 2 * DAY) continue;   // cheap pre-filter
+          const local = localParts(new Date(now), profile.timezone);
+          const jobs = await buildWelcomeJobs({ now, profile, local, store, baseUrl: env.PUBLIC_BASE_URL, welcomePlanSlug: env.WELCOME_PLAN_SLUG });
+          await sendJobs(profile, jobs);
+        }
       }
     }
   } catch (e) {
@@ -241,27 +250,40 @@ export async function runScheduled(env: Env, store: Store, deps: CronDeps = {}):
   }
 
   // ── 4. the devotional window ──────────────────────────────────────────────
-  // Zones are walked one at a time because the day key is the zone's own
-  // calendar day; `notDecided` pages past readers already served this week
-  // (or already tried today), so a zone larger than one run's batch drains
-  // across the window's runs instead of re-reading the same forty rows.
+  // Group active timezones by (issue.id, local.ymd) so all zones sharing a
+  // calendar day run ONE batched query instead of N separate queries per tick.
+  // `notDecided` still pages past readers already served this week or tried
+  // today via the unique idempotency index.
   try {
     const startYmd = env.DEVOTIONAL_START_YMD;
     if (startYmd && sendsLeftThisRun > 0) {
       const heroReady = env.HERO_READY === '1';
-      for (const tz of await store.distinctTimezones()) {
-        if (sendsLeftThisRun <= 0) break;
+      type ZoneGroup = { issue: NonNullable<ReturnType<typeof inDevotionalWindow>>; ymd: string; zones: string[]; localByTz: Map<string, ReturnType<typeof localParts>> };
+      const groups = new Map<string, ZoneGroup>();
+      for (const tz of await getTimezones()) {
         const local = localParts(new Date(now), tz);
         const issue = inDevotionalWindow(local, startYmd);
         if (!issue) continue;
-        const profiles = await store.profilesInTimezones([tz], 40, {
+        const gk = `${issue.id}|${local.ymd}`;
+        let g = groups.get(gk);
+        if (!g) {
+          g = { issue, ymd: local.ymd, zones: [], localByTz: new Map() };
+          groups.set(gk, g);
+        }
+        g.zones.push(tz);
+        g.localByTz.set(tz, local);
+      }
+      for (const g of groups.values()) {
+        if (sendsLeftThisRun <= 0) break;
+        const profiles = await store.profilesInTimezones(g.zones, 40, {
           emailId: DEVOTIONAL_EMAIL_ID,
-          keySuffixes: [devotionalKeySuffix(issue.id), devotionalDaySuffix(issue.id, local.ymd)],
+          keySuffixes: [devotionalKeySuffix(g.issue.id), devotionalDaySuffix(g.issue.id, g.ymd)],
         });
         for (const profile of profiles) {
           if (sendsLeftThisRun <= 0) break;
+          const local = g.localByTz.get(profile.timezone) ?? localParts(new Date(now), profile.timezone);
           const jobs = await buildDevotionalJobs({
-            now, profile, local, store, baseUrl: env.PUBLIC_BASE_URL, issue, assetBase: env.ASSET_BASE, heroReady,
+            now, profile, local, store, baseUrl: env.PUBLIC_BASE_URL, issue: g.issue, assetBase: env.ASSET_BASE, heroReady,
           });
           await sendJobs(profile, jobs);
         }

@@ -5,7 +5,7 @@ import {
   type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { useAudioPlayer } from 'expo-audio';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ImageBackground } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -314,6 +314,11 @@ function ReaderGlyph({ size = 22, color }: { size?: number; color: string }) {
 // (outer pager + 3 nested ScrollViews) every tick, which on Android stuttered
 // scrolling AND reset the nested-scroll hand-off so pages couldn't advance.
 // Now only this block re-renders per tick; the ScrollViews stay mounted/stable.
+//
+// Deliberately uses an effect listener inside try/catch (mirroring AudioMiniHost
+// A8) rather than `useAudioPlayerStatus`, which reads `player.currentStatus`
+// synchronously during render and throws into RootErrorBoundary if a native
+// shared player object is released mid-transition.
 function NarratedBody({ player, active, text, timings, style, highlightStyle }: {
   player: any;
   active: boolean;
@@ -323,26 +328,52 @@ function NarratedBody({ player, active, text, timings, style, highlightStyle }: 
   highlightStyle?: any;
 }) {
   tallyRender('NarratedBody');
-  const status = useAudioPlayerStatus(player);
-  const time = active ? (status?.currentTime ?? -1) : -1;
+  const [time, setTime] = useState(-1);
+  useEffect(() => {
+    if (!active || !player) { setTime(-1); return; }
+    let sub: { remove(): void } | undefined;
+    try {
+      const cur = player.currentStatus?.currentTime;
+      setTime(typeof cur === 'number' ? cur : -1);
+      sub = player.addListener?.('playbackStatusUpdate', (s: { currentTime?: number }) => {
+        setTime(typeof s?.currentTime === 'number' ? s.currentTime : -1);
+      });
+    } catch {
+      setTime(-1);
+    }
+    return () => { try { sub?.remove(); } catch { /* already released */ } };
+  }, [player, active]);
   return (
-    <HighlightedText text={text} timings={timings} time={time} active={active} style={style} highlightStyle={highlightStyle} />
+    <HighlightedText text={text} timings={timings} time={active ? time : -1} active={active} style={style} highlightStyle={highlightStyle} />
   );
 }
 
-// Invisible auto-advance driver. Owns its own status subscription so the
-// didJustFinish edge fires `onFinish` WITHOUT re-rendering the parent every
-// status tick. The per-step guard (advancedFromRef) still lives in the parent.
+// Invisible auto-advance driver. Owns its own guarded status subscription so
+// the didJustFinish edge fires `onFinish` WITHOUT re-rendering the parent every
+// status tick and WITHOUT touching native getters during render.
 function NarrationAdvancer({ player, active, onFinish }: { player: any; active: boolean; onFinish: () => void }) {
   tallyRender('NarrationAdvancer');
-  const status = useAudioPlayerStatus(player);
-  const justFinished = !!status?.didJustFinish;
   const firedRef = useRef(false);
+  const onFinishRef = useRef(onFinish);
+  onFinishRef.current = onFinish;
   useEffect(() => {
-    if (!active) { firedRef.current = false; return; }
-    if (justFinished && !firedRef.current) { firedRef.current = true; onFinish(); }
-    else if (!justFinished) { firedRef.current = false; }
-  }, [justFinished, active, onFinish]);
+    if (!active || !player) { firedRef.current = false; return; }
+    let sub: { remove(): void } | undefined;
+    const handle = (s: { didJustFinish?: boolean } | undefined) => {
+      const justFinished = !!s?.didJustFinish;
+      if (justFinished && !firedRef.current) {
+        firedRef.current = true;
+        onFinishRef.current();
+      } else if (!justFinished) {
+        firedRef.current = false;
+      }
+    };
+    try {
+      handle(player.currentStatus);
+      sub = player.addListener?.('playbackStatusUpdate', handle);
+    } catch { /* player released */ }
+    return () => { try { sub?.remove(); } catch { /* already released */ } };
+  }, [player, active]);
   return null;
 }
 
@@ -409,7 +440,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // so the number here always agrees with the rest of the app.
   const refSource = dailyVerse ? displayRefFor(dailyVerse, translation.code) : '';
   const verseRef = refSource ? localizeReference(translation.code, refSource) : '';
-  const verseText = dailyVerse?.modernText || '';
+  const verseText = typeof dailyVerse?.modernText === 'string' ? dailyVerse.modernText : '';
 
   // ── Context-note page (owner 2026-09-05: a full page, not a ⓘ dialog) ────
   // When today's entry carries a context_note (batch 2+), the flow gains a
@@ -431,10 +462,16 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // trim(): a whitespace-only note must count as ABSENT — latching true on
   // one would mount a page with nothing on it.
   const hasCtxPageRef = useRef<boolean | null>(null);
+  const latchedCtxNoteRef = useRef<string>('');
   if (dailyVerse && hasCtxPageRef.current === null) {
-    hasCtxPageRef.current = !!dailyVerse.contextNote?.trim();
+    const trimmed = typeof dailyVerse.contextNote === 'string' ? dailyVerse.contextNote.trim() : '';
+    hasCtxPageRef.current = !!trimmed;
+    if (trimmed) latchedCtxNoteRef.current = trimmed;
   }
   const hasCtxPage = hasCtxPageRef.current ?? false;
+  const ctxNoteText = (typeof dailyVerse?.contextNote === 'string' && dailyVerse.contextNote.trim())
+    ? dailyVerse.contextNote
+    : latchedCtxNoteRef.current;
   const medIdx = hasCtxPage ? 2 : 1;
   const prayIdx = hasCtxPage ? 3 : 2;
   const pageCount = hasCtxPage ? 4 : 3;
@@ -459,8 +496,8 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const [showVerseNote, setShowVerseNote] = useState(false);
   // Her own prayer, written on the Closing Prayer page (handoff-prayer-journal §4.5 ①).
   const [showPrayerCompose, setShowPrayerCompose] = useState(false);
-  const meditationParas = (dailyVerse?.meditation || '').split('\n\n').filter(Boolean);
-  const prayerBody = dailyVerse?.prayer || '';
+  const meditationParas = (typeof dailyVerse?.meditation === 'string' ? dailyVerse.meditation : '').split('\n\n').filter(Boolean);
+  const prayerBody = typeof dailyVerse?.prayer === 'string' ? dailyVerse.prayer : '';
   // Keep mixed-case so the label matches the PrayerScreen hero-card label
   // ("Verse of the Day" — heroLabel) exactly. Reflection / prayer captions
   // stay uppercased: they're flow-specific section headers, not mirrors of a
@@ -1596,7 +1633,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
                 >
                   <Animated.View style={[styles.pageContent, { paddingTop: insets.top + DEEP_PAGE_TOP }]}>
                     <Text style={[styles.pageCaption, styles.deepPageCaption]}>{t('prayerFlow.ctxGuide.title')}</Text>
-                    <Text style={[styles.pageBody, styles.prayerBody]}>{dailyVerse?.contextNote}</Text>
+                    <Text style={[styles.pageBody, styles.prayerBody]}>{ctxNoteText}</Text>
                   </Animated.View>
                 </ScrollView>
               </View>

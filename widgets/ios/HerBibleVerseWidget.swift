@@ -126,8 +126,8 @@ struct HerBibleVerseWidgetView: View {
         .lineLimit(1)
       Text(entry.verse)
         .font(.caption)
-        .lineLimit(2)
-        .minimumScaleFactor(0.85)
+        .lineLimit(3)
+        .minimumScaleFactor(0.75)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     .clearContainerBackgroundCompat()
@@ -140,7 +140,7 @@ struct HerBibleVerseWidgetView: View {
         startPoint: .topLeading,
         endPoint: .bottomTrailing
       )
-      VStack(alignment: .leading, spacing: family == .systemSmall ? 6 : 8) {
+      VStack(alignment: .leading, spacing: family == .systemSmall ? 4 : 6) {
         HStack {
           Text("HER BIBLE")
             .font(.system(size: 10, weight: .bold))
@@ -155,14 +155,16 @@ struct HerBibleVerseWidgetView: View {
         Text(entry.verse)
           .font(.system(size: family == .systemSmall ? 13 : 15, weight: .medium, design: .serif))
           .foregroundColor(.white)
-          .lineLimit(family == .systemSmall ? 4 : 3)
-          .minimumScaleFactor(0.82)
+          .lineLimit(family == .systemSmall ? 5 : 4)
+          .minimumScaleFactor(family == .systemSmall ? 0.72 : 0.78)
+          .fixedSize(horizontal: false, vertical: true)
         Spacer(minLength: 2)
         HStack {
           Text(entry.reference)
             .font(.system(size: 11, weight: .semibold))
             .foregroundColor(.white.opacity(0.9))
             .lineLimit(1)
+            .minimumScaleFactor(0.85)
           Spacer()
           if family == .systemMedium {
             Text(entry.amenLabel)
@@ -175,7 +177,7 @@ struct HerBibleVerseWidgetView: View {
           }
         }
       }
-      .padding(family == .systemSmall ? 12 : 16)
+      .padding(family == .systemSmall ? 12 : 14)
     }
     .containerBackgroundCompat(gradientColors: gradientColors)
   }

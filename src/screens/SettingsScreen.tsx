@@ -10,6 +10,7 @@ import OverlayCardsSheet from '../components/OverlayCardsSheet';
 import { ROSE, TXT, TXTSUB, P, FONTS, INK_06, INK_10, BTN_RADIUS } from '../constants/theme';
 import { QUICK_READER_THEMES, READER_THEMES } from '../constants/readerThemes';
 import { useReaderTheme } from '../state/ReaderThemeContext';
+import { useDisplayScale } from '../state/DisplayScaleContext';
 import { useT } from '../i18n/useT';
 import { useTranslation } from '../state/TranslationsContext';
 import { overlayCardsSupported, canDrawOverlays } from '../../modules/expo-overlay-cards';
@@ -32,6 +33,7 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
   const t = useT();
   const { current: currentTranslation } = useTranslation();
   const { themeId, setThemeId, redLetter, setRedLetter } = useReaderTheme();
+  const { isComfort, setMode: setDisplayScale } = useDisplayScale();
 
   const [showLangSheet, setShowLangSheet] = useState(false);
   const [showOverlaySheet, setShowOverlaySheet] = useState(false);
@@ -126,6 +128,22 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
                 );
               })}
             </View>
+          </View>
+
+          <View style={[styles.row, styles.rowBorder]}>
+            <View style={styles.rowIcon}>
+              <Feather name="type" size={18} color={TXT} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowLabel}>{t('settings.comfortText.title')}</Text>
+              <Text style={styles.rowSub} numberOfLines={1}>{t('settings.comfortText.sub')}</Text>
+            </View>
+            <Switch
+              value={isComfort}
+              onValueChange={(v) => setDisplayScale(v ? 'comfort' : 'standard')}
+              trackColor={{ false: INK_10, true: `${ROSE}66` }}
+              thumbColor={isComfort ? ROSE : '#FFFFFF'}
+            />
           </View>
 
           <View style={[styles.row, overlayCardsSupported() && styles.rowBorder]}>

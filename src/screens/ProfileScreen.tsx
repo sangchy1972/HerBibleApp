@@ -40,6 +40,7 @@ import { useAuth } from '../state/AuthContext';
 import { useSavedVerses } from '../state/SavedVersesContext';
 import { useActivity } from '../state/ActivityContext';
 import { usePrayer } from '../state/PrayerContext';
+import { usePremium } from '../state/PremiumContext';
 import { useHighlights } from '../state/HighlightsContext';
 import { useBookmarks } from '../state/BookmarksContext';
 import { useNotes, type Note } from '../state/NotesContext';
@@ -311,6 +312,8 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
   // hydration, purchases, and async restores update immediately without waiting
   // for a tab blur/refocus.
   const adsGone = useSyncExternalStore(subscribeAdsRemoved, areAdsRemoved);
+  const { tasteActive, tasteRemainingMs, canClaimTaste } = usePremium();
+  const tasteHoursLeft = Math.max(1, Math.ceil(tasteRemainingMs / 3_600_000));
   // Tab-entrance scroll-to-top — paired with the per-section <TabSection>
   // animations below so the user always lands at the top of the Profile tab
   // and the content lifts into place in waves on every focus.
@@ -655,6 +658,37 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
         </LinearGradient>
       </TouchableOpacity>
       </TabSection>
+      {canClaimTaste && !tasteActive && (
+        <TabSection delay={15}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('RemoveAds', { source: 'profile' })}
+            activeOpacity={0.85}
+            style={styles.tasteGiftCard}
+          >
+            <View style={styles.tasteGiftIcon}>
+              <Feather name="gift" size={18} color={ROSE} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.tasteGiftTitle}>{t('paywall.taste.offerTitle')}</Text>
+              <Text style={styles.tasteGiftSub} numberOfLines={2}>{t('paywall.taste.offerSub')}</Text>
+            </View>
+            <Feather name="chevron-right" size={18} color={ROSE} />
+          </TouchableOpacity>
+        </TabSection>
+      )}
+      {tasteActive && (
+        <TabSection delay={15}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('RemoveAds', { source: 'profile' })}
+            activeOpacity={0.85}
+            style={styles.tasteActiveBanner}
+          >
+            <Feather name="clock" size={16} color={LAV} />
+            <Text style={styles.tasteActiveText}>{t('paywall.taste.active', { hours: tasteHoursLeft })}</Text>
+            <Feather name="chevron-right" size={16} color={LAV} />
+          </TouchableOpacity>
+        </TabSection>
+      )}
       </>
       )}
 
@@ -745,25 +779,23 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
         </TouchableOpacity>
       </TabSection>
 
-      {/* Faith Achievement — preview up to 4 most-recent badges + a CTA into
-          the full gallery. Hidden until the user has earned at least one. */}
-      {earnedCount > 0 && (
-        <TabSection delay={90}>{/* 270 → 90 */}
-          <View style={[styles.sectionHeader, { marginTop: 20, marginBottom: 14 }]}>
-            <Text style={styles.sectionTitle}>{t('profile.section.faithAchievement')}</Text>
-            <TouchableOpacity onPress={() => navigation.navigate('Achievement')} hitSlop={8}>
-              <Text style={[styles.seeAll, { color: ROSE }]}>{t('plan.seeAll')}</Text>
-            </TouchableOpacity>
-          </View>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Achievement')}
-            activeOpacity={0.85}
-            style={styles.achievementPreview}
-          >
-            {/* Show 1–3 most-recent badges (was 4). Three is enough to
-                hint at variety without crowding the row, and lets the
-                "Earned" column claim a chunkier ~24 % share. */}
-            {ACHIEVEMENTS
+      {/* Faith Achievement — preview up to 3 most-recent earned badges (or 3
+          locked starter badges when earnedCount === 0 so new users can still
+          discover the full 72-badge gallery) + a CTA into AchievementScreen. */}
+      <TabSection delay={90}>{/* 270 → 90 */}
+        <View style={[styles.sectionHeader, { marginTop: 20, marginBottom: 14 }]}>
+          <Text style={styles.sectionTitle}>{t('profile.section.faithAchievement')}</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Achievement')} hitSlop={8}>
+            <Text style={[styles.seeAll, { color: ROSE }]}>{t('plan.seeAll')}</Text>
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('Achievement')}
+          activeOpacity={0.85}
+          style={styles.achievementPreview}
+        >
+          {earnedCount > 0 ? (
+            ACHIEVEMENTS
               .filter(a => !!earned[a.id])
               .sort((a, b) => (earned[b.id]!.lastAwardedAt - earned[a.id]!.lastAwardedAt))
               .slice(0, 3)
@@ -777,14 +809,29 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
                     count={earned[a.id]?.count || 1}
                   />
                 </View>
-              ))}
-            <View style={styles.achievementPreviewMore}>
-              <Text style={styles.achievementPreviewCount}>{earnedCount}</Text>
-              <Text style={styles.achievementPreviewMoreLabel}>{t('profile.achievement.earnedLabel')}</Text>
-            </View>
-          </TouchableOpacity>
-        </TabSection>
-      )}
+              ))
+          ) : (
+            (['prayer.first', 'scripture.first', 'plan.first'] as const)
+              .map(id => ACHIEVEMENTS.find(a => a.id === id))
+              .filter((a): a is typeof ACHIEVEMENTS[number] => !!a)
+              .map(a => (
+                <View key={a.id} style={styles.achievementPreviewTile}>
+                  <BadgeIcon
+                    id={a.id}
+                    iconKey={a.iconKey}
+                    rarity={a.rarity}
+                    size={64}
+                    locked
+                  />
+                </View>
+              ))
+          )}
+          <View style={styles.achievementPreviewMore}>
+            <Text style={styles.achievementPreviewCount}>{earnedCount}</Text>
+            <Text style={styles.achievementPreviewMoreLabel}>{t('profile.achievement.earnedLabel')}</Text>
+          </View>
+        </TouchableOpacity>
+      </TabSection>
 
       {/* My Notes — five identical NotesTiles in one wrapping row. Row 1
           (Saved Verses / Highlight / Bookmarks) is the most-read-back
@@ -830,12 +877,10 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
       )}
       </TabSection>
 
-      {/* Widget section — ANDROID ONLY. iOS provides no API to programmatically
-          add a home-screen widget, and the app ships no iOS WidgetKit widget, so
-          on iOS this leads nowhere. Hidden on iOS until a real widget is built.
-          The old pink promo card is gone (owner 2026-08-16): a section title +
-          the REAL live widget demo, tappable as one unit into AddWidget. */}
-      {Platform.OS === 'android' && (
+      {/* Widget section — BOTH Android (react-native-android-widget) and iOS
+          (WidgetKit HerBibleVerseWidget, shipped v1.7.6). Shows the live 4×2
+          preview matching today's verse & background; tapping opens AddWidget
+          (one-tap pin on Android, clear Home/Lock Screen guide on iOS). */}
       <TabSection delay={150}>{/* 450 → 150 */}
       <Text style={[styles.sectionTitle, { marginTop: 28, marginBottom: 14 }]}>{t('profile.widget.sectionTitle')}</Text>
       <TouchableOpacity
@@ -857,7 +902,6 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
         </View>
       </TouchableOpacity>
       </TabSection>
-      )}
 
       {/* Activity journey — badge earns, plan starts, puzzle pieces (owner
           2026-08-22). Directly ABOVE the Account/settings block per spec.
@@ -1702,6 +1746,39 @@ const styles = StyleSheet.create({
   readingMapFill: { height: '100%', borderRadius: 3, backgroundColor: ROSE },
   readingMapSub: { fontSize: 12.5, fontFamily: FONTS.lato, color: TXTSUB },
   memoryStreakSub: { fontSize: 12.5, fontFamily: FONTS.lato, color: TXTSUB, marginTop: 8 },
+  tasteGiftCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginTop: 10,
+    borderWidth: 1.2,
+    borderColor: `${ROSE}33`,
+  },
+  tasteGiftIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: ROSE_WASH,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tasteGiftTitle: { fontSize: 14.5, fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT },
+  tasteGiftSub: { fontSize: 12.5, fontFamily: FONTS.lato, color: TXTSUB, marginTop: 2 },
+  tasteActiveBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(134,107,192,0.12)',
+    borderRadius: CARD_RADIUS,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginTop: 10,
+  },
+  tasteActiveText: { flex: 1, fontSize: 13, fontFamily: FONTS.latoBold, fontWeight: '700', color: LAV },
 
   // Language-switch confirm dialog — branded, centered card (replaces the OS Alert).
 });

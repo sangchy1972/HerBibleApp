@@ -62,7 +62,18 @@ export default function VerseCardArt({ format, reference, text, width, bgSource,
         <View style={[styles.blob, { width: width * 1.4, height: width * 1.4, top: -width * 0.3, right: -width * 0.5 }]} />
       )}
 
-      <View style={[styles.body, { paddingHorizontal: padX, paddingBottom: Math.round(160 * scale) }]}>
+      <View
+        style={[
+          styles.body,
+          {
+            paddingHorizontal: padX,
+            // Lock-screen wallpaper leaves 28 % breathing room at the top so the
+            // iOS / Android lock-screen clock never overlaps the verse.
+            paddingTop: format === 'wallpaper' ? Math.round(height * 0.24) : 0,
+            paddingBottom: Math.round(160 * scale),
+          },
+        ]}
+      >
         <FlowerMark size={Math.round(107.52 * scale)} light={!!bgSource} />{/* 64 → 76.8 → 107.52 (+40 % this round) */}
         <Text
           style={[
@@ -70,7 +81,7 @@ export default function VerseCardArt({ format, reference, text, width, bgSource,
             bgSource ? styles.verseOnPhoto : null,
             { fontSize: verseFont, lineHeight: Math.round(verseFont * 1.36), marginTop: Math.round(36 * scale) },
           ]}
-          numberOfLines={format === 'square' ? 6 : format === 'portrait' ? 9 : 12}
+          numberOfLines={format === 'square' ? 6 : format === 'portrait' ? 9 : format === 'wallpaper' ? 10 : 12}
         >
           {text}
         </Text>

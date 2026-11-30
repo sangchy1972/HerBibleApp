@@ -18,6 +18,17 @@ import { cfImage } from './cfImage';
 // then. v2 starts clean, and downloadBadge below now HEAD-guards every fetch
 // so a non-image response is never written.
 const BADGE_CACHE_SUBDIR = 'badge-images:v2';
+const HEAD_TIMEOUT_MS = 8000;
+const MIN_VALID_PNG_BYTES = 100;
+
+// Remember whether Cloudflare Image Transformations (`/cdn-cgi/image/`) works
+// on the zone this session so we don't pay a wasted 404 HEAD on every badge if
+// transforms are toggled off. `null` = not probed yet.
+let cfTransformSupported: boolean | null = null;
+
+export function __resetBadgeServiceForTest(): void {
+  cfTransformSupported = null;
+}
 
 function cacheDir(): Directory | null {
   try {
@@ -42,9 +53,26 @@ function cachedFile(id: string): File | null {
 export function cachedBadgeUri(id: string): string | null {
   const f = cachedFile(id);
   try {
-    return f && f.exists ? f.uri : null;
+    if (!f || !f.exists) return null;
+    // Guard against 0-byte or truncated files left behind by an interrupted write.
+    if (typeof f.size === 'number' && f.size < MIN_VALID_PNG_BYTES) return null;
+    return f.uri;
   } catch {
     return null;
+  }
+}
+
+async function headImageOk(url: string): Promise<{ ok: boolean; status: number }> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), HEAD_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { method: 'HEAD', signal: ctrl.signal });
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    return { ok: res.ok && ct.includes('image'), status: res.status };
+  } catch {
+    return { ok: false, status: 0 };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -56,26 +84,43 @@ export async function downloadBadge(id: string): Promise<boolean> {
   const f = cachedFile(id);
   if (!f) return false;
   try {
-    if (f.exists) return true;
+    if (f.exists) {
+      if (typeof f.size !== 'number' || f.size >= MIN_VALID_PNG_BYTES) return true;
+      // Truncated cache entry — wipe and re-download.
+      try { f.delete(); } catch {}
+    }
     // Prefer the Cloudflare-resized variant (badges render ≤ ~110 dp, so a
     // 384-px transform is plenty and a fraction of the original PNG); fall
     // back to the untransformed URL when transformations aren't enabled on
-    // the zone. Both candidates go through the same HEAD-guard.
+    // the zone. Both candidates go through the same HEAD-guard + timeout.
     const original = badgeUrl(id);
-    const candidates = [...new Set([cfImage(original, 120), original])];
+    const transformed = cfImage(original, 120);
+    const useTransform = cfTransformSupported !== false && transformed !== original;
+    const candidates = useTransform ? [transformed, original] : [original];
+
     for (const url of candidates) {
+      const isTransformed = url === transformed && transformed !== original;
       // HEAD-guard: only download when the object actually exists AND is an
       // image. Prevents a 404 body from being written into the cache file —
       // which previously made f.exists permanently true so the real PNG was
       // never re-fetched once it landed on R2.
-      const head = await fetch(url, { method: 'HEAD' }).catch(() => null);
-      if (!head?.ok || !(head.headers.get('content-type') || '').toLowerCase().includes('image')) {
+      const head = await headImageOk(url);
+      if (!head.ok) {
+        // Only mark transforms unsupported on a definitive HTTP 403/404/400,
+        // never on transient network errors (status === 0).
+        if (isTransformed && (head.status === 400 || head.status === 403 || head.status === 404)) {
+          cfTransformSupported = false;
+        }
         continue;
       }
+      if (isTransformed) cfTransformSupported = true;
       const parent = f.parentDirectory;
       if (!parent.exists) parent.create({ intermediates: true, idempotent: true });
       await File.downloadFileAsync(url, f);
-      if (f.exists) return true;
+      if (f.exists && (typeof f.size !== 'number' || f.size >= MIN_VALID_PNG_BYTES)) {
+        return true;
+      }
+      try { if (f.exists) f.delete(); } catch {}
     }
     return false;
   } catch {

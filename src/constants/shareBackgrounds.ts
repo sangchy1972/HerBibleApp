@@ -5,15 +5,16 @@ import type { ImageSourcePropType } from 'react-native';
 // backgrounds she can put behind a verse — art the app already ships (the
 // prayer heroes and the weekly-recap scenes), so the picker costs no new bytes.
 
-export type VerseFormat = 'square' | 'portrait' | 'story';
+export type VerseFormat = 'square' | 'portrait' | 'story' | 'wallpaper';
 
 export const VERSE_FORMATS: Record<VerseFormat, { w: number; h: number; ratio: string }> = {
-  square:   { w: 1080, h: 1080, ratio: '1:1' },
-  portrait: { w: 1080, h: 1620, ratio: '2:3' },
-  story:    { w: 1080, h: 1920, ratio: '9:16' },
+  square:    { w: 1080, h: 1080, ratio: '1:1' },
+  portrait:  { w: 1080, h: 1620, ratio: '2:3' },
+  story:     { w: 1080, h: 1920, ratio: '9:16' },
+  wallpaper: { w: 1080, h: 2340, ratio: '9:19.5' },
 };
 
-export const FORMAT_ORDER: readonly VerseFormat[] = ['square', 'portrait', 'story'];
+export const FORMAT_ORDER: readonly VerseFormat[] = ['square', 'portrait', 'story', 'wallpaper'];
 
 /** The largest card of `format` that fits a maxW × maxH box, in points. */
 export function fitCard(format: VerseFormat, maxW: number, maxH: number): { width: number; height: number } {

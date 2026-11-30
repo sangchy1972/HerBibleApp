@@ -41,28 +41,55 @@ function downloadOrder(): typeof ACHIEVEMENTS {
   return [...early, ...rest];
 }
 
+const PREFETCH_CONCURRENCY = 6;
+
 export function BadgesProvider({ children }: { children: React.ReactNode }) {
-  // Bumped each time a badge finishes downloading → new context value → every
+  // Bumped as badges finish downloading → new context value → every
   // BadgeIcon re-renders and re-reads cachedBadgeUri for its id.
   const [version, setVersion] = useState(0);
-  const startedRef = useRef(false);
+  // Guard concurrent passes WITHOUT permanently latching on failure: if a
+  // pass ran while offline or some badges failed transiently, the next
+  // Profile / Achievement mount resumes and fetches ONLY the missing ones.
+  const inFlightRef = useRef(false);
+  const allCachedRef = useRef(false);
 
   const prefetchAll = useCallback(() => {
-    if (startedRef.current) return;          // once per launch
-    startedRef.current = true;
+    if (inFlightRef.current || allCachedRef.current) return;
+    const pending = downloadOrder().filter(
+      a => !BADGE_IMAGES[a.id] && !cachedBadgeUri(a.id),
+    );
+    if (pending.length === 0) {
+      allCachedRef.current = true;
+      return;
+    }
+    inFlightRef.current = true;
     (async () => {
+      let cursor = 0;
       let landed = 0;
-      for (const a of downloadOrder()) {
-        if (BADGE_IMAGES[a.id]) continue;      // bundled in the binary already
-        if (cachedBadgeUri(a.id)) continue;    // already on disk
-        const ok = await downloadBadge(a.id);  // best-effort; 404/offline → false
-        // Re-render every few that land so badges appear progressively instead
-        // of all-at-once only after the full 72-item pass finishes (which a
-        // user might leave before — the files cache regardless, but this makes
-        // them show THIS session too).
-        if (ok && ++landed % 4 === 0) setVersion(v => v + 1);
+      let failed = 0;
+      const worker = async () => {
+        while (cursor < pending.length) {
+          const item = pending[cursor++];
+          if (!item) break;
+          const ok = await downloadBadge(item.id);
+          if (ok) {
+            landed += 1;
+            // Flush early for the first few above-the-fold badges, then every
+            // 4 so the gallery fills smoothly without 70 re-renders.
+            if (landed <= 2 || landed % 4 === 0) setVersion(v => v + 1);
+          } else {
+            failed += 1;
+          }
+        }
+      };
+      try {
+        const count = Math.min(PREFETCH_CONCURRENCY, pending.length);
+        await Promise.all(Array.from({ length: count }, () => worker()));
+        if (landed > 0) setVersion(v => v + 1);
+        if (failed === 0) allCachedRef.current = true;
+      } finally {
+        inFlightRef.current = false;
       }
-      if (landed > 0) setVersion(v => v + 1);  // final re-render for the remainder
     })();
   }, []);
 

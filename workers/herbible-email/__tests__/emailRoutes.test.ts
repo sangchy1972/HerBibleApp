@@ -196,3 +196,19 @@ describe('webhook', () => {
     expect(store.sends[0].status).toBe('bounced');
   });
 });
+
+describe('edge geo endpoint', () => {
+  test('GET /geo returns country code from cf-ipcountry header', async () => {
+    const store = new MemoryStore();
+    const res = await handleRequest(req('/geo', { headers: { 'cf-ipcountry': 'US' } }), ENV, store, NOW);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ country: 'US' });
+  });
+
+  test('GET /geo returns null when country header is missing or XX', async () => {
+    const store = new MemoryStore();
+    const res = await handleRequest(req('/geo', { headers: { 'cf-ipcountry': 'XX' } }), ENV, store, NOW);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ country: null });
+  });
+});

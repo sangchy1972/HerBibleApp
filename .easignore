@@ -84,3 +84,4 @@ studio-assets/
 .claude/
 skills-lock.json
 *.ipa
+*.xapk

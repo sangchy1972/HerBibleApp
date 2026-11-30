@@ -35,6 +35,8 @@ import FalseFriendsCardScreen from '../screens/FalseFriendsCardScreen';
 import FalseFriendsDoneScreen from '../screens/FalseFriendsDoneScreen';
 import BibleReadingMapScreen from '../screens/BibleReadingMapScreen';
 import ScriptureMemoryScreen from '../screens/ScriptureMemoryScreen';
+import AffirmationsScreen from '../screens/AffirmationsScreen';
+import NightSanctuaryScreen from '../screens/NightSanctuaryScreen';
 import FeaturedPlanDetail from '../screens/FeaturedPlanDetail';
 import PlanCategoryScreen from '../screens/PlanCategoryScreen';
 import PlanDayWalk from '../screens/PlanDayWalk';
@@ -268,6 +270,16 @@ export default function RootNavigator() {
         name="ScriptureMemory"
         component={ScriptureMemoryScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 300 }}
+      />
+      <Stack.Screen
+        name="Affirmations"
+        component={AffirmationsScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 280 }}
+      />
+      <Stack.Screen
+        name="NightSanctuary"
+        component={NightSanctuaryScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 280 }}
       />
     </Stack.Navigator>
   );

@@ -299,12 +299,13 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     rowGap: 22,
   },
   tile: {
-    width: '31%',
+    width: '33.3333%',
     alignItems: 'center',
+    paddingHorizontal: 4,
     paddingVertical: 4,
   },
   tileName: {

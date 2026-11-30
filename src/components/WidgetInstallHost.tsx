@@ -15,6 +15,7 @@ import { useNudgeCoordinator } from '../state/NudgeCoordinatorContext';
 import { NUDGE_PRIORITY } from '../state/nudgePriority';
 import { useT } from '../i18n/useT';
 import { useDailyVerses } from '../state/DailyVersesContext';
+import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { requestPin as requestPinWidget, isPinSupported } from '../../modules/expo-pin-widget';
 import { syncVerseWidget } from '../../widgets/syncVerseWidget';
 import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
@@ -61,6 +62,7 @@ export default function WidgetInstallHost() {
   const { chaptersRead } = useReadChapters();
   const { totalDayCompletions } = usePlanCompletion();
   const { getVerse, todayDay } = useDailyVerses();
+  const { widgetBgUrlFor } = usePrayerBackgrounds();
   const coord = useNudgeCoordinator();
   // null = still loading persisted state; nothing is eligible until it resolves.
   const [gate, setGate] = useState<{ has: boolean; asks: number; lastYmd: string } | null>(null);
@@ -194,8 +196,12 @@ export default function WidgetInstallHost() {
           const m = getVerse(todayDay, 'morning');
           const e = getVerse(todayDay, 'evening');
           await syncVerseWidget({
-            morning: m ? { verse: m.modernText, reference: m.reference.full_reference } : null,
-            evening: e ? { verse: e.modernText, reference: e.reference.full_reference } : null,
+            morning: m
+              ? { verse: m.modernText, reference: m.reference.full_reference, bg: widgetBgUrlFor('morning') }
+              : null,
+            evening: e
+              ? { verse: e.modernText, reference: e.reference.full_reference, bg: widgetBgUrlFor('evening') }
+              : null,
             amenLabel: t('widget.amen'),
           });
         } catch { /* a blank-but-pinned widget still beats no widget */ }

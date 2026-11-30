@@ -113,6 +113,15 @@ export async function handleRequest(request: Request, env: Env, store: Store, no
 
   if (path === '/health') return new Response('ok', { status: 200 });
 
+  // Lightweight edge country detection for accurate US ad-ladder routing
+  // (replaces locale-only proxy on clients). Zero D1 reads, zero PII.
+  if (path === '/geo' && request.method === 'GET') {
+    const cf = (request as Request & { cf?: { country?: string } }).cf;
+    const raw = (cf?.country ?? request.headers.get('cf-ipcountry') ?? '').trim().toUpperCase();
+    const country = /^[A-Z]{2}$/.test(raw) && raw !== 'XX' && raw !== 'T1' ? raw : null;
+    return json({ country }, 200);
+  }
+
   // Universal Links (iOS) / App Links (Android): an installed app opens
   // /go?to=… straight from the mail client; everything else on this host
   // stays a web page. The Android file needs the Play App Signing

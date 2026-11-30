@@ -40,6 +40,7 @@ const FORMAT_LABEL_KEYS: Record<VerseFormat, string> = {
   square: 'shareVerse.format.square',
   portrait: 'shareVerse.format.portrait',
   story: 'shareVerse.format.story',
+  wallpaper: 'shareVerse.format.wallpaper',
 };
 
 interface Props {

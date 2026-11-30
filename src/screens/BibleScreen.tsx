@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, TextInput, Alert, Switch,
   StyleSheet, ActivityIndicator, AppState, useWindowDimensions, Platform, Modal, BackHandler,
@@ -34,7 +34,7 @@ import {
   defaultSecondaryEdition, editionShortLabel, loadParallelPrefs, saveParallelPrefs,
   loadParallelPreviewChapter, saveParallelPreviewChapter,
 } from '../state/parallelPrefs';
-import { areAdsRemoved, subscribeAdsRemoved } from '../services/ads';
+import { usePremium } from '../state/PremiumContext';
 import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
 import { useSavedVerses } from '../state/SavedVersesContext';
@@ -1194,7 +1194,7 @@ export default function BibleScreen() {
 
   // ─── Parallel / Compare Versions (v1.8.0 A1.1) ────────────────────────
   const isFocused = useIsFocused();
-  const isPremium = useSyncExternalStore(subscribeAdsRemoved, areAdsRemoved);
+  const { hasPremium: isPremium } = usePremium();
   const [parallelEnabled, setParallelEnabled] = useState(false);
   const [parallelSecondaryId, setParallelSecondaryId] = useState<EditionId | null>(null);
   const [parallelPreviewKey, setParallelPreviewKey] = useState<string | null>(null);
@@ -2332,7 +2332,7 @@ export default function BibleScreen() {
             <Text style={[styles.parallelGateBody, { color: TH.sub }]}>{t('bibleReader.parallel.gateBody')}</Text>
             <View style={styles.parallelGateActions}>
               <TouchableOpacity
-                onPress={() => navigation.navigate('RemoveAds')}
+                onPress={() => navigation.navigate('RemoveAds', { source: 'parallel' })}
                 activeOpacity={0.85}
                 style={styles.parallelGateCta}
               >
@@ -2914,7 +2914,7 @@ export default function BibleScreen() {
           }}
           onUpgrade={() => {
             setParallelPickerOpen(false);
-            navigation.navigate('RemoveAds');
+            navigation.navigate('RemoveAds', { source: 'parallel' });
           }}
         />
       )}

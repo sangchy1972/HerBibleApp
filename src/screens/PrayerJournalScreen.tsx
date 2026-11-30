@@ -18,7 +18,17 @@ import PrayerComposeSheet from '../components/prayer/PrayerComposeSheet';
 import PrayerDetailSheet from '../components/prayer/PrayerDetailSheet';
 import PrayerResolveSheet from '../components/prayer/PrayerResolveSheet';
 import PrayerCheckInCard from '../components/prayer/PrayerCheckInCard';
+import PrayerRitualSheet, { type PrayerRitualPayload } from '../components/prayer/PrayerRitualSheet';
 import { prayerDateLabel } from '../components/prayer/prayerFormat';
+import {
+  PRAYER_MILESTONES,
+  evaluatePrayerMilestones,
+  loadSeenPrayerMilestones,
+  markPrayerMilestonesSeen,
+  newlyUnlockedPrayerMilestones,
+  type PrayerMilestone,
+} from '../services/prayerMilestones';
+import { GOLD, GOLD_WASH, ROSE_WASH } from '../constants/theme';
 import type { RootStackScreenProps } from '../navigation/types';
 import { useT } from '../i18n/useT';
 
@@ -76,8 +86,45 @@ export default function PrayerJournalScreen({ navigation, route }: RootStackScre
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [resolveFor, setResolveFor] = useState<ResolveTarget | null>(null);
   const [checkInHidden, setCheckInHidden] = useState(false);
+  const [ritualQueue, setRitualQueue] = useState<PrayerRitualPayload[]>([]);
+  const seenMilestonesRef = useRef<Set<string> | null>(null);
 
   useEffect(() => { logEvent('prayer_journal_open', { from: route.params?.from ?? 'profile' }); }, [route.params?.from]);
+  useEffect(() => {
+    let live = true;
+    loadSeenPrayerMilestones().then((seen) => {
+      if (!live) return;
+      // Silently absorb pre-existing earned milestones on first upgrade so a
+      // veteran user isn't bombarded on screen mount.
+      if (seen.size === 0 && prayers.length > 0) {
+        const baseline = evaluatePrayerMilestones(prayers);
+        const set = new Set<string>(baseline);
+        seenMilestonesRef.current = set;
+        if (baseline.length > 0) void markPrayerMilestonesSeen(baseline);
+      } else {
+        seenMilestonesRef.current = seen;
+      }
+    }).catch(() => { seenMilestonesRef.current = new Set(); });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const earnedMilestoneIds = useMemo(() => new Set(evaluatePrayerMilestones(prayers)), [prayers]);
+
+  const queueRitualAndMilestones = (primary: PrayerRitualPayload, nextPrayers: readonly PrayerEntry[]) => {
+    const seen = seenMilestonesRef.current ?? new Set<string>();
+    const unlocked = newlyUnlockedPrayerMilestones(nextPrayers, seen);
+    if (unlocked.length > 0) {
+      for (const m of unlocked) seen.add(m.id);
+      seenMilestonesRef.current = seen;
+      void markPrayerMilestonesSeen(unlocked.map(m => m.id));
+    }
+    const items: PrayerRitualPayload[] = [
+      primary,
+      ...unlocked.map((milestone): PrayerRitualPayload => ({ kind: 'milestone', milestone })),
+    ];
+    setRitualQueue(q => [...q, ...items]);
+  };
 
   const list = useMemo(() => bySegment(prayers, segment), [prayers, segment]);
   const viewing = viewingId ? prayers.find(p => p.id === viewingId) ?? null : null;
@@ -93,14 +140,19 @@ export default function PrayerJournalScreen({ navigation, route }: RootStackScre
   const onResolveSave = (r: { date: string; answerKind?: AnswerKind; note: string }) => {
     if (!resolveFor) return;
     const { prayer, mode, fromCheckIn } = resolveFor;
+    const waited = daysOpen(prayer, r.date);
     resolvePrayer(prayer.id, { status: mode, date: r.date, answerKind: r.answerKind, note: r.note });
     if (fromCheckIn) logEvent('prayer_checkin', { choice: mode, round: prayer.checkIns?.length ?? 0 });
-    else logEvent('prayer_resolve', { status: mode, answer_kind: r.answerKind ?? 'none', has_note: r.note.trim() ? 1 : 0, days_open: daysOpen(prayer, r.date) });
+    else logEvent('prayer_resolve', { status: mode, answer_kind: r.answerKind ?? 'none', has_note: r.note.trim() ? 1 : 0, days_open: waited });
     setResolveFor(null);
     setViewingId(null);
     scrollToId.current = prayer.id;
     setSegment(mode);
-    showToast(t(mode === 'answered' ? 'prayerResolve.answered.toast' : 'prayerResolve.entrust.toast'));
+    const simulated = prayers.map(p => (p.id === prayer.id ? { ...p, status: mode, resolvedAt: r.date } : p));
+    const primary: PrayerRitualPayload = mode === 'answered'
+      ? { kind: 'answered', daysWaited: waited, isThanks: isThanks(prayer) }
+      : { kind: 'entrusted', daysWaited: waited };
+    queueRitualAndMilestones(primary, simulated);
   };
   const onReopen = (p: PrayerEntry) => {
     logEvent('prayer_reopen', { from: p.status });
@@ -186,6 +238,46 @@ export default function PrayerJournalScreen({ navigation, route }: RootStackScre
       </View>
 
       <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 150 }]} showsVerticalScrollIndicator={false}>
+        {/* Milestone shelf — earned keepsake stones (tappable to replay/share).
+            Never displays a count of still-open prayers. */}
+        {earnedMilestoneIds.size > 0 && (
+          <View style={styles.milestoneCard}>
+            <View style={styles.milestoneHead}>
+              <Text style={styles.milestoneHeading} numberOfLines={1}>{t('prayerMilestone.shelfTitle')}</Text>
+              <Text style={styles.milestoneSub}>{`${earnedMilestoneIds.size} / ${PRAYER_MILESTONES.length}`}</Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.milestoneRow}>
+              {PRAYER_MILESTONES.map((m: PrayerMilestone) => {
+                const earned = earnedMilestoneIds.has(m.id);
+                return (
+                  <TouchableOpacity
+                    key={m.id}
+                    activeOpacity={earned ? 0.85 : 1}
+                    disabled={!earned}
+                    onPress={() => setRitualQueue(q => [...q, { kind: 'milestone', milestone: m }])}
+                    style={[styles.milestonePill, !earned && styles.milestonePillLocked]}
+                  >
+                    <View
+                      style={[
+                        styles.milestoneIcon,
+                        { backgroundColor: earned ? (m.accent === GOLD ? GOLD_WASH : ROSE_WASH) : 'rgba(30,27,46,0.06)' },
+                      ]}
+                    >
+                      <Feather name={m.icon} size={18} color={earned ? m.accent : TXTSUB} />
+                    </View>
+                    <Text
+                      style={[styles.milestoneName, !earned && styles.milestoneNameLocked]}
+                      numberOfLines={2}
+                    >
+                      {t(m.titleKey)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
+
         {dueCheckIn && (
           <PrayerCheckInCard
             prayer={dueCheckIn}
@@ -239,7 +331,21 @@ export default function PrayerJournalScreen({ navigation, route }: RootStackScre
           source="journal"
           existing={editing ?? undefined}
           onClose={() => { setComposeOpen(false); setEditing(null); }}
-          onSaved={() => { if (!editing) { setSegment('praying'); showToast(t('prayerCompose.toast')); } }}
+          onSaved={(savedEntry) => {
+            if (!editing) {
+              const thanks = isThanks(savedEntry);
+              setSegment(thanks ? 'answered' : 'praying');
+              const simulated = prayers.some(p => p.id === savedEntry.id) ? prayers : [savedEntry, ...prayers];
+              queueRitualAndMilestones({ kind: 'lifted', isThanks: thanks }, simulated);
+            }
+          }}
+        />
+      )}
+      {ritualQueue.length > 0 && (
+        <PrayerRitualSheet
+          payload={ritualQueue[0]}
+          onClose={() => setRitualQueue(q => q.slice(1))}
+          onToast={showToast}
         />
       )}
       <SavedToast text={toast} bottom={insets.bottom + 96} />
@@ -279,4 +385,14 @@ const styles = StyleSheet.create({
   fabWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   fab: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: ROSE, borderRadius: BTN_RADIUS, paddingHorizontal: 20, height: 50, maxWidth: '90%' },
   fabText: { flexShrink: 1, color: '#FFFFFF', fontSize: 15.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.4 },
+  milestoneCard: { backgroundColor: '#FFFFFF', borderRadius: CARD_RADIUS, paddingVertical: 14, paddingHorizontal: 14 },
+  milestoneHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
+  milestoneHeading: { fontSize: 15.5, fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT },
+  milestoneSub: { fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: ROSE },
+  milestoneRow: { gap: 10, paddingRight: 4 },
+  milestonePill: { width: 92, alignItems: 'center', backgroundColor: '#FBF7F6', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 6 },
+  milestonePillLocked: { opacity: 0.45 },
+  milestoneIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  milestoneName: { fontSize: 12, lineHeight: 15, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT, textAlign: 'center' },
+  milestoneNameLocked: { color: TXTSUB, fontFamily: FONTS.lato, fontWeight: '400' },
 });

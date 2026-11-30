@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import LottieView from 'lottie-react-native';
-import { ROSE, GOLD, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { ROSE, ROSE_WASH, GOLD, TXT, TXTSUB, P, FONTS, CARD_RADIUS } from '../constants/theme';
 import {
   AnimatedProgressBar,
   MilestoneRays,
@@ -22,6 +22,9 @@ const LATO_BOLD = 'Lato_700Bold';
 import DayCircle from '../components/shared/DayCircle';
 import FireFlame from '../components/shared/FireFlame';
 import { usePrayer } from '../state/PrayerContext';
+import { usePremium } from '../state/PremiumContext';
+import { prayerKindAt } from '../state/prayerClock';
+import GraceReconnectSheet from '../components/GraceReconnectSheet';
 import { useIsFocused } from '@react-navigation/native';
 import { useStreakGuide } from '../state/StreakGuideContext';
 import type { RootStackScreenProps } from '../navigation/types';
@@ -61,8 +64,10 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
   const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
-  const { mDone, eDone, totalComplete, maxStreak, firstPrayedDate, wasCompleteOn } = usePrayer();
+  const { mDone, eDone, totalComplete, currentStreak, maxStreak, firstPrayedDate, wasCompleteOn, markDone } = usePrayer();
+  const { hasPremium, graceRestoresLeft, consumeGraceRestore } = usePremium();
   const [info, setInfo] = useState(false);
+  const [showGrace, setShowGrace] = useState(false);
 
   // ── Rookie streak guide, step 2 ──────────────────────────────────────────
   // This screen owns the milestone card the guide spotlights, the focus flag
@@ -109,6 +114,12 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
     });
   })();
   const completeThisWeek = weekKeys.filter(k => wasCompleteOn(k)).length;
+  const yesterdayYmd = (() => {
+    const d = new Date(today);
+    d.setDate(today.getDate() - 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  })();
+  const canGraceReconnect = totalComplete > 0 && currentStreak === 0 && !wasCompleteOn(yesterdayYmd);
 
   // Mirrors PlanProgressCard 1:1 per user — same bg / radius as the
   // home-screen "Plans In Progress" card; flat (no shadow, no border) like
@@ -250,6 +261,26 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
           </View>
         </StaggerReveal>
 
+        {/* Gentle Grace Reconnect card when a returning reader missed yesterday */}
+        {canGraceReconnect && (
+          <StaggerReveal delay={290} distance={14} style={styles.sectionPad}>
+            <TouchableOpacity
+              activeOpacity={0.88}
+              onPress={() => setShowGrace(true)}
+              style={styles.graceCard}
+            >
+              <View style={styles.graceIcon}>
+                <Feather name="sunrise" size={20} color={ROSE} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.graceTitle}>{t('graceReconnect.card.title')}</Text>
+                <Text style={styles.graceSub}>{t('graceReconnect.card.sub')}</Text>
+              </View>
+              <Feather name="chevron-right" size={18} color={ROSE} />
+            </TouchableOpacity>
+          </StaggerReveal>
+        )}
+
         {/* Footer */}
         <StaggerReveal delay={330} distance={14} style={styles.footerCard}>
           <Text style={styles.footerTitle}>{t('streak.footer.title')}</Text>
@@ -258,6 +289,29 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
 
         <View style={{ height: 146 }} />
       </ScrollView>
+
+      {showGrace && (
+        <GraceReconnectSheet
+          hasPremium={hasPremium}
+          graceRestoresLeft={graceRestoresLeft}
+          onPrayNow={() => {
+            setShowGrace(false);
+            navigation.navigate('PrayerFlow', { kind: prayerKindAt() });
+          }}
+          onInstantRestore={() => {
+            if (consumeGraceRestore()) {
+              markDone('morning', yesterdayYmd);
+              markDone('evening', yesterdayYmd);
+            }
+            setShowGrace(false);
+          }}
+          onUpgrade={() => {
+            setShowGrace(false);
+            navigation.navigate('RemoveAds', { source: 'grace' });
+          }}
+          onClose={() => setShowGrace(false)}
+        />
+      )}
     </View>
   );
 }
@@ -535,5 +589,37 @@ const styles = StyleSheet.create({
     color: TXTSUB,
     lineHeight: 20.7,
     textAlign: 'center',
+  },
+  graceCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS + 4,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderWidth: 1.2,
+    borderColor: `${ROSE}33`,
+  },
+  graceIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: ROSE_WASH,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  graceTitle: {
+    fontSize: 16,
+    fontFamily: FONTS.loraBold,
+    fontWeight: '600',
+    color: TXT,
+  },
+  graceSub: {
+    marginTop: 2,
+    fontSize: 13,
+    fontFamily: LATO_REG,
+    color: TXTSUB,
+    lineHeight: 18,
   },
 });

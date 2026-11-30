@@ -37,10 +37,14 @@
 
 import { AppState, type AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { maybeShowInterstitial, showInterstitialAfterNavigation, adsOnForeground, adsInitialized, areAdsRemoved } from './ads';
+import { maybeShowInterstitial, showInterstitialAfterNavigation, adsOnForeground, adsInitialized, areAdsRemoved, isAdFreeNow } from './ads';
 import { msSinceLastInterstitial, isInterstitialVisible, onInterstitialVisibility } from './interstitialVisibility';
 import { peekPendingRoute } from './pendingNotifRoute';
 import type { AdPlacement } from '../constants/adPacing';
+
+function isAdFreeSafe(): boolean {
+  return typeof isAdFreeNow === 'function' ? isAdFreeNow() : areAdsRemoved();
+}
 
 const INSTALL_KEY = 'ads:firstLaunchYmd';
 const AGGRESSIVE_FROM_DAY = 3;     // NAV only: day0..day2 gentle; day>=3 aggressive
@@ -85,6 +89,9 @@ const EXCLUDED = new Set([
   // The prayer journal never carries an ad and coming and going must not
   // count toward the navigation interstitial (handoff-prayer-journal §6).
   'PrayerJournal',
+  // Night Sanctuary (bedtime calm space) and Daily Affirmations (own capped
+  // rhythm) must never be interrupted by a navigation interstitial.
+  'NightSanctuary', 'Affirmations',
 ]);
 
 let installYmd = '';
@@ -476,7 +483,7 @@ const REPLAY_SHOW_SLACK_MS = 600;
 export async function requestReplayAd(): Promise<'shown' | 'skipped'> {
   const ep = replayEpisode;
   replayEpisode = null;
-  if (!ep || !isLaunchReplayUpSafe() || areAdsRemoved()) return 'skipped';
+  if (!ep || !isLaunchReplayUpSafe() || isAdFreeSafe()) return 'skipped';
   if (await peekPendingRoute()) return 'skipped';
   if (!hotStartVerdict(ep.bgAt, ep.adCaused) || isInterstitialVisible()) return 'skipped';
   return new Promise(resolve => {
@@ -522,7 +529,7 @@ let launchAdAsked = false;
 export async function requestLaunchAd(): Promise<'shown' | 'skipped'> {
   if (launchAdAsked) return 'skipped';
   launchAdAsked = true;
-  if (areAdsRemoved() || isFirstOpenGateActiveSafe() || isInterstitialVisible()) return 'skipped';
+  if (isAdFreeSafe() || isFirstOpenGateActiveSafe() || isInterstitialVisible()) return 'skipped';
   if (await peekPendingRoute()) return 'skipped';
   // Read AFTER the stash: DeepLinkHandler's drain removes the stash and arms
   // the flag in the same microtask, and its removeItem is ahead of our peek

@@ -94,13 +94,7 @@ export default function BedtimePsalmHost({ todayYmd, hour }: { todayYmd: string;
     dismiss();
     setTimeout(() => {
       try {
-        nav.navigate('Tabs', {
-          screen: 'bible',
-          params: {
-            focus: { bookSlug: 'psalms', chapter: psalm.chapter, verseStart: psalm.vStart ?? 1, verseEnd: psalm.vEnd ?? 200 },
-            bedtime: true,
-          },
-        });
+        nav.navigate('NightSanctuary', { from: 'bedtime_card' });
       } catch { /* route may not be mounted */ }
     }, 60);
   };

@@ -73,6 +73,7 @@ import TabSection from '../components/shared/TabSection';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { useUILanguage } from '../state/UILanguageContext';
 import { useBadges } from '../state/BadgesContext';
+import { useDisplayScale } from '../state/DisplayScaleContext';
 import { localeFor } from '../i18n/locale';
 import type { TabScreenProps } from '../navigation/types';
 import { tallyRender } from '../services/renderStorm';
@@ -459,7 +460,7 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
             </TouchableOpacity>
           </View>
           <View style={styles.heroBody}>
-            <Text style={styles.heroText}>{verseText}</Text>
+            <ComfortHeroVerseText text={verseText} />
           </View>
         </TouchableOpacity>
         <View style={styles.heroActions}>
@@ -1301,6 +1302,38 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
         </View>
       </TabSection>
 
+      {/* Daily Affirmations + Night Sanctuary quick entry pair (PRD-2 & PRD-3).
+          Two flat white cards side by side so both calm-space rituals stay
+          discoverable without lengthening the home scroll stack. */}
+      <TabSection delay={41}>
+        <View style={[styles.section, { paddingTop: 14 }]}>
+          <View style={styles.sanctuaryRow}>
+            <TouchableOpacity
+              style={styles.sanctuaryTile}
+              activeOpacity={0.85}
+              onPress={() => navTap('affirmations', () => navigation.navigate('Affirmations'))}
+            >
+              <View style={[styles.sanctuaryIcon, { backgroundColor: 'rgba(230,63,105,0.10)' }]}>
+                <Feather name="sun" size={18} color={ROSE} />
+              </View>
+              <Text style={styles.sanctuaryTitle} numberOfLines={1}>{t('home.affirmations.title')}</Text>
+              <Text style={styles.sanctuarySub} numberOfLines={1}>{t('home.affirmations.sub')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.sanctuaryTile}
+              activeOpacity={0.85}
+              onPress={() => navTap('night_sanctuary', () => navigation.navigate('NightSanctuary', { from: 'home' }))}
+            >
+              <View style={[styles.sanctuaryIcon, { backgroundColor: 'rgba(134,107,192,0.12)' }]}>
+                <Feather name="moon" size={18} color={LAV} />
+              </View>
+              <Text style={styles.sanctuaryTitle} numberOfLines={1}>{t('home.nightSanctuary.title')}</Text>
+              <Text style={styles.sanctuarySub} numberOfLines={1}>{t('home.nightSanctuary.sub')}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </TabSection>
+
       {/* Her Story and False Friends — the two photo cards — moved from under
           the verse hero to under the quiz block (owner 2026-09-29: the
           AI-looking photo must not lead the screen). See the block after
@@ -1627,6 +1660,15 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       <BedtimePsalmHost todayYmd={todayYmdStr} hour={now.getHours()} />
     </View>
   );
+}
+
+// Applies the user's Comfort Text preference (DisplayScaleContext) to the main
+// daily verse hero copy while preserving the exact baseline sizing when off.
+function ComfortHeroVerseText({ text }: { text: string }) {
+  const { isComfort, fs } = useDisplayScale();
+  if (!isComfort) return <Text style={styles.heroText}>{text}</Text>;
+  const size = fs(17.82, 23);
+  return <Text style={[styles.heroText, { fontSize: size, lineHeight: Math.round(size * 1.42) }]}>{text}</Text>;
 }
 
 // Soft 4-point sparkle used by the celebration star. White core with a
@@ -2119,5 +2161,36 @@ const styles = StyleSheet.create({
   continuePct: {                     // dynamic % badge — non-title
     fontSize: 15.12,                 // 14 × 1.08 (+8 % per user)
     fontFamily: FONTS.latoBold, letterSpacing: 0.4,      // Lato per user (was Noto bold)
+  },
+  sanctuaryRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  sanctuaryTile: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+  },
+  sanctuaryIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
+  sanctuaryTitle: {
+    fontSize: 15.5,
+    fontFamily: FONTS.loraBold,
+    fontWeight: '600',
+    color: TXT,
+  },
+  sanctuarySub: {
+    marginTop: 3,
+    fontSize: 12.5,
+    fontFamily: FONTS.lato,
+    color: TXTSUB,
   },
 });

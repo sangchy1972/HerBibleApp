@@ -9,9 +9,19 @@ import {
   getInteractiveSlotMode, hydrateInteractiveSlotMode, setInteractiveSlotMode, subscribeInteractiveSlotMode,
 } from '../state/interactiveSlotPrefs';
 import TimePickerSheet from '../components/TimePickerSheet';
+import NotificationSoundSheet from '../components/NotificationSoundSheet';
 import WideSwitch from '../components/WideSwitch';
+import {
+  getNotificationSound,
+  hydrateNotificationSound,
+  setNotificationSound,
+  soundOptionFor,
+  subscribeNotificationSound,
+  type NotificationSoundId,
+} from '../constants/notificationSounds';
 import { useT } from '../i18n/useT';
-import { exactAlarmAllowed, openExactAlarmSettings } from '../state/notifeeReminders';
+import { ensureNotifeeChannel, exactAlarmAllowed, openExactAlarmSettings } from '../state/notifeeReminders';
+import { useUILanguage } from '../state/UILanguageContext';
 import { canUseFullScreenIntent, openFullScreenIntentSettings } from '../../modules/expo-overlay-cards';
 import { hoursSinceDelivered, isStale } from '../state/notifDelivery';
 import type { RootStackScreenProps } from '../navigation/types';
@@ -45,8 +55,18 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
   // long enough to mean the phone is blocking us (state/notifDelivery).
   const [staleHours, setStaleHours] = useState<number | null>(null);
   const interactiveMode = useSyncExternalStore(subscribeInteractiveSlotMode, getInteractiveSlotMode);
-  useEffect(() => { void hydrateInteractiveSlotMode(); }, []);
+  const notifSound = useSyncExternalStore(subscribeNotificationSound, getNotificationSound);
+  const [showSoundSheet, setShowSoundSheet] = useState(false);
+  const { lang } = useUILanguage();
+  useEffect(() => {
+    void hydrateInteractiveSlotMode();
+    void hydrateNotificationSound();
+  }, []);
   const t = useT();
+
+  const onSelectSound = useCallback((id: NotificationSoundId) => {
+    void setNotificationSound(id).then(() => ensureNotifeeChannel(lang));
+  }, [lang]);
 
   const refreshPermission = useCallback(() => {
     Notifications.getPermissionsAsync()
@@ -254,6 +274,26 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
           );
         })}
 
+        {/* Reminder sound picker (PRD-1: gentle harp / peace chime / piano). */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>{t('notifSound.sectionTitle')}</Text>
+          </View>
+          <View style={styles.sectionBody}>
+            <TouchableOpacity
+              onPress={() => setShowSoundSheet(true)}
+              style={styles.row}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.rowLabel}>{t('notifSound.rowLabel')}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={styles.rowValue}>{t(soundOptionFor(notifSound).labelKey)}</Text>
+                <Feather name="chevron-right" size={18} color={TXTSUB} />
+              </View>
+            </TouchableOpacity>
+          </View>
+        </View>
+
         {/* Interactive prompt preference (v1.8.0 A2): switches BOTH the daily
             interactive notification and the Android launcher overlay card
             between Scripture Memory (default) and Bible Quiz. */}
@@ -314,6 +354,14 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
           maxHour={editing === 'morning' ? 17 : 23}
           onConfirm={(h, m) => { setSchedule(editing, h, m); setEditing(null); }}
           onClose={() => setEditing(null)}
+        />
+      )}
+
+      {showSoundSheet && (
+        <NotificationSoundSheet
+          selected={notifSound}
+          onSelect={onSelectSound}
+          onClose={() => setShowSoundSheet(false)}
         />
       )}
     </View>

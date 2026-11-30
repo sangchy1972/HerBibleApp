@@ -40,9 +40,13 @@ export type RootStackParamList = {
   PrayerFlow: { kind: 'morning' | 'evening'; day?: number; makeupYmd?: string };
   GospelPsalm: { slot: 'morning' | 'evening' };
   MoodDashboard: undefined;
-  // `proactive` marks the post-ad pitch (RemoveAdsPromptHost) as opposed to the
-  // Profile banner — analytics only; the screen behaves identically.
-  RemoveAds: { proactive?: boolean } | undefined;
+  // `proactive` marks the post-ad pitch (RemoveAdsPromptHost); `source` lets
+  // the Premium paywall highlight the feature that sent her here.
+  RemoveAds: { proactive?: boolean; source?: 'profile' | 'parallel' | 'night' | 'affirmations' | 'grace' | 'taste_expired' | 'ad_prompt' } | undefined;
+  /** Daily Bible Affirmations vertical swipe feed (v2.0.0 PRD-2). */
+  Affirmations: { category?: string } | undefined;
+  /** Night Sanctuary — evening check-in, calming ambient audio & sleep timer (v2.0.0 PRD-3). */
+  NightSanctuary: { from?: 'home' | 'plan' | 'profile' | 'bedtime_card' } | undefined;
   HelpCenter: undefined;
   HelpAnswer: { id: string };
   AddWidget: undefined;

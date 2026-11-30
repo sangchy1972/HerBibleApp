@@ -37,8 +37,12 @@ export default function AddWidgetScreen({ navigation }: RootStackScreenProps<'Ad
     const m = getVerse(todayDay, 'morning');
     const e = getVerse(todayDay, 'evening');
     await syncVerseWidget({
-      morning: m ? { verse: m.modernText, reference: m.reference.full_reference } : null,
-      evening: e ? { verse: e.modernText, reference: e.reference.full_reference } : null,
+      morning: m
+        ? { verse: m.modernText, reference: m.reference.full_reference, bg: prayerBg.widgetBgUrlFor('morning') }
+        : null,
+      evening: e
+        ? { verse: e.modernText, reference: e.reference.full_reference, bg: prayerBg.widgetBgUrlFor('evening') }
+        : null,
       amenLabel: t('widget.amen'),
     });
     // One-tap pin via AppWidgetManager.requestPinAppWidget (Android 8+, supported
@@ -52,6 +56,18 @@ export default function AddWidgetScreen({ navigation }: RootStackScreenProps<'Ad
           ? t('prayer.widget.add.bodyAndroid')
           : t('prayer.widget.add.bodyIos'),
       );
+    }
+  };
+
+  // Android launchers that support programmatic pinning get the branded
+  // pre-pin confirmation card first; iOS (and Android launchers without pin
+  // support) sync immediately and show the step-by-step instructions directly
+  // instead of promising a system placement dialog that will never appear.
+  const onPrimaryPress = () => {
+    if (Platform.OS === 'android' && isPinSupported()) {
+      setConfirmOpen(true);
+    } else {
+      void onInstall();
     }
   };
 
@@ -96,7 +112,7 @@ export default function AddWidgetScreen({ navigation }: RootStackScreenProps<'Ad
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) + 15 }]}>
-        <TouchableOpacity onPress={() => setConfirmOpen(true)} activeOpacity={0.85} style={styles.installBtn}>
+        <TouchableOpacity onPress={onPrimaryPress} activeOpacity={0.85} style={styles.installBtn}>
           <Text style={styles.installText}>{t('addWidget.installBtn')}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={onLater} hitSlop={10} style={styles.laterBtn}>

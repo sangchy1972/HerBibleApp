@@ -45,6 +45,8 @@ import { NotesProvider } from './src/state/NotesContext';
 import { PrayersProvider } from './src/state/PrayersContext';
 import { TranslationsProvider } from './src/state/TranslationsContext';
 import { ReaderThemeProvider } from './src/state/ReaderThemeContext';
+import { DisplayScaleProvider } from './src/state/DisplayScaleContext';
+import { PremiumProvider } from './src/state/PremiumContext';
 import { UILanguageProvider, useUILanguage } from './src/state/UILanguageContext';
 import { SavedVersesProvider } from './src/state/SavedVersesContext';
 import { ActivityProvider } from './src/state/ActivityContext';
@@ -113,6 +115,7 @@ import { ensureAttRequested } from './src/services/att';
 import { initAdFrequency, isInstallDay, isFirstOpenUser, noteNavigation } from './src/services/adFrequency';
 import { setPromptRoute, setLaunchOverlayUp } from './src/state/promptSurface';
 import { initIap } from './src/services/iap';
+import { hydrateServerRegion } from './src/services/deviceRegion';
 
 // Renders nothing; mounting inside the keyed tree is the proof the recovery
 // watchdog waits for (crashDiagnostics.ackRecovery). Harmless on every mount.
@@ -131,6 +134,7 @@ export default function App() {
   React.useEffect(() => {
     initFirebase();
     initCloudBackup();
+    void hydrateServerRegion();
     // ANDROID: ads init leaves the cold-start window entirely (ANR batch
     // 2026-08-17, Play traces 1/4). At launch, four parties convoy on the
     // WebView/Display global locks on slow devices: the WebView provider load
@@ -373,6 +377,7 @@ export default function App() {
         <UILanguageProvider>
         <AuthProvider>
           <PrayerProvider>
+            <PremiumProvider>
             <NotesProvider>
             <PrayersProvider>
               <SavedVersesProvider>
@@ -382,6 +387,7 @@ export default function App() {
                       <ActivityProvider>
                         <TranslationsProvider>
                           <ReaderThemeProvider>
+                          <DisplayScaleProvider>
                           <FeaturedPlansProvider>
                             <PlanCompletionProvider>
                           <StoriesProvider>
@@ -562,6 +568,7 @@ export default function App() {
                           </StoriesProvider>
                             </PlanCompletionProvider>
                           </FeaturedPlansProvider>
+                          </DisplayScaleProvider>
                           </ReaderThemeProvider>
                         </TranslationsProvider>
                       </ActivityProvider>
@@ -571,6 +578,7 @@ export default function App() {
               </SavedVersesProvider>
             </PrayersProvider>
             </NotesProvider>
+            </PremiumProvider>
           </PrayerProvider>
         </AuthProvider>
         </UILanguageProvider>

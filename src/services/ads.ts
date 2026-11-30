@@ -314,6 +314,7 @@ const REMOVE_ADS_KEY = 'ads:removed:v1';
 const MIN_INTERVAL_MS = MIN_AD_INTERVAL_MS;   // shared — see constants/adPacing
 
 let adsRemoved = false;
+let tempAdFreeUntilMs = 0;
 const adsRemovedListeners = new Set<() => void>();
 function emitAdsRemoved(): void {
   for (const fn of adsRemovedListeners) {
@@ -323,6 +324,21 @@ function emitAdsRemoved(): void {
 export function subscribeAdsRemoved(fn: () => void): () => void {
   adsRemovedListeners.add(fn);
   return () => { adsRemovedListeners.delete(fn); };
+}
+/** Set a temporary ad-free expiry (e.g., earned 24h Taste of Premium pass)
+ *  without touching the permanent paid IAP flag. */
+export function setTempAdFreeUntil(expiresAtMs: number): void {
+  const prev = Date.now() < tempAdFreeUntilMs;
+  tempAdFreeUntilMs = Number.isFinite(expiresAtMs) && expiresAtMs > 0 ? expiresAtMs : 0;
+  const next = Date.now() < tempAdFreeUntilMs;
+  if (prev !== next) emitAdsRemoved();
+}
+export function isTempAdFree(now: number = Date.now()): boolean {
+  return tempAdFreeUntilMs > now;
+}
+/** True when ads should be suppressed (either paid IAP OR active 24h Taste pass). */
+export function isAdFreeNow(now: number = Date.now()): boolean {
+  return adsRemoved || tempAdFreeUntilMs > now;
 }
 let initialized = false;
 let interstitial: any = null;
@@ -521,7 +537,7 @@ async function startAdStack(): Promise<void> {
     // iOS-only now. The engine logs its own ads_route.
     if (Platform.OS === 'android' && InterstitialAdCls) {
       await bounded(hydrateAdValueStore(), 2000, undefined, 'ad_value_store');
-      void startAdEngine({ Interstitial: InterstitialAdCls, AdEventType: AdEventTypeEnum, isAdsRemoved: () => adsRemoved });
+      void startAdEngine({ Interstitial: InterstitialAdCls, AdEventType: AdEventTypeEnum, isAdsRemoved: () => isAdFreeNow() });
       return;
     }
 
@@ -534,7 +550,7 @@ async function startAdStack(): Promise<void> {
     const useController = region === 'US' && Platform.OS === 'ios' && !!InterstitialAdCls && !__DEV__;
     logEvent('ads_route', { region: region ?? 'unknown', path: useController ? 'us_controller' : 'preload' });
     if (useController) {
-      startUsController({ Interstitial: InterstitialAdCls, AdEventType: AdEventTypeEnum, isAdsRemoved: () => adsRemoved });
+      startUsController({ Interstitial: InterstitialAdCls, AdEventType: AdEventTypeEnum, isAdsRemoved: () => isAdFreeNow() });
     } else {
       preload();
     }
@@ -711,7 +727,7 @@ export function kickFirstOpenLoad(): void {
 // before it on a first open) but SETS lastShownAt so the next regular
 // interstitial keeps its distance.
 export function maybeShowOnboardingInterstitial(): boolean {
-  if (adsRemoved || !initialized || onboardingShown) return false;
+  if (isAdFreeNow() || !initialized || onboardingShown) return false;
   // ANDROID: the engine owns the newbie unit now. This shows the best cached ad
   // (usually the newbie fill on a first open), bypassing the interval floor — nothing
   // can have shown before it — while still starting the interval clock. The
@@ -820,7 +836,7 @@ function parkBehindSheet(placement: AdPlacement, opts?: { waitForFillMs?: number
 // A call site that navigates away in the same tick must use
 // showInterstitialAfterNavigation instead (iOS presented-controller rule above).
 export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?: { waitForFillMs?: number }): void {
-  if (adsRemoved || !initialized) return;
+  if (isAdFreeNow() || !initialized) return;
   if (presenterBlockedBySheet(Platform.OS, sheetOpen())) { parkBehindSheet(placement, opts); return; }
   const waitMs = opts?.waitForFillMs ?? 0;
   // ANDROID: the spec engine (own cache, shared interval floor, paid-side impression

@@ -10,13 +10,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { ROSE, BTN_RADIUS, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { ROSE, ROSE_WASH, LAV, TXT, TXTSUB, P, FONTS, BTN_RADIUS, CARD_RADIUS, INK_06 } from '../constants/theme';
 import Logo from '../components/shared/Logo';
 import type { RootStackScreenProps } from '../navigation/types';
 import { useT } from '../i18n/useT';
 import { initIap, fetchPrices, purchasePlan, restorePurchases, lastPurchaseError } from '../services/iap';
 import { fallbackPricesForRegion } from '../services/iapDisplay';
 import { deviceRegion } from '../services/deviceRegion';
+import { usePremium } from '../state/PremiumContext';
 
 // The store's reason, appended as a technical token after the translated body
 // ("…try again in a moment. (item-unavailable)") — what support needs to hear.
@@ -62,12 +63,33 @@ const PLANS: PlanRow[] = [
 // store answers with real localized prices via fetchPrices().
 const getFallbackPrices = () => fallbackPricesForRegion(deviceRegion());
 
-export default function RemoveAdsScreen({ navigation }: RootStackScreenProps<'RemoveAds'>) {
+export default function RemoveAdsScreen({ navigation, route }: RootStackScreenProps<'RemoveAds'>) {
   const t = useT();
   const insets = useSafeAreaInsets();
-  const [selected, setSelected] = useState<PlanId>('lifetime');
+  const { tasteActive, tasteRemainingMs, canClaimTaste, claimTastePass } = usePremium();
+  const source = route.params?.source ?? (route.params?.proactive ? 'ad_prompt' : 'profile');
+  const [selected, setSelected] = useState<PlanId>(source === 'night' || source === 'parallel' ? 'annual' : 'lifetime');
   const [prices, setPrices] = useState<Record<PlanId, string>>(getFallbackPrices);
   const [busy, setBusy] = useState(false);
+
+  const sourceHintKey =
+    source === 'night' ? 'paywall.context.night'
+    : source === 'parallel' ? 'paywall.context.parallel'
+    : source === 'grace' ? 'paywall.context.grace'
+    : source === 'taste_expired' ? 'paywall.context.tasteExpired'
+    : null;
+  const tasteHoursLeft = Math.max(1, Math.ceil(tasteRemainingMs / 3_600_000));
+
+  const onClaimTaste = async () => {
+    const ok = await claimTastePass();
+    if (ok) {
+      Alert.alert(
+        t('paywall.taste.claimedTitle'),
+        t('paywall.taste.claimedBody'),
+        [{ text: t('common.continue'), onPress: () => navigation.goBack() }],
+      );
+    }
+  };
 
   // ── The 7-day-trial sheet, offered when the paywall is CLOSED ─────────────
   // Day one's rhythm, reproduced here (owner 2026-08-08): paywall → close →
@@ -210,13 +232,47 @@ export default function RemoveAdsScreen({ navigation }: RootStackScreenProps<'Re
           <Logo size={64} />
           <Text style={styles.title}>{t('paywall.title')}</Text>
         </View>
+        {sourceHintKey && (
+          <View style={styles.contextPill}>
+            <Feather name="star" size={14} color={ROSE} />
+            <Text style={styles.contextPillText}>{t(sourceHintKey)}</Text>
+          </View>
+        )}
         <Text style={styles.body}>{t('paywall.body')}</Text>
+
+        {tasteActive && (
+          <View style={styles.tasteBanner}>
+            <Feather name="clock" size={16} color={LAV} />
+            <Text style={styles.tasteBannerText}>{t('paywall.taste.active', { hours: tasteHoursLeft })}</Text>
+          </View>
+        )}
+
+        {canClaimTaste && !tasteActive && (
+          <TouchableOpacity style={styles.tasteClaimCard} activeOpacity={0.85} onPress={() => { void onClaimTaste(); }}>
+            <Feather name="gift" size={18} color={ROSE} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.tasteClaimTitle}>{t('paywall.taste.offerTitle')}</Text>
+              <Text style={styles.tasteClaimSub}>{t('paywall.taste.offerSub')}</Text>
+            </View>
+            <Feather name="chevron-right" size={18} color={ROSE} />
+          </TouchableOpacity>
+        )}
 
         <View style={styles.featureRow}>
           <Feature label={t('paywall.feature.noAds')} />
           <Feature label={t('paywall.feature.parallel')} />
+          <Feature label={t('paywall.feature.nightSanctuary')} />
           <Feature label={t('paywall.feature.future')} />
         </View>
+
+        {selected === 'annual' && (
+          <View style={styles.timelineCard}>
+            <Text style={styles.timelineTitle}>{t('paywall.timeline.title')}</Text>
+            <TimelineStep icon="unlock" title={t('paywall.timeline.day1.title')} sub={t('paywall.timeline.day1.sub')} />
+            <TimelineStep icon="bell" title={t('paywall.timeline.day5.title')} sub={t('paywall.timeline.day5.sub')} />
+            <TimelineStep icon="star" title={t('paywall.timeline.day7.title')} sub={t('paywall.timeline.day7.sub', { price: prices.annual })} isLast />
+          </View>
+        )}
 
         <View style={styles.planList}>
           {PLANS.map(p => (
@@ -306,6 +362,30 @@ function Feature({ label }: { label: string }) {
   );
 }
 
+function TimelineStep({
+  icon, title, sub, isLast,
+}: {
+  icon: keyof typeof Feather.glyphMap;
+  title: string;
+  sub: string;
+  isLast?: boolean;
+}) {
+  return (
+    <View style={styles.tlRow}>
+      <View style={styles.tlRail}>
+        <View style={styles.tlDot}>
+          <Feather name={icon} size={13} color="#FFFFFF" />
+        </View>
+        {!isLast && <View style={styles.tlLine} />}
+      </View>
+      <View style={[styles.tlBody, !isLast && { paddingBottom: 12 }]}>
+        <Text style={styles.tlStepTitle}>{title}</Text>
+        <Text style={styles.tlStepSub}>{sub}</Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#FBF7F6' },
   topRow: {
@@ -341,6 +421,113 @@ const styles = StyleSheet.create({
     lineHeight: 28,                                                              // 34 → 28 to keep proportional to the new 22-px size
   },
   body: { fontSize: 15, lineHeight: 22, color: TXTSUB, marginBottom: 18 },       // 16 → 15 — slightly tighter so the page settles, since title is now smaller too
+
+  contextPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 7,
+    backgroundColor: ROSE_WASH,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+    marginBottom: 12,
+  },
+  contextPillText: {
+    fontSize: 13,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    color: ROSE,
+    flexShrink: 1,
+  },
+  tasteBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: 'rgba(134,107,192,0.12)',
+    borderRadius: CARD_RADIUS,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    marginBottom: 14,
+  },
+  tasteBannerText: {
+    flex: 1,
+    fontSize: 13.5,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    color: LAV,
+  },
+  tasteClaimCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    marginBottom: 16,
+    borderWidth: 1.5,
+    borderColor: `${ROSE}40`,
+  },
+  tasteClaimTitle: {
+    fontSize: 15,
+    fontFamily: FONTS.loraBold,
+    fontWeight: '600',
+    color: TXT,
+  },
+  tasteClaimSub: {
+    fontSize: 13,
+    fontFamily: FONTS.lato,
+    color: TXTSUB,
+    marginTop: 2,
+  },
+  timelineCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS + 2,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 18,
+    borderWidth: 1,
+    borderColor: INK_06,
+  },
+  timelineTitle: {
+    fontSize: 15.5,
+    fontFamily: FONTS.loraBold,
+    fontWeight: '600',
+    color: TXT,
+    marginBottom: 12,
+  },
+  tlRow: { flexDirection: 'row', gap: 12 },
+  tlRail: { alignItems: 'center', width: 26 },
+  tlDot: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: ROSE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tlLine: {
+    width: 2,
+    flex: 1,
+    minHeight: 16,
+    backgroundColor: `${ROSE}33`,
+    marginVertical: 3,
+  },
+  tlBody: { flex: 1, paddingTop: 2 },
+  tlStepTitle: {
+    fontSize: 14.5,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    color: TXT,
+  },
+  tlStepSub: {
+    fontSize: 13,
+    fontFamily: FONTS.lato,
+    color: TXTSUB,
+    marginTop: 2,
+    lineHeight: 18,
+  },
 
   featureRow: {
     flexDirection: 'row',

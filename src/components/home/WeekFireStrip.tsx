@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import LottieView from 'lottie-react-native';
+import Animated, {
+  Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming,
+} from 'react-native-reanimated';
 import { ROSE, TXT, TXTSUB, CARD_RADIUS, FONTS } from '../../constants/theme';
 import FireFlame from '../shared/FireFlame';
 import { usePrayer } from '../../state/PrayerContext';
@@ -28,8 +31,17 @@ const PLANT_LOTTIE = require('../../../assets/lottie/weekly-plant.json');
 // what can still be filled without shouting.
 const SZ = 28;
 
-function DashedRing({ color, width = 1.5 }: { color: string; width?: number }) {
-  return (
+function DashedRing({ color, width = 1.5, spin = false }: { color: string; width?: number; spin?: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const rot = useSharedValue(0);
+  useEffect(() => {
+    if (!spin || reduceMotion) return undefined;
+    rot.value = 0;
+    rot.value = withRepeat(withTiming(360, { duration: 7500, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(rot);
+  }, [spin, reduceMotion, rot]);
+  const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rot.value}deg` }] }));
+  const svg = (
     <Svg width={SZ} height={SZ} viewBox={`0 0 ${SZ} ${SZ}`}>
       <Circle
         cx={SZ / 2} cy={SZ / 2} r={SZ / 2 - 2}
@@ -38,6 +50,8 @@ function DashedRing({ color, width = 1.5 }: { color: string; width?: number }) {
       />
     </Svg>
   );
+  if (!spin || reduceMotion) return svg;
+  return <Animated.View style={spinStyle} pointerEvents="none">{svg}</Animated.View>;
 }
 
 const ymdOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -90,7 +104,7 @@ export default function WeekFireStrip({ onPressDay }: { onPressDay?: (ymd: strin
                   style={styles.plant}
                 />
               ) : isToday ? (
-                <DashedRing color={ROSE} width={2.5} />
+                <DashedRing color={ROSE} width={2.5} spin />
               ) : (
                 <DashedRing color={isFuture ? 'rgba(30,27,46,0.12)' : tappable ? 'rgba(230,63,105,0.45)' : 'rgba(30,27,46,0.22)'} />
               )}

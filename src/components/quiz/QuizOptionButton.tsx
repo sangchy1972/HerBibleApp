@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Text, TouchableOpacity, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import Feather from '@expo/vector-icons/Feather';
-import { ROSE, GREEN_DONE, TXT, TXTSUB, BTN_RADIUS, FONTS, INK_06, INK_10 } from '../../constants/theme';
+import { ROSE, GOLD, GREEN_DONE, TXT, TXTSUB, BTN_RADIUS, FONTS, INK_06, INK_10 } from '../../constants/theme';
+import { SparkBurst, usePopShake } from '../shared/CelebrationMotion';
 
 // One answer option.
 //
@@ -43,44 +45,63 @@ export default function QuizOptionButton({
   compact?: boolean;
 }) {
   const filled = state === 'correct' || state === 'wrong';
+  const popShake = usePopShake();
+  const [burstKey, setBurstKey] = useState(0);
+  const prevStateRef = useRef<OptionState>(state);
+  useEffect(() => {
+    if (prevStateRef.current !== state) {
+      if (state === 'correct') {
+        popShake.triggerPop(1.05);
+        setBurstKey(k => k + 1);
+      } else if (state === 'wrong') {
+        popShake.triggerShake(9);
+      }
+      prevStateRef.current = state;
+    }
+  }, [state, popShake]);
+
   return (
-    <TouchableOpacity
-      style={[styles.base, compact && styles.baseCompact, STATE_BOX[state]]}
-      activeOpacity={0.85}
-      onPress={onPress}
-      // `disabled` comes from the CALLER, and `tried` is no longer folded in here.
-      // The full screen still refuses a tried option (QuizQuestionView passes it),
-      // but the home card passes disabled={false} on purpose so EVERY option can
-      // hand off to the full screen — and this line silently overrode that, so a
-      // greyed option on a retry round fired neither startAndPick nor the
-      // navigation. A tap that does nothing at all, on the card whose whole job
-      // is to hand off.
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityState={{ disabled, selected: filled }}
-    >
-      <Text
-        style={[styles.label, compact && styles.labelCompact, STATE_TEXT[state]]}
-        numberOfLines={3}
-        adjustsFontSizeToFit
-        minimumFontScale={0.85}
-        maxFontSizeMultiplier={1.4}
+    <Animated.View style={popShake.animatedStyle}>
+      <TouchableOpacity
+        style={[styles.base, compact && styles.baseCompact, STATE_BOX[state]]}
+        activeOpacity={0.85}
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityState={{ disabled, selected: filled }}
       >
-        {label}
-      </Text>
-      {state === 'correct' ? (
-        <Feather name="check" size={21} color="#FFFFFF" style={styles.mark} />
-      ) : state === 'wrong' ? (
-        <Feather name="x" size={21} color="#FFFFFF" style={styles.mark} />
-      ) : state === 'tried' ? (
-        <Feather name="x" size={18} color={TXTSUB} style={styles.mark} />
-      ) : (
-        // Reserve the mark's width in every state so the label doesn't reflow
-        // when a reveal lands — a text jump on answer is the kind of jitter
-        // that reads as a bug.
-        <View style={styles.markSpacer} />
-      )}
-    </TouchableOpacity>
+        <Text
+          style={[styles.label, compact && styles.labelCompact, STATE_TEXT[state]]}
+          numberOfLines={3}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+          maxFontSizeMultiplier={1.4}
+        >
+          {label}
+        </Text>
+        <View style={styles.markWrap}>
+          {burstKey > 0 && (
+            <SparkBurst
+              triggerKey={burstKey}
+              color="#FFFFFF"
+              secondaryColor={GOLD}
+              size={64}
+              compact
+              style={styles.markBurst}
+            />
+          )}
+          {state === 'correct' ? (
+            <Feather name="check" size={21} color="#FFFFFF" style={styles.mark} />
+          ) : state === 'wrong' ? (
+            <Feather name="x" size={21} color="#FFFFFF" style={styles.mark} />
+          ) : state === 'tried' ? (
+            <Feather name="x" size={18} color={TXTSUB} style={styles.mark} />
+          ) : (
+            <View style={styles.markSpacer} />
+          )}
+        </View>
+      </TouchableOpacity>
+    </Animated.View>
   );
 }
 
@@ -112,6 +133,8 @@ const styles = StyleSheet.create({
     color: TXT,
     letterSpacing: 0.1,
   },
+  markWrap: { alignItems: 'center', justifyContent: 'center' },
+  markBurst: { position: 'absolute' },
   mark: { marginLeft: 10 },
   markSpacer: { width: 31 },
   // Home card only (see `compact`): 8 + 24 + 8 = 40 pt rows, still a full-width

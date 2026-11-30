@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, withSpring, withSequence, Easing, useReducedMotion } from 'react-native-reanimated';
 import { useTabBarHidden, useTabBarCollapsed, setTabBarCollapsed } from '../../state/immersiveReading';
 import { usePlanGuide } from '../../state/PlanGuideContext';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
@@ -53,6 +53,29 @@ function ProfileTabIcon({ active }: { active: boolean }) {
       <Circle cx={12} cy={8} r={4} stroke={color} strokeWidth="1.6" />
       <Path d="M4 20C4 16.686 7.582 14 12 14C16.418 14 20 16.686 20 20" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
     </Svg>
+  );
+}
+
+function BouncyTabIcon({ active, Icon }: { active: boolean; Icon: React.FC<{ active: boolean }> }) {
+  const reduceMotion = useReducedMotion();
+  const scale = useSharedValue(active ? 1.12 : 1);
+  const prevRef = useRef(active);
+  useEffect(() => {
+    if (active && !prevRef.current && !reduceMotion) {
+      scale.value = withSequence(
+        withSpring(1.24, { damping: 8, stiffness: 360 }),
+        withSpring(1.12, { damping: 12, stiffness: 240 }),
+      );
+    } else {
+      scale.value = withTiming(active ? 1.12 : 1, { duration: 160 });
+    }
+    prevRef.current = active;
+  }, [active, reduceMotion, scale]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Animated.View style={style} pointerEvents="none">
+      <Icon active={active} />
+    </Animated.View>
   );
 }
 
@@ -138,9 +161,7 @@ export default function TabBar({ state, navigation }: BottomTabBarProps) {
                 The 1.12 scale on active is a visual-only transform, so it
                 doesn't bleed into measured height. */}
             <View style={styles.iconSlot}>
-              <View style={{ transform: [{ scale: isActive ? 1.12 : 1 }] }}>
-                <Icon active={isActive} />
-              </View>
+              <BouncyTabIcon active={isActive} Icon={Icon} />
             </View>
             <Text
               style={[styles.label, { color: isActive ? ROSE : TXTSUB, fontWeight: isActive ? '700' : '500' }]}

@@ -1,0 +1,36 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { isStreakMilestone, STREAK_MILESTONES } from '../src/constants/streakMilestones';
+
+describe('Celebration & milestone motion invariants', () => {
+  it('recognizes key streak milestones cleanly', () => {
+    for (const d of STREAK_MILESTONES) {
+      expect(isStreakMilestone(d)).toBe(true);
+    }
+    expect(isStreakMilestone(0)).toBe(false);
+    expect(isStreakMilestone(1)).toBe(false);
+    expect(isStreakMilestone(2)).toBe(false);
+    expect(isStreakMilestone(5)).toBe(false);
+    expect(isStreakMilestone(10)).toBe(false);
+  });
+
+  it('uses shared-value motion with zero exiting= or raw entering= across upgraded celebration files', () => {
+    const files = [
+      'src/components/shared/CelebrationMotion.tsx',
+      'src/components/ChapterDoneCelebration.tsx',
+      'src/components/story/StoryDoneSheet.tsx',
+      'src/components/StreakDailyHost.tsx',
+      'src/components/WeeklyProgressView.tsx',
+      'src/screens/PlanDayDone.tsx',
+      'src/screens/StreakScreen.tsx',
+      'src/screens/ScriptureMemoryScreen.tsx',
+      'src/screens/BibleReadingMapScreen.tsx',
+    ];
+    for (const rel of files) {
+      const src = fs.readFileSync(path.join(process.cwd(), rel), 'utf8')
+        .replace(/\/\/.*$/gm, '');
+      expect(src).not.toMatch(/\bexiting\s*=/);
+      expect(src).not.toMatch(/\bentering\s*=/);
+    }
+  });
+});

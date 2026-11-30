@@ -168,6 +168,20 @@ export default function QuizChallengeScreen({ navigation }: RootStackScreenProps
   const summary = session ? sessionSummary(session) : null;
   const roundLength = session ? session.queue.length : 0;
   const step = session ? session.cursor + 1 : 0;
+  // Consecutive correct streak in the current round (drives the combo badge
+  // in QuizQuestionView at >= 2 in a row).
+  const roundCombo = useMemo(() => {
+    if (!session) return 0;
+    const end = Math.min(session.cursor, session.queue.length - 1);
+    let run = 0;
+    for (let i = end; i >= 0; i--) {
+      const qPos = session.queue[i];
+      const ans = session.answers[qPos];
+      if (ans && ans.correct) run++;
+      else break;
+    }
+    return run;
+  }, [session]);
 
   // No bank yet. Two distinct screens, because they are two distinct facts, and
   // collapsing them is what produced a HEADER OVER NOTHING for up to the full
@@ -290,6 +304,7 @@ export default function QuizChallengeScreen({ navigation }: RootStackScreenProps
         optionStates={optionStates}
         locked={!!locked}
         wasCorrect={answer?.correct === true}
+        combo={roundCombo}
         onPick={pick}
         onNext={next}
       />

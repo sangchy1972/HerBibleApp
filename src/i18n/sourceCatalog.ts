@@ -1980,4 +1980,9 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'notif.push.quiz.title':             { en: 'Daily Bible Quiz', context: 'Daily interactive notification title when mode is Bible Quiz.' },
   'notif.push.quiz.body':              { en: 'Ready for 5 joyful Scripture questions today?', context: 'Daily interactive notification body when mode is Bible Quiz.' },
   'overlayCards.memoryBadge':          { en: 'SCRIPTURE MEMORY', context: 'Uppercase badge header on the Android launcher Scripture Memory overlay card.' },
+  'milestone.streakBadge':             { en: '{n}-Day Milestone!', context: 'Celebratory golden badge shown when the user hits a major prayer streak milestone (3, 7, 14, 21, 30, 50, 100, 365 days).' },
+  'wellDone.bookCompleteTitle':        { en: 'Book Completed!', context: 'Celebratory headline on ChapterDoneCelebration when finishing the final chapter of a Bible book.' },
+  'wellDone.bookProgress':             { en: '{book} · {read}/{total}', context: 'Book chapter completion counter shown under the Well Done progress bar.' },
+  'memory.milestone.newBadge':         { en: 'NEW!', context: 'Short celebratory chip highlighting a Scripture Memory milestone unlocked in the current session.' },
+  'quiz.combo':                        { en: '{n}× Streak!', context: 'Short celebratory badge shown when answering 2 or more Bible Quiz questions right in a row.' },
 };

@@ -1,24 +1,29 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Share } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import LottieView from 'lottie-react-native';
-import Animated, { FadeIn, useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
-import { safeEntering } from '../utils/safeEntering';
-import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { ROSE, GOLD, TXT, TXTSUB, P, FONTS } from '../constants/theme';
 import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { usePlanCompletion } from '../state/PlanCompletionContext';
 import type { RootStackScreenProps } from '../navigation/types';
 import { useT } from '../i18n/useT';
+import {
+  AnimatedProgressBar,
+  MilestoneRays,
+  SparkBurst,
+  StaggerReveal,
+} from '../components/shared/CelebrationMotion';
 
 // Day-completion congrats. Plays a Lottie above the headline, shows progress,
 // lets the user share their progress or continue back to the plan detail.
 // Two animations (extracted from the user's dotLottie files into plain JSON):
 //   • day-done.json      — checkmark; days 1..n-1 of a plan
 //   • plan-congrats.json — confetti celebration; the FINAL day (plan complete),
-//     paired with "Congratulations! / You completed this plan" copy.
+//     paired with full-screen confetti + golden rays + shimmering 100% bar.
 const LOTTIE_DAY_DONE = require('../../assets/lottie/day-done.json');
 const LOTTIE_PLAN_CONGRATS = require('../../assets/lottie/plan-congrats.json');
+const LOTTIE_CONFETTI = require('../../assets/lottie/confetti.json');
 
 export default function PlanDayDone({ route, navigation }: RootStackScreenProps<'PlanDayDone'>) {
   const t = useT();
@@ -28,20 +33,9 @@ export default function PlanDayDone({ route, navigation }: RootStackScreenProps<
   const { planProgress } = usePlanCompletion();
   const summary = getSummary(slug);
   const progress = summary ? planProgress(slug, summary.duration) : { completed: 0, total: 0, complete: false };
-  // Final day of the plan → confetti + "Congratulations" copy instead of
-  // the per-day checkmark + "Day N of M".
   const planComplete = progress.complete && progress.total > 0;
-
-  // Animated progress fill — sweeps from previous to current ratio over 1 s
-  // when the screen mounts so the user sees their bar grow.
-  const progressVal = useSharedValue(Math.max(0, progress.completed - 1) / Math.max(1, progress.total));
-  useEffect(() => {
-    progressVal.value = withTiming(progress.completed / Math.max(1, progress.total), {
-      duration: 900,
-      easing: Easing.out(Easing.cubic),
-    });
-  }, [progress.completed, progress.total, progressVal]);
-  const progressStyle = useAnimatedStyle(() => ({ width: `${Math.round(progressVal.value * 100)}%` }));
+  const prevPct = Math.round((Math.max(0, progress.completed - 1) / Math.max(1, progress.total)) * 100);
+  const pct = Math.round((progress.completed / Math.max(1, progress.total)) * 100);
 
   const onShare = () => {
     if (!summary) return;
@@ -77,49 +71,72 @@ export default function PlanDayDone({ route, navigation }: RootStackScreenProps<
 
   return (
     <View style={styles.root}>
+      {planComplete && (
+        <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
+          <LottieView source={LOTTIE_CONFETTI} autoPlay loop={false} style={StyleSheet.absoluteFillObject} />
+        </View>
+      )}
       <TouchableOpacity onPress={onContinue} style={[styles.closeBtn, { top: insets.top + 12 }]} hitSlop={10}>
         <Feather name="x" size={24} color={TXT} />
       </TouchableOpacity>
 
-      {/* Whole content band shifted up 30 px per user: paddingTop 56 → 26,
-          paddingBottom 44 → 74 (top boundary up 30, bottom boundary up 30). */}
       <View style={[styles.content, { paddingTop: insets.top + 26, paddingBottom: insets.bottom + 74 }]}>
-        {/* Celebration block fills the space above the CTAs and centers
-            vertically, so the Lottie + copy sit lower / visually centered
-            (per user) instead of hugging the top. */}
         <View style={styles.centerBlock}>
-          <Animated.View entering={safeEntering(FadeIn.duration(360))} style={styles.lottieWrap}>
+          <StaggerReveal delay={0} distance={14} scaleFrom={0.78} spring style={styles.lottieWrap}>
+            <MilestoneRays
+              size={planComplete ? 260 : 210}
+              color={planComplete ? GOLD : ROSE}
+              haloColor={planComplete ? 'rgba(240,179,58,0.2)' : 'rgba(230,63,105,0.12)'}
+              style={StyleSheet.absoluteFillObject}
+            />
+            <SparkBurst
+              triggerKey={1}
+              color={planComplete ? GOLD : ROSE}
+              secondaryColor={planComplete ? ROSE : GOLD}
+              size={planComplete ? 240 : 190}
+              delay={120}
+              style={StyleSheet.absoluteFillObject}
+            />
             <LottieView
               source={planComplete ? LOTTIE_PLAN_CONGRATS : LOTTIE_DAY_DONE}
               autoPlay
-              // Loop both — the day checkmark plays so fast it's invisible if it
-              // runs only once (per user), so keep it animating.
               loop
-              // congrats source is a wide 300×180 comp; the checkmark is square,
-              // +20% per user (180 → 216).
               style={planComplete ? { width: 280, height: 168 } : { width: 216, height: 216 }}
             />
-          </Animated.View>
+          </StaggerReveal>
 
-          <Animated.Text entering={safeEntering(FadeIn.delay(420).duration(360))} style={styles.heading}>
-            {planComplete
-              ? t('plan.dayDone.congratsTitle')
-              : t('plan.row.dayOfTotal', { n: day, total: summary?.duration || '?' })}
-          </Animated.Text>
+          <StaggerReveal delay={180} distance={18} spring>
+            <Text style={styles.heading}>
+              {planComplete
+                ? t('plan.dayDone.congratsTitle')
+                : t('plan.row.dayOfTotal', { n: day, total: summary?.duration || '?' })}
+            </Text>
+          </StaggerReveal>
 
-          <Animated.Text entering={safeEntering(FadeIn.delay(560).duration(360))} style={styles.subtitle}>
-            {planComplete ? t('plan.dayDone.congratsSubtitle') : summary?.title ?? ''}
-          </Animated.Text>
+          <StaggerReveal delay={280} distance={14}>
+            <Text style={styles.subtitle}>
+              {planComplete ? t('plan.dayDone.congratsSubtitle') : summary?.title ?? ''}
+            </Text>
+          </StaggerReveal>
 
-          <Animated.View entering={safeEntering(FadeIn.delay(700).duration(360))} style={styles.progressTrack}>
-            <Animated.View style={[styles.progressFill, progressStyle, { backgroundColor: ROSE }]} />
-          </Animated.View>
-          <Animated.Text entering={safeEntering(FadeIn.delay(700).duration(360))} style={styles.progressText}>
-            {t('plan.daysProgress', { completed: progress.completed, total: progress.total || '?' })}
-          </Animated.Text>
+          <StaggerReveal delay={380} distance={12} style={{ width: '80%', alignItems: 'center', marginTop: 28 }}>
+            <AnimatedProgressBar
+              pct={pct}
+              prevPct={prevPct}
+              delay={420}
+              duration={900}
+              color={planComplete ? GOLD : ROSE}
+              height={9}
+              shimmer
+              style={{ width: '100%' }}
+            />
+            <Text style={styles.progressText}>
+              {t('plan.daysProgress', { completed: progress.completed, total: progress.total || '?' })}
+            </Text>
+          </StaggerReveal>
         </View>
 
-        <Animated.View entering={safeEntering(FadeIn.delay(900).duration(360))} style={styles.ctaWrap}>
+        <StaggerReveal delay={500} distance={18} style={styles.ctaWrap}>
           <TouchableOpacity onPress={onShare} activeOpacity={0.9} style={styles.shareBtn}>
             <Feather name="share-2" size={18} color="#FFFFFF" />
             <Text style={styles.shareBtnText}>{t('plan.dayDone.shareProgress')}</Text>
@@ -127,7 +144,7 @@ export default function PlanDayDone({ route, navigation }: RootStackScreenProps<
           <TouchableOpacity onPress={onContinue} activeOpacity={0.85} style={styles.continueBtn}>
             <Text style={styles.continueBtnText}>{t('common.continue')}</Text>
           </TouchableOpacity>
-        </Animated.View>
+        </StaggerReveal>
       </View>
     </View>
   );

@@ -1,6 +1,9 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { TXT, FONTS } from '../../constants/theme';
+import Feather from '@expo/vector-icons/Feather';
+import { GOLD, TXT, FONTS } from '../../constants/theme';
+import { useT } from '../../i18n/useT';
+import { SparkBurst, StaggerReveal } from '../shared/CelebrationMotion';
 import QuizOptionButton, { type OptionState } from './QuizOptionButton';
 import QuizOptionsEntrance from './QuizOptionsEntrance';
 import QuizVerdict from './QuizVerdict';
@@ -18,7 +21,7 @@ import type { QuizQuestion } from '../../constants/bibleQuiz';
 // played without ever leaving the option list.
 
 export default function QuizQuestionView({
-  question, optionStates, locked, wasCorrect, onPick, onNext,
+  question, optionStates, locked, wasCorrect, combo = 0, onPick, onNext,
 }: {
   question: QuizQuestion;
   /** One state per option, same order. Length always === options.length. */
@@ -26,10 +29,13 @@ export default function QuizQuestionView({
   locked: boolean;
   /** Only meaningful while locked. */
   wasCorrect: boolean;
+  /** Consecutive correct answers in this round (shows combo badge at >= 2). */
+  combo?: number;
   onPick: (i: number) => void;
   /** Called by the auto-advance once the reveal has been held. */
   onNext: () => void;
 }) {
+  const t = useT();
   useAutoAdvance(locked, onNext);
 
   return (
@@ -72,6 +78,15 @@ export default function QuizQuestionView({
         {locked ? (
           <View style={styles.verdictSlot}>
             <QuizVerdict correct={wasCorrect} />
+            {wasCorrect && combo >= 2 && (
+              <StaggerReveal delay={40} distance={10} scaleFrom={0.65} spring style={styles.comboWrap}>
+                <SparkBurst triggerKey={combo} color={GOLD} secondaryColor="#FF7A45" size={96} compact style={StyleSheet.absoluteFillObject} />
+                <View style={styles.comboPill}>
+                  <Feather name="zap" size={14} color="#FFFFFF" />
+                  <Text style={styles.comboText}>{t('quiz.combo', { n: combo })}</Text>
+                </View>
+              </StaggerReveal>
+            )}
           </View>
         ) : null}
       </ScrollView>
@@ -95,5 +110,22 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
   // The 11 the last option already carries is part of this gap.
-  verdictSlot: { paddingTop: 10 },
+  verdictSlot: { paddingTop: 10, alignItems: 'center' },
+  comboWrap: { marginTop: 8, alignItems: 'center', justifyContent: 'center' },
+  comboPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 13,
+    paddingVertical: 5,
+    borderRadius: 16,
+    backgroundColor: GOLD,
+  },
+  comboText: {
+    fontSize: 13,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 0.3,
+  },
 });

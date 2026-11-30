@@ -14,7 +14,14 @@ import { useAudioPlayer } from 'expo-audio';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ROSE, LAV, TXT, TXTSUB, P, FONTS, BTN_RADIUS, CARD_RADIUS } from '../constants/theme';
+import { ROSE, GOLD, LAV, TXT, TXTSUB, P, FONTS, BTN_RADIUS, CARD_RADIUS } from '../constants/theme';
+import {
+  AnimatedProgressBar,
+  MilestoneRays,
+  SparkBurst,
+  StaggerReveal,
+  usePopShake,
+} from '../components/shared/CelebrationMotion';
 import { gpGospelHeroUrl, gpPsalmHeroUrl } from '../constants/gpHeroImages';
 import { useGospelsPsalms, type Slot } from '../state/GospelsPsalmsContext';
 import { useAudioMini } from '../state/AudioMiniContext';
@@ -253,6 +260,18 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
   const onScrollLayout = (e: LayoutChangeEvent) => { scrollLayoutH.current = e.nativeEvent.layout.height; maybeUnlockShort(); };
   const onContentSizeChange = (_w: number, h: number) => { contentH.current = h; maybeUnlockShort(); };
 
+  // Juicy one-shot unlock pop when scrolling to the bottom enables Amen.
+  const amenPop = usePopShake();
+  const [amenSparkKey, setAmenSparkKey] = useState(0);
+  const prevAtBottomRef = useRef(false);
+  useEffect(() => {
+    if (atBottom && !prevAtBottomRef.current) {
+      amenPop.triggerPop(1.07);
+      setAmenSparkKey(k => k + 1);
+    }
+    prevAtBottomRef.current = atBottom;
+  }, [atBottom, amenPop]);
+
   return (
     <View style={[styles.root, { backgroundColor: readerTheme.bg }]}>
       {isFocused && <StatusBar style={readerTheme.isDark ? 'light' : 'dark'} />}
@@ -346,14 +365,17 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
       {/* Amen — marks this slot complete. Pinned to the bottom over the scroll.
           Disabled (grey) until the passage is scrolled to the end. */}
       <View style={[styles.amenWrap, { paddingBottom: insets.bottom + 24 }]} pointerEvents="box-none">
-        <TouchableOpacity
-          onPress={atBottom ? onAmen : undefined}
-          disabled={!atBottom}
-          activeOpacity={0.9}
-          style={[styles.amenBtn, atBottom ? { backgroundColor: accent } : styles.amenBtnDisabled]}
-        >
-          <Text style={[styles.amenText, !atBottom && styles.amenTextDisabled]}>{t('prayerFlow.amen')}</Text>
-        </TouchableOpacity>
+        <SparkBurst triggerKey={amenSparkKey} color={accent} secondaryColor={GOLD} size={130} compact style={StyleSheet.absoluteFillObject} />
+        <Animated.View style={amenPop.animatedStyle}>
+          <TouchableOpacity
+            onPress={atBottom ? onAmen : undefined}
+            disabled={!atBottom}
+            activeOpacity={0.9}
+            style={[styles.amenBtn, atBottom ? { backgroundColor: accent } : styles.amenBtnDisabled]}
+          >
+            <Text style={[styles.amenText, !atBottom && styles.amenTextDisabled]}>{t('prayerFlow.amen')}</Text>
+          </TouchableOpacity>
+        </Animated.View>
       </View>
 
       {copied && (
@@ -399,6 +421,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
 // Confetti celebration that bursts from BEHIND the checkmark on the completion
 // card. Same asset as PlanDayDone's plan-complete animation; plays ONCE.
 const LOTTIE_CONGRATS = require('../../assets/lottie/plan-congrats.json');
+const LOTTIE_CONFETTI = require('../../assets/lottie/confetti.json');
 
 function GPDoneCard({
   slot, day, total, slotComplete, planComplete, nextRound, accent, onContinue,
@@ -418,31 +441,68 @@ function GPDoneCard({
       ? t(slot === 'morning' ? 'gpDone.morningAllDone' : 'gpDone.eveningAllDone')
       : t('gpDone.nextTomorrow', { next: Math.min(total, day + 1) });
 
+  const pct = Math.min(100, Math.round((day / Math.max(1, total)) * 100));
+  const prevPct = Math.max(0, Math.round(((day - 1) / Math.max(1, total)) * 100));
+  const isGrand = planComplete || slotComplete;
+
   return (
     <View style={styles.doneOverlay}>
       <LinearGradient colors={gradient} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFillObject} />
-      <View style={styles.checkWrap}>
-        {/* The congrats lottie IS the celebration mark now — the old accent
-            circle + check stacked on top of it (per user, removed). */}
+      {isGrand && (
+        <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
+          <LottieView source={LOTTIE_CONFETTI} autoPlay loop={false} style={StyleSheet.absoluteFillObject} />
+        </View>
+      )}
+      <StaggerReveal delay={0} distance={14} scaleFrom={0.78} spring style={styles.checkWrap}>
+        <MilestoneRays
+          size={isGrand ? 250 : 200}
+          color={isGrand ? GOLD : accent}
+          haloColor={isGrand ? 'rgba(240,179,58,0.22)' : 'rgba(230,63,105,0.14)'}
+          style={StyleSheet.absoluteFillObject}
+        />
+        <SparkBurst
+          triggerKey={1}
+          color={isGrand ? GOLD : accent}
+          secondaryColor={isGrand ? accent : GOLD}
+          size={isGrand ? 230 : 185}
+          delay={120}
+          style={StyleSheet.absoluteFillObject}
+        />
         <LottieView source={LOTTIE_CONGRATS} autoPlay loop={false} style={styles.congratsLottie} />
-      </View>
+      </StaggerReveal>
 
-      <Animated.Text entering={safeEntering(FadeInDown.duration(360).delay(120))} style={styles.doneTitle}>
-        {slot === 'morning' ? t('gpDone.morningTitle') : t('gpDone.eveningTitle')}
-      </Animated.Text>
-      <Animated.Text entering={safeEntering(FadeInDown.duration(360).delay(200))} style={styles.doneDay}>
-        {t('gpDone.dayOf', { day, total })}
-      </Animated.Text>
+      <StaggerReveal delay={140} distance={16} spring>
+        <Text style={styles.doneTitle}>
+          {slot === 'morning' ? t('gpDone.morningTitle') : t('gpDone.eveningTitle')}
+        </Text>
+      </StaggerReveal>
+      <StaggerReveal delay={220} distance={14} style={{ width: '78%', alignItems: 'center' }}>
+        <Text style={styles.doneDay}>
+          {t('gpDone.dayOf', { day, total })}
+        </Text>
+        <AnimatedProgressBar
+          pct={pct}
+          prevPct={prevPct}
+          delay={300}
+          duration={820}
+          color={isGrand ? GOLD : accent}
+          height={8}
+          shimmer
+          style={{ width: '100%', marginTop: 12 }}
+        />
+      </StaggerReveal>
 
-      <Animated.Text entering={safeEntering(FadeInDown.duration(360).delay(360))} style={styles.doneMsg}>
-        {message}
-      </Animated.Text>
+      <StaggerReveal delay={340} distance={14}>
+        <Text style={styles.doneMsg}>
+          {message}
+        </Text>
+      </StaggerReveal>
 
-      <Animated.View entering={safeEntering(FadeInDown.duration(360).delay(440))} style={styles.doneBtnWrap}>
+      <StaggerReveal delay={440} distance={16} style={styles.doneBtnWrap}>
         <TouchableOpacity onPress={onContinue} activeOpacity={0.9} style={[styles.doneBtn, { backgroundColor: accent }]}>
           <Text style={styles.doneBtnText}>{t('common.continue')}</Text>
         </TouchableOpacity>
-      </Animated.View>
+      </StaggerReveal>
     </View>
   );
 }

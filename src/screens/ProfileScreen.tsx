@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import FireFlame from '../components/shared/FireFlame';
+import { AnimatedProgressBar } from '../components/shared/CelebrationMotion';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -408,7 +409,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
     // flame ends up at card-top + 5 per user).
     { n: String(totalComplete),         label: t('profile.stats.daysPrayed'), render: (_c: string) => (
         <View style={{ position: 'absolute', top: -5, left: 0, right: 0, alignItems: 'center' }}>
-          <FireFlame size={36.8} />
+          <FireFlame size={36.8} animated />
         </View>
       ) },
 
@@ -725,9 +726,17 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
               <Text style={styles.readingMapTitle} numberOfLines={1}>{t('readingMap.title')}</Text>
               <Text style={styles.readingMapPct}>{bibleReadPercent}%</Text>
             </View>
-            <View style={styles.readingMapTrack}>
-              <View style={[styles.readingMapFill, { width: `${bibleReadPercent}%` }]} />
-            </View>
+            <AnimatedProgressBar
+              pct={bibleReadPercent}
+              prevPct={0}
+              delay={140}
+              duration={720}
+              color={ROSE}
+              trackColor="rgba(30,27,46,0.08)"
+              height={6}
+              shimmer
+              style={{ marginBottom: 5 }}
+            />
             <Text style={styles.readingMapSub} numberOfLines={1}>
               {t('readingMap.chaptersProgress', { read: chaptersRead, total: TOTAL_BIBLE_CHAPTERS })}
             </Text>

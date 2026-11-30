@@ -5,12 +5,19 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import LottieView from 'lottie-react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import { safeEntering } from '../utils/safeEntering';
 import { useSheetPan, SheetBackdrop } from '../components/shared/sheetPan';
 import {
-  ROSE, ROSE_WASH, LAV, TXT, TXTSUB, BG, SCREEN_BG, CARD_RADIUS, BTN_RADIUS,
+  AnimatedProgressBar,
+  MilestoneRays,
+  RollingNumber,
+  SparkBurst,
+  StaggerReveal,
+  usePopShake,
+} from '../components/shared/CelebrationMotion';
+import {
+  ROSE, ROSE_WASH, GOLD, LAV, TXT, TXTSUB, BG, SCREEN_BG, CARD_RADIUS, BTN_RADIUS,
   P, INK_06, INK_10, GREEN_DONE, GREEN_WASH, VERDICT_GREEN, FONTS,
 } from '../constants/theme';
 import { useDailyVerses } from '../state/DailyVersesContext';
@@ -21,7 +28,7 @@ import { useUILanguage } from '../state/UILanguageContext';
 import { displayRefFor } from '../services/dailyVersesService';
 import { localizeReference } from '../services/parseReference';
 import { MEMORY_VERSES, memoryVerseForLang, type MemoryThemeId } from '../constants/memoryVerses';
-import { buildClozeStep, buildFirstLetterStep } from '../services/scriptureMemory';
+import { buildClozeStep, buildFirstLetterStep, evaluateMemoryMilestones } from '../services/scriptureMemory';
 import { showInterstitialAfterNavigation } from '../services/ads';
 import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
@@ -218,6 +225,11 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
   // ── Step 3: Full recall state ──────────────────────────────────────────
   const [revealStep3, setRevealStep3] = useState(false);
   const [completedThisSession, setCompletedThisSession] = useState(false);
+  const [newlyUnlockedIds, setNewlyUnlockedIds] = useState<string[]>([]);
+  const [fillBurstKey, setFillBurstKey] = useState(0);
+  const cardPop = usePopShake();
+  const choicesShake = usePopShake();
+  const nextBtnPop = usePopShake();
   const completedRef = useRef(false);
   const adFiredRef = useRef(false);
 
@@ -230,6 +242,7 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
     setPeekedIndices(new Set());
     setPeekAllStep2(false);
     setRevealStep3(false);
+    setNewlyUnlockedIds([]);
   }, []);
 
   // Sync initial default only while step 1 is completely untouched.
@@ -295,14 +308,25 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
 
   const allBlanksFilled = cloze.answers.length > 0 && nextOpenBlank === null;
 
+  const prevAllFilledRef = useRef(false);
+  useEffect(() => {
+    if (allBlanksFilled && !prevAllFilledRef.current) {
+      nextBtnPop.triggerPop(1.06);
+    }
+    prevAllFilledRef.current = allBlanksFilled;
+  }, [allBlanksFilled, nextBtnPop]);
+
   const onTapChoice = (choiceId: string, label: string) => {
     if (nextOpenBlank === null) return;
     const expected = cloze.answers[nextOpenBlank];
     if (label.toLowerCase() === expected.toLowerCase()) {
       setWrongChoiceId(null);
       setFilledByBlank(prev => ({ ...prev, [nextOpenBlank]: { choiceId, label: expected } }));
+      cardPop.triggerPop(1.03);
+      setFillBurstKey(k => k + 1);
     } else {
       setWrongChoiceId(choiceId);
+      choicesShake.triggerShake(9);
       if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
       wrongTimerRef.current = setTimeout(() => setWrongChoiceId(null), 700);
     }
@@ -317,7 +341,14 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
   };
 
   const onCompleteRecall = () => {
-    recordCompletion(activeVerse.ref, activeVerse.text);
+    const beforeSet = new Set(milestones.filter(m => m.achieved).map(m => m.id));
+    const nextProgress = recordCompletion(activeVerse.ref, activeVerse.text);
+    const today = new Date();
+    const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const afterUnlocked = evaluateMemoryMilestones(nextProgress, ymd)
+      .filter(m => m.achieved && !beforeSet.has(m.id))
+      .map(m => m.id);
+    setNewlyUnlockedIds(afterUnlocked);
     markToday();
     completedRef.current = true;
     setCompletedThisSession(true);
@@ -362,19 +393,25 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
         </TouchableOpacity>
       </View>
 
-      {/* 3-Step progress indicator */}
+      {/* 3-Step animated progress indicator */}
       {step <= 3 && (
         <View style={styles.stepBar}>
           {([1, 2, 3] as const).map(n => {
             const done = step > n;
             const current = step === n;
+            const fillPct = done ? 100 : current ? (n === 1 ? Math.max(18, Math.round((Object.keys(filledByBlank).length / Math.max(1, cloze.answers.length)) * 100)) : 55) : 0;
             return (
               <View key={n} style={styles.stepCol}>
-                <View style={[
-                  styles.stepTrack,
-                  done && styles.stepTrackDone,
-                  current && styles.stepTrackActive,
-                ]} />
+                <AnimatedProgressBar
+                  pct={fillPct}
+                  prevPct={done ? 55 : 0}
+                  delay={0}
+                  duration={380}
+                  color={done ? GREEN_DONE : ROSE}
+                  trackColor={INK_10}
+                  height={6}
+                  shimmer={done}
+                />
                 <Text style={[
                   styles.stepLabel,
                   current && styles.stepLabelActive,
@@ -409,9 +446,17 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
 
         {/* ── STEP 1: Fill-in-the-blank ── */}
         {step === 1 && (
-          <Animated.View entering={safeEntering(FadeIn.duration(240))}>
+          <StaggerReveal key={`s1:${activeVerse.id}`} delay={0} distance={14}>
             <Text style={styles.instruction}>{t('memory.step1.hint')}</Text>
-            <View style={styles.verseCard}>
+            <Animated.View style={[styles.verseCard, cardPop.animatedStyle]}>
+              <SparkBurst
+                triggerKey={fillBurstKey}
+                color={VERDICT_GREEN}
+                secondaryColor={GOLD}
+                size={150}
+                compact
+                style={styles.cardBurst}
+              />
               <Text style={styles.clozeFlow}>
                 {cloze.tokens.map(tok => {
                   if (tok.blankId === null) {
@@ -437,9 +482,9 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
                   );
                 })}
               </Text>
-            </View>
+            </Animated.View>
 
-            <View style={styles.choicesWrap}>
+            <Animated.View style={[styles.choicesWrap, choicesShake.animatedStyle]}>
               {cloze.choices.map(c => {
                 const used = usedChoiceIds.has(c.id);
                 const wrong = wrongChoiceId === c.id;
@@ -465,23 +510,25 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
                   </TouchableOpacity>
                 );
               })}
-            </View>
+            </Animated.View>
 
-            <TouchableOpacity
-              disabled={!allBlanksFilled}
-              onPress={() => setStep(2)}
-              activeOpacity={0.85}
-              style={[styles.primaryCta, !allBlanksFilled && styles.primaryCtaDisabled]}
-            >
-              <Text style={styles.primaryCtaText}>{t('memory.step1.next')}</Text>
-              <Feather name="arrow-right" size={18} color="#FFFFFF" />
-            </TouchableOpacity>
-          </Animated.View>
+            <Animated.View style={nextBtnPop.animatedStyle}>
+              <TouchableOpacity
+                disabled={!allBlanksFilled}
+                onPress={() => setStep(2)}
+                activeOpacity={0.85}
+                style={[styles.primaryCta, !allBlanksFilled && styles.primaryCtaDisabled]}
+              >
+                <Text style={styles.primaryCtaText}>{t('memory.step1.next')}</Text>
+                <Feather name="arrow-right" size={18} color="#FFFFFF" />
+              </TouchableOpacity>
+            </Animated.View>
+          </StaggerReveal>
         )}
 
         {/* ── STEP 2: First-letter / first-char clues ── */}
         {step === 2 && (
-          <Animated.View entering={safeEntering(FadeIn.duration(240))}>
+          <StaggerReveal key={`s2:${activeVerse.id}`} delay={0} distance={16} spring>
             <Text style={styles.instruction}>{t('memory.step2.hint')}</Text>
             <View style={styles.verseCard}>
               <Text style={styles.clozeFlow}>
@@ -520,12 +567,12 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
               <Text style={styles.primaryCtaText}>{t('memory.step2.next')}</Text>
               <Feather name="arrow-right" size={18} color="#FFFFFF" />
             </TouchableOpacity>
-          </Animated.View>
+          </StaggerReveal>
         )}
 
         {/* ── STEP 3: Full recall & check-in ── */}
         {step === 3 && (
-          <Animated.View entering={safeEntering(FadeIn.duration(240))}>
+          <StaggerReveal key={`s3:${activeVerse.id}`} delay={0} distance={16} spring>
             <Text style={styles.instruction}>{t('memory.step3.hint')}</Text>
             <View style={[styles.verseCard, styles.recallCard]}>
               <View style={styles.recallBadge}>
@@ -533,7 +580,9 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
               </View>
               <Text style={styles.recallRef}>{activeVerse.ref}</Text>
               {revealStep3 ? (
-                <Text style={styles.recallText}>{activeVerse.text}</Text>
+                <StaggerReveal key="reveal-on" delay={0} distance={8}>
+                  <Text style={styles.recallText}>{activeVerse.text}</Text>
+                </StaggerReveal>
               ) : (
                 <Text style={styles.recallPlaceholder}>{t('memory.step3.prompt')}</Text>
               )}
@@ -557,12 +606,12 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
               <Feather name="check-circle" size={18} color="#FFFFFF" />
               <Text style={styles.primaryCtaText}>{t('memory.step3.complete')}</Text>
             </TouchableOpacity>
-          </Animated.View>
+          </StaggerReveal>
         )}
 
         {/* ── STEP 4: Celebration + Streak + Milestones ── */}
         {step === 4 && (
-          <Animated.View entering={safeEntering(FadeIn.duration(300))} style={styles.doneWrap}>
+          <View style={styles.doneWrap}>
             <View style={styles.confettiBox} pointerEvents="none">
               <LottieView
                 source={LOTTIE_CONFETTI}
@@ -572,65 +621,111 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
               />
             </View>
 
-            <View style={styles.doneIcon}>
-              <Feather name="award" size={34} color="#FFFFFF" />
-            </View>
-            <Text style={styles.doneTitle}>{t('memory.done.title')}</Text>
-            <Text style={styles.doneSub}>{t('memory.done.sub')}</Text>
+            <StaggerReveal delay={0} distance={18} scaleFrom={0.45} spring style={styles.doneIconStage}>
+              <MilestoneRays
+                size={200}
+                color={newlyUnlockedIds.length > 0 ? GOLD : ROSE}
+                haloColor={newlyUnlockedIds.length > 0 ? 'rgba(240,179,58,0.22)' : 'rgba(230,63,105,0.16)'}
+                style={StyleSheet.absoluteFillObject}
+              />
+              <SparkBurst
+                triggerKey={1}
+                color={newlyUnlockedIds.length > 0 ? GOLD : ROSE}
+                secondaryColor={newlyUnlockedIds.length > 0 ? ROSE : GOLD}
+                size={190}
+                delay={110}
+                style={StyleSheet.absoluteFillObject}
+              />
+              <View style={[styles.doneIcon, newlyUnlockedIds.length > 0 && { backgroundColor: GOLD }]}>
+                <Feather name="award" size={38} color="#FFFFFF" />
+              </View>
+            </StaggerReveal>
 
-            <View style={styles.doneVerseCard}>
+            <StaggerReveal delay={140} distance={14} spring>
+              <Text style={styles.doneTitle}>{t('memory.done.title')}</Text>
+              <Text style={styles.doneSub}>{t('memory.done.sub')}</Text>
+            </StaggerReveal>
+
+            <StaggerReveal delay={230} distance={16} style={styles.doneVerseCard}>
               <Text style={styles.doneVerseRef}>{activeVerse.ref}</Text>
               <Text style={styles.doneVerseText}>{activeVerse.text}</Text>
-            </View>
+            </StaggerReveal>
 
-            <View style={styles.doneStatsRow}>
+            <StaggerReveal delay={320} distance={16} style={styles.doneStatsRow}>
               <View style={styles.doneStatBox}>
-                <Text style={styles.doneStatNum}>{streak}</Text>
+                <RollingNumber value={streak} from={Math.max(0, streak - 1)} delay={380} duration={560} style={styles.doneStatNum} />
                 <Text style={styles.doneStatLabel}>{t('memory.done.streakLabel')}</Text>
               </View>
               <View style={styles.doneStatBox}>
-                <Text style={styles.doneStatNum}>{masteredCount}</Text>
+                <RollingNumber value={masteredCount} from={Math.max(0, masteredCount - 1)} delay={440} duration={560} style={styles.doneStatNum} />
                 <Text style={styles.doneStatLabel}>{t('memory.done.masteredLabel')}</Text>
               </View>
-            </View>
+            </StaggerReveal>
 
-            {/* Memory milestone badges */}
-            <View style={styles.milestonesCard}>
+            {/* Memory milestone badges — newly unlocked ones glow & bounce */}
+            <StaggerReveal delay={410} distance={16} style={styles.milestonesCard}>
               <Text style={styles.milestonesTitle}>{t('memory.milestones.title')}</Text>
               <View style={styles.milestonesRow}>
-                {milestones.map(m => (
-                  <View key={m.id} style={[styles.milestoneItem, m.achieved && styles.milestoneItemDone]}>
-                    <Feather
-                      name={m.icon}
-                      size={16}
-                      color={m.achieved ? ROSE : TXTSUB}
-                    />
-                    <Text
-                      style={[styles.milestoneText, m.achieved && styles.milestoneTextDone]}
-                      numberOfLines={1}
+                {milestones.map(m => {
+                  const isNew = newlyUnlockedIds.includes(m.id);
+                  const chip = (
+                    <View
+                      style={[
+                        styles.milestoneItem,
+                        m.achieved && styles.milestoneItemDone,
+                        isNew && styles.milestoneItemNew,
+                      ]}
                     >
-                      {t(m.titleKey)}
-                    </Text>
-                  </View>
-                ))}
+                      <Feather
+                        name={m.icon}
+                        size={16}
+                        color={isNew ? GOLD : m.achieved ? ROSE : TXTSUB}
+                      />
+                      <Text
+                        style={[
+                          styles.milestoneText,
+                          m.achieved && styles.milestoneTextDone,
+                          isNew && styles.milestoneTextNew,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {t(m.titleKey)}
+                      </Text>
+                      {isNew && (
+                        <View style={styles.newPill}>
+                          <Text style={styles.newPillText}>{t('memory.milestone.newBadge')}</Text>
+                        </View>
+                      )}
+                    </View>
+                  );
+                  return isNew ? (
+                    <StaggerReveal key={m.id} delay={520} distance={10} scaleFrom={0.65} spring>
+                      {chip}
+                    </StaggerReveal>
+                  ) : (
+                    <React.Fragment key={m.id}>{chip}</React.Fragment>
+                  );
+                })}
               </View>
-            </View>
+            </StaggerReveal>
 
-            <TouchableOpacity
-              onPress={onPracticeAnother}
-              activeOpacity={0.85}
-              style={styles.primaryCta}
-            >
-              <Text style={styles.primaryCtaText}>{t('memory.done.another')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={onExit}
-              activeOpacity={0.8}
-              style={styles.doneCloseBtn}
-            >
-              <Text style={styles.doneCloseText}>{t('memory.done.finish')}</Text>
-            </TouchableOpacity>
-          </Animated.View>
+            <StaggerReveal delay={490} distance={14} style={{ width: '100%', alignItems: 'center' }}>
+              <TouchableOpacity
+                onPress={onPracticeAnother}
+                activeOpacity={0.85}
+                style={styles.primaryCta}
+              >
+                <Text style={styles.primaryCtaText}>{t('memory.done.another')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={onExit}
+                activeOpacity={0.8}
+                style={styles.doneCloseBtn}
+              >
+                <Text style={styles.doneCloseText}>{t('memory.done.finish')}</Text>
+              </TouchableOpacity>
+            </StaggerReveal>
+          </View>
         )}
       </ScrollView>
 
@@ -837,6 +932,14 @@ const styles = StyleSheet.create({
   primaryCtaText: { color: '#FFFFFF', fontSize: 16, fontFamily: FONTS.latoBold, fontWeight: '700' },
 
   doneWrap: { alignItems: 'center', paddingTop: 12 },
+  cardBurst: { position: 'absolute', alignSelf: 'center', top: -18 },
+  doneIconStage: {
+    width: 170,
+    height: 112,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
   confettiBox: {
     position: 'absolute',
     top: -20,
@@ -845,13 +948,17 @@ const styles = StyleSheet.create({
     height: 280,
   },
   doneIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 78,
+    height: 78,
+    borderRadius: 39,
     backgroundColor: ROSE,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 14,
+    shadowColor: ROSE,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.28,
+    shadowRadius: 16,
+    elevation: 5,
   },
   doneTitle: { fontSize: 24, fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT, textAlign: 'center' },
   doneSub: { fontSize: 14.5, fontFamily: FONTS.lato, color: TXTSUB, textAlign: 'center', marginTop: 6, marginBottom: 18 },
@@ -900,8 +1007,12 @@ const styles = StyleSheet.create({
     backgroundColor: SCREEN_BG,
   },
   milestoneItemDone: { backgroundColor: ROSE_WASH },
+  milestoneItemNew: { backgroundColor: 'rgba(240,179,58,0.16)', borderWidth: 1.5, borderColor: GOLD },
   milestoneText: { fontSize: 12.5, fontFamily: FONTS.lato, color: TXTSUB },
   milestoneTextDone: { color: ROSE, fontFamily: FONTS.latoBold, fontWeight: '700' },
+  milestoneTextNew: { color: '#9A6300', fontFamily: FONTS.latoBold, fontWeight: '700' },
+  newPill: { backgroundColor: GOLD, borderRadius: 8, paddingHorizontal: 5, paddingVertical: 1 },
+  newPillText: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700', color: '#FFFFFF' },
 
   doneCloseBtn: { marginTop: 12, paddingVertical: 12, paddingHorizontal: 24 },
   doneCloseText: { fontSize: 15, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXTSUB },

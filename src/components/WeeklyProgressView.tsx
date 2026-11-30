@@ -5,11 +5,16 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import LottieView from 'lottie-react-native';
 import Animated, {
-  FadeIn, SlideInDown, Easing, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming,
+  Easing, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming,
   interpolate, cancelAnimation,
 } from 'react-native-reanimated';
-import { safeEntering } from '../utils/safeEntering';
-import { ROSE, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
+import { ROSE, GOLD, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
+import {
+  isStreakMilestone,
+  MilestoneRays,
+  SparkBurst,
+  StaggerReveal,
+} from './shared/CelebrationMotion';
 import { usePrayer } from '../state/PrayerContext';
 import { useNotifications } from '../state/NotificationsContext';
 import { useT } from '../i18n/useT';
@@ -124,7 +129,7 @@ export default function WeeklyProgressView({
   const t = useT();
   const { lang } = useUILanguage();
   const insets = useSafeAreaInsets();
-  const { recordOn, mDone, eDone } = usePrayer();
+  const { recordOn, mDone, eDone, currentStreak } = usePrayer();
   const { count, weekFlags, bothFlags, todayIdx } = countPrayersThisWeek(recordOn);
   const accent = morning ? ROSE : LAV;
   // Reminders already active? (OS permission granted AND a daily slot enabled.)
@@ -206,27 +211,43 @@ export default function WeeklyProgressView({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 58 }]}
       >
-      {/* Headline at the very top of the page (reference layout, per user) —
-          the celebration title now frames the whole screen, not the card. */}
-      <Animated.Text
-        entering={safeEntering(FadeIn.duration(360))}
-        style={[styles.pageTitle, { marginTop: insets.top + 38 }]}
-      >
-        {headline}
-      </Animated.Text>
+      <StaggerReveal delay={0} distance={14} spring>
+        <Text style={[styles.pageTitle, { marginTop: insets.top + 38 }]}>
+          {headline}
+        </Text>
+      </StaggerReveal>
 
       {/* One translucent white card holding the lottie + the "Your Nth day"
           line + the weekday calendar (reference layout, per user). */}
-      <Animated.View
-        entering={safeEntering(SlideInDown.duration(500).delay(200).easing(Easing.out(Easing.cubic)))}
-        style={styles.card}
-      >
-        <LottieView
-          source={dayComplete ? FIRE_LOTTIE : HERO_LOTTIE}                       // both prayers done = streak fire; first of the day = growing sapling (per user)
-          autoPlay
-          loop={dayComplete}                                                     // fire LOOPS (its end frame is empty → looked like it vanished); the sapling plays once and holds its grown final frame
-          style={styles.heroLottie}
-        />
+      <StaggerReveal delay={130} distance={24} scaleFrom={0.93} spring style={styles.card}>
+        <View style={styles.heroStage}>
+          <MilestoneRays
+            size={dayComplete ? 210 : 175}
+            color={dayComplete ? GOLD : accent}
+            haloColor={dayComplete ? 'rgba(240,179,58,0.2)' : 'rgba(230,63,105,0.12)'}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <SparkBurst
+            triggerKey={1}
+            color={dayComplete ? GOLD : accent}
+            secondaryColor={dayComplete ? ROSE : GOLD}
+            size={dayComplete ? 195 : 155}
+            delay={180}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <LottieView
+            source={dayComplete ? FIRE_LOTTIE : HERO_LOTTIE}
+            autoPlay
+            loop={dayComplete}
+            style={styles.heroLottie}
+          />
+        </View>
+
+        {dayComplete && isStreakMilestone(currentStreak) && (
+          <StaggerReveal delay={240} distance={10} scaleFrom={0.78} spring style={styles.milestoneRibbon}>
+            <Text style={styles.milestoneRibbonText}>{t('milestone.streakBadge', { n: currentStreak })}</Text>
+          </StaggerReveal>
+        )}
 
         <Text style={styles.sub}>
           {t('weekly.subPrefix')} <Text style={[styles.subStrong, { color: accent }]}>{ordinalFor(lang, count)}</Text> {t('weekly.subSuffix')}
@@ -237,14 +258,8 @@ export default function WeeklyProgressView({
             const isToday = i === todayIdx;
             const done = weekFlags[i];
             const both = bothFlags[i];
-            // A prayed day (past OR today) gets a yellow fill. A FULLY completed
-            // day (both morning + evening) shows the streak-fire glyph; a
-            // partially completed day keeps the praying-hands glyph (per user).
-            // Today is additionally marked with an accent ring to read as
-            // "today / selected".
-            return (
+            const cell = (
               <View
-                key={i}
                 style={[
                   styles.dayCell,
                   done && styles.dayDone,
@@ -257,6 +272,13 @@ export default function WeeklyProgressView({
                   <Text style={styles.dayLetter}>{d}</Text>
                 )}
               </View>
+            );
+            return isToday && done ? (
+              <StaggerReveal key={i} delay={300} distance={8} scaleFrom={0.55} spring>
+                {cell}
+              </StaggerReveal>
+            ) : (
+              <React.Fragment key={i}>{cell}</React.Fragment>
             );
           })}
         </View>
@@ -271,15 +293,9 @@ export default function WeeklyProgressView({
             <ReminderToggleHint />
           </TouchableOpacity>
         )}
-      </Animated.View>
+      </StaggerReveal>
 
-      {/* Below the card, in order (owner 2026-09-13): the home screen's Gospel
-          & Psalm section verbatim — the plan title over the two silk cards, so
-          the two surfaces can never drift apart — then ONE reading plan (hers
-          in progress, else the top suggestion), then the quiz card, then the
-          way out. The 16-pt gutter is the weekly card's; the quiz card
-          reconciles its own P (17) with -1. */}
-      <Animated.View entering={safeEntering(FadeIn.duration(360).delay(360))}>
+      <StaggerReveal delay={280} distance={16}>
         <View style={styles.nextWrap}>
           <GospelPsalmCards onOpen={onOpenGospelPsalm} />
         </View>
@@ -305,7 +321,7 @@ export default function WeeklyProgressView({
             <Text style={[styles.backText, { color: accent }]}>{t('weekly.back')}</Text>
           </TouchableOpacity>
         )}
-      </Animated.View>
+      </StaggerReveal>
       </ScrollView>
     </View>
   );
@@ -437,7 +453,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   // Both lotties render at ONE unified size (fire was 195.5 → -15 % per user).
+  heroStage: { width: 190, height: 172, alignItems: 'center', justifyContent: 'center' },
   heroLottie: { width: 166, height: 166 },
+  milestoneRibbon: {
+    marginTop: 4,
+    marginBottom: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 16,
+    backgroundColor: 'rgba(240,179,58,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(240,179,58,0.45)',
+  },
+  milestoneRibbonText: {
+    fontSize: 13,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    color: '#9A6300',
+    letterSpacing: 0.4,
+  },
   placeholderTag: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -3,9 +3,13 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import LottieView from 'lottie-react-native';
-import Animated, { FadeInRight } from 'react-native-reanimated';
-import { safeEntering } from '../utils/safeEntering';
-import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { ROSE, GOLD, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import {
+  AnimatedProgressBar,
+  MilestoneRays,
+  RollingNumber,
+  StaggerReveal,
+} from '../components/shared/CelebrationMotion';
 import { DAYS } from '../constants/data';
 import { useT } from '../i18n/useT';
 import { useUILanguage, type UILanguageCode } from '../state/UILanguageContext';
@@ -27,11 +31,6 @@ import type { RootStackScreenProps } from '../navigation/types';
 // the small milestone/day-circle flames stay on the lightweight SVG.
 // Source comp is 500×690, so width = height × 0.725 keeps its aspect.
 const LOTTIE_FIRE = require('../../assets/lottie/fire-streak.json');
-
-// Staggered entrance: each content block fades/slides in from the RIGHT,
-// top to bottom, the whole sequence wrapping up at ~0.7 s (last delay 300 +
-// duration 400). Used instead of the hard cut the screen had before.
-const ENTER = (slot: number) => FadeInRight.duration(400).delay(slot * 75);
 
 function splitDate(s: string): string {
   return s.split(',').map(p => p.trim()).filter(Boolean).join('\n');
@@ -153,26 +152,32 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
       )}
 
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Flame + count. Count + label sit on the same row per user — big
-            numeral on the left, "Days\nPrayed" wrapping to two lines on the
-            right (left-aligned). */}
-        <Animated.View entering={safeEntering(ENTER(0))} style={styles.flameSection}>
-          <LottieView
-            source={LOTTIE_FIRE}
-            autoPlay
-            loop
-            style={{
-              width: Math.round(flameSizeForLevel(lvl) * 0.725),
-              height: flameSizeForLevel(lvl),
-            }}
-          />
+        <StaggerReveal delay={0} distance={18} scaleFrom={0.85} spring style={styles.flameSection}>
+          <View style={styles.flameStage}>
+            <MilestoneRays size={220} color={GOLD} haloColor="rgba(240,179,58,0.16)" style={StyleSheet.absoluteFillObject} />
+            <LottieView
+              source={LOTTIE_FIRE}
+              autoPlay
+              loop
+              style={{
+                width: Math.round(flameSizeForLevel(lvl) * 0.725),
+                height: flameSizeForLevel(lvl),
+              }}
+            />
+          </View>
           <View style={styles.streakNumRow}>
-            <Text style={styles.streakNum}>{totalComplete}</Text>
+            <RollingNumber
+              value={totalComplete}
+              from={Math.max(0, totalComplete - Math.min(totalComplete, 18))}
+              duration={640}
+              delay={120}
+              style={styles.streakNum}
+            />
             <Text style={styles.streakLabel}>{t('streak.daysPrayedTwoLine')}</Text>
           </View>
-        </Animated.View>
+        </StaggerReveal>
 
-        <Animated.View entering={safeEntering(ENTER(1))} style={styles.statsRow}>
+        <StaggerReveal delay={90} distance={16} style={styles.statsRow}>
           <View style={styles.statItem}>
             <View style={styles.statValueWrap}>
               <Text style={styles.statValueDate}>{splitDate(formatStreakStart(firstPrayedDate, lang))}</Text>
@@ -193,10 +198,10 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
             </View>
             <Text style={styles.statLabel}>{t('streak.stat.maxStreak')}</Text>
           </View>
-        </Animated.View>
+        </StaggerReveal>
 
         {/* This Week */}
-        <Animated.View entering={safeEntering(ENTER(2))} style={styles.sectionPad}>
+        <StaggerReveal delay={170} distance={16} style={styles.sectionPad}>
           <View style={[card, styles.weekCard]}>
             <View style={styles.weekHeader}>
               <Text style={styles.weekTitle}>{t('streak.thisWeek')}</Text>
@@ -211,9 +216,9 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
               })}
             </View>
           </View>
-        </Animated.View>
+        </StaggerReveal>
 
-        <Animated.View entering={safeEntering(ENTER(3))} style={styles.sectionPad}>
+        <StaggerReveal delay={250} distance={16} style={styles.sectionPad}>
           <View ref={milestoneCardRef} collapsable={false} style={[card, styles.milestoneCard]}>
             <View style={styles.milestoneRow}>
               <View style={styles.milestoneFlame}>
@@ -223,12 +228,17 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
 
               <View style={styles.milestoneMiddle}>
                 <Text style={styles.milestoneMoreDays}>{t('streak.milestone.moreDays', { n: remaining })}</Text>
-                <View style={styles.milestoneTrack}>
-                  <View style={[styles.milestoneFill, {
-                    width: `${Math.min(100, totalComplete / next * 100)}%` as any,
-                    backgroundColor: ROSE,
-                  }]} />
-                </View>
+                <AnimatedProgressBar
+                  pct={Math.min(100, (totalComplete / next) * 100)}
+                  prevPct={0}
+                  delay={340}
+                  duration={800}
+                  color={ROSE}
+                  trackColor="rgba(30,27,46,0.08)"
+                  height={7}
+                  shimmer
+                  style={{ width: '100%' }}
+                />
                 <Text style={styles.milestoneCaption}>{t('streak.milestone.unlock')}</Text>
               </View>
 
@@ -238,13 +248,13 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
               </View>
             </View>
           </View>
-        </Animated.View>
+        </StaggerReveal>
 
         {/* Footer */}
-        <Animated.View entering={safeEntering(ENTER(4))} style={styles.footerCard}>
+        <StaggerReveal delay={330} distance={14} style={styles.footerCard}>
           <Text style={styles.footerTitle}>{t('streak.footer.title')}</Text>
           <Text style={styles.footerBody}>{t('streak.footer.body')}</Text>
-        </Animated.View>
+        </StaggerReveal>
 
         <View style={{ height: 146 }} />
       </ScrollView>
@@ -332,6 +342,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 8,
     paddingBottom: -1,                                                           // 7 → -1 (-8 px to the row below per user)
+  },
+  flameStage: {
+    width: 220,
+    minHeight: 170,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   // Big numeral + two-line "Days\nPrayed" caption sit side-by-side, left
   // numeral / right caption (left-aligned), vertically centred.

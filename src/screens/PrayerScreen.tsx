@@ -10,12 +10,13 @@ import Svg, { Path, Line, Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import Animated, {
-  useSharedValue, useAnimatedStyle, withTiming, withRepeat, withDelay, withSequence,
+  useSharedValue, useAnimatedStyle, withTiming, withRepeat, withDelay, withSequence, withSpring,
   interpolateColor, runOnJS, Easing,
 } from 'react-native-reanimated';
 import FireFlame from '../components/shared/FireFlame';
 import StreakBorderAnim from '../components/shared/StreakBorderAnim';
-import { ROSE, BTN_RADIUS, CARD_RADIUS, LAV, TXT, TXTSUB, P, FONTS, PHOTO_CARD_BG } from '../constants/theme';
+import { HeartPopEffect, SparkBurst, usePopShake } from '../components/shared/CelebrationMotion';
+import { ROSE, GOLD, BTN_RADIUS, CARD_RADIUS, LAV, TXT, TXTSUB, P, FONTS, PHOTO_CARD_BG } from '../constants/theme';
 import { useAuth } from '../state/AuthContext';
 import { usePrayer } from '../state/PrayerContext';
 import { useActivity } from '../state/ActivityContext';
@@ -323,6 +324,17 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
   // behind it always match (user-reported 50-vs-11 mismatch).
   const likes = dailyCount(ymd, morning ? 1 : 2, 1001, 4000);
   const comments = dailyCount(ymd, morning ? 3 : 4, 36, 20);
+  const heartPop = usePopShake();
+  const [heartBurstKey, setHeartBurstKey] = useState(0);
+  const onHeartPress = () => {
+    if (!liked) {
+      heartPop.triggerPop(1.38);
+      setHeartBurstKey(k => k + 1);
+    } else {
+      heartPop.triggerPop(0.92);
+    }
+    toggleLiked();
+  };
 
   // Breathing pulse on the Start CTA — only while the slot is live. Once the
   // user taps Amen and returns here, the button switches to a quiet "done"
@@ -451,8 +463,13 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
           </View>
         </TouchableOpacity>
         <View style={styles.heroActions}>
-          <TouchableOpacity style={styles.actionBtn} onPress={toggleLiked}>
-            <HeartIcon filled={liked} color={liked ? '#FFB3CC' : iconColor} />
+          <TouchableOpacity style={styles.actionBtn} onPress={onHeartPress}>
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+              <HeartPopEffect triggerKey={heartBurstKey} color="#FFB3CC" secondaryColor={GOLD} size={62} />
+              <Animated.View style={heartPop.animatedStyle} pointerEvents="none">
+                <HeartIcon filled={liked} color={liked ? '#FFB3CC' : iconColor} />
+              </Animated.View>
+            </View>
             <Text style={[styles.actionLabel, { color: liked ? '#FFB3CC' : iconColor }]}>{formatLikes(likes + (liked ? 1 : 0))}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionBtn} onPress={onComment}>
@@ -909,18 +926,28 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
     }, 700);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [tourPending, isFocused, tourSetAnchor, tourStart, tourAbort]);
-  // Star position interpolates between the two window-space anchors captured
-  // at launch time (rhythm card → streak badge).
+  const [streakBurstKey, setStreakBurstKey] = useState(0);
+
+  // Star position interpolates along a sweeping quadratic Bezier arc between
+  // the week strip and the streak badge, spinning & shrinking into impact.
   const starStyle = useAnimatedStyle(() => {
-    const x = barAnchorRef.current.x + (streakAnchorRef.current.x - barAnchorRef.current.x) * starProgress.value;
-    const y = barAnchorRef.current.y + (streakAnchorRef.current.y - barAnchorRef.current.y) * starProgress.value;
-    // Centre the 28×28 star on (x, y) and fade it as it lands.
+    const t = starProgress.value;
+    const x0 = barAnchorRef.current.x;
+    const y0 = barAnchorRef.current.y;
+    const x2 = streakAnchorRef.current.x;
+    const y2 = streakAnchorRef.current.y;
+    const cx = (x0 + x2) / 2 + 56;
+    const cy = Math.min(y0, y2) - 42;
+    const inv = 1 - t;
+    const x = inv * inv * x0 + 2 * inv * t * cx + t * t * x2;
+    const y = inv * inv * y0 + 2 * inv * t * cy + t * t * y2;
     return {
       opacity: starOpacity.value,
       transform: [
         { translateX: x - 14 },
         { translateY: y - 14 },
-        { scale: 1 + (1 - starProgress.value) * 0.4 },   // shrinks slightly as it lands
+        { scale: 1 + (1 - t) * 0.55 },
+        { rotate: `${t * 240}deg` },
       ],
     };
   });
@@ -937,14 +964,12 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   useEffect(() => () => { if (starWatchdogRef.current) clearTimeout(starWatchdogRef.current); }, []);
 
   const playStreakPunch = useCallback(() => {
-    // Streak number scale 1 → 2 over 0.3s, +1 increment after 0.2s, hold 0.2s,
-    // then scale back over 0.2s. Total ~0.7s.
+    setStreakBurstKey(k => k + 1);
     streakScale.value = withSequence(
-      withTiming(2, { duration: 300, easing: Easing.out(Easing.cubic) }),
-      withDelay(200, withTiming(1, { duration: 200, easing: Easing.in(Easing.cubic) })),
+      withSpring(2.1, { damping: 7, stiffness: 320 }),
+      withDelay(180, withSpring(1, { damping: 11, stiffness: 220 })),
     );
-    setTimeout(() => setDisplayedStreak(totalComplete), 200);
-    // Hide the overlay once the streak punch has landed.
+    setTimeout(() => setDisplayedStreak(totalComplete), 180);
     setTimeout(hideStarOverlay, 900);
   }, [totalComplete, streakScale, hideStarOverlay]);
 
@@ -1036,7 +1061,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   const progress = useSharedValue(morning ? 0 : 1);
   const toggleWidth = useSharedValue(0);
   useEffect(() => {
-    progress.value = withTiming(morning ? 0 : 1, { duration: 500 });
+    progress.value = withTiming(morning ? 0 : 1, { duration: 260, easing: Easing.out(Easing.cubic) });
   }, [morning, progress]);
   const indicatorStyle = useAnimatedStyle(() => {
     // Chip sits INSIDE the container's 2 px padding (top/bottom/left: 2),
@@ -1136,8 +1161,9 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
               the digit (streakRef, which the celebration star flies to). */}
           <View ref={streakChipRef} collapsable={false}>
           <TouchableOpacity onPress={() => navigation.navigate('Streak')} style={styles.streakBadge}>
+            <SparkBurst triggerKey={streakBurstKey} color={GOLD} secondaryColor={ROSE} size={110} compact style={{ position: 'absolute', alignSelf: 'center' }} />
             <View style={styles.streakFlame}>
-              <FireFlame size={24} />{/* 28 → 24 (-15 % per user); chip unchanged, stays centered */}
+              <FireFlame size={24} animated />{/* 28 → 24 (-15 % per user); chip unchanged, stays centered */}
             </View>
             <View ref={streakRef} collapsable={false}>
               <Animated.Text style={[styles.streakNum, streakNumStyle]}>{displayedStreak}</Animated.Text>

@@ -3,11 +3,14 @@ import { View, Text, TouchableOpacity, StyleSheet, BackHandler } from 'react-nat
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LottieView from 'lottie-react-native';
-import Animated, {
-  FadeIn, FadeInDown, FadeInUp, ZoomIn,
-  useSharedValue, useAnimatedStyle, withDelay, withTiming, Easing,
-} from 'react-native-reanimated';
-import { safeEntering } from '../utils/safeEntering';
+import {
+  AnimatedProgressBar,
+  isStreakMilestone,
+  MilestoneRays,
+  RollingNumber,
+  SparkBurst,
+  StaggerReveal,
+} from './shared/CelebrationMotion';
 import { usePrayer } from '../state/PrayerContext';
 import { useNudgeCoordinator } from '../state/NudgeCoordinatorContext';
 import { NUDGE_PRIORITY } from '../state/nudgePriority';
@@ -35,6 +38,7 @@ import { ROSE, GOLD, TXT, TXTSUB, BTN_RADIUS, CARD_RADIUS, FONTS, P } from '../c
 // "0" would be pure discouragement — win-back is a different feature.
 const LAST_SHOWN_YMD_KEY = 'nudge:streakDaily:lastYmd:v1';
 const LOTTIE_FIRE = require('../../assets/lottie/fire-streak.json');
+const LOTTIE_CONFETTI = require('../../assets/lottie/confetti.json');
 
 const ymdOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -113,19 +117,7 @@ export default function StreakDailyHost() {
   const remaining = Math.max(0, next - currentStreak);
   const todayDone = mDone && eDone;
 
-  // The progress bar joins the sequence LAST: it holds at zero through the
-  // card entrances, then sweeps to today's position once the eye is already
-  // on it. Reset to 0 on every activation (ledger rule: shared values reset at
-  // OPEN, or a second showing replays from yesterday's end state) — and this
-  // hook block sits ABOVE the early return below, per the checklist.
   const pct = Math.min(100, (currentStreak / next) * 100);
-  const fillW = useSharedValue(0);
-  useEffect(() => {
-    if (!active) { fillW.value = 0; return; }
-    fillW.value = 0;
-    fillW.value = withDelay(950, withTiming(pct, { duration: 650, easing: Easing.out(Easing.cubic) }));
-  }, [active, pct, fillW]);
-  const fillStyle = useAnimatedStyle(() => ({ width: `${fillW.value}%` }));
 
   if (!active) return null;
 
@@ -164,68 +156,103 @@ export default function StreakDailyHost() {
   // the story is told. Same `entering=` stagger StreakScreen ships (this host
   // is NOT inside an RN Modal, so layout animations are on safe ground — the
   // sheet rule about shared values applies to Modal trees only).
-  const SLOT = 90;
+  const SLOT = 85;
+  const hitMilestone = isStreakMilestone(currentStreak);
 
   return (
-    <Animated.View entering={safeEntering(FadeIn.duration(220))} style={styles.root}>
+    <StaggerReveal delay={0} distance={0} scaleFrom={1} duration={220} style={styles.root}>
+      {hitMilestone && (
+        <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
+          <LottieView source={LOTTIE_CONFETTI} autoPlay loop={false} style={StyleSheet.absoluteFillObject} />
+        </View>
+      )}
       <View style={[styles.content, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 30 }]}>
         <View style={styles.hero}>
-          {/* 500×690 comp — width = height × 0.725 keeps its aspect (StreakScreen). */}
-          <Animated.View entering={safeEntering(ZoomIn.duration(420))}>
+          <StaggerReveal delay={0} distance={16} scaleFrom={0.65} spring style={styles.flameStage}>
+            <MilestoneRays
+              size={hitMilestone ? 240 : 195}
+              color={GOLD}
+              haloColor={hitMilestone ? 'rgba(240,179,58,0.26)' : 'rgba(240,179,58,0.14)'}
+              style={StyleSheet.absoluteFillObject}
+            />
+            <SparkBurst
+              triggerKey={1}
+              color={GOLD}
+              secondaryColor={ROSE}
+              size={hitMilestone ? 220 : 175}
+              delay={120}
+              style={StyleSheet.absoluteFillObject}
+            />
             <LottieView source={LOTTIE_FIRE} autoPlay loop style={styles.flame} />
-          </Animated.View>
-          <Animated.Text entering={safeEntering(ZoomIn.duration(380).delay(SLOT * 1))} style={styles.big}>
-            {currentStreak}
-          </Animated.Text>
-          <Animated.Text entering={safeEntering(FadeInDown.duration(400).delay(SLOT * 2))} style={styles.caption}>
-            {t('streakDaily.caption')}
-          </Animated.Text>
-          <Animated.Text entering={safeEntering(FadeInDown.duration(400).delay(SLOT * 3))} style={styles.stateLine}>
-            {stateLine}
-          </Animated.Text>
+          </StaggerReveal>
+          <StaggerReveal delay={SLOT * 1} distance={16} scaleFrom={0.7} spring>
+            <RollingNumber
+              value={currentStreak}
+              from={Math.max(0, currentStreak - Math.min(currentStreak, 12))}
+              duration={620}
+              delay={SLOT * 1 + 80}
+              style={styles.big}
+            />
+          </StaggerReveal>
+          <StaggerReveal delay={SLOT * 2} distance={14}>
+            <Text style={styles.caption}>{t('streakDaily.caption')}</Text>
+          </StaggerReveal>
+          {hitMilestone && (
+            <StaggerReveal delay={SLOT * 2 + 60} distance={10} scaleFrom={0.8} spring>
+              <View style={styles.milestonePill}>
+                <Text style={styles.milestonePillText}>{t('milestone.streakBadge', { n: currentStreak })}</Text>
+              </View>
+            </StaggerReveal>
+          )}
+          <StaggerReveal delay={SLOT * 3} distance={14}>
+            <Text style={styles.stateLine}>{stateLine}</Text>
+          </StaggerReveal>
         </View>
 
-        {/* 70/30 spacer split lifts the card pair 30% up the free space while
-            the CTA keeps the floor (owner 2026-08-21). */}
         <View style={{ flex: 0.7 }} />
 
         <View style={styles.lower}>
-          {/* Next-level progress — the reward hook, from the ladder the app
-              already owns (Spark → … → Blazing). */}
-          <Animated.View entering={safeEntering(FadeInUp.duration(400).delay(SLOT * 4))} style={styles.milestone}>
+          <StaggerReveal delay={SLOT * 4} distance={18} style={styles.milestone}>
             <View style={styles.milestoneLabels}>
               <Text style={styles.milestoneNow}>{levelName} · {currentStreak}</Text>
               <Text style={styles.milestoneNext}>{t(LEVEL_INFO[Math.min(level + 1, 5)].nameKey)} · {next}</Text>
             </View>
-            <View style={styles.track}>
-              <Animated.View style={[styles.fill, fillStyle]} />
-            </View>
+            <AnimatedProgressBar
+              pct={pct}
+              prevPct={0}
+              delay={SLOT * 4 + 260}
+              duration={720}
+              color={GOLD}
+              trackColor="rgba(30,27,46,0.07)"
+              height={8}
+              shimmer
+            />
             {remaining > 0 && (
               <Text style={styles.milestoneSub}>
                 {t('streakDaily.next', { n: remaining, level: t(LEVEL_INFO[Math.min(level + 1, 5)].nameKey) })}
               </Text>
             )}
-          </Animated.View>
+          </StaggerReveal>
 
-          <Animated.View entering={safeEntering(FadeInUp.duration(400).delay(SLOT * 5))} style={styles.weekCard}>
+          <StaggerReveal delay={SLOT * 5} distance={18} style={styles.weekCard}>
             {DAYS.map((d, i) => {
               const isToday = i === TODAY_IDX;
               const done = wasCompleteOn(weekKeys[i]);
               const half = isToday && (mDone || eDone) && !(mDone && eDone);
               return <DayCircle key={d} label={d} done={done} half={half} isToday={isToday} morning={true} />;
             })}
-          </Animated.View>
+          </StaggerReveal>
         </View>
 
         <View style={{ flex: 0.3 }} />
 
-        <Animated.View entering={safeEntering(FadeInUp.duration(400).delay(SLOT * 6))}>
+        <StaggerReveal delay={SLOT * 6} distance={16}>
           <TouchableOpacity onPress={onContinue} activeOpacity={0.9} style={styles.cta}>
             <Text style={styles.ctaText}>{t('common.continue')}</Text>
           </TouchableOpacity>
-        </Animated.View>
+        </StaggerReveal>
       </View>
-    </Animated.View>
+    </StaggerReveal>
   );
 }
 
@@ -243,7 +270,24 @@ const styles = StyleSheet.create({
   },
   content: { flex: 1, paddingHorizontal: P + 4 },
   hero: { alignItems: 'center' },
+  flameStage: { width: 190, height: 158, alignItems: 'center', justifyContent: 'center' },
   flame: { width: Math.round(150 * 0.725), height: 150 },
+  milestonePill: {
+    marginTop: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 16,
+    backgroundColor: 'rgba(240,179,58,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(240,179,58,0.45)',
+  },
+  milestonePillText: {
+    fontSize: 13,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    color: '#9A6300',
+    letterSpacing: 0.4,
+  },
   big: {
     fontSize: 74, lineHeight: 80, color: GOLD,
     fontFamily: FONTS.loraBold, fontWeight: '600',

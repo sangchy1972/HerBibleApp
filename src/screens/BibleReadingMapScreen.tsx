@@ -13,6 +13,11 @@ import { useReadChapters } from '../state/ReadChaptersContext';
 import { useTranslation } from '../state/TranslationsContext';
 import { localizeBookName } from '../constants/bibleBookNames';
 import { buildBibleReadingMap, type BookMapItem } from '../services/bibleReadingMap';
+import {
+  AnimatedProgressBar,
+  RollingNumber,
+  StaggerReveal,
+} from '../components/shared/CelebrationMotion';
 import { useT } from '../i18n/useT';
 import type { RootStackScreenProps } from '../navigation/types';
 import { tallyRender } from '../services/renderStorm';
@@ -149,13 +154,18 @@ export default function BibleReadingMapScreen({ navigation }: RootStackScreenPro
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]}
       >
         {/* Overall Bible progress hero */}
-        <View style={styles.heroCard}>
+        <StaggerReveal delay={0} distance={14} style={styles.heroCard}>
           <View style={styles.heroTopRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.heroKicker}>{t('readingMap.overall')}</Text>
-              <Text style={styles.heroBig}>
-                {map.overall.percent}%
-              </Text>
+              <RollingNumber
+                value={map.overall.percent}
+                from={0}
+                duration={640}
+                delay={120}
+                suffix="%"
+                style={styles.heroBig}
+              />
               <Text style={styles.heroSub}>
                 {t('readingMap.chaptersProgress', {
                   read: map.overall.readChapters,
@@ -174,9 +184,17 @@ export default function BibleReadingMapScreen({ navigation }: RootStackScreenPro
             </View>
           </View>
 
-          <View style={styles.heroTrack}>
-            <View style={[styles.heroFill, { width: `${map.overall.percent}%` }]} />
-          </View>
+          <AnimatedProgressBar
+            pct={map.overall.percent}
+            prevPct={0}
+            delay={120}
+            duration={780}
+            color={ROSE}
+            trackColor={INK_06}
+            height={10}
+            shimmer
+            style={{ marginBottom: 14 }}
+          />
 
           <View style={styles.testamentSplit}>
             <View style={styles.testamentBox}>
@@ -184,9 +202,16 @@ export default function BibleReadingMapScreen({ navigation }: RootStackScreenPro
                 <Text style={styles.testamentName}>{t('readingMap.ot')}</Text>
                 <Text style={styles.testamentPct}>{map.ot.percent}%</Text>
               </View>
-              <View style={styles.barTrack}>
-                <View style={[styles.barFill, { width: `${map.ot.percent}%`, backgroundColor: ROSE }]} />
-              </View>
+              <AnimatedProgressBar
+                pct={map.ot.percent}
+                prevPct={0}
+                delay={220}
+                duration={720}
+                color={ROSE}
+                trackColor={INK_06}
+                height={6}
+                shimmer
+              />
               <Text style={styles.testamentSub}>
                 {map.ot.readChapters}/{map.ot.totalChapters} · {map.ot.booksCompleted}/{map.ot.totalBooks}
               </Text>
@@ -197,15 +222,22 @@ export default function BibleReadingMapScreen({ navigation }: RootStackScreenPro
                 <Text style={styles.testamentName}>{t('readingMap.nt')}</Text>
                 <Text style={styles.testamentPct}>{map.nt.percent}%</Text>
               </View>
-              <View style={styles.barTrack}>
-                <View style={[styles.barFill, { width: `${map.nt.percent}%`, backgroundColor: LAV }]} />
-              </View>
+              <AnimatedProgressBar
+                pct={map.nt.percent}
+                prevPct={0}
+                delay={280}
+                duration={720}
+                color={LAV}
+                trackColor={INK_06}
+                height={6}
+                shimmer
+              />
               <Text style={styles.testamentSub}>
                 {map.nt.readChapters}/{map.nt.totalChapters} · {map.nt.booksCompleted}/{map.nt.totalBooks}
               </Text>
             </View>
           </View>
-        </View>
+        </StaggerReveal>
 
         {/* Testament filter pills */}
         <View style={styles.filterRow}>

@@ -1,7 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { ROSE, GREEN_DONE, INK_10 } from '../../constants/theme';
 import type { SegmentState } from '../../state/quizSession';
+
+function PopSegment({ left, width, color }: { left: number; width: number; color: string }) {
+  const reduceMotion = useReducedMotion();
+  const scaleX = useSharedValue(reduceMotion ? 1 : 0.15);
+  useEffect(() => {
+    if (reduceMotion) return;
+    scaleX.value = 0.15;
+    scaleX.value = withSpring(1, { damping: 12, stiffness: 260 });
+  }, [reduceMotion, scaleX]);
+  const animStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: scaleX.value }] }));
+  return (
+    <Animated.View
+      style={[
+        styles.fill,
+        { left, width, backgroundColor: color },
+        animStyle,
+      ]}
+    />
+  );
+}
 
 // The 5-segment quiz progress bar. Shared by the home card and the in-quiz
 // header so the two can never drift.
@@ -37,12 +58,11 @@ export default function QuizSegmentBar({
     >
       {segments.map((s, i) => (
         s === 'empty' ? null : (
-          <View
-            key={i}
-            style={[
-              styles.fill,
-              { left: i * segW, width: segW, backgroundColor: s === 'correct' ? GREEN_DONE : ROSE },
-            ]}
+          <PopSegment
+            key={`${i}:${s}`}
+            left={i * segW}
+            width={segW}
+            color={s === 'correct' ? GREEN_DONE : ROSE}
           />
         )
       ))}

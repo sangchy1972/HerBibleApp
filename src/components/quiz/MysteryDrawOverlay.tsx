@@ -8,7 +8,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ROSE, BTN_RADIUS, FONTS } from '../../constants/theme';
+import { ROSE, GOLD, BTN_RADIUS, FONTS } from '../../constants/theme';
+import { SparkBurst } from '../shared/CelebrationMotion';
 import { useT } from '../../i18n/useT';
 import { useQuiz } from '../../state/QuizContext';
 import { useUILanguage } from '../../state/UILanguageContext';
@@ -161,10 +162,12 @@ export default function MysteryDrawOverlay({
     setPhase('read');
   }, [phase]);
 
+  const [flipBurstKey, setFlipBurstKey] = useState(0);
   useEffect(() => {
     if (phase !== 'reveal') return;
+    const burst = setTimeout(() => setFlipBurstKey(k => k + 1), FLIP_AT + Math.round(FLIP_MS * 0.48));
     const h = setTimeout(() => { setPhase('read'); setTyping(true); }, TYPE_AT);
-    return () => clearTimeout(h);
+    return () => { clearTimeout(burst); clearTimeout(h); };
   }, [phase]);
 
   useEffect(() => {
@@ -242,6 +245,11 @@ export default function MysteryDrawOverlay({
       ) : null}
 
       <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+        {flipBurstKey > 0 && (
+          <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', zIndex: 30 }]} pointerEvents="none">
+            <SparkBurst triggerKey={flipBurstKey} color={GOLD} secondaryColor="#FFFFFF" size={260} />
+          </View>
+        )}
         {spread.map((card, i) => (
           <DrawCard
             key={i}

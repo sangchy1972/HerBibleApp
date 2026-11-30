@@ -16,11 +16,17 @@ import PagerView from 'react-native-pager-view';
 import Svg, { Path, Circle } from 'react-native-svg';
 import LottieView from 'lottie-react-native';
 import Animated, {
-  useSharedValue, useAnimatedStyle, withTiming, withDelay, withRepeat, withSequence,
+  useSharedValue, useAnimatedStyle, withTiming, withDelay, withRepeat, withSequence, withSpring,
   Easing, FadeIn, runOnJS, interpolateColor,
 } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
-import { ROSE, BTN_RADIUS, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
+import { ROSE, GOLD, BTN_RADIUS, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
+import {
+  isStreakMilestone,
+  MilestoneRays,
+  SparkBurst,
+  StaggerReveal,
+} from '../components/shared/CelebrationMotion';
 import { maybeShowInterstitial } from '../services/ads';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, setUserProps } from '../services/firebase';
@@ -385,7 +391,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   tallyRender('PrayerFlow');
   const insets = useSafeAreaInsets();
   const t = useT();
-  const { markDone, mDone, eDone, everPrayed, recordOn } = usePrayer();
+  const { markDone, mDone, eDone, everPrayed, recordOn, currentStreak } = usePrayer();
   const { addNote } = useNotes();
   const { markToday } = useActivity();
   const { notifRationaleShown, markNotifRationaleShown } = useOnboarding();
@@ -1120,6 +1126,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const T_BTN = 500;
 
   const handsOpacity = useSharedValue(0);
+  const handsScale = useSharedValue(0.45);
   const star1 = useSharedValue(0);
   const star2 = useSharedValue(0);
   const star3 = useSharedValue(0);
@@ -1154,6 +1161,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     if (!amened) return;
     // Single side-view praying-hand silhouette fades in from 0 → 1 opacity.
     handsOpacity.value = withTiming(1, { duration: HAND_CLOSE, easing: Easing.out(Easing.cubic) });
+    handsScale.value = withSpring(1, { damping: 10, stiffness: 190, mass: 0.9 });
 
     // 8 sparkles: each does TWINKLE_LOOPS in/out cycles, then settles at
     // full opacity per user — sparkles must STAY visible after twinkling,
@@ -1195,7 +1203,10 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     return () => clearTimeout(btnTimer);
   }, [amened]);
 
-  const handsContainerStyle = useAnimatedStyle(() => ({ opacity: handsOpacity.value }));
+  const handsContainerStyle = useAnimatedStyle(() => ({
+    opacity: handsOpacity.value,
+    transform: [{ scale: handsScale.value }],
+  }));
   const star1Style = useAnimatedStyle(() => ({ opacity: star1.value, transform: [{ scale: 0.6 + star1.value * 0.5 }] }));
   const star2Style = useAnimatedStyle(() => ({ opacity: star2.value, transform: [{ scale: 0.6 + star2.value * 0.5 }] }));
   const star3Style = useAnimatedStyle(() => ({ opacity: star3.value, transform: [{ scale: 0.6 + star3.value * 0.5 }] }));
@@ -1780,6 +1791,20 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
           </View>
           <Animated.View style={[styles.amenHands, handsContainerStyle]}>
             <View style={styles.handsStage}>
+              <MilestoneRays
+                size={250}
+                color={GOLD}
+                haloColor="rgba(255,255,255,0.14)"
+                style={StyleSheet.absoluteFillObject}
+              />
+              <SparkBurst
+                triggerKey={1}
+                color={GOLD}
+                secondaryColor="#FFFFFF"
+                size={240}
+                delay={140}
+                style={StyleSheet.absoluteFillObject}
+              />
               {/* Animated praying hands (was the static PrayingHand SVG). */}
               <LottieView
                 source={LOTTIE_PRAYER_HANDS}
@@ -1816,6 +1841,28 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
           <Animated.Text style={[styles.amenHeading, headingStyle]}>
             {t('prayerFlow.amenHeading')}
           </Animated.Text>
+          {!isReplay && isStreakMilestone(currentStreak) && (
+            <StaggerReveal delay={HAND_CLOSE + 200} distance={12} scaleFrom={0.75} spring style={{ marginTop: 14 }}>
+              <View style={{
+                paddingHorizontal: 16,
+                paddingVertical: 6,
+                borderRadius: 18,
+                backgroundColor: 'rgba(255,215,105,0.22)',
+                borderWidth: 1,
+                borderColor: 'rgba(255,225,140,0.65)',
+              }}>
+                <Text style={{
+                  fontSize: 14,
+                  fontFamily: FONTS.latoBold,
+                  fontWeight: '700',
+                  color: '#FFF6D6',
+                  letterSpacing: 0.4,
+                }}>
+                  {t('milestone.streakBadge', { n: currentStreak })}
+                </Text>
+              </View>
+            </StaggerReveal>
+          )}
           <Animated.View
             style={[styles.amenContinueWrap, buttonStyle]}
             pointerEvents={buttonReady ? 'auto' : 'none'}

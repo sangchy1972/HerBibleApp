@@ -42,6 +42,7 @@ import { useActivity } from '../state/ActivityContext';
 import { useHighlights } from '../state/HighlightsContext';
 import { useBookmarks } from '../state/BookmarksContext';
 import { useReadChapters, TOTAL_BIBLE_CHAPTERS } from '../state/ReadChaptersContext';
+import { chaptersInBook } from '../constants/bibleBookNames';
 import ShareVerseSheet from '../components/ShareVerseSheet';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import VerseNoteSheet from '../components/VerseNoteSheet';
@@ -949,7 +950,7 @@ export default function BibleScreen() {
   const { markToday } = useActivity();
   const { setHighlight, getColor } = useHighlights();
   const { isBookmarked, toggleBookmark } = useBookmarks();
-  const { markRead, markUnread, isRead, readDates, chaptersRead, percent: readingPercent } = useReadChapters();
+  const { markRead, markUnread, isRead, read: readChaptersMap, readDates, chaptersRead, percent: readingPercent } = useReadChapters();
   // Confirm-dialog state for "mark as unread" (tapping an already-completed
   // chapter button). Holds the {bookSlug, chapter} to revert, or null.
   const [unreadConfirm, setUnreadConfirm] = useState<{ bookSlug: string; chapter: number } | null>(null);
@@ -2605,7 +2606,24 @@ export default function BibleScreen() {
       </ScrollView>
       </TabSection>
 
-      <ChapterDoneCelebration visible={wellDone} onClose={() => setWellDone(false)} />
+      {wellDone && (() => {
+        const totalCh = chaptersInBook(bookSlug);
+        let readInBook = 0;
+        for (let ch = 1; ch <= totalCh; ch++) {
+          if (readChaptersMap.has(`${bookSlug}:${ch}`) || ch === chapter) readInBook++;
+        }
+        const bookDone = totalCh > 0 && readInBook >= totalCh;
+        return (
+          <ChapterDoneCelebration
+            visible
+            onClose={() => setWellDone(false)}
+            bookName={bookTitle}
+            readCount={readInBook}
+            totalChapters={totalCh}
+            bookCompleted={bookDone}
+          />
+        );
+      })()}
 
       {/* Mark-as-unread confirmation — app-styled centered dialog (not the OS
           Alert) so the user can revert an accidentally-completed chapter. */}

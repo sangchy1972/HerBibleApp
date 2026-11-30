@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useIsFocused } from '@react-navigation/native';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROSE, INK_06, TXT, TXTSUB, BG, P, CARD_RADIUS, BTN_RADIUS, FONTS, GREEN_DONE } from '../constants/theme';
 import { formatRef } from '../constants/topics';
+import { adjustFocus } from '../constants/versification';
 import { storyText, type StoryArticle } from '../constants/stories';
 import { loadStoryArticle } from '../services/storiesService';
 import { useStories } from '../state/StoriesContext';
@@ -26,6 +29,7 @@ import { parseMarkdownLite } from '../services/falseFriends';
 export default function StoryScreen({ navigation, route }: RootStackScreenProps<'Story'>) {
   const { id, src } = route.params;
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const t = useT();
   const { lang } = useUILanguage();
   const { palette: readerTheme } = useReaderTheme();
@@ -76,11 +80,21 @@ export default function StoryScreen({ navigation, route }: RootStackScreenProps<
     navigation.navigate('Tabs', { screen: 'bible', params: { focus: { bookSlug: book, chapter, verseStart: verse, verseEnd: verse } } });
   }, [article, navigation, id]);
 
-  const refLabel = useMemo(() => (article ? formatRef(lang, { book: article.ref.book, chapter: article.ref.chapter, from: article.ref.verse, to: article.ref.verse }) : ''), [article, lang]);
+  const refLabel = useMemo(() => {
+    if (!article) return '';
+    const adj = adjustFocus(lang, {
+      bookSlug: article.ref.book,
+      chapter: article.ref.chapter,
+      verseStart: article.ref.verse,
+      verseEnd: article.ref.verse,
+    });
+    return formatRef(lang, { book: adj.bookSlug, chapter: adj.chapter, from: adj.verseStart, to: adj.verseEnd });
+  }, [article, lang]);
   const title = article?.title ?? (piece ? storyText(piece.title, lang) : '');
 
   return (
     <View style={[styles.root, { backgroundColor: readerTheme.bg }]}>
+      {isFocused && <StatusBar style={readerTheme.isDark ? 'light' : 'dark'} />}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')}>
           <Feather name="chevron-left" size={26} color={readerTheme.txt} />

@@ -314,6 +314,16 @@ const REMOVE_ADS_KEY = 'ads:removed:v1';
 const MIN_INTERVAL_MS = MIN_AD_INTERVAL_MS;   // shared — see constants/adPacing
 
 let adsRemoved = false;
+const adsRemovedListeners = new Set<() => void>();
+function emitAdsRemoved(): void {
+  for (const fn of adsRemovedListeners) {
+    try { fn(); } catch {}
+  }
+}
+export function subscribeAdsRemoved(fn: () => void): () => void {
+  adsRemovedListeners.add(fn);
+  return () => { adsRemovedListeners.delete(fn); };
+}
 let initialized = false;
 let interstitial: any = null;
 let loaded = false;
@@ -378,7 +388,9 @@ export function adsInitialized(): boolean { return initialized; }
 
 export async function setAdsRemoved(value: boolean): Promise<void> {
   if (value) grantGeneration += 1;
+  const changed = adsRemoved !== value;
   adsRemoved = value;
+  if (changed) emitAdsRemoved();
   setUserProps({ ads_removed: value ? 'on' : 'off' });   // payer cohort for BigQuery
   // Tear the request machinery down on purchase so tickers + cached/in-flight
   // ads stop immediately (not just no-op behind the flag).
@@ -405,15 +417,19 @@ export function isUsUser(): boolean {
 
 // Initialize the SDK once at app launch and preload the first interstitial.
 export async function initAds(): Promise<void> {
-  if (initialized || !mobileAdsFn) return;
+  if (initialized) return;
   try {
     const stored = await AsyncStorage.getItem(REMOVE_ADS_KEY);
     // ONE-WAY: only ever turn the flag ON from storage. initIap runs in the same
     // tick and may grant the entitlement in memory before its setItem commits —
     // assigning `stored === '1'` here would overwrite that grant and serve ads
     // to a paying user for the whole session.
-    if (stored === '1') adsRemoved = true;
+    if (stored === '1' && !adsRemoved) {
+      adsRemoved = true;
+      emitAdsRemoved();
+    }
   } catch { /* default: ads on */ }
+  if (!mobileAdsFn) return;
   if (adsRemoved) { initialized = true; return; }
   // Before the first ad can show: was the last process killed under one?
   installAdWatchdog();

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import {
   ROSE, ROSE_WASH, LAV, TXT, TXTSUB, SCREEN_BG, CARD_RADIUS, BTN_RADIUS,
-  P, INK_06, INK_10, GREEN_DONE, GREEN_WASH, FONTS,
+  P, INK_06, INK_10, GREEN_DONE, GREEN_WASH, VERDICT_GREEN, FONTS,
 } from '../constants/theme';
 import { useReadChapters } from '../state/ReadChaptersContext';
 import { useTranslation } from '../state/TranslationsContext';
@@ -36,8 +36,8 @@ export default function BibleReadingMapScreen({ navigation }: RootStackScreenPro
     [map.books, filter],
   );
 
-  // 8 chapter cells per row inside a book card; adapts smoothly to narrow screens.
-  const cellW = Math.max(30, Math.floor((screenW - P * 2 - 28 - 7 * 6) / 8));
+  // 8 chapter cells per row inside a book card (padding 14*2 + borderWidth 1*2 = 30).
+  const cellW = Math.max(30, Math.floor((screenW - P * 2 - 30 - 7 * 6) / 8));
 
   const openChapter = (bookSlug: string, chapter: number) => {
     AsyncStorage.setItem('bible:last-read', JSON.stringify({ bookSlug, chapter })).catch(() => {});
@@ -71,7 +71,7 @@ export default function BibleReadingMapScreen({ navigation }: RootStackScreenPro
             <View style={styles.bookMeta}>
               <View style={styles.bookTitleRow}>
                 <Text style={styles.bookName} numberOfLines={1}>{name}</Text>
-                <Text style={[styles.bookCount, item.completed && { color: GREEN_DONE }]}>
+                <Text style={[styles.bookCount, item.completed && { color: VERDICT_GREEN }]}>
                   {item.readCount}/{item.totalChapters}
                 </Text>
               </View>
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   },
   jumpBtnDone: { backgroundColor: GREEN_WASH },
   jumpBtnText: { fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: ROSE },
-  jumpBtnTextDone: { color: GREEN_DONE },
+  jumpBtnTextDone: { color: VERDICT_GREEN },
 
   chapterMatrix: {
     flexDirection: 'row',

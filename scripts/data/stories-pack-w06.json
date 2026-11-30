@@ -1,0 +1,435 @@
+{
+  "schema": "devotional-weekly-v2-bold",
+  "batch": "w06",
+  "pieces": [
+    {
+      "id": "w06-01-money",
+      "theme": "financial anxiety / trusting daily provision",
+      "photo": "loading-10.jpg",
+      "verse_ref": "Philippians 4:19",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Calculator in Aisle Four",
+          "intro": "I quietly put the raspberries back.",
+          "verse": "But my God shall supply all your need according to his riches in glory by Christ Jesus.",
+          "p": {
+            "1": "Thursday evening I stood in the produce aisle holding a small plastic box of fresh raspberries. Five dollars and forty-nine cents. After a quiet second I set them back on the chilled shelf, opened the calculator on my phone, and started adding up everything already in my cart.",
+            "2": "Two numbers had been sitting behind my eyes all week: rent coming out on Friday morning, and the three-hundred-eighty-dollar car repair the mechanic called about Tuesday afternoon. Nothing reckless had happened. Life had simply asked for more than a careful paycheck could comfortably cover.",
+            "3": "At the register I smiled at the cashier while watching the screen climb toward the limit I had set in my head. When the card reader paused two seconds longer than usual before flashing approved, a hot little wave of panic rose right behind my collarbone.",
+            "4": "Driving home with two paper bags on the passenger seat, I ran the math a third time at a red light—counting days until payday, estimating how far one pot of soup could stretch. By the time I unlocked my front door, my shoulders ached from carrying next month before Friday had even arrived.",
+            "5": "Later, sitting at the kitchen table with receipts beside a cooling mug of tea, I realized what I was actually demanding from God. I did not just want help making it through this week. I wanted a written guarantee for the next twelve months so I would never feel small in a grocery aisle again.",
+            "6": "Yet when I thought back over the past four years, there had not been a single week when I went without a roof or a meal. Tight weeks, certainly. Sleepless nights, more than a few. Somehow an extra project showed up, a forgotten refund cleared, or a friend dropped off a pot of stew right when the pantry thinned.",
+            "7": "**Financial anxiety rarely asks only for today's bread; it demands a signed receipt for a future we haven't even reached.** Fear whispers that unless the reserve account looks impressive, we are one phone call away from ruin—and while we brace for disaster, peace quietly leaks out of the day right in front of us.",
+            "8": "There is nothing unspiritual about counting carefully or setting the raspberries back when money is tight. Wisdom looks at real numbers without flinching. What wears a woman down to the bone is believing she is the only safety net beneath her own life, as if God loses track the moment a car battery dies.",
+            "9": "**Peace does not begin when every bill for the year is solved; it begins when you remember whose hand actually keeps you.** Paul was not writing from a comfortable estate when he encouraged the believers in Philippi—he was under guard, acquainted with lean seasons, yet still anchored in this steady promise.",
+            "10": "Look closely at what Paul promises: God supplies all your need. Not every cushion our nervous minds invent, and not a life untouched by tight weeks, but everything truly required for today and the next honest step. His care is measured not by the thin balance on your phone, but by His riches in Christ Jesus.",
+            "11": "Tonight, list the real bills waiting on your table—no vague dread, just the honest numbers. Rest your palm on the page and pray plainly: \"Father, You see what is due on Friday and what sits in my account. Give me wisdom for what is mine to steward, and carry the fear that was never mine to hold.\"",
+            "12": "**You do not need every month solved tonight to sleep safely in the care of a Father who meets today.**"
+          }
+        },
+        "zh-CN": {
+          "title": "货架前亮着的手机计算器",
+          "intro": "我悄悄把那盒树莓放回了冷柜。",
+          "verse": "我的神必照他荣耀的丰富，在基督耶稣里，使你们一切所需用的都充足。",
+          "p": {
+            "1": "周四傍晚，我站在超市生鲜区，手里拿着一小盒新鲜树莓。犹豫两秒后，我轻轻把它放回冷柜，点开手机计算器，把推车里的鸡蛋、牛奶和蔬菜重新加了一遍。",
+            "2": "这周脑子里一直压着两笔数：周五要扣的房租，还有周二修车厂报来的零件费。我没乱花钱，只是寻常日子突然多出一道账单，撑破了原本紧绷的预算。",
+            "3": "结账时我对收银员笑着点头，眼睛却紧盯着屏幕上攀升的数字。刷卡机多停顿了两秒才显示支付成功，那一刻，一股又热又紧的慌张直冲胸口。",
+            "4": "开车回家时，我在红灯前又算了第三遍——数着离发薪还有几天，盘算一锅汤能吃几顿。拧开家门时肩膀早已发酸，还没到周五，我就把下个月的重担背在了身上。",
+            "5": "夜里对着餐桌上的小票和凉掉的茶，我才看清自己真正在向神要什么。我不只求神带我度过这周，我想要一整年的安全保证，好让我再也不用站在货架前觉得局促。",
+            "6": "可回想过去几年，哪一周我真断过顿或无处栖身呢？手头紧和失眠的夜确实不少，但总会在最紧绷时多出一份兼职、一笔退费，或朋友顺手拎来一锅热汤。",
+            "7": "**金钱焦虑很少只求今日的日用饮食，它总想为还没走到的明天先要一张签好字的回执。** 恐惧低声说存款不够厚就会跌倒，可我们防着最坏的结局，今天的平安却漏光了。",
+            "8": "手头紧时认真记账、把树莓放回去，并不是小信，而是踏实的智慧。真正消耗人的，是以为自己才是唯一的安全网，仿佛车子一坏，看顾麻雀的天父就会失联。",
+            "9": "**平安不是从一整年的账单都结清那天开始，而是从你想起谁的手托住你那一刻开始。** 保罗写信给腓立比教会时正身处看守，尝过缺乏，却仍写下这句稳妥的应许。",
+            "10": "神使一切所需用的都充足——不是满足焦虑编出的每份保险，而是供应你今天和下一步真正需要的。祂供应的尺度不是手机余额，而是祂在基督耶稣里荣耀的丰富。",
+            "11": "今晚把眼下真正要付的账单写在纸上，不再让模糊的恐慌放大。把手按在纸上诚实祷告：「天父，周五的账单和我的余额你都看见。请给我管家的智慧，接走我背不动的忧虑。」",
+            "12": "**你不需要今晚就算清未来几个月，也能安稳睡在供应今天的阿爸父怀里。**"
+          }
+        },
+        "zh-TW": {
+          "title": "貨架前亮著的手機計算機",
+          "intro": "我悄悄把那盒覆盆子放回了冷櫃。",
+          "verse": "我的神必照他榮耀的豐富，在基督耶穌裡，使你們一切所需用的都充足。",
+          "p": {
+            "1": "週四傍晚，我站在超市生鮮區，手裡拿著一小盒新鮮覆盆子。猶豫兩秒後，我輕輕把它放回冷櫃，點開手機計算機，把推車裡的雞蛋、鮮奶和青菜重新加了一遍。",
+            "2": "這週腦子裡一直壓著兩筆數：週五要扣的房租，還有週二修車廠報來的零件費。我沒亂花錢，只是尋常日子突然多出一道帳單，撐破了原本緊繃的預算。",
+            "3": "結帳時我對店員笑著點頭，眼睛卻緊盯著螢幕上攀升的數字。刷卡機多停頓了兩秒才顯示付款成功，那一刻，一股又熱又緊的慌張直衝胸口。",
+            "4": "開車回家時，我在紅燈前又算了第三遍——數著離發薪還有幾天，盤算一鍋湯能吃幾餐。轉開家門時肩膀早已發痠，還沒到週五，我就把下個月的重擔背在了身上。",
+            "5": "夜裡對著餐桌上的發票和涼掉的茶，我才看清自己真正在向神要什麼。我不只求神帶我度過這週，我想要一整年的安全保證，好讓我再也不用站在貨架前覺得局促。",
+            "6": "可回想過去幾年，哪一週我真斷過餐或無處安身呢？手頭緊和失眠的夜確實不少，但總會在最緊繃時多出一筆案子收入、一筆退費，或朋友順手提來一鍋熱湯。",
+            "7": "**金錢焦慮很少只求今日的日用飲食，它總想為還沒走到的明天先要一張簽好字的回執。** 恐懼低聲說存款不夠厚就會跌倒，可我們防著最壞的結局，今天的平安卻漏光了。",
+            "8": "手頭緊時認真記帳、把覆盆子放回去，並不是小信，而是踏實的智慧。真正消耗人的，是以為自己才是唯一的安全網，彷彿車子一壞，看顧麻雀的天父就會失聯。",
+            "9": "**平安不是從一整年的帳單都結清那天開始，而是從妳想起誰的手托住妳那一刻開始。** 保羅寫信給腓立比教會時正身處看守，嘗過缺乏，卻仍寫下這句穩妥的應許。",
+            "10": "神使一切所需用的都充足——不是滿足焦慮編出的每份保險，而是供應妳今天和下一步真正需要的。祂供應的尺度不是手機餘額，而是祂在基督耶穌裡榮耀的豐富。",
+            "11": "今晚把眼下真正要付的帳單寫在紙上，不再讓模糊的恐慌放大。把手按在紙上誠實禱告：「天父，週五的帳單和我的餘額祢都看見。請給我管家的智慧，接走我背不動的憂慮。」",
+            "12": "**妳不需要今晚就算清未來幾個月，也能安穩睡在供應今天的阿爸父懷裡。**"
+          }
+        },
+        "es": {
+          "title": "La calculadora en el pasillo cuatro",
+          "intro": "Dejé en silencio las frambuesas atrás.",
+          "verse": "Mi Dios, pues, suplirá todo lo que os falta conforme á sus riquezas en gloria en Cristo Jesús.",
+          "p": {
+            "1": "El jueves por la tarde me quedé en la sección de frutas con una cajita de frambuesas frescas. Cinco dólares con cuarenta y nueve. Tras un segundo en silencio la devolví al estante frío, abrí la calculadora del teléfono y empecé a sumar el resto del carrito.",
+            "2": "Dos cifras me pesaban toda la semana: el alquiler que vence el viernes y los trescientos ochenta dólares de la reparación del coche que anunció el mecánico el martes. No había hecho ningún gasto loco; la vida simplemente pedía más de lo que un sueldo cuidadoso cubría.",
+            "3": "En la caja sonreí a la cajera mientras veía subir el total hacia el límite fijado en mi cabeza. Cuando el lector de tarjetas tardó dos segundos extra en aprobar el pago, una ola caliente de angustia me subió por el pecho.",
+            "4": "De camino a casa con dos bolsas en el asiento volví a hacer cuentas en un semáforo, contando los días hasta la paga y cuántas cenas rendiría una olla de sopa. Al abrir mi puerta me dolían los hombros de cargar todo el mes antes del viernes.",
+            "5": "Más tarde, sentada a la mesa con los recibos junto a una taza tibia de té, comprendí lo que en el fondo le exigía a Dios. No solo quería ayuda para cruzar esta semana; quería una garantía firmada por doce meses para no volver a sentirme pequeña frente a un estante.",
+            "6": "Sin embargo, al repasar los últimos cuatro años, no hubo ni una sola semana en que me faltara techo o comida. Semanas ajustadas, muchas. Noches en vela, también. De algún modo aparecía un encargo extra, llegaba un reembolso olvidado o una amiga dejaba una olla de guiso cuando la despensa flaqueaba.",
+            "7": "**La ansiedad financiera rara vez pide solo el pan de hoy; exige un recibo firmado por un futuro al que todavía no llegamos.** El miedo susurra que sin una cuenta abultada estamos a una llamada del desastre, y mientras nos preparamos para lo peor, la paz se escapa del día presente.",
+            "8": "No hay nada poco espiritual en cuidar el presupuesto ni en devolver las frambuesas cuando el mes aprieta. La sabiduría mira los números reales sin cerrar los ojos. Lo que agota hasta los huesos es creer que eres la única red de seguridad bajo tu vida, como si Dios perdiera la cuenta en cuanto falla un motor.",
+            "9": "**La paz no empieza cuando cada factura del año queda resuelta; empieza cuando recuerdas qué mano sostiene realmente tu casa.** Pablo no escribió a los creyentes de Filipos desde una casa llena de abundancia; estaba bajo custodia, conocía la escasez de cerca, y aun así dejó esta promesa firme.",
+            "10": "Fíjate bien en lo que afirma: Dios suplirá todo lo que os falta. No cada colchón que imagina nuestra mente nerviosa, ni una vida sin semanas estrechas, sino lo necesario para hoy y el siguiente paso. Su provisión no se mide por tu saldo en pantalla, sino por sus riquezas en Cristo Jesús.",
+            "11": "Esta noche anota las cuentas reales que esperan en tu mesa, sin sombras vagas, solo los números verdaderos. Apoya tu mano sobre la hoja y ora con sencillez: «Padre, Tú ves lo que vence el viernes y lo que hay en mi cuenta. Dame sabiduría para administrar lo mío y carga Tú el miedo que me supera».",
+            "12": "**No necesitas resolver cada mes esta noche para descansar segura bajo el cuidado del Padre que provee hoy.**"
+          }
+        },
+        "pt": {
+          "title": "A calculadora no corredor quatro",
+          "intro": "Devolvi em silêncio as framboesas.",
+          "verse": "Meu Deus suprirá todas as vossas necessidades segundo as suas riquezas na glória em Cristo Jesus.",
+          "p": {
+            "1": "Na quinta-feira à noite fiquei parada no setor de frutas segurando uma caixinha de framboesas frescas. Olhei o preço por um segundo silencioso, devolvi a embalagem à prateleira gelada, abri a calculadora no celular e comecei a somar cada item que já estava no carrinho.",
+            "2": "Dois valores estavam presos atrás dos meus olhos a semana inteira: o aluguel que vencia na sexta de manhã e o conserto inesperado do carro que o mecânico ligou para avisar na terça. Nenhum exagero tinha acontecido. A vida apenas cobrava mais do que um orçamento cuidadoso conseguia folgar.",
+            "3": "No caixa sorri para a atendente enquanto acompanhava a tela subir até o limite que eu havia traçado na cabeça. Quando a maquininha demorou dois segundos extras antes de mostrar aprovado, uma onda quente de aperto subiu direto pelo meu peito.",
+            "4": "Dirigindo para casa com duas sacolas no banco do passageiro, refiz a conta pela terceira vez no sinal vermelho—contando os dias até o próximo pagamento e calculando quantos jantares uma panela de sopa renderia. Quando abri a porta de casa, meus ombros já doíam de carregar o mês inteiro antes mesmo da sexta chegar.",
+            "5": "Mais tarde, sentada à mesa da cozinha com as notas fiscais ao lado de uma caneca morna de chá, percebi o que eu estava exigindo de Deus. Eu não queria apenas atravessar esta semana; queria uma garantia assinada para os próximos doze meses para nunca mais me sentir pequena diante de uma prateleira.",
+            "6": "Ainda assim, ao lembrar dos últimos quatro anos, não houve uma única semana em que me faltasse teto ou comida. Semanas apertadas, várias. Noites acordada, também. De algum jeito surgia um trabalho extra, caía um reembolso antigo ou uma amiga trazia uma panela de caldo bem quando a despensa esvaziava.",
+            "7": "**A ansiedade financeira raramente pede apenas o pão de hoje; ela exige recibo antecipado de um futuro onde ainda não chegamos.** O medo sussurra que sem uma reserva gorda estamos a um telefonema da ruína—e enquanto nos armamos para o pior, a paz escorre silenciosamente do dia em que realmente estamos.",
+            "8": "Não existe nada de errado em fazer contas com cuidado nem em devolver as framboesas quando o dinheiro está curto. Sabedoria encara números reais sem fugir. O que desgasta uma mulher até os ossos é achar que ela é a única rede de proteção sob a própria vida, como se Deus se perdesse na hora em que o carro quebra.",
+            "9": "**A paz não começa quando todas as contas do ano estão quitadas; ela começa quando você lembra qual mão realmente sustenta você.** Paulo não escrevia de uma casa confortável quando encorajou a igreja de Filipos—ele estava sob guarda, conhecia a escassez de perto, e mesmo assim firmou esta promessa.",
+            "10": "Repare nas palavras de Paulo: Deus suprirá todas as vossas necessidades. Não cada garantia extra que a nossa mente agitada inventa, nem uma vida livre de semanas estreitas, mas tudo o que é realmente necessário para hoje e para o próximo passo. O cuidado dEle não se mede pelo saldo apertado no celular, mas pelas riquezas em Cristo Jesus.",
+            "11": "Hoje à noite, anote no papel apenas as contas reais que esperam na sua mesa—sem medo vago, só os números verdadeiros. Repouse a mão sobre a folha e ore com franqueza: \"Pai, Tu vês o que vence na sexta e o que existe na minha conta. Dá-me sabedoria para cuidar da minha parte e leva o medo que não cabe a mim carregar.\"",
+            "12": "**Você não precisa resolver o ano inteiro hoje à noite para dormir em paz nos braços do Pai que cuida do hoje.**"
+          }
+        },
+        "fr": {
+          "title": "La calculatrice au rayon frais",
+          "intro": "J'ai reposé les framboises en silence.",
+          "verse": "Et mon Dieu pourvoira à tous vos besoins selon sa richesse, avec gloire, en Jésus-Christ.",
+          "p": {
+            "1": "Jeudi soir, je suis restée devant le rayon frais avec une petite barquette de framboises dans la main. Après une seconde d'hésitation, je l'ai reposée doucement sur l'étagère, j'ai ouvert la calculatrice de mon téléphone et j'ai additionné chaque article déjà présent dans mon panier.",
+            "2": "Deux montants ne me quittaient pas depuis le début de la semaine : le loyer prélevé vendredi matin et la réparation imprévue de ma voiture annoncée par le garage mardi. Je n'avais fait aucune folie. La vie ordinaire coûtait simplement plus cher qu'un budget pourtant tenu de près.",
+            "3": "À la caisse, j'ai souri à l'hôtesse en regardant le total grimper vers la limite fixée dans ma tête. Quand le terminal bancaire a hésité deux secondes de trop avant d'afficher « accepté », une vague chaude de panique m'a serré la gorge.",
+            "4": "Sur la route du retour, deux sacs posés sur le siège passager, j'ai refait mes calculs une troisième fois au feu rouge, comptant les jours avant la prochaine paie et les repas que tiendrait une grande marmite de soupe. En ouvrant ma porte, j'avais déjà les épaules brisées de porter tout le mois suivant avant même vendredi.",
+            "5": "Plus tard, assise à la table de la cuisine entre mes tickets de caisse et une tasse de thé tiède, j'ai vu ce que je réclamais vraiment à Dieu. Je ne demandais pas seulement de traverser cette semaine ; je voulais une assurance écrite pour les douze prochains mois afin de ne plus jamais me sentir minuscule dans un magasin.",
+            "6": "Pourtant, en repensant aux quatre dernières années, jamais une semaine ne s'est passée sans toit ni repas. Des fins de mois serrées, oui. Des nuits d'inquiétude, souvent. Mais une mission imprévue arrivait, un remboursement oublié tombait, ou une amie déposait une soupe chaude juste quand les placards se vidaient.",
+            "7": "**L'angoisse financière réclame rarement le pain d'aujourd'hui ; elle exige une quittance d'avance pour un demain que nous n'avons pas encore atteint.** La peur chuchote que sans épargne confortable, un seul appel peut tout renverser—et à force de guetter le pire, la paix s'échappe du jour présent.",
+            "8": "Il n'y a rien de peu spirituel à compter juste ni à reposer les framboises quand le budget se resserre. La sagesse regarde les chiffres en face. Ce qui épuise une femme jusqu'à l'os, c'est de se croire l'unique filet de sécurité sous sa propre vie, comme si Dieu perdait le fil dès qu'une voiture tombe en panne.",
+            "9": "**La paix ne commence pas lorsque toutes les factures de l'année sont réglées ; elle commence quand tu te rappelles quelle main te garde vraiment.** Paul n'écrivait pas aux chrétiens de Philippes depuis une demeure prospère : il était prisonnier, familier des jours maigres, et pourtant il a posé cette promesse solide.",
+            "10": "Regarde bien ce que Paul annonce : Dieu pourvoira à tous vos besoins. Non pas chaque réserve imaginaire réclamée par nos nerfs, ni une vie à l'abri des passages étroits, mais tout ce qui est réellement nécessaire pour aujourd'hui et le pas suivant. Sa fidélité ne se mesure pas à ton solde bancaire, mais à sa richesse en Jésus-Christ.",
+            "11": "Ce soir, écris sur une feuille les vraies factures qui attendent sur ta table—pas des peurs floues, juste les chiffres réels. Pose la paume dessus et prie simplement : « Père, Tu vois ce qui tombe vendredi et ce qui reste sur mon compte. Donne-moi la sagesse pour gérer ma part, et prends la crainte qui ne m'appartient pas. »",
+            "12": "**Tu n'as pas besoin que chaque mois soit résolu ce soir pour dormir en paix sous le regard du Père qui pourvoit aujourd'hui.**"
+          }
+        },
+        "de": {
+          "title": "Der Rechner im vierten Gang",
+          "intro": "Ich stellte die Himbeeren still zurück.",
+          "verse": "Mein Gott aber fülle aus alle eure Notdurft nach seinem Reichtum in der Herrlichkeit in Christo Jesu.",
+          "p": {
+            "1": "Am Donnerstagabend stand ich in der Obstabteilung mit einer kleinen Schale frischer Himbeeren in der Hand. Nach einer stillen Sekunde stellte ich sie zurück ins Kühlregal, öffnete den Taschenrechner auf meinem Handy und rechnete Stück für Stück zusammen, was schon in meinem Einkaufswagen lag.",
+            "2": "Zwei Beträge saßen mir die ganze Woche im Nacken: die Miete, die am Freitagmorgen abgebucht wird, und die unerwartete Autoreparatur, wegen der die Werkstatt am Dienstag angerufen hatte. Nichts Unvernünftiges war passiert. Der ganz normale Alltag verlangte schlicht mehr, als ein knappes Budget bequem hergab.",
+            "3": "An der Kasse lächelte ich die Kassiererin an, während die Anzeige langsam an meine innere Obergrenze kletterte. Als das Kartenlesegerät zwei Sekunden länger brauchte als sonst, bevor die Zahlung durchging, schoss mir eine heiße Welle Beklemmung bis in den Hals.",
+            "4": "Auf der Heimfahrt mit zwei Papiertüten auf dem Beifahrersitz rechnete ich an einer roten Ampel zum dritten Mal nach—zählte die Tage bis zum nächsten Gehalt und überlegte, wie viele Abende ein großer Topf Suppe reichen würde. Als ich meine Wohnungstür aufschloss, schmerzten meine Schultern, weil ich schon den nächsten Monat schleppte, bevor Freitag überhaupt da war.",
+            "5": "Später am Küchentisch, zwischen Kassenbons und einer abgekühlten Tasse Tee, merkte ich, was ich eigentlich von Gott verlangte. Ich wollte nicht nur durch diese Woche kommen. Ich wollte eine schriftliche Garantie für die nächsten zwölf Monate, damit ich mich nie wieder klein vor einem Supermarktregal fühlen müsste.",
+            "6": "Doch wenn ich auf die letzten vier Jahre zurückblickte, hatte es keine einzige Woche gegeben, in der mir ein Dach oder eine Mahlzeit gefehlt hätte. Enge Wochen, gewiss. Unruhige Nächte, viele. Irgendwie kam ein kleiner Zusatzauftrag herein, eine vergessene Rückzahlung traf ein, oder eine Freundin stellte einen Topf Eintopf vor die Tür, genau wenn es knapp wurde.",
+            "7": "**Geldsorge bittet selten nur um das Brot für heute; sie fordert eine unterschriebene Quittung für eine Zukunft, die noch gar nicht da ist.** Angst flüstert, ohne dickes Polster trenne uns ein einziger Anruf vom Absturz—und während wir uns gegen das Schlimmste wappnen, rinnt der Friede still aus dem heutigen Tag.",
+            "8": "Es ist keineswegs ungeistlich, genau zu rechnen oder die Himbeeren zurückzustellen, wenn das Geld knapp sitzt. Weisheit schaut echten Zahlen ohne Panik ins Gesicht. Was eine Frau bis ins Mark ermüdet, ist der Glaube, sie allein sei das einzige Sicherheitsnetz unter ihrem Leben—als verlöre Gott den Überblick, sobald eine Autobatterie streikt.",
+            "9": "**Friede beginnt nicht erst, wenn jede Rechnung des Jahres gedeckt ist; er beginnt, sobald du dich erinnerst, wessen Hand dich wirklich trägt.** Paulus schrieb nicht aus einem wohlhabenden Haus an die Gemeinde in Philippi—er saß in Haft, kannte magere Zeiten aus eigener Erfahrung und hielt dennoch dieses feste Versprechen hoch.",
+            "10": "Lies genau, was Paulus zusagt: Gott füllt alle eure Notdurft aus. Nicht jedes Sicherheitskissen, das unsere unruhigen Gedanken erfinden, und kein Leben ohne knappe Wochen, sondern alles, was heute und für den nächsten ehrlichen Schritt wirklich nötig ist. Seine Versorgung richtet sich nicht nach dem schmalen Kontostand auf deinem Display, sondern nach Seinem Reichtum in Christus Jesus.",
+            "11": "Schreib heute Abend nur die echten Rechnungen auf, die auf deinem Tisch liegen—keine neblige Angst, nur die klaren Zahlen. Leg deine Hand auf das Blatt und bete offen: „Vater, Du siehst, was am Freitag fällig ist und was auf meinem Konto steht. Gib mir Weisheit für meinen Teil und nimm mir die Furcht ab, die ich nicht tragen kann.“",
+            "12": "**Du musst heute Nacht nicht jeden kommenden Monat lösen, um sicher in der Fürsorge des Vaters zu schlafen, der für heute sorgt.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w06-02-words",
+      "theme": "snapping in exhaustion / soft answer and repair",
+      "photo": "loading-12.jpg",
+      "verse_ref": "Proverbs 15:1",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "When the Kitchen Turned Cold",
+          "intro": "One tired sentence froze the whole room.",
+          "verse": "A soft answer turneth away wrath: but grievous words stir up anger.",
+          "p": {
+            "1": "It was six-thirty on a Wednesday evening, and I had barely dropped my tote bag by the pantry after a ten-hour day. My husband walked into the kitchen behind me, tossed his keys onto the counter, and mentioned he had completely forgotten the pharmacy stop I texted him about at lunch. A second later his sleeve caught my glass of water, sending a cold spill straight across the bills.",
+            "2": "Before I even reached for a dish towel, a sharp sentence flew out of my mouth. It was never really about the water or even the errand. It came out weighted with three days of unspoken fatigue, and my tone hit ten times harder than the mistake deserved.",
+            "3": "His face closed in one heartbeat. He grabbed paper towels without meeting my eyes, muttered something tight about highway traffic and his own deadline, and just like that an ordinary evening went stiff. The kitchen felt twenty degrees colder while the kettle hissed on the stove.",
+            "4": "Twenty minutes later we were moving around the same small island in polite silence, setting plates down just a shade too loudly. I already knew how that script ends: wait for him to apologize first, rehearse my side while rinsing lettuce, and let one bruised hour harden into a distant weekend.",
+            "5": "Standing at the sink staring at my own reflection in the dark windowpane, I felt a quiet ache settle beneath my annoyance. I hated how quickly my weariness could sound like contempt toward someone I genuinely loved.",
+            "6": "Almost none of us wake up planning to wound the people under our own roof. Harsh words rarely grow out of hatred; they pour out of an empty tank when we hold ourselves together politely for strangers all day and drop every guard the moment we turn our own front key.",
+            "7": "**Gentleness is not weakness or pretending nothing hurts; it is strength kept under control so love stays larger than the moment.** Anyone can swing a cutting word when drained. It takes real steadiness—and the quiet help of the Spirit—to lower your voice when your pride would rather win the point.",
+            "8": "Even when the sharp sentence has already escaped, the room does not have to stay frozen until midnight. Repair is simplest while the sting is fresh, before stubborn silence builds a wall that takes both of you three days to climb back over.",
+            "9": "**A soft voice does not erase the spilled water, but it changes the air so two tired people can stand on the same side again.** Centuries ago, Proverbs named the quiet physics hidden inside every tone we choose.",
+            "10": "Look at how honestly that verse describes a kitchen at six-thirty. Grievous words stir up sparks that were small enough to wipe away in ten seconds. A soft answer turns wrath aside before resentment sinks roots into a home. That night I dried my hands, walked over, touched his sleeve, and said quietly, \"I was exhausted, and I snapped at you. You didn't deserve that tone. I'm sorry.\" The whole room exhaled.",
+            "11": "Today, if irritation flares at home—or if a clipped sentence from earlier this week is still lingering in the air—choose the softer voice first. Take one slow breath before replying, or offer a clean repair without a \"but\" tucked at the end: \"I spoke sharply earlier, and I'm sorry. You matter more to me than being right.\"",
+            "12": "**You cannot always keep exhaustion from walking through your door, but a soft answer decides whether it gets to rule your home.**"
+          }
+        },
+        "zh-CN": {
+          "title": "厨房突然冷下来的那一刻",
+          "intro": "一句脱口而出的重话，冻住了整个傍晚。",
+          "verse": "回答柔和，使怒消退；言语暴戾，触动怒气。",
+          "p": {
+            "1": "周三傍晚六点半，我加完十小时班刚放下包，头还发胀。丈夫走进厨房丢下钥匙，说他忘了帮我顺路取药。话音刚落，他的袖口又碰倒水杯，冷水瞬间漫过信封。",
+            "2": "我连抹布都还没拿，一句带刺的话就脱口而出。那句话不只冲着水杯或忘事，它裹着我攒了三天的疲惫，落下去的分量比这件小事重了十倍。",
+            "3": "他的脸色立刻沉了下来。他没看我，默默扯纸擦水，低声回了一句堵车和加班。好好的夜晚瞬间发冷，水壶嘶嘶作响，整个厨房像凭空降了十几度。",
+            "4": "二十分钟后，我们在料理台边沉默地打转，放盘子的声音都重了几分。后面的剧本我太熟了：等他先低头，心里反复排练委屈，把小磕碰拖成一个疏离的周末。",
+            "5": "站在水槽边，看见漆黑窗玻璃里映出的自己，烦躁底下涌上一阵难过。我讨厌自己那样——明明是最亲近的人，却因为我累到极点，听见我最尖锐的声音。",
+            "6": "几乎没人早上醒来就打算刺伤家人。尖刻的话很少出于恶意，更多是因为油箱空了：我们在外面撑了一整天体面，一进自家门，防线就先塌了下来。",
+            "7": "**柔和不是软弱，也不是吞下委屈；它是收住的力量，让爱始终大过眼前这一刻。** 筋疲力尽时伤人谁都会，但在自尊想占上风时放轻音量，才真正需要圣灵托住。",
+            "8": "就算重话已经出口，屋子也不必一直冷到深夜。裂痕还新时最容易修补；一旦任由沉默拉长，彼此间就会垒起一道好几天都翻不过去的墙。",
+            "9": "**轻声回应不能让泼出的水倒流，却能换掉屋里的空气，让两个疲惫的人重新站回同一边。** 几千年前，箴言就点破了语气里藏着的奇妙规律。",
+            "10": "暴戾的话像往火星泼油，把十秒就能擦干的小事烧成怒气；柔和的回答却能在怨恨扎根前让火气退场。那晚我擦干手碰碰他的胳膊，轻声说：「我今天太累了，刚才语气太重，对不起。」屋子一下子松了。",
+            "11": "今天如果家里气氛又紧绷起来，或这周的一句重话还悬在空气里，试试先选柔和。开口前慢吸一口气，或不带「但是」地修补：「刚才我说话太硬了，对不起。我更在乎这段关系。」",
+            "12": "**你未必总能挡住疲惫敲门，但一句柔和的回答，能决定它配不配在家里做主。**"
+          }
+        },
+        "zh-TW": {
+          "title": "廚房突然冷下來的那一刻",
+          "intro": "一句脫口而出的重話，凍住了整個傍晚。",
+          "verse": "回答柔和，使怒消退；言語暴戾，觸動怒氣。",
+          "p": {
+            "1": "週三傍晚六點半，我上完十小時班剛放下袋子，頭還發脹。丈夫走進廚房放下鑰匙，說他忘了順路拿藥。話音剛落，他的袖口又碰倒水杯，冷水瞬間漫過信封。",
+            "2": "我連抹布都還沒拿，一句帶刺的話就脫口而出。那句話不只衝著水杯或忘事，它裹著我積了三天的疲憊，落下去的分量比這件小事重了十倍。",
+            "3": "他的臉色立刻沉了下來。他沒看我，默默抽紙擦水，低聲回了一句塞車和趕工。好好的夜晚瞬間發冷，熱水壺嘶嘶作響，整個廚房彷彿憑空降了十幾度。",
+            "4": "二十分鐘後，我們在中島旁沉默地打轉，放盤子的聲音都重了幾分。後面的劇本我太熟了：等他先低頭，心裡反覆排練委屈，把小磕碰拖成一個疏離的週末。",
+            "5": "站在水槽邊，看見漆黑窗玻璃裡映出的自己，煩躁底下湧上一陣難過。我討厭自己那樣——明明是最親近的人，卻因為我累到極點，聽見我最尖銳的聲音。",
+            "6": "幾乎沒人早上醒來就打算刺傷家人。尖刻的話很少出於惡意，更多是因為油箱空了：我們在外面撐了一整天體面，一進自家門，防線就先塌了下來。",
+            "7": "**柔和不是軟弱，也不是吞下委屈；它是收住的力量，讓愛始終大過眼前這一刻。** 筋疲力盡時傷人誰都會，但在自尊想佔上風時放輕音量，才真正需要聖靈托住。",
+            "8": "就算重話已經出口，屋子也不必一直冷到深夜。裂痕還新時最容易修補；一旦任由沉默拉長，彼此間就會壘起一道好幾天都翻不過去的牆。",
+            "9": "**輕聲回應不能讓打翻的水倒流，卻能換掉屋裡的空氣，讓兩個疲憊的人重新站回同一邊。** 幾千年前，箴言就點破了語氣裡藏著的奇妙規律。",
+            "10": "暴戾的話像往火星潑油，把十秒就能擦乾的小事燒成怒氣；柔和的回答卻能在怨恨扎根前讓火氣退場。那晚我擦乾手碰碰他的手臂，輕聲說：「我今天太累了，剛才語氣太重，對不起。」屋子一下子鬆了。",
+            "11": "今天如果家裡氣氛又緊繃起來，或這週的一句重話還懸在空氣裡，試試先選柔和。開口前慢吸一口氣，或不帶「但是」地修補：「剛才我說話太硬了，對不起。我更在乎這段關係。」",
+            "12": "**妳未必總能擋住疲憊敲門，但一句柔和的回答，能決定它配不配在家裡作主。**"
+          }
+        },
+        "es": {
+          "title": "Cuando la cocina se enfrió",
+          "intro": "Una frase cansada heló toda la mesa.",
+          "verse": "LA blanda respuesta quita la ira: mas la palabra áspera hace subir el furor.",
+          "p": {
+            "1": "Eran las seis y media de un miércoles y yo apenas había dejado mi bolso junto a la despensa después de diez horas de trabajo. Mi esposo entró detrás de mí, dejó las llaves en la encimera y comentó que había olvidado recoger el encargo de la farmacia que le recordé al mediodía. Un segundo después su manga derribó mi vaso de agua sobre las cartas.",
+            "2": "Antes siquiera de agarrar un paño, una frase cortante salió disparada de mi boca. En realidad no era por el agua ni por el recado olvidado. Llevaba el peso de tres días de cansancio callado, y mi tono golpeó diez veces más fuerte de lo que aquel descuido merecía.",
+            "3": "Su rostro se cerró en un instante. Tomó servilletas sin mirarme, murmuró algo tenso sobre el tráfico y sus propias entregas, y en un segundo una tarde normal quedó congelada. La cocina parecía veinte grados más fría mientras hervía la tetera.",
+            "4": "Veinte minutos después nos movíamos alrededor de la misma mesa en un silencio educado, apoyando los platos un poco más fuerte de lo necesario. Ya conocía ese guion: esperar a que él cediera primero, ensayar mis razones mientras lavaba la lechuga y dejar que una hora herida se endureciera hasta el fin de semana.",
+            "5": "De pie frente al fregadero, mirando mi reflejo en la ventana oscura, sentí una pena honda debajo del enfado. Odiaba lo rápido que mi agotamiento podía sonar a desprecio justo hacia alguien a quien amo de verdad.",
+            "6": "Casi nadie despierta pensando en lastimar a quienes viven bajo su mismo techo. Las palabras ásperas rara vez nacen del odio; brotan de un depósito vacío cuando sostenemos la compostura todo el día ante desconocidos y bajamos la guardia al cruzar nuestra propia puerta.",
+            "7": "**La mansedumbre no es debilidad ni fingir que nada duele; es fuerza bajo control para que el amor siga siendo más grande que el instante.** Cualquiera puede lanzar una frase afilada cuando está agotada. Hace falta verdadera firmeza—y la ayuda silenciosa del Espíritu—para bajar la voz cuando el orgullo quiere ganar.",
+            "8": "Incluso cuando la palabra dura ya escapó, la casa no tiene por qué seguir helada hasta medianoche. Reparar resulta mucho más sencillo mientras la herida está fresca, antes de que el silencio orgulloso levante un muro que tarde días en caer.",
+            "9": "**Una voz suave no seca el agua derramada, pero cambia el aire para que dos personas cansadas vuelvan a estar del mismo lado.** Hace siglos, el libro de Proverbios describió con exactitud el poder escondido en nuestro tono.",
+            "10": "Observa qué bien retrata ese verso una cocina a las seis y media. La palabra áspera aviva chispas que podían haberse limpiado en diez segundos. La blanda respuesta quita la ira antes de que el rencor eche raíces en casa. Aquella noche me sequé las manos, me acerqué, toqué su brazo y dije bajito: «Estaba agotada y te hablé mal. No merecías ese tono. Lo siento». Toda la habitación respiró.",
+            "11": "Hoy, si la tensión sube en casa—o si una frase seca de esta semana aún flota en el ambiente—elige primero la palabra blanda. Respira despacio antes de contestar, o ofrece una disculpa limpia, sin añadir un «pero» al final: «Antes hablé con dureza y lo siento. Me importas más que tener la razón».",
+            "12": "**No siempre podrás impedir que el cansancio cruce tu puerta, pero una respuesta blanda decide si manda en tu hogar.**"
+          }
+        },
+        "pt": {
+          "title": "Quando a cozinha esfriou",
+          "intro": "Uma frase cansada gelou a casa inteira.",
+          "verse": "A resposta branda desvia o furor, mas a palavra dura suscita a ira.",
+          "p": {
+            "1": "Eram seis e meia de uma quarta-feira e eu mal tinha pousado minha bolsa perto da despensa depois de dez horas de trabalho. Meu marido entrou atrás de mim, jogou as chaves na bancada e comentou que tinha esquecido de passar na farmácia, como eu havia pedido no almoço. Um segundo depois sua manga esbarrou no meu copo de água, molhando as cartas.",
+            "2": "Antes mesmo de pegar um pano de prato, uma frase afiada escapou da minha boca. Nunca foi de verdade sobre a água nem sobre a farmácia. Ela saiu carregada de três dias de cansaço guardado, e meu tom bateu dez vezes mais forte do que o erro merecia.",
+            "3": "O rosto dele fechou num segundo. Ele puxou papel-toalha sem olhar para mim, resmungou algo seco sobre o trânsito e os próprios prazos, e num piscar de olhos uma noite comum endureceu. A cozinha pareceu vinte graus mais fria enquanto a chaleira chiava no fogão.",
+            "4": "Vinte minutos depois circulávamos em volta da mesma bancada num silêncio educado, apoiando os pratos alto demais. Eu já conhecia o resto desse roteiro: esperar ele pedir desculpas primeiro, ensaiar meus argumentos enquanto lavava a salada e deixar uma hora ferida virar um fim de semana distante.",
+            "5": "Parada diante da pia, olhando meu reflexo no vidro escuro da janela, senti uma tristeza mansa por baixo da irritação. Eu detestava ver como a minha exaustão podia soar como desprezo justamente com quem eu amo.",
+            "6": "Quase ninguém acorda planejando ferir as pessoas que dividem o mesmo teto. Palavras duras raramente nascem de maldade; elas transbordam de um tanque vazio quando mantemos a calma o dia inteiro para estranhos e soltamos toda a guarda ao girar a chave da nossa casa.",
+            "7": "**Mansidão não é fraqueza nem fingir que nada machuca; é força sob controle para que o amor continue maior do que o instante.** Qualquer pessoa consegue soltar uma frase cortante quando está esgotada. É preciso firmeza de verdade—e a ajuda quieta do Espírito—para baixar a voz quando o orgulho quer vencer.",
+            "8": "Mesmo quando a palavra dura já escapou, a cozinha não precisa ficar congelada até meia-noite. Reparar é muito mais simples enquanto o arranhão está recente, antes que o silêncio teimoso levante um muro difícil de derrubar.",
+            "9": "**Uma voz branda não enxuga a água derramada, mas muda o ar para que duas pessoas cansadas voltem para o mesmo lado.** Séculos atrás, Provérbios descreveu com precisão a força escondida em cada tom de voz.",
+            "10": "Repare como esse versículo retrata uma cozinha às seis e meia. A palavra dura alimenta faíscas que podiam ser limpas em dez segundos. A resposta branda desvia o furor antes que a mágoa crie raízes na casa. Naquela noite enxuguei as mãos, cheguei perto, toquei o braço dele e disse baixo: \"Eu estava esgotada e fui grossa com você. Você não merecia esse tom. Me desculpa.\" A sala inteira respirou.",
+            "11": "Hoje, se a tensão subir em casa—ou se uma frase seca desta semana ainda estiver no ar—escolha a voz branda primeiro. Respire fundo antes de responder, ou ofereça um pedido de desculpas inteiro, sem colocar um \"mas\" no final: \"Eu falei duro antes e sinto muito. Você importa mais do que estar certa.\"",
+            "12": "**Você nem sempre consegue impedir o cansaço de entrar pela porta, mas uma resposta branda decide se ele vai mandar na sua casa.**"
+          }
+        },
+        "fr": {
+          "title": "Quand la cuisine s'est glacée",
+          "intro": "Un mot trop sec a figé toute la soirée.",
+          "verse": "Une réponse douce calme la fureur, Mais une parole dure excite la colère.",
+          "p": {
+            "1": "Il était dix-huit heures trente un mercredi, et je venais à peine de poser mon sac après dix heures de travail. Mon mari est entré derrière moi, a jeté ses clés sur le plan de travail et m'a dit qu'il avait complètement oublié de passer à la pharmacie malgré mon message de midi. Une seconde plus tard, sa manche a renversé mon verre d'eau sur le courrier.",
+            "2": "Avant même d'attraper un torchon, une phrase tranchante m'a échappé. Ce n'était pas vraiment pour le verre ni même pour la course oubliée. Elle portait trois jours de fatigue tue, et mon ton a frappé dix fois plus fort que cette simple maladresse.",
+            "3": "Son visage s'est fermé d'un coup. Il a pris de l'essuie-tout sans croiser mon regard, a marmonné quelques mots tendus sur les embouteillages et son propre travail, et soudain une soirée ordinaire s'est figée. La cuisine a semblé perdre vingt degrés pendant que la bouilloire sifflait.",
+            "4": "Vingt minutes plus tard, nous tournions autour du même îlot dans un silence poli, en posant les assiettes un peu trop sèchement. Je connaissais la suite par cœur : attendre qu'il fasse le premier pas, ruminer mes arguments en rinçant la salade et laisser une heure blessée durcir jusqu'au week-end.",
+            "5": "Debout devant l'évier, face à mon reflet dans la vitre noire, j'ai senti une peine discrète sous ma colère. Je détestais voir à quelle vitesse mon épuisement pouvait ressembler à du mépris envers quelqu'un que j'aime profondément.",
+            "6": "Presque personne ne se lève le matin avec l'envie de blesser ceux qui vivent sous son toit. Les paroles dures naissent rarement de la haine ; elles débordent d'un réservoir vide quand on reste aimable toute la journée dehors avant de lâcher prise dès qu'on franchit sa propre porte.",
+            "7": "**La douceur n'est ni une faiblesse ni un silence forcé ; c'est une force maîtrisée pour que l'amour reste plus grand que l'instant.** Tout le monde sait lancer une pique sous la fatigue. Il faut une vraie solidité—et l'aide discrète de l'Esprit—pour adoucir sa voix quand l'orgueil veut avoir raison.",
+            "8": "Même quand le mot trop dur est déjà parti, la maison n'est pas condamnée à rester glacée jusqu'à minuit. Réparer reste bien plus simple tant que la blessure est fraîche, avant qu'un silence têtu ne dresse un mur épais entre deux cœurs.",
+            "9": "**Une voix douce n'éponge pas l'eau renversée, mais elle change l'air de la pièce pour que deux personnes fatiguées se retrouvent dans le même camp.** Il y a des siècles, les Proverbes ont saisi toute la portée cachée dans notre ton.",
+            "10": "Regarde comme ce verset décrit fidèlement une cuisine à dix-huit heures trente. Une parole dure souffle sur des étincelles qu'on aurait éteintes en dix secondes. Une réponse douce calme la fureur avant que la rancune ne prenne racine. Ce soir-là, j'ai essuyé mes mains, j'ai posé ma main sur son bras et j'ai dit doucement : « J'étais à bout et je t'ai parlé sèchement. Tu ne méritais pas ce ton. Pardon. » Toute la pièce a respiré.",
+            "11": "Aujourd'hui, si la tension monte à la maison—ou si une phrase brusque de la semaine plane encore—choisis la douceur en premier. Prends une respiration lente avant de répondre, ou offre une excuse simple, sans ajouter de « mais » : « J'ai parlé trop durement tout à l'heure et je m'en excuse. Tu comptes plus que d'avoir raison. »",
+            "12": "**Tu ne peux pas toujours empêcher la fatigue d'entrer chez toi, mais une réponse douce décide si elle aura le dernier mot.**"
+          }
+        },
+        "de": {
+          "title": "Als die Küche plötzlich kalt war",
+          "intro": "Ein müdes Wort ließ den Abend erstarren.",
+          "verse": "Eine linde Antwort stillt den Zorn; aber ein hartes Wort richtet Grimm an.",
+          "p": {
+            "1": "Es war halb sieben an einem Mittwoch, und ich hatte nach einem zehnstündigen Arbeitstag gerade erst meine Tasche abgestellt. Mein Mann kam hinter mir in die Küche, legte seine Schlüssel ab und erwähnte nebenbei, er habe die Apotheke vergessen, an die ich ihn mittags per Nachricht erinnert hatte. Eine Sekunde später streifte sein Ärmel mein Wasserglas, und ein kalter Schwall lief über die Post.",
+            "2": "Noch bevor ich nach einem Küchentuch griff, flog ein scharfer Satz aus meinem Mund. Eigentlich ging es weder um das Glas noch um die Besorgung. In diesem Satz steckte die stumme Müdigkeit von drei Tagen, und mein Ton traf zehnmal härter, als das kleine Missgeschick verdiente.",
+            "3": "Sein Gesicht verschloss sich binnen einer Sekunde. Er griff nach Küchenpapier, ohne mich anzusehen, murmelte etwas Knappes über Stau und eigene Termine, und auf einen Schlag erstarrte ein ganz normaler Abend. Die Küche fühlte sich zwanzig Grad kälter an, während der Wasserkocher leise zischte.",
+            "4": "Zwanzig Minuten später bewegten wir uns in höflicher Stille um denselben Tisch und stellten Teller einen Hauch zu laut ab. Ich kannte dieses Drehbuch längst: warten, bis er zuerst einlenkt, beim Salatwaschen meine Seite durchspielen und aus einer verletzten Stunde ein kühles Wochenende wachsen lassen.",
+            "5": "Als ich an der Spüle stand und mein Spiegelbild im dunklen Fenster sah, legte sich unter den Ärger ein leiser Schmerz. Ich hasste es, wie schnell meine Erschöpfung wie Verachtung klingen konnte—ausgerechnet gegenüber einem Menschen, den ich wirklich liebe.",
+            "6": "Kaum jemand wacht morgens auf und will die Menschen unter dem eigenen Dach verletzen. Harte Worte entstehen selten aus Bosheit; sie schwappen aus einem leeren Tank über, wenn wir den ganzen Tag für Fremde freundlich bleiben und an der eigenen Haustür jede Kraft verbraucht ist.",
+            "7": "**Sanftmut ist weder Schwäche noch stummes Wegschlucken; sie ist gebändigte Stärke, damit Liebe größer bleibt als der gereizte Augenblick.** Ein scharfes Wort schafft jeder, wenn er müde ist. Echte Standfestigkeit—und die stille Hilfe des Heiligen Geistes—braucht es, die Stimme zu senken, wenn der Stolz recht behalten will.",
+            "8": "Selbst wenn das harte Wort längst heraus ist, muss der Raum nicht bis Mitternacht eisig bleiben. Versöhnung gelingt am leichtesten, solange die Wunde frisch ist, bevor trotziges Schweigen eine Mauer hochzieht, über die beide tagelang klettern müssen.",
+            "9": "**Eine leise Stimme trocknet das verschüttete Wasser nicht, aber sie verändert die Luft, sodass zwei müde Menschen wieder auf derselben Seite stehen.** Schon vor Jahrhunderten benannte das Buch der Sprüche die stille Kraft, die in unserem Ton liegt.",
+            "10": "Wie genau dieser Vers eine Küche um halb sieben trifft. Ein hartes Wort facht Funken an, die in zehn Sekunden weggewischt gewesen wären. Eine linde Antwort stillt den Zorn, bevor Bitterkeit im Haus Wurzeln schlägt. An jenem Abend trocknete ich mir die Hände, ging zu ihm, berührte seinen Arm und sagte ruhig: „Ich war völlig erschöpft und habe dich angefahren. Diesen Ton hast du nicht verdient. Es tut mir leid.“ Der ganze Raum atmete auf.",
+            "11": "Wenn heute zu Hause Spannung steigt—oder ein scharfer Satz dieser Woche noch in der Luft hängt—wähle zuerst den sanften Ton. Hol einmal tief Luft vor deiner Antwort, oder biete eine ehrliche Entschuldigung ohne angehängtes „aber“ an: „Ich habe vorhin hart geredet, das tut mir leid. Du bist mir wichtiger als recht zu haben.“",
+            "12": "**Du kannst Erschöpfung nicht immer vor der Tür halten, aber eine linde Antwort entscheidet, ob sie in deinem Zuhause regiert.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w06-03-doubt",
+      "theme": "honest doubt / praying with half-belief",
+      "photo": "loading-15.jpg",
+      "verse_ref": "Mark 9:24",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "When My Voice Caught in the Chorus",
+          "intro": "I couldn't sing the line about certainty.",
+          "verse": "Lord, I believe; help thou mine unbelief.",
+          "p": {
+            "1": "Sunday morning I stood in the fifth row holding a warm paper coffee cup while the worship team led a bold chorus about mountains moving and dry bones rising. Around me, voices lifted cleanly toward the ceiling, hands open and unhurried.",
+            "2": "When we reached the bridge—the line promising never to doubt what God is about to do—my throat tightened and the melody stalled halfway out. I moved my lips for a measure out of pure habit, then gave up pretending and stared down at the carpet between my shoes.",
+            "3": "It was not that I had stopped loving God. It was that for eighteen months I had prayed every morning over my mother's stubborn illness, and just two days earlier the specialist had used the same careful phrase from last autumn: no significant change yet.",
+            "4": "Standing there in a sunlit sanctuary, I felt like an impostor holding a bulletin. Everyone beside me sounded fluent in confidence, while my own faith felt like a thin, washed-out cotton shirt—still real, still hanging on, yet full of spots where the wind blew straight through.",
+            "5": "Walking back to my car after the benediction, I felt tempted to step back from prayer until my certainty returned. Some unspoken church rule inside my head insisted that God preferred polished courage over trembling honesty, and that admitting my doubt meant failing the test.",
+            "6": "Later that afternoon, restless on the living room sofa, I opened the Gospel of Mark to the ninth chapter. There stood a worn-out father whose son had suffered for years. Even standing face-to-face with Jesus, after watching everyone else come up empty, all the man could manage was a shaky \"if You can do anything.\"",
+            "7": "**God never asks you to disguise your ache as certainty before He will step toward you.** Performing invincible faith does not make your trust stronger; it only builds a polite glass wall between your real heart and the Savior who already sees every question you are afraid to voice.",
+            "8": "Watch closely what happened next in that noisy crowd. Jesus did not scold the exhausted father or send him home to manufacture better feelings before trying again. Instead, tears spilled down the man's face and he cried out the most disarming, unedited prayer in the Gospels.",
+            "9": "**A trembling half-belief placed honestly in Jesus' hands is still real faith—and He never turns it away.** Listen to the two halves that tumbled straight out of that father's chest in a single breath.",
+            "10": "Both truths stood right beside each other: I believe, and help my unbelief. He did not wait for the second half to vanish before speaking to Christ; he brought the unbelief itself straight to Jesus as part of the request. And Jesus healed his son without ever requiring the father to fake certainty first.",
+            "11": "Tonight, set down the tidy prayer you think a strong believer ought to recite, and tell Jesus the honest version instead. Whisper both halves out loud if you need to: \"Lord, part of me still trusts You, and part of me is tired and afraid nothing will shift. Stay close to me here, and help my unbelief.\"",
+            "12": "**Jesus has never turned a woman away for bringing Him half-belief—He meets you right where your voice catches.**"
+          }
+        },
+        "zh-CN": {
+          "title": "副歌唱到一半突然哑了声",
+          "intro": "周围都在放声敬拜，我却唱不下去。",
+          "verse": "我信！但我信不足，求主帮助。",
+          "p": {
+            "1": "主日清晨，我站在教会第五排，握着温热的纸杯咖啡。敬拜团正带着会众唱一首很有力量的副歌，身旁的声音清亮地升向屋顶，举起的手安稳而笃定。",
+            "2": "可唱到那句「永不怀疑神要成就的事」时，我的喉咙突然发紧，旋律卡在半空送不出来。我凭习惯动了动嘴唇，两拍后干脆放弃假装，低头盯着鞋尖间的地毯。",
+            "3": "并不是我不再爱神。而是整整十八个月来，我每天清晨都在为母亲反复的病情祷告；可两天前医生看着报告，说的仍是去年秋天那句谨慎的话：目前没有明显起色。",
+            "4": "站在明亮的礼堂里，手里捏着周报，我觉得自己像个冒牌货。身边每个人都那么笃定，唯独我的信心薄得像洗旧的棉布衬衫——还在身上穿着，却处处透着风。",
+            "5": "走回停车场的路上，我动过念头：先停一停祷告，等把握长回来再说。心里好像有条不成文的规矩，仿佛神只喜欢光鲜的信心，承认动摇就算不及格。",
+            "6": "那天下午在沙发上坐立不安，我翻开马可福音第九章。那里站着一位走到尽头的父亲，儿子受苦多年，连门徒都无能为力。面对耶稣，他只挤出一句颤抖的「你若能做什么」。",
+            "7": "**神从不要求你先把疼痛伪装成笃定，才肯向你迈出一步。** 硬撑着扮演刀枪不入的信心，并不会让倚靠更结实，只会在你和救主之间立起一堵客气的玻璃墙。",
+            "8": "看人群里接下来发生的事：耶稣没有责备这位快撑不住的父亲，也没让他回家先整理好情绪再来。父亲流着泪，喊出了福音书里最赤诚、也最让人松口气的祷告。",
+            "9": "**把颤抖的半信半疑诚实交在耶稣手里，依然是真实的信心——祂从不把这样的你推开。** 听听这位父亲在同一口气里喊出的两半真话。",
+            "10": "两句话并肩站在一起：我信，但我信不足。他没等后半句消失才靠近基督，而是直接把「信不足」交给主。耶稣立刻医治了孩子，从没要求他先演出毫无怀疑的样子。",
+            "11": "今晚放下你以为「属灵人该背的标准祷告」，把真话告诉耶稣吧。轻轻说出两半：「主啊，我一半仍然信靠你，另一半累了、怕局面不会改变。求你在这里陪我，帮助我的不信。」",
+            "12": "**耶稣从未因为一个女人只带着半份信心就拒绝她——祂就在你声音哽住的地方遇见你。**"
+          }
+        },
+        "zh-TW": {
+          "title": "副歌唱到一半突然啞了聲",
+          "intro": "周圍都在放聲敬拜，我卻唱不下去。",
+          "verse": "我信！但我信不足，求主幫助。",
+          "p": {
+            "1": "主日清晨，我站在教會第五排，握著溫熱的紙杯咖啡。敬拜團正帶著會眾唱一首很有力量的副歌，身旁的聲音清亮地升向屋頂，舉起的手安穩而篤定。",
+            "2": "可唱到那句「永不懷疑神要成就的事」時，我的喉嚨突然發緊，旋律卡在半空送不出來。我憑習慣動了動嘴唇，兩拍後乾脆放棄假裝，低頭盯著鞋尖間的地毯。",
+            "3": "並不是我不再愛神。而是整整十八個月來，我每天清晨都在為母親反覆的病情禱告；可兩天前醫師看著報告，說的仍是去年秋天那句謹慎的話：目前沒有明顯起色。",
+            "4": "站在敞亮的禮堂裡，手裡捏著週報，我覺得自己像個冒牌貨。身邊每個人都那麼篤定，唯獨我的信心薄得像洗舊的棉質襯衫——還在身上穿著，卻處處透著風。",
+            "5": "走回停車場的路上，我動過念頭：先停一停禱告，等把握長回來再說。心裡好像有條不成文的規矩，彷彿神只喜歡光鮮的信心，承認動搖就算不及格。",
+            "6": "那天下午在沙發上坐立不安，我翻開馬可福音第九章。那裡站著一位走到盡頭的父親，兒子受苦多年，連門徒都無能為力。面對耶穌，他只擠出一句顫抖的「祢若能做什麼」。",
+            "7": "**神從不要求妳先把疼痛偽裝成篤定，才肯向妳邁出一步。** 硬撐著扮演刀槍不入的信心，並不會讓倚靠更結實，只會在妳和救主之間立起一堵客氣的玻璃牆。",
+            "8": "看人群裡接下來發生的事：耶穌沒有責備這位快撐不住的父親，也沒讓他回家先整理好情緒再來。父親流著淚，喊出了福音書裡最赤誠、也最讓人鬆口氣的禱告。",
+            "9": "**把顫抖的半信半疑誠實交在耶穌手裡，依然是真實的信心——祂從不把這樣的妳推開。** 聽聽這位父親在同一口氣裡喊出的兩半真話。",
+            "10": "兩句話並肩站在一起：我信，但我信不足。他沒等後半句消失才靠近基督，而是直接把「信不足」交給主。耶穌立刻醫治了孩子，從沒要求他先演出毫無懷疑的樣子。",
+            "11": "今晚放下妳以為「屬靈人該背的標準禱告」，把真話告訴耶穌吧。輕輕說出兩半：「主啊，我一半仍然信靠祢，另一半累了、怕局面不會改變。求祢在這裡陪我，幫助我的不信。」",
+            "12": "**耶穌從未因為一個女人只帶著半份信心就拒絕她——祂就在妳聲音哽住的地方遇見妳。**"
+          }
+        },
+        "es": {
+          "title": "Cuando se quebró mi voz al cantar",
+          "intro": "No pude cantar la frase sobre no dudar.",
+          "verse": "Creo, ayuda mi incredulidad.",
+          "p": {
+            "1": "El domingo por la mañana estaba de pie en la quinta fila sosteniendo un vaso tibio de café mientras el grupo de alabanza cantaba un coro vibrante sobre montañas que se mueven y huesos secos que reviven. A mi alrededor las voces subían firmes hacia el techo, con manos abiertas y seguras.",
+            "2": "Cuando llegamos al puente—esa línea que promete jamás dudar de lo que Dios va a hacer—se me cerró la garganta y la melodía se quebró a mitad de camino. Moví los labios un par de compases por costumbre, luego dejé de fingir y miré la alfombra entre mis zapatos.",
+            "3": "No era que hubiera dejado de amar a Dios. Era que durante dieciocho meses había orado cada mañana por la enfermedad terca de mi madre, y apenas dos días antes el especialista había repetido la misma frase prudente del otoño pasado: todavía no hay cambios significativos.",
+            "4": "De pie en un templo bañado de sol, me sentí como una impostora sosteniendo el boletín. Todas las personas a mi lado parecían hablar con soltura el idioma de la certeza, mientras mi fe se parecía a una camisa de algodón gastada: real, todavía puesta, pero llena de huecos por donde se colaba el frío.",
+            "5": "Al caminar hacia mi coche después de la bendición final sentí la tentación de apartarme de la oración hasta recuperar la seguridad. Una regla silenciosa en mi cabeza insistía en que Dios prefiere el valor impecable antes que la sinceridad temblorosa, y que admitir la duda era reprobar el examen.",
+            "6": "Esa tarde, inquieta en el sofá de la sala, abrí el Evangelio de Marcos en el capítulo nueve. Allí estaba un padre agotado cuyo hijo llevaba años sufriendo. Incluso frente a Jesús, tras ver fallar a todos los demás, lo único que el hombre logró pronunciar fue un frágil «si puedes hacer algo».",
+            "7": "**Dios nunca te pide que disfraces tu dolor de certeza antes de acercarse a ti.** Actuar como si tuvieras una fe invencible no fortalece tu confianza; solo levanta un muro de vidrio entre tu corazón real y el Salvador que ya conoce cada pregunta que temes decir en voz alta.",
+            "8": "Mira con atención lo que ocurrió después en medio de aquella multitud. Jesús no regañó al padre cansado ni lo mandó a casa a fabricar mejores emociones para volver otro día. Con lágrimas corriendo por el rostro, aquel hombre clamó la oración más honesta y sin filtros de los Evangelios.",
+            "9": "**Una fe temblorosa puesta con sinceridad en las manos de Jesús sigue siendo fe verdadera, y Él jamás la rechaza.** Escucha las dos mitades que brotaron del pecho de aquel padre en un mismo aliento.",
+            "10": "Ambas verdades convivieron lado a lado: creo, y ayuda mi incredulidad. No esperó a que desapareciera la segunda parte antes de hablarle a Cristo; le entregó su propia incredulidad como parte de la súplica. Y Jesús sanó a su hijo sin exigirle primero que fingiera certeza.",
+            "11": "Esta noche deja a un lado la oración pulida que crees que una creyente fuerte debería recitar, y cuéntale a Jesús la versión verdadera. Susurra ambas mitades si lo necesitas: «Señor, una parte de mí sigue confiando en Ti, y otra está cansada y teme que nada cambie. Quédate cerca aquí y ayuda mi incredulidad».",
+            "12": "**Jesús jamás ha apartado a una mujer por traerle una fe a medias: Él te encuentra justo donde tu voz se quiebra.**"
+          }
+        },
+        "pt": {
+          "title": "Quando minha voz falhou no refrão",
+          "intro": "Minha voz travou bem no meio do louvor.",
+          "verse": "Creio! Ajuda a minha incredulidade.",
+          "p": {
+            "1": "No domingo de manhã eu estava de pé na quinta fileira segurando um copo morno de café enquanto a equipe de louvor cantava um refrão firme sobre montanhas se movendo e vidas restauradas. Ao meu redor, as vozes subiam seguras até o teto, com mãos erguidas e tranquilas.",
+            "2": "Quando chegamos à ponte—aquela frase prometendo nunca duvidar do que Deus vai fazer—minha garganta apertou e a melodia travou no meio. Mexi os lábios por dois segundos por puro hábito, depois desisti de fingir e fiquei olhando para o carpete entre os meus sapatos.",
+            "3": "Não era que eu tivesse deixado de amar a Deus. Era que há dezoito meses eu orava toda manhã pela doença teimosa da minha mãe, e apenas dois dias antes o médico repetira exatamente a mesma frase cuidadosa do outono passado: ainda não há melhora significativa.",
+            "4": "Ali, num templo cheio de sol, eu me senti uma impostora segurando o folheto. Todo mundo ao lado parecia fluente em certeza, enquanto a minha fé parecia uma camisa de algodão bem gasta—ainda real, ainda no corpo, mas fina demais onde o vento batia.",
+            "5": "Voltando para o carro depois da bênção final, senti vontade de dar um tempo na oração até minha confiança voltar. Alguma regra silenciosa na minha mente dizia que Deus prefere coragem impecável em vez de honestidade trêmula, e que admitir a dúvida seria reprovar na prova.",
+            "6": "Mais tarde naquela tarde, inquieta no sofá da sala, abri o Evangelho de Marcos no capítulo nove. Ali estava um pai esgotado cujo filho sofria há anos. Mesmo diante de Jesus, depois de ver todos os outros fracassarem, tudo o que ele conseguiu dizer foi um frágil \"se tu podes alguma coisa\".",
+            "7": "**Deus nunca pede que você disfarce a sua dor de certeza antes de se aproximar de você.** Encenar uma fé invencível não deixa a confiança mais forte; apenas levanta uma parede de vidro entre o seu coração real e o Salvador que já enxerga cada pergunta que você tem medo de pronunciar.",
+            "8": "Observe o que aconteceu em seguida naquela multidão. Jesus não repreendeu o pai cansado nem o mandou voltar para casa e produzir sentimentos mais firmes antes de tentar outra vez. Com lágrimas escorrendo pelo rosto, aquele homem gritou a oração mais sincera e sem filtro dos Evangelhos.",
+            "9": "**Uma meia-fé trêmula entregue com verdade nas mãos de Jesus continua sendo fé real—e Ele nunca a rejeita.** Ouça as duas metades que saíram do peito daquele pai num único fôlego.",
+            "10": "As duas verdades ficaram lado a lado: creio, e ajuda a minha incredulidade. Ele não esperou a segunda parte sumir antes de falar com Cristo; entregou a própria incredulidade direto a Jesus dentro do pedido. E Jesus curou o menino sem jamais exigir que o pai fingisse certeza primeiro.",
+            "11": "Hoje à noite, deixe de lado a oração arrumada que você acha que uma cristã forte deveria fazer, e conte a Jesus a versão verdadeira. Sussurre as duas metades se precisar: \"Senhor, uma parte de mim ainda confia em Ti, e outra está cansada e com medo de nada mudar. Fica perto de mim aqui e ajuda a minha incredulidade.\"",
+            "12": "**Jesus nunca dispensou uma mulher por trazer apenas meia-fé—Ele encontra você exatamente onde a sua voz falha.**"
+          }
+        },
+        "fr": {
+          "title": "Quand ma voix s'est brisée au refrain",
+          "intro": "Ma voix s'est tue au milieu du refrain.",
+          "verse": "Je crois! Viens au secours de mon incrédulité!",
+          "p": {
+            "1": "Dimanche matin, j'étais debout au cinquième rang avec un gobelet de café tiède pendant que le groupe entraînait l'assemblée dans un refrain plein d'assurance sur les montagnes qui se déplacent. Autour de moi, les voix montaient clairement vers le plafond, mains ouvertes et sereines.",
+            "2": "Quand est venue la phrase promettant de ne jamais douter de ce que Dieu va faire, ma gorge s'est serrée et la mélodie s'est arrêtée net. J'ai encore remué les lèvres une mesure par habitude, puis j'ai cessé de faire semblant et j'ai baissé les yeux vers le sol entre mes chaussures.",
+            "3": "Ce n'est pas que j'aie cessé d'aimer Dieu. Mais depuis dix-huit mois, je priais chaque matin pour la maladie tenace de ma mère, et deux jours plus tôt le spécialiste avait répété mot pour mot la même phrase prudente que l'automne dernier : aucun changement notable pour l'instant.",
+            "4": "Debout dans cette salle baignée de soleil, je me suis sentie comme une intruse avec mon feuillet à la main. Tout le monde semblait parler couramment le langage de la certitude, tandis que ma foi ressemblait à une chemise en coton usée—toujours réelle, toujours portée, mais laissant passer le vent froid.",
+            "5": "En regagnant ma voiture après la bénédiction, j'ai eu envie de suspendre mes prières jusqu'au retour de ma confiance. Une règle muette dans ma tête murmurait que Dieu préférait un courage impeccable à une honnêteté tremblante, et qu'avouer mes doutes équivalait à échouer.",
+            "6": "Plus tard dans l'après-midi, agitée sur mon canapé, j'ai ouvert l'Évangile de Marc au neuvième chapitre. Un père à bout de forces s'y tenait, son fils souffrant depuis des années. Même face à Jésus, après l'impuissance des disciples, tout ce qu'il parvint à dire fut un fragile « si tu peux quelque chose ».",
+            "7": "**Dieu ne te demande jamais de déguiser ta douleur en certitude avant de s'approcher de toi.** Jouer la foi invincible ne la rend pas plus solide ; cela dresse seulement une vitre polie entre ton vrai cœur et le Sauveur qui connaît déjà chaque question que tu n'oses formuler.",
+            "8": "Regarde ce qui se passe ensuite au milieu de cette foule. Jésus n'a pas grondé ce père épuisé ni exigé qu'il rentre fabriquer de meilleurs sentiments avant de revenir. Les larmes aux yeux, l'homme a lancé la prière la plus nue et la plus vraie de tout l'Évangile.",
+            "9": "**Une demi-foi tremblante déposée sincèrement dans les mains de Jésus reste une foi véritable—et Il ne la repousse jamais.** Écoute les deux moitiés qui ont jailli de sa poitrine d'un seul souffle.",
+            "10": "Les deux vérités tenaient ensemble : je crois, et viens au secours de mon incrédulité. Il n'a pas attendu que la seconde disparaisse avant de parler au Christ ; il Lui a tendu son incrédulité elle-même dans sa prière. Et Jésus a guéri son enfant sans jamais lui demander de simuler la certitude d'abord.",
+            "11": "Ce soir, laisse de côté la prière soignée qu'une croyante solide devrait réciter, et dis à Jésus la version vraie. Murmure les deux moitiés s'il le faut : « Seigneur, une part de moi Te fait encore confiance, et une autre est lasse et craint que rien ne bouge. Reste près de moi ici, et viens au secours de mon incrédulité. »",
+            "12": "**Jésus n'a jamais écarté une femme venue avec une foi fragile—Il te rejoint exactement là où ta voix se brise.**"
+          }
+        },
+        "de": {
+          "title": "Als meine Stimme im Refrain stockte",
+          "intro": "Mitten im Lobpreislied blieb ich stumm.",
+          "verse": "Ich glaube, lieber HERR, hilf meinem Unglauben!",
+          "p": {
+            "1": "Am Sonntagmorgen stand ich in der fünften Reihe mit einem warmen Kaffeebecher in der Hand, während die Band einen kraftvollen Refrain über Berge sang, die sich bewegen. Um mich herum hoben sich klare Stimmen zur Decke, mit offenen, ruhigen Händen.",
+            "2": "Als die Zeile kam, die versprach, niemals an Gottes Eingreifen zu zweifeln, zog sich meine Kehle zusammen und der Ton blieb stecken. Aus Gewohnheit bewegte ich noch einen Takt lang die Lippen, gab das Schauspiel dann auf und starrte auf den Teppich zwischen meinen Schuhen.",
+            "3": "Es war nicht so, dass ich aufgehört hätte, Gott zu lieben. Doch seit achtzehn Monaten betete ich jeden Morgen für die hartnäckige Krankheit meiner Mutter, und erst zwei Tage zuvor hatte der Facharzt denselben vorsichtigen Satz wie im letzten Herbst gesagt: bisher keine wesentliche Veränderung.",
+            "4": "Mitten im sonnigen Gottesdienstsaal fühlte ich mich wie eine Hochstaplerin mit Gemeindeblatt in der Hand. Alle neben mir wirkten so sicher in ihrer Zuversicht, während mein Glaube sich anfühlte wie ein dünnes, oft gewaschenes Baumwollhemd—noch echt, noch da, aber an vielen Stellen durchlässig für kalten Wind.",
+            "5": "Auf dem Weg zum Auto nach dem Segen kam mir der Gedanke, das ernste Beten ruhen zu lassen, bis meine Gewissheit zurückkehrt. Irgendeine stille Regel in meinem Kopf flüsterte, Gott möge tapfere Sicherheit lieber als zittrige Ehrlichkeit, und Zweifel zuzugeben bedeute durchzufallen.",
+            "6": "Am Nachmittag, unruhig auf dem Sofa, schlug ich das neunte Kapitel des Markusevangeliums auf. Dort stand ein erschöpfter Vater, dessen Sohn seit Jahren litt. Selbst von Angesicht zu Angesicht mit Jesus brachte der Mann nach aller Enttäuschung nur ein zaghaftes „wenn du etwas kannst“ heraus.",
+            "7": "**Gott verlangt niemals, dass du deinen Schmerz erst als Gewissheit verkleidest, bevor Er dir entgegenkommt.** Unerschütterliche Stärke vorzuspielen macht Vertrauen nicht tiefer; es zieht nur eine höfliche Glaswand zwischen deinem echten Herzen und dem Retter, der jede unausgesprochene Frage längst kennt.",
+            "8": "Schau genau hin, was als Nächstes in jener Menge geschah. Jesus schalt den müden Vater nicht und schickte ihn nicht heim, um erst stärkere Gefühle herzustellen. Mit Tränen im Gesicht rief der Mann das ehrlichste, ungeschminkte Gebet der Evangelien heraus.",
+            "9": "**Ein zittriger halber Glaube, der ehrlich in Jesu Hände gelegt wird, ist echter Glaube—und Er weist ihn niemals ab.** Hör noch einmal die beiden Hälften, die in einem einzigen Atemzug aus diesem Vater brachen.",
+            "10": "Beide Wahrheiten standen Seite an Seite: Ich glaube, und hilf meinem Unglauben. Er wartete nicht, bis die zweite Hälfte verschwand, bevor er mit Christus sprach; er brachte seinen Unglauben selbst mitten im Gebet zu Jesus. Und Jesus heilte seinen Sohn, ohne dass der Vater zuvor Sicherheit vorspielen musste.",
+            "11": "Leg heute Abend das ordentliche Gebet beiseite, von dem du meinst, eine starke Christin müsste es sprechen, und sag Jesus stattdessen die ehrliche Fassung. Flüstere ruhig beide Hälften laut: „Herr, ein Teil von mir vertraut Dir noch, und ein anderer ist müde und fürchtet, dass sich nichts bewegt. Bleib hier bei mir und hilf meinem Unglauben.“",
+            "12": "**Jesus hat noch nie eine Frau weggeschickt, weil sie nur mit halbem Glauben kam—Er begegnet dir genau dort, wo deine Stimme stockt.**"
+          }
+        }
+      }
+    }
+  ]
+}

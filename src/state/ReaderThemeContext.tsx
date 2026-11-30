@@ -27,8 +27,11 @@ const ReaderThemeContext = createContext<ReaderThemeContextValue>({
   setRedLetter: () => {},
 });
 
+let writeQueue: Promise<void> = Promise.resolve();
+
 function mergeReaderSetting(patch: Record<string, unknown>): void {
-  AsyncStorage.getItem(READER_SETTINGS_KEY)
+  writeQueue = writeQueue
+    .then(() => AsyncStorage.getItem(READER_SETTINGS_KEY))
     .then(raw => {
       let base: Record<string, unknown> = {};
       if (raw) {

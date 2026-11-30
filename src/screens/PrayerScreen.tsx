@@ -1338,13 +1338,22 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
           Sits right above Quiz Challenge so both interactive habits stay easy to
           discover on Home. */}
       <TabSection delay={67}>
-        <ScriptureMemoryCard
-          verseRef={dailyVerse
-            ? localizeReference(translation.code, displayRefFor(dailyVerse, translation.code))
-            : ''}
-          verseText={dailyVerse?.modernText || ''}
-          onPress={() => navigation.navigate('ScriptureMemory', { source: 'today' })}
-        />
+        {(() => {
+          const memRef = dailyVerse
+            ? localizeReference(lang, displayRefFor(dailyVerse, lang))
+            : '';
+          const memText = dailyVerse?.modernText || '';
+          return (
+            <ScriptureMemoryCard
+              verseRef={memRef}
+              verseText={memText}
+              onPress={() => navigation.navigate('ScriptureMemory', {
+                source: 'today',
+                ...(memRef && memText ? { ref: memRef, text: memText } : {}),
+              })}
+            />
+          );
+        })()}
       </TabSection>
 
       {/* Quiz Challenge — directly below My Reading Plans (per user). Renders

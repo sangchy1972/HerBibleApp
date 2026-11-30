@@ -7,6 +7,7 @@ import {
   evaluateMemoryMilestones,
   mergeMemoryProgress,
   recordMemoryCompletion,
+  tokenizeVerse,
 } from '../src/services/scriptureMemory';
 import { MEMORY_VERSES } from '../src/constants/memoryVerses';
 import { mergeSnapshots } from '../src/services/progressMerge';
@@ -122,5 +123,25 @@ describe('Scripture Memory engine & routing (v1.8.0 A2)', () => {
     expect(routeForNotification({ slot: 'quiz' }, ctx)).toEqual({
       screen: 'Quiz',
     });
+  });
+
+  it('uses localized distractors for non-English/Traditional verses and skips standalone punctuation', () => {
+    const esCloze = buildClozeStep('Jehová es mi pastor; nada me faltará.', 'es-short', [], 'es');
+    const esLabels = esCloze.choices.map(c => c.label.toLowerCase());
+    expect(esLabels).not.toContain('grace');
+    expect(esLabels).not.toContain('peace');
+    expect(esLabels).not.toContain('light');
+
+    const twCloze = buildClozeStep('耶和華是我的牧者，我必不致缺乏。', 'tw-short', [], 'zh-Hant');
+    const twJoined = twCloze.choices.map(c => c.label).join('');
+    expect(twJoined).not.toContain('慈爱');
+    expect(twJoined).not.toContain('信实');
+    expect(twJoined).not.toContain('喜乐');
+
+    const tokens = tokenizeVerse('Peace -- I leave with you’ said the Lord.');
+    const wordTexts = tokens.filter(t => t.isWord).map(t => t.text);
+    expect(wordTexts).not.toContain('--');
+    expect(wordTexts).not.toContain('’');
+    expect(wordTexts).toContain('you');
   });
 });

@@ -369,7 +369,11 @@ function NarrationAdvancer({ player, active, onFinish }: { player: any; active: 
       }
     };
     try {
-      handle(player.currentStatus);
+      // Seed from currentStatus instead of firing immediately: when the user
+      // taps Listen again on a finished clip, child effects run BEFORE the
+      // parent effect that seeks/replays, so firing on stale didJustFinish
+      // would instantly turn listenOn back off.
+      firedRef.current = !!player.currentStatus?.didJustFinish;
       sub = player.addListener?.('playbackStatusUpdate', handle);
     } catch { /* player released */ }
     return () => { try { sub?.remove(); } catch { /* already released */ } };
@@ -837,8 +841,14 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       // music, realizing the "voice up / music down" balance).
       readPlayer.volume = 1.0;
       try { readPlayer.setPlaybackRate(1.1, 'high'); } catch { try { (readPlayer as any).playbackRate = 1.1; } catch {} }
-      if (listenOn) readPlayer.play();
-      else readPlayer.pause();
+      if (listenOn) {
+        if (readPlayer.currentStatus?.didJustFinish) {
+          try { readPlayer.seekTo(0); } catch {}
+        }
+        readPlayer.play();
+      } else {
+        readPlayer.pause();
+      }
     } catch {}
   }, [listenOn, listenStep, readUris, readPlayer]);
 

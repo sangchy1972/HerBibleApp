@@ -6,7 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import LottieView from 'lottie-react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { safeEntering } from '../utils/safeEntering';
+import { useSheetPan, SheetBackdrop } from '../components/shared/sheetPan';
 import {
   ROSE, ROSE_WASH, LAV, TXT, TXTSUB, BG, SCREEN_BG, CARD_RADIUS, BTN_RADIUS,
   P, INK_06, INK_10, GREEN_DONE, GREEN_WASH, VERDICT_GREEN, FONTS,
@@ -16,7 +18,6 @@ import { useSavedVerses } from '../state/SavedVersesContext';
 import { useScriptureMemory } from '../state/ScriptureMemoryContext';
 import { useActivity } from '../state/ActivityContext';
 import { useUILanguage } from '../state/UILanguageContext';
-import { useTranslation } from '../state/TranslationsContext';
 import { displayRefFor } from '../services/dailyVersesService';
 import { localizeReference } from '../services/parseReference';
 import { MEMORY_VERSES, memoryVerseForLang, type MemoryThemeId } from '../constants/memoryVerses';
@@ -61,83 +62,88 @@ function SourcePickerModal({
   const insets = useSafeAreaInsets();
   const t = useT();
   const [tab, setTab] = useState<SourceTab>('bank');
+  const pan = useSheetPan(onClose, true);
 
   const items = tab === 'today' ? [todayItem] : tab === 'saved' ? savedItems : bankItems;
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <TouchableOpacity style={StyleSheet.absoluteFillObject} onPress={onClose} activeOpacity={1} />
-        <View style={[styles.modalSheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
-          <View style={styles.sheetHandle} />
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{t('memory.picker.title')}</Text>
-            <TouchableOpacity onPress={onClose} hitSlop={10}>
-              <Feather name="x" size={22} color={TXT} />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.sourceTabs}>
-            {([
-              { id: 'today' as const, label: t('memory.source.today') },
-              { id: 'saved' as const, label: t('memory.source.saved') },
-              { id: 'bank' as const,  label: t('memory.source.library') },
-            ]).map(st => {
-              const active = tab === st.id;
-              return (
-                <TouchableOpacity
-                  key={st.id}
-                  onPress={() => setTab(st.id)}
-                  activeOpacity={0.85}
-                  style={[styles.sourceTabBtn, active && styles.sourceTabBtnActive]}
-                >
-                  <Text style={[styles.sourceTabText, active && styles.sourceTabTextActive]} numberOfLines={1}>
-                    {st.label}
-                  </Text>
+    <Modal visible transparent animationType="none" onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={styles.modalOverlay}>
+          <SheetBackdrop onClose={onClose} />
+          <GestureDetector gesture={pan.gesture}>
+            <Animated.View style={[styles.modalSheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }, pan.sheetStyle]}>
+              <View style={styles.sheetHandle} />
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>{t('memory.picker.title')}</Text>
+                <TouchableOpacity onPress={onClose} hitSlop={10}>
+                  <Feather name="x" size={22} color={TXT} />
                 </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          <ScrollView style={styles.pickerScroll} showsVerticalScrollIndicator={false}>
-            {items.length === 0 ? (
-              <View style={styles.emptySavedBox}>
-                <Feather name="heart" size={24} color={TXTSUB} />
-                <Text style={styles.emptySavedText}>{t('memory.picker.noSaved')}</Text>
               </View>
-            ) : (
-              items.map(item => {
-                const selected = item.id === currentId;
-                const mastered = isMastered(item.ref);
-                return (
-                  <TouchableOpacity
-                    key={item.id}
-                    onPress={() => { onSelect(item); onClose(); }}
-                    activeOpacity={0.8}
-                    style={[styles.pickerRow, selected && styles.pickerRowActive]}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <View style={styles.pickerRowHead}>
-                        <Text style={styles.pickerRef} numberOfLines={1}>{item.ref}</Text>
-                        {item.theme && (
-                          <View style={styles.themeChip}>
-                            <Text style={styles.themeChipText}>{t(`memory.theme.${item.theme}`)}</Text>
+
+              <View style={styles.sourceTabs}>
+                {([
+                  { id: 'today' as const, label: t('memory.source.today') },
+                  { id: 'saved' as const, label: t('memory.source.saved') },
+                  { id: 'bank' as const,  label: t('memory.source.library') },
+                ]).map(st => {
+                  const active = tab === st.id;
+                  return (
+                    <TouchableOpacity
+                      key={st.id}
+                      onPress={() => setTab(st.id)}
+                      activeOpacity={0.85}
+                      style={[styles.sourceTabBtn, active && styles.sourceTabBtnActive]}
+                    >
+                      <Text style={[styles.sourceTabText, active && styles.sourceTabTextActive]} numberOfLines={1}>
+                        {st.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <ScrollView style={styles.pickerScroll} showsVerticalScrollIndicator={false}>
+                {items.length === 0 ? (
+                  <View style={styles.emptySavedBox}>
+                    <Feather name="heart" size={24} color={TXTSUB} />
+                    <Text style={styles.emptySavedText}>{t('memory.picker.noSaved')}</Text>
+                  </View>
+                ) : (
+                  items.map(item => {
+                    const selected = item.id === currentId;
+                    const mastered = isMastered(item.ref);
+                    return (
+                      <TouchableOpacity
+                        key={item.id}
+                        onPress={() => { onSelect(item); onClose(); }}
+                        activeOpacity={0.8}
+                        style={[styles.pickerRow, selected && styles.pickerRowActive]}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <View style={styles.pickerRowHead}>
+                            <Text style={styles.pickerRef} numberOfLines={1}>{item.ref}</Text>
+                            {item.theme && (
+                              <View style={styles.themeChip}>
+                                <Text style={styles.themeChipText}>{t(`memory.theme.${item.theme}`)}</Text>
+                              </View>
+                            )}
+                            {mastered && (
+                              <Feather name="check-circle" size={15} color={GREEN_DONE} />
+                            )}
                           </View>
-                        )}
-                        {mastered && (
-                          <Feather name="check-circle" size={15} color={GREEN_DONE} />
-                        )}
-                      </View>
-                      <Text style={styles.pickerSnippet} numberOfLines={2}>{item.text}</Text>
-                    </View>
-                    {selected && <Feather name="check" size={18} color={ROSE} />}
-                  </TouchableOpacity>
-                );
-              })
-            )}
-          </ScrollView>
+                          <Text style={styles.pickerSnippet} numberOfLines={2}>{item.text}</Text>
+                        </View>
+                        {selected && <Feather name="check" size={18} color={ROSE} />}
+                      </TouchableOpacity>
+                    );
+                  })
+                )}
+              </ScrollView>
+            </Animated.View>
+          </GestureDetector>
         </View>
-      </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
@@ -147,11 +153,11 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
   const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
-  const { current: translation } = useTranslation();
   const { getVerse, todayDay } = useDailyVerses();
   const { verses: savedVerses } = useSavedVerses();
   const { streak, masteredCount, milestones, isMastered, recordCompletion } = useScriptureMemory();
   const { markToday } = useActivity();
+  const scrollRef = useRef<ScrollView>(null);
 
   const bankItems = useMemo<ActiveVerse[]>(
     () => MEMORY_VERSES.map(entry => {
@@ -162,15 +168,16 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
   );
 
   const todayItem = useMemo<ActiveVerse>(() => {
-    const seg: 'morning' | 'evening' = new Date().getHours() >= 18 ? 'evening' : 'morning';
+    const h = new Date().getHours();
+    const seg: 'morning' | 'evening' = (h >= 18 || h < 4) ? 'evening' : 'morning';
     const daily = getVerse(todayDay, seg) ?? getVerse(todayDay, 'morning');
     if (daily && daily.modernText.trim()) {
-      const rawRef = displayRefFor(daily, translation.code);
-      const locRef = localizeReference(translation.code, rawRef);
+      const rawRef = displayRefFor(daily, lang);
+      const locRef = localizeReference(lang, rawRef);
       return { id: `today:${todayDay}:${seg}`, ref: locRef || rawRef, text: daily.modernText.trim(), source: 'today' };
     }
     return { ...bankItems[0], source: 'today' };
-  }, [getVerse, todayDay, translation.code, bankItems]);
+  }, [getVerse, todayDay, lang, bankItems]);
 
   const savedItems = useMemo<ActiveVerse[]>(
     () => savedVerses
@@ -191,21 +198,13 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
     return todayItem;
   });
 
-  // Sync initial default if daily verse loaded asynchronously while still on step 1 untouched.
-  const userPickedRef = useRef(Boolean(route.params?.ref));
-  useEffect(() => {
-    if (!userPickedRef.current && activeVerse.source === 'today' && todayItem.id !== activeVerse.id) {
-      setActiveVerse(todayItem);
-    }
-  }, [todayItem, activeVerse.id, activeVerse.source]);
-
   const [step, setStep] = useState<StepNum>(1);
   const [pickerOpen, setPickerOpen] = useState(false);
 
   // ── Step 1: Fill-in-the-blank state ────────────────────────────────────
   const cloze = useMemo(
-    () => buildClozeStep(activeVerse.text, `${activeVerse.id}:${activeVerse.ref}`),
-    [activeVerse.id, activeVerse.ref, activeVerse.text],
+    () => buildClozeStep(activeVerse.text, `${activeVerse.id}:${activeVerse.ref}`, [], lang),
+    [activeVerse.id, activeVerse.ref, activeVerse.text, lang],
   );
   const [filledByBlank, setFilledByBlank] = useState<Record<number, { choiceId: string; label: string }>>({});
   const [wrongChoiceId, setWrongChoiceId] = useState<string | null>(null);
@@ -219,9 +218,11 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
   // ── Step 3: Full recall state ──────────────────────────────────────────
   const [revealStep3, setRevealStep3] = useState(false);
   const [completedThisSession, setCompletedThisSession] = useState(false);
+  const completedRef = useRef(false);
+  const adFiredRef = useRef(false);
 
-  const resetForVerse = useCallback((next: ActiveVerse) => {
-    userPickedRef.current = true;
+  const resetForVerse = useCallback((next: ActiveVerse, markPicked = true) => {
+    if (markPicked) userPickedRef.current = true;
     setActiveVerse(next);
     setStep(1);
     setFilledByBlank({});
@@ -230,6 +231,51 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
     setPeekAllStep2(false);
     setRevealStep3(false);
   }, []);
+
+  // Sync initial default only while step 1 is completely untouched.
+  const userPickedRef = useRef(Boolean(route.params?.ref));
+  useEffect(() => {
+    if (
+      !userPickedRef.current
+      && activeVerse.source === 'today'
+      && todayItem.id !== activeVerse.id
+      && step === 1
+      && Object.keys(filledByBlank).length === 0
+    ) {
+      resetForVerse(todayItem, false);
+    }
+  }, [todayItem, activeVerse.id, activeVerse.source, step, filledByBlank, resetForVerse]);
+
+  // Honor new route.params when re-navigating to an already-mounted screen.
+  const paramRef = route.params?.ref;
+  const paramText = route.params?.text;
+  const paramSource = route.params?.source;
+  useEffect(() => {
+    if (!paramRef || !paramText) return;
+    const nextId = `param:${paramRef}`;
+    if (activeVerse.id === nextId && activeVerse.text === paramText) return;
+    resetForVerse({
+      id: nextId,
+      ref: paramRef,
+      text: paramText,
+      source: paramSource === 'saved' ? 'saved' : paramSource === 'bank' ? 'bank' : 'today',
+    });
+  }, [paramRef, paramText, paramSource, activeVerse.id, activeVerse.text, resetForVerse]);
+
+  // Reset scroll to top on every step advance or verse change.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [step, activeVerse.id]);
+
+  // Ensure hardware Back / iOS swipe-back also respects the memory_end placement.
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', () => {
+      if (completedRef.current && !adFiredRef.current) {
+        adFiredRef.current = true;
+        showInterstitialAfterNavigation('memory_end');
+      }
+    });
+  }, [navigation]);
 
   useEffect(() => () => {
     if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
@@ -273,13 +319,15 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
   const onCompleteRecall = () => {
     recordCompletion(activeVerse.ref, activeVerse.text);
     markToday();
+    completedRef.current = true;
     setCompletedThisSession(true);
     setStep(4);
   };
 
   const onExit = () => {
     navigation.goBack();
-    if (completedThisSession) {
+    if ((completedThisSession || completedRef.current) && !adFiredRef.current) {
+      adFiredRef.current = true;
       // Natural post-completion placement — obeys global 60s floor & ad-free flag.
       showInterstitialAfterNavigation('memory_end');
     }
@@ -341,6 +389,7 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
       )}
 
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 36 }]}
       >
@@ -777,6 +826,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    alignSelf: 'stretch',
+    paddingHorizontal: 16,
     gap: 8,
     height: 54,
     borderRadius: BTN_RADIUS,
@@ -909,7 +960,7 @@ const styles = StyleSheet.create({
   },
   pickerRowActive: { backgroundColor: ROSE_WASH, borderWidth: 1, borderColor: `${ROSE}40` },
   pickerRowHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
-  pickerRef: { fontSize: 14.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
+  pickerRef: { flexShrink: 1, fontSize: 14.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
   themeChip: {
     paddingHorizontal: 7,
     paddingVertical: 2,

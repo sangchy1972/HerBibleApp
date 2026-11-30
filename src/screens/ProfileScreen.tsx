@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
-import { areAdsRemoved, privacyOptionsRequired, showPrivacyOptionsForm } from '../services/ads';
+import { areAdsRemoved, subscribeAdsRemoved, privacyOptionsRequired, showPrivacyOptionsForm } from '../services/ads';
 import { useTabFocusScrollReset } from '../components/shared/useTabFocusEntrance';
 import TabSection from '../components/shared/TabSection';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, StyleSheet, Alert, Share, Platform, Keyboard, Dimensions } from 'react-native';
@@ -306,12 +306,10 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
   useFocusEffect(React.useCallback(() => { setPrivacyRow(privacyOptionsRequired()); }, []));
   tallyRender('ProfileScreen');
   const insets = useSafeAreaInsets();
-  // Re-read on every focus rather than once on mount: the flag is flipped by a
-  // purchase or a restore that happens on ANOTHER screen, and areAdsRemoved() is
-  // a synchronous mirror of an async load, so a mount-time read on a cold start
-  // can still be false while the stored entitlement says otherwise.
-  const [adsGone, setAdsGone] = useState(areAdsRemoved);
-  useFocusEffect(React.useCallback(() => { setAdsGone(areAdsRemoved()); }, []));
+  // Subscribes directly to the ads-removed entitlement store so cold-start
+  // hydration, purchases, and async restores update immediately without waiting
+  // for a tab blur/refocus.
+  const adsGone = useSyncExternalStore(subscribeAdsRemoved, areAdsRemoved);
   // Tab-entrance scroll-to-top — paired with the per-section <TabSection>
   // animations below so the user always lands at the top of the Profile tab
   // and the content lifts into place in waves on every focus.

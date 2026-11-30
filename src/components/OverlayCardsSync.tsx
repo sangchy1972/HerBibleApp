@@ -16,6 +16,9 @@ import {
   getInteractiveSlotMode, hydrateInteractiveSlotMode, subscribeInteractiveSlotMode,
 } from '../state/interactiveSlotPrefs';
 import { buildOverlayMemoryCard } from '../services/scriptureMemory';
+import { useUILanguage } from '../state/UILanguageContext';
+import { displayRefFor } from '../services/dailyVersesService';
+import { localizeReference } from '../services/parseReference';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import {
@@ -46,6 +49,7 @@ export default function OverlayCardsSync() {
   const { mDone, eDone } = usePrayer();
   const { records: planRecords } = usePlanCompletion();
   const { getSummary, summary: planSummaries } = useFeaturedPlans();
+  const { lang } = useUILanguage();
   const t = useT();
   const last = useRef('');
   // Re-evaluate permission on every foreground — the grant happens in system
@@ -152,12 +156,16 @@ export default function OverlayCardsSync() {
     // switchable back to Bible Quiz in Notifications or Overlay Cards settings.
     // Strictly content-only — zero ads or paywall promos in overlay windows.
     if (interactiveMode === 'memory') {
-      const memVerse = m ?? ev;
+      const hourNow = new Date().getHours();
+      const isEveningWindow = hourNow >= 18 || hourNow < 4;
+      const memVerse = isEveningWindow ? (ev ?? m) : (m ?? ev);
       if (memVerse && memVerse.modernText.trim()) {
+        const localizedRef = localizeReference(lang, displayRefFor(memVerse, lang)) || memVerse.reference.full_reference;
         const clozeCard = buildOverlayMemoryCard(
           memVerse.modernText,
-          memVerse.reference.full_reference,
-          `overlay:${todayDay}`,
+          localizedRef,
+          `overlay:${todayDay}:${isEveningWindow ? 'evening' : 'morning'}`,
+          lang,
         );
         if (clozeCard) {
           cards.push({
@@ -176,7 +184,7 @@ export default function OverlayCardsSync() {
             kind: 'plan',
             deepLink: 'herbible://memory?src=overlay',
             badge: t('overlayCards.memoryBadge'),
-            question: `${memVerse.reference.full_reference} — ${memVerse.modernText}`,
+            question: `${localizedRef} — ${memVerse.modernText}`,
             ctaLabel: t('memory.home.start'),
           });
         }
@@ -249,7 +257,7 @@ export default function OverlayCardsSync() {
       body: t('overlayCards.svcBody'),
     }, state);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getVerse, todayDay, imageFor, loaded, quiz.ready, quiz.bank, quiz.questions, settings, t, fgTick, enabled, hydrated, interactiveMode, mDone, eDone, planRecords, planSummaries, getSummary]);
+  }, [getVerse, todayDay, imageFor, loaded, quiz.ready, quiz.bank, quiz.questions, settings, t, lang, fgTick, enabled, hydrated, interactiveMode, mDone, eDone, planRecords, planSummaries, getSummary]);
 
   // ── Boot greeting (owner 2026-09-23) ────────────────────────────────────────
   // Today's two verses + art paths, mirrored for the native boot / update

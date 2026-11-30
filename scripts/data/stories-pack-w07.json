@@ -1,0 +1,435 @@
+{
+  "schema": "devotional-weekly-v2-bold",
+  "batch": "w07",
+  "pieces": [
+    {
+      "id": "w07-01-body",
+      "theme": "body shame and aging / fearfully and wonderfully made",
+      "photo": "loading-17.jpg",
+      "verse_ref": "Psalms 139:14",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Mirror Under Cold Light",
+          "intro": "One harsh mirror turned me against myself.",
+          "verse": "I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well.",
+          "p": {
+            "1": "Last Thursday I slipped into a store fitting room to try on a linen blouse for my aunt's anniversary dinner. Two fluorescent tubes hummed overhead, pouring down the flat white light that makes even fresh cotton look tired.",
+            "2": "As I lifted my chin to button the collar, I caught an unguarded glimpse in the three-way mirror. A fresh thread of silver glinted at my left temple. The skin beneath my eyes sat more creased than I remembered, and my waist no longer curved the way it did ten years ago. Before checking the sleeves, I slipped the blouse off and put it back on the hanger.",
+            "3": "Nobody else was inside that stall. No clerk said a harsh word, and no friend stood outside judging the fit. Yet within four seconds an old courtroom had opened inside my chest, run by a prosecutor who knew every flaw by heart.",
+            "4": "Too tired around the eyes. Too soft along the waist. Too many years showing at the collarbones. Somewhere along the way I had trained myself to treat every reflection like an inspection—speaking to my own body with a sharpness I would never aim at a stranger.",
+            "5": "Driving home with an empty bag on the passenger seat, I stopped at a red light and looked at my hands on the wheel. A faint scar near my thumb from slicing autumn squash. Creases across the knuckles from carrying groceries, lifting children, and holding my mother's cool fingers in a clinic.",
+            "6": "Those hands were not proof of failure; they were a record of love. This body I had just scolded had carried me through sleepless hospital nights, knelt in grief, laughed until my ribs ached around kitchen tables, and kept breathing steadily through every hard winter.",
+            "7": "**We keep grading our bodies like display pieces when God crafted them to be living sanctuaries.** Cold glass only captures surface wear; it cannot photograph the mercy your lungs have breathed, the warmth your arms have given, or the endurance stitched into your years.",
+            "8": "Greeting my reflection with contempt is neither honest nor humble—it talks down the workmanship of the One who formed me on purpose. Growing older is not an error in the design. Silver strands and softened lines are simply what love and time look like on a lived life.",
+            "9": "**You do not have to shrink or apologize for a body that has faithfully carried your whole story.** Long before fitting rooms and filters existed, David stood before his Maker—not boasting in flawless symmetry, but filled with quiet awe at the God who formed him.",
+            "10": "Fearfully and wonderfully made. Marvellous are thy works—not only at twenty-two, not only in flattering light, and not only after you meet some imaginary rule. God's artistry does not expire with the decades, and He asks your soul to know that right well, even when a mirror argues.",
+            "11": "Tonight, as you wash your face before bed, pause before hunting for flaws. Rest one warm hand over your heart, feel the steady beat keeping you alive without your effort, and thank God aloud for one thing your body carried you through today.",
+            "12": "**You are not a flawed draft waiting to be fixed; you are God's marvellous work, deeply known and lovingly kept.**"
+          }
+        },
+        "zh-CN": {
+          "title": "冷白灯光下的那面镜子",
+          "intro": "试衣间的冷光里，我差点又嫌弃起自己。",
+          "verse": "我要称谢你，因我受造，奇妙可畏；你的作为奇妙，这是我心深知道的。",
+          "p": {
+            "1": "上周四傍晚，我走进商场试衣间，想为姑姑的周年晚宴挑件亚麻衬衫。头顶日光灯管微微发嗡，冷白的光把崭新布料都照得发灰。",
+            "2": "抬手扣领口时，我在三面镜里撞见了毫无防备的自己。左鬓角添了一缕银丝，眼底细纹深了一层，腰身也不再是十年前的线条。连袖长都没看，我便脱下衬衫挂回架子。",
+            "3": "隔间里明明只有我一人，没有谁在门外打量挑剔。可短短几秒，心里的审判庭已经开庭，那个熟背我每处缺点的声音立刻占了上风。",
+            "4": "眼角太疲惫，下颌松了，锁骨旁也藏不住岁月的痕迹。不知从何时起，我把每次照镜子都当成考核——对自己身体说出的刻薄话，重得连陌生人都不忍听。",
+            "5": "提着空包开车回家，我在红灯前低头看见扶着方向盘的双手。拇指旁有前年切南瓜留下的浅疤；指节的纹路来自拎菜篮、抱孩子，也来自在病房握紧母亲冰凉手指的无数小时。",
+            "6": "这双手哪是失职的证据，分明是忠心爱过的印记。刚才被我嫌弃的身体，曾陪我熬过医院里不眠的夜，曾在伤心时跪下哭完又站起，也一次次稳稳呼吸着，带我走过每个寒冬。",
+            "7": "**我们总把身体当成橱窗展品去打分，神却把它造成盛放生命的圣殿。** 冷镜只照得出褶皱，拍不出你呼吸过的恩典、双臂承托过的温柔，以及缝进岁月里的韧性。",
+            "8": "厌恶镜中的自己从来不是谦卑，而是在轻看亲手塑造你的造物主。变老不是设计失误；银丝、细纹与变化的身形，不过是爱与时间留下的真实笔迹。",
+            "9": "**你不必为一具忠实背负了你全部故事的身体感到羞愧。** 早在试衣间与滤镜教人挑剔自己之前，大卫就曾站在主面前，满心敬畏地称谢造他的神。",
+            "10": "受造，奇妙可畏；你的作为奇妙。神的手艺不会在二十五岁后过期，也不只在柔光里才算数。无论年岁如何流转，你的身体依然是神奇妙的作为，祂愿你心里深知这一点。",
+            "11": "今晚睡前洗脸时，在目光找寻细纹前先停一停。把温热的手轻放胸口，感受那颗稳稳跳动的心，轻声为今天身体带你走过的一件小事向神道谢。",
+            "12": "**你不是等待返工的残次品，你是神亲手造就的奇妙作为，始终被祂珍重看顾。**"
+          }
+        },
+        "zh-TW": {
+          "title": "冷白燈光下的那面鏡子",
+          "intro": "試衣間的冷光裡，我差點又嫌棄起自己。",
+          "verse": "我要稱謝你，因我受造，奇妙可畏；你的作為奇妙，這是我心深知道的。",
+          "p": {
+            "1": "上週四傍晚，我走進百貨試衣間，想為姑姑的週年晚宴挑件亞麻襯衫。頭頂日光燈管微微作響，冷白的光把嶄新布料都照得發灰。",
+            "2": "抬手扣領口時，我在三面鏡裡撞見了毫無防備的自己。左鬢角添了一縷銀絲，眼底細紋深了一層，腰身也不再是十年前的線條。連袖長都沒看，我便脫下襯衫掛回衣架。",
+            "3": "隔間裡明明只有我一人，沒有誰在門外打量挑剔。可短短幾秒，心裡的審判庭已經開庭，那個熟背我每處缺點的聲音立刻佔了上風。",
+            "4": "眼角太疲憊，下顎鬆了，鎖骨旁也藏不住歲月的痕跡。不知從何時起，我把每次照鏡子都當成考核——對自己身體說出的刻薄話，重得連陌生人都不忍聽。",
+            "5": "提著空袋子開車回家，我在紅燈前低頭看見扶著方向盤的雙手。拇指旁有前年切南瓜留下的淺疤；指節的紋路來自提菜籃、抱孩子，也來自在病房握緊母親微涼手指的無數小時。",
+            "6": "這雙手哪是失職的證據，分明是忠心愛過的印記。剛才被我嫌棄的身體，曾陪我熬過醫院裡不眠的夜，曾在傷心時跪下哭完又站起，也一次次穩穩呼吸著，帶我走過每個寒冬。",
+            "7": "**我們總把身體當成櫥窗展品去打分，神卻把它造成盛放生命的聖殿。** 冷鏡只照得出褶皺，拍不出妳呼吸過的恩典、雙臂承托過的溫柔，以及縫進歲月裡的韌性。",
+            "8": "厭惡鏡中的自己從來不是謙卑，而是在輕看親手塑造妳的造物主。變老不是設計失誤；銀絲、細紋與變化的身形，不過是愛與時間留下的真實筆跡。",
+            "9": "**妳不必為一具忠實背負了妳全部故事的身體感到羞愧。** 早在試衣間與濾鏡教人挑剔自己之前，大衛就曾站在主面前，滿心敬畏地稱謝造他的神。",
+            "10": "受造，奇妙可畏；祂的作為奇妙。神的手藝不會在二十五歲後過期，也不只在柔光裡才算數。無論年歲如何流轉，妳的身體依然是神奇妙的作為，祂願妳心裡深知這一點。",
+            "11": "今晚睡前洗臉時，在目光找尋細紋前先停一停。把溫熱的手輕放胸口，感受那顆穩穩跳動的心，輕聲為今天身體帶妳走過的一件小事向神道謝。",
+            "12": "**妳不是等待返工的殘次品，妳是神親手造就的奇妙作為，始終被祂珍重看顧。**"
+          }
+        },
+        "es": {
+          "title": "El espejo bajo la luz fría",
+          "intro": "Un espejo cruel bastó para juzgarme.",
+          "verse": "Te alabaré; porque formidables, maravillosas son tus obras: estoy maravillado, y mi alma lo conoce mucho.",
+          "p": {
+            "1": "El jueves pasado entré a un probador para medir una blusa de lino para el aniversario de mi tía. Dos tubos fluorescentes zumbaban arriba, dejando caer esa luz blanca capaz de apagar incluso una tela nueva.",
+            "2": "Al alzar el rostro para abrochar el cuello, me sorprendí sin defensas en el espejo triple. Una hebra nueva de plata brillaba sobre mi sien izquierda. La piel bajo mis ojos se veía más marcada que en mi recuerdo, y mi cintura ya no dibujaba la línea de hace diez años. Sin revisar las mangas, me quité la blusa y la devolví a la percha.",
+            "3": "No había nadie más en esa cabina. Ninguna dependienta opinó, ni esperaba ninguna amiga afuera. Aun así, en cuatro segundos se abrió un tribunal en mi pecho con una fiscal que conocía cada rasgo de memoria.",
+            "4": "Demasiado cansancio en la mirada. Demasiada suavidad en la cintura. Demasiados años en las clavículas. Sin darme cuenta había convertido cada espejo en una inspección, hablándole a mi cuerpo con una dureza que jamás usaría con una extraña.",
+            "5": "De regreso a casa, con la bolsa vacía en el asiento, me detuve en un semáforo y miré mis manos sobre el volante. Una pequeña cicatriz junto al pulgar de cortar calabaza en otoño. Surcos suaves por cargar compras, sostener niños y apretar los dedos fríos de mi madre en la clínica.",
+            "6": "Esas manos no probaban descuido; eran la memoria fiel de una vida entregada. Ese mismo cuerpo que acababa de reprender me sostuvo en noches de hospital, se arrodilló en el duelo, rió hasta dolerme las costillas y siguió respirando en cada invierno difícil.",
+            "7": "**Calificamos nuestro cuerpo como un escaparate cuando Dios lo diseñó como un santuario vivo.** Un espejo implacable solo muestra el paso del tiempo; nunca fotografía la gracia que respiraron tus pulmones, el abrigo de tus brazos ni la firmeza tejida en tus años.",
+            "8": "Saludar mi reflejo con desprecio no es sinceridad ni humildad: es rebajar el trabajo del Artesano que me creó con cuidado. Cumplir años no es un fallo en el plano. Las canas y las líneas serenas son la huella del amor y el tiempo en una vida vivida.",
+            "9": "**No tienes que encogerte ni pedir perdón por un cuerpo que ha cargado con fidelidad toda tu historia.** Mucho antes de los probadores y los filtros, David se presentó ante su Creador, no presumiendo perfección humana, sino lleno de asombro ante Dios.",
+            "10": "Formidables, maravillosas son tus obras. No solo a los veintidós años, no solo bajo buena luz y no solo al encajar en un molde ajeno. Tú eres una de esas obras maravillosas del Señor; Su hechura no caduca con las décadas, y Él desea que tu alma lo conozca mucho incluso cuando el espejo discute.",
+            "11": "Esta noche, al lavarte el rostro antes de dormir, haz una pausa antes de buscar defectos. Apoya una mano tibia en tu pecho, siente el latido firme que te sostiene sin esfuerzo y da gracias a Dios por algo concreto que tu cuerpo te permitió vivir hoy.",
+            "12": "**No eres un borrador defectuoso por corregir; eres una de las obras maravillosas de Dios, conocida y cuidada con ternura.**"
+          }
+        },
+        "pt": {
+          "title": "O espelho sob a luz fria",
+          "intro": "Um espelho cruel bastou para me julgar.",
+          "verse": "Eu te louvarei, porque de um modo tão admirável e maravilhoso fui formado; maravilhosas são as tuas obras, e a minha alma o sabe muito bem.",
+          "p": {
+            "1": "Na quinta passada entrei num provador para experimentar uma blusa de linho para o jantar de bodas da minha tia. Duas lâmpadas fluorescentes zumbiam no teto, derramando aquela luz branca que deixa até tecido novo com ar cansado.",
+            "2": "Quando ergui o queixo para fechar o botão da gola, me flagrei sem defesa no espelho triplo. Um fio novo de prata reluzia perto da têmpora esquerda. A pele sob meus olhos estava mais marcada do que eu lembrava, e minha cintura já não tinha a linha de dez anos atrás. Sem olhar as mangas, tirei a blusa e a devolvi ao cabide.",
+            "3": "Não havia ninguém mais na cabine. Nenhuma vendedora comentou, nem havia amiga esperando do lado de fora. Ainda assim, em quatro segundos um tribunal se abriu no meu peito, com uma promotora que sabia cada detalhe de cor.",
+            "4": "Olhar cansado demais. Cintura mais macia. Anos demais aparecendo nas clavículas. Em algum momento acostumei-me a tratar cada reflexo como uma auditoria—falando com meu próprio corpo com uma dureza que jamais usaria com uma estranha.",
+            "5": "Voltando para casa com a sacola vazia no banco ao lado, parei no sinal vermelho e olhei minhas mãos no volante. A cicatriz discreta no polegar de cortar abóbora num domingo. Os vincos suaves nos dedos de carregar sacolas, embalar crianças e segurar as mãos frias da minha mãe na clínica.",
+            "6": "Aquelas mãos não eram prova de falha; eram um registro fiel de amor. Esse mesmo corpo que eu acabara de repreender me sustentou em madrugadas de hospital, ajoelhou-se no luto, riu até doer as costelas e seguiu respirando firme em cada inverno difícil.",
+            "7": "**Damos nota ao nosso corpo como vitrine, quando Deus o desenhou para ser santuário vivo.** Um espelho duro mostra apenas o desgaste da superfície; ele nunca fotografa a graça que seus pulmões respiraram, o abrigo dos seus braços nem a resistência dos seus anos.",
+            "8": "Encarar meu reflexo com desprezo não é realismo nem humildade—é desfazer da obra do Criador que me formou com carinho. Envelhecer não é defeito no projeto. Fios prateados e marcas serenas são apenas a marca do amor e do tempo numa vida vivida.",
+            "9": "**Você não precisa encolher nem pedir desculpas por um corpo que carregou fielmente toda a sua história.** Muito antes de provadores e filtros existirem, Davi se pôs diante do seu Criador—não exibindo perfeição humana, mas cheio de admiração diante de Deus.",
+            "10": "Formada de modo admirável e maravilhoso. Maravilhosas são as tuas obras—não apenas aos vinte e dois anos, não apenas sob boa luz e não apenas quando você alcança uma medida imaginária. A arte de Deus não perde valor com as décadas, e Ele quer que sua alma saiba disso muito bem, mesmo quando o espelho tenta discordar.",
+            "11": "Hoje à noite, ao lavar o rosto antes de dormir, pause antes de procurar marcas. Coloque uma mão morna sobre o peito, sinta a batida constante que mantém você viva sem esforço e agradeça a Deus por algo real que seu corpo sustentou hoje.",
+            "12": "**Você não é um rascunho falho esperando conserto; você é obra maravilhosa de Deus, profundamente conhecida e guardada com amor.**"
+          }
+        },
+        "fr": {
+          "title": "Le miroir sous la lumière froide",
+          "intro": "Un miroir trop cru m'a vite jugée.",
+          "verse": "Je te loue de ce que je suis une créature si merveilleuse. Tes œuvres sont admirables, Et mon âme le reconnaît bien.",
+          "p": {
+            "1": "Jeudi dernier, je suis entrée dans une cabine d'essayage pour passer un chemisier en lin avant le dîner d'anniversaire de ma tante. Deux néons bourdonnaient au plafond, versant cette lumière crue qui donne même à un tissu neuf un air fatigué.",
+            "2": "En levant le menton pour fermer le col, j'ai croisé mon reflet sans défense dans le miroir triple. Une nouvelle mèche d'argent brillait près de ma tempe gauche. La peau sous mes yeux semblait plus marquée que dans mon souvenir, et ma taille ne suivait plus celle d'il y a dix ans. Sans vérifier les manches, j'ai retiré le chemisier et je l'ai remis sur le cintre.",
+            "3": "Personne d'autre n'était dans cette cabine. Aucune vendeuse n'a parlé, aucune amie n'attendait dehors. Pourtant, en quatre secondes, un tribunal s'est ouvert dans ma poitrine, mené par une accusatrice qui connaissait chaque détail par cœur.",
+            "4": "Trop de fatigue autour des yeux. Trop de douceur à la taille. Trop d'années visibles aux clavicules. Sans m'en apercevoir, j'avais pris chaque miroir pour un contrôle sévère—parlant à mon corps avec une dureté que je n'oserais jamais envers une inconnue.",
+            "5": "En rentrant, mon sac vide posé sur le siège passager, je me suis arrêtée au feu rouge et j'ai regardé mes mains sur le volant. Une fine cicatrice près du pouce, laissée par un potiron d'automne. Des plis doux sur les jointures, nés des courses portées, des enfants consolés et des doigts froids de ma mère serrés à l'hôpital.",
+            "6": "Ces mains ne prouvaient aucun échec ; elles racontaient une fidélité. Ce corps que je venais de gronder m'avait portée à travers des nuits d'hôpital, agenouillée dans le deuil, fait rire aux larmes autour de tables serrées, et gardée en vie dans chaque hiver difficile.",
+            "7": "**Nous notons nos corps comme des vitrines alors que Dieu en a fait des sanctuaires vivants.** Un verre froid ne montre que la surface ; il ne saisit ni la grâce respirée par tes poumons, ni l'abri de tes bras, ni l'endurance cousue dans tes années.",
+            "8": "Accueillir mon reflet avec mépris n'est ni lucide ni humble : c'est rabaisser l'ouvrage de Celui qui m'a façonnée avec soin. Vieillir n'est pas une faute dans le plan. Les fils d'argent et les lignes apaisées montrent simplement la trace de l'amour et du temps.",
+            "9": "**Tu n'as ni à te rétrécir ni à t'excuser pour un corps qui a fidèlement porté toute ton histoire.** Bien avant les cabines et les filtres, David s'est tenu devant son Créateur—non pour vanter une perfection superficielle, mais rempli d'un calme émerveillement.",
+            "10": "Une créature si merveilleuse. Tes œuvres sont admirables—pas seulement à vingt-deux ans, pas seulement sous un jour flatteur, ni le jour d'un idéal inventé. Le travail de Dieu ne se périme pas avec les décennies, et Il invite ton âme à le reconnaître bien, même quand un miroir prétend l'inverse.",
+            "11": "Ce soir, en te lavant le visage avant de dormir, arrête-toi avant de chercher des défauts. Pose une main tiède sur ta poitrine, sens ce battement qui te garde en vie sans effort, et remercie Dieu pour une chose concrète que ton corps a portée aujourd'hui.",
+            "12": "**Tu n'es pas un brouillon raté à corriger ; tu es l'œuvre admirable de Dieu, profondément connue et tendrement gardée.**"
+          }
+        },
+        "de": {
+          "title": "Der Spiegel im kalten Licht",
+          "intro": "Ein greller Spiegel weckte alte Kritik.",
+          "verse": "Ich danke dir dafür, daß ich wunderbar gemacht bin; wunderbar sind deine Werke, und das erkennt meine Seele wohl.",
+          "p": {
+            "1": "Letzten Donnerstag schlüpfte ich vor dem Abendessen in eine Umkleidekabine, um eine Leinenbluse für das Jubiläum meiner Tante anzuprobieren. Über mir summten zwei Leuchtstoffröhren und warfen jenes kalte Licht herab, in dem selbst frischer Stoff müde wirkt.",
+            "2": "Als ich den obersten Knopf schloss, sah ich mich unvorbereitet im dreiteiligen Spiegel. Über meiner linken Schläfe glänzte eine neue silberne Strähne. Die Haut unter den Augen war feiner gefältelt als in meiner Erinnerung, und meine Taille zeichnete nicht mehr die Linie von vor zehn Jahren. Ohne die Ärmel zu prüfen, zog ich die Bluse aus und hängte sie zurück.",
+            "3": "Niemand sonst war in der Kabine. Keine Verkäuferin sagte ein Wort, keine Freundin wartete draußen. Und doch tagte binnen vier Sekunden ein altes Gericht in meiner Brust, mit einer Anklägerin, die jeden Makel auswendig kannte.",
+            "4": "Zu müde um die Augen. Zu weich am Bauch. Zu viele Jahre an den Schlüsselbeinen. Irgendwann hatte ich mir angewöhnt, jeden Spiegelblick als Prüfung zu lesen—und mit meinem Körper so schroff zu reden, wie ich es einer Fremden niemals zumuten würde.",
+            "5": "Auf der Heimfahrt hielt ich an einer roten Ampel und sah meine Hände am Lenkrad. Die feine Narbe am Daumen vom Kürbisschneiden im Herbst. Leichte Falten über den Knöcheln von schweren Einkaufstaschen, müden Kindern auf dem Arm und den kühlen Fingern meiner Mutter im Wartezimmer.",
+            "6": "Diese Hände waren kein Versagen; sie waren ein stilles Zeugnis von Treue. Genau dieser Körper, den ich eben getadelt hatte, trug mich durch lange Krankenhausnächte, kniete in dunklen Zeiten, lachte bis zum Seitenstechen und atmete ruhig durch jeden schweren Winter.",
+            "7": "**Wir bewerten unseren Körper wie ein Ausstellungsstück, dabei hat Gott ihn als lebendiges Heiligtum geformt.** Kaltes Glas zeigt nur die Oberfläche; es erfasst weder die Gnade in deinem Atem noch die Wärme deiner Arme oder die Ausdauer deiner Jahre.",
+            "8": "Mein Spiegelbild verächtlich zu begrüßen ist weder ehrlich noch bescheiden—es redet das Werk dessen klein, der mich gewollt hat. Älterwerden ist kein Fehler im Entwurf. Silberne Haare und weichere Linien zeigen einfach, wie Liebe und Zeit an einem gelebten Leben aussehen.",
+            "9": "**Du musst dich nicht kleinmachen oder für einen Körper entschuldigen, der deine ganze Geschichte treu getragen hat.** Lange bevor Kabinen und Filter uns lehrten, uns zu zerlegen, stand David vor seinem Schöpfer—nicht stolz auf perfekte Maße, sondern voller Staunen über Gott.",
+            "10": "Wunderbar gemacht. Wunderbar sind deine Werke—nicht nur mit zweiundzwanzig, nicht nur im warmen Abendlicht und nicht erst bei irgendeinem Wunschmaß. Gottes Handwerk verliert mit den Jahren nicht seinen Wert, und Er lädt deine Seele ein, das tief zu erkennen, selbst wenn der Spiegel widerspricht.",
+            "11": "Wenn du heute Abend dein Gesicht wäschst, halte inne, bevor du nach Makeln suchst. Leg eine warme Hand auf dein Herz, spüre den ruhigen Schlag ohne dein Zutun und danke Gott für eine konkrete Sache, durch die dein Körper dich heute getragen hat.",
+            "12": "**Du bist kein misslungener Entwurf auf Korrektur; du bist Gottes wunderbares Werk, tief gekannt und liebevoll bewahrt.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w07-02-lettinggo",
+      "theme": "releasing control over loved ones / trusting God",
+      "photo": "loading-18.jpg",
+      "verse_ref": "Proverbs 3:5",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Message I Deleted Twice",
+          "intro": "My grip felt like love, yet it only hurt.",
+          "verse": "Trust in the Lord with all thine heart; and lean not unto thine own understanding.",
+          "p": {
+            "1": "Tuesday evening my younger sister called while I was folding dish towels to tell me she was leaving her steady job and moving across the country for a role without a signed contract yet. I kept my voice bright, asked about moving boxes, and hung up smiling so she would not hear my stomach drop.",
+            "2": "Ten minutes later I sat at the kitchen table with my phone lighting up my knuckles, typing three paragraphs packed with warnings. I listed rent costs, health insurance gaps, and three safer paths she had missed. Then I stared at the cursor, held backspace until the screen went empty, and started writing it all over again in a softer tone.",
+            "3": "Part of me wanted to call that urge devotion. I had walked through a costly mistake in my twenties and knew how long a rushed leap could bruise. If I only found the right words, maybe I could spare her the hard lessons I had barely climbed out of.",
+            "4": "Check the budget. Double-check the timeline. Rehearse every possible disaster past eleven at night. Across the years of looking out for the people I love, I had started confusing sleepless worry with care—as if clenching my jaw tightly enough could fence in someone else's road.",
+            "5": "Near midnight I locked the screen, set the phone face down by the salt shaker, and felt my shoulders pulled halfway to my ears. Even the wisest essay could not guarantee her safety; trying to steer her from three states away would only turn my love into pressure she needed to outrun.",
+            "6": "I remembered the shaky detours of my own twenties, watched by parents with damp eyes and quiet restraint. Nobody shielded me from every sharp corner, yet God met me inside the tangle and taught me courage I never could have borrowed from neat advice. If He walked with me then, why imagine He would forget her now?",
+            "7": "**Worry wears the disguise of love, yet all it really does is exhaust our hands while pretending we are God.** Control feels protective in the dark, but it leaves us brittle and makes the people we treasure feel policed rather than trusted.",
+            "8": "Releasing someone dear does not mean caring less or pretending their choices are small. It means admitting your foresight has edges and your arms have a reach—and placing that person into hands wider, steadier, and more awake than yours will ever be.",
+            "9": "**God loves the people keeping you awake tonight even more faithfully than you do.** When our own calculations spin in circles without peace, the ancient wisdom of Proverbs invites us to lay down our tight blueprints and rest our weight somewhere stronger.",
+            "10": "Trust in the Lord with all thine heart, and lean not unto thine own understanding. Scripture does not call your thinking useless; it asks you not to rest your full weight on your predictions as if your strategy were the only net beneath the ones you love. Letting go is not abandonment—it is stepping back so the Shepherd who never sleeps can lead them directly.",
+            "11": "Tonight, picture the one loved one you keep trying to rescue in your thoughts. Rest both palms open on your lap, whisper their name to God, and tell Him plainly: \"They belonged to You before they belonged to me—I place them in Your keeping.\"",
+            "12": "**Open hands do not mean you love them less; they mean you finally trust the One who holds them best.**"
+          }
+        },
+        "zh-CN": {
+          "title": "删掉又重写的那条长消息",
+          "intro": "把爱攥得太紧，其实只是不肯放手。",
+          "verse": "你要专心仰赖耶和华，不可倚靠自己的聪明，",
+          "p": {
+            "1": "周二傍晚我正在叠抹布，妹妹来电说要辞掉安稳工作，搬去远方接一份还没签合同的新差事。电话里我装作轻快，问了搬家纸箱，直到挂断才任由心里一沉。",
+            "2": "十分钟后，我坐在餐桌前对着微亮的手机屏，写下三段满是提醒的长消息，列出房租、社保和三条稳妥退路。盯着光标看了半晌，我长按删除键清空文字，又换了更柔和的语气重写了一遍。",
+            "3": "我真以为这叫关心。年轻时我走过代价不小的弯路，太懂冲动会留下多深的淤青，总想用几句透彻的话，替她挡掉那些我好不容易才爬出来的坑。",
+            "4": "算清开销，核对时间，夜里十一点把坏结果演练一遍。不知从哪年起，我悄悄把彻夜焦虑当成了负责——仿佛咬紧牙关，就能替别人的前路围起护栏。",
+            "5": "快到午夜我锁屏反扣手机，才发觉肩膀紧得快耸到耳边。就算发出最周全的忠告，我攥紧的手也保不住她无风无浪；隔空替她掌舵，只会让爱变成她想逃开的压力。",
+            "6": "我想起自己当年拐过的弯，父母也只是红着眼忍住没多说。没人替我避开每块绊脚石，神却在乱麻里遇见我，教会我现成建议给不了的笃定。祂既陪我走过，又怎会忘了带领她？",
+            "7": "**担忧总爱披着爱的外衣，可它真正做的，只是耗尽我们的力气，还悄悄替自己坐上了神的位置。** 掌控看着像保护，结果却让我们紧绷，也让亲人觉得被盯梢而非被信任。",
+            "8": "向深爱的人松手，不是不再关心，而是诚实承认自己的眼光有边界、双臂有尽头——然后把最牵挂的人，交进那双比我们宽阔、从不打盹的手里。",
+            "9": "**今晚让你放心不下的那个人，神爱得比你更深、也更信实。** 当盘算在脑海里打转却换不来安宁时，箴言古老的智慧邀请我们放下攥紧的蓝图，把重量真正交托出去。",
+            "10": "专心仰赖耶和华，不可倚靠自己的聪明。圣经没有否定你的判断，只是提醒你别把全部重量压在预判上，仿佛少了你的筹谋他们就会坠落。放手不是撒手，而是退后一步，让永不疲倦的牧者亲自带领。",
+            "11": "今晚记起那个你总忍不住替他排雷的亲友。双手掌心朝上平放膝头，轻声向神呼唤他的名字，说：“他先属于你，才交到我身边——我把他交托在你手中。”",
+            "12": "**摊开双手并不是爱得更少，而是终于相信那位最懂得托住他们的神。**"
+          }
+        },
+        "zh-TW": {
+          "title": "刪掉又重寫的那則長訊息",
+          "intro": "把愛攥得太緊，其實只是不肯放手。",
+          "verse": "你要專心仰賴耶和華，不可倚靠自己的聰明，",
+          "p": {
+            "1": "週二傍晚我正在摺抹布，妹妹來電說要辭掉安穩工作，搬去遠方接一份還沒簽合約的新職務。電話裡我裝作輕快，問了搬家紙箱，直到掛斷才任由心裡一沉。",
+            "2": "十分鐘後，我坐在餐桌前對著微亮的手機螢幕，寫下三段滿是提醒的長訊息，列出房租、健保和三條穩妥退路。盯著游標看了半晌，我長按刪除鍵清空文字，又換了更柔和的語氣重寫了一遍。",
+            "3": "我真以為這叫關心。年輕時我走過代價不小的彎路，太懂衝動會留下多深的瘀青，總想用幾句透徹的話，替她擋掉那些我好不容易才爬出來的坑。",
+            "4": "算清開銷，核對時間，夜裡十一點把壞結果演練一遍。不知從哪年起，我悄悄把徹夜焦慮當成了負責——彷彿咬緊牙關，就能替別人的前路圍起護欄。",
+            "5": "快到午夜我鎖屏反扣手機，才發覺肩膀緊得快聳到耳邊。就算傳出最周全的忠告，我攥緊的手也保不住她無風無浪；隔空替她掌舵，只會讓愛變成她想逃開的壓力。",
+            "6": "我想起自己當年拐過的彎，父母也只是紅著眼忍住沒多說。沒人替我避開每塊絆腳石，神卻在混亂裡遇見我，教會我現成建議給不了的篤定。祂既陪我走過，又怎會忘了帶領她？",
+            "7": "**擔憂總愛披著愛的外衣，可它真正做的，只是耗盡我們的力氣，還悄悄替自己坐上了神的位置。** 掌控看著像保護，結果卻讓我們緊繃，也讓親人覺得被盯緊而非被信任。",
+            "8": "向深愛的人鬆手，不是不再關心，而是誠實承認自己的眼光有邊界、雙臂有盡頭——然後把最牽掛的人，交進那雙比我們寬闊、從不打盹的手裡。",
+            "9": "**今晚讓妳放心不下的那個人，神愛得比妳更深、也更信實。** 當盤算在腦海裡打轉卻換不來安寧時，箴言古老的智慧邀請我們放下攥緊的藍圖，把重量真正交託出去。",
+            "10": "專心仰賴耶和華，不可倚靠自己的聰明。聖經沒有否定妳的判斷，只是提醒妳別把全部重量壓在預判上，彷彿少了妳的籌謀他們就會墜落。放手不是撒手，而是退後一步，讓永不疲倦的牧者親自帶領。",
+            "11": "今晚記起那個妳總忍不住替他排雷的親友。雙手掌心朝上平放膝頭，輕聲向神呼喚他的名字，說：「他先屬於神，才來到我身邊——我把他交託在神手中。」",
+            "12": "**攤開雙手並不是愛得更少，而是終於相信那位最懂得托住他們的神。**"
+          }
+        },
+        "es": {
+          "title": "El mensaje que borré dos veces",
+          "intro": "Querer controlarlos no era protegerlos.",
+          "verse": "Fíate de Jehová de todo tu corazón, y no estribes en tu prudencia.",
+          "p": {
+            "1": "El martes por la noche llamó mi hermana menor mientras yo doblaba paños de cocina: dejaría su empleo estable para mudarse lejos por un puesto sin contrato firmado aún. Mantuve la voz alegre, pregunté por las cajas y colgué sonriendo para que no notara mi nudo en el estómago.",
+            "2": "Diez minutos después estaba a la mesa con la luz del móvil en mis dedos, escribiendo tres párrafos llenos de avisos ordenados. Anoté el alquiler, el seguro médico y tres opciones más prudentes. Luego miré el cursor, mantuve pulsada la tecla de borrar hasta dejarlo vacío y volví a redactar casi lo mismo con un tono más suave.",
+            "3": "Una parte de mí llamaba cariño a ese impulso. Yo cometí un error costoso a los veintitantos y recordaba cuánto duele un salto apresurado. Creía que, eligiendo las palabras exactas, podría ahorrarle las lecciones duras de las que apenas salí ilesa.",
+            "4": "Revisar el presupuesto. Comprobar fechas. Ensayar cada escenario adverso pasada la medianoche. Durante años cuidando a los míos confundí la inquietud sin sueño con fidelidad, como si apretar la mandíbula levantara una barrera alrededor del camino ajeno.",
+            "5": "Cerca de las doce bloqueé la pantalla, dejé el teléfono boca abajo y sentí mis hombros tensos junto a las orejas. Ni la carta más sensata podía asegurar su bienestar; intentar dirigir su vida a distancia solo volvería mi amor un peso del que querría huir.",
+            "6": "Recordé los rodeos inciertos de mi propia juventud, que mis padres miraron con ojos húmedos y palabras contenidas. Nadie pudo evitarme cada curva cerrada, pero Dios salió a mi encuentro en el desorden y me dio una firmeza que ningún consejo ajeno regala. Si caminó conmigo entonces, ¿por qué temía que olvidara guiarla hoy?",
+            "7": "**La preocupación suele disfrazarse de amor, pero solo agota nuestras manos mientras fingimos ocupar el lugar de Dios.** El control parece abrigo en la sombra, aunque nos vuelve rígidas y hace sentir vigilados a quienes más queremos.",
+            "8": "Soltar a alguien amado no significa indiferencia ni restar valor a sus decisiones. Significa admitir que tu visión tiene fronteras y tus brazos límite, para entregar a esa persona a unas manos más amplias, firmes y despiertas que las tuyas.",
+            "9": "**Dios ama a las personas que hoy te quitan el sueño con una fidelidad mayor que la tuya.** Cuando nuestros cálculos giran sin descanso ni paz, la sabiduría de Proverbios nos llama a bajar los planos tensos y descansar en Alguien más firme.",
+            "10": "Fíate de Jehová de todo tu corazón, y no estribes en tu prudencia. La Escritura no llama inútil a tu buen juicio; solo te pide no apoyar todo tu peso en tus pronósticos, como si tu cautela sostuviera la vida de los tuyos. Soltar no es abandonar: es apartarte del volante para que el Pastor que nunca duerme los guíe de cerca.",
+            "11": "Esta noche piensa en esa persona querida a la que intentas rescatar en tu mente. Apoya ambas palmas abiertas hacia arriba sobre tu regazo, susurra su nombre a Dios y dile: «Antes de pertenecerme, te pertenece a Ti; la dejo bajo Tu cuidado».",
+            "12": "**Tener las manos abiertas no significa amarlos menos; significa confiar al fin en Quien sabe sostenerlos mejor.**"
+          }
+        },
+        "pt": {
+          "title": "A mensagem que apaguei duas vezes",
+          "intro": "Preocupação demais não protege quem amo.",
+          "verse": "Confia no Senhor de todo o teu coração, e não te estribes no teu próprio entendimento.",
+          "p": {
+            "1": "Na terça à noite minha irmã mais nova ligou enquanto eu dobrava panos de prato: ia deixar o emprego estável e mudar de estado por uma vaga ainda sem contrato assinado. Mantive a voz leve, perguntei das caixas e desliguei sorrindo para ela não notar meu estômago gelar.",
+            "2": "Dez minutos depois eu estava à mesa com a tela iluminando meus dedos, digitando três parágrafos cheios de alertas cuidadosos. Listei aluguel, plano de saúde e três caminhos mais seguros. Depois encarei o cursor, apaguei tudo até esvaziar a tela e comecei a escrever o mesmo discurso num tom mais macio.",
+            "3": "Parte de mim queria chamar aquele impulso de cuidado. Eu mesma atravessei um tropeço caro aos vinte e poucos anos e sabia quanto tempo um salto apressado demora a cicatrizar. Achava que, acertando as palavras, poderia poupá-la das lições difíceis.",
+            "4": "Conferir o orçamento. Rever prazos. Ensaiar cada cenário ruim depois das onze da noite. Nos anos cuidando de quem amo, confundi ansiedade sem sono com fidelidade—como se travar o maxilar erguesse uma grade protetora ao redor da estrada de outra pessoa.",
+            "5": "Perto da meia-noite bloqueei o celular, virei a tela para baixo e notei meus ombros encolhidos até as orelhas. Nem o texto mais sensato do mundo blindaria o futuro dela; tentar dirigir sua vida de longe só transformaria meu amor num peso do qual ela precisaria fugir.",
+            "6": "Lembrei dos desvios tortos da minha juventude, acompanhados pelos meus pais com olhos marejados e palavras contidas. Ninguém me livrou de cada curva fechada, e ainda assim Deus me encontrou no meio da bagunça e me deu uma firmeza que conselho pronto nenhum traz. Se Ele andou comigo, por que duvidar que andará com ela?",
+            "7": "**A preocupação gosta de vestir a máscara do amor, mas só cansa nossas mãos enquanto fingimos ocupar o lugar de Deus.** Controlar parece proteção no escuro, mas nos deixa rígidas e faz quem amamos se sentir vigiado em vez de apoiado.",
+            "8": "Soltar alguém querido não significa amar menos nem fingir que as escolhas são pequenas. Significa admitir que nossa visão tem limites e nossos braços alcançam até certo ponto—entregando essa pessoa às mãos muito mais largas e despertas que as nossas.",
+            "9": "**Deus ama as pessoas que tiram seu sono hoje à noite com uma fidelidade ainda maior que a sua.** Quando nossos cálculos giram em círculos sem trazer descanso, a sabedoria de Provérbios nos convida a baixar os planos apertados e apoiar o peso em algo firme.",
+            "10": "Confia no Senhor de todo o teu coração, e não te estribes no teu próprio entendimento. A Escritura não diz que sua prudência é inútil; pede apenas que você não apoie todo o peso nas próprias previsões, como se seu controle sustentasse quem você ama. Abrir mão não é abandono—é sair do volante para o Pastor que nunca dorme guiá-los de perto.",
+            "11": "Hoje à noite, lembre-se daquela pessoa querida que você tenta salvar o tempo todo em pensamento. Deixe as duas palmas abertas para cima no colo, sussurre o nome dela a Deus e diga: \"Antes de ser minha, ela pertence a Ti—eu a entrego aos Teus cuidados.\"",
+            "12": "**Mãos abertas não significam amar menos; significam confiar enfim Naquele que sabe sustentar melhor.**"
+          }
+        },
+        "fr": {
+          "title": "Le message effacé deux fois",
+          "intro": "M'inquiéter sans fin ne la protégeait pas.",
+          "verse": "Confie-toi en l’Éternel de tout ton cœur, Et ne t’appuie pas sur ta sagesse;",
+          "p": {
+            "1": "Mardi soir, ma petite sœur m'a appelée pendant que je pliais des torchons : elle quittait son poste stable pour partir loin vers un travail sans contrat signé. J'ai gardé une voix légère, parlé cartons et raccroché avec un sourire pour lui cacher mon angoisse.",
+            "2": "Dix minutes plus tard, assise à la table de la cuisine sous la lueur du téléphone, je tapais trois paragraphes remplis de mises en garde. J'ai listé le loyer, les risques et trois pistes plus prudentes. Puis j'ai fixé le curseur, tout effacé jusqu'au vide et recommencé presque la même lettre sur un ton plus doux.",
+            "3": "Une part de moi appelait cet élan tendresse. J'avais connu une erreur coûteuse à vingt ans et je savais combien un saut précipité laisse de traces. Je croyais qu'avec les mots justes, je lui éviterais les leçons rugueuses dont je m'étais relevée avec peine.",
+            "4": "Vérifier le budget. Recouper les dates. Rejouer chaque mauvais scénario passé onze heures. Au fil des années à veiller sur les miens, j'avais confondu inquiétude sans sommeil et fidélité—comme si serrer les dents pouvait border la route d'une autre.",
+            "5": "Vers minuit, j'ai posé le téléphone face contre table et senti mes épaules crispées jusqu'aux oreilles. Même la lettre la plus lucide ne pouvait pas la mettre à l'abri ; vouloir orienter ses choix à distance changerait seulement mon amour en pression à fuir.",
+            "6": "J'ai repensé aux détours incertains de ma jeunesse, regardés par mes parents les yeux humides et les mots retenus. Personne ne m'avait épargné chaque virage, et pourtant Dieu m'avait rejointe dans le désordre pour forger en moi une solidité qu'aucun conseil ne donne. S'Il avait marché avec moi, pourquoi oublierait-Il comment la guider ?",
+            "7": "**L'inquiétude prend le visage de l'amour, mais elle épuise nos mains tout en nous faisant jouer le rôle de Dieu.** Le contrôle rassure un instant dans l'ombre, mais il nous durcit et donne aux nôtres l'impression d'être surveillés plutôt qu'aimés.",
+            "8": "Lâcher prise envers un proche ne veut pas dire aimer moins ni minimiser ses choix. Cela veut dire reconnaître que notre vue a des bornes et nos bras une portée—et confier cet être cher à des mains plus larges, plus sûres et plus éveillées que les nôtres.",
+            "9": "**Dieu aime les personnes qui te tiennent éveillée ce soir avec une fidélité plus grande encore que la tienne.** Quand nos calculs tournent sans paix, la sagesse des Proverbes nous invite à poser nos plans crispés et à nous appuyer ailleurs.",
+            "10": "Confie-toi en l'Éternel de tout ton cœur, et ne t'appuie pas sur ta sagesse. L'Écriture ne méprise pas ton discernement ; elle te demande de ne pas faire reposer tout ton poids sur tes prévisions, comme si ta vigilance portait seule la vie des tiens. Desserrer les doigts n'est pas abandonner : c'est laisser le Berger qui ne dort jamais les conduire Lui-même.",
+            "11": "Ce soir, pense à ce proche que tu tentes sans cesse de sauver en pensée. Pose tes deux paumes ouvertes vers le ciel sur tes genoux, murmure son prénom à Dieu et dis-Lui : « Avant de m'être confié, il t'appartient ; je le remets entre tes mains. »",
+            "12": "**Des mains ouvertes ne veulent pas dire que tu l'aimes moins ; elles montrent que tu fais enfin confiance à Celui qui le porte le mieux.**"
+          }
+        },
+        "de": {
+          "title": "Die zweimal gelöschte Nachricht",
+          "intro": "Meine Sorge konnte sie nicht beschützen.",
+          "verse": "Verlaß dich auf den HERRN von ganzem Herzen und verlaß dich nicht auf deinen Verstand;",
+          "p": {
+            "1": "Dienstagabend rief meine jüngere Schwester an, während ich Geschirrtücher faltete: Sie wollte ihre feste Stelle kündigen und weit wegziehen für eine Aufgabe ohne unterschriebenen Vertrag. Am Telefon blieb meine Stimme leicht, ich fragte nach Kartons und legte lächelnd auf, damit sie mein schweres Herz nicht hörte.",
+            "2": "Zehn Minuten später saß ich am Küchentisch im Licht des Handys und tippte drei lange Absätze voller Warnungen. Ich listete Miete, Rücklagen und drei vernünftigere Wege auf. Dann starrte ich auf den blinkenden Strich, löschte alles bis das Feld leer war und begann dieselbe Rede noch einmal sanfter.",
+            "3": "Ein Teil von mir nannte diesen Drang Fürsorge. Ich war in meinen Zwanzigern selbst in einen teuren Fehler gelaufen und wusste, wie lange ein vorschneller Sprung nachschmerzt. Mit den klügsten Worten, dachte ich, könnte ich ihr die harten Umwege ersparen.",
+            "4": "Budget prüfen. Fristen rechnen. Nach elf Uhr jedes mögliche Unglück im Kopf durchspielen. Über die Jahre hatte ich schlaflose Unruhe mit Liebe verwechselt—als könne mein festes Zubeißen eine Leitplanke um das Leben eines anderen bauen.",
+            "5": "Kurz vor Mitternacht sperrte ich den Bildschirm, legte das Handy mit dem Display nach unten und merkte meine hochgezogenen Schultern. Selbst die weiseste Nachricht konnte ihre Sicherheit nicht erzwingen; aus der Ferne ihr Steuer zu greifen würde Liebe in Druck verwandeln.",
+            "6": "Ich dachte an die unsicheren Umwege meiner Jugend, bei denen meine Eltern mit feuchten Augen schwiegen. Niemand ersparte mir jede scharfe Kurve, doch Gott begegnete mir mitten im Durcheinander und schenkte mir eine Festigkeit, die kein fremder Rat verleiht. Wenn Er mich damals führte—warum nicht auch sie?",
+            "7": "**Sorge trägt gern das Kleid der Liebe, doch eigentlich erschöpft sie nur unsere Hände, während wir heimlich Gottes Platz einnehmen.** Kontrolle wirkt im Dunkeln wie Schutz, macht uns aber starr und lässt unsere Liebsten sich bewacht statt geachtet fühlen.",
+            "8": "Einen geliebten Menschen loszulassen heißt nicht, dass er dir weniger bedeutet. Es heißt anzuerkennen, dass dein Blick Grenzen hat und deine Arme nur so weit reichen—und ihn in Hände zu legen, die weiter, ruhiger und wacher sind als deine.",
+            "9": "**Gott liebt die Menschen, die dich heute Nacht wachhalten, noch treuer als du selbst.** Wenn unsere Rechnungen im Kreis laufen und keinen Frieden schenken, lädt uns die Weisheit der Sprüche ein, unsere verkrampften Pläne abzulegen.",
+            "10": "Verlass dich auf den Herrn von ganzem Herzen und verlass dich nicht auf deinen Verstand. Die Schrift erklärt dein Nachdenken nicht für wertlos; sie bittet dich nur, nicht dein ganzes Gewicht auf eigene Prognosen zu stützen. Loslassen ist kein Im-Stich-Lassen—es ist der Schritt zurück, damit der Hirte, der niemals schläft, sie selbst führen kann.",
+            "11": "Denk heute Abend an den Menschen, den du in Gedanken ständig retten willst. Leg beide Handflächen offen in deinen Schoß, flüstere Gott seinen Namen zu und sag schlicht: „Noch bevor er zu mir gehörte, gehört er Dir—ich lege ihn in Deine Hut.“",
+            "12": "**Offene Hände heißen nicht, dass du weniger liebst; sie heißen, dass du endlich dem vertraust, der sie am besten hält.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w07-03-winter",
+      "theme": "dry spiritual seasons / God making a way in the wilderness",
+      "photo": "loading-19.jpg",
+      "verse_ref": "Isaiah 43:19",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Morning My Prayers Felt Flat",
+          "intro": "I opened my Bible and felt nothing at all.",
+          "verse": "Behold, I will do a new thing; now it shall spring forth; shall ye not know it? I will even make a way in the wilderness, and rivers in the desert.",
+          "p": {
+            "1": "Yesterday morning I set my mug beside my Bible before sunrise while the street outside sat under a low grey mist. By the time I smoothed my ribbon marker, the coffee had turned lukewarm and the heater ticked softly in the kitchen.",
+            "2": "I read two chapters of the Psalms from start to finish, underlined nothing, and felt almost nothing at all. No sudden warmth rose in my chest. No verse stepped off the page as if tailored for my week. When I bowed to pray, my words sounded thin and dry, like an errand list read to an empty hallway.",
+            "3": "For six weeks now my faith has felt like that—hushed, ordinary, and stubbornly dry. I still sit in my usual pew on Sundays, whisper grace before lunch, and turn pages most mornings. Yet underneath the faithful habit, a nervous whisper asks whether silence means I have drifted too far.",
+            "4": "No goosebumps during the hymns. No fresh tears smudging my journal margin. Just the same wooden chair, the same lukewarm mug, and a quiet heavy as damp wool. It is easy to mistake an emotional winter for spiritual failure, assuming God left simply because the spark went dim.",
+            "5": "After shutting my Bible, I carried my cup to the window and looked at the small plum tree in the courtyard. Its branches stood completely bare against the pale sky—dark twigs, dry bark, not one green tip anywhere. Judging by sight alone, you would swear the tree had given up.",
+            "6": "Yet every gardener knows winter is not a season of abandonment; it is the season of hidden work. Beneath cold soil, roots reach deeper toward unseen water, gathering quiet strength that spring will spend in a single bright week. What looks barren outside is often where truest life is forming.",
+            "7": "**A dry heart does not mean an absent God; feelings are weather, not the foundation of His nearness.** God never promised every morning would glow with emotion, only that He would stay closer than your breath—even when tired senses cannot register Him.",
+            "8": "Showing up to pray when your spirit feels numb may be one of the cleanest loves you ever bring Him. When easy warmth fades and you still open the pages, you discover you were never chasing a pleasant mood—you are staying loyal to a living God who stayed loyal to you first.",
+            "9": "**Spiritual winter is not the end of your growth; it is the quiet soil where God prepares His next mercy.** Speaking to a weary people marooned in an endless dry stretch, the prophet Isaiah carried a promise straight from the heart of the Lord.",
+            "10": "A way in the wilderness, and rivers in the desert. Notice God does not wait for barren sand to bloom on its own before He moves; He sends water straight through dry ground. Even before you hear a ripple, He is laying underground streams beneath your ordinary mornings—doing a new thing long before the first shoot breaks the crust.",
+            "11": "Tomorrow morning, open your Bible for five unhurried minutes without demanding a rush of emotion. Read one short passage slowly, rest your palm on the open page, and pray one honest line: \"Lord, even when I feel nothing, I trust You are working beneath the surface.\"",
+            "12": "**God is not waiting for your feelings to thaw; He is already carving quiet rivers through your winter.**"
+          }
+        },
+        "zh-CN": {
+          "title": "祷告变得干涩的那个清晨",
+          "intro": "翻开圣经的清晨，心里安静得像冬天。",
+          "verse": "看哪，我要做一件新事；如今要发现，你们岂不知道吗？我必在旷野开道路，在沙漠开江河。",
+          "p": {
+            "1": "昨天清晨天未亮透，我把杯子放在圣经旁，窗外街道还笼在低低的灰雾里。等我理平书签，咖啡已经微凉，角落暖气轻轻响了一声。",
+            "2": "我读完两章诗篇，一行没画，心里毫无波澜。胸口没有突然涌上的暖意，也没有哪节经文跳出纸面。闭眼祷告时，话语轻得发干，像对着空走廊念琐碎清单。",
+            "3": "快六周了，我的信仰停在这种固执的干涩里。主日仍按时赴会，饭前照旧谢饭，清晨也翻开书页。可在忠心习惯底下，总有声音不安地问：感觉不到，是不是早就走远了？",
+            "4": "唱诗没起鸡皮疙瘩，本子上也没落新泪。只有同一把木椅、同一杯温咖啡，和沉得像湿棉衣的安静。人太容易把情绪的冬天当成灵里失败，以为火花暗了就是神离席了。",
+            "5": "合上圣经，我端杯走到窗边，望着院里那棵小李树。灰白天空下枝丫光秃漆黑，看不见半点新绿。单凭眼睛看，谁都会以为它早已沉睡枯竭。",
+            "6": "可懂草木的人都知道，冬天不是被弃置，而是暗暗扎根的季节。在冻硬的泥土下，根须正向深处寻找地下水，攒足春天一周就要绽放的力气。最荒凉处常藏着最踏实的预备。",
+            "7": "**心里干涩并不等于神不在场；情绪只是路过的天气，从来不是祂同在的根基。** 神从未应许每个清晨都有汹涌感动，祂应许的是比呼吸更近的守候，哪怕感官一时疲惫察觉不出。",
+            "8": "在灵里发麻时依然坐下祷告，或许正是你能献给神最清澈的爱。暖意退潮后仍翻开书页，你会明白自己追寻的不是舒服的心情，而是先向你守约的活神。",
+            "9": "**属灵的冬天不是成长的终点，而是神在暗中铺设下一场怜悯的土壤。** 面对被困荒漠、精疲力竭的百姓，先知以赛亚传下了来自主心底的应许。",
+            "10": "在旷野开道路，在沙漠开江河。神从不等干裂的沙地自己开花才动手，祂直接把水流引过荒原。哪怕此刻还听不见水声，祂早已在你平淡忠心的清晨底下铺开暗河，在新芽顶破冻土前，新事已在发芽。",
+            "11": "明天早上不慌不忙翻开圣经五分钟，别逼自己挤出感动。慢读一小段，把手轻放书页上，诚实祷告一句：“主啊，就算我现在什么也感觉不到，我仍信你正在地底深处动工。”",
+            "12": "**神没有等你心里的寒冰先化开，祂早已在你的冬天里悄悄开出江河。**"
+          }
+        },
+        "zh-TW": {
+          "title": "禱告變得乾澀的那個清晨",
+          "intro": "翻開聖經的清晨，心裡安靜得像冬天。",
+          "verse": "看哪，我要做一件新事；如今要發現，你們豈不知道嗎？我必在曠野開道路，在沙漠開江河。",
+          "p": {
+            "1": "昨天清晨天未亮透，我把杯子放在聖經旁，窗外街道還籠在低低的灰霧裡。等我理平書籤，咖啡已經微涼，角落除濕機輕輕轉了一聲。",
+            "2": "我讀完兩章詩篇，一行沒畫，心裡毫無波瀾。胸口沒有突然湧上的暖意，也沒有哪節經文跳出紙面。閉眼禱告時，話語輕得發乾，像對著空走廊唸瑣碎清單。",
+            "3": "快六週了，我的信仰停在這種固執的乾澀裡。主日仍按時赴會，飯前照舊謝飯，清晨也翻開書頁。可在忠心習慣底下，總有聲音不安地問：感覺不到，是不是早就走遠了？",
+            "4": "唱詩沒起雞皮疙瘩，本子上也沒落新淚。只有同一把木椅、同一杯溫咖啡，和沉得像濕棉衣的安靜。人太容易把情緒的冬天當成靈裡失敗，以為火花暗了就是神離席了。",
+            "5": "合上聖經，我端杯走到窗邊，望著院裡那棵小李樹。灰白天空下枝枒光禿漆黑，看不見半點新綠。單憑眼睛看，誰都會以為它早已沉睡枯竭。",
+            "6": "可懂草木的人都知道，冬天不是被棄置，而是暗暗扎根的季節。在凍硬的泥土下，根鬚正向深處尋找地下水，攢足春天一週就要綻放的力氣。最荒涼處常藏著最踏實的預備。",
+            "7": "**心裡乾澀並不等於神不在場；情緒只是路過的天氣，從來不是祂同在的根基。** 神從未應許每個清晨都有洶湧感動，祂應許的是比呼吸更近的守候，哪怕感官一時疲憊察覺不出。",
+            "8": "在靈裡發麻時依然坐下禱告，或許正是妳能獻給神最清澈的愛。暖意退潮後仍翻開書頁，妳會明白自己追尋的不是舒服的心情，而是先向妳守約的活神。",
+            "9": "**屬靈的冬天不是成長的終點，而是神在暗中鋪設下一場憐憫的土壤。** 面對被困荒漠、精疲力竭的百姓，先知以賽亞傳下了來自主心底的應許。",
+            "10": "在曠野開道路，在沙漠開江河。神從不等乾裂的沙地自己開花才動手，祂直接把水流引過荒原。哪怕此刻還聽不見水聲，祂早已在妳平淡忠心的清晨底下鋪開暗河，在新芽頂破凍土前，新事已在發芽。",
+            "11": "明天早上不慌不忙翻開聖經五分鐘，別逼自己擠出感動。慢讀一小段，把手輕放書頁上，誠實禱告一句：「主啊，就算我現在什麼也感覺不到，我仍信神正在地底深處動工。」",
+            "12": "**神沒有等妳心裡的寒冰先化開，祂早已在妳的冬天裡悄悄開出江河。**"
+          }
+        },
+        "es": {
+          "title": "La mañana de las oraciones secas",
+          "intro": "Abrí la Biblia y no sentí emoción alguna.",
+          "verse": "He aquí que yo hago cosa nueva: presto saldrá á luz: ¿no la sabréis? Otra vez pondré camino en el desierto, y ríos en la soledad.",
+          "p": {
+            "1": "Ayer por la mañana dejé mi taza junto a la Biblia antes del amanecer, mientras la calle seguía bajo una niebla gris. Al alisar la cinta marcadora, el café ya estaba tibio y la calefacción chasqueaba despacio en la cocina.",
+            "2": "Leí dos capítulos de los Salmos de principio a fin, no subrayé nada y no sentí prácticamente nada. Ninguna calidez subió por mi pecho. Ningún versículo saltó de la página como hecho para mi semana. Al inclinarme a orar, mis frases sonaron secas, como una lista leída en un pasillo vacío.",
+            "3": "Llevo seis semanas sintiendo mi fe así: callada, cotidiana y tercamente árida. Sigo acudiendo el domingo, doy gracias antes de comer y abro la Escritura casi cada mañana. Pero bajo el hábito fiel, una sospecha susurra si este silencio prueba que me alejé demasiado.",
+            "4": "Sin escalofríos al cantar. Sin lágrimas nuevas en el margen de mi cuaderno. Solo la misma silla, la misma taza tibia y un silencio pesado como lana húmeda. Resulta fácil confundir un invierno emocional con fracaso espiritual y creer que Dios se marchó porque la chispa menguó.",
+            "5": "Al cerrar la Biblia llevé mi taza a la ventana y miré el pequeño ciruelo del patio. Sus ramas estaban desnudas contra el cielo pálido: madera oscura, corteza seca, sin un solo brote verde. Juzgando solo por la vista, jurarías que ese árbol se dio por vencido.",
+            "6": "Pero quien cuida un jardín sabe que el invierno no es abandono, sino trabajo oculto. Bajo la tierra fría, las raíces bajan hacia aguas invisibles, reuniendo en silencio la fuerza que la primavera desplegará en una semana. Lo que parece estéril arriba suele gestar la vida más honda.",
+            "7": "**Un corazón seco no significa un Dios ausente; los sentimientos son el clima, no el cimiento de Su cercanía.** Dios nunca prometió mañanas llenas de emoción intensa, sino permanecer más cerca que tu respiración, incluso cuando tus sentidos cansados no lo perciben.",
+            "8": "Sentarte a orar cuando tu espíritu parece adormecido puede ser el amor más limpio que le ofrezcas. Cuando el consuelo fácil se apaga y sigues abriendo Sus páginas, descubres que no buscabas un buen ánimo, sino fidelidad al Dios vivo que te fue fiel primero.",
+            "9": "**El invierno espiritual no es el final de tu crecimiento; es la tierra callada donde Dios prepara Su próxima misericordia.** A un pueblo fatigado en mitad de una larga sequía, el profeta Isaías entregó una promesa nacida del corazón del Señor.",
+            "10": "Cosa nueva. Camino en el desierto, y ríos en la soledad. Dios no espera a que la arena seca florezca sola para moverse; abre corrientes directo en la aridez. Aunque aún no oigas agua correr, ya traza manantiales subterráneos bajo tus mañanas fieles, mucho antes de que el primer tallo rompa la tierra.",
+            "11": "Mañana abre tu Biblia cinco minutos sin prisa y sin exigir emoción. Lee un pasaje breve con calma, apoya la palma en la página abierta y ofrece una frase honesta: «Señor, aunque hoy no sienta nada, confío en que obras bajo la superficie».",
+            "12": "**Dios no espera a que tus sentimientos se deshielen; ya está abriendo ríos silenciosos en medio de tu invierno.**"
+          }
+        },
+        "pt": {
+          "title": "A manhã em que orei no seco",
+          "intro": "Abri a Bíblia cedo e não senti nada.",
+          "verse": "Eis que faço uma coisa nova; agora está saindo à luz; porventura não a percebeis? eis que porei um caminho no deserto, e rios no ermo.",
+          "p": {
+            "1": "Ontem cedo pousei minha caneca ao lado da Bíblia antes do sol nascer, enquanto a rua ainda descansava sob névoa cinza. Quando ajeitei a fita marcadora, o café já estava morno e a geladeira estalou baixo no canto da cozinha.",
+            "2": "Li dois capítulos dos Salmos do início ao fim, não sublinhei nada e quase nada senti. Nenhum calor subiu pelo peito. Nenhum versículo saltou da página como escrito para a minha semana. Ao fechar os olhos para orar, minhas palavras soaram secas, feitas de papel, como uma lista lida num corredor vazio.",
+            "3": "Faz seis semanas que minha fé parece assim—quieta, comum e teimosamente árida. Sigo no mesmo banco aos domingos, agradeço antes do almoço e abro a Escritura quase toda manhã. Mas, sob o hábito fiel, uma suspeita pergunta se esse silêncio significa distância.",
+            "4": "Nenhum arrepio nos hinos. Nenhuma lágrima nova no caderno. Só a mesma cadeira de madeira, a caneca morna e uma quietude pesada feito lã úmida. É fácil confundir inverno emocional com fracasso espiritual e achar que Deus saiu porque o entusiasmo esfriou.",
+            "5": "Fechei a Bíblia, levei a xícara à janela e olhei a pequena ameixeira no quintal. Os galhos estavam nus contra o céu pálido—madeira escura, casca seca, nenhum broto verde à vista. Julgando só pelos olhos, você juraria que aquela árvore desistiu.",
+            "6": "Mas quem cuida de jardim sabe que o inverno não é abandono; é obra escondida. Sob a terra fria, as raízes descem mais fundo atrás de águas invisíveis, guardando em silêncio a força que a primavera abre numa só semana. O que parece estéril por fora muitas vezes forma a vida mais firme.",
+            "7": "**Um coração seco não significa um Deus ausente; sentimentos são clima, não o alicerce da presença Dele.** Deus nunca prometeu emoção intensa toda manhã, mas prometeu ficar mais perto do que a sua respiração—mesmo quando seus sentidos cansados não O percebem.",
+            "8": "Sentar para orar quando o espírito parece dormente talvez seja o amor mais puro que você vai oferecer a Ele. Quando o calor fácil diminui e você continua abrindo as páginas, descobre que não buscava bom humor—permanece fiel ao Deus vivo que foi fiel primeiro.",
+            "9": "**O inverno espiritual não é o fim do seu crescimento; é o solo quieto onde Deus prepara a próxima misericórdia.** Falando a um povo cansado preso numa longa secura, o profeta Isaías trouxe uma promessa saída direto do coração do Senhor.",
+            "10": "Uma coisa nova. Um caminho no deserto, e rios no ermo. Deus não espera a areia seca verdejar sozinha antes de agir; faz água correr pelo chão árido. Antes mesmo de você ouvir um fio d'água, Ele já abre nascentes subterrâneas sob suas manhãs fiéis—saindo à luz antes do primeiro broto romper a terra.",
+            "11": "Amanhã cedo, abra a Bíblia por cinco minutos sem pressa e sem exigir emoção. Leia um trecho curto devagar, pouse a palma na página aberta e faça uma oração sincera: \"Senhor, mesmo quando não sinto nada, confio que trabalhas sob a superfície.\"",
+            "12": "**Deus não está esperando seus sentimentos descongelarem; Ele já está abrindo rios silenciosos no meio do seu inverno.**"
+          }
+        },
+        "fr": {
+          "title": "Le matin où mes prières sonnaient creux",
+          "intro": "J'ai ouvert ma Bible sans rien ressentir.",
+          "verse": "Voici, je vais faire une chose nouvelle, sur le point d’arriver: Ne la connaîtrez-vous pas? Je mettrai un chemin dans le désert, Et des fleuves dans la solitude.",
+          "p": {
+            "1": "Hier matin, j'ai posé ma tasse près de ma Bible avant le jour, tandis que la rue dormait sous une brume grise. Le temps de lisser le ruban marque-page, mon café était tiède et le radiateur cliquetait dans un coin de la cuisine.",
+            "2": "J'ai lu deux chapitres des Psaumes du début à la fin, sans rien souligner et sans presque rien ressentir. Aucune chaleur n'est montée dans ma poitrine. Aucun verset ne s'est détaché pour ma semaine. En priant, mes mots sonnaient plats et secs, comme une liste lue dans un couloir vide.",
+            "3": "Depuis six semaines, ma foi ressemble à cela : discrète, ordinaire et sèche. Je retrouve toujours mon banc le dimanche, je rends grâce à midi et j'ouvre les pages presque chaque matin. Pourtant, sous cette fidélité, une petite voix demande si ce silence trahit un éloignement.",
+            "4": "Aucun frisson pendant les chants. Aucune larme neuve dans mon carnet. Simplement la même chaise, la tasse tiède et un calme lourd comme de la laine humide. Il est facile de confondre hiver intérieur et échec spirituel, comme si Dieu s'était retiré avec l'élan.",
+            "5": "J'ai fermé ma Bible, pris ma tasse vers la fenêtre et regardé le petit prunier de la cour. Ses branches se découpaient nues sur le ciel pâle : bois sombre, écorce sèche, nul bourgeon vert. À n'en croire que les yeux, l'arbre aurait renoncé.",
+            "6": "Pourtant, quiconque jardine sait que l'hiver n'est pas l'abandon ; c'est le travail caché. Sous la terre froide, les racines plongent vers des eaux invisibles et amassent la vigueur que le printemps ouvrira en une semaine. Ce qui semble aride prépare souvent la vie la plus sûre.",
+            "7": "**Un cœur sec ne veut pas dire un Dieu absent ; les émotions sont une météo, pas le socle de Sa présence.** Dieu n'a pas promis que chaque matin vibrerait d'émotion, mais de rester plus proche que ton souffle—même quand tes sens fatigués ne Le perçoivent pas.",
+            "8": "Venir prier quand ton âme semble engourdie est peut-être l'un des amours les plus droits que tu Lui offriras. Quand la douceur se retire et que tu ouvres pourtant ces pages, tu découvres que tu ne cherchais pas une ambiance : tu restes fidèle au Dieu vivant qui t'a aimée le premier.",
+            "9": "**L'hiver spirituel n'est pas la fin de ta croissance ; c'est la terre calme où Dieu prépare Sa prochaine bonté.** À un peuple las coincé dans une longue sécheresse, le prophète Ésaïe a transmis une promesse venue droit du cœur de Dieu.",
+            "10": "Une chose nouvelle. Un chemin dans le désert, et des fleuves dans la solitude. Dieu n'attend pas que le sable reverdisse seul pour agir ; Il trace Ses eaux dans la terre sèche. Avant même que tu entendes un ruissellement, Il creuse des sources sous tes matins fidèles—longtemps avant que la première pousse perce la croûte.",
+            "11": "Demain matin, ouvre ta Bible cinq minutes sans hâte et sans réclamer d'émotion. Lis un court passage lentement, pose ta paume sur la page et dis une phrase vraie : « Seigneur, même sans rien sentir, je crois que tu travailles sous la surface. »",
+            "12": "**Dieu n'attend pas que tes émotions dégèlent ; Il ouvre déjà des fleuves paisibles au cœur de ton hiver.**"
+          }
+        },
+        "de": {
+          "title": "Der Morgen der trockenen Gebete",
+          "intro": "Ich öffnete die Bibel und spürte nichts.",
+          "verse": "Denn siehe, ich will ein Neues machen; jetzt soll es aufwachsen, und ihr werdet's erfahren, daß ich Weg in der Wüste mache und Wasserströme in der Einöde,",
+          "p": {
+            "1": "Gestern Morgen stellte ich meine Tasse vor Sonnenaufgang neben die Bibel, während draußen grauer Nebel über der Straße lag. Bis ich das Lesebändchen glattstrich, war der Kaffee lauwarm, und in der Küche knackte leise die Heizung.",
+            "2": "Ich las zwei Psalmen von oben bis unten, strich keine Zeile an und spürte fast nichts. Keine plötzliche Wärme stieg auf. Kein Vers trat hervor, als wäre er für meine Woche gemacht. Beim Beten klangen meine Sätze dünn und trocken wie eine Einkaufsliste im leeren Flur.",
+            "3": "Seit sechs Wochen fühlt sich mein Glaube so an—still, schlicht und trocken. Sonntags sitze ich weiter in meiner Bank, danke vor dem Essen und schlage morgens die Seiten auf. Doch unter der treuen Gewohnheit flüstert ein Zweifel, ob diese Stille Entfernung bedeutet.",
+            "4": "Keine Gänsehaut beim Singen. Keine frischen Tränen im Notizbuch. Nur derselbe Holzstuhl, die lauwarme Tasse und eine Ruhe, schwer wie feuchte Wolle. Wie schnell verwechselt man inneren Winter mit geistlichem Versagen und glaubt, Gott sei gegangen, nur weil der Funke leiser brennt.",
+            "5": "Ich klappte die Bibel zu, trat mit der Tasse ans Fenster und sah den kleinen Pflaumenbaum im Hof. Seine Äste standen völlig kahl vor dem blassen Himmel—dunkles Holz, trockene Rinde, kein grüner Punkt. Nach dem bloßen Blick hätte der Baum längst aufgegeben.",
+            "6": "Doch jeder Gartenkenner weiß: Winter ist keine Verlassenheit, sondern verborgene Arbeit. Unter kaltem Boden tasten sich Wurzeln tiefer nach unsichtbarem Wasser und sammeln still die Kraft, die der Frühling in einer einzigen Woche entfaltet. Wo es karg aussieht, wächst oft das verlässlichste Leben.",
+            "7": "**Ein trockenes Herz bedeutet keinen abwesenden Gott; Gefühle sind nur Wetter, nicht das Fundament Seiner Nähe.** Gott versprach nie glühende Bewegung an jedem Morgen—nur, dir näher zu bleiben als dein Atem, selbst wenn müde Sinne Ihn kaum spüren.",
+            "8": "Gerade dann zu beten, wenn die Seele stumpf wirkt, gehört wohl zur reinsten Liebe, die du Ihm schenkst. Wenn die leichte Wärme weicht und du dennoch die Seiten aufschlägst, merkst du: Du jagst keiner Stimmung nach, sondern bleibst dem lebendigen Gott treu, der dir zuerst treu war.",
+            "9": "**Geistlicher Winter ist nicht das Ende deines Wachstums; er ist der ruhige Boden, in dem Gott Sein nächstes Erbarmen vorbereitet.** Zu einem müden Volk in langer Dürre sprach der Prophet Jesaja eine Zusage direkt aus Gottes Herzen.",
+            "10": "Ein Neues machen. Weg in der Wüste und Wasserströme in der Einöde. Gott wartet nicht, bis dürrer Sand allein ergrünt; Er schickt Wasser mitten durch trockenes Land. Noch ehe du ein Plätschern hörst, legt Er unter deinen schlichten Morgen verborgene Quellen an—lange bevor der erste Halm durchbricht.",
+            "11": "Schlag morgen früh deine Bibel fünf ruhige Minuten lang auf, ohne Gefühle zu erzwingen. Lies langsam einen kurzen Abschnitt, leg deine Hand auf die offene Seite und bete schlicht: „Herr, auch wenn ich nichts spüre, vertraue ich, dass Du unter der Oberfläche wirkst.“",
+            "12": "**Gott wartet nicht darauf, dass deine Gefühle auftauen; Er gräbt schon jetzt stille Wasserströme mitten durch deinen Winter.**"
+          }
+        }
+      }
+    }
+  ]
+}

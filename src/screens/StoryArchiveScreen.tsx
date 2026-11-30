@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, FlatList, Image } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useIsFocused } from '@react-navigation/native';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROSE, TXT, TXTSUB, BG, P, CARD_RADIUS, FONTS, GREEN_DONE, INK_06 } from '../constants/theme';
@@ -7,6 +9,7 @@ import { storyPhotoUrl, storyText, type StoryIndexPiece } from '../constants/sto
 import { useStories } from '../state/StoriesContext';
 import { usePlanCompletion } from '../state/PlanCompletionContext';
 import { useUILanguage } from '../state/UILanguageContext';
+import { useReaderTheme } from '../state/ReaderThemeContext';
 import { useT } from '../i18n/useT';
 import type { RootStackScreenProps } from '../navigation/types';
 
@@ -23,34 +26,48 @@ function Thumb({ file }: { file: string }) {
 
 export default function StoryArchiveScreen({ navigation }: RootStackScreenProps<'StoryArchive'>) {
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const t = useT();
   const { lang } = useUILanguage();
-  const { unlocked, isRead } = useStories();
+  const { palette: readerTheme } = useReaderTheme();
+  const { unlocked, isRead, position, refreshNow } = useStories();
   const { hydrated } = usePlanCompletion();
+
+  // If the reader is caught up to the end of the cached catalogue, check the
+  // CDN immediately so newly published batches appear without waiting a day.
+  useEffect(() => {
+    if (position.exhausted) refreshNow();
+  }, [position.exhausted, refreshNow]);
 
   const row = ({ item }: { item: StoryIndexPiece }) => {
     const read = hydrated && isRead(item.id);
     return (
-      <TouchableOpacity onPress={() => navigation.navigate('Story', { id: item.id, src: 'archive' })} style={styles.row} activeOpacity={0.75} accessibilityRole="button">
+      <TouchableOpacity
+        onPress={() => navigation.navigate('Story', { id: item.id, src: 'archive' })}
+        style={[styles.row, { backgroundColor: readerTheme.surface, borderWidth: 1, borderColor: readerTheme.border }]}
+        activeOpacity={0.75}
+        accessibilityRole="button"
+      >
         <Thumb file={item.photo} />
         <View style={styles.rowText}>
-          <Text style={styles.rowTitle} numberOfLines={2} maxFontSizeMultiplier={1.3}>{storyText(item.title, lang)}</Text>
-          <Text style={styles.rowMeta} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+          <Text style={[styles.rowTitle, { color: readerTheme.txt }]} numberOfLines={2} maxFontSizeMultiplier={1.3}>{storyText(item.title, lang)}</Text>
+          <Text style={[styles.rowMeta, { color: readerTheme.sub }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
             {t('story.n', { n: item.n })} · {t('story.minRead', { n: item.minutes[lang] ?? item.minutes.en ?? 3 })}
           </Text>
         </View>
-        {read ? <Feather name="check-circle" size={20} color={GREEN_DONE} /> : <Feather name="chevron-right" size={20} color={TXTSUB} />}
+        {read ? <Feather name="check-circle" size={20} color={GREEN_DONE} /> : <Feather name="chevron-right" size={20} color={readerTheme.sub} />}
       </TouchableOpacity>
     );
   };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + 8 }]}>
+    <View style={[styles.root, { paddingTop: insets.top + 8, backgroundColor: readerTheme.bg }]}>
+      {isFocused && <StatusBar style={readerTheme.isDark ? 'light' : 'dark'} />}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')}>
-          <Feather name="chevron-left" size={26} color={TXT} />
+          <Feather name="chevron-left" size={26} color={readerTheme.txt} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} maxFontSizeMultiplier={1.3}>{t('story.archive.title')}</Text>
+        <Text style={[styles.headerTitle, { color: readerTheme.txt }]} maxFontSizeMultiplier={1.3}>{t('story.archive.title')}</Text>
         <View style={styles.headerBtn} />
       </View>
       <FlatList

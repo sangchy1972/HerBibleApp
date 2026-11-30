@@ -62,7 +62,10 @@ export interface MemoryMilestone {
 }
 
 const CJK_CHAR_RE = /[\u4e00-\u9fff\u3400-\u4dbf]/;
-const LATIN_WORD_RE = /[\p{L}\p{N}’'-]+/u;
+// Only words starting and ending with a letter/digit (so standalone dashes
+// `--` or closing single quotes `’` are kept as punctuation, never words).
+const LATIN_WORD_RE = /^[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*$/u;
+const LATIN_TOKEN_SPLIT_RE = /([\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*|[^\p{L}\p{N}]+)/gu;
 const STOP_WORDS = new Set([
   'the', 'and', 'for', 'that', 'with', 'unto', 'into', 'from', 'they', 'them',
   'this', 'have', 'been', 'will', 'your', 'their', 'upon', 'also', 'shall',
@@ -74,8 +77,24 @@ const STOP_WORDS = new Set([
   'les', 'des', 'que', 'qui', 'pour', 'dans', 'avec', 'une', 'sur', 'pas', 'est',
 ]);
 
-const FALLBACK_LATIN_DISTRACTORS = ['grace', 'peace', 'light', 'heart', 'truth', 'mercy', 'faith', 'hope'];
-const FALLBACK_CJK_DISTRACTORS = ['恩典', '平安', '盼望', '慈爱', '信实', '力量', '喜乐', '道路'];
+const FALLBACK_DISTRACTORS_BY_LANG: Record<string, readonly string[]> = {
+  en: ['grace', 'peace', 'light', 'heart', 'truth', 'mercy', 'faith', 'hope'],
+  'zh-Hans': ['恩典', '平安', '盼望', '慈爱', '信实', '力量', '喜乐', '道路'],
+  'zh-Hant': ['恩典', '平安', '盼望', '慈愛', '信實', '力量', '喜樂', '道路'],
+  es: ['gracia', 'paz', 'luz', 'corazón', 'verdad', 'misericordia', 'fe', 'esperanza'],
+  pt: ['graça', 'paz', 'luz', 'coração', 'verdade', 'misericórdia', 'fé', 'esperança'],
+  fr: ['grâce', 'paix', 'lumière', 'cœur', 'vérité', 'bonté', 'foi', 'espérance'],
+  de: ['Gnade', 'Frieden', 'Licht', 'Herz', 'Wahrheit', 'Güte', 'Glaube', 'Hoffnung'],
+};
+
+function fallbackDistractorsFor(text: string, lang?: string): readonly string[] {
+  if (lang && FALLBACK_DISTRACTORS_BY_LANG[lang]) {
+    return FALLBACK_DISTRACTORS_BY_LANG[lang];
+  }
+  return isCjkText(text)
+    ? FALLBACK_DISTRACTORS_BY_LANG['zh-Hans']
+    : FALLBACK_DISTRACTORS_BY_LANG.en;
+}
 
 export function isCjkText(text: string): boolean {
   let cjk = 0;
@@ -152,8 +171,7 @@ export function tokenizeVerse(text: string): MemoryToken[] {
   }
 
   // Space-delimited / Latin scripts.
-  const re = /([\p{L}\p{N}’'-]+|[^\p{L}\p{N}’'-]+)/gu;
-  for (const m of clean.matchAll(re)) {
+  for (const m of clean.matchAll(LATIN_TOKEN_SPLIT_RE)) {
     const seg = m[0];
     const isWord = LATIN_WORD_RE.test(seg);
     tokens.push({ index: idx++, text: seg, isWord });
@@ -169,6 +187,7 @@ export function buildClozeStep(
   text: string,
   seed: string,
   extraDistractors: readonly string[] = [],
+  lang?: string,
 ): ClozeStepData {
   const tokens = tokenizeVerse(text);
   const cjk = isCjkText(text);
@@ -234,7 +253,7 @@ export function buildClozeStep(
   }
   const fallbackPool = extraDistractors.length > 0
     ? extraDistractors
-    : (cjk ? FALLBACK_CJK_DISTRACTORS : FALLBACK_LATIN_DISTRACTORS);
+    : fallbackDistractorsFor(text, lang);
   for (const fb of deterministicShuffle(fallbackPool, `${seed}:fb`)) {
     if (distractorCandidates.length >= 3) break;
     const low = fb.toLowerCase();
@@ -278,8 +297,9 @@ export function buildOverlayMemoryCard(
   text: string,
   ref: string,
   seed: string,
+  lang?: string,
 ): { question: string; options: string[] } | null {
-  const cloze = buildClozeStep(text, seed);
+  const cloze = buildClozeStep(text, seed, [], lang);
   if (cloze.answers.length === 0) return null;
   const answer = cloze.answers[0];
   const rendered = cloze.tokens
@@ -296,7 +316,7 @@ export function buildOverlayMemoryCard(
     seen.add(low);
     opts.push(c.label);
   }
-  const fb = isCjkText(text) ? FALLBACK_CJK_DISTRACTORS : FALLBACK_LATIN_DISTRACTORS;
+  const fb = fallbackDistractorsFor(text, lang);
   for (const w of fb) {
     if (opts.length >= 4) break;
     const low = w.toLowerCase();

@@ -25,11 +25,13 @@ export function subscribeInteractiveSlotMode(fn: () => void): () => void {
 }
 
 export async function hydrateInteractiveSlotMode(): Promise<InteractiveSlotMode> {
-  if (hydrated) return mode;
+  // Always re-read storage so cloud restore / account switch remounts pick up
+  // the restored preference without waiting for a full process restart.
   try {
     const v = await AsyncStorage.getItem(INTERACTIVE_SLOT_KEY);
     if (v === 'quiz' || v === 'memory') mode = v;
-  } catch { /* default 'memory' stands */ }
+    else mode = 'memory';
+  } catch { /* keep current value */ }
   hydrated = true;
   emit();
   return mode;

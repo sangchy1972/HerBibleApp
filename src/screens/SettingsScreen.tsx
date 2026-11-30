@@ -8,7 +8,7 @@ import Glass from '../components/shared/Glass';
 import LanguageBibleSheet from '../components/LanguageBibleSheet';
 import OverlayCardsSheet from '../components/OverlayCardsSheet';
 import { ROSE, TXT, TXTSUB, P, FONTS, INK_06, INK_10, BTN_RADIUS } from '../constants/theme';
-import { QUICK_READER_THEMES } from '../constants/readerThemes';
+import { QUICK_READER_THEMES, READER_THEMES } from '../constants/readerThemes';
 import { useReaderTheme } from '../state/ReaderThemeContext';
 import { useT } from '../i18n/useT';
 import { useTranslation } from '../state/TranslationsContext';
@@ -31,7 +31,7 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
   const insets = useSafeAreaInsets();
   const t = useT();
   const { current: currentTranslation } = useTranslation();
-  const { themeId, setThemeId, redLetter, setRedLetter, palette } = useReaderTheme();
+  const { themeId, setThemeId, redLetter, setRedLetter } = useReaderTheme();
 
   const [showLangSheet, setShowLangSheet] = useState(false);
   const [showOverlaySheet, setShowOverlaySheet] = useState(false);
@@ -130,7 +130,7 @@ export default function SettingsScreen({ navigation }: RootStackScreenProps<'Set
 
           <View style={[styles.row, overlayCardsSupported() && styles.rowBorder]}>
             <View style={styles.rowIcon}>
-              <Text style={[styles.redLetterGlyph, { color: palette.redLetter }]}>A</Text>
+              <Text style={[styles.redLetterGlyph, { color: READER_THEMES.default.redLetter }]}>A</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.rowLabel}>{t('bibleReader.redLetter.title')}</Text>

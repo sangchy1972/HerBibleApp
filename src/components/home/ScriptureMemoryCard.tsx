@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import {
-  ROSE, ROSE_WASH, TXT, TXTSUB, BG, CARD_RADIUS, BTN_RADIUS, FONTS, P, INK_06, GREEN_DONE, GREEN_WASH,
+  ROSE, ROSE_WASH, TXT, TXTSUB, BG, CARD_RADIUS, BTN_RADIUS, FONTS, P, INK_06, GREEN_WASH, VERDICT_GREEN,
 } from '../../constants/theme';
 import { useScriptureMemory } from '../../state/ScriptureMemoryContext';
 import { useT } from '../../i18n/useT';
@@ -32,7 +32,7 @@ export default function ScriptureMemoryCard({
           </View>
           {doneToday ? (
             <View style={styles.donePill}>
-              <Feather name="check" size={13} color={GREEN_DONE} />
+              <Feather name="check" size={13} color={VERDICT_GREEN} />
               <Text style={styles.donePillText}>{t('memory.home.doneToday')}</Text>
             </View>
           ) : (
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: GREEN_WASH,
   },
-  donePillText: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700', color: GREEN_DONE },
+  donePillText: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700', color: VERDICT_GREEN },
   quoteBox: {
     backgroundColor: BG,
     borderRadius: BTN_RADIUS,

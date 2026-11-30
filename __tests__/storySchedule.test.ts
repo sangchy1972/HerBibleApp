@@ -1,4 +1,4 @@
-import { daysBetweenYmd, isYmd, storyPosition, storyCaption } from '../src/services/storySchedule';
+import { daysBetweenYmd, isYmd, storyPosition, storyCaption, pickCurrentStory } from '../src/services/storySchedule';
 import { STORY_CADENCE_DAYS, storySlug, isStorySlug, storyIdFromSlug, storyText } from '../src/constants/stories';
 
 // "Her Story" cadence (owner 2026-09-19): one story every three days from the
@@ -59,6 +59,16 @@ describe('storyPosition', () => {
     expect(before.current).toBe(3);
     expect(after.current).toBe(11);
     expect(after.unlocked).toBe(11);
+  });
+  it('pickCurrentStory serves earliest unread unlocked story so returning readers never skip new batches', () => {
+    const pieces = Array.from({ length: 23 }, (_, i) => ({ id: `story-${i + 1}`, n: i + 1 }));
+    const read = new Set(['story-1', 'story-2', 'story-3', 'story-4', 'story-5', 'story-6']);
+    expect(pickCurrentStory(pieces, id => read.has(id))?.id).toBe('story-7');
+
+    // Once all 23 unlocked pieces are read, hold the newest unlocked one.
+    const allRead = new Set(pieces.map(p => p.id));
+    expect(pickCurrentStory(pieces, id => allRead.has(id))?.id).toBe('story-23');
+    expect(pickCurrentStory([], () => false)).toBeNull();
   });
 });
 

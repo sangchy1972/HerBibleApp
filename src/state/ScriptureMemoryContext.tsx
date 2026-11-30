@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setItemCritical } from '../services/storageBudget';
 import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
@@ -6,6 +6,7 @@ import {
   EMPTY_MEMORY_PROGRESS,
   computeMemoryStreak,
   evaluateMemoryMilestones,
+  mergeMemoryProgress,
   normalizeRefKey,
   recordMemoryCompletion,
   type MemoryMilestone,
@@ -51,12 +52,33 @@ export function ScriptureMemoryProvider({ children }: { children: React.ReactNod
   const [progress, setProgress] = useState<MemoryProgressV1>(EMPTY_MEMORY_PROGRESS);
   const [ready, setReady] = useState(false);
   const todayYmd = useCurrentDayYmd();
+  const progressRef = useRef<MemoryProgressV1>(EMPTY_MEMORY_PROGRESS);
+  const hydratedRef = useRef(false);
+  const dirtyBeforeHydrateRef = useRef(false);
 
   useEffect(() => {
     let alive = true;
     AsyncStorage.getItem(SCRIPTURE_MEMORY_KEY)
-      .then(raw => { if (alive) setProgress(parseStored(raw)); })
-      .catch(() => {})
+      .then(raw => {
+        if (!alive) return;
+        const stored = parseStored(raw);
+        const merged = mergeMemoryProgress(progressRef.current, stored);
+        progressRef.current = merged;
+        hydratedRef.current = true;
+        setProgress(merged);
+        if (dirtyBeforeHydrateRef.current) {
+          dirtyBeforeHydrateRef.current = false;
+          setItemCritical(SCRIPTURE_MEMORY_KEY, JSON.stringify(merged)).catch(() => {});
+        }
+      })
+      .catch(() => {
+        if (!alive) return;
+        hydratedRef.current = true;
+        if (dirtyBeforeHydrateRef.current) {
+          dirtyBeforeHydrateRef.current = false;
+          setItemCritical(SCRIPTURE_MEMORY_KEY, JSON.stringify(progressRef.current)).catch(() => {});
+        }
+      })
       .finally(() => { if (alive) setReady(true); });
     return () => { alive = false; };
   }, []);
@@ -64,12 +86,14 @@ export function ScriptureMemoryProvider({ children }: { children: React.ReactNod
   const recordCompletion = useCallback((ref: string, text: string): MemoryProgressV1 => {
     const now = new Date();
     const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    let updated = EMPTY_MEMORY_PROGRESS;
-    setProgress(prev => {
-      updated = recordMemoryCompletion(prev, { ref, text, todayYmd: ymd });
+    const updated = recordMemoryCompletion(progressRef.current, { ref, text, todayYmd: ymd });
+    progressRef.current = updated;
+    setProgress(updated);
+    if (hydratedRef.current) {
       setItemCritical(SCRIPTURE_MEMORY_KEY, JSON.stringify(updated)).catch(() => {});
-      return updated;
-    });
+    } else {
+      dirtyBeforeHydrateRef.current = true;
+    }
     logEvent('scripture_memory_complete', { ref: ref.slice(0, 48) });
     return updated;
   }, []);

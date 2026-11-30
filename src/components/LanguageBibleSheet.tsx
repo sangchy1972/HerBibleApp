@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   },
   langSectionTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: TXT,
     fontFamily: FONTS.loraBold,
   },
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   },
   bibleSubHeader: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: TXT,
     fontFamily: FONTS.loraBold,
     marginTop: 6,

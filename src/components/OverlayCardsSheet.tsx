@@ -97,7 +97,12 @@ export default function OverlayCardsSheet({ onClose }: { onClose: () => void }) 
                     onPress={() => setInteractiveSlotMode(opt.id)}
                     style={[styles.modePill, active && styles.modePillActive]}
                   >
-                    <Text style={[styles.modePillText, active && styles.modePillTextActive]} numberOfLines={1}>
+                    <Text
+                      style={[styles.modePillText, active && styles.modePillTextActive]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.9}
+                    >
                       {opt.label}
                     </Text>
                   </TouchableOpacity>

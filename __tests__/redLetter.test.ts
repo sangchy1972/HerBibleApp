@@ -80,6 +80,37 @@ describe('Words of Jesus in Red (v1.8.0 A1.2)', () => {
     expect(narrative).toEqual([{ text: 'In the beginning was the Word.', red: false }]);
   });
 
+  it('handles CJK nested 『...』 quotes, multi-speaker dialogue, and German unclosed quotes', () => {
+    // Matt 5:21 in CUV: continuation verse with inner OT quote 『...』 (must keep ALL of Jesus's words red)
+    const cuvNested = splitRedLetterSegments(
+      'matthew', 5, 21,
+      '你们听见有吩咐古人的话，说：『不可杀人』；又说：『凡杀人的难免受审判。』',
+    );
+    expect(cuvNested).toEqual([
+      { text: '你们听见有吩咐古人的话，说：『不可杀人』；又说：『凡杀人的难免受审判。』', red: true },
+    ]);
+
+    // Dialogue verse: another speaker asks a closed question, then Jesus opens a multi-verse reply
+    const dialogue = splitRedLetterSegments(
+      'matthew', 19, 18,
+      '“Which ones?” the man asked. Jesus answered, “Do not murder, do not commit adultery',
+    );
+    expect(dialogue).toEqual([
+      { text: '“Which ones?” the man asked. Jesus answered, ', red: false },
+      { text: '“Do not murder, do not commit adultery', red: true },
+    ]);
+
+    // German closing quote `“` followed by narrative
+    const deClosing = splitRedLetterSegments(
+      'matthew', 8, 13,
+      'dir geschehe, wie du geglaubt hast.“ Und sein Knecht ward gesund.',
+    );
+    expect(deClosing).toEqual([
+      { text: 'dir geschehe, wie du geglaubt hast.“', red: true },
+      { text: ' Und sein Knecht ward gesund.', red: false },
+    ]);
+  });
+
   it('meets WCAG AA >= 4.5:1 contrast for redLetter ink on both bg and surface across all 6 reader themes', () => {
     for (const id of Object.keys(READER_THEMES) as ReaderThemeId[]) {
       const p = READER_THEMES[id];

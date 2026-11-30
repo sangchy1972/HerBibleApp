@@ -59,3 +59,20 @@ export function storyCaption(pos: StoryPosition): StoryCaption {
   if (!pos.nextExists) return { kind: 'moreSoon' };
   return pos.daysLeft <= 1 ? { kind: 'tomorrow' } : { kind: 'days', n: pos.daysLeft };
 }
+
+/**
+ * Choose which unlocked story belongs on the Home card:
+ * - If any unlocked story is unread, return the EARLIEST unread one so a
+ *   returning reader catches up through every newly published batch in order
+ *   instead of skipping #7–#22 straight to #23.
+ * - Once every unlocked story is read, keep the newest unlocked story up in
+ *   its folded "completed" state.
+ */
+export function pickCurrentStory<T extends { id: string }>(
+  unlockedAsc: readonly T[],
+  isRead: (id: string) => boolean,
+): T | null {
+  if (unlockedAsc.length === 0) return null;
+  const firstUnread = unlockedAsc.find(p => !isRead(p.id));
+  return firstUnread ?? unlockedAsc[unlockedAsc.length - 1];
+}

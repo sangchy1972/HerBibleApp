@@ -5,6 +5,8 @@ import {
   type NativeSyntheticEvent, type NativeScrollEvent, type LayoutChangeEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { useIsFocused } from '@react-navigation/native';
 import Feather from '@expo/vector-icons/Feather';
 import LottieView from 'lottie-react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -64,6 +66,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
   tallyRender('GospelPsalmReader');
   const { slot } = route.params;
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const t = useT();
   const { total, round, markDone, morning: mView, evening: eView, planComplete } = useGospelsPsalms();
   const prayerBg = usePrayerBackgrounds();
@@ -252,6 +255,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
 
   return (
     <View style={[styles.root, { backgroundColor: readerTheme.bg }]}>
+      {isFocused && <StatusBar style={readerTheme.isDark ? 'light' : 'dark'} />}
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 6, backgroundColor: readerTheme.bg }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={12} style={styles.headerBtn}>

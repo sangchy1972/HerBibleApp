@@ -1,0 +1,435 @@
+{
+  "schema": "devotional-weekly-v2-bold",
+  "batch": "w08",
+  "pieces": [
+    {
+      "id": "w08-01-envy",
+      "theme": "quiet jealousy / gratitude for your own portion",
+      "photo": "loading-20.jpg",
+      "verse_ref": "Psalms 16:6",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Drip in the Kitchen Sink",
+          "intro": "Her sunlit terrace met my wet shoes.",
+          "verse": "The lines are fallen unto me in pleasant places; yea, I have a goodly heritage.",
+          "p": {
+            "1": "Tuesday evening caught me between the bus stop and my door in a cold drizzle that soaked straight through my left boot. By the time I kicked my shoes onto the mat, the kitchen faucet was keeping steady time—drip, pause, drip—into a chipped mug.",
+            "2": "Waiting for the kettle, I opened my phone with cold fingers. At the top sat a former coworker's vacation photo: pale linen dress, citrus trees, sunlight spilling across a terrace above blue water. Two scrolls down, a college friend announced a senior promotion beside a bright armful of peonies.",
+            "3": "My thumb tapped the heart on both posts before my mind caught up. Half of me was genuinely glad for them. Yet right under my ribs sat a sharp, embarrassing pinch of jealousy I would never confess aloud over coffee or in a prayer circle.",
+            "4": "We think mature women of faith should have outgrown envy years ago, so we bury it beneath polite comments. Then we slam the pantry door too hard and suddenly resent our whole kitchen—the noisy radiator, the slow leak, the plain noodles on the stove.",
+            "5": "Envy is an oddly cruel thief. It never hands you anyone else's sunlit terrace or new title; it simply walks through your own house switching off every lamp until nothing you already hold looks worth touching.",
+            "6": "That night, instead of forcing fake gratitude, I placed my phone face-down beside the toaster and told God the plain truth: Lord, I am jealous tonight, and I hate how small it makes me feel. No thunder rolled, yet naming that knot aloud loosened half its sting.",
+            "7": "**Envy loses its venom the moment you bring it honestly into prayer instead of nursing it in the dark.** God is never startled by a tired heart; He would far rather meet our real jealousy than a polished prayer pretending we never feel it.",
+            "8": "As the kettle clicked off and steam misted the window, I let my eyes settle on the room around me. There stood the scuffed table where my sister laughed through tears on Sunday, a handmade mug from a friend, warm socks on the vent, and a solid roof holding back the rain.",
+            "9": "**Gratitude does not ask you to pretend your faucet isn't dripping; it opens your eyes to the real goodness already set inside your own boundary lines.** David watched others hold flashier kingdoms, yet when he looked at what God had measured for him, he sang with quiet wonder.",
+            "10": "Notice how grounded that picture is—measuring lines laid across real land. Your life is not leftover scraps after everyone else picked the bright lots. What God has measured into your hands—your people, hard-won steadiness, daily bread, and His faithful nearness—is already a pleasant place, even with wet shoes.",
+            "11": "Tonight, leave your phone in another room for ten minutes and walk slowly through your home. Touch three ordinary things that quietly carry your week—a warm blanket, a favorite cup, a photo on the fridge—and thank God aloud for the portion He placed in your hands.",
+            "12": "**You do not need someone else's pasture to discover that the ground beneath your own feet is already rich with grace.**"
+          }
+        },
+        "zh-CN": {
+          "title": "厨房里滴水的那晚",
+          "intro": "她晒出阳光海岸时，我的鞋还湿着。",
+          "verse": "用绳量给我的地界，坐落在佳美之处；我的产业实在美好。",
+          "p": {
+            "1": "周二傍晚下班，冷雨顺着旧短靴开胶的边沿渗进来，袜尖凉透了。我把淋湿的菜袋放上台面，厨房水龙头正不紧不慢地滴水，一滴一顿，敲在旧瓷杯里。",
+            "2": "等水烧开时，我滑开手机。最上面是前同事的海边假期：亚麻长裙、柠檬树，阳光铺满露台。往下两格，大学同学晒出升职喜讯，怀里抱着一大束芍药，笑得轻松自在。",
+            "3": "大拇指飞快给两条动态点了赞。心里有一半真心替她们高兴，可肋骨底下却拧起一股尖锐又难堪的酸意——那是我在小组祷告里绝不肯开口承认的嫉妒。",
+            "4": "我们总觉得成熟的信徒早该跨过嫉妒，只好拿体面的祝福盖住它。转过身却重重合上柜门，忽然看满屋子都不顺眼：漏水的龙头、旧瓷砖，还有锅里清淡的面条。",
+            "5": "嫉妒是个残忍的小偷。它从不把别人的海景露台或新头衔送给你，只会在你屋里一盏盏关灯，好让你觉得自己手里的一切都不值一提。",
+            "6": "那晚我没硬逼自己感恩，而是把手机反扣在桌边，直接向神说了句实话：主啊，我今晚在嫉妒，我很讨厌这副狭小的样子。刚把心里的结说破，那股刺痛就松了一半。",
+            "7": "**嫉妒最怕被诚实地带到祷告的光里；你一旦不再暗暗喂养它，它的毒刺就先软了下来。** 神不怕一颗疲惫的心，比起装出来的大度，他更愿意接住真实的软弱。",
+            "8": "水壶跳闸，热气模糊了窗玻璃，我这才看清自己站着的房间。靠墙是周日妹妹陪我哭笑两小时的木桌，架上是好友寄来的手作杯，暖气上烘着干袜子，屋檐稳稳挡住了冷雨。",
+            "9": "**感恩不是假装水龙头没漏水，而是睁开眼，看见神早已放在你地界里的真实美好。** 大卫也见过别人耀眼的疆土，可低头细看神量给自己的那一小块地，仍生出笃定的赞叹。",
+            "10": "用绳尺丈量出来的土地，多么踏实。你的人生不是别人挑剩的边角料。神亲手量给你的亲友、磨出来的定力、每天温热的饭食，以及他不离不弃的同在，早已是佳美之处。",
+            "11": "今晚把手机留在隔壁十分钟，在屋里慢慢走一圈。摸一摸三件托住你日常的小物——暖毯、顺手的杯子或冰箱上的相片——开口感谢神放在你手里的这一份。",
+            "12": "**你不需要站在别人的牧场上，才能发现自己脚下的土地早已长满恩典。**"
+          }
+        },
+        "zh-TW": {
+          "title": "廚房裡滴水的那晚",
+          "intro": "她曬出陽光海岸時，我的鞋還濕著。",
+          "verse": "用繩量給我的地界，坐落在佳美之處；我的產業實在美好。",
+          "p": {
+            "1": "週二傍晚下班，冷雨順著舊短靴微開的縫滲進來，襪尖涼透了。我把淋濕的紙袋放上流理臺，廚房水龍頭正不疾不徐地滴水，一滴一頓，敲在舊瓷杯裡。",
+            "2": "等熱水煮沸時，我滑開手機。最上面是前同事的海邊假期：亞麻洋裝、檸檬樹，陽光鋪滿露臺。往下兩格，大學朋友分享升職喜訊，懷裡抱著一大束芍藥，笑得輕鬆自在。",
+            "3": "大拇指飛快替兩則貼文按了愛心。心裡有一半真心替她們高興，可肋骨底下卻揪起一股尖銳又難堪的酸意——那是我在小組禱告裡絕不肯說出口的嫉妒。",
+            "4": "我們總以為成熟的信徒早該跨過嫉妒，只好拿得體的恭喜蓋住它。轉過身卻重重關上櫃門，忽然看滿屋子都不順眼：漏水的龍頭、舊磁磚，還有鍋裡清淡的麵條。",
+            "5": "嫉妒是個殘忍的小偷。它從不把別人的海景露臺或新頭銜送給妳，只會在妳屋裡一盞盞關燈，好讓妳覺得自己手裡的一切都黯淡無光。",
+            "6": "那晚我沒硬逼自己感恩，而是把手機反扣在桌邊，直接向神說了句實話：主啊，我今晚在嫉妒，我很討厭這副狹小的樣子。剛把心裡的結說破，那股刺痛就鬆了一半。",
+            "7": "**嫉妒最怕被誠實地帶進禱告的光裡；妳一旦不再暗暗餵養它，它的毒刺就先軟了下來。** 神不怕一顆疲憊的心，比起裝出來的大度，祂更願意接住真實的軟弱。",
+            "8": "熱水壺跳停，蒸氣模糊了窗玻璃，我這才看清自己站著的房間。靠牆是週日妹妹陪我哭笑兩小時的木桌，架上是好友寄來的手作杯，椅背掛著乾襪子，屋簷穩穩擋住了冷雨。",
+            "9": "**感恩不是要妳假裝水龍頭沒漏水，而是睜開眼，看見神早已放在妳地界裡的真實美好。** 大衛也見過別人耀眼的疆土，可低頭細看神量給自己的那一小塊地，仍湧出篤定的讚嘆。",
+            "10": "用繩尺丈量出來的地界，多麼踏實。妳的人生不是別人挑剩的邊角料。神親手量給妳的親友、磨出來的定力、每天溫熱的飯食，以及祂不離不棄的同在，早已是佳美之處。",
+            "11": "今晚把手機留在隔壁十分鐘，在屋裡慢慢走一圈。摸一摸三件托住妳日常的小物——暖毯、順手的杯子或冰箱門上的相片——開口感謝神放在妳手裡的這一份。",
+            "12": "**妳不需要站在別人的草場上，才能發現自己腳下的土地早已長滿恩典。**"
+          }
+        },
+        "es": {
+          "title": "El goteo en el fregadero",
+          "intro": "Su terraza al sol y mis zapatos mojados.",
+          "verse": "Las cuerdas me cayeron en lugares deleitosos, y es hermosa la heredad que me ha tocado.",
+          "p": {
+            "1": "La lluvia fría del martes me alcanzó entre el autobús y el portal, calando mi bota izquierda. Al dejar los zapatos en la entrada, el grifo de la cocina seguía marcando su ritmo terco—gota, pausa, gota—sobre una taza desportillada.",
+            "2": "Esperando que hirviera el agua, abrí el teléfono con dedos helados. Arriba apareció una excompañera de vacaciones: vestido de lino, limoneros y sol sobre una terraza frente al mar. Dos gestos abajo, una amiga anunciaba un ascenso junto a un ramo de peonías.",
+            "3": "Mi pulgar tocó el corazón en ambas fotos antes de pensarlo. La mitad de mí se alegraba de verdad. Pero bajo las costillas nació un pellizco afilado y vergonzoso de envidia que jamás confesaría en voz alta ni tomando café ni en oración.",
+            "4": "Creemos que una mujer madura en la fe debería haber superado los celos, así que los tapamos con comentarios amables. Luego cerramos la alacena de golpe y de pronto detestamos toda la cocina: el radiador ruidoso, el goteo y la pasta sencilla al fuego.",
+            "5": "La envidia es una ladrona cruel. Nunca te entrega la terraza soleada ni el cargo ajeno; simplemente recorre tu propia casa apagando cada lámpara hasta que nada de lo que ya posees parece valioso.",
+            "6": "Aquella noche, en vez de fabricar gratitud a la fuerza, dejé el teléfono boca abajo y le dije a Dios la verdad desnuda: Señor, esta noche tengo envidia y detesto lo pequeña que me siento. Al nombrar ese nudo en voz alta, perdió la mitad de su veneno.",
+            "7": "**La envidia pierde su aguijón cuando la llevas con verdad a la oración en lugar de alimentarla en la sombra.** Dios no se asusta de un corazón cansado; prefiere nuestros celos reales antes que una plegaria pulida que finge no sentirlos.",
+            "8": "Al saltar el hervidor y empañarse el cristal, miré de verdad la habitación donde estaba. Allí tenía la mesa marcada donde mi hermana rió entre lágrimas el domingo, una taza artesanal de una amiga, calcetines secos y un techo firme frente al aguacero.",
+            "9": "**La gratitud no te pide fingir que el grifo no gotea; te abre los ojos al bien real ya trazado dentro de tus propios límites.** David vio reinos más vistosos, pero al mirar la parte que Dios midió para él, cantó con sereno asombro.",
+            "10": "Fíjate en esa imagen tan concreta: cuerdas tendidas sobre tierra real. Tu vida no son sobras después de que otros eligieran lo mejor. Lo que Dios ha medido para ti—tus afectos, la firmeza ganada, el pan diario y Su cercanía fiel—ya es un lugar deleitoso, incluso con zapatos mojados.",
+            "11": "Esta noche deja el teléfono en otra habitación diez minutos y recorre despacio tu casa. Toca tres cosas cotidianas que sostienen tu semana—una manta tibia, tu taza favorita, una foto en la nevera—y agradece a Dios en voz alta tu porción.",
+            "12": "**No necesitas el prado de nadie más para descubrir que el suelo bajo tus propios pies ya rebosa de gracia.**"
+          }
+        },
+        "pt": {
+          "title": "A torneira pingando à noite",
+          "intro": "O sol dela diante dos meus sapatos.",
+          "verse": "As sortes me caíram em lugares deliciosos; sim, coube-me uma formosa herança.",
+          "p": {
+            "1": "Na terça à noite, uma chuva fria me pegou entre o ônibus e o portão, molhando minha bota esquerda. Ao tirar os sapatos na entrada, a torneira da cozinha continuava marcando seu compasso teimoso—pinga, pausa, pinga—dentro de uma caneca lascada.",
+            "2": "Esperando a chaleira ferver, abri o celular com dedos gelados. No topo surgiu a viagem de uma ex-colega: vestido de linho, limoeiros e sol sobre uma varanda diante do mar. Logo abaixo, uma amiga celebrava uma promoção ao lado de um buquê de peônias.",
+            "3": "Meu polegar curtiu as duas fotos antes de eu pensar. Metade de mim se alegrou de verdade. Mas debaixo das costelas nasceu uma pontada fina e constrangedora de inveja que eu jamais admitiria em voz alta num café ou grupo de oração.",
+            "4": "Achamos que mulheres maduras na fé já deveriam ter superado o ciúme, então o escondemos sob parabéns educados. Depois batemos a porta do armário e de repente detestamos toda a cozinha: o piso gasto, o pingo da pia, o macarrão simples no fogão.",
+            "5": "A inveja é uma ladra cruel. Ela nunca entrega a você a varanda ensolarada nem o cargo de outra pessoa; apenas caminha pela sua casa apagando cada luz até nada do que você já tem parecer precioso.",
+            "6": "Naquela noite, em vez de forçar gratidão, deixei o celular virado para baixo e disse a Deus a frase crua: Senhor, hoje estou com inveja e detesto me sentir tão pequena. Assim que dei nome verdadeiro àquele nó, metade da amargura cedeu.",
+            "7": "**A inveja perde o veneno quando você a traz com honestidade à oração, em vez de alimentá-la no escuro.** Deus não se espanta com um coração cansado; Ele prefere nossa inveja real a uma prece ensaiada fingindo que nunca sentimos isso.",
+            "8": "Quando a chaleira desligou e o vapor embaçou o vidro, olhei de verdade para o cômodo onde estava. Ali estava a mesa riscada onde minha irmã riu entre lágrimas no domingo, a caneca feita à mão de uma amiga, meias secas e um teto firme contra a chuva.",
+            "9": "**A gratidão não pede que você finja que a torneira não pinga; ela abre seus olhos para o bem verdadeiro já posto dentro das suas próprias divisas.** Davi viu outros reinos mais vistosos, mas ao olhar o que Deus mediu para ele, cantou com paz.",
+            "10": "Repare como essa imagem é concreta: limites traçados sobre um terreno real. Sua vida não são sobras depois que outros escolheram os melhores lotes. O que Deus separou para você—seus vínculos, a firmeza ganha nos dias duros, o pão diário e Sua presença fiel—já é um lugar delicioso, mesmo de sapatos molhados.",
+            "11": "Hoje à noite, deixe o celular em outro cômodo por dez minutos e caminhe devagar pela sua casa. Toque em três objetos simples que sustentam sua semana—uma manta macia, sua caneca favorita, uma foto na geladeira—e agradeça a Deus em voz alta pela sua porção.",
+            "12": "**Você não precisa do campo de ninguém mais para descobrir que o chão sob seus próprios pés já transborda de graça.**"
+          }
+        },
+        "fr": {
+          "title": "Le robinet qui goutte le soir",
+          "intro": "Sa terrasse au soleil, mes pieds mouillés.",
+          "verse": "Un héritage délicieux m’est échu, Une belle possession m’est accordée.",
+          "p": {
+            "1": "Mardi soir, une pluie glacée m'a trempée entre le bus et ma porte, traversant ma bottine gauche. En laissant mes chaussures sur le paillasson, j'entendais encore le robinet battre sa mesure entêtée—une goutte, un silence, une goutte—dans une tasse ébréchée.",
+            "2": "En attendant la bouilloire, j'ai ouvert mon téléphone d'une main froide. Tout en haut brillait la photo de vacances d'une ancienne collègue : robe en lin, citronniers et soleil sur une terrasse face à la mer. Plus bas, une amie annonçait sa promotion derrière un bouquet de pivoines.",
+            "3": "Mon pouce a touché le cœur sur les deux posts avant même d'y penser. Une moitié de moi se réjouissait sincèrement. Pourtant, sous mes côtes, un pincement vif et honteux de jalousie s'est serré—de ceux qu'on n'avoue jamais autour d'un café ni en prière.",
+            "4": "On croit qu'une femme mûre dans la foi devrait avoir dépassé l'envie, alors on la masque sous des félicitations polies. Puis on claque le placard et l'on déteste soudain sa propre cuisine : le radiateur bruyant, la fuite lente et les pâtes simples sur le feu.",
+            "5": "La jalousie est une voleuse cruelle. Elle ne t'offre jamais la terrasse ensoleillée ni le poste d'une autre ; elle parcourt simplement ta maison pour éteindre chaque lampe jusqu'à rendre terne tout ce que tu tiens déjà.",
+            "6": "Ce soir-là, au lieu de fabriquer de la gratitude, j'ai retourné mon téléphone et dit à Dieu la phrase brute : Seigneur, je suis jalouse ce soir, et je n'aime pas combien cela rétrécit mon cœur. Dès que j'ai nommé ce nœud dans la lumière, la moitié de son amertume a cédé.",
+            "7": "**L'envie perd son venin dès que tu l'apportes avec vérité dans la prière au lieu de la nourrir dans l'ombre.** Dieu ne craint pas un cœur fatigué ; Il préfère accueillir notre jalousie réelle qu'une prière lissée qui fait semblant.",
+            "8": "Quand la bouilloire s'est tue et que la vapeur a voilé la vitre, j'ai enfin regardé la pièce où je me tenais. Il y avait la table en bois où ma sœur a ri entre deux larmes dimanche, une tasse artisanale reçue d'une amie, des chaussettes sèches et un toit solide sous l'averse.",
+            "9": "**La gratitude ne te demande pas de prétendre que ton robinet ne fuit pas ; elle ouvre tes yeux sur la vraie bonté déjà tracée dans tes propres limites.** David voyait d'autres royaumes plus brillants, pourtant devant la part mesurée par Dieu, il a chanté avec paix.",
+            "10": "Regarde cette image concrète : un héritage mesuré à ton nom. Ta vie n'est pas faite des restes laissés après les meilleurs choix. Ce que Dieu dépose entre tes mains—les proches qui te connaissent, la solidité apprise, le pain quotidien et Sa présence fidèle—est déjà une belle possession, même les pieds mouillés.",
+            "11": "Ce soir, laisse ton téléphone dans une autre pièce dix minutes et traverse lentement chez toi. Touche trois objets simples qui portent ta semaine—un plaid doux, ta tasse préférée, une photo sur le frigo—et remercie Dieu à voix haute pour ta part.",
+            "12": "**Tu n'as pas besoin du champ d'une autre pour découvrir que la terre sous tes propres pieds déborde déjà de grâce.**"
+          }
+        },
+        "de": {
+          "title": "Der tropfende Wasserhahn",
+          "intro": "Ihre Sonne traf auf meine nassen Schuhe.",
+          "verse": "Das Los ist mir gefallen aufs Liebliche; mir ist ein schön Erbteil geworden.",
+          "p": {
+            "1": "Am Dienstagabend erwischte mich zwischen Bushaltestelle und Haustür ein kalter Nieselregen, der geradewegs durch die abgelaufene Naht meines linken Stiefels kroch. Als ich die durchnässten Schuhe auf die Matte stellte und die feuchte Papiertüte absetzte, gab der Küchenhahn noch immer den Takt vor—Tropfen, Pause, Tropfen—in eine angeschlagene Tasse hinein.",
+            "2": "Während der Wasserkocher lief, entsperrte ich mit klammen Fingern mein Handy. Ganz oben leuchtete das Urlaubsfoto einer früheren Kollegin: helles Leinenkleid, Zitronenbäume, Sonne über einer Terrasse am blauen Meer. Zwei Bewegungen tiefer verkündete eine Studienfreundin eine Beförderung, die sich mühelos angefühlt habe, strahlend neben einem Strauß Pfingstrosen.",
+            "3": "Mein Daumen tippte bei beiden Beiträgen auf das kleine Herz, noch bevor mein Kopf hinterherkam. Ich sagte mir, ich freue mich für sie, und zur Hälfte stimmte das auch. Doch dicht unter meinen Rippen saß ein scharfer, peinlicher Stich von Neid, den ich beim Kaffee oder im Hauskreis niemals laut zugegeben hätte.",
+            "4": "Wir meinen, reife Frauen im Glauben müssten dem Neid längst entwachsen sein, also verdecken wir ihn mit höflichen Glückwünschen und freundlichen Symbolen. Danach schließen wir die Schranktür etwas zu hart und ärgern uns plötzlich über alles im eigenen Raum: den klopfenden Heizkörper, den tropfenden Hahn, die schlichten Nudeln auf der hinteren Platte.",
+            "5": "Neid ist ein seltsam grausamer Dieb. Er legt dir niemals die sonnige Terrasse oder den neuen Titel einer anderen in die Hand; er geht bloß durch dein eigenes Zuhause und knipst jede Lampe aus, bis dir nichts von dem, was du schon hältst, mehr kostbar scheint.",
+            "6": "An jenem Abend hielt ich mir keine Standpauke über Dankbarkeit, sondern legte das Handy mit dem Display nach unten neben den Toaster und sprach den ungeschminkten Satz direkt zu Gott: Herr, ich bin heute Abend neidisch, und ich mag nicht, wie klein mein Herz sich anfühlt. Kein Donner rollte, doch kaum hatte ich den Knoten ehrlich benannt, verlor er die Hälfte seiner Schärfe.",
+            "7": "**Neid verliert sein Gift in dem Augenblick, in dem du ihn ehrlich ins Licht des Gebets bringst, statt ihn im Dunkeln zu füttern.** Gott erschrickt nicht vor einem müden, menschlichen Herzen; Er begegnet unserer ungeschönten Eifersucht tausendmal lieber als einem polierten Gebet, das so tut, als spürten wir sie nie.",
+            "8": "Als der Wasserkocher abschaltete und warmer Dampf das Fenster über der Spüle beschlug, ließ ich den Blick endlich in meinem wirklichen Zimmer ruhen. Da stand der zerkratzte Holztisch, an dem meine Schwester am Sonntag unter Tränen gelacht hatte, die handgetöpferte Tasse von einer Freundin nach einem schweren Winter, trockene Wollsocken auf der Heizung und ein festes Dach gegen den Novemberregen.",
+            "9": "**Dankbarkeit verlangt nicht, dass du so tust, als tropfe dein Hahn nicht; sie öffnet dir die Augen für das echte Gute innerhalb deiner eigenen Grenzen.** Auch David sah andere in glänzenderen Häusern, und doch sang er voll ruhigem Staunen, als er das Stück Land betrachtete, das Gott ihm zugemessen hatte.",
+            "10": "Achte darauf, wie geerdet dieses Bild ist: ein eigenes Erbteil, sorgfältig zugemessen. Dein Leben besteht nicht aus den Resten, nachdem alle anderen die hellen Plätze gewählt haben. Was Gott dir anvertraut hat—Menschen, die deine Stimme kennen, gewachsene Standfestigkeit, dein tägliches Brot und vor allem Seine treue Nähe—ist schon jetzt ein lieblicher Ort, selbst an Abenden mit nassen Schuhen.",
+            "11": "Leg dein Handy heute Abend zehn Minuten in ein anderes Zimmer und geh langsam durch deine Wohnung. Berühre drei gewöhnliche Dinge, die dich still durch die Woche tragen—eine warme Decke, deine Lieblingstasse, ein Foto am Kühlschrank—und danke Gott laut für den Anteil, den Er dir in die Hände gelegt hat.",
+            "12": "**Du brauchst nicht die Wiese einer anderen, um zu entdecken, dass der Boden unter deinen eigenen Füßen schon voller Gnade liegt.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w08-02-courage",
+      "theme": "stepping into something scary / courage with trembling knees",
+      "photo": "loading-22.jpg",
+      "verse_ref": "Joshua 1:9",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "One Hand on the Door Handle",
+          "intro": "Waiting in the car for my pulse to slow.",
+          "verse": "Be strong and of a good courage; be not afraid, neither be thou dismayed: for the Lord thy God is with thee whithersoever thou goest.",
+          "p": {
+            "1": "The engine had been quiet for seven minutes, and the dashboard clock had already slipped past eight-fifty. My keys sat heavy in my lap, my blazer felt stiff across my shoulders, and my left hand rested on the cool chrome door handle without pulling it.",
+            "2": "Across the gray parking lot rose the glass entrance of an office building—my first morning returning to work after four years away, though it could just as easily have been the cafe where a hard conversation waited or the bright hallway of an evening class where everyone looked ten years younger and twice as sure of themselves.",
+            "3": "I told myself I only needed sixty more seconds for my pulse to settle. If I breathed in for four counts and out for six, surely the rapid flutter beneath my collarbone would stop, my palms would dry, and I would cross the asphalt feeling calm, smooth, and entirely qualified.",
+            "4": "Five minutes later my heart was still drumming steadily against my ribs. Sitting behind the steering wheel waiting to feel fearless was starting to look less like wise preparation and more like a polite excuse to shift into reverse and drive straight back home.",
+            "5": "Somewhere along the way, I picked up the quiet rumor that brave women never walk in with shaky knees. I pictured courage as a cool stride with zero butterflies, the way movie characters push through double doors while confident music swells behind them.",
+            "6": "Yet when Joshua stood at the edge of the Jordan, staring across at walled cities and a responsibility far wider than his own shoulders, God did not flatter him into thinking he was already fearless. God repeated the call not to be afraid—which only makes sense because fear was standing right beside Joshua in the dust.",
+            "7": "**God's courage is never the absence of trembling knees; it is opening the car door while your heart is still racing.** Fear is a weather front passing through your chest, not a stop sign from heaven ordering you back into the parking space.",
+            "8": "Looking down at my fingers around the handle, I whispered the shortest prayer I had: Walk in ahead of me. I did not suddenly feel six feet tall. My voice still wobbled a little when I gave my name at the front desk. Yet the glass door swung open, and the air on the other side turned out to be ordinary and breathable.",
+            "9": "**You do not have to wait until you feel brave to take the step God has already asked of you.** The promise given to Joshua was never that the room would be effortless, only that he would never cross its threshold by himself.",
+            "10": "Notice where real steadiness comes from in that verse. Not from rehearsing every possible answer in the front seat, and not from pretending nothing scares you. The anchor lives in the final line: wherever you step today—into that office, that classroom, that kitchen-table talk—the Lord your God goes with you before your shoe even meets the floor.",
+            "11": "Today, name the one door handle your hand has been hovering over—the phone call, the application, the honest conversation you keep postponing until you feel calm enough. Take one slow breath, whisper Go in with me, and make the first concrete move within the hour.",
+            "12": "**Courage is not waiting for the trembling to stop; it is stepping through the door knowing who walks right beside you.**"
+          }
+        },
+        "zh-CN": {
+          "title": "手搭在车门把手上",
+          "intro": "坐在停车场里，等心跳慢下来再推门。",
+          "verse": "你当刚强壮胆！不要惧怕，也不要惊惶；因为你无论往哪里去，耶和华─你的神必与你同在。",
+          "p": {
+            "1": "车子熄火七分钟了，中控表早已滑过八点五十。钥匙沉沉躺在膝上，西装肩线显得有些拘谨，我的左手搭在冰凉的车门把手上，却迟迟没拉下去。",
+            "2": "隔着灰色停车场，对面是写字楼的玻璃门——这是我离开职场四年后重返工作的第一天。它也可以是任何让人手心发汗的门口：一场艰难的对话，或一间人人显得更年轻笃定的新教室。",
+            "3": "我哄自己再等六十秒，等心跳慢下来再下车。吸气四拍、呼气六拍，锁骨底下的乱跳总会停住，到时候我就能从容淡定地跨过那片柏油地。",
+            "4": "五分钟过去了，胸口依然像敲着一面小鼓。坐在驾驶座里死等自己毫无畏惧，越来越不像周全的准备，倒像一个体面的借口，只差一步就挂倒挡直接回家。",
+            "5": "不知什么时候起，我信了一个错觉：勇敢的女人膝盖从来不打颤。我把勇气想象成电影里推门而入的淡定步态，没有胃部发紧，背后还响着昂扬的配乐。",
+            "6": "可站在约旦河边的约书亚，面对高墙坚城和远超双肩的重担，神并没有夸他天生无畏，反而一再吩咐他不要惧怕——正因为害怕就实实在在站在他脚边。",
+            "7": "**神所赐的勇气，从来不是膝盖不再发抖，而是在心跳依然加速时，还是把手里的车门推开。** 恐惧只是掠过胸口的风声，不是天上亮起的红灯，叫你立刻掉头退回。",
+            "8": "我低头看着把手上的手指，轻声吐出当时唯一说得出的祷告：主啊，你先我一步进去。在前台报出名字时，尾音仍微微发晃。可玻璃门到底推开了，门后的空气寻常而可以呼吸。",
+            "9": "**你不必等到自己觉得够勇敢，才迈出神早已放在眼前的那一步。** 给约书亚的应许从来不是前路轻松，而是无论门后是什么，他都不必独自跨过门槛。",
+            "10": "留意这节经文里力量的真正落点。它不在驾驶座上背熟每句台词，也不在假装刀枪不入。真正的锚在后半句：无论你今天走进哪间屋子、哪场长谈，耶和华你的神早已比你更早一步同行。",
+            "11": "今天，认出那扇你一直把手悬在门把上的门——那通迟迟未拨的电话、压在草稿箱的申请，或那场诚实的对话。深呼一口气，轻声说请与我同去，在一小时内迈出第一步。",
+            "12": "**勇气不是等双腿不抖才上路，而是明知心里发慌，却因知道谁与你并肩，依然推门走进那间屋子。**"
+          }
+        },
+        "zh-TW": {
+          "title": "手搭在車門把手上",
+          "intro": "坐在停車場裡，等心跳慢下來再推門。",
+          "verse": "你當剛強壯膽！不要懼怕，也不要驚惶；因為你無論往哪裡去，耶和華─你的神必與你同在。",
+          "p": {
+            "1": "車子熄火七分鐘了，儀表板時鐘早已滑過八點五十。鑰匙沉沉躺在膝上，西裝肩線顯得有些拘謹，我的左手搭在微涼的車門把手上，卻遲遲沒拉開。",
+            "2": "隔著灰色停車場，對面是辦公大樓的玻璃門——這是我離開職場四年後重返工作的第一天。它也可以是任何讓人掌心發汗的門口：一場艱難的對話，或一間人人顯得更年輕篤定的新教室。",
+            "3": "我哄自己再等六十秒，等心跳慢下來再下車。吸氣四拍、吐氣六拍，鎖骨底下的亂跳總會停住，到時候我就能從容淡定地穿過那片柏油地。",
+            "4": "五分鐘過去了，胸口依然像敲著一面小鼓。坐在駕駛座裡苦等自己毫無畏懼，越來越不像周全的準備，倒像一個體面的藉口，只差一步就打倒車檔直接回家。",
+            "5": "不知什麼時候起，我信了一個錯覺：勇敢的女人膝蓋從來不發軟。我把勇氣想像成電影裡推門而入的從容步態，沒有胃部發緊，背後還響著昂揚的配樂。",
+            "6": "可站在約旦河畔的約書亞，面對高牆堅城和遠超雙肩的重擔，神並沒有誇他天生無畏，反而再三吩咐他不要懼怕——正因為害怕就實實在在站在他身旁。",
+            "7": "**神所賜的勇氣，從來不是膝蓋不再發抖，而是在心跳依然急促時，還是把手裡的車門推開。** 恐懼只是掠過胸口的風聲，不是天上亮起的紅燈，要妳立刻掉頭退回。",
+            "8": "我低頭看著門把上的手指，輕聲吐出當下唯一說得出的禱告：主啊，請先我一步進去。在報到櫃臺說出名字時，尾音仍微微發晃。可玻璃門終究推開了，門後的空氣尋常而可以呼吸。",
+            "9": "**妳不必等到自己覺得夠勇敢，才跨出神早已放在眼前的那一步。** 給約書亞的應許從來不是前路輕鬆，而是無論門後是什麼，他都絕不必獨自踏過門檻。",
+            "10": "留意這節經文裡力量的真正落點。它不在駕駛座上背熟每句應對，也不在假裝刀槍不入。真正的錨在後半句：無論妳今天走進哪間屋子、哪場長談，耶和華妳的神早已比妳更早一步同行。",
+            "11": "今天，認出那扇妳一直把手停在門把上的門——那通遲遲未撥的電話、壓在草稿匣裡的申請，或那場誠實的對話。深吐一口氣，輕聲說請與我同去，在一小時內踏出第一步。",
+            "12": "**勇氣不是等雙腿不抖才上路，而是明知心裡發慌，卻因知道誰與妳並肩，依然推門走進那間屋子。**"
+          }
+        },
+        "es": {
+          "title": "La mano en la puerta del coche",
+          "intro": "Esperando en el coche a dejar de temblar.",
+          "verse": "te esfuerces y seas valiente: no temas ni desmayes, porque Jehová tu Dios será contigo en donde quiera que fueres.",
+          "p": {
+            "1": "El motor llevaba siete minutos apagado y el reloj del tablero ya había pasado de las ocho y cincuenta. Las llaves pesaban sobre mi regazo, la chaqueta se sentía rígida en los hombros y mi mano izquierda descansaba sobre la manilla fría de la puerta sin atreverse a tirar de ella.",
+            "2": "Al otro lado del aparcamiento gris se levantaban las puertas de cristal de un edificio de oficinas: mi primera mañana de vuelta al trabajo tras cuatro años en casa, aunque bien podría haber sido la cafetería de una conversación difícil o el pasillo luminoso de una clase nocturna donde todas parecen diez años más jóvenes y el doble de seguras.",
+            "3": "Me dije que solo necesitaba sesenta segundos más para que el pulso bajara. Si inhalaba en cuatro tiempos y soltaba el aire en seis, seguro que el aleteo bajo la clavícula se calmaría, se secarían las palmas y cruzaría el asfalto sintiéndome serena y del todo preparada.",
+            "4": "Cinco minutos después el corazón seguía golpeando contra mis costillas. Permanecer tras el volante esperando sentirme sin miedo empezaba a parecer menos una preparación sensata y más una excusa educada para poner marcha atrás y regresar directamente a casa.",
+            "5": "En algún punto del camino absorbí el rumor silencioso de que las mujeres valientes nunca entran con las rodillas temblando. Imaginaba la valentía como un paso firme sin nudos en el estómago, igual que los personajes de cine que empujan puertas dobles mientras suena música triunfal detrás.",
+            "6": "Sin embargo, cuando Josué estaba a orillas del Jordán mirando ciudades amuralladas y una tarea mucho más ancha que sus propios hombros, Dios no le dijo que ya era intrépido por naturaleza. Le repitió varias veces que no tuviera miedo, lo cual solo tiene sentido porque el temor estaba ahí mismo, de pie junto a él en el polvo.",
+            "7": "**La valentía de Dios jamás consiste en que dejen de temblarte las rodillas; consiste en abrir la puerta del coche mientras el corazón sigue latiendo deprisa.** El miedo es un frente de viento cruzando tu pecho, no una señal divina de alto que te mande volver atrás.",
+            "8": "Miré mis dedos cerrados sobre la manilla y susurré la oración más corta que conocía: Entra Tú delante de mí. No me sentí de golpe invencible. La voz aún me tembló un poco al dar mi nombre en recepción. Pero la puerta de cristal se abrió, y el aire del otro lado resultó ser normal y respirable.",
+            "9": "**No tienes que esperar a sentirte valiente para dar el paso que Dios ya te ha pedido dar.** Al enviar a Josué hacia una tierra desconocida, el Señor le dejó un encargo claro y una promesa que nunca lo soltó:",
+            "10": "Fíjate de dónde brota de verdad esa firmeza. No viene de ensayar cada respuesta posible en el asiento delantero, ni de fingir que nada te asusta. El ancla está en la segunda mitad: adondequiera que vayas hoy—a esa oficina, a esa clase, a esa charla pendiente en la mesa de la cocina—el Señor tu Dios camina contigo antes siquiera de que tu zapato toque el suelo.",
+            "11": "Hoy ponle nombre a esa única puerta sobre la que tu mano lleva días detenida: la llamada, la solicitud, la conversación sincera que pospones hasta sentirte tranquila. Toma una respiración lenta, susurra Entra conmigo y da el primer paso concreto antes de que acabe la próxima hora.",
+            "12": "**La valentía no es esperar a que cese el temblor; es cruzar el umbral sabiendo quién entra en la sala a tu lado.**"
+          }
+        },
+        "pt": {
+          "title": "A mão na maçaneta do carro",
+          "intro": "Esperando o coração acalmar antes de sair.",
+          "verse": "Esforça-te, e tem bom ânimo; não te atemorizes, nem te espantes; porque o Senhor teu Deus está contigo, por onde quer que andares.",
+          "p": {
+            "1": "O motor já estava desligado havia sete minutos, e o relógio do painel tinha passado das oito e cinquenta. As chaves descansavam pesadas no meu colo, o blazer parecia duro nos ombros e minha mão esquerda repousava na maçaneta fria da porta sem conseguir puxá-la.",
+            "2": "Do outro lado do estacionamento cinza ficava a entrada de vidro de um prédio comercial—minha primeira manhã de volta ao trabalho depois de quatro anos afastada, mas poderia muito bem ser o café de uma conversa difícil ou o corredor claro de um curso novo onde todo mundo parece dez anos mais jovem e muito mais seguro.",
+            "3": "Disse a mim mesma que precisava só de mais sessenta segundos para o pulso diminuir. Se eu inspirasse em quatro tempos e soltasse em seis, com certeza o aperto debaixo da clavícula sumiria, as palmas secariam e eu atravessaria o asfalto sentindo-me calma e inteiramente pronta.",
+            "4": "Cinco minutos depois o coração continuava batendo forte contra as costelas. Ficar atrás do volante esperando perder o medo já não parecia preparo prudente; parecia uma desculpa educada para engatar a ré e dirigir direto de volta para casa.",
+            "5": "Em algum ponto da estrada, comprei o boato silencioso de que mulheres corajosas nunca entram com os joelhos tremendo. Eu imaginava a coragem como um andar sereno sem frio na barriga, igual aos filmes em que alguém empurra portas duplas enquanto uma trilha grandiosa cresce ao fundo.",
+            "6": "Ainda assim, quando Josué ficou à margem do Jordão olhando cidades muradas e uma responsabilidade bem maior que os próprios ombros, Deus não disse que ele já era destemido. Deus repetiu a ordem para não temer—o que só faz sentido porque o medo estava ali mesmo, parado ao lado dele na poeira.",
+            "7": "**A coragem que vem de Deus nunca é a ausência de joelhos trêmulos; é abrir a porta do carro enquanto o coração ainda dispara.** O medo é um vento atravessando o peito, não uma placa do céu mandando você desistir e voltar para a vaga.",
+            "8": "Olhando para os meus dedos na maçaneta, sussurrei a oração mais curta que eu tinha: Entra na minha frente. Não me senti de repente gigante. Minha voz ainda tremeu um pouco quando disse meu nome na recepção. Mesmo assim, a porta de vidro abriu, e o ar do lado de dentro era comum e respirável.",
+            "9": "**Você não precisa esperar se sentir corajosa para dar o passo que Deus já colocou diante de você.** A promessa entregue a Josué nunca garantiu uma sala fácil, apenas garantiu que ele jamais atravessaria a soleira sozinho.",
+            "10": "Repare de onde nasce a firmeza verdadeira nesse versículo. Não vem de ensaiar todas as respostas possíveis no banco da frente, nem de fingir que nada assusta você. A âncora está no final: por onde quer que você ande hoje—naquela sala, naquela aula, naquela conversa difícil à mesa—o Senhor seu Deus caminha com você antes mesmo do seu sapato tocar o chão.",
+            "11": "Hoje, dê nome à única maçaneta sobre a qual sua mão tem hesitado—a ligação, a inscrição, a conversa honesta que você adia até se sentir serena. Respire fundo uma vez, sussurre Entra comigo e dê o primeiro passo concreto na próxima hora.",
+            "12": "**Coragem não é esperar o tremor passar; é atravessar a porta sabendo exatamente quem caminha ao seu lado.**"
+          }
+        },
+        "fr": {
+          "title": "La main sur la poignée",
+          "intro": "Attendre sur le parking avant d'ouvrir.",
+          "verse": "Fortifie-toi et prends courage? Ne t’effraie point et ne t’épouvante point, car l’Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras.",
+          "p": {
+            "1": "Le moteur était coupé depuis sept minutes et l'horloge du tableau de bord affichait déjà huit heures cinquante passées. Mes clés pesaient sur mes genoux, ma veste semblait raide sur mes épaules, et ma main gauche reposait sur la poignée froide de la portière sans la tirer.",
+            "2": "De l'autre côté du parking gris se dressaient les portes vitrées d'un immeuble de bureaux—mon premier matin de reprise après quatre ans loin du travail, même si cela aurait pu être le café d'une discussion redoutée ou le couloir clair d'un cours du soir où tout le monde semble plus jeune et deux fois plus sûr de soi.",
+            "3": "Je me suis répété qu'il me fallait juste soixante secondes de plus pour que mon pouls ralentisse. En inspirant sur quatre temps et en expirant sur six, le battement pressé sous ma clavicule allait sûrement se calmer, mes paumes sécheraient et je traverserais l'asphalte parfaitement calme et prête.",
+            "4": "Cinq minutes plus tard, mon cœur tambourinait toujours contre mes côtes. Rester derrière le volant en attendant de ne plus avoir peur ressemblait de moins en moins à une préparation sage, et de plus en plus à une excuse polie pour passer la marche arrière et rentrer chez moi.",
+            "5": "Quelque part en chemin, j'avais cru la rumeur discrète selon laquelle les femmes courageuses n'ont jamais les genoux qui tremblent. J'imaginais le courage comme une allure imperturbable sans nœud au ventre, à la façon des films où l'on pousse de grandes portes sur une musique triomphante.",
+            "6": "Pourtant, quand Josué se tenait au bord du Jourdain face à des villes fortifiées et à une charge trop lourde pour ses seules épaules, Dieu ne l'a pas flatté en lui disant qu'il n'avait plus peur. Il lui a répété de ne pas s'effrayer—précisément parce que la crainte se tenait tout contre lui dans la poussière.",
+            "7": "**Le courage de Dieu n'est jamais l'absence de genoux tremblants ; c'est ouvrir la portière alors que ton cœur bat encore à tout rompre.** La peur est un courant d'air qui traverse ta poitrine, pas un panneau venu du ciel t'ordonnant de faire demi-tour.",
+            "8": "En regardant mes doigts serrés sur la poignée, j'ai murmuré la plus courte prière qui me soit venue : Entre devant moi. Je ne me suis pas sentie soudain invincible. Ma voix a encore vacillé en donnant mon nom à l'accueil. Pourtant la porte vitrée s'est ouverte, et l'air à l'intérieur était tout simplement respirable.",
+            "9": "**Tu n'as pas à attendre de te sentir intrépide pour franchir le pas que Dieu a déjà placé devant toi.** La promesse adressée à Josué ne garantissait pas une pièce facile, mais seulement qu'il n'en passerait jamais le seuil seul.",
+            "10": "Regarde où repose vraiment la force dans cette parole. Pas dans le fait de répéter chaque réplique sur le siège avant, ni de faire semblant que rien ne t'effraie. L'ancre tient dans la fin de la phrase : dans tout ce que tu entreprendras aujourd'hui—ce rendez-vous, ce nouveau cours, cette conversation à table—l'Éternel ton Dieu marche avec toi avant même que ton pied ne touche le sol.",
+            "11": "Aujourd'hui, nomme cette unique poignée au-dessus de laquelle ta main hésite encore—cet appel, cette candidature, cet échange honnête que tu repousses jusqu'à te sentir prête. Prends une respiration lente, murmure Entre avec moi, et pose le premier geste concret dans l'heure qui vient.",
+            "12": "**Le courage ne consiste pas à attendre que les jambes cessent de trembler ; c'est franchir la porte en sachant qui marche à tes côtés.**"
+          }
+        },
+        "de": {
+          "title": "Die Hand schon am Türgriff",
+          "intro": "Im Parkhaus warten, bis der Puls sinkt.",
+          "verse": "daß du getrost und freudig seist. Laß dir nicht grauen und entsetze dich nicht; denn der HERR, dein Gott, ist mit dir in allem, was du tun wirst.",
+          "p": {
+            "1": "Der Motor war seit sieben Minuten aus, und die Uhr am Armaturenbrett war längst über acht Uhr fünfzig hinausgerückt. Mein Schlüssel lag schwer im Schoß, der Blazer fühlte sich ungewohnt steif an den Schultern an, und meine linke Hand ruhte auf dem kühlen Griff der Autotür, ohne ihn zu ziehen.",
+            "2": "Auf der anderen Seite des grauen Parkplatzes glänzte der Glaseingang eines Bürogebäudes—mein erster Morgen zurück im Beruf nach vier Jahren Pause, doch genauso gut hätte es das Café für ein schwieriges Gespräch sein können oder der helle Flur eines Abendkurses, in dem alle zehn Jahre jünger und doppelt so sicher wirken.",
+            "3": "Ich redete mir ein, ich bräuchte bloß noch sechzig Sekunden, bis mein Puls ruhiger schlägt. Vier Sekunden einatmen, sechs ausatmen—dann würde das Flattern unter dem Schlüsselbein bestimmt aufhören, meine Handflächen würden trocknen und ich könnte gelassen und bestens gewappnet über den Asphalt gehen.",
+            "4": "Fünf Minuten später pochte mein Herz noch genauso kräftig gegen die Rippen. Hinter dem Lenkrad sitzen zu bleiben und auf völlige Furchtlosigkeit zu warten, sah langsam weniger nach kluger Vorbereitung aus und mehr nach einer höflichen Ausrede, den Rückwärtsgang einzulegen und heimzufahren.",
+            "5": "Irgendwo unterwegs hatte ich das leise Gerücht geglaubt, mutige Frauen hätten keine weichen Knie. Ich stellte mir Mut wie einen kühlen Schritt ohne jedes Bauchgrummeln vor, so wie Figuren im Kino Flügeltüren aufstoßen, während im Hintergrund große Musik anschwillt.",
+            "6": "Doch als Josua am Ufer des Jordans stand und auf hohe Stadtmauern blickte, vor einer Aufgabe, die weit breiter war als seine eigenen Schultern, redete Gott ihm nicht ein, er sei schon angstfrei. Gott sprach ihm wiederholt Mut zu—was nur Sinn ergibt, weil die Angst im Staub direkt neben Josua stand.",
+            "7": "**Gottes Mut ist niemals die Abwesenheit weicher Knie; er bedeutet, die Autotür aufzudrücken, während dein Herz noch rast.** Angst ist ein Windstoß in deiner Brust, kein Stoppschild vom Himmel, das dich zurück auf den Parkplatz schickt.",
+            "8": "Ich sah auf meine Finger am Türgriff hinab und flüsterte das kürzeste Gebet, das ich hatte: Geh vor mir hinein. Plötzlich riesengroß fühlte ich mich nicht. Meine Stimme zitterte noch ein wenig, als ich am Empfang meinen Namen nannte. Trotzdem schwang die Glastür auf, und die Luft drinnen war ganz gewöhnlich und gut zu atmen.",
+            "9": "**Du musst nicht warten, bis du dich mutig fühlst, um den Schritt zu gehen, zu dem Gott dich längst gerufen hat.** Schon Josua hörte Gottes Zusage, bevor er den ersten Fuß über die Schwelle setzte:",
+            "10": "Achte darauf, woraus diese Festigkeit wirklich wächst. Nicht daraus, auf dem Fahrersitz jede mögliche Antwort auswendig zu lernen, und nicht daraus, unberührbar zu tun. Der Anker liegt im zweiten Satz: Wohin du heute gehst—in dieses Gespräch, in diesen Kurs, in diesen ersten Arbeitstag—der HERR, dein Gott, geht mit dir in den Raum hinein, noch ehe dein Schuh den Boden berührt.",
+            "11": "Benenne heute die eine Tür, an deren Griff deine Hand schon zu lange zögert—den Anruf, die Bewerbung, das ehrliche Gespräch, das du aufschiebst, bis du ruhig genug bist. Atme einmal tief aus, flüstere Geh mit mir hinein und tu innerhalb der nächsten Stunde den ersten konkreten Schritt.",
+            "12": "**Mut heißt nicht zu warten, bis das Zittern aufhört; es heißt voranzugehen im Wissen, wer an deiner Seite den Raum betritt.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w08-03-joy",
+      "theme": "unhurried joy in ordinary grace / the joy of the Lord is your strength",
+      "photo": "loading-23.jpg",
+      "verse_ref": "Nehemiah 8:10",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "Warm Bread on a Clenched Thursday",
+          "intro": "Five quiet minutes caught me off guard.",
+          "verse": "neither be ye sorry; for the joy of the Lord is your strength.",
+          "p": {
+            "1": "By Thursday afternoon I had powered through four straight days on pure obligation and a clenched jaw. Every hour carried a checkbox beside it—messages answered before breakfast, a tire repair wedged between errands, a stubborn stack of forms waiting on the corner of my desk—and I moved from room to room like someone hauling heavy luggage up an endless stairwell.",
+            "2": "Without realizing it, I had put gladness on layaway until Saturday, or perhaps next month, once the budget finally balanced, the hall closet stopped spilling over, and every lingering worry settled down. Until then, grinding through duty felt far more responsible than delight.",
+            "3": "Then five completely unscripted minutes caught me off guard on the walk home. I ducked into the corner bakery just as a tray of rosemary loaves slid out of the oven, the warm crust crackling softly through the brown paper bag tucked against my arm.",
+            "4": "Back in the kitchen, late-afternoon gold slanted through the blinds and caught the rinsed glasses resting upside down on the dish rack, lighting them up like small lanterns. An old song my mother used to hum drifted out of the little radio on the shelf. Without planning to, I leaned against the counter, tore off a warm heel of bread, and laughed quietly to myself.",
+            "5": "Nothing on my to-do list had magically vanished during those five minutes. Unread emails were still waiting on my phone in the hallway, and the stack of bills had not moved an inch. Yet my shoulders dropped two inches, and breath reached the very bottom of my lungs for the first time since Monday.",
+            "6": "We treat joy like dessert—something you only earn after the sink is empty and every hard chapter is neatly tied off. In the middle of an unfinished, demanding week, letting yourself enjoy a plain moment almost feels guilty, as if staying tense were the only proof that we take life seriously.",
+            "7": "**Joy is not a prize waiting at the finish line after everything is fixed; it is the strength God hands you for the middle of the week.** Muscling forward with tightened teeth eventually drains the very tenderness we are trying to pour out.",
+            "8": "When Nehemiah addressed the people gathered in Jerusalem, their city walls were still scarred and half-rebuilt, their future was fragile, and half the crowd stood weeping in the square. He did not tell them to hold off on gladness until the last stone was laid. He told them to eat warm food, share something sweet, and receive mercy right there in the middle of the unfinished work.",
+            "9": "**Welcoming an unhurried grace today does not ignore your burdens; it lets God steady your hands so you can carry them.** Listen to the quiet anchor Nehemiah pressed into tired, weeping people standing beside unfinished walls.",
+            "10": "Notice he did not say forced cheerfulness is your strength. He named the joy of the Lord—the deep relief of knowing God Himself delights to keep you, feed you, and walk beside you through an ordinary Thursday. Pausing to taste warm bread or watch afternoon light settle across wet dishes is not wasted time; it is how grace refills your bones for the rest of the road.",
+            "11": "Before tonight ends, claim five unhurried minutes with no screen and no checklist. Step outside for evening air, let a favorite song finish while you pour a cup of tea, or eat one warm bite slowly—and receive it straight from God's hand without rushing to earn it first.",
+            "12": "**You do not have to wait for a finished week to welcome the joy that gives you strength to finish it.**"
+          }
+        },
+        "zh-CN": {
+          "title": "周四傍晚那块热面包",
+          "intro": "咬紧牙关的一周，被五分钟光照亮了。",
+          "verse": "你们不要忧愁，因靠耶和华而得的喜乐是你们的力量。",
+          "p": {
+            "1": "熬到周四下午，我整整四天全靠责任感和咬紧的牙关往前挪。早饭前的消息、顺路送修的车胎、桌角那叠单据——我穿梭在屋里屋外，像拎着沉重行李爬长楼梯的人。",
+            "2": "不知不觉间，我把开心寄存在了周末或下个月，等账单理顺、衣橱收好、悬着的心事落地再说。在那之前，绷紧神经把义务扛完，仿佛比欢喜更像个靠谱的大人。",
+            "3": "偏偏回家路上，五分钟没写进日程的空档把我拦了个正着。拐进街角面包房时，一盘迷迭香面包正好滑出烤炉，热脆皮隔着纸袋在臂弯里轻轻作响。",
+            "4": "回到厨房，傍晚金黄的斜阳穿过百叶窗，把碗架上倒扣的玻璃杯照得像一排小灯笼。老收音机飘出母亲从前爱哼的旧歌，我靠着台面掰下一口热面包，竟独自轻笑出声。",
+            "5": "这五分钟里，待办清单一样也没消失。未读消息还在屏幕亮着，账单也没挪动一寸。可我的肩膀实实在在落下来，气息从周一清晨起头一回沉进了肺底。",
+            "6": "我们总把喜乐当成餐后甜点——非要碗槽清空、难题都解决才配享用。在一周还没过完的凌乱中间，让自己片刻欢喜几乎带着愧疚，好像只有紧绷才算认真生活。",
+            "7": "**喜乐不是等一切修好后颁发的奖杯，而是神在一周正中央递进你手里的力气。** 只靠咬牙硬扛往前走，迟早会先耗光我们原本想给出去的温柔。",
+            "8": "尼希米对耶路撒冷广场上的众人讲话时，城墙还裂着口、只修了一半，好多人站在尘土里流泪。他没叫大家等到最后一块石头砌好再笑，反而催他们吃热饭、分甘甜，就在半途领受恩典。",
+            "9": "**今天接住一份不慌不忙的小恩典，不是忽略肩上的担子，而是让神重新托稳你的双手。** 听听尼希米对那群站在未完工城墙旁、流泪疲惫的百姓说的话。",
+            "10": "他说的不是强撑出来的乐观，而是靠耶和华而得的喜乐——知道神自己喜悦看顾你、陪你走过寻常周四。停下来尝一口热面包、看夕阳落在湿碗架上，不是浪费时间，是恩典在替你续力。",
+            "11": "今晚睡前，留出不看屏幕、不翻清单的五分钟。推窗吸口晚风，泡杯热茶听完一首老歌，或慢慢嚼完一口热食——别急着先拿表现去换，直接从神手里接过来。",
+            "12": "**你不必等到所有事情都尘埃落定，才配迎接那份陪你把日子走完的喜乐。**"
+          }
+        },
+        "zh-TW": {
+          "title": "週四傍晚那塊熱麵包",
+          "intro": "咬緊牙關的一週，被五分鐘光照亮了。",
+          "verse": "你們不要憂愁，因靠耶和華而得的喜樂是你們的力量。",
+          "p": {
+            "1": "撐到週四下午，我整整四天全靠責任感和咬緊的牙關往前推。早餐前的訊息、順路送修的輪胎、桌角那落單據——我穿梭在屋裡屋外，像拎著沉重行李爬長樓梯的人。",
+            "2": "不知不覺間，我把快樂寄存在了週末或下個月，等帳單理順、儲藏室收好、懸著的心事落地再說。在那之前，繃緊神經把義務扛完，彷彿比歡喜更像個負責任的大人。",
+            "3": "偏偏回家路上，五分鐘沒排進行程的空檔把我攔了個正著。轉進街角麵包店時，剛出爐的迷迭香麵包正好滑出烤箱，熱脆皮隔著紙袋在臂彎裡輕輕作響。",
+            "4": "回到廚房，傍晚金黃的斜陽穿過百葉窗，把瀝水架上倒扣的玻璃杯照得像一排小燈籠。小收音機飄出母親從前愛哼的老歌，我靠著流理臺撕下一口熱麵包，竟獨自輕笑出來。",
+            "5": "這五分鐘裡，待辦清單一樣也沒消失。未讀訊息還在螢幕亮著，帳單也沒挪動一吋。可我的肩膀實實在在放下來，呼吸從週一早晨起頭一回沉進了肺底。",
+            "6": "我們總把喜樂當成餐後甜點——非要水槽清空、難題都解決才配享用。在一週還沒過完的凌亂中間，讓自己片刻開心幾乎帶著愧疚，好像只有緊繃才算認真過日子。",
+            "7": "**喜樂不是等一切修好後頒發的獎賞，而是神在一週正中央遞進妳手裡的力氣。** 只靠咬牙硬扛往前走，遲早會先耗光我們原本想給出去的溫柔。",
+            "8": "尼希米對耶路撒冷廣場上的眾人說話時，城牆還裂著口、只修了一半，許多人站在塵土裡落淚。他沒叫大家等到最後一塊石頭砌好再笑，反而催眾人吃熱飯、分甘甜，就在半途領受恩典。",
+            "9": "**今天接住一份不慌不忙的小恩典，不是忽略肩上的擔子，而是讓神重新托穩妳的雙手。** 聽聽尼希米對那群站在未完工城牆旁、落淚疲憊的百姓說的話。",
+            "10": "他說的不是硬撐出來的開朗，而是靠耶和華而得的喜樂——知道神自己喜悅看顧妳、陪妳走過尋常週四。停下來嚐一口熱麵包、看夕陽落在濕瀝水架上，不是浪費時間，是恩典在替妳續力。",
+            "11": "今晚睡前，留出不看螢幕、不翻清單的五分鐘。推窗吸口晚風，泡杯熱茶聽完一首老歌，或慢慢嚼完一口熱食——別急著先拿表現去換，直接從神手裡接過來。",
+            "12": "**妳不必等到所有事情都塵埃落定，才配迎接那份陪妳把日子走完的喜樂。**"
+          }
+        },
+        "es": {
+          "title": "Pan tibio en un jueves tenso",
+          "intro": "Cinco minutos de luz en mitad del peso.",
+          "verse": "y no os entristezcáis, porque el gozo de Jehová es vuestra fortaleza.",
+          "p": {
+            "1": "Para la tarde del jueves llevaba cuatro días seguidos avanzando a base de pura obligación y mandíbula apretada. Cada hora tenía una casilla al lado—mensajes respondidos antes del desayuno, una rueda reparada entre recados, una pila terca de papeles en la esquina del escritorio—y caminaba por la casa como quien sube una escalera interminable cargando maletas pesadas.",
+            "2": "Sin darme cuenta había dejado el disfrute aplazado hasta el sábado, o quizá hasta el mes que viene, cuando las cuentas cuadraran, el armario dejara de desbordarse y cada preocupación quedara resuelta. Hasta entonces, apretar los dientes parecía mucho más sensato que alegrarse.",
+            "3": "Entonces cinco minutos sin guion me tomaron por sorpresa camino a casa. Entré en la panadería de la esquina justo cuando salía del horno una bandeja de panes de romero, con la corteza crujiendo suavemente dentro de la bolsa de papel tibia contra mi brazo.",
+            "4": "De vuelta en la cocina, el oro tardío de la tarde atravesó las persianas y encendió los vasos recién lavados sobre el escurridor como pequeñas linternas. En la radio pequeña de la repisa sonó una vieja canción que tarareaba mi madre. Sin planearlo, me apoyé en la encimera, arranqué una punta caliente de pan y me reí por lo bajo.",
+            "5": "Nada de mi lista de pendientes desapareció por arte de magia en esos cinco minutos. Los correos sin leer seguían esperando en el pasillo y las facturas no se habían movido un milímetro. Sin embargo, mis hombros bajaron varios centímetros y el aire llegó al fondo de mis pulmones por primera vez desde el lunes.",
+            "6": "Tratamos la alegría como un postre que solo se merece cuando el fregadero está vacío y cada problema queda atado con un lazo. En mitad de una semana exigente y a medio construir, dejarte disfrutar un instante sencillo casi produce culpa, como si vivir tensa fuera la única prueba de que nos tomamos la vida en serio.",
+            "7": "**El gozo no es un premio reservado para después de arreglarlo todo; es la fuerza que Dios te entrega en mitad de la semana.** Empujar hacia adelante con los dientes apretados acaba vaciando la misma ternura que deseamos regalar.",
+            "8": "Cuando Nehemías habló al pueblo reunido en Jerusalén, las murallas seguían heridas y a medio levantar, el futuro era frágil y media multitud lloraba en la plaza. No les pidió posponer la alegría hasta colocar la última piedra. Les mandó comer pan caliente, compartir algo dulce y recibir bondad justo en medio de la obra inacabada.",
+            "9": "**Acoger hoy una gracia sin prisas no significa ignorar tus cargas; es dejar que Dios afirme tus manos para poder llevarlas.** Escucha el ancla serena que Nehemías entregó a un pueblo cansado y lloroso junto a muros sin terminar:",
+            "10": "Observa que no dijo que el entusiasmo forzado sea tu fuerza. Nombró el gozo del Señor: el alivio hondo de saber que Dios mismo se complace en guardarte, alimentarte y caminar a tu lado en un jueves cualquiera. Detenerte a saborear pan tibio o mirar la luz sobre los platos húmedos no es perder el tiempo; es la forma en que la gracia renueva tus huesos para lo que falta de camino.",
+            "11": "Antes de que acabe el día, reclama cinco minutos sin pantalla y sin lista de tareas. Sal a respirar el aire de la tarde, deja sonar entera una canción que amas mientras preparas un té, o saborea despacio un bocado caliente—y recíbelo directo de la mano de Dios sin intentar ganártelo primero.",
+            "12": "**No tienes que esperar a que termine la semana para recibir la alegría que te da fuerzas para terminarla.**"
+          }
+        },
+        "pt": {
+          "title": "Pão quente numa quinta tensa",
+          "intro": "Cinco minutos de graça no meio da semana.",
+          "verse": "Portanto não vos entristeçais, pois a alegria do Senhor é a vossa força.",
+          "p": {
+            "1": "Na tarde de quinta-feira eu já vinha arrastando quatro dias seguidos na base da pura obrigação e do maxilar travado. Cada hora trazia uma tarefa marcada—mensagens respondidas antes do café, um pneu consertado entre compromissos, uma pilha teimosa de papéis no canto da mesa—e eu circulava pela casa como quem carrega malas pesadas por uma escada sem fim.",
+            "2": "Sem perceber, eu tinha deixado a alegria guardada para sábado, ou talvez para o mês que vem, quando o orçamento fechasse, o armário parasse de transbordar e cada preocupação encontrasse resposta. Até lá, seguir apertando os dentes parecia bem mais responsável do que se alegrar.",
+            "3": "Então cinco minutos fora do roteiro me pegaram de surpresa no caminho de casa. Entrei na padaria da esquina bem na hora em que uma fornada de pão com alecrim saía do forno, a casca estalando baixinho dentro do saco de papel morno encostado no meu braço.",
+            "4": "De volta à cozinha, o dourado do fim de tarde atravessou a persiana e acendeu os copos recém-lavados no escorredor como pequenas lanternas. Uma música antiga que minha mãe costumava cantarolar tocou no radinho da prateleira. Sem planejar, encostei na bancada, rasguei uma pontinha quente do pão e ri baixinho sozinha.",
+            "5": "Nada da minha lista de tarefas sumiu magicamente naqueles cinco minutos. Os e-mails sem resposta continuavam no corredor e as contas não tinham saído do lugar. Mesmo assim, meus ombros baixaram dois dedos e o ar alcançou o fundo dos pulmões pela primeira vez desde segunda-feira.",
+            "6": "A gente trata a alegria como sobremesa—algo que só merece quem deixou a pia vazia e resolveu todos os capítulos difíceis. No meio de uma semana puxada e inacabada, permitir-se saborear um minuto simples quase dá culpa, como se viver tensa fosse a única prova de que levamos a vida a sério.",
+            "7": "**A alegria não é um troféu guardado para depois que tudo estiver consertado; ela é a força que Deus coloca nas suas mãos no meio da semana.** Seguir em frente de dentes cerrados acaba drenando justamente a ternura que queremos oferecer.",
+            "8": "Quando Neemias falou ao povo reunido em Jerusalém, os muros da cidade ainda estavam marcados e pela metade, o futuro era frágil e metade da multidão chorava na praça. Ele não mandou segurar a alegria até assentar a última pedra. Mandou comer comida quente, repartir algo doce e acolher a bondade bem no meio da obra por terminar.",
+            "9": "**Receber uma graça sem pressa hoje não ignora seus fardos; permite que Deus firme suas mãos para conseguir carregá-los.** Ouça a âncora firme que Neemias entregou a um povo cansado e choroso diante de muros inacabados.",
+            "10": "Repare que ele não disse que um sorriso forçado é a sua força. Ele falou da alegria do Senhor—o alívio profundo de saber que o próprio Deus tem prazer em guardar você, alimentar você e caminhar ao seu lado numa quinta comum. Parar para sentir o pão morno ou olhar a luz da tarde nos pratos molhados não é tempo perdido; é o jeito de a graça devolver vigor aos seus ossos.",
+            "11": "Antes que este dia termine, separe cinco minutos sem tela e sem lista. Vá até a janela respirar o ar da noite, escute até o fim uma canção querida enquanto prepara um chá, ou saboreie devagar um pedaço quente de pão—e receba tudo direto das mãos de Deus, sem correr para merecer primeiro.",
+            "12": "**Você não precisa esperar uma semana perfeita para acolher a alegria que dá força para atravessá-la.**"
+          }
+        },
+        "fr": {
+          "title": "Du pain chaud un jeudi tendu",
+          "intro": "Cinq minutes de lumière m'ont surprise.",
+          "verse": "ne vous affligez pas, car la joie de l’Éternel sera votre force.",
+          "p": {
+            "1": "Jeudi après-midi, j'enchaînais déjà quatre journées portées à la seule force du devoir et des mâchoires serrées. Chaque heure avait sa case à cocher—messages traités avant le petit-déjeuner, pneu réparé entre deux courses, pile têtue de papiers au coin du bureau—et j'avançais comme quelqu'un qui grimpe un escalier sans fin avec des valises trop lourdes.",
+            "2": "Sans m'en apercevoir, j'avais remis le plaisir à samedi, ou peut-être au mois prochain, une fois le budget équilibré, le placard rangé et chaque inquiétude apaisée. D'ici là, serrer les dents semblait bien plus sérieux que de se laisser réjouir.",
+            "3": "Puis cinq minutes imprévues m'ont cueillie sur le chemin du retour. Je suis entrée dans la boulangerie du coin juste au moment où une fournée de pains au romarin sortait du four, la croûte crépitant doucement à travers le sac en papier tiède contre mon bras.",
+            "4": "De retour dans la cuisine, l'or de la fin d'après-midi a glissé entre les stores pour illuminer les verres rincés posés à l'envers sur l'égouttoir comme de petites lanternes. Une vieille chanson que fredonnait ma mère s'est élevée du petit poste sur l'étagère. Sans y réfléchir, je me suis appuyée au comptoir, j'ai rompu un quignon encore chaud et j'ai ri tout bas.",
+            "5": "Rien sur ma liste de tâches ne s'était évaporé durant ces cinq minutes. Les courriels non lus m'attendaient toujours dans le couloir et les factures n'avaient pas bougé d'un pouce. Pourtant mes épaules sont redescendues d'un cran, et mon souffle a atteint le fond de mes poumons pour la première fois depuis lundi.",
+            "6": "Nous traitons la joie comme un dessert qu'on ne mérite qu'une fois l'évier vide et chaque souci proprement réglé. Au cœur d'une semaine exigeante et inachevée, s'autoriser un instant doux paraît presque coupable, comme si rester tendue était la seule preuve que nous prenons la vie au sérieux.",
+            "7": "**La joie n'est pas une récompense après que tout est réparé ; c'est la force que Dieu te tend en plein milieu de la semaine.** Avancer les dents serrées finit par tarir la tendresse même que nous voulons donner.",
+            "8": "Quand Néhémie a parlé au peuple rassemblé à Jérusalem, les murailles portaient encore leurs brèches, l'avenir restait fragile et la moitié de la foule pleurait sur la place. Il ne leur a pas dit d'attendre la dernière pierre posée pour sourire. Il leur a commandé de manger un bon repas, de partager quelque chose de doux et d'accueillir la grâce au milieu même du chantier.",
+            "9": "**Recevoir aujourd'hui une grâce sans hâte ne revient pas à ignorer tes fardeaux ; c'est laisser Dieu raffermir tes mains pour les porter.** Écoute l'ancre paisible que Néhémie a glissée au cœur d'un peuple fatigué devant des murs encore inachevés :",
+            "10": "Remarque qu'il ne parle pas d'un enthousiasme forcé. Il nomme la joie de l'Éternel—le soulagement profond de savoir que Dieu Lui-même prend plaisir à te garder, te nourrir et marcher avec toi un jeudi ordinaire. S'arrêter pour goûter du pain chaud ou regarder le soleil toucher des bols humides n'est pas du temps perdu ; c'est la grâce qui remet de la vigueur dans tes os.",
+            "11": "Avant la fin de la journée, prends cinq minutes sans écran ni liste. Respire l'air du soir à la fenêtre, laisse une chanson aimée aller jusqu'au bout pendant que ton thé infuse, ou savoure lentement une bouchée chaude—et reçois-la droit de la main de Dieu, sans chercher à la mériter d'abord.",
+            "12": "**Tu n'as pas besoin d'attendre une semaine achevée pour accueillir la joie qui te donne la force de la traverser.**"
+          }
+        },
+        "de": {
+          "title": "Warmes Brot an einem harten Tag",
+          "intro": "Fünf stille Minuten fingen mich auf.",
+          "verse": "Und bekümmert euch nicht; denn die Freude am HERRN ist eure Stärke.",
+          "p": {
+            "1": "Bis Donnerstagnachmittag hatte ich vier volle Tage lang nur aus Pflichtgefühl und mit zusammengebissenen Zähnen durchgehalten. Jede Stunde trug ein Häkchen neben sich—Nachrichten vor dem Frühstück, ein Reifenwechsel zwischen zwei Wegen, ein sturer Stapel Formulare am Schreibtischrand—und ich lief durch meine Tage wie jemand, der schwere Koffer eine endlose Treppe hinaufschleppt.",
+            "2": "Ohne es zu merken, hatte ich das Aufatmen auf Samstag vertagt, oder vielleicht auf nächsten Monat, sobald die Rechnungen aufgingen, der Flurschrank geordnet war und jede Sorge geklärt schien. Bis dahin wirkte bloßes Durchbeißen viel verantwortlicher als Freude.",
+            "3": "Dann überrumpelten mich auf dem Heimweg fünf völlig ungeplante Minuten. Ich bog in die kleine Bäckerei an der Ecke ein, genau als ein Blech Rosmarinbrot aus dem Ofen kam, und die warme Kruste knisterte leise durch die braune Papiertüte an meinem Arm.",
+            "4": "Zuhause fiel spätes Nachmittagsgold durch die Jalousien und ließ die gespülten Gläser kopfüber auf dem Abtropfgitter leuchten wie kleine Laternen. Aus dem kleinen Radio im Regal drang ein altes Lied, das meine Mutter früher summte. Ohne Plan lehnte ich mich an die Arbeitsplatte, brach ein warmes Stück Brot ab und lachte leise vor mich hin.",
+            "5": "Kein einziger Punkt meiner Aufgabenliste war in diesen fünf Minuten verschwunden. Ungelesene Nachrichten warteten noch im Flur, und der Stapel Briefe hatte sich keinen Millimeter bewegt. Trotzdem sanken meine Schultern ein gutes Stück herab, und mein Atem erreichte zum ersten Mal seit Montag wieder den Boden meiner Lungen.",
+            "6": "Wir behandeln Freude wie Nachtisch—etwas, das man sich erst verdient, wenn die Spüle leer und jedes schwere Kapitel sauber gelöst ist. Mitten in einer unfertigen, anstrengenden Woche einen schlichten Moment zu genießen fühlt sich fast schuldig an, als sei Anspannung der einzige Beweis dafür, dass wir das Leben ernst nehmen.",
+            "7": "**Freude ist kein Preis für das Ziel, wenn alles repariert ist; sie ist die Kraft, die Gott dir mitten in der Woche in die Hand legt.** Mit verspannten Zähnen weiterzukämpfen zehrt irgendwann genau die Wärme auf, die wir eigentlich verschenken wollen.",
+            "8": "Als Nehemia zu dem versammelten Volk in Jerusalem sprach, waren die Stadtmauern noch gezeichnet und erst halb wiederaufgebaut, die Zukunft blieb zerbrechlich und die halbe Menge weinte auf dem Platz. Er sagte ihnen nicht, sie dürften erst lächeln, wenn der letzte Stein liege. Er hieß sie warmes Essen genießen, Süßes teilen und mitten auf der Baustelle Güte annehmen.",
+            "9": "**Heute eine unbeschwerte kleine Gnade anzunehmen ignoriert deine Lasten nicht; es lässt Gott deine Hände stärken, damit du sie tragen kannst.** Hör auf den ruhigen Anker, den Nehemia müden, weinenden Menschen vor unfertigen Mauern zusprach.",
+            "10": "Achte darauf, dass er nicht von aufgesetzter guter Laune spricht. Er nennt die Freude am HERRN—das tiefe Aufatmen darüber, dass Gott selbst Freude daran hat, dich zu bewahren, zu nähren und an einem ganz normalen Donnerstag neben dir zu gehen. Kurz warmes Brot zu schmecken oder Sonnenlicht auf nassen Tellern wahrzunehmen ist keine verlorene Zeit; so schenkt Gnade deinen Knochen neue Kraft.",
+            "11": "Nimm dir noch vor dem Schlafengehen fünf ruhige Minuten ohne Bildschirm und ohne Liste. Öffne das Fenster für die Abendluft, hör ein geliebtes Lied bis zum Ende bei einer Tasse Tee oder genieße langsam einen warmen Bissen—und nimm es direkt aus Gottes Hand, ohne es dir erst verdienen zu müssen.",
+            "12": "**Du musst nicht auf eine fertige Woche warten, um die Freude einzuladen, die dir die Kraft gibt, sie zu schaffen.**"
+          }
+        }
+      }
+    }
+  ]
+}

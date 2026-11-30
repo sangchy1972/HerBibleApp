@@ -1,15 +1,16 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, TextInput, Alert, Switch,
   StyleSheet, ActivityIndicator, AppState, useWindowDimensions, Platform, Modal, BackHandler,
   type NativeSyntheticEvent, type NativeScrollEvent,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { setTabBarHidden, resetTabBarHidden, useTabBarCollapsed } from '../state/immersiveReading';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withSequence, withDelay, withRepeat,
@@ -18,6 +19,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { safeEntering } from '../utils/safeEntering';
+import { useSheetPan, SheetBackdrop } from '../components/shared/sheetPan';
 import { ROSE, ROSE_WASH, BTN_RADIUS, CARD_RADIUS, LAV, TXT, TXTSUB, P, FONTS, SERIF_BODY, SCREEN_BG, INK_06, INK_10 } from '../constants/theme';
 import { RECENT_SEARCHES } from '../constants/data';
 import { useTranslation, TRANSLATIONS } from '../state/TranslationsContext';
@@ -32,7 +34,7 @@ import {
   defaultSecondaryEdition, editionShortLabel, loadParallelPrefs, saveParallelPrefs,
   loadParallelPreviewChapter, saveParallelPreviewChapter,
 } from '../state/parallelPrefs';
-import { areAdsRemoved } from '../services/ads';
+import { areAdsRemoved, subscribeAdsRemoved } from '../services/ads';
 import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
 import { useSavedVerses } from '../state/SavedVersesContext';
@@ -749,7 +751,7 @@ function ReaderSheet({
 
         <View style={styles.redLetterRow}>
           <View style={styles.redLetterBadge}>
-            <Text style={[styles.redLetterGlyph, { color: redLetterColor }]}>A</Text>
+            <Text style={[styles.redLetterGlyph, { color: READER_THEMES.default.redLetter }]}>A</Text>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.redLetterTitle}>{t('bibleReader.redLetter.title')}</Text>
@@ -792,80 +794,84 @@ function ParallelCompareSheet({
 }) {
   useSheetSurface(true);
   const t = useT();
+  const pan = useSheetPan(onClose, true);
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose();
+      return true;
+    });
+    return () => sub.remove();
+  }, [onClose]);
   const candidates = useMemo(
     () => EDITIONS.filter(e => e.id !== primaryId),
     [primaryId],
   );
   return (
     <View style={styles.readerOverlay}>
-      <Animated.View
-        entering={safeEntering(FadeIn.duration(240))}
-        style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,16,28,0.55)' }]}
-      >
-        <TouchableOpacity style={StyleSheet.absoluteFillObject} onPress={onClose} />
-      </Animated.View>
-      <Animated.View
-        entering={safeEntering(SlideInDown.duration(360).easing(Easing.out(Easing.cubic)))}
-        style={[styles.readerSheet, styles.parallelSheet, bottomInset > 0 && { paddingBottom: 28 + bottomInset }]}
-      >
-        <View style={styles.sheetHandle} />
-        <View style={styles.readerHeader}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.readerTitle}>{t('bibleReader.parallel.title')}</Text>
-            <Text style={styles.parallelSheetSub}>
-              {isPremium
-                ? t('bibleReader.parallel.subPremium')
-                : hasUsedPreview
-                  ? t('bibleReader.parallel.subPreviewUsed')
-                  : t('bibleReader.parallel.subPreviewFree')}
-            </Text>
+      <SheetBackdrop onClose={onClose} />
+      <GestureDetector gesture={pan.gesture}>
+        <Animated.View
+          style={[styles.readerSheet, styles.parallelSheet, bottomInset > 0 && { paddingBottom: 28 + bottomInset }, pan.sheetStyle]}
+        >
+          <View style={styles.sheetHandle} />
+          <View style={styles.readerHeader}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.readerTitle}>{t('bibleReader.parallel.title')}</Text>
+              <Text style={styles.parallelSheetSub}>
+                {isPremium
+                  ? t('bibleReader.parallel.subPremium')
+                  : hasUsedPreview
+                    ? t('bibleReader.parallel.subPreviewUsed')
+                    : t('bibleReader.parallel.subPreviewFree')}
+              </Text>
+            </View>
+            <TouchableOpacity onPress={onClose} hitSlop={10}>
+              <Feather name="x" size={22} color={TXT} />
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity onPress={onClose} hitSlop={10}>
-            <Feather name="x" size={22} color={TXT} />
-          </TouchableOpacity>
-        </View>
 
-        <View style={styles.parallelToggleRow}>
-          <Text style={styles.parallelToggleLabel}>{t('bibleReader.parallel.toggle')}</Text>
-          <Switch
-            value={enabled}
-            onValueChange={onToggle}
-            trackColor={{ false: INK_10, true: `${ROSE}66` }}
-            thumbColor={enabled ? ROSE : '#FFFFFF'}
-          />
-        </View>
+          <View style={styles.parallelToggleRow}>
+            <Text style={styles.parallelToggleLabel}>{t('bibleReader.parallel.toggle')}</Text>
+            <Switch
+              value={enabled}
+              onValueChange={onToggle}
+              trackColor={{ false: INK_10, true: `${ROSE}66` }}
+              thumbColor={enabled ? ROSE : '#FFFFFF'}
+            />
+          </View>
 
-        <Text style={styles.readerSectionLabel}>{t('bibleReader.parallel.pickVersion')}</Text>
-        <ScrollView style={styles.parallelList} showsVerticalScrollIndicator={false}>
-          {candidates.map(ed => {
-            const active = ed.id === secondaryId;
-            return (
-              <TouchableOpacity
-                key={ed.id}
-                activeOpacity={0.8}
-                onPress={() => onPickSecondary(ed.id)}
-                style={[styles.parallelEdRow, active && styles.parallelEdRowActive]}
-              >
-                <View style={styles.parallelEdBadge}>
-                  <Text style={styles.parallelEdBadgeText} numberOfLines={1}>{editionShortLabel(ed.id)}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.parallelEdName} numberOfLines={1}>{ed.edition}</Text>
-                  <Text style={styles.parallelEdLang} numberOfLines={1}>{ed.nativeName}</Text>
-                </View>
-                {active && <Feather name="check" size={18} color={ROSE} />}
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+          <Text style={styles.readerSectionLabel}>{t('bibleReader.parallel.pickVersion')}</Text>
+          <ScrollView style={styles.parallelList} showsVerticalScrollIndicator={false}>
+            {candidates.map(ed => {
+              const active = ed.id === secondaryId;
+              return (
+                <TouchableOpacity
+                  key={ed.id}
+                  activeOpacity={0.8}
+                  onPress={() => onPickSecondary(ed.id)}
+                  style={[styles.parallelEdRow, active && styles.parallelEdRowActive]}
+                >
+                  <View style={styles.parallelEdBadge}>
+                    <Text style={styles.parallelEdBadgeText} numberOfLines={1}>{editionShortLabel(ed.id)}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.parallelEdName} numberOfLines={1}>{ed.edition}</Text>
+                    <Text style={styles.parallelEdLang} numberOfLines={1}>{ed.nativeName}</Text>
+                  </View>
+                  {active && <Feather name="check" size={18} color={ROSE} />}
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
 
-        {!isPremium && (
-          <TouchableOpacity onPress={onUpgrade} activeOpacity={0.85} style={styles.parallelUpgradeBtn}>
-            <Feather name="star" size={15} color="#FFFFFF" />
-            <Text style={styles.parallelUpgradeBtnText}>{t('bibleReader.parallel.unlockCta')}</Text>
-          </TouchableOpacity>
-        )}
-      </Animated.View>
+          {!isPremium && (
+            <TouchableOpacity onPress={onUpgrade} activeOpacity={0.85} style={styles.parallelUpgradeBtn}>
+              <Feather name="star" size={15} color="#FFFFFF" />
+              <Text style={styles.parallelUpgradeBtnText}>{t('bibleReader.parallel.unlockCta')}</Text>
+            </TouchableOpacity>
+          )}
+        </Animated.View>
+      </GestureDetector>
     </View>
   );
 }
@@ -1006,9 +1012,9 @@ export default function BibleScreen() {
   // it changed. The mount effect above handles the very first load.
   useFocusEffect(
     React.useCallback(() => {
-      // Skip during a focus-jump visit — the consume effect below owns state
-      // and persistence is intentionally suppressed for the verse view.
-      if (focusVisitRef.current || route.params?.focus) return;
+      // Skip during a focus-jump or reading-map chapter jump visit — the
+      // consume effects below own state so stale storage never clobbers it.
+      if (focusVisitRef.current || route.params?.focus || route.params?.jump) return;
       AsyncStorage.getItem('bible:last-read').then(raw => {
         if (!raw) return;
         try {
@@ -1021,7 +1027,7 @@ export default function BibleScreen() {
           }
         } catch {}
       });
-    }, [bookSlug, chapter, route.params?.focus]),
+    }, [bookSlug, chapter, route.params?.focus, route.params?.jump]),
   );
   // Scroll the verse list back to the chapter title every time the Bible tab
   // gains focus — paired with the tab-entrance slide-up animation, so the
@@ -1186,8 +1192,8 @@ export default function BibleScreen() {
   }, [fontSize, lineH, paragraphSpacing, font, theme, redLetter, settingsHydrated]);
 
   // ─── Parallel / Compare Versions (v1.8.0 A1.1) ────────────────────────
-  const [isPremium, setIsPremium] = useState(areAdsRemoved);
-  useFocusEffect(useCallback(() => { setIsPremium(areAdsRemoved()); }, []));
+  const isFocused = useIsFocused();
+  const isPremium = useSyncExternalStore(subscribeAdsRemoved, areAdsRemoved);
   const [parallelEnabled, setParallelEnabled] = useState(false);
   const [parallelSecondaryId, setParallelSecondaryId] = useState<EditionId | null>(null);
   const [parallelPreviewKey, setParallelPreviewKey] = useState<string | null>(null);
@@ -2260,6 +2266,7 @@ export default function BibleScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: TH.bg === 'transparent' ? '#FBF7F6' : TH.bg }]}>
+      {isFocused && <StatusBar style={effectiveTheme === 'dark' ? 'light' : 'dark'} />}
       {dlNotice && (
         <View style={[styles.dlNotice, { bottom: insets.bottom + 78 }]} pointerEvents="none">
           <Feather name="download" size={15} color="#fff" />
@@ -2276,7 +2283,7 @@ export default function BibleScreen() {
         <TouchableOpacity ref={guideBooksRef} onPress={() => setDrawer(true)} style={styles.headerBtn} hitSlop={8}>
           <Feather name="menu" size={22} color={TH.txt} />
         </TouchableOpacity>
-        <Text style={[styles.bookTitle, { color: TH.txt }]}>{bookTitle} {chapter}</Text>
+        <Text style={[styles.bookTitle, { color: TH.txt }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{bookTitle} {chapter}</Text>
         {/* The three right-hand tools are grouped so the reader guide can frame
             them as one. Layout is unchanged: the group takes ONE of the header's
             14pt gaps and reproduces the other two inside itself. collapsable
@@ -2974,7 +2981,7 @@ const styles = StyleSheet.create({
   headerTools: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 8,
   },
   headerT: {
     fontSize: 21,
@@ -3770,7 +3777,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   parallelToggleLabel: { fontSize: 15, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXT },
-  parallelList: { maxHeight: 300, marginBottom: 14 },
+  parallelList: { flexShrink: 1, maxHeight: 300, marginBottom: 14 },
   parallelEdRow: {
     flexDirection: 'row',
     alignItems: 'center',

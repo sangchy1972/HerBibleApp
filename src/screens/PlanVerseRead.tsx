@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, LayoutChangeEvent } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
@@ -29,6 +31,7 @@ const FOCUS_TOP_OFFSET = 80;
 export default function PlanVerseRead({ route, navigation }: RootStackScreenProps<'PlanVerseRead'>) {
   const t = useT();
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const { focus: incoming } = route.params;
   const { current: translation } = useTranslation();
   const { palette: readerTheme } = useReaderTheme();
@@ -88,6 +91,7 @@ export default function PlanVerseRead({ route, navigation }: RootStackScreenProp
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8, backgroundColor: readerTheme.bg }]}>
+      {isFocused && <StatusBar style={readerTheme.isDark ? 'light' : 'dark'} />}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} hitSlop={10}>
           <Feather name="chevron-left" size={26} color={readerTheme.txt} />

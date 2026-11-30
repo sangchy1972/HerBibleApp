@@ -3,7 +3,7 @@ import { AppState, InteractionManager } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setItemCritical } from '../services/storageBudget';
 import { cachedStoryIndex, refreshStoryIndex } from '../services/storiesService';
-import { storyPosition, isYmd, type StoryPosition } from '../services/storySchedule';
+import { storyPosition, pickCurrentStory, isYmd, type StoryPosition } from '../services/storySchedule';
 import { storySlug, type StoryIndex, type StoryIndexPiece } from '../constants/stories';
 import { STORIES_BUNDLED_INDEX } from '../constants/storiesBundled';
 import { usePlanCompletion } from './PlanCompletionContext';
@@ -33,6 +33,8 @@ interface StoriesState {
   isRead: (id: string) => boolean;
   /** Finishing a story: counted once, as one completed plan. */
   complete: (id: string) => void;
+  /** Force a catalogue refresh (e.g. when a caught-up reader opens the Archive). */
+  refreshNow: () => void;
 }
 
 const Ctx = createContext<StoriesState | null>(null);
@@ -83,16 +85,25 @@ export function StoriesProvider({ children }: { children: React.ReactNode }) {
     return () => { alive = false; if (timer) clearTimeout(timer); sub.remove(); };
   }, []);
 
+  const refreshNow = useCallback(() => {
+    refreshStoryIndex(todayYmdNow(), true).then(i => setIndex(i)).catch(() => {});
+  }, []);
+
   const position = useMemo(
     () => storyPosition({ startYmd: startYmd ?? todayYmd, todayYmd, count: index.count, cadence: index.cadenceDays }),
     [startYmd, todayYmd, index.count, index.cadenceDays],
   );
-  const current = position.current > 0 ? index.pieces[position.current - 1] ?? null : null;
-  const unlocked = useMemo(() => index.pieces.slice(0, position.unlocked).reverse(), [index.pieces, position.unlocked]);
+  const unlockedAsc = useMemo(() => index.pieces.slice(0, position.unlocked), [index.pieces, position.unlocked]);
+  const unlocked = useMemo(() => [...unlockedAsc].reverse(), [unlockedAsc]);
 
   const pieceById = useCallback((id: string) => index.pieces.find(p => p.id === id) ?? null, [index.pieces]);
   const isDayComplete = plans.isDayComplete;
   const isRead = useCallback((id: string) => isDayComplete(storySlug(id), 1), [isDayComplete]);
+  const current = useMemo(() => {
+    if (unlockedAsc.length === 0) return null;
+    if (!plans.hydrated) return unlockedAsc[unlockedAsc.length - 1] ?? null;
+    return pickCurrentStory(unlockedAsc, isRead);
+  }, [unlockedAsc, plans.hydrated, isRead]);
   const markDayComplete = plans.markDayComplete;
   const complete = useCallback((id: string) => {
     const piece = index.pieces.find(p => p.id === id);
@@ -102,8 +113,8 @@ export function StoriesProvider({ children }: { children: React.ReactNode }) {
   }, [index.pieces, isDayComplete, markDayComplete]);
 
   const value = useMemo<StoriesState>(() => ({
-    ready: startYmd != null, index, position, current, unlocked, pieceById, isRead, complete,
-  }), [startYmd, index, position, current, unlocked, pieceById, isRead, complete]);
+    ready: startYmd != null, index, position, current, unlocked, pieceById, isRead, complete, refreshNow,
+  }), [startYmd, index, position, current, unlocked, pieceById, isRead, complete, refreshNow]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

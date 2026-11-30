@@ -1,0 +1,435 @@
+{
+  "schema": "devotional-weekly-v2-bold",
+  "batch": "w05",
+  "pieces": [
+    {
+      "id": "w05-01-peoplepleasing",
+      "theme": "people-pleasing / saying no without guilt",
+      "photo": "loading-02.jpg",
+      "verse_ref": "Proverbs 29:25",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Yes I Said Too Fast",
+          "intro": "Saying yes kept the peace, yet emptied me.",
+          "verse": "The fear of man bringeth a snare: but whoso putteth his trust in the Lord shall be safe.",
+          "p": {
+            "1": "At four forty-five on Thursday, a coworker caught me beside the elevator and asked if I could cover the last two hours of her Friday shift. Before the metal doors slid open, my voice chimed in brightly: \"Of course, no problem at all.\"",
+            "2": "Two hours earlier I had already offered to bake two extra trays of lemon bars for Saturday's church table simply because the sign-up sheet sat half-empty on the counter. Nobody cornered me or raised a voice. I volunteered twice before my own tiredness could speak.",
+            "3": "Twenty minutes later I sat in the grocery parking lot with the engine off and a bag of butter, sugar, and lemons leaning on the passenger seat. My phone buzzed with a heart emoji from my coworker, and I stared at the painted yellow lines feeling hollow. The one quiet evening I had waited for all week had vanished in thirty seconds.",
+            "4": "It was not really the baking or the shift that tightened my chest. It was the reflex underneath. What breaks me every time is that tiny, three-second pause after someone asks for help—the flicker of disappointment I imagine before it even crosses their face.",
+            "5": "To avoid that brief silence, I offer the fastest yes in the room. From the outside it looks like warm dependability. Yet at ten-thirty at night, scraping batter into a second pan, my shoulders are stiff and a quiet resentment simmers under my ribs.",
+            "6": "Sitting in that parked car, I had to admit the plain truth. Half of my quick yeses are not gifts of love; they are rent I pay to keep the room comfortable. When I agree just to avoid someone's mild frown, I am not truly serving them—I am managing what they think of me.",
+            "7": "**A yes spoken out of fear does not build real love; it quietly builds a trap where your honesty cannot breathe.** People-pleasing wears the apron of generosity, yet its hands stay nervous. It trades deep peace for a fragile truce that expires the very next time someone asks.",
+            "8": "Real kindness never requires you to erase yourself. Even a fruit tree has edges, seasons, and weight limits. When you allow yourself an honest, gentle no, your yes becomes trustworthy again—because everyone knows it comes from a willing heart, not a cornered one.",
+            "9": "**Keeping everybody pleased is a job God never assigned you, and trying to hold it will always pull you down.** Centuries ago, the book of Proverbs named this exact pull with startling clarity.",
+            "10": "A snare. Not a charming habit—a snare that tightens the harder you tug to stay liked. Yet the second half unlocks it: putting your trust in the Lord brings safety. When your worth rests safely in God's steady hands rather than someone's passing reaction, three awkward seconds stop feeling like danger.",
+            "11": "The next time someone asks for your time this week, give yourself a quiet pause first. Say, \"Let me check my week and get back to you tonight.\" If your hands are full, offer a warm, clear no without piling three excuses behind it—and notice how the sky stays right where it is.",
+            "12": "**You are allowed to say an honest, gentle no and still walk through your evening completely loved by God.**"
+          }
+        },
+        "zh-CN": {
+          "title": "脱口而出的那声好",
+          "intro": "怕那两秒尴尬，我又把夜晚让了出去。",
+          "verse": "惧怕人的，陷入网罗；惟有倚靠耶和华的，必得安稳。",
+          "p": {
+            "1": "周四下午四点四十五，同事在电梯口叫住我，问明天傍晚能不能替她顶两小时班。电梯门还没滑开，我就笑着脱口而出：「没问题，交给我。」",
+            "2": "两小时前，我刚替周六教会茶点多认领了两盘柠檬酥，只因柜台上的报名表还空着两行。没人逼我，我却两次都抢在疲惫开口前先举了手。",
+            "3": "二十分钟后，车熄火停在超市停车场，副驾驶靠着一袋黄油、白糖和柠檬。手机亮起同事的笑脸，我盯着发白的黄色车位线，忽然一阵发空——盼了一整周的清静夜晚，就这样在三十秒里没了。",
+            "4": "让我发闷的其实不是烤点心，而是那套太熟悉的反射。每次击垮我的，都是别人求助后那两三秒的停顿——一想到对方可能闪过一点失望，我就急着把安静填满。",
+            "5": "表面上看，这很像热心、靠谱、好说话。可夜里十点半，我往第二个烤盘刮面糊时，肩膀早就僵硬，心底也翻起一股说不出口的委屈。",
+            "6": "坐在车里，我不得不说句实话：我脱口而出的「好」，有一半不是出于爱，而是为了换取场面舒服交出的租金。躲避别人的不快，并不是真正的服事，只是在小心翼翼管理别人的脸色。",
+            "7": "**出于惧怕说出口的答应，结不出真正的爱，只会织成一张让你喘不过气的网。** 讨好总是披着慷慨的围裙，手心却一直不安，拿踏实的平安去换一场极其脆弱的休战。",
+            "8": "真正的善良从不需要你抹掉自己。果树也有季节和承重。当你敢温柔而诚实地说「这次不太方便」，日后的每一句「好」才会重新可靠——因为那出于甘心，而不是被逼进角落。",
+            "9": "**让每个人都满意，不是神派给你的差事；硬扛着这份工，迟早会把你拖垮。** 很久以前，箴言就把这股看不见的拉力说得一针见血。",
+            "10": "陷入网罗。你越拼命讨人欢心，绳结反而勒得越紧。但后半句递来了钥匙：惟有倚靠耶和华的，必得安稳。当你的价值稳稳放在神手里，而不是悬在别人的反应上，那两秒尴尬就不再像危险。",
+            "11": "这周再有人请托时，先留出一个小停顿，温和地说：「我先看看这周安排，今晚回复。」若精力已满，就给出清晰礼貌的拒绝，不必叠三层借口——你会发现，天并没有塌下来。",
+            "12": "**你可以温柔而诚实地拒绝别人，依然在神的爱里安安稳稳走过今晚。**"
+          }
+        },
+        "zh-TW": {
+          "title": "脫口而出的那聲好",
+          "intro": "怕那兩秒尷尬，我又把夜晚讓了出去。",
+          "verse": "懼怕人的，陷入網羅；惟有倚靠耶和華的，必得安穩。",
+          "p": {
+            "1": "週四下午四點四十五，同事在電梯口叫住我，問明天傍晚能不能幫她代兩小時班。電梯門還沒滑開，我就笑著脫口而出：「沒問題，交給我。」",
+            "2": "兩小時前，我剛替週六教會茶點多認領了兩盤檸檬塔，只因櫃檯上的登記表還空著兩行。沒人逼我，我卻兩次都搶在疲憊開口前先舉了手。",
+            "3": "二十分鐘後，車熄火停在超市停車場，副駕駛座靠著一袋奶油、砂糖和檸檬。手機亮起同事的笑臉，我盯著發白的黃色停車線，忽然一陣發空——盼了一整週的清靜夜晚，就這樣在三十秒裡沒了。",
+            "4": "讓我發悶的其實不是烤點心，而是那套太熟悉的反射。每次擊垮我的，都是別人求助後那兩三秒的停頓——一想到對方可能閃過一點失望，我就急著把安靜填滿。",
+            "5": "表面上看，這很像熱心、可靠、好說話。可夜裡十點半，我往第二個烤盤刮麵糊時，肩膀早就僵硬，心底也翻起一股說不出口的委屈。",
+            "6": "坐在車裡，我不得不說句實話：我脫口而出的「好」，有一半不是出於愛，而是為了換取場面舒服付出的租金。躲避別人的不快，並不是真正的服事，只是在小心翼翼管理別人的臉色。",
+            "7": "**出於懼怕說出口的答應，結不出真正的愛，只會織成一張讓妳喘不過氣的網。** 討好總是披著慷慨的圍裙，手心卻一直不安，拿踏實的平安去換一場極其脆弱的休戰。",
+            "8": "真正的善良從不需要妳抹掉自己。果樹也有季節和承重。當妳敢溫柔而誠實地說「這次不太方便」，日後的每一句「好」才會重新可靠——因為那出於甘心，而不是被逼進角落。",
+            "9": "**讓每個人都滿意，不是神派給妳的差事；硬扛著這份工，遲早會把妳拖垮。** 很久以前，箴言就把這股看不見的拉力說得一針見血。",
+            "10": "陷入網羅。妳越拚命討人歡心，繩結反而勒得越緊。但後半句遞來了鑰匙：惟有倚靠耶和華的，必得安穩。當妳的價值穩穩放在神手裡，而不是懸在別人的反應上，那兩秒尷尬就不再像危險。",
+            "11": "這週再有人請託時，先留出一個小停頓，溫和地說：「我先看看這週行程，今晚回覆。」若精力已滿，就給出清晰禮貌的拒絕，不必疊三層藉口——妳會發現，天並沒有塌下來。",
+            "12": "**妳可以溫柔而誠實地拒絕別人，依然在神的愛裡安安穩穩走過今晚。**"
+          }
+        },
+        "es": {
+          "title": "El sí que dije demasiado pronto",
+          "intro": "Dije que sí por miedo a un silencio tenso.",
+          "verse": "El temor del hombre pondrá lazo: mas el que confía en Jehová será levantado.",
+          "p": {
+            "1": "El jueves a las cinco menos cuarto, una compañera me alcanzó junto al ascensor para pedirme que cubriera las dos últimas horas de su turno del viernes. Antes de que se abrieran las puertas, respondí sonriendo: «Claro, sin problema».",
+            "2": "Dos horas antes ya me había ofrecido a hornear dos bandejas extra de bizcocho de limón para la mesa de la iglesia el sábado, solo porque la lista seguía medio vacía. Nadie me presionó. Me ofrecí dos veces antes de preguntar si me quedaban fuerzas.",
+            "3": "Veinte minutos después estaba en el estacionamiento del supermercado, con el motor apagado y una bolsa de mantequilla, azúcar y limones en el asiento del copiloto. Sonó el teléfono con un mensaje agradecido y miré las líneas amarillas del suelo sintiendo un vacío extraño. Mi única tarde tranquila de la semana había desaparecido en treinta segundos.",
+            "4": "Lo que me apretaba el pecho no era el horno ni el turno, sino un reflejo conocido. Lo que siempre me vence es esa pausa de tres segundos después de una petición: la leve decepción que imagino antes siquiera de verla en su rostro.",
+            "5": "Para evitar ese silencio, suelto el sí más rápido de la sala. Desde fuera parece cálida disponibilidad. Sin embargo, a las diez y media vertiendo masa en el segundo molde, tengo los hombros tensos y un resentimiento callado por dentro.",
+            "6": "Sentada en el coche tuve que ser honesta. La mitad de mis síes automáticos no nacen del amor; son un alquiler que pago para mantener el ambiente cómodo. Cuando acepto solo por temor a una leve molestia, no sirvo de verdad: intento controlar qué piensan de mí.",
+            "7": "**Un sí nacido del miedo no construye amor real; teje en silencio una trampa donde tu honestidad se ahoga.** Complacer a todos viste el delantal de la generosidad, pero tiene las manos nerviosas. Cambia tu paz por una tregua frágil que vence la próxima vez que alguien pida.",
+            "8": "La bondad auténtica jamás exige que te borres. Hasta un árbol sano tiene límites y estaciones. Cuando te permites un no sincero y suave, tu sí vuelve a ser confiable, porque nace de un corazón libre y no acorralado.",
+            "9": "**Mantener contentos a todos es un trabajo que Dios nunca te dio, y sostenerlo siempre termina agotándote.** Hace siglos, el libro de Proverbios nombró esa trampa con claridad sorprendente.",
+            "10": "Pondrá lazo. No una costumbre dulce, sino un lazo que se aprieta cuanto más luchas por caer bien. Pero la segunda mitad abre el aire: el que confía en Jehová será levantado. Cuando tu valor descansa en las manos firmes de Dios y no en la reacción ajena, tres segundos incómodos dejan de ser peligro.",
+            "11": "La próxima vez que alguien te pida tiempo esta semana, regálate una pequeña pausa antes de contestar. Di con calma: «Déjame revisar mi semana y te escribo esta noche». Si tu agenda está llena, ofrece un no amable sin añadir tres excusas, y nota cómo el cielo no se cae.",
+            "12": "**Tienes permiso para decir un no honesto y suave, y seguir esta noche plenamente amada por Dios.**"
+          }
+        },
+        "pt": {
+          "title": "O sim que escapou cedo demais",
+          "intro": "Disse sim para evitar um silêncio tenso.",
+          "verse": "O receio do homem lhe arma laços; mas o que confia no Senhor está seguro.",
+          "p": {
+            "1": "Quinta-feira às cinco para as cinco, uma colega me encontrou perto do elevador e perguntou se eu podia cobrir as duas últimas horas do turno dela na sexta. Antes de as portas abrirem, ouvi minha voz responder animada: \"Claro, sem problema.\"",
+            "2": "Duas horas antes eu já tinha me oferecido para assar duas travessas extras de bolo de limão para o café da igreja no sábado, só porque a lista continuava meio vazia no balcão. Ninguém me pressionou. Levantei a mão duas vezes antes de checar se ainda tinha fôlego.",
+            "3": "Vinte minutos depois, eu estava no estacionamento do mercado com o motor desligado e uma sacola de manteiga, açúcar e limões no banco do carona. O celular vibrou com um coração agradecido da colega, e olhei para as faixas amarelas sentindo um vazio estranho. A única noite quieta da minha semana tinha sumido em trinta segundos.",
+            "4": "O que apertava o meu peito não era o forno nem o expediente, e sim o reflexo por trás. O que me derruba toda vez é aquela pausa de três segundos depois que alguém pede ajuda—o leve sinal de decepção que eu imagino antes mesmo de surgir no rosto da pessoa.",
+            "5": "Para fugir desse silêncio, entrego o sim mais rápido da sala. Por fora parece bondade confiável. Mas às dez e meia da noite, raspando massa na segunda forma, meus ombros estão travados e um ressentimento mudo cresce por dentro.",
+            "6": "Ali no carro estacionado, encarei a verdade. Metade dos meus sins imediatos não nasce do amor; são o aluguel que pago para manter o clima leve. Quando aceito só por receio de desagradar alguém, não estou servindo de verdade—estou tentando administrar o que pensam de mim.",
+            "7": "**Um sim dito por medo não constrói afeto real; arma em silêncio uma armadilha onde a sua honestidade fica sem ar.** Querer agradar a todos veste o avental da generosidade, mas tem mãos inquietas. Troca a paz profunda por uma trégua frágil que vence no próximo pedido.",
+            "8": "A bondade verdadeira nunca exige que você se apague. Até uma árvore saudável tem limites e estações. Quando você se permite um não sincero e gentil, o seu sim volta a ser confiável—porque nasce de um coração disponível, não encurralado.",
+            "9": "**Manter todo mundo satisfeito é uma tarefa que Deus nunca entregou a você, e insistir nela sempre puxa você para baixo.** Séculos atrás, o livro de Provérbios deu nome exato a essa armadilha.",
+            "10": "Arma laços. Não é um detalhe meigo—é um laço que aperta mais quanto mais você luta pela aprovação de todos. Mas a segunda parte abre a porta: quem confia no Senhor está seguro. Quando o seu valor descansa nas mãos de Deus e não no humor passageiro de alguém, um breve silêncio deixa de parecer perigo.",
+            "11": "Na próxima vez que alguém pedir seu tempo nesta semana, coloque uma pequena pausa antes de responder. Diga com calma: \"Vou olhar minha agenda e te retorno hoje à noite.\" Se você já estiver no limite, ofereça um não gentil e claro sem empilhar três desculpas—e perceba que o mundo não desaba.",
+            "12": "**Você tem permissão para oferecer um não honesto e gentil, e seguir a noite inteiramente amada por Deus.**"
+          }
+        },
+        "fr": {
+          "title": "Le oui lâché un peu trop vite",
+          "intro": "J'ai dit oui pour éviter un silence gêné.",
+          "verse": "La crainte des hommes tend un piège, Mais celui qui se confie en l’Éternel est protégé.",
+          "p": {
+            "1": "Jeudi à dix-sept heures moins le quart, une collègue m'a rattrapée devant l'ascenseur pour me demander si je pouvais assurer les deux dernières heures de son service vendredi. Avant même que les portes s'ouvrent, ma voix a répondu gaiement : « Bien sûr, aucun souci ! »",
+            "2": "Deux heures plus tôt, je m'étais déjà inscrite pour préparer deux plaques supplémentaires de carrés au citron pour la table de l'église samedi, simplement parce que la feuille restait à moitié vide. Personne ne m'a forcée. J'ai levé la main deux fois avant que ma fatigue puisse parler.",
+            "3": "Vingt minutes plus tard, j'étais sur le parking du supermarché, moteur coupé, un sac de beurre, de sucre et de citrons sur le siège passager. Mon téléphone a vibré avec un message reconnaissant, et j'ai fixé les lignes jaunes sur le bitume le cœur vide. Ma seule soirée tranquille de la semaine venait de disparaître en trente secondes.",
+            "4": "Ce qui me serrait la poitrine n'était ni la pâtisserie ni les heures en plus, mais un vieux réflexe. Ce qui me fait céder chaque fois, c'est ce minuscule silence de trois secondes après une demande—la légère déception que j'imagine avant même qu'elle ne passe sur un visage.",
+            "5": "Pour combler ce silence, j'offre le oui le plus rapide de la pièce. De l'extérieur, cela ressemble à une femme fiable et chaleureuse. Pourtant, à vingt-deux heures trente devant mon second moule, j'ai les épaules nouées et une sourde amertume sous les côtes.",
+            "6": "Assise dans cette voiture arrêtée, j'ai dû reconnaître la vérité. La moitié de mes oui spontanés ne sont pas des élans d'amour ; ce sont un loyer payé pour garder l'atmosphère douce. Quand j'accepte seulement pour éviter la déception d'autrui, je ne sers plus vraiment—j'essaie de gérer ce qu'on pense de moi.",
+            "7": "**Un oui arraché par la peur ne bâtit pas un amour vrai ; il referme en silence un piège où ta franchise étouffe.** Vouloir plaire à tous porte le tablier de la générosité, mais ses mains tremblent toujours. On troque une paix solide contre une trêve fragile qui expire dès la demande suivante.",
+            "8": "La vraie bonté n'exige jamais que tu t'effaces. Même un arbre vigoureux a ses saisons et ses limites. Quand tu t'autorises un non doux et sincère, ton oui redevient digne de confiance, parce qu'il vient d'un cœur libre et non coincé.",
+            "9": "**Garder tout le monde satisfait est une mission que Dieu ne t'a jamais confiée, et vouloir la tenir finit toujours par t'épuiser.** Il y a longtemps, le livre des Proverbes a nommé ce piège avec netteté.",
+            "10": "Tend un piège. Ce n'est pas une douce habitude, mais un piège qui se resserre chaque fois que tu luttes pour plaire. La suite ouvre pourtant la porte : celui qui se confie en l'Éternel est protégé. Quand ta valeur repose dans les mains de Dieu plutôt que dans l'humeur passagère d'autrui, trois secondes de gêne cessent d'être un danger.",
+            "11": "La prochaine fois qu'on te demandera du temps cette semaine, offre-toi une courte pause avant de répondre. Dis simplement : « Je regarde mon programme et je te redis ce soir. » Si tes forces sont déjà prises, propose un non calme et clair sans empiler trois excuses, et vois que le ciel ne tombe pas.",
+            "12": "**Tu as le droit de dire un non sincère et doux, et de traverser ta soirée entièrement aimée de Dieu.**"
+          }
+        },
+        "de": {
+          "title": "Das Ja, das mir zu schnell entglitt",
+          "intro": "Ich sagte Ja, um eine Pause zu vermeiden.",
+          "verse": "Vor Menschen sich scheuen bringt zu Fall; wer sich aber auf den HERRN verläßt, wird beschützt.",
+          "p": {
+            "1": "Am Donnerstag um Viertel vor fünf hielt mich eine Kollegin am Aufzug auf und fragte, ob ich am Freitag die letzten beiden Stunden ihrer Schicht übernehmen könnte. Noch ehe die Türen ganz aufgingen, hörte ich meine Stimme freundlich antworten: „Klar, gar kein Problem.“",
+            "2": "Zwei Stunden vorher hatte ich mich bereits eingetragen, für Samstag zwei extra Bleche Zitronenkuchen für die Gemeinde zu backen, bloß weil die Liste so leer dalag. Niemand drängte mich. Beide Male sagte ich zu, bevor meine eigene Müdigkeit zu Wort kam.",
+            "3": "Zwanzig Minuten später saß ich mit abgestelltem Motor auf dem Supermarktparkplatz, neben mir eine Tüte mit Butter, Zucker und Zitronen. Auf dem Handy blinkte ein dankbares Herzchen, und ich starrte seltsam leer auf die gelben Linien. Der einzige ruhige Abend meiner Woche war in dreißig Sekunden verschwunden.",
+            "4": "Dabei engte mich gar nicht das Backen ein, sondern das vertraute Muster dahinter. Was mich jedes Mal einknicken lässt, ist diese winzige Pause von drei Sekunden nach einer Bitte—dieser Anflug von Enttäuschung, den ich schon erwarte, bevor er überhaupt im Gesicht des anderen steht.",
+            "5": "Um diese Stille zu füllen, greife ich zum schnellsten Ja im Raum. Von außen wirkt das warm und zuverlässig. Doch wenn ich abends um halb elf Teig in die zweite Form streiche, sind meine Schultern hart und unter der freundlichen Miene wächst leiser Groll.",
+            "6": "Dort im geparkten Auto musste ich ehrlich zu mir sein. Die Hälfte meiner schnellen Jas sind keine Liebe, sondern Miete, die ich zahle, damit die Stimmung glatt bleibt. Wenn ich nur zustimme, weil ich ein Stirnrunzeln fürchte, diene ich niemandem wirklich—ich steuere bloß, was andere von mir denken.",
+            "7": "**Ein Ja aus Angst baut keine echte Nähe; es legt leise eine Schlinge, in der deine Ehrlichkeit keine Luft mehr bekommt.** Gefallenwollen trägt die Schürze der Hilfsbereitschaft, doch seine Hände bleiben nervös. Es tauscht Frieden gegen einen kurzen Waffenstillstand, der schon bei der nächsten Bitte verfällt.",
+            "8": "Echte Güte verlangt niemals, dass du dich auslöschst. Selbst ein Obstbaum hat Grenzen, Jahreszeiten und Äste mit begrenzter Kraft. Erst wenn du dir ein ehrliches, freundliches Nein erlaubst, wird dein Ja wieder verlässlich—weil es aus freiem Herzen kommt.",
+            "9": "**Alle Menschen zufriedenzustellen ist kein Auftrag von Gott, und daran festzuhalten zieht dich immer nach unten.** Schon vor Jahrhunderten benannte das Buch der Sprüche diesen Druck mit erstaunlicher Klarheit.",
+            "10": "Bringt zu Fall. Keine harmlose Nettigkeit, sondern eine Falle, die enger wird, je mehr du nach Zustimmung greifst. Doch der zweite Teil öffnet den Weg: Wer sich auf den HERRN verlässt, wird beschützt. Wenn dein Wert sicher in Gottes Hand ruht statt in der Reaktion anderer, verliert ein stiller Moment seinen Schrecken.",
+            "11": "Wenn dich diese Woche wieder jemand um Zeit bittet, übe eine kurze Atempause vor der Antwort. Sag ruhig: „Ich schaue in meinen Plan und melde mich heute Abend.“ Ist deine Kraft voll verplant, schenke ein warmes, klares Nein ohne drei Entschuldigungen—und spüre, dass der Himmel nicht einstürzt.",
+            "12": "**Du darfst ein ehrliches, freundliches Nein aussprechen und trotzdem völlig geliebt von Gott in deinen Abend gehen.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w05-02-midnight",
+      "theme": "3 a.m. overthinking / resting in God's watch",
+      "photo": "loading-05.jpg",
+      "verse_ref": "Psalms 4:8",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "When the Clock Reads 3:14",
+          "intro": "My thoughts kept working after lights out.",
+          "verse": "I will both lay me down in peace, and sleep: for thou, Lord, only makest me dwell in safety.",
+          "p": {
+            "1": "At 3:14 in the morning, the amber numbers on my bedside clock look brighter than a highway sign. The house is asleep except for the faint hum of the refrigerator downstairs, yet my mind is fully dressed and pacing the hallway in shoes.",
+            "2": "First comes the email from my sister I meant to answer before dinner. Next come tomorrow's errands—the pharmacy pickup, the slow drip under the bathroom sink, the form that needs signing before nine. Soon my thoughts drift back to a clumsy remark from Tuesday afternoon, replaying it three ways to check whether it sounded sharp.",
+            "3": "I flip the pillow to the cool side and tell myself to stop thinking, which only makes the checklist louder. Underneath my tired eyes sits a stubborn, unspoken belief: if I stop turning these worries over in the dark, something fragile will slip off the shelf before sunrise.",
+            "4": "It is funny how fast I appoint myself night manager of the entire household. As if lying stiff under a cotton blanket with a racing pulse has ever fixed a pipe, softened a Tuesday conversation, or settled tomorrow's bills before dawn. Yet night after night I grip my invisible clipboard as if staying awake proved how much I care.",
+            "5": "By four o'clock, every ordinary concern stretches to twice its daytime size. A small delay looks like a crisis; a minor misunderstanding swells into a wall. In the dark, my mind keeps rehearsing tomorrows I have not even been asked to live yet, burning tomorrow's grace hours before morning arrives.",
+            "6": "Then I notice the pale edge of the curtain by the window and remember something disarmingly plain. Outside, the streetlights stay lit, the trees keep breathing, and the earth turns steadily toward dawn without checking my notes once. Nobody asked me to hold the roof up with my eyelids.",
+            "7": "**Staying awake to worry does not keep your house safe; it only convinces your heart that you are guarding the night alone.** Overthinking pretends to be wisdom, yet it steals the strength you will need to meet the real mercies waiting at breakfast.",
+            "8": "The watch does not go empty the second your eyes close. You were made as a human who needs breath and deep sleep, not a stone watchtower built to stare without blinking. Laying your head down is not carelessness; it is the quiet confession that God stays alert when you cannot.",
+            "9": "**You are allowed to put down the clipboard tonight because God never clocks off the night watch.** David knew real pressure when he prayed the evening words of the fourth Psalm, yet look at how he ended his day.",
+            "10": "Both lay me down in peace, and sleep. Not after every loose end is tied or the inbox hits zero. Notice the anchor in the second half: \"for thou, Lord, only makest me dwell in safety.\" Safety is not built by three-in-the-morning rehearsals; it is held by the One who watches over your home while you rest.",
+            "11": "Keep a small notepad and pen beside your bed tonight. If your thoughts start looping at three, jot down two or three words so your mind does not have to guard them, set the pen down, and whisper, \"Lord, this stays on Your watch until morning.\" Then let your shoulders sink into the mattress.",
+            "12": "**You do not have to stay awake to hold your life together; God is already keeping watch over your room.**"
+          }
+        },
+        "zh-CN": {
+          "title": "凌晨三点十四分的灯",
+          "intro": "全家都睡了，我还在脑子里清点明天。",
+          "verse": "我必安然躺下睡觉，因为独有你─耶和华使我安然居住。",
+          "p": {
+            "1": "凌晨三点十四分，床头电子钟那排淡黄数字亮得像路牌。整栋屋子都睡沉了，只有楼下冰箱轻嗡，可我的脑子却像穿着鞋一样，在走廊里来回踱步。",
+            "2": "先冒出来的是晚饭前没回的邮件，接着明天的琐事排着队挤进来——取药、修滴水的水管、明早九点前要交的表格。不知不觉，思绪又拐回周二下午说僵的那句话，来回重播了三遍。",
+            "3": "我把枕头翻到微凉的一面，劝自己别想了，清单反而报得更响。酸涩的眼皮底下藏着一个固执念头：好像我一闭眼，天亮前就会有什么易碎的东西从架子上滑落。",
+            "4": "说来好笑，我总那么自然地把自己封为全家的夜班值守。仿佛心跳发紧地熬到天明，就能拧紧水管，抹平周二的尴尬，或替明天省下账单。可一夜又一夜，我仍攥着那块看不见的记事板，好像只有不睡，才算尽心。",
+            "5": "一过四点，寻常小事就会长成两倍大的影子。一点耽搁像危机，一句误会像裂痕。在黑夜里，我反复彩排还没到来的明天，把清晨才该领受的气力提前烧光。",
+            "6": "望向窗帘边透进的微光，我忽然想起一件极朴素的事。窗外路灯亮着，树叶在夜风里呼吸，地球稳稳转往黎明，从没问我拿过清单。从来没人要求我用睁着的眼皮顶住天花板。",
+            "7": "**熬夜操心护不住你在乎的一切，它只会让你以为，这漫长的一夜只能由你独自扛着。** 反复思虑披着负责的外衣，其实只偷走了你明早最需要的清醒和力气。",
+            "8": "你闭上眼的那一秒，守望并不会空岗。你是需要呼吸与安眠的人，不是永不眨眼的石砌瞭望台。安心把头放回枕上，不是大意，而是安静承认：我睡着时，神依然清醒。",
+            "9": "**今晚你可以放心放下记事板，因为神的夜班从不熄灯。** 大卫在诗篇第四篇写下晚祷时，眼前也有真实难处，但你看他怎样结束一天。",
+            "10": "安然躺下睡觉。不是等所有线头收齐，也不是等收件箱清零。留意后半句的根基：独有耶和华使人安然居住。家里的平安，从来不是靠凌晨三点的推演撑出来的，而是由在你熟睡时依然看顾这间屋子的主托住。",
+            "11": "今晚在床头放本小便签和笔。若三点思绪又打转，写下两三个词，放下笔轻声说：「主啊，天亮前这些事交给你看顾。」然后让肩膀彻底沉进床垫。",
+            "12": "**你不必靠醒着来托住生活，神此刻已经在为你守着这间安静的屋子。**"
+          }
+        },
+        "zh-TW": {
+          "title": "凌晨三點十四分的燈",
+          "intro": "全家都睡了，我還在腦海裡清點明天。",
+          "verse": "我必安然躺下睡覺，因為獨有你─耶和華使我安然居住。",
+          "p": {
+            "1": "凌晨三點十四分，床頭電子鐘那排淡黃數字亮得像路牌。整間屋子都睡沉了，只有樓下冰箱輕嗡，可我的腦袋卻像穿著鞋一樣，在走廊裡來回踱步。",
+            "2": "先冒出來的是晚飯前沒回的信件，接著明天的瑣事排著隊擠進來——領藥、修滴水的水管、明早九點前要交的表格。不知不覺，思緒又拐回週二下午說僵的那句話，來回重播了三遍。",
+            "3": "我把枕頭翻到微涼的一面，勸自己別想了，清單反而報得更響。酸澀的眼皮底下藏著一個固執念頭：好像我一閉眼，天亮前就會有什麼易碎的東西從架子上滑落。",
+            "4": "說來好笑，我總那麼自然地把自己封為全家的夜班值守。彷彿心跳發緊地熬到天明，就能鎖緊水管，抹平週二的尷尬，或替明天省下帳單。可一夜又一夜，我仍攥著那塊看不見的記事板，好像只有不睡，才算盡心。",
+            "5": "一過四點，尋常小事就會長成兩倍大的影子。一點耽擱像危機，一句誤會像裂痕。在黑夜裡，我反覆彩排還沒到來的明天，把清晨才該領受的氣力提前燒光。",
+            "6": "望向窗簾邊透進的微光，我忽然想起一件極樸素的事。窗外路燈亮著，樹葉在夜風裡呼吸，地球穩穩轉往黎明，從沒問我拿過清單。從來沒人要求我用睜著的眼皮頂住天花板。",
+            "7": "**熬夜操心護不住妳在乎的一切，它只會讓妳以為，這漫長的一夜只能由妳獨自扛著。** 反覆思慮披著負責的外衣，其實只偷走了妳明早最需要的清醒和力氣。",
+            "8": "妳閉上眼的那一秒，守望並不會空崗。妳是需要呼吸與安眠的人，不是永不眨眼的石砌瞭望台。安心把頭放回枕上，不是大意，而是安靜承認：我睡著時，神依然清醒。",
+            "9": "**今晚妳可以放心放下記事板，因為神的夜班從不熄燈。** 大衛在詩篇第四篇寫下晚禱時，眼前也有真實難處，但妳看他怎樣結束一天。",
+            "10": "安然躺下睡覺。不是等所有線頭收齊，也不是等收件匣清零。留意後半句的根基：獨有耶和華使人安然居住。家裡的平安，從來不是靠凌晨三點的反覆推演撐出來的，而是由在妳熟睡時依然看顧這間屋子的主托住。",
+            "11": "今晚在床頭放本小便條紙和筆。若三點思緒又打轉，寫下兩三個詞，放下筆輕聲說：「主啊，天亮前這些事交給祢看顧。」然後讓肩膀徹底沉進床墊。",
+            "12": "**妳不必靠醒著來托住生活，神此刻已經在為妳守著這間安靜的屋子。**"
+          }
+        },
+        "es": {
+          "title": "Cuando el reloj marca las 3:14",
+          "intro": "La casa dormía; mi mente seguía de turno.",
+          "verse": "En paz me acostaré, y asimismo dormiré; porque solo tú, Jehová, me harás estar confiado.",
+          "p": {
+            "1": "A las tres y catorce de la madrugada, los números ámbar del despertador brillan más que un cartel de carretera. Toda la casa duerme salvo el zumbido suave de la nevera, pero mi mente está vestida y caminando por el pasillo.",
+            "2": "Primero surge el correo de mi hermana que pensé contestar antes de cenar. Luego desfilan los recados de mañana: recoger la receta, mirar el goteo bajo el lavabo, firmar un papel antes de las nueve. Pronto vuelvo a una frase torpe del martes y la repaso desde tres ángulos para ver si sonó dura.",
+            "3": "Volteo la almohada buscando el lado frío y me ordeno callar, pero la lista mental habla más alto. Bajo el cansancio late una idea terca: como si al dejar de vigilar en la oscuridad, algo frágil fuera a caerse antes del alba.",
+            "4": "Sorprende lo rápido que me nombro jefa del turno nocturno de la casa. Como si quedarme tensa bajo la sábana hubiera reparado alguna vez una tubería, suavizado una charla del martes o pagado una factura antes del sol. Aun así, abrazo mi libreta invisible como si el desvelo demostrara amor.",
+            "5": "A las cuatro, cualquier problema común mide el doble que de día. Un pequeño retraso parece emergencia; un malentendido menor crece como un muro. En la penumbra, la mente ensaya mañanas que aún nadie me pidió vivir y gasta por adelantado la gracia del nuevo día.",
+            "6": "Entonces miro el borde claro de la cortina y recuerdo algo sencillo. Afuera siguen encendidas las farolas, los árboles respiran y la tierra gira hacia el amanecer sin consultarme una sola nota. Nadie me pidió sostener el techo con los párpados.",
+            "7": "**Quedarte despierta preocupándote no protege tu hogar; solo convence a tu corazón de que cargas la noche a solas.** Darle vueltas a todo se disfraza de cuidado, pero te roba la fuerza que necesitarás para recibir las misericordias reales del desayuno.",
+            "8": "La guardia no queda vacía cuando cierras los ojos. Fuiste creada humana, necesitada de aire y sueño profundo, no como una torre de piedra sin descanso. Apoyar la cabeza en la almohada es admitir en paz que Dios sigue despierto cuando tú ya no puedes.",
+            "9": "**Esta noche tienes permiso para soltar la libreta porque Dios nunca termina Su guardia nocturna.** David conocía presiones reales al orar el Salmo cuarto, y mira con qué serenidad cerró su día.",
+            "10": "En paz me acostaré, y asimismo dormiré. No cuando cada hilo esté atado ni cuando la bandeja quede vacía. Fíjate en la base del segundo tramo: «porque solo tú, Jehová, me harás estar confiado». Tu descanso no nace de tus ensayos de madrugada; lo sostiene Aquel que vela sobre tu casa.",
+            "11": "Deja hoy una libreta pequeña y un bolígrafo junto a la cama. Si a las tres las ideas dan vueltas, anota dos o tres palabras para no custodiarlas en tu cabeza, suelta el lápiz y susurra: «Señor, esto queda en Tu guardia hasta el día». Luego deja caer los hombros en el colchón.",
+            "12": "**No necesitas quedarte despierta para sostener tu vida; Dios ya está velando sobre tu habitación.**"
+          }
+        },
+        "pt": {
+          "title": "Quando o relógio marca 3h14",
+          "intro": "A casa dormia, mas minha mente vigiava.",
+          "verse": "Em paz me deitarei e dormirei, porque só tu, Senhor, me fazes habitar em segurança.",
+          "p": {
+            "1": "Às três e catorze da madrugada, os números acesos no relógio de cabeceira brilham mais que uma placa na avenida. A casa inteira dorme, só a geladeira zumbe baixinho, mas a minha mente está vestida andando pelo corredor.",
+            "2": "Primeiro vem o e-mail da minha irmã que não respondi antes do jantar. Depois surgem os recados de amanhã—buscar o remédio, olhar o vazamento sob a pia, assinar um papel antes das nove. Logo meus pensamentos voltam a uma frase desajeitada de terça-feira, reprisando tudo para ver se soou dura.",
+            "3": "Viro o travesseiro para o lado frio e mando a mim mesma parar, mas a lista mental fala ainda mais alto. Sob os olhos cansados vive uma crença teimosa: como se, no segundo em que eu parasse de vigiar no escuro, algo frágil caísse antes do amanhecer.",
+            "4": "É curioso como me promovo depressa a gerente noturna da casa inteira. Como se ficar tensa sob o lençol já tivesse consertado um cano, suavizado uma conversa de terça ou pago uma conta antes do sol. Mesmo assim, seguro minha prancheta invisível como se a insônia provasse o meu amor.",
+            "5": "Às quatro da manhã, qualquer problema comum dobra de tamanho. Um atraso pequeno vira crise; um ruído simples cresce feito parede. No escuro, minha mente ensaia dias que eu nem fui chamada a viver ainda, gastando a força de amanhã horas antes da luz.",
+            "6": "Então olho para a borda clara da cortina e lembro de algo simples. Lá fora os postes continuam acesos, as árvores respiram e a terra gira rumo à manhã sem pedir um único palpite meu. Ninguém me pediu para segurar o telhado com as pálpebras.",
+            "7": "**Ficar acordada se preocupando não protege a sua casa; apenas convence o seu coração de que você guarda a noite sozinha.** Pensar demais veste roupa de zelo, mas só rouba o vigor para as misericórdias reais do café da manhã.",
+            "8": "A vigília não fica vazia quando seus olhos fecham. Você foi feita humana, precisando de fôlego e sono fundo—não uma torre de pedra incapaz de piscar. Deitar a cabeça no travesseiro não é descuido; é admitir em paz que Deus segue atento quando você não consegue.",
+            "9": "**Você tem permissão para largar a prancheta hoje à noite porque Deus nunca encerra o turno da madrugada.** Davi conhecia pressões reais no quarto Salmo, mas veja com que paz encerrou o seu dia.",
+            "10": "Em paz me deitarei e dormirei. Não depois que cada ponta solta estiver amarrada ou a caixa de mensagens zerar. Repare na âncora da segunda frase: \"porque só tu, Senhor, me fazes habitar em segurança.\" Sua segurança não nasce dos ensaios das três da manhã; ela repousa em Quem vigia seu lar.",
+            "11": "Deixe um bloquinho e uma caneta ao lado da cama hoje. Se a mente girar às três, anote duas ou três palavras para não precisar guardá-las na cabeça, pouse a caneta e sussurre: \"Senhor, isso fica sob a Tua guarda até amanhecer.\" Depois solte os ombros no colchão.",
+            "12": "**Você não precisa ficar acordada para sustentar a sua vida; Deus já está velando sobre o seu quarto.**"
+          }
+        },
+        "fr": {
+          "title": "Quand le réveil affiche 3 h 14",
+          "intro": "Tout dormait, sauf mes pensées en boucle.",
+          "verse": "Je me couche et je m’endors en paix, Car toi seul, ô Éternel! tu me donnes la sécurité dans ma demeure.",
+          "p": {
+            "1": "À trois heures quatorze du matin, les chiffres ambrés du réveil brillent plus fort qu'un panneau d'autoroute. Toute la maison dort hormis le léger ronronnement du réfrigérateur, mais mon esprit est habillé et arpente déjà le couloir.",
+            "2": "Arrive d'abord le courriel de ma sœur laissé sans réponse. Puis défilent les courses de demain : la pharmacie, la fuite sous le lavabo, le papier à signer avant neuf heures. Vite, mes pensées glissent vers une phrase maladroite prononcée mardi, rejouée trois fois pour vérifier son ton.",
+            "3": "Je retourne l'oreiller du côté frais et m'ordonne d'arrêter, mais la liste mentale parle plus fort. Sous la fatigue demeure une conviction têtue : comme si, dès que je cessais de surveiller dans le noir, quelque chose de fragile allait tomber avant l'aube.",
+            "4": "Il est étonnant de voir si vite à quel point je me nomme gardienne de nuit de la maison. Comme si rester tendue sous la couette avait jamais réparé un tuyau, adouci un mot de mardi ou réglé les factures avant le jour. Pourtant, je serre mon carnet invisible comme si l'insomnie prouvait mon amour.",
+            "5": "Vers quatre heures, le moindre souci ordinaire double de volume. Un léger retard prend des airs de crise ; un malentendu devient mur. Dans l'ombre, mon esprit répète des lendemains qu'on ne m'a même pas encore demandés, dépensant d'avance la grâce du matin.",
+            "6": "Puis mon regard croise le bord clair du rideau et une évidence simple revient. Dehors, les lampadaires brillent, les arbres respirent et la terre tourne vers l'aube sans jamais consulter mes notes. Personne ne m'a demandé de tenir le toit avec mes paupières.",
+            "7": "**Rester éveillée à t'inquiéter ne protège pas ta maison ; cela persuade seulement ton cœur que tu portes la nuit toute seule.** Ruminer se déguise en sagesse, mais vole les forces nécessaires aux grâces bien réelles du petit déjeuner.",
+            "8": "La veille ne reste pas vide quand tes yeux se ferment. Tu es humaine, faite pour le souffle et le sommeil profond—pas une tour de pierre condamnée à ne jamais cligner. Poser la tête sur l'oreiller, c'est reconnaître doucement que Dieu reste attentif quand tu ne le peux plus.",
+            "9": "**Tu as le droit de poser ton carnet ce soir, parce que Dieu ne quitte jamais Sa garde de nuit.** David connaissait des pressions réelles dans le quatrième Psaume, et regarde avec quelle paix il clôt sa journée.",
+            "10": "Je me couche et je m'endors en paix. Pas une fois chaque détail réglé ni la boîte de réception vide. Lis l'ancre du verset : « toi seul, ô Éternel ! tu me donnes la sécurité dans ma demeure. » Ta sécurité ne vient pas de tes répétitions nocturnes ; elle tient dans les mains de Celui qui veille pendant ton sommeil.",
+            "11": "Pose un petit carnet près de ton lit ce soir. Si tes pensées tournent à trois heures, note deux ou trois mots pour ne plus les garder en tête, repose le stylo et murmure : « Seigneur, cela reste sous Ta garde jusqu'au jour. » Puis laisse tes épaules s'enfoncer dans le matelas.",
+            "12": "**Tu n'as pas besoin de rester éveillée pour tenir ta vie debout ; Dieu veille déjà sur ta chambre.**"
+          }
+        },
+        "de": {
+          "title": "Wenn der Wecker 3:14 zeigt",
+          "intro": "Das Haus schlief, mein Kopf hielt Wache.",
+          "verse": "Ich liege und schlafe ganz mit Frieden; denn allein du, HERR, hilfst mir, daß ich sicher wohne.",
+          "p": {
+            "1": "Um drei Uhr vierzehn wirken die gelben Ziffern meines Weckers heller als ein Straßenschild. Das ganze Haus schläft tief bis auf das leise Brummen des Kühlschranks, doch mein Kopf ist hellwach und geht bereits in Schuhen den Flur auf und ab.",
+            "2": "Zuerst meldet sich die unbeantwortete Mail meiner Schwester. Danach drängen die Besorgungen für morgen vor—das Rezept aus der Apotheke, der tropfende Hahn unter dem Waschbecken, der Zettel vor neun Uhr. Ehe ich es merke, kreisen meine Gedanken um einen ungeschickten Satz vom Dienstag, den ich dreimal prüfe.",
+            "3": "Ich drehe das Kissen auf die kühle Seite und befehle mir Ruhe, doch die innere Liste spricht sofort lauter. Unter meinen müden Augen sitzt ein stiller, zäher Glaube: Als würde vor Sonnenaufgang etwas Zerbrechliches fallen, sobald ich im Dunkeln nicht mehr wache.",
+            "4": "Es erstaunt mich, wie schnell ich mich zur Nachtschichtleiterin für das ganze Haus ernenne. Als hätte angespanntes Wachliegen je ein Rohr abgedichtet, ein Gespräch vom Dienstag geglättet oder bis zum Morgen Rechnungen gelöst. Dennoch klammere ich mich an mein unsichtbares Klemmbrett, als bewiese Schlaflosigkeit meine Liebe.",
+            "5": "Um vier Uhr wirken gewöhnliche Sorgen doppelt so groß wie bei Tag. Eine kleine Verzögerung erscheint wie eine Krise, ein Missverständnis wächst zur Wand. Im Dunkeln probt mein Kopf schon Tage, für die heute noch niemand Kraft von mir verlangt, und verbrennt die Ruhe von morgen.",
+            "6": "Dann fällt mein Blick auf den hellen Rand des Vorhangs, und etwas Schlichtes fällt mir ein. Draußen leuchten die Laternen, die Bäume atmen weiter, und die Erde dreht sich zuverlässig dem Morgen entgegen, ohne meine Notizen zu prüfen. Niemand bat mich, das Dach mit offenen Lidern zu halten.",
+            "7": "**Wachzubleiben und zu grübeln schützt dein Zuhause nicht; es redet deinem Herzen nur ein, du trügest die Nacht allein.** Grübeln verkleidet sich als Verantwortung, doch in Wahrheit raubt es dir bloß die Kraft für die echten Aufgaben am Frühstückstisch.",
+            "8": "Die Wache wird keine Sekunde leer, wenn deine Augen schließen. Du bist ein Mensch, der Atem und tiefen Schlaf braucht—kein steinerner Wachturm. Den Kopf ins Kissen zu legen ist keine Nachlässigkeit, sondern das stille Vertrauen, dass Gott wach bleibt, wenn du es nicht kannst.",
+            "9": "**Du darfst das Klemmbrett heute Nacht ablegen, denn Gott macht bei Seiner Nachtwache niemals Feierabend.** David kannte echte Sorgen, als er den vierten Psalm betete, und schau, in welchem Frieden er seinen Abend schloss.",
+            "10": "Ich liege und schlafe ganz mit Frieden. Nicht erst, wenn jeder Punkt abgehakt und das Postfach leer ist. Lies den Grund dahinter: „denn allein du, HERR, hilfst mir, daß ich sicher wohne.“ Sicherheit wächst nicht aus nächtlichen Proben um drei, sondern aus der Hand Dessen, der über dir wacht.",
+            "11": "Leg heute Abend einen kleinen Block neben das Bett. Kreisen deine Gedanken um drei Uhr, schreib zwei oder drei Stichworte auf, leg den Stift weg und flüstere: „Herr, bis zum Morgen liegt das in Deiner Wache.“ Dann lass deine Schultern ganz in die Matratze sinken.",
+            "12": "**Du musst nicht wach bleiben, um dein Leben zusammenzuhalten; Gott hält längst Wache über deinem Zimmer.**"
+          }
+        }
+      }
+    },
+    {
+      "id": "w05-03-grief",
+      "theme": "carrying quiet grief / God near the brokenhearted",
+      "photo": "loading-08.jpg",
+      "verse_ref": "Psalms 34:18",
+      "verse_after": "9",
+      "paragraph_ids": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "translations": {
+        "en": {
+          "title": "The Number Nobody Answers Now",
+          "intro": "I reached to call her, then remembered.",
+          "verse": "The Lord is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.",
+          "p": {
+            "1": "On a quiet Sunday afternoon, I stopped by the fruit stall at the corner market watching the vendor stack green pears into an impossibly tall pyramid. As I reached for a paper bag, one round pear rolled neatly into the open tote of the woman beside me without her noticing.",
+            "2": "I was already smiling as I pulled my phone from my coat pocket to call my grandmother. She would have laughed for five minutes at the runaway pear and asked what else looked fresh. My thumb hovered over her name for half a second before memory caught up with my hands.",
+            "3": "Her number was disconnected last autumn. Her chipped blue teacup still rests on the middle shelf of my cupboard, and her wool cardigan still hangs in the closet, yet nobody waits by the kitchen window anymore to hear a funny two-minute story from my walk.",
+            "4": "I locked the screen, slipped the phone back into my pocket, and walked home beneath a pale sky. Nobody passing me could tell a thing had happened. That is the strangest part of grief long after the flowers fade: it rarely looks loud. It waits in fruit aisles, in a familiar laugh on the bus, or in a recipe written in sloping ink.",
+            "5": "Once the first months pass, people gently assume the hardest part is behind you, and sometimes you expect that of yourself too. You feel almost sheepish when an ordinary Sunday can still knock the breath out of your chest, wondering if you should be tidier and braver by now.",
+            "6": "Back at my kitchen table with the bag of pears still closed beside me, I let the tears fall without rushing to wipe them off for anyone's comfort. Missing her does not mean my faith is thin or that I failed to heal. The ache remains simply because the love was real.",
+            "7": "**You do not have to get over your grief or tidy up your face before God draws near to your table.** Sometimes I keep even my prayers polite, as if God preferred cheerful updates over honest sorrow. Yet tears never interrupt prayer; on quiet afternoons, they are often the truest prayer left.",
+            "8": "The world often steps back politely when sorrow lingers, unsure what words still fit. God moves the exact opposite way. He does not check His watch or cover an empty chair with a bright slogan. He knows how to sit beside a bruised heart in the middle of an ordinary Sunday.",
+            "9": "**God does not wait on the far side of your healing; He moves closest right where your heart still aches.** Out of real loss and weariness, the Psalmist left us one of the tenderest promises in Scripture.",
+            "10": "Nigh unto them that are of a broken heart. Not watching from a polite distance, and not disappointed that it still hurts. Near enough to hear your breath catch when you lock your phone screen and remember who you cannot call. His nearness does not erase who you loved, yet it holds you so silence never swallows you whole.",
+            "11": "The next time a tiny moment makes you reach for someone you miss, pause instead of rushing past the sting. Tell that small story out loud to God—even about a rolling pear or an old song—thank Him that your lives ever crossed, and sit quietly for one minute knowing He is right beside you.",
+            "12": "**Your quiet grief does not push God away; it is the very place where His nearness settles deepest.**"
+          }
+        },
+        "zh-CN": {
+          "title": "那个再没人接的号码",
+          "intro": "掏出手机想分享小事，才想起她不在了。",
+          "verse": "耶和华靠近伤心的人，拯救灵性痛悔的人。",
+          "p": {
+            "1": "一个安静的周日下午，我路过街角市场的水果摊，看摊主把青梨码成高高的金字塔。刚伸手拿纸袋，一颗圆梨滚下来，正巧掉进身旁女士敞开的帆布袋里，她浑然不觉。",
+            "2": "我还没忍住笑，已经从大衣兜里掏出手机想打给外婆。这种小插曲她最爱听，准能乐上半天。拇指在联系人上停了半秒，现实才追上我的手。",
+            "3": "那个号码去年秋天就注销了。她爱用的缺口蓝瓷杯还摆在碗柜中层，旧毛衣还挂在玄关，可窗边再没人等着听我讲散步撞见的傻气小事了。",
+            "4": "我按灭屏幕，把手机塞回口袋，在淡淡的午后天色里走回家。路人谁也看不出我心里塌了一小块。很久以后的悲伤就是这样——从不声势浩大，只藏在菜摊前、公交车上一声相似的笑里，或一张字迹倾斜的旧菜谱上。",
+            "5": "头几个月过去后，旁人温和地以为最难的已经翻篇，有时连你也这样要求自己。当一个寻常周日再次把胸口撞空，你甚至不好意思，暗问自己是不是早该更体面、更坚强。",
+            "6": "回到餐桌旁，那袋梨还没拆开。这次我没急着擦泪，也不必替谁强装没事。依然想念，不说明信心薄弱，也不是没走出来的失败；隐隐作痛，只因那份爱真实存在过。",
+            "7": "**你不必先把悲伤收拾妥帖、擦干眼泪，神才肯走到你的桌边。** 有时我连祷告都太客气，仿佛神只爱听乐观汇报。可眼泪从不打断祷告，它往往就是最真实的祷告。",
+            "8": "当哀伤停留得比旁人想的久，世界常因不知说什么而退后半步，神却朝相反方向走来。祂不催促你的日程，也不拿轻飘飘的话遮盖空椅子，只安静陪一颗受伤的心坐一会儿。",
+            "9": "**神并不站在痊愈后的那一头等你；祂走得最近的地方，恰是你心口还在疼的那一处。** 诗人在极深失落中，为我们留下了圣经里最温柔的应许之一。",
+            "10": "耶和华靠近伤心的人，拯救灵性痛悔的人。不是隔着礼貌距离观望，也不是嫌弃思念还没结束，而是近到听见你按灭屏幕时喉间极轻的哽咽。祂的靠近不会抹去你深爱的人，却稳稳托住你，不让沉默将你吞没。",
+            "11": "下次再有细小瞬间让你下意识想找已离开的人，先停一停。把那件好笑的小事轻声讲给神听——哪怕只是一颗滚落的梨或一首老歌——谢谢祂让你们相遇，再静坐一分钟，知道祂就在身旁。",
+            "12": "**你藏在心底的安静悲伤不会推远神，那里恰恰是祂同在落得最深的地方。**"
+          }
+        },
+        "zh-TW": {
+          "title": "那個再沒人接的號碼",
+          "intro": "拿出手機想分享小事，才想起她不在了。",
+          "verse": "耶和華靠近傷心的人，拯救靈性痛悔的人。",
+          "p": {
+            "1": "一個安靜的週日下午，我路過街角市場的水果攤，看老闆把青梨疊成高高的金字塔。剛伸手拿紙袋，一顆圓梨滾下來，正巧掉進身旁女士敞開的帆布袋裡，她渾然不覺。",
+            "2": "我還沒忍住笑，已經從大衣口袋裡拿出手機想打給外婆。這種小插曲她最愛聽，準能樂上半天。拇指在聯絡人上停了半秒，現實才追上我的手。",
+            "3": "那個號碼去年秋天就停用了。她愛用的缺口藍瓷杯還擺在碗櫃中層，舊毛衣還掛在玄關，可窗邊再沒人等著聽我講散步撞見的傻氣小事了。",
+            "4": "我按熄螢幕，把手機收進口袋，在淡淡的午後天色裡走回家。路人誰也看不出我心裡塌了一小塊。很久以後的悲傷就是這樣——從不聲勢浩大，只藏在水果攤前、公車上一聲相似的笑裡，或一張字跡傾斜的舊食譜上。",
+            "5": "頭幾個月過去後，旁人溫和地以為最難的已經翻篇，有時連妳也這樣要求自己。當一個尋常週日再次把胸口撞空，妳甚至不好意思，暗問自己是不是早該更體面、更堅強。",
+            "6": "回到餐桌旁，那袋梨子還沒拆開。這次我沒急著擦淚，也不必替誰強裝沒事。依然想念，不說明信心薄弱，也不是沒走出來的失敗；隱隱作痛，只因那份愛真實存在過。",
+            "7": "**妳不必先把悲傷收拾妥貼、擦乾眼淚，神才肯走到妳的桌邊。** 有時我連禱告都太客氣，彷彿神只愛聽樂觀回報。可眼淚從不打斷禱告，它往往就是最真實的禱告。",
+            "8": "當哀傷停留得比旁人想的久，世界常因不知說什麼而退後半步，神卻朝相反方向走來。祂不催促妳的日程，也不拿輕飄飄的話遮蓋空椅子，只安靜陪一顆受傷的心坐一會兒。",
+            "9": "**神並不站在痊癒後的那一頭等妳；祂走得最近的地方，恰是妳心口還在疼的那一處。** 詩人在極深失落中，為我們留下了聖經裡最溫柔的應許之一。",
+            "10": "耶和華靠近傷心的人，拯救靈性痛悔的人。不是隔著禮貌距離觀望，也不是嫌棄思念還沒結束，而是近到聽見妳按熄螢幕時喉間極輕的哽咽。祂的靠近不會抹去妳深愛的人，卻穩穩托住妳，不讓沉默將妳吞沒。",
+            "11": "下次再有細小瞬間讓妳下意識想找已離開的人，先停一停。把那件好笑的小事輕聲講給神聽——哪怕只是一顆滾落的梨或一首老歌——謝謝祂讓妳們相遇，再靜坐一分鐘，知道祂就在身旁。",
+            "12": "**妳藏在心底的安靜悲傷不會推遠神，那裡恰恰是祂同在落得最深的地方。**"
+          }
+        },
+        "es": {
+          "title": "El número que ya nadie contesta",
+          "intro": "Iba a llamarla, y entonces lo recordé.",
+          "verse": "Cercano está Jehová á los quebrantados de corazón; y salvará á los contritos de espíritu.",
+          "p": {
+            "1": "Un domingo tranquilo por la tarde me detuve en el puesto de fruta del mercado mirando cómo el vendedor apilaba peras verdes en una pirámide altísima. Al tomar una bolsa, una pera rodó sin ruido y cayó en el bolso abierto de la mujer de al lado sin que ella lo notara.",
+            "2": "Ya estaba sonriendo mientras sacaba el teléfono del abrigo para llamar a mi abuela. Se habría reído cinco minutos con la pera fugitiva y preguntado qué más había fresco. Mi pulgar se detuvo medio segundo sobre su nombre antes de que la realidad alcanzara mis manos.",
+            "3": "Su número se dio de baja el otoño pasado. Su taza azul gastada sigue en el estante de mi cocina y su chaqueta de lana cuelga en el armario, pero ya nadie espera junto a la ventana una pequeña anécdota de mi paseo.",
+            "4": "Apagué la pantalla, guardé el teléfono y caminé a casa bajo un cielo pálido. Nadie en la acera habría imaginado nada. Eso tiene el duelo cuando pasan los meses: rara vez hace ruido. Espera entre fruterías, en una risa parecida en el autobús o en una receta escrita a mano.",
+            "5": "Pasados los primeros meses, todos suponen que lo más duro quedó atrás, y a veces tú misma te lo exiges. Casi te da apuro que un domingo común aún te deje sin aire, preguntándote si ya deberías estar más entera y valiente.",
+            "6": "En la mesa de mi cocina, con la bolsa de peras aún cerrada, dejé caer las lágrimas sin apurarme a secarlas para comodidad de nadie. Extrañarla no prueba que mi fe sea frágil ni que fallé en sanar. Duele simplemente porque el amor fue real.",
+            "7": "**No tienes que superar tu duelo ni arreglarte el rostro antes de que Dios se acerque a tu mesa.** A veces intento que hasta mis oraciones suenen educadas, como si Él prefiriera reportes alegres. Pero las lágrimas nunca interrumpen la oración; en tardes así son la oración más sincera.",
+            "8": "El mundo suele apartarse un paso cuando la pena dura mucho, sin saber qué decir. Dios camina en dirección opuesta. No apura tu calendario ni tapa una silla vacía con frases hechas. Sabe acompañar a un corazón herido en medio de un domingo cualquiera.",
+            "9": "**Dios no espera al otro lado de tu recuperación; se acerca más justo allí donde todavía te duele.** Desde el quebranto real, el salmista nos dejó una de las promesas más tiernas de la Escritura.",
+            "10": "Cercano está Jehová á los quebrantados de corazón; y salvará á los contritos de espíritu. No mirando desde lejos, ni decepcionado porque aún escueza. Cerca como para oír tu respiración cortada cuando apagas la pantalla. Su cercanía no borra a quien amaste, pero te sostiene para que el silencio no te trague.",
+            "11": "La próxima vez que un detalle pequeño te haga buscar a alguien que partió, detente en lugar de huir. Cuéntale a Dios en voz baja esa breve escena—una pera rodando o una canción vieja—, dale gracias por haber cruzado sus vidas y quédate quieta un minuto sabiendo que Él está junto a ti.",
+            "12": "**Tu duelo silencioso no aleja a Dios; es justamente el lugar donde Su cercanía descansa más hondo.**"
+          }
+        },
+        "pt": {
+          "title": "O número que ninguém atende mais",
+          "intro": "Ia ligar para ela, e então lembrei.",
+          "verse": "Perto está o Senhor dos que têm o coração quebrantado, e salva os contritos de espírito.",
+          "p": {
+            "1": "Numa tarde calma de domingo, parei na barraca de frutas da feira observando o feirante empilhar peras verdes numa pirâmide altíssima. Quando peguei um saquinho, uma pera rolou devagar e caiu dentro da sacola aberta da mulher ao lado sem que ela percebesse.",
+            "2": "Eu já sorria enquanto tirava o celular do casaco para ligar para a minha avó. Ela ia rir cinco minutos da pera fujona e perguntar o que mais estava bonito. Meu polegar travou meio segundo sobre o nome dela antes que a realidade alcançasse minhas mãos.",
+            "3": "O número dela foi desativado no outono passado. A xícara azul lascada continua na prateleira do meio e o casaco de lã dela ainda está no cabide, mas não há mais ninguém junto à janela esperando ouvir uma historinha boba do meu passeio.",
+            "4": "Bloqueei a tela, guardei o celular e voltei para casa sob um céu claro. Ninguém na calçada adivinharia nada. Essa é a parte mais estranha do luto meses depois: ele quase não faz barulho. Aparece na feira, numa risada parecida no ônibus ou numa receita anotada à mão.",
+            "5": "Depois dos primeiros meses, todos imaginam que o pior passou, e às vezes você mesma cobra isso de si. Dá quase vergonha quando um domingo comum ainda tira o ar do peito, fazendo você perguntar se já não deveria estar mais firme.",
+            "6": "Sentada à mesa da cozinha, com o saco de peras fechado ao lado, deixei as lágrimas caírem sem pressa de enxugá-las por educação. Sentir falta dela não prova fé pequena nem falha na cura. A dor fica simplesmente porque o amor foi verdadeiro.",
+            "7": "**Você não precisa superar a saudade nem ajeitar o rosto antes que Deus se aproxime da sua mesa.** Às vezes tento manter até minhas orações polidas, como se Ele preferisse notícias alegres. Mas lágrimas nunca atrapalham a oração; em tardes quietas assim, são a oração mais verdadeira.",
+            "8": "O mundo costuma dar um passo atrás quando a dor demora, sem saber o que dizer. Deus caminha na direção oposta. Ele não apressa seu calendário nem cobre uma cadeira vazia com frase pronta. Ele sabe fazer companhia a um coração machucado num domingo comum.",
+            "9": "**Deus não espera do outro lado da sua cura; Ele chega mais perto exatamente onde o seu coração ainda dói.** Em meio à perda real, o salmista deixou uma das promessas mais ternas da Bíblia.",
+            "10": "Perto está o Senhor dos que têm o coração quebrantado, e salva os contritos de espírito. Não olhando de longe, nem decepcionado porque ainda arde. Perto o bastante para ouvir o nó na sua respiração quando a tela apaga. A presença dEle não apaga quem você amou, mas impede que o silêncio a engula.",
+            "11": "Da próxima vez que um pequeno momento fizer você procurar quem partiu, pare em vez de fugir do aperto. Conte essa cena baixinho para Deus—mesmo sendo uma pera rolando ou uma música antiga—, agradeça por terem vivido juntas e fique quieta um minuto sabendo que Ele está ao seu lado.",
+            "12": "**O seu luto silencioso não afasta Deus; é justamente o lugar onde a presença dEle repousa mais fundo.**"
+          }
+        },
+        "fr": {
+          "title": "Le numéro qui ne répond plus",
+          "intro": "J'allais l'appeler, puis j'ai compris.",
+          "verse": "L’Éternel est près de ceux qui ont le cœur brisé, Et il sauve ceux qui ont l’esprit dans l’abattement.",
+          "p": {
+            "1": "Un dimanche après-midi calme, je me suis arrêtée à l'étal de fruits du marché à regarder le marchand empiler des poires vertes en une haute pyramide. Tandis que je prenais un sac, une poire ronde a roulé sans bruit dans le cabas ouvert de ma voisine sans qu'elle s'en aperçoive.",
+            "2": "Je souriais déjà en sortant mon téléphone pour appeler ma grand-mère. Elle aurait ri cinq minutes de cette poire évadée avant de demander ce qu'il y avait de frais. Mon pouce est resté figé une demi-seconde sur son nom avant que la réalité rattrape mes gestes.",
+            "3": "Sa ligne a été coupée l'automne dernier. Sa tasse bleue ébréchée repose encore sur l'étagère et son gilet de laine attend dans le placard, mais personne n'attend plus près de la fenêtre une petite histoire drôle rapportée de ma promenade.",
+            "4": "J'ai éteint l'écran, rangé le téléphone et marché vers la maison sous un ciel pâle. Aucun passant n'aurait rien deviné. C'est l'étrangeté du deuil des mois plus tard : il fait rarement du bruit. Il attend au marché, dans un rire familier dans le bus ou sur une recette écrite à la main.",
+            "5": "Passés les premiers mois, l'entourage suppose que le plus dur est loin, et tu finis parfois par te l'exiger aussi. On se sent presque gênée qu'un dimanche ordinaire coupe encore le souffle, en se demandant si l'on ne devrait pas être plus solide.",
+            "6": "Assise à ma table de cuisine, le sac de poires fermé près de moi, j'ai laissé venir les larmes sans me hâter de les essuyer pour rassurer quiconque. Qu'elle me manque ne prouve ni une foi faible ni un échec. Le pincement demeure simplement parce que l'amour était vrai.",
+            "7": "**Tu n'as pas besoin d'avoir tourné la page ni de sécher tes joues pour que Dieu s'approche de ta table.** Parfois je garde mes prières trop polies, comme si Dieu préférait des nouvelles souriantes. Pourtant les larmes n'interrompent jamais la prière ; elles en sont souvent la forme la plus vraie.",
+            "8": "Le monde recule volontiers d'un pas lorsque la peine dure, ne sachant plus quoi dire. Dieu avance dans le sens inverse. Il ne presse pas tes saisons et ne couvre pas une chaise vide d'une formule toute faite. Il sait rester près d'un cœur meurtri un simple dimanche.",
+            "9": "**Dieu n'attend pas de l'autre côté de ta guérison ; Il s'approche au plus près là où ton cœur fait encore mal.** Du fond de sa propre détresse, le psalmiste nous a laissé une promesse d'une rare tendresse.",
+            "10": "L'Éternel est près de ceux qui ont le cœur brisé, et Il sauve ceux qui ont l'esprit dans l'abattement. Pas penché de loin, ni déçu que le manque pique encore. Assez près pour entendre ton souffle court quand l'écran s'éteint. Sa présence n'efface pas la personne aimée, mais empêche le silence de t'engloutir.",
+            "11": "La prochaine fois qu'un petit détail te fera chercher quelqu'un qui manque, arrête-toi au lieu de fuir. Raconte cette scène tout bas à Dieu—une poire vagabonde ou un vieil air—, remercie-Le pour ce lien partagé, puis reste assise une minute en sachant qu'Il est juste là.",
+            "12": "**Ton deuil silencieux n'éloigne pas Dieu ; c'est précisément là que Sa proximité descend le plus profond.**"
+          }
+        },
+        "de": {
+          "title": "Die Nummer, an die niemand geht",
+          "intro": "Ich wollte anrufen, dann fiel es mir ein.",
+          "verse": "Der HERR ist nahe bei denen, die zerbrochnes Herzens sind, und hilft denen, die ein zerschlagen Gemüt haben.",
+          "p": {
+            "1": "An einem ruhigen Sonntagnachmittag blieb ich am Obststand auf dem Markt stehen und sah zu, wie der Händler grüne Birnen zu einer hohen Pyramide stapelte. Als ich nach einer Tüte griff, rollte eine runde Birne lautlos in die offene Tasche der Frau neben mir, ohne dass sie es merkte.",
+            "2": "Ich lächelte schon und zog mein Handy aus dem Mantel, um meine Großmutter anzurufen. Sie hätte fünf Minuten über die ausgebüxte Birne gelacht und gefragt, was sonst noch frisch war. Mein Daumen stockte einen halben Augenblick über ihrem Namen, bevor die Wirklichkeit meine Hände einholte.",
+            "3": "Ihre Nummer wurde letzten Herbst abgeschaltet. Ihre blaue Tasse mit der kleinen Macke steht noch im mittleren Fach, und ihre Strickjacke hängt im Flur, doch am Küchenfenster wartet niemand mehr auf eine alberne kleine Geschichte von meinem Spaziergang.",
+            "4": "Ich sperrte den Bildschirm, steckte das Handy ein und ging unter blassem Himmel heim. Niemand auf dem Gehweg hätte etwas geahnt. Das ist das Seltsame an stiller Trauer Monate später: Sie tritt kaum laut auf. Sie wartet an Obstständen, in einem vertrauten Lachen im Bus oder auf einem handgeschriebenen Rezept.",
+            "5": "Nach den ersten Monaten nehmen andere behutsam an, das Schwerste liege hinter dir, und manchmal verlangst du es selbst von dir. Fast schämst du dich, wenn ein normaler Sonntag dir noch die Luft nimmt, und fragst dich, ob du nicht längst gefasster sein müsstest.",
+            "6": "Zuhause am Küchentisch, die Tüte Birnen noch ungeöffnet neben mir, ließ ich die Tränen laufen, ohne sie für irgendjemanden wegzuwischen. Sie zu vermissen heißt nicht, dass mein Glaube schwach wäre. Der Schmerz bleibt einfach, weil die Liebe echt war.",
+            "7": "**Du musst deine Trauer nicht erst überwinden und dein Gesicht glätten, bevor Gott sich an deinen Tisch setzt.** Manchmal wollte ich selbst im Gebet höflich bleiben, als wären Ihm muntere Berichte lieber. Doch Tränen unterbrechen das Gebet nie; an solchen Nachmittagen sind sie oft das wahrste Gebet.",
+            "8": "Die Welt tritt oft verlegen einen Schritt zurück, wenn Kummer länger bleibt. Gott geht genau in die andere Richtung. Er drängt deinen Kalender nicht und legt keinen flotten Spruch über einen leeren Stuhl. Er weiß, wie man an einem gewöhnlichen Sonntag bei einem wunden Herzen sitzen bleibt.",
+            "9": "**Gott wartet nicht erst am anderen Ufer deiner Heilung auf dich; Er kommt dir genau dort am nächsten, wo dein Herz noch schmerzt.** Aus echter Not heraus schenkte uns der Psalmist eines der zärtlichsten Versprechen der Bibel.",
+            "10": "Der HERR ist nahe bei denen, die zerbrochnes Herzens sind, und hilft denen, die ein zerschlagen Gemüt haben. Nicht aus höflichem Abstand, und nicht enttäuscht, dass es noch wehtut. Nah genug, deinen kurzen Atemzug zu hören, wenn du den Bildschirm ausschaltest. Seine Nähe löscht keinen geliebten Menschen aus, aber sie verhindert, dass die Stille dich verschlingt.",
+            "11": "Wenn ein kleiner Augenblick dich das nächste Mal nach jemandem greifen lässt, der fehlt, halte kurz inne. Erzähl Gott diese kleine Szene leise vor—selbst wenn es nur eine rollende Birne oder ein altes Lied ist—, danke Ihm für eure gemeinsame Zeit und sitz eine Minute still im Wissen, dass Er neben dir ist.",
+            "12": "**Deine stille Trauer stößt Gott nicht weg; genau dort senkt sich Seine Nähe am tiefsten in dein Herz.**"
+          }
+        }
+      }
+    }
+  ]
+}

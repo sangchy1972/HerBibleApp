@@ -3,92 +3,91 @@
 > 面向用户、App Store「此版本的新增内容」与 Google Play 更新说明字段用。
 > 不提广告/权限/同意弹窗等技术项——只说用户看得见的改进；崩溃与底层修复用简洁表述概括。
 >
-> **v1.8.0（基于 live iOS 1.7.5 的完整汇总变更，含 1.7.6 未发版功能 + 1.8.0 新功能）**：
-> • 耶稣的话红字版（Words of Jesus in Red，免费，阅读器 `T` 面板与设置页一键开关，适配全部主题）
-> • 双译本对照阅读（Parallel / Compare Versions，免费试读完整 1 章，Premium 解锁全部章节）
-> • 66 卷圣经阅读地图（Bible Reading Map，书卷目录与「我的」页查看进度）
-> • 1 分钟每日背经（Scripture Memory，三步练习、连续打卡与里程碑激励）
-> • 全局阅读主题（明 / 护眼暖纸 / 深色）+ iOS 桌面每日经文小组件（WidgetKit 小号/中号）+ 有声圣经一键伴读切换
-> • 全 App 里程碑庆祝动效升级（读完一卷书、连续打卡、背经与问答反馈）
-> • 修复感恩节/圣诞节等节日早晚祷翻页崩溃，以及 21 项读写同步与体验细节优化
+> **v1.8.0（基于 live iOS 1.7.5 的完整汇总变更）**：
+> • 耶稣的话红字版（免费）+ 双译本对照阅读（免费试读 1 章，Premium 解锁全部章节）
+> • 66 卷圣经阅读地图 + 1 分钟每日背经（三步记忆与里程碑）
+> • 「向神祷告」仪式感与 6 枚祷告里程碑纪念卡（可分享隐私安全见证卡）
+> • 夜间静谧所（睡前心境反思、舒缓助眠音效、睡眠淡出定时与睡前诗篇）+ 每日恩言竖滑卡片
+> • 舒适大字模式、自定义轻柔祷告铃声、9:19.5 锁屏经文壁纸、恩典续签与 7 天打卡免费体验 24 小时会员
+> • 全局阅读主题（明 / 护眼暖纸 / 深色）+ iOS 桌面与锁屏小组件优化 + 成就徽章加载与稳定性修复
 
 ---
 
 ## 🇺🇸 English (U.S.)
 ```
-A deeper, more joyful daily walk with Scripture.
+A deeper, calmer daily walk with God.
 
-• Words of Jesus in Red & Parallel Compare to study translations side-by-side
-• 66-Book Bible Reading Map to see your journey through Scripture at a glance
-• 1-Minute Scripture Memory with gentle 3-step practice and milestones
-• Global Light, Warm & Dark reading themes + new iOS Home Screen daily verse widget
-• Richer milestone celebrations and stability fixes
+• Night Sanctuary: evening check-in, calming sleep soundscapes & sleep timer
+• Daily Bible Affirmations: swipeable Scripture truths + lock-screen wallpapers
+• Prayer Journal rituals & shareable milestone keepsake cards
+• Words of Jesus in Red, Parallel Compare, 66-Book Map & 1-Min Scripture Memory
+• Comfort Text mode, gentle reminder chimes, iOS widget & achievement fixes
 ```
 
 ## 🇪🇸 Español
 ```
-Un encuentro diario con la Escritura más profundo y gozoso.
+Un encuentro diario con Dios más profundo y sereno.
 
-• Palabras de Jesús en rojo y Comparador en paralelo entre traducciones
-• Mapa de lectura de los 66 libros de la Biblia para ver tu avance
-• Memorización en 1 minuto con práctica en 3 pasos y metas
-• Temas Claro, Cálido y Oscuro + nuevo widget diario de iOS
-• Celebraciones de logros renovadas y mejoras de estabilidad
+• Refugio Nocturno: reflexión, sonidos para dormir y temporizador suave
+• Afirmaciones Bíblicas diarias y fondos de pantalla de versículos
+• Rituales de oración y tarjetas de hitos en tu diario
+• Palabras de Jesús en rojo, Comparador paralelo, Mapa de 66 libros y Memorización
+• Texto cómodo, tonos de recordatorio, widget de iOS y mejoras de estabilidad
 ```
 
 ## 🇧🇷 Português
 ```
-Uma caminhada diária na Escritura mais profunda e cheia de alegria.
+Uma caminhada diária com Deus mais profunda e serena.
 
-• Palavras de Jesus em vermelho e Comparação paralela de traduções
-• Mapa de leitura dos 66 livros da Bíblia para acompanhar sua jornada
-• Memorização em 1 minuto com prática em 3 passos e conquistas
-• Temas Claro, Quente e Escuro + novo widget diário no iOS
-• Celebrações de marcos renovadas e melhorias de estabilidade
+• Refúgio Noturno: reflexão, sons relaxantes para dormir e timer suave
+• Afirmações Bíblicas diárias e papéis de parede com versículos
+• Rituais de oração e cartões de marcos no seu diário
+• Palavras de Jesus em vermelho, Comparação paralela, Mapa de 66 livros e Memória
+• Texto confortável, toques suaves, widget no iOS e melhorias de estabilidade
 ```
 
 ## 🇨🇳 简体中文
 ```
-更深入、更有温度的每日读经体验。
+更深入、更宁静的每日灵修陪伴。
 
-• 耶稣的话红字版与双译本对照阅读，随时对比研读经文
-• 66 卷圣经阅读地图，一目了然见证读经足迹
-• 1 分钟每日背经：三步轻松记忆经文并解锁里程碑
-• 明亮、护眼暖纸与深色全局阅读主题，新增 iOS 桌面每日经文小组件
-• 全新里程碑庆祝动效与节日祷告稳定性修复
+• 夜间静谧所：睡前静思、助眠自然音效与轻柔淡出定时
+• 每日恩言竖滑真理卡片，新增 9:19.5 锁屏经文壁纸
+• 向神祷告仪式感升级：6 枚祷告里程碑与隐私安全见证卡
+• 耶稣的话红字版、双译本对照、66 卷阅读地图与 1 分钟背经
+• 舒适大字模式、轻柔提醒铃声、iOS 小组件与成就加载修复
 ```
 
 ## 🇭🇰 繁體中文
 ```
-更深入、更有溫度的每日讀經體驗。
+更深入、更寧靜的每日靈修陪伴。
 
-• 耶穌的話紅字版與雙譯本對照閱讀，隨時對比研讀經文
-• 66 卷聖經閱讀地圖，一目了然見證讀經足跡
-• 1 分鐘每日背經：三步輕鬆記憶經文並解鎖里程碑
-• 明亮、護眼暖紙與深色全域閱讀主題，新增 iOS 桌面每日經文小工具
-• 全新里程碑慶祝動效與節日禱告穩定性修復
+• 夜間靜謐所：睡前靜思、助眠自然音效與輕柔淡出定時
+• 每日恩言豎滑真理卡片，新增 9:19.5 鎖屏經文壁紙
+• 向神禱告儀式感升級：6 枚禱告里程碑與隱私安全見證卡
+• 耶穌的話紅字版、雙譯本對照、66 卷閱讀地圖與 1 分鐘背經
+• 舒適大字模式、輕柔提醒鈴聲、iOS 小工具與成就載入修復
 ```
 
 ## 🇩🇪 Deutsch
 ```
-Ein tieferer, freudiger täglicher Weg mit der Schrift.
+Ein tieferer, ruhigerer täglicher Weg mit Gott.
 
-• Worte Jesu in Rot & Parallelvergleich mehrerer Übersetzungen
-• 66-Bücher-Bibellese-Karte für deinen Fortschritt auf einen Blick
-• 1-Minuten-Bibelvers-Training in 3 Schritten mit Meilensteinen
-• Globale Lesethemen (Hell, Warm, Dunkel) + neues iOS-Tagesvers-Widget
-• Festlichere Meilenstein-Animationen & Stabilitätsverbesserungen
+• Abendruhe: Abend-Check-in, beruhigende Schlafklänge & Sleep-Timer
+• Tägliche Bibel-Zusprüche & Sperrbildschirm-Hintergründe
+• Gebetstagebuch-Rituale & teilbare Meilenstein-Karten
+• Worte Jesu in Rot, Parallelvergleich, 66-Bücher-Karte & Bibelvers-Training
+• Komfort-Schriftgröße, sanfte Töne, iOS-Widget & Stabilitätsverbesserungen
 ```
 
 ## 🇫🇷 Français
 ```
-Une marche quotidienne dans l’Écriture plus profonde et lumineuse.
+Une marche quotidienne avec Dieu plus profonde et apaisée.
 
-• Paroles de Jésus en rouge et lecture parallèle entre traductions
-• Carte de lecture des 66 livres de la Bible pour suivre ton parcours
-• Mémorisation en 1 minute en 3 étapes avec jalons
-• Thèmes Clair, Chaud et Sombre + nouveau widget iOS du verset du jour
-• Célébrations de jalons enrichies et corrections de stabilité
+• Sanctuaire du soir : pause du soir, sons apaisants et minuteur doux
+• Affirmations bibliques quotidiennes et fonds d’écran de versets
+• Rituels et cartes de jalons dans votre carnet de prières
+• Paroles de Jésus en rouge, lecture parallèle, carte des 66 livres et mémorisation
+• Texte confort, sonneries douces, widget iOS et corrections de stabilité
 ```
 
 ---
@@ -97,12 +96,14 @@ Une marche quotidienne dans l’Écriture plus profonde et lumineuse.
 
 ```
 What’s new in v1.8.0 for review:
-1. Words of Jesus in Red (free): Open Bible tab → tap "T" display button or Settings → Reading Preferences → toggle "Words of Jesus in Red".
-2. Parallel Bible Comparison: Open Bible tab → tap the compare/columns button in the top bar. One full chapter preview is available free; Her Bible Premium unlocks unlimited parallel comparison. Restore Purchases is available at the top-right of the Premium screen, alongside clickable Terms of Use and Privacy Policy links.
-3. 66-Book Bible Reading Map: Accessible from the Bible book selector and the Profile tab.
-4. 1-Minute Scripture Memory: Accessible from the Home screen card and Profile tab (3-step verse memorization, free for all users).
-5. iOS Home Screen Widget (HerBibleVerseWidget): Long-press Home Screen → "+" → search "Her Bible" (Small and Medium sizes). Data is shared locally via App Group (group.com.holy.bible.kjv.audio.prayer) after opening the app once.
-6. No account is required to use all core reading, prayer, memory, and widget features. Sign-in (Apple / Google) is optional for cloud sync.
+1. Prayer Journal Rituals & Milestones (free): Home → "My Prayers" card. Saving or resolving a prayer opens a brief celebration card; 6 milestones unlock privacy-safe shareable keepsake cards (private prayer text is never included in shared images).
+2. Night Sanctuary: Home → "Night Sanctuary" card. Includes an evening reflection check-in, a free calming piano track with sleep timer (15–60 min gentle fade-out), a shortcut to tonight's Bedtime Psalm, and 4 additional ambient sleep tracks unlocked with Her Bible Premium.
+3. Daily Bible Affirmations (free): Home → "Affirmations" card. Vertical swipe feed with category filters, save-to-verses, and verse sharing (including 9:19.5 Lock-Screen Wallpaper format).
+4. Comfort Text & Reminder Chimes (free): Settings → "Comfort Text" toggle; Settings → Notifications → "Reminder Sound" picker with bundled chimes.
+5. Reader & Study Upgrades: Words of Jesus in Red (free), 66-Book Bible Reading Map (free), 1-Minute Scripture Memory (free), and Parallel Bible Comparison (1 full chapter free preview; unlimited with Her Bible Premium).
+6. Her Bible Premium & Restore: Accessible from Profile or feature gates. Displays full subscription details, Terms of Use, Privacy Policy, and Restore Purchases at the top-right. Users reaching a 7-day prayer streak can also claim a complimentary one-time 24-hour Taste of Premium (no payment method required).
+7. iOS Home Screen & Lock Screen Widget (HerBibleVerseWidget): Long-press Home Screen → "+" → search "Her Bible" (Small, Medium, and Lock Screen rectangular sizes).
+8. No account is required to use core reading, prayer, memory, affirmations, or widget features. Sign-in (Apple / Google) is optional for cloud sync.
 ```
 
 ---
@@ -111,30 +112,30 @@ What’s new in v1.8.0 for review:
 
 ```
 <en-US>
-A deeper, more joyful daily walk with Scripture.
+A deeper, calmer daily walk with God.
 
-• Words of Jesus in Red & Parallel Compare to study translations side-by-side
-• 66-Book Bible Reading Map to see your journey through Scripture at a glance
-• 1-Minute Scripture Memory with gentle 3-step practice and milestones
-• Global Light, Warm & Dark reading themes across the app
-• Richer milestone celebrations and stability fixes
+• Night Sanctuary: evening check-in, calming sleep soundscapes & sleep timer
+• Daily Bible Affirmations: swipeable Scripture truths + lock-screen wallpapers
+• Prayer Journal rituals & shareable milestone keepsake cards
+• Words of Jesus in Red, Parallel Compare, 66-Book Map & 1-Min Scripture Memory
+• Comfort Text mode, gentle reminder chimes & achievement reliability fixes
 </en-US>
 <es-ES>
-Un encuentro diario con la Escritura más profundo y gozoso.
+Un encuentro diario con Dios más profundo y sereno.
 
-• Palabras de Jesús en rojo y Comparador en paralelo entre traducciones
-• Mapa de lectura de los 66 libros de la Biblia para ver tu avance
-• Memorización en 1 minuto con práctica en 3 pasos y metas
-• Temas de lectura Claro, Cálido y Oscuro en toda la app
-• Celebraciones de logros renovadas y mejoras de estabilidad
+• Refugio Nocturno: reflexión, sonidos para dormir y temporizador suave
+• Afirmaciones Bíblicas diarias y fondos de pantalla de versículos
+• Rituales de oración y tarjetas de hitos en tu diario
+• Palabras de Jesús en rojo, Comparador paralelo, Mapa de 66 libros y Memorización
+• Texto cómodo, tonos de recordatorio y mejoras de estabilidad y logros
 </es-ES>
 <pt-BR>
-Uma caminhada diária na Escritura mais profunda e cheia de alegria.
+Uma caminhada diária com Deus mais profunda e serena.
 
-• Palavras de Jesus em vermelho e Comparação paralela de traduções
-• Mapa de leitura dos 66 livros da Bíblia para acompanhar sua jornada
-• Memorização em 1 minuto com prática em 3 passos e conquistas
-• Temas de leitura Claro, Quente e Escuro em todo o app
-• Celebrações de marcos renovadas e melhorias de estabilidade
+• Refúgio Noturno: reflexão, sons relaxantes para dormir e timer suave
+• Afirmações Bíblicas diárias e papéis de parede com versículos
+• Rituais de oração e cartões de marcos no seu diário
+• Palavras de Jesus em vermelho, Comparação paralela, Mapa de 66 livros e Memória
+• Texto confortável, toques suaves e melhorias de estabilidade e conquistas
 </pt-BR>
 ```

@@ -7,7 +7,7 @@
 // docs/audio-licenses.md). Idempotent and safe when re-run on prebuild.
 const fs = require('fs');
 const path = require('path');
-const { withDangerousMod, withXcodeProject } = require('@expo/config-plugins');
+const { withDangerousMod, withXcodeProject, IOSConfig } = require('@expo/config-plugins');
 
 const SOUND_NAMES = [
   'notif_harp_gentle',
@@ -37,27 +37,30 @@ function withAndroidNotificationSounds(config) {
 function withIosNotificationSounds(config) {
   return withXcodeProject(config, (mod) => {
     const projectRoot = mod.modRequest.projectRoot;
-    const iosRoot = mod.modRequest.platformProjectRoot;
-    const projectName = mod.modRequest.projectName || 'HerBible';
+    const projectName = mod.modRequest.projectName;
+    if (!projectName) return mod;
     const srcDir = path.join(projectRoot, 'assets', 'sounds');
-    const dstDir = path.join(iosRoot, projectName);
-    fs.mkdirSync(dstDir, { recursive: true });
+    const sourceRoot = IOSConfig.Paths.getSourceRoot(projectRoot);
+    fs.mkdirSync(sourceRoot, { recursive: true });
 
-    const xcodeProject = mod.modResults;
-    const targetUuid = xcodeProject.getFirstTarget()?.uuid;
-    const groupKey = xcodeProject.findPBXGroupKey({ name: projectName }) || xcodeProject.getFirstProject().firstProject.mainGroup;
-
+    let project = mod.modResults;
     for (const name of SOUND_NAMES) {
       const filename = `${name}.caf`;
       const src = path.join(srcDir, filename);
-      const dst = path.join(dstDir, filename);
+      const dst = path.join(sourceRoot, filename);
       if (!fs.existsSync(src)) continue;
       fs.copyFileSync(src, dst);
-      const relPath = path.join(projectName, filename);
-      if (!xcodeProject.hasFile(relPath) && !xcodeProject.hasFile(filename)) {
-        xcodeProject.addResourceFile(relPath, { target: targetUuid }, groupKey);
+      const relPath = `${projectName}/${filename}`;
+      if (!project.hasFile(relPath)) {
+        project = IOSConfig.XcodeUtils.addResourceFileToGroup({
+          filepath: relPath,
+          groupName: projectName,
+          isBuildFile: true,
+          project,
+        });
       }
     }
+    mod.modResults = project;
     return mod;
   });
 }

@@ -18,6 +18,7 @@ import { LAV, ROSE, GOLD, FONTS, CARD_RADIUS, BTN_RADIUS } from '../constants/th
 import { usePremium } from '../state/PremiumContext';
 import { useDisplayScale } from '../state/DisplayScaleContext';
 import { useTranslation } from '../state/TranslationsContext';
+import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { useAdAudioPause } from '../services/adAudio';
 import { localizeReference } from '../services/parseReference';
 import { logEvent } from '../services/firebase';
@@ -52,6 +53,7 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
   const { hasPremium } = usePremium();
   const { fs } = useDisplayScale();
   const { current: translation } = useTranslation();
+  const prayerBg = usePrayerBackgrounds();
 
   const [mood, setMood] = useState<NightMoodChoice | null>(null);
   const [activeTrack, setActiveTrack] = useState<NightAmbientTrack>(NIGHT_AMBIENT_TRACKS[0]);
@@ -63,10 +65,11 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
     logEvent('night_sanctuary_open', { from: route.params?.from ?? 'home' });
   }, [route.params?.from]);
 
+  const eveningBgAudio = useMemo(() => prayerBg.audioFor('evening'), [prayerBg]);
   const audioSource = useMemo(() => {
-    if (!activeTrack.remoteUrl) return BUNDLED_PIANO_AUDIO;
+    if (!activeTrack.remoteUrl) return eveningBgAudio ?? BUNDLED_PIANO_AUDIO;
     return { uri: activeTrack.remoteUrl };
-  }, [activeTrack]);
+  }, [activeTrack, eveningBgAudio]);
 
   const player = useAudioPlayer(audioSource);
   const playingRef = useRef(playing);

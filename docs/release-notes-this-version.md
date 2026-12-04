@@ -1,93 +1,93 @@
-# Release Notes — v1.8.0（7 语种 · 每条 ≤430 字符）
+# Release Notes — v1.9.0（7 语种 · 每条 ≤430 字符）
 
 > 面向用户、App Store「此版本的新增内容」与 Google Play 更新说明字段用。
 > 不提广告/权限/同意弹窗等技术项——只说用户看得见的改进；崩溃与底层修复用简洁表述概括。
 >
-> **v1.8.0（基于 live iOS 1.7.5 的完整汇总变更）**：
-> • 耶稣的话红字版（免费）+ 双译本对照阅读（免费试读 1 章，Premium 解锁全部章节）
-> • 66 卷圣经阅读地图 + 1 分钟每日背经（三步记忆与里程碑）
-> • 「向神祷告」仪式感与 6 枚祷告里程碑纪念卡（可分享隐私安全见证卡）
-> • 夜间静谧所（睡前心境反思、舒缓助眠音效、睡眠淡出定时与睡前诗篇）+ 每日恩言竖滑卡片
-> • 舒适大字模式、自定义轻柔祷告铃声、9:19.5 锁屏经文壁纸、恩典续签与 7 天打卡免费体验 24 小时会员
-> • 全局阅读主题（明 / 护眼暖纸 / 深色）+ iOS 桌面与锁屏小组件优化 + 成就徽章加载与稳定性修复
+> **v1.9.0（基于已上线的 iOS 1.8.0 的全新功能迭代）**：
+> • 「向神祷告」仪式感与 6 枚祷告里程碑纪念卡（可分享隐私安全见证卡，不含私密祷告正文）
+> • 夜间静谧所（Night Sanctuary）：睡前心境反思、助眠自然音效（免费钢琴 + 4 首会员自然音景）、睡眠淡出定时与睡前诗篇入口
+> • 每日恩言（Daily Bible Affirmations）竖滑真理卡片 + 9:19.5 锁屏经文壁纸
+> • 舒适大字模式（Comfort Text）+ 3 款自定义轻柔祷告铃声
+> • 恩典续签（Grace Reconnect）+ 连续 7 天打卡免费领取 24 小时会员体验
+> • 成就徽章并发加载修复 + iOS/Android 桌面小组件显示与对齐优化
 
 ---
 
 ## 🇺🇸 English (U.S.)
 ```
-A deeper, calmer daily walk with God.
+A calmer, more personal rhythm of prayer and rest.
 
-• Night Sanctuary: evening check-in, calming sleep soundscapes & sleep timer
+• Prayer Journal rituals & 6 milestones with privacy-safe keepsake cards
+• Night Sanctuary: evening check-in, calming sleep sounds & gentle fade timer
 • Daily Bible Affirmations: swipeable Scripture truths + lock-screen wallpapers
-• Prayer Journal rituals & shareable milestone keepsake cards
-• Words of Jesus in Red, Parallel Compare, 66-Book Map & 1-Min Scripture Memory
-• Comfort Text mode, gentle reminder chimes, iOS widget & achievement fixes
+• Comfort Text mode, gentle reminder chimes & Grace Reconnect
+• Faster achievement loading & widget display improvements
 ```
 
 ## 🇪🇸 Español
 ```
-Un encuentro diario con Dios más profundo y sereno.
+Un ritmo diario de oración y descanso más sereno y personal.
 
+• Rituales y 6 hitos en tu diario de oración con tarjetas de testimonio privadas
 • Refugio Nocturno: reflexión, sonidos para dormir y temporizador suave
 • Afirmaciones Bíblicas diarias y fondos de pantalla de versículos
-• Rituales de oración y tarjetas de hitos en tu diario
-• Palabras de Jesús en rojo, Comparador paralelo, Mapa de 66 libros y Memorización
-• Texto cómodo, tonos de recordatorio, widget de iOS y mejoras de estabilidad
+• Texto cómodo, tonos suaves de recordatorio y Reconexión con gracia
+• Carga más rápida de logros y mejoras en el widget
 ```
 
 ## 🇧🇷 Português
 ```
-Uma caminhada diária com Deus mais profunda e serena.
+Um ritmo diário de oração e descanso mais sereno e pessoal.
 
+• Rituais e 6 marcos no diário de oração com cartões de testemunho privados
 • Refúgio Noturno: reflexão, sons relaxantes para dormir e timer suave
 • Afirmações Bíblicas diárias e papéis de parede com versículos
-• Rituais de oração e cartões de marcos no seu diário
-• Palavras de Jesus em vermelho, Comparação paralela, Mapa de 66 livros e Memória
-• Texto confortável, toques suaves, widget no iOS e melhorias de estabilidade
+• Texto confortável, toques suaves de lembrete e Recomeço com graça
+• Carregamento mais rápido das conquistas e melhorias no widget
 ```
 
 ## 🇨🇳 简体中文
 ```
-更深入、更宁静的每日灵修陪伴。
+更宁静、更有仪式感的每日祷告与安歇体验。
 
-• 夜间静谧所：睡前静思、助眠自然音效与轻柔淡出定时
+• 「向神祷告」流程仪式升级，新增 6 枚祷告里程碑与隐私安全见证卡
+• 夜间静谧所：睡前静思、助眠自然音效、睡眠淡出定时与睡前诗篇
 • 每日恩言竖滑真理卡片，新增 9:19.5 锁屏经文壁纸
-• 向神祷告仪式感升级：6 枚祷告里程碑与隐私安全见证卡
-• 耶稣的话红字版、双译本对照、66 卷阅读地图与 1 分钟背经
-• 舒适大字模式、轻柔提醒铃声、iOS 小组件与成就加载修复
+• 舒适大字模式、轻柔祷告铃声，以及温柔无压力的恩典续签
+• 成就徽章加载提速，优化桌面与锁屏小组件显示
 ```
 
 ## 🇭🇰 繁體中文
 ```
-更深入、更寧靜的每日靈修陪伴。
+更寧靜、更有儀式感的每日禱告與安歇體驗。
 
-• 夜間靜謐所：睡前靜思、助眠自然音效與輕柔淡出定時
+• 「向神禱告」流程儀式升級，新增 6 枚禱告里程碑與隱私安全見證卡
+• 夜間靜謐所：睡前靜思、助眠自然音效、睡眠淡出定時與睡前詩篇
 • 每日恩言豎滑真理卡片，新增 9:19.5 鎖屏經文壁紙
-• 向神禱告儀式感升級：6 枚禱告里程碑與隱私安全見證卡
-• 耶穌的話紅字版、雙譯本對照、66 卷閱讀地圖與 1 分鐘背經
-• 舒適大字模式、輕柔提醒鈴聲、iOS 小工具與成就載入修復
+• 舒適大字模式、輕柔禱告鈴聲，以及溫柔無壓力的恩典續簽
+• 成就徽章載入提速，優化桌面與鎖屏小工具顯示
 ```
 
 ## 🇩🇪 Deutsch
 ```
-Ein tieferer, ruhigerer täglicher Weg mit Gott.
+Ein ruhigerer, persönlicherer Rhythmus für Gebet und Ruhe.
 
-• Abendruhe: Abend-Check-in, beruhigende Schlafklänge & Sleep-Timer
-• Tägliche Bibel-Zusprüche & Sperrbildschirm-Hintergründe
-• Gebetstagebuch-Rituale & teilbare Meilenstein-Karten
-• Worte Jesu in Rot, Parallelvergleich, 66-Bücher-Karte & Bibelvers-Training
-• Komfort-Schriftgröße, sanfte Töne, iOS-Widget & Stabilitätsverbesserungen
+• Gebetstagebuch-Rituale & 6 Meilensteine mit geschützten Zeugniskarten
+• Abendruhe: Abend-Check-in, beruhigende Schlafklänge & sanfter Sleep-Timer
+• Tägliche Bibel-Zusprüche & 9:19,5-Sperrbildschirm-Hintergründe
+• Komfort-Schriftgröße, sanfte Erinnerungstöne & Gnaden-Neustart
+• Schnelleres Laden der Abzeichen & verbesserte Widget-Anzeige
 ```
 
 ## 🇫🇷 Français
 ```
-Une marche quotidienne avec Dieu plus profonde et apaisée.
+Un rythme quotidien de prière et de repos plus doux et personnel.
 
+• Rituels et 6 jalons dans le carnet de prières avec cartes souvenir privées
 • Sanctuaire du soir : pause du soir, sons apaisants et minuteur doux
 • Affirmations bibliques quotidiennes et fonds d’écran de versets
-• Rituels et cartes de jalons dans votre carnet de prières
-• Paroles de Jésus en rouge, lecture parallèle, carte des 66 livres et mémorisation
-• Texte confort, sonneries douces, widget iOS et corrections de stabilité
+• Texte confort, sonneries douces et Reprise dans la grâce
+• Chargement plus rapide des succès et améliorations du widget
 ```
 
 ---
@@ -95,14 +95,14 @@ Une marche quotidienne avec Dieu plus profonde et apaisée.
 ## App Store Connect — App Review Notes（英文，可直接粘贴到 Review Information → Notes）
 
 ```
-What’s new in v1.8.0 for review:
+What’s new in v1.9.0 for review:
 1. Prayer Journal Rituals & Milestones (free): Home → "My Prayers" card. Saving or resolving a prayer opens a brief celebration card; 6 milestones unlock privacy-safe shareable keepsake cards (private prayer text is never included in shared images).
 2. Night Sanctuary: Home → "Night Sanctuary" card. Includes an evening reflection check-in, a free calming piano track with sleep timer (15–60 min gentle fade-out), a shortcut to tonight's Bedtime Psalm, and 4 additional ambient sleep tracks unlocked with Her Bible Premium.
 3. Daily Bible Affirmations (free): Home → "Affirmations" card. Vertical swipe feed with category filters, save-to-verses, and verse sharing (including 9:19.5 Lock-Screen Wallpaper format).
 4. Comfort Text & Reminder Chimes (free): Settings → "Comfort Text" toggle; Settings → Notifications → "Reminder Sound" picker with bundled chimes.
-5. Reader & Study Upgrades: Words of Jesus in Red (free), 66-Book Bible Reading Map (free), 1-Minute Scripture Memory (free), and Parallel Bible Comparison (1 full chapter free preview; unlimited with Her Bible Premium).
-6. Her Bible Premium & Restore: Accessible from Profile or feature gates. Displays full subscription details, Terms of Use, Privacy Policy, and Restore Purchases at the top-right. Users reaching a 7-day prayer streak can also claim a complimentary one-time 24-hour Taste of Premium (no payment method required).
-7. iOS Home Screen & Lock Screen Widget (HerBibleVerseWidget): Long-press Home Screen → "+" → search "Her Bible" (Small, Medium, and Lock Screen rectangular sizes).
+5. Grace Reconnect & 24h Taste of Premium: Streak screen offers gentle Grace Reconnect (Premium includes 2 instant restores/month). Users reaching a 7-day prayer streak can claim a complimentary one-time 24-hour Taste of Premium (no payment method required).
+6. Her Bible Premium & Restore: Accessible from Profile or feature gates. Displays full subscription details, Terms of Use, Privacy Policy, and Restore Purchases at the top-right.
+7. Widget & Achievement Reliability: Fixed badge caching and layout, and refined Home Screen / Lock Screen widget typography (HerBibleVerseWidget).
 8. No account is required to use core reading, prayer, memory, affirmations, or widget features. Sign-in (Apple / Google) is optional for cloud sync.
 ```
 
@@ -112,30 +112,30 @@ What’s new in v1.8.0 for review:
 
 ```
 <en-US>
-A deeper, calmer daily walk with God.
+A calmer, more personal rhythm of prayer and rest.
 
-• Night Sanctuary: evening check-in, calming sleep soundscapes & sleep timer
+• Prayer Journal rituals & 6 milestones with privacy-safe keepsake cards
+• Night Sanctuary: evening check-in, calming sleep sounds & gentle fade timer
 • Daily Bible Affirmations: swipeable Scripture truths + lock-screen wallpapers
-• Prayer Journal rituals & shareable milestone keepsake cards
-• Words of Jesus in Red, Parallel Compare, 66-Book Map & 1-Min Scripture Memory
-• Comfort Text mode, gentle reminder chimes & achievement reliability fixes
+• Comfort Text mode, gentle reminder chimes & Grace Reconnect
+• Faster achievement loading & widget improvements
 </en-US>
 <es-ES>
-Un encuentro diario con Dios más profundo y sereno.
+Un ritmo diario de oración y descanso más sereno y personal.
 
+• Rituales y 6 hitos en tu diario de oración con tarjetas de testimonio privadas
 • Refugio Nocturno: reflexión, sonidos para dormir y temporizador suave
 • Afirmaciones Bíblicas diarias y fondos de pantalla de versículos
-• Rituales de oración y tarjetas de hitos en tu diario
-• Palabras de Jesús en rojo, Comparador paralelo, Mapa de 66 libros y Memorización
-• Texto cómodo, tonos de recordatorio y mejoras de estabilidad y logros
+• Texto cómodo, tonos suaves de recordatorio y Reconexión con gracia
+• Carga más rápida de logros y mejoras en el widget
 </es-ES>
 <pt-BR>
-Uma caminhada diária com Deus mais profunda e serena.
+Um ritmo diário de oração e descanso mais sereno e pessoal.
 
+• Rituais e 6 marcos no diário de oração com cartões de testemunho privados
 • Refúgio Noturno: reflexão, sons relaxantes para dormir e timer suave
 • Afirmações Bíblicas diárias e papéis de parede com versículos
-• Rituais de oração e cartões de marcos no seu diário
-• Palavras de Jesus em vermelho, Comparação paralela, Mapa de 66 livros e Memória
-• Texto confortável, toques suaves e melhorias de estabilidade e conquistas
+• Texto confortável, toques suaves de lembrete e Recomeço com graça
+• Carregamento mais rápido das conquistas e melhorias no widget
 </pt-BR>
 ```

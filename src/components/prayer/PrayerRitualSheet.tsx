@@ -12,7 +12,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming, cancelA
 import {
   ROSE, LAV, GOLD, TXT, TXTSUB, FONTS, CARD_RADIUS, BTN_RADIUS, ROSE_WASH, GOLD_WASH,
 } from '../../constants/theme';
-import { MilestoneRays, SparkBurst, StaggerReveal } from '../shared/CelebrationMotion';
+import { SparkBurst, StaggerReveal } from '../shared/CelebrationMotion';
 import Logo from '../shared/Logo';
 import { useSheetSurface } from '../../state/promptSurface';
 import { useTranslation } from '../../state/TranslationsContext';
@@ -78,7 +78,6 @@ export default function PrayerRitualSheet({ payload, onClose, onToast }: Props) 
   const isMilestone = payload.kind === 'milestone';
   const isAnswered = payload.kind === 'answered';
   const isEntrusted = payload.kind === 'entrusted';
-  const showRays = isAnswered || isMilestone;
 
   const accent = isMilestone
     ? payload.milestone.accent
@@ -183,12 +182,6 @@ export default function PrayerRitualSheet({ payload, onClose, onToast }: Props) 
       <Animated.View style={[styles.backdrop, dimStyle]} pointerEvents="none" />
 
       <View style={styles.centerWrap} pointerEvents="box-none">
-        {showRays && (
-          <View style={styles.raysWrap} pointerEvents="none">
-            <MilestoneRays size={320} color={accent} style={{ opacity: 0.28 }} />
-          </View>
-        )}
-
         <StaggerReveal delay={40} distance={24} spring style={styles.cardShell}>
           {/* Off-screen-ready capture area: privacy-safe keepsake card */}
           <ViewShot ref={shotRef} options={{ format: 'jpg', quality: 0.92 }}>
@@ -199,7 +192,7 @@ export default function PrayerRitualSheet({ payload, onClose, onToast }: Props) 
               style={[styles.keepsake, { width: SHARE_CARD_W }]}
             >
               <View style={styles.iconStage}>
-                <SparkBurst triggerKey={1} color={accent} size={136} />
+                <SparkBurst triggerKey={1} color={accent} size={136} style={StyleSheet.absoluteFillObject} />
                 <View style={[styles.medallion, { backgroundColor: accent === GOLD ? GOLD_WASH : ROSE_WASH, borderColor: `${accent}55` }]}>
                   <Feather name={iconName} size={34} color={accent} />
                 </View>
@@ -271,11 +264,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  raysWrap: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   cardShell: {
     alignItems: 'center',
   },
@@ -287,11 +275,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   iconStage: {
-    width: 112,
-    height: 112,
+    width: 96,
+    height: 92,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
+    marginBottom: 10,
   },
   medallion: {
     width: 78,

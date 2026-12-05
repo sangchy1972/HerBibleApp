@@ -67,4 +67,9 @@ describe('Celebration & milestone motion invariants', () => {
       expect(src).not.toContain('<SparkBurst');
     }
   });
+
+  it('positions SparkBurst out of normal flex flow in PrayerRitualSheet so it never pushes the medallion onto text', () => {
+    const src = fs.readFileSync(path.join(process.cwd(), 'src/components/prayer/PrayerRitualSheet.tsx'), 'utf8');
+    expect(src).toMatch(/<SparkBurst[^>]*style=\{StyleSheet\.absoluteFillObject\}/);
+  });
 });

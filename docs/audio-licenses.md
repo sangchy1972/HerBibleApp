@@ -21,13 +21,34 @@ Encoded mono 44.1 kHz, loudness-normalized to `-16 LUFS` (`TP=-1.5`). Android us
 
 ---
 
-## 2. Night Sanctuary Sleep Ambient Loops (Staged in `_cdn_ready/night_audio/`, Target R2 `herbible-audio-7languages` → `audio.everlandapps.com/night/v1/ambient/`)
+## 2. Night Sanctuary Sleep Ambient Loops (Staged in `_cdn_ready/night_audio/`, Target R2 `herbible-audio-7languages` → `audio.everlandapps.com/night/v2/ambient/`)
 
-Encoded stereo 44.1 kHz, 96 kbps MP3, loudness-normalized to `-20 LUFS` (`TP=-2.0`) with smooth fade-in/fade-out for gentle looping.
+Encoded stereo 44.1 kHz, 96 kbps MP3, balanced around `-20` to `-23.5 dB` mean loudness with smooth fade-in/fade-out for gentle looping.
 
 | Track ID | Mixkit Track Title | Source Category | Staged Duration & Size | Target CDN Key | SHA-256 |
 | --- | --- | --- | --- | --- | --- |
-| `night_rain` | Light rain atmosphere (#2474) | `https://mixkit.co/free-sound-effects/rain/` | 70 s · 821 KB | `night/v1/ambient/night_rain.mp3` | `da2d571799b8a7819b0f1fa6917f37982cd46748e82fce336855b4f7cad843ca` |
-| `fireplace_glow` | Campfire crackles (#1330) | `https://mixkit.co/free-sound-effects/fire/` | 45 s · 528 KB | `night/v1/ambient/fireplace_glow.mp3` | `3f4f6e371739b05304ab1e15c6e0680ab9d666b11019d26ff002854e24f08012` |
-| `calm_stream` | River water flowing (#2454) | `https://mixkit.co/free-sound-effects/rivers/` | 90 s · 1.0 MB | `night/v1/ambient/calm_stream.mp3` | `94d6a87ba42b0c7fcf1caa2b95ff850ee4c6abc4fefe77d8312178e480990b07` |
-| `soft_wind` | Wind in the forest (#1237) | `https://mixkit.co/free-sound-effects/wind/` | 48 s · 563 KB | `night/v1/ambient/soft_wind.mp3` | `38ff0ea1c9c8d992e018b853999effcbeb55508b6c98e5166d4cd351545a5f0b` |
+| `night_rain` | Light rain atmosphere (#2474) | `https://mixkit.co/free-sound-effects/rain/` | 70 s · 821 KB | `night/v2/ambient/night_rain.mp3` | `da2d571799b8a7819b0f1fa6917f37982cd46748e82fce336855b4f7cad843ca` |
+| `fireplace_glow` | Campfire crackles (#1330) | `https://mixkit.co/free-sound-effects/fire/` | 45 s · 528 KB | `night/v2/ambient/fireplace_glow.mp3` | `5e5e918ba7540a10c6e9e779fbd62457f8d1495c8f9eb55b1f171676ebafd110` |
+| `calm_stream` | River water flowing (#2454) | `https://mixkit.co/free-sound-effects/rivers/` | 90 s · 1.0 MB | `night/v2/ambient/calm_stream.mp3` | `68e3ff84a74457c7fabd642a4800bd8115e34f1acb962c2ccaa4580d5c9206c2` |
+| `soft_wind` | Wind in the forest (#1237) | `https://mixkit.co/free-sound-effects/wind/` | 48 s · 563 KB | `night/v2/ambient/soft_wind.mp3` | `38ff0ea1c9c8d992e018b853999effcbeb55508b6c98e5166d4cd351545a5f0b` |
+
+---
+
+## 3. Daily Prayer Background Music (12 New Gentle Instrumental Loops · CDN `covers.everlandapps.com/backgrounds/audio/`)
+
+Freshly sourced on **2026-12-04** from verified **CC0 1.0 Universal** and **Public Domain (U.S. Federal Government / Musopen PDM)** studio recordings on Wikimedia Commons — zero white noise, zero vocals/lyrics, zero attribution or mobile-app restrictions. Trimmed to ~62–64 s serene musical phrases, loudness-normalized to `-18 LUFS` with silky 2.5 s fade-in and 3.5 s fade-out for seamless `audioPlayer.loop = true` playback, encoded stereo 44.1 kHz 96 kbps AAC-LC (`.m4a`, `+faststart`), and uploaded to R2 bucket `herbible-plans-7languages`.
+
+| Slot | CDN Filename | Piece & Performer | License | Duration & Size | SHA-256 |
+| --- | --- | --- | --- | --- | --- |
+| `morning` | `morning-amazing-grace-strings.m4a` | Amazing Grace (Strolling Strings) — *United States Air Force Band — Strolling Strings (2004)* | Public Domain (US Federal Government Work) | 62 s · 740 KB | `d9b25102851a38816a9c0d752252992265f693d3375888407d95720bbd6fcd46` |
+| `morning` | `morning-canon-strings.m4a` | Pachelbel — Canon in D (Strings) — *United States Air Force Band — Strolling Strings (2004)* | Public Domain (US Federal Government Work) | 64 s · 764 KB | `6d4cd8b28b9f7832235e2a7c53cd27be968a8566771c94c1c583ff2805f0890a` |
+| `morning` | `morning-air-strings.m4a` | J.S. Bach — Air on the G String (BWV 1068) — *United States Air Force Band — Air Force Strings (2000)* | Public Domain (US Federal Government Work) | 64 s · 764 KB | `9345a107db3b6866d0097abe6524a1913a60b276aeb6cbe108c6d4fa421a8811` |
+| `morning` | `morning-bach-prelude-c.m4a` | J.S. Bach — Prelude No. 1 in C Major (BWV 846) — *Kimiko Ishizaka (2015, Open Well-Tempered Clavier)* | CC0 1.0 Universal (Public Domain Dedication) | 62 s · 740 KB | `8a707cd31671d0b45666334a712b76ff4ec94ce68385f9002f88035d76ca423d` |
+| `morning` | `morning-goldberg-aria.m4a` | J.S. Bach — Goldberg Variations, BWV 988: Aria — *Kimiko Ishizaka (2012, Open Goldberg Variations)* | CC0 1.0 Universal (Public Domain Dedication) | 64 s · 764 KB | `67d20d76ce56d636c00f5895c040a854211d65e4a74161a6d6e4e3655ffaf54b` |
+| `morning` | `morning-bach-prelude-e.m4a` | J.S. Bach — Prelude No. 9 in E Major (BWV 854) — *Kimiko Ishizaka (2015, Open Well-Tempered Clavier)* | CC0 1.0 Universal (Public Domain Dedication) | 62 s · 742 KB | `784b1dd51a2b6267d408ee0877b95003b7295ff833adb7543ca0d1f78eaca884` |
+| `evening` | `evening-clair-de-lune.m4a` | Claude Debussy — Clair de Lune — *Laurens Goedhart (2011, solo piano)* | Public Domain | 64 s · 764 KB | `0f10b76633630e10d6785c1d6da91b15bac0b9ecdcb6c8c15bbf801c4e08171b` |
+| `evening` | `evening-gymnopedie-1.m4a` | Erik Satie — Gymnopédie No. 1 (Lent et douloureux) — *Robin Alciatore (~2008, solo piano)* | Public Domain | 64 s · 764 KB | `2811f47cd3083c4b637ec439c424010bb7bca5ad53e9cd9820209573b2f1ab0f` |
+| `evening` | `evening-traumerei.m4a` | Robert Schumann — Kinderszenen Op. 15 No. 7 (Träumerei) — *Musopen Solo Piano* | Public Domain (Musopen PDM) | 62 s · 740 KB | `c2d78c9eee5749e0ba1b41b06f893e2c76724fd2fb3e6a70d8c301eb3fcbdfba` |
+| `evening` | `evening-chopin-nocturne-f.m4a` | Frédéric Chopin — Nocturne in F Major, Op. 15 No. 1 (Andante cantabile) — *Musopen Solo Piano* | CC0 1.0 Universal (Public Domain Dedication) | 62 s · 742 KB | `d82870df85a861029dfb8a61674fe02afcdacbcc69c05be5a0ca701d494f8f1c` |
+| `evening` | `evening-chopin-berceuse.m4a` | Frédéric Chopin — Berceuse in D-flat Major, Op. 57 — *Veronica van der Knaap (2002, solo piano)* | Public Domain | 64 s · 765 KB | `ed6de3fd54e67655829c6e224b1350a59cf404024ac0426bc9bcff5dc993ceee` |
+| `evening` | `evening-bach-prelude-fminor.m4a` | J.S. Bach — Prelude No. 12 in F Minor (BWV 857) — *Kimiko Ishizaka (2015, Open Well-Tempered Clavier)* | CC0 1.0 Universal (Public Domain Dedication) | 62 s · 740 KB | `df28198ba5aa6dee2aa0cfe2ec4ee911829d5e1f3c348093a25bf1ae8703ed4c` |

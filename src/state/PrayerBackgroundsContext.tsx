@@ -207,6 +207,11 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
   // Bumped each time a background photo finishes caching to disk, so the memo
   // below re-runs and imageFor starts returning the local file:// URI.
   const [imgReady, setImgReady] = useState(0);
+  // Bumped each time a prayer background audio file finishes caching to disk,
+  // so mounted audio screens (PrayerFlow, GospelPsalmReader, Affirmations,
+  // NightSanctuary) pick up the freshly downloaded file immediately instead of
+  // staying stuck on null until app restart.
+  const [audioReady, setAudioReady] = useState(0);
   // Photos the CDN could not serve this session (`slot/filename`). Two of the
   // manifest's morning photos were found 404 on R2 on 2026-09-12 — on their
   // day the hero card rendered nothing but the veil. Marked from the disk-cache
@@ -272,22 +277,45 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
   // yesterday's leftover is cleaned up.
   useEffect(() => {
     if (!manifest) return;
-    // Prefetch EVERY track for each slot (not just today's sequential choice)
-    // so the daily pick is ALWAYS already cached and audioFor rotates the music
-    // reliably day-to-day. BUG FIX: previously only today's pick was downloaded,
-    // so on a fresh day that track wasn't ready when PrayerFlow mounted and
-    // audioFor fell back to a stale cached file → the music never changed across
-    // days. ~1.5 MB each, all kept; rotated-out files are pruned.
-    for (const slot of ['morning', 'evening'] as const) {
-      const list = manifest.audio[slot] ?? [];
-      for (const fn of list) {
+    let cancelled = false;
+    // Prioritize TODAY's and TOMORROW's sequential tracks first so new users
+    // get today's CDN track cached immediately (~1 s) instead of 20+ concurrent
+    // downloads fighting for bandwidth, then warm the remaining tracks one-by-one
+    // so every daily rotation stays offline-ready. Bumps `audioReady` as soon as
+    // a track lands so `audioFor` switches to it without waiting for a restart.
+    (async () => {
+      const todayY = ymdForOffset(0);
+      const tomorrowY = ymdForOffset(1);
+      const queue: Array<{ slot: Slot; fn: string }> = [];
+      const seen = new Set<string>();
+      const push = (slot: Slot, fn: string | null) => {
+        if (!fn) return;
+        const key = `${slot}/${fn}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        queue.push({ slot, fn });
+      };
+      for (const slot of ['morning', 'evening'] as const) {
+        const list = manifest.audio?.[slot] ?? [];
+        push(slot, pickSequential(list, todayY));
+        push(slot, pickSequential(list, tomorrowY));
+      }
+      for (const slot of ['morning', 'evening'] as const) {
+        const list = manifest.audio?.[slot] ?? [];
+        for (const fn of list) push(slot, fn);
+        pruneAudioNotIn(slot, list);
+      }
+      for (const { slot, fn } of queue) {
+        if (cancelled) return;
         const target = audioCacheFile(slot, fn);
         if (!target) continue;
-        downloadIfMissing(`${manifest.base_url}/audio/${slot}/${fn}`, target);
+        const already = target.exists;
+        const ok = await downloadIfMissing(`${manifest.base_url}/audio/${slot}/${fn}`, target);
+        if (ok && !already && !cancelled) setAudioReady((v) => v + 1);
       }
-      pruneAudioNotIn(slot, list);
-    }
-  }, [manifest]);
+    })();
+    return () => { cancelled = true; };
+  }, [manifest, todayYmd]);
 
   // Mirror today's morning + evening hero photos to the DISK cache (small
   // transformed variant) so the card renders instantly from a local file:// on
@@ -425,7 +453,7 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
       const fn = pickSequential(manifest.images?.[slot] ?? [], ymdForOffset(0), isBrokenFor(slot));
       if (fn) markImageBroken(slot, fn);
     },
-  }), [manifest, loaded, todayYmd, cfReady, imgReady, isBrokenFor, markImageBroken]);
+  }), [manifest, loaded, todayYmd, cfReady, imgReady, audioReady, isBrokenFor, markImageBroken]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

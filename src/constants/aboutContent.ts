@@ -15,6 +15,8 @@ export interface PolicySection {
   paragraphKeys?: string[];
   /** i18n keys for bullet items in order. */
   bulletKeys?: string[];
+  /** Optional inline clickable link inside a specific bullet (e.g. mandatory license attribution link). */
+  bulletLinks?: Readonly<Record<string, { label: string; url: string }>>;
 }
 
 export interface PolicyDoc {
@@ -132,7 +134,7 @@ export const POLICIES: Record<PolicyId, PolicyDoc> = {
 
   acknowledgments: {
     titleKey: 'policy.acknowledgments.title',
-    updatedOn: '2026-09-14',
+    updatedOn: '2026-12-04',
     sections: [
       {
         headingKey: 'policy.ack.explanations.h',
@@ -147,13 +149,25 @@ export const POLICIES: Record<PolicyId, PolicyDoc> = {
         headingKey: 'policy.ack.scripture.h',
         paragraphKeys: ['policy.ack.scripture.p'],
       },
-      // The modern editions (constants/editions.ts) — three are CC BY, whose
-      // attribution obligation is met HERE; keep these bullets in step with
-      // that list and with pd-text-corpus README "Modern free editions".
+      // The modern editions (constants/editions.ts) — attribution obligations
+      // (CC BY + Licencia NTBT v1.10 §7 active link) are met HERE; keep these
+      // bullets in step with EDITIONS.
       {
         headingKey: 'policy.ack.editions.h',
         paragraphKeys: ['policy.ack.editions.p'],
-        bulletKeys: ['policy.ack.editions.b1', 'policy.ack.editions.b2', 'policy.ack.editions.b3', 'policy.ack.editions.b4'],
+        bulletKeys: [
+          'policy.ack.editions.b1',
+          'policy.ack.editions.b2',
+          'policy.ack.editions.b5',
+          'policy.ack.editions.b3',
+          'policy.ack.editions.b4',
+        ],
+        bulletLinks: {
+          'policy.ack.editions.b5': {
+            label: 'BibliaTodo Bible Society',
+            url: 'https://www.bibliatodo.com/ntbt/',
+          },
+        },
       },
       // Original-language lexicon (KJV word study, 2026-09-17): the CrossWire
       // tagging, STEP Bible's lexicons (CC BY 4.0) and Open Scriptures' BDB.

@@ -79,10 +79,12 @@ describe('Parallel / Compare Versions (v1.8.0 A1.1)', () => {
   it('picks sensible default secondary editions and short labels', () => {
     expect(defaultSecondaryEdition(editionById('en-bsb'))).toBe('en');
     expect(defaultSecondaryEdition(editionById('en'))).toBe('en-bsb');
-    expect(defaultSecondaryEdition(editionById('es-pddpt'))).toBe('es-bes');
+    expect(defaultSecondaryEdition(editionById('es-pddpt'))).toBe('es-ntbt');
+    expect(defaultSecondaryEdition(editionById('es-ntbt'))).toBe('es-pddpt');
     expect(defaultSecondaryEdition(editionById('pt-blivre'))).toBe('pt');
     expect(defaultSecondaryEdition(editionById('zh-Hans'))).toBe('en-bsb');
     expect(editionShortLabel('en-bsb')).toBe('BSB');
     expect(editionShortLabel('en')).toBe('KJV');
+    expect(editionShortLabel('es-ntbt')).toBe('NTBT');
   });
 });

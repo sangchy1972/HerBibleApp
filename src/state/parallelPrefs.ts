@@ -65,6 +65,7 @@ export function editionShortLabel(id: EditionId): string {
     case 'de': return 'LUT 1912';
     case 'fr': return 'LSG 1910';
     case 'es-pddpt': return 'PDT';
+    case 'es-ntbt': return 'NTBT';
     case 'es-bes': return 'BES';
     case 'es': return 'RV1909';
     case 'pt-blivre': return 'Bíblia Livre';

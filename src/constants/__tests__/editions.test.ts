@@ -1,5 +1,7 @@
 import { EDITIONS, EDITION_IDS, defaultEditionFor, editionById, editionLang, editionsFor, isEditionId, type LanguageCode } from '../editions';
+import { POLICIES } from '../aboutContent';
 import { SOURCE_CATALOG } from '../../i18n/sourceCatalog';
+import { STRINGS } from '../../i18n/strings';
 
 const LANGS: LanguageCode[] = ['en', 'zh-Hans', 'zh-Hant', 'de', 'fr', 'es', 'pt'];
 
@@ -40,16 +42,43 @@ describe('editions', () => {
     expect(editionLang('nope')).toBe('nope');
   });
 
-  it('modern editions come from the editions CDN family with a jsDelivr fallback; classics from the corpus mirror; narration only where it was read from that text', () => {
+  it('modern editions come from the editions CDN family (with jsDelivr fallback where mirrored); classics from the corpus mirror; narration only where it was read from that text', () => {
     for (const e of EDITIONS) {
       if (e.modern) {
         expect(e.source).toMatch(/^https:\/\/verses\.everlandapps\.com\/editions\/v\d+\/[a-z-]+$/);
-        expect(e.fallback).toMatch(/^https:\/\/cdn\.jsdelivr\.net\/gh\/sangchy1972\/pd-text-corpus@[0-9a-f]{40}\/bibles\/[a-z-]+$/);
+        if (e.fallback) {
+          expect(e.fallback).toMatch(/^https:\/\/cdn\.jsdelivr\.net\/gh\/sangchy1972\/pd-text-corpus@[0-9a-f]{40}\/bibles\/[a-z-]+$/);
+        }
         expect(e.audio).toBe(false);
       } else {
         expect(e.source).toMatch(/\/corpus\/[0-9a-f]{8}\/bibles\/[A-Za-z-]+$/);
       }
       expect(e.source.endsWith(`/${e.id}`)).toBe(true);
+    }
+
+    const ntbt = editionById('es-ntbt');
+    expect(ntbt.code).toBe('es');
+    expect(ntbt.modern).toBe(true);
+    expect(ntbt.audio).toBe(false);
+    expect(ntbt.source).toBe('https://verses.everlandapps.com/editions/v1/es-ntbt');
+    expect(ntbt.fallback).toBeUndefined();
+  });
+
+  it('keeps the mandatory official Spanish NTBT attribution and active link intact across all UI languages', () => {
+    const requiredQuote = '«Santa Biblia, Nueva Traducción BibliaTodo (NTBT). Publicada por BibliaTodo Bible Society, sello editorial de BibliaTodo LLC.»';
+    const editionsSection = POLICIES.acknowledgments.sections.find(s => s.headingKey === 'policy.ack.editions.h');
+    expect(editionsSection?.bulletKeys).toContain('policy.ack.editions.b5');
+    expect(editionsSection?.bulletLinks?.['policy.ack.editions.b5']).toEqual({
+      label: 'BibliaTodo Bible Society',
+      url: 'https://www.bibliatodo.com/ntbt/',
+    });
+
+    expect(SOURCE_CATALOG['policy.ack.editions.b5'].en).toContain(requiredQuote);
+    for (const lang of LANGS) {
+      if (lang === 'en') continue;
+      const text = STRINGS[lang]['policy.ack.editions.b5'];
+      expect(text).toContain(requiredQuote);
+      expect(text).toContain('BibliaTodo Bible Society');
     }
   });
 

@@ -17,7 +17,7 @@
 import { CORPUS_CDN_BASE, EDITIONS_CDN_ROOT, EDITIONS_FALLBACK_ROOT } from './corpus';
 
 export type LanguageCode = 'en' | 'zh-Hans' | 'zh-Hant' | 'de' | 'fr' | 'es' | 'pt';
-export type EditionId = LanguageCode | 'en-bsb' | 'es-pddpt' | 'es-bes' | 'pt-blivre';
+export type EditionId = LanguageCode | 'en-bsb' | 'es-pddpt' | 'es-ntbt' | 'es-bes' | 'pt-blivre';
 
 export interface Edition {
   id: EditionId;
@@ -43,9 +43,18 @@ const classic = (id: LanguageCode, language: string, nativeName: string, edition
   id, code: id, language, nativeName, edition, descKey: `edition.${id}.desc`,
   source: `${CORPUS_CDN_BASE}/${id}`, modern: false, audio,
 });
-const modern = (id: Exclude<EditionId, LanguageCode>, code: LanguageCode, language: string, nativeName: string, edition: string): Edition => ({
+const modern = (
+  id: Exclude<EditionId, LanguageCode>,
+  code: LanguageCode,
+  language: string,
+  nativeName: string,
+  edition: string,
+  hasJsDelivrFallback = true,
+): Edition => ({
   id, code, language, nativeName, edition, descKey: `edition.${id}.desc`,
-  source: `${EDITIONS_CDN_ROOT}/${id}`, fallback: `${EDITIONS_FALLBACK_ROOT}/${id}`, modern: true, audio: false,
+  source: `${EDITIONS_CDN_ROOT}/${id}`,
+  ...(hasJsDelivrFallback ? { fallback: `${EDITIONS_FALLBACK_ROOT}/${id}` } : {}),
+  modern: true, audio: false,
 });
 
 // Order within a language = picker order: the modern text first, then the classic.
@@ -57,6 +66,7 @@ export const EDITIONS: readonly Edition[] = [
   classic('de', 'German', 'Deutsch', 'Lutherbibel 1912', false),
   classic('fr', 'French', 'Français', 'Louis Segond 1910', false),
   modern('es-pddpt', 'es', 'Spanish', 'Español', 'Palabra de Dios para ti'),
+  modern('es-ntbt', 'es', 'Spanish', 'Español', 'Nueva Traducción BibliaTodo (NTBT)', false),
   modern('es-bes', 'es', 'Spanish', 'Español', 'La Biblia en Español Sencillo'),
   classic('es', 'Spanish', 'Español', 'Reina-Valera 1909', true),
   modern('pt-blivre', 'pt', 'Portuguese', 'Português', 'Bíblia Livre'),

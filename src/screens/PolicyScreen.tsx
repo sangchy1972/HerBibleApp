@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import { ROSE, TXT, TXTSUB, P } from '../constants/theme';
@@ -41,12 +41,31 @@ export default function PolicyScreen({ route, navigation }: RootStackScreenProps
           <View key={i} style={{ marginBottom: 22 }}>
             {s.headingKey && <Text style={styles.heading}>{t(s.headingKey)}</Text>}
             {s.paragraphKeys?.map((k, j) => <Text key={j} style={styles.paragraph}>{t(k, { email: SUPPORT_EMAIL })}</Text>)}
-            {s.bulletKeys?.map((k, j) => (
-              <View key={j} style={styles.bulletRow}>
-                <View style={styles.bulletDot} />
-                <Text style={styles.bulletText}>{t(k)}</Text>
-              </View>
-            ))}
+            {s.bulletKeys?.map((k, j) => {
+              const text = t(k);
+              const link = s.bulletLinks?.[k];
+              const idx = link ? text.indexOf(link.label) : -1;
+              return (
+                <View key={j} style={styles.bulletRow}>
+                  <View style={styles.bulletDot} />
+                  {link && idx >= 0 ? (
+                    <Text style={styles.bulletText}>
+                      {text.slice(0, idx)}
+                      <Text
+                        style={styles.bulletLink}
+                        accessibilityRole="link"
+                        onPress={() => { Linking.openURL(link.url).catch(() => {}); }}
+                      >
+                        {link.label}
+                      </Text>
+                      {text.slice(idx + link.label.length)}
+                    </Text>
+                  ) : (
+                    <Text style={styles.bulletText}>{text}</Text>
+                  )}
+                </View>
+              );
+            })}
           </View>
         ))}
       </ScrollView>
@@ -92,4 +111,5 @@ const styles = StyleSheet.create({
     marginTop: 9, marginRight: 12,
   },
   bulletText: { flex: 1, fontSize: 15, lineHeight: 23, color: TXT },
+  bulletLink: { color: ROSE, textDecorationLine: 'underline', fontWeight: '600' },
 });

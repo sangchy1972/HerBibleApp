@@ -48,7 +48,7 @@ echo "edition files: $TOTAL total, $LEFT to upload → r2://${BUCKET}/${PREFIX}/
 export BUCKET PREFIX WRANGLER DONE_LIST
 echo "$TODO" | xargs -P 12 -n 1 bash -c '
   f="$1"
-  if $WRANGLER r2 object put "${BUCKET}/${PREFIX}/${f}" --file "$f" --content-type application/json --remote >/dev/null 2>&1; then
+  if $WRANGLER r2 object put "${BUCKET}/${PREFIX}/${f}" --file "$f" --content-type application/json --cache-control "public, max-age=31536000, immutable" --remote >/dev/null 2>&1; then
     echo "$f" >> "$DONE_LIST"
   else
     echo "FAIL $f"

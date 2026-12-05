@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { localizeBookName } from '../constants/bibleBookNames';
-import { CORPUS_COMMIT, CORPUS_CDN_ROOT, CORPUS_FALLBACK_ROOT, EDITIONS_CDN_ROOT, EDITIONS_FALLBACK_ROOT } from '../constants/corpus';
-import { editionLang } from '../constants/editions';
+import { CORPUS_COMMIT, CORPUS_CDN_ROOT, CORPUS_FALLBACK_ROOT, EDITIONS_CDN_ROOT } from '../constants/corpus';
+import { EDITIONS, editionLang } from '../constants/editions';
 
 // Short cache-bust tag derived from the pinned corpus commit. Bumping the pin
 // changes this and forces every device to re-fetch fresh chapters/indexes
@@ -73,11 +73,15 @@ async function fetchJsonOnce<T>(url: string, timeoutMs: number = BIBLE_NET_TIMEO
 // against jsDelivr. One choke point, so index/chapter/commentary all inherit
 // the failover without touching their call sites.
 // Each mirrored family on our domain and the jsDelivr root that carries the
-// same tree: the pinned corpus (classic editions + commentary) and the modern
-// editions family (constants/editions.ts).
+// same tree: the pinned corpus (classic editions + commentary) and any modern
+// edition that actually ships a jsDelivr mirror (`e.fallback`). R2-only
+// editions like `es-ntbt` have no GitHub mirror, so on a transient failure we
+// retry the primary URL once instead of hitting a guaranteed 404 on jsDelivr.
 const FALLBACK_ROOTS: ReadonlyArray<readonly [string, string]> = [
   [CORPUS_CDN_ROOT, CORPUS_FALLBACK_ROOT],
-  [EDITIONS_CDN_ROOT, EDITIONS_FALLBACK_ROOT],
+  ...EDITIONS
+    .filter((e): e is typeof e & { fallback: string } => Boolean(e.fallback))
+    .map(e => [e.source, e.fallback] as const),
 ];
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -85,10 +89,14 @@ async function fetchJson<T>(url: string): Promise<T> {
     return await fetchJsonOnce<T>(url);
   } catch (e) {
     const pair = FALLBACK_ROOTS.find(([primary]) => url.startsWith(primary));
+    const retryMs = Math.round(BIBLE_NET_TIMEOUT_MS / 2);
     if (pair) {
       // The retry gets half the budget: a reader on a weak network should
       // see the Try-again pill in ~18s worst case, not twice the timeout.
-      return await fetchJsonOnce<T>(url.replace(pair[0], pair[1]), Math.round(BIBLE_NET_TIMEOUT_MS / 2));
+      return await fetchJsonOnce<T>(url.replace(pair[0], pair[1]), retryMs);
+    }
+    if (url.startsWith(EDITIONS_CDN_ROOT)) {
+      return await fetchJsonOnce<T>(url, retryMs);
     }
     throw e;
   }

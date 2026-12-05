@@ -17,7 +17,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ROSE, GOLD, LAV, TXT, TXTSUB, P, FONTS, BTN_RADIUS, CARD_RADIUS } from '../constants/theme';
 import {
   AnimatedProgressBar,
-  MilestoneRays,
   SparkBurst,
   StaggerReveal,
   usePopShake,
@@ -366,7 +365,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
           Disabled (grey) until the passage is scrolled to the end. */}
       <View style={[styles.amenWrap, { paddingBottom: insets.bottom + 24 }]} pointerEvents="box-none">
         <SparkBurst triggerKey={amenSparkKey} color={accent} secondaryColor={GOLD} size={130} compact style={StyleSheet.absoluteFillObject} />
-        <Animated.View style={amenPop.animatedStyle}>
+        <Animated.View style={[styles.amenPopWrap, amenPop.animatedStyle]}>
           <TouchableOpacity
             onPress={atBottom ? onAmen : undefined}
             disabled={!atBottom}
@@ -454,20 +453,6 @@ function GPDoneCard({
         </View>
       )}
       <StaggerReveal delay={0} distance={14} scaleFrom={0.78} spring style={styles.checkWrap}>
-        <MilestoneRays
-          size={isGrand ? 250 : 200}
-          color={isGrand ? GOLD : accent}
-          haloColor={isGrand ? 'rgba(240,179,58,0.22)' : 'rgba(230,63,105,0.14)'}
-          style={StyleSheet.absoluteFillObject}
-        />
-        <SparkBurst
-          triggerKey={1}
-          color={isGrand ? GOLD : accent}
-          secondaryColor={isGrand ? accent : GOLD}
-          size={isGrand ? 230 : 185}
-          delay={120}
-          style={StyleSheet.absoluteFillObject}
-        />
         <LottieView source={LOTTIE_CONGRATS} autoPlay loop={false} style={styles.congratsLottie} />
       </StaggerReveal>
 
@@ -551,8 +536,12 @@ const styles = StyleSheet.create({
     position: 'absolute', left: 0, right: 0, bottom: 0,
     paddingHorizontal: P + 7, alignItems: 'center',
   },
+  amenPopWrap: {
+    width: '100%',
+    alignSelf: 'stretch',
+  },
   amenBtn: {
-    alignSelf: 'stretch', height: 50.54, borderRadius: 17.07,   // 53.2 → 50.54 (-5 % per user)
+    width: '100%', height: 50.54, borderRadius: 17.07, paddingHorizontal: 24,   // 53.2 → 50.54 (-5 % per user)
     alignItems: 'center', justifyContent: 'center',
     shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.18, shadowRadius: 10, elevation: 4,

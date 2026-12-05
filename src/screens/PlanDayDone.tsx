@@ -10,8 +10,6 @@ import type { RootStackScreenProps } from '../navigation/types';
 import { useT } from '../i18n/useT';
 import {
   AnimatedProgressBar,
-  MilestoneRays,
-  SparkBurst,
   StaggerReveal,
 } from '../components/shared/CelebrationMotion';
 
@@ -83,20 +81,6 @@ export default function PlanDayDone({ route, navigation }: RootStackScreenProps<
       <View style={[styles.content, { paddingTop: insets.top + 26, paddingBottom: insets.bottom + 74 }]}>
         <View style={styles.centerBlock}>
           <StaggerReveal delay={0} distance={14} scaleFrom={0.78} spring style={styles.lottieWrap}>
-            <MilestoneRays
-              size={planComplete ? 260 : 210}
-              color={planComplete ? GOLD : ROSE}
-              haloColor={planComplete ? 'rgba(240,179,58,0.2)' : 'rgba(230,63,105,0.12)'}
-              style={StyleSheet.absoluteFillObject}
-            />
-            <SparkBurst
-              triggerKey={1}
-              color={planComplete ? GOLD : ROSE}
-              secondaryColor={planComplete ? ROSE : GOLD}
-              size={planComplete ? 240 : 190}
-              delay={120}
-              style={StyleSheet.absoluteFillObject}
-            />
             <LottieView
               source={planComplete ? LOTTIE_PLAN_CONGRATS : LOTTIE_DAY_DONE}
               autoPlay

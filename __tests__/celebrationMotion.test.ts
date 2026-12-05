@@ -33,4 +33,38 @@ describe('Celebration & milestone motion invariants', () => {
       expect(src).not.toMatch(/\bentering\s*=/);
     }
   });
+
+  it('never stacks MilestoneRays or competing burst rings over Lottie hero celebrations', () => {
+    const allCelebrationScreens = [
+      'src/screens/PrayerFlow.tsx',
+      'src/screens/PlanDayDone.tsx',
+      'src/screens/GospelPsalmReader.tsx',
+      'src/screens/StreakScreen.tsx',
+      'src/screens/ScriptureMemoryScreen.tsx',
+      'src/components/WeeklyProgressView.tsx',
+      'src/components/StreakDailyHost.tsx',
+      'src/components/story/StoryDoneSheet.tsx',
+      'src/components/ChapterDoneCelebration.tsx',
+      'src/components/prayer/PrayerRitualSheet.tsx',
+    ];
+    for (const rel of allCelebrationScreens) {
+      const src = fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+      expect(src).not.toContain('<MilestoneRays');
+    }
+
+    // Lottie hero screens already render bespoke ray/confetti/flame motion —
+    // never layer SparkBurst inside their Lottie stage.
+    const lottieHeroFiles = [
+      'src/screens/PrayerFlow.tsx',
+      'src/screens/PlanDayDone.tsx',
+      'src/screens/StreakScreen.tsx',
+      'src/components/WeeklyProgressView.tsx',
+      'src/components/StreakDailyHost.tsx',
+      'src/components/story/StoryDoneSheet.tsx',
+    ];
+    for (const rel of lottieHeroFiles) {
+      const src = fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+      expect(src).not.toContain('<SparkBurst');
+    }
+  });
 });

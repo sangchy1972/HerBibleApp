@@ -211,31 +211,17 @@ export function SparkBurst({
   return (
     <View
       pointerEvents="none"
-      style={[
-        {
+      style={[{ alignItems: 'center', justifyContent: 'center' }, style]}
+    >
+      <View
+        pointerEvents="none"
+        style={{
           width: size,
           height: size,
           alignItems: 'center',
           justifyContent: 'center',
-        },
-        style,
-      ]}
-    >
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          {
-            position: 'absolute',
-            width: ringDim,
-            height: ringDim,
-            borderRadius: ringDim / 2,
-            borderWidth: compact ? 2 : 3,
-            borderColor: color,
-          },
-          ring1Style,
-        ]}
-      />
-      {!compact && (
+        }}
+      >
         <Animated.View
           pointerEvents="none"
           style={[
@@ -244,24 +230,40 @@ export function SparkBurst({
               width: ringDim,
               height: ringDim,
               borderRadius: ringDim / 2,
-              borderWidth: 2,
-              borderColor: secondaryColor,
+              borderWidth: compact ? 2 : 3,
+              borderColor: color,
             },
-            ring2Style,
+            ring1Style,
           ]}
         />
-      )}
-      {angles.map((angle, i) => (
-        <BurstParticle
-          key={i}
-          angle={angle}
-          dist={radius * (i % 2 === 0 ? 1 : 0.76)}
-          size={compact ? (i % 2 === 0 ? 6 : 4.5) : (i % 2 === 0 ? 9 : 6.5)}
-          color={i % 3 === 0 ? color : i % 3 === 1 ? secondaryColor : '#FFFFFF'}
-          diamond={i % 2 === 0}
-          progress={p}
-        />
-      ))}
+        {!compact && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              {
+                position: 'absolute',
+                width: ringDim,
+                height: ringDim,
+                borderRadius: ringDim / 2,
+                borderWidth: 2,
+                borderColor: secondaryColor,
+              },
+              ring2Style,
+            ]}
+          />
+        )}
+        {angles.map((angle, i) => (
+          <BurstParticle
+            key={i}
+            angle={angle}
+            dist={radius * (i % 2 === 0 ? 1 : 0.76)}
+            size={compact ? (i % 2 === 0 ? 6 : 4.5) : (i % 2 === 0 ? 9 : 6.5)}
+            color={i % 3 === 0 ? color : i % 3 === 1 ? secondaryColor : '#FFFFFF'}
+            diamond={i % 2 === 0}
+            progress={p}
+          />
+        ))}
+      </View>
     </View>
   );
 }
@@ -347,46 +349,48 @@ export function MilestoneRays({
   return (
     <View
       pointerEvents="none"
-      style={[
-        { width: size, height: size, alignItems: 'center', justifyContent: 'center' },
-        style,
-      ]}
+      style={[{ alignItems: 'center', justifyContent: 'center' }, style]}
     >
-      <Animated.View
+      <View
         pointerEvents="none"
-        style={[
-          {
-            position: 'absolute',
-            width: size * 0.68,
-            height: size * 0.68,
-            borderRadius: (size * 0.68) / 2,
-            backgroundColor: haloColor,
-          },
-          haloStyle,
-        ]}
-      />
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          { width: size, height: size, alignItems: 'center', justifyContent: 'center' },
-          raysStyle,
-        ]}
+        style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
       >
-        {RAY_DEGREES.map(deg => (
-          <View
-            key={deg}
-            style={{
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            {
               position: 'absolute',
-              width: beamW,
-              height: beamH,
-              borderRadius: beamW / 2,
-              backgroundColor: color,
-              opacity: 0.16,
-              transform: [{ rotate: `${deg}deg` }, { translateY: -beamH * 0.56 }],
-            }}
-          />
-        ))}
-      </Animated.View>
+              width: size * 0.68,
+              height: size * 0.68,
+              borderRadius: (size * 0.68) / 2,
+              backgroundColor: haloColor,
+            },
+            haloStyle,
+          ]}
+        />
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            { width: size, height: size, alignItems: 'center', justifyContent: 'center' },
+            raysStyle,
+          ]}
+        >
+          {RAY_DEGREES.map(deg => (
+            <View
+              key={deg}
+              style={{
+                position: 'absolute',
+                width: beamW,
+                height: beamH,
+                borderRadius: beamW / 2,
+                backgroundColor: color,
+                opacity: 0.16,
+                transform: [{ rotate: `${deg}deg` }, { translateY: -beamH * 0.56 }],
+              }}
+            />
+          ))}
+        </Animated.View>
+      </View>
     </View>
   );
 }

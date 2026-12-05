@@ -5,10 +5,10 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import LottieView from 'lottie-react-native';
 import { useSheetPan, SheetBackdrop } from '../shared/sheetPan';
 import { useSheetSurface } from '../../state/promptSurface';
-import { ROSE, GOLD, TXT, TXTSUB, P, FONTS, BTN_RADIUS } from '../../constants/theme';
+import { ROSE, TXT, TXTSUB, P, FONTS, BTN_RADIUS } from '../../constants/theme';
 import { useT } from '../../i18n/useT';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MilestoneRays, SparkBurst, StaggerReveal } from '../shared/CelebrationMotion';
+import { StaggerReveal } from '../shared/CelebrationMotion';
 
 // The moment a story is finished (dev-guide §11d): a small in-screen sheet —
 // the day-done animation, one line saying it counted as a plan, Continue.
@@ -30,8 +30,6 @@ export default function StoryDoneSheet({ onClose }: { onClose: () => void }) {
         <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 36 }, pan.sheetStyle]}>
           <View style={styles.handle} />
           <View style={styles.lottieStage}>
-            <MilestoneRays size={180} color={ROSE} haloColor="rgba(230,63,105,0.14)" style={StyleSheet.absoluteFillObject} />
-            <SparkBurst triggerKey={1} color={ROSE} secondaryColor={GOLD} size={170} delay={120} style={StyleSheet.absoluteFillObject} />
             <LottieView source={LOTTIE_DAY_DONE} autoPlay loop style={styles.lottie} />
           </View>
           <StaggerReveal delay={140} distance={14} spring>

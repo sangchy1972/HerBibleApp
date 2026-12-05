@@ -6,9 +6,7 @@ import LottieView from 'lottie-react-native';
 import {
   AnimatedProgressBar,
   isStreakMilestone,
-  MilestoneRays,
   RollingNumber,
-  SparkBurst,
   StaggerReveal,
 } from './shared/CelebrationMotion';
 import { usePrayer } from '../state/PrayerContext';
@@ -169,20 +167,6 @@ export default function StreakDailyHost() {
       <View style={[styles.content, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 30 }]}>
         <View style={styles.hero}>
           <StaggerReveal delay={0} distance={16} scaleFrom={0.65} spring style={styles.flameStage}>
-            <MilestoneRays
-              size={hitMilestone ? 240 : 195}
-              color={GOLD}
-              haloColor={hitMilestone ? 'rgba(240,179,58,0.26)' : 'rgba(240,179,58,0.14)'}
-              style={StyleSheet.absoluteFillObject}
-            />
-            <SparkBurst
-              triggerKey={1}
-              color={GOLD}
-              secondaryColor={ROSE}
-              size={hitMilestone ? 220 : 175}
-              delay={120}
-              style={StyleSheet.absoluteFillObject}
-            />
             <LottieView source={LOTTIE_FIRE} autoPlay loop style={styles.flame} />
           </StaggerReveal>
           <StaggerReveal delay={SLOT * 1} distance={16} scaleFrom={0.7} spring>

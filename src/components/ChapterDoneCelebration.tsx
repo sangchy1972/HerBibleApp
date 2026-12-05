@@ -13,7 +13,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSheetSurface } from '../state/promptSurface';
 import {
   AnimatedProgressBar,
-  MilestoneRays,
   SparkBurst,
   StaggerReveal,
 } from './shared/CelebrationMotion';
@@ -110,12 +109,6 @@ export default function ChapterDoneCelebration({
 
         <View style={styles.center}>
           <View style={styles.stage}>
-            <MilestoneRays
-              size={bookCompleted ? 250 : 210}
-              color={accent}
-              haloColor={bookCompleted ? 'rgba(240,179,58,0.22)' : 'rgba(230,63,105,0.14)'}
-              style={StyleSheet.absoluteFillObject}
-            />
             <SparkBurst
               triggerKey={1}
               color={accent}

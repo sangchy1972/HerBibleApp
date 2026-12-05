@@ -11,8 +11,6 @@ import Animated, {
 import { ROSE, GOLD, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
 import {
   isStreakMilestone,
-  MilestoneRays,
-  SparkBurst,
   StaggerReveal,
 } from './shared/CelebrationMotion';
 import { usePrayer } from '../state/PrayerContext';
@@ -221,20 +219,6 @@ export default function WeeklyProgressView({
           line + the weekday calendar (reference layout, per user). */}
       <StaggerReveal delay={130} distance={24} scaleFrom={0.93} spring style={styles.card}>
         <View style={styles.heroStage}>
-          <MilestoneRays
-            size={dayComplete ? 210 : 175}
-            color={dayComplete ? GOLD : accent}
-            haloColor={dayComplete ? 'rgba(240,179,58,0.2)' : 'rgba(230,63,105,0.12)'}
-            style={StyleSheet.absoluteFillObject}
-          />
-          <SparkBurst
-            triggerKey={1}
-            color={dayComplete ? GOLD : accent}
-            secondaryColor={dayComplete ? ROSE : GOLD}
-            size={dayComplete ? 195 : 155}
-            delay={180}
-            style={StyleSheet.absoluteFillObject}
-          />
           <LottieView
             source={dayComplete ? FIRE_LOTTIE : HERO_LOTTIE}
             autoPlay

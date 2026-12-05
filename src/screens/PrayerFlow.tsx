@@ -23,8 +23,6 @@ import { safeEntering } from '../utils/safeEntering';
 import { ROSE, GOLD, BTN_RADIUS, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
 import {
   isStreakMilestone,
-  MilestoneRays,
-  SparkBurst,
   StaggerReveal,
 } from '../components/shared/CelebrationMotion';
 import { maybeShowInterstitial } from '../services/ads';
@@ -1791,20 +1789,6 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
           </View>
           <Animated.View style={[styles.amenHands, handsContainerStyle]}>
             <View style={styles.handsStage}>
-              <MilestoneRays
-                size={250}
-                color={GOLD}
-                haloColor="rgba(255,255,255,0.14)"
-                style={StyleSheet.absoluteFillObject}
-              />
-              <SparkBurst
-                triggerKey={1}
-                color={GOLD}
-                secondaryColor="#FFFFFF"
-                size={240}
-                delay={140}
-                style={StyleSheet.absoluteFillObject}
-              />
               {/* Animated praying hands (was the static PrayingHand SVG). */}
               <LottieView
                 source={LOTTIE_PRAYER_HANDS}

@@ -6,7 +6,6 @@ import LottieView from 'lottie-react-native';
 import { ROSE, ROSE_WASH, GOLD, TXT, TXTSUB, P, FONTS, CARD_RADIUS } from '../constants/theme';
 import {
   AnimatedProgressBar,
-  MilestoneRays,
   RollingNumber,
   StaggerReveal,
 } from '../components/shared/CelebrationMotion';
@@ -165,7 +164,6 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
       <ScrollView showsVerticalScrollIndicator={false}>
         <StaggerReveal delay={0} distance={18} scaleFrom={0.85} spring style={styles.flameSection}>
           <View style={styles.flameStage}>
-            <MilestoneRays size={220} color={GOLD} haloColor="rgba(240,179,58,0.16)" style={StyleSheet.absoluteFillObject} />
             <LottieView
               source={LOTTIE_FIRE}
               autoPlay

@@ -10,7 +10,6 @@ import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-ha
 import { useSheetPan, SheetBackdrop } from '../components/shared/sheetPan';
 import {
   AnimatedProgressBar,
-  MilestoneRays,
   RollingNumber,
   SparkBurst,
   StaggerReveal,
@@ -622,12 +621,6 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
             </View>
 
             <StaggerReveal delay={0} distance={18} scaleFrom={0.45} spring style={styles.doneIconStage}>
-              <MilestoneRays
-                size={200}
-                color={newlyUnlockedIds.length > 0 ? GOLD : ROSE}
-                haloColor={newlyUnlockedIds.length > 0 ? 'rgba(240,179,58,0.22)' : 'rgba(230,63,105,0.16)'}
-                style={StyleSheet.absoluteFillObject}
-              />
               <SparkBurst
                 triggerKey={1}
                 color={newlyUnlockedIds.length > 0 ? GOLD : ROSE}

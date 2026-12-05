@@ -364,8 +364,8 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
       {/* Amen — marks this slot complete. Pinned to the bottom over the scroll.
           Disabled (grey) until the passage is scrolled to the end. */}
       <View style={[styles.amenWrap, { paddingBottom: insets.bottom + 24 }]} pointerEvents="box-none">
-        <SparkBurst triggerKey={amenSparkKey} color={accent} secondaryColor={GOLD} size={130} compact style={StyleSheet.absoluteFillObject} />
         <Animated.View style={[styles.amenPopWrap, amenPop.animatedStyle]}>
+          <SparkBurst triggerKey={amenSparkKey} color={accent} secondaryColor={GOLD} size={130} compact style={StyleSheet.absoluteFillObject} />
           <TouchableOpacity
             onPress={atBottom ? onAmen : undefined}
             disabled={!atBottom}

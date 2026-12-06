@@ -52,3 +52,18 @@ Freshly sourced on **2026-12-04** from verified **CC0 1.0 Universal** and **Publ
 | `evening` | `evening-chopin-nocturne-f.m4a` | Frédéric Chopin — Nocturne in F Major, Op. 15 No. 1 (Andante cantabile) — *Musopen Solo Piano* | CC0 1.0 Universal (Public Domain Dedication) | 62 s · 742 KB | `d82870df85a861029dfb8a61674fe02afcdacbcc69c05be5a0ca701d494f8f1c` |
 | `evening` | `evening-chopin-berceuse.m4a` | Frédéric Chopin — Berceuse in D-flat Major, Op. 57 — *Veronica van der Knaap (2002, solo piano)* | Public Domain | 64 s · 765 KB | `ed6de3fd54e67655829c6e224b1350a59cf404024ac0426bc9bcff5dc993ceee` |
 | `evening` | `evening-bach-prelude-fminor.m4a` | J.S. Bach — Prelude No. 12 in F Minor (BWV 857) — *Kimiko Ishizaka (2015, Open Well-Tempered Clavier)* | CC0 1.0 Universal (Public Domain Dedication) | 62 s · 740 KB | `df28198ba5aa6dee2aa0cfe2ec4ee911829d5e1f3c348093a25bf1ae8703ed4c` |
+
+---
+
+## 4. Bible Story Background Music (6 New CC0/Public-Domain Loops · CDN `covers.everlandapps.com/story-bgm/v1/`)
+
+Freshly sourced on **2026-12-05** from verified **CC0 1.0 Universal** and **Public Domain (`PD-USGov` / `PD-self` / Musopen PDM)** studio recordings on Wikimedia Commons — raw wikitext license templates individually audited (two initial candidates with mixed `CC-BY` / `CC-BY-SA` soundfont provenance were excluded before upload). Zero overlap with the 12 Daily Prayer BGM tracks above, zero vocals/lyrics, zero white noise. Mastered with `ffmpeg` to 72 s seamless loops (`-18 LUFS`, 2.5 s `qsin` fade-in, 3.5 s `qsin` fade-out, 72 kbps stereo AAC-LC `.m4a`, `+faststart`, **3.78 MB total**) and hosted on R2 bucket `herbible-plans-7languages`.
+
+| Track ID | Piece & Instrument | Verified License & Provenance | Duration & Size | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `story-harp-orlando` | Ottorino Respighi (d. 1936) — *Ancient Airs and Dances, Suite 1: Balletto "Il Conte Orlando"* (*U.S. Marine Band, 2010*) | Public Domain (`PD-USGov-Military-Navy` + expired composition) | 72 s · 648 KB | `f2aab0095db6f9f31f181fd88a8c62d041a651eb31a9303ca5ffcf5671dd87a6` |
+| `story-guitar-lullaby` | Traditional Catalan — *El Noi de la Mare* (Solo Classical Guitar, *Jujutacular*) | Public Domain (`PD-self` + 16th-c. traditional folk) | 72 s · 648 KB | `4dfb60e07b01181dd46dd81514806555effb9ff850d5f00bd268c7c5114dc0b3` |
+| `story-cello-prelude` | J.S. Bach — *Cello Suite No. 1 in G Major, BWV 1007: I. Prelude* (Solo Cello, *Chris / Fopseh, 2024*) | CC0 1.0 Universal (`{{self|cc-zero}}`) | 72 s · 648 KB | `f959949ffd918f6659b8501c5a8b8ce55f9709935e180bc08961e7d1dc0f564b` |
+| `story-flute-morning` | Edvard Grieg — *Peer Gynt Suite No. 1: I. Morning Mood* (*Czech National Symphony / Musopen Symphony*) | Public Domain (Musopen Kickstarter PD dedication) | 72 s · 648 KB | `f126a3c6e36cc5d20c76cfd1e4b817f415360ce8b9214ee8551fbe23209636a3` |
+| `story-piano-gnossienne` | Erik Satie — *Gnossienne No. 1* (Solo Piano, *La Pianista, 2010*) | Public Domain (`PD-self` + Satie d. 1925) | 72 s · 648 KB | `2df248f15970609652b1d0fdf9a22f65e093b3f9cfec7db738fc44e163a6c54c` |
+| `story-piano-moonlight` | Ludwig van Beethoven — *Piano Sonata No. 14 "Moonlight", Op. 27 No. 2: I. Adagio sostenuto* (*Paul Pitman for Musopen*) | Public Domain (Musopen PDM) | 72 s · 633 KB | `24fd3f1f6f99881e999e20ebaf18f4a1e1ebb6d342d4e5176bbcb96cb713bd52` |

@@ -204,4 +204,59 @@ describe('mergeSnapshots', () => {
     expect(JSON.parse(mergeSnapshots(broken, healthy).merged['journey:v1'] as string).entries).toHaveLength(1);
     expect(JSON.parse(mergeSnapshots(healthy, broken).merged['journey:v1'] as string).entries).toHaveLength(1);
   });
+
+  test('mood:v2 merges per date by newest edit timestamp and unions disjoint days', () => {
+    const local = {
+      'mood:v2': j({
+        entries: {
+          '2026-12-01': { mood: 'calm', note: 'older', at: 100 },
+          '2026-12-02': { mood: 'happy', note: 'mine', at: 300 },
+          '2026-12-03': { mood: 'blessed', at: 200 },
+        },
+        lastShownAt: 250,
+      }),
+    };
+    const remote = {
+      'mood:v2': j({
+        entries: {
+          '2026-12-01': { mood: 'calm', note: 'edited on other phone', at: 400 },
+          '2026-12-02': { mood: 'sad', note: 'stale remote', at: 150 },
+          '2026-12-03': { mood: 'fearful', at: 200 },
+          '2026-12-04': { mood: 'faithful', at: 500 },
+        },
+        lastShownAt: 500,
+      }),
+    };
+    const out = JSON.parse(mergeSnapshots(local, remote).merged['mood:v2'] as string);
+    expect(out.entries['2026-12-01'].note).toBe('edited on other phone'); // newer remote wins
+    expect(out.entries['2026-12-02'].note).toBe('mine');                  // newer local wins
+    expect(out.entries['2026-12-03'].mood).toBe('blessed');               // tie keeps local
+    expect(out.entries['2026-12-04'].mood).toBe('faithful');              // remote-only preserved
+    expect(out.lastShownAt).toBe(500);
+  });
+
+  test('plan-completion:v1 merges repeat completions and repeatDays for plan.deepRoots', () => {
+    const local = {
+      'plan-completion:v1': j({
+        hope: { completedDays: [1, 2, 3], firstStartedAt: 10, finishedAt: 50, completions: 2, repeatDays: [1] },
+      }),
+    };
+    const remote = {
+      'plan-completion:v1': j({
+        hope: { completedDays: [1, 2, 3], firstStartedAt: 20, finishedAt: 60, completions: 1, repeatDays: [2] },
+      }),
+    };
+    const out = JSON.parse(mergeSnapshots(local, remote).merged['plan-completion:v1'] as string);
+    expect(out.hope.completions).toBe(2);
+    expect(out.hope.repeatDays).toEqual([1, 2]);
+    expect(out.hope.finishedAt).toBe(50);
+  });
+
+  test('bible-stories:completed:v1 is backed up and unions across devices', () => {
+    expect(BACKUP_KEYS).toContain('bible-stories:completed:v1');
+    const local = { 'bible-stories:completed:v1': j(['ep01-hagar', 'ep02-ruth']) };
+    const remote = { 'bible-stories:completed:v1': j(['ep02-ruth', 'ep03-hannah']) };
+    const out = JSON.parse(mergeSnapshots(local, remote).merged['bible-stories:completed:v1'] as string);
+    expect(out).toEqual(['ep01-hagar', 'ep02-ruth', 'ep03-hannah']);
+  });
 });

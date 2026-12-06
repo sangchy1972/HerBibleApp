@@ -47,6 +47,8 @@ export default function MonthCalendar({ cursor, entries, onDayPress, today = new
               const mood = entries[key]?.mood;
               const bg = mood ? MOOD_COLOR[mood] : isFuture ? '#F4F4F4' : '#ECECEC';
               const numColor = mood ? TXT : isFuture ? 'rgba(30,27,46,0.25)' : 'rgba(30,27,46,0.45)';
+              const todayEmpty = isToday && !mood;
+              const todayLogged = isToday && !!mood;
               const Cmp: any = onDayPress && !isFuture ? TouchableOpacity : View;
               return (
                 <Cmp
@@ -54,8 +56,17 @@ export default function MonthCalendar({ cursor, entries, onDayPress, today = new
                   style={styles.cell}
                   {...(onDayPress && !isFuture ? { activeOpacity: 0.7, onPress: () => onDayPress(key) } : {})}
                 >
-                  <View style={[styles.square, { backgroundColor: bg }, isToday && styles.todayRing]}>
-                    <Text style={[styles.num, { color: isToday ? '#FFFFFF' : numColor }, isToday && styles.todayNum]}>
+                  <View style={[
+                    styles.square,
+                    { backgroundColor: bg },
+                    todayEmpty && styles.todayEmptyRing,
+                    todayLogged && styles.todayLoggedRing,
+                  ]}>
+                    <Text style={[
+                      styles.num,
+                      { color: todayEmpty ? '#FFFFFF' : numColor },
+                      isToday && styles.todayNum,
+                    ]}>
                       {cell.day}
                     </Text>
                   </View>
@@ -78,8 +89,10 @@ const styles = StyleSheet.create({
     width: '100%', aspectRatio: 1, maxWidth: 46, borderRadius: 12,
     alignItems: 'center', justifyContent: 'center',
   },
-  // Today gets a rose ring + a rose fill so it reads as "you are here".
-  todayRing: { borderWidth: 2, borderColor: '#E63F69', backgroundColor: '#E63F69' },
+  // Today not yet logged → solid rose pill so it stands out as "you are here".
+  todayEmptyRing: { borderWidth: 2, borderColor: '#E63F69', backgroundColor: '#E63F69' },
+  // Today already logged → keep her actual mood color inside a crisp rose ring.
+  todayLoggedRing: { borderWidth: 2.5, borderColor: '#E63F69' },
   num: { fontSize: 14, fontWeight: '600' },
   todayNum: { fontWeight: '800' },
 });

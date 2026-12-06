@@ -117,6 +117,8 @@ const mergePrayerRecords: Merger = jsonMerger<Record<string, PrayerDay>>((l, r) 
 type PlanRecord = {
   completedDays?: number[]; firstStartedAt?: number; finishedAt?: number; lastDayYmd?: string;
   dayDates?: Record<number, string>;
+  completions?: number;
+  repeatDays?: number[];
 };
 const mergePlanRecords: Merger = jsonMerger<Record<string, PlanRecord>>((l, r) => {
   const out: Record<string, PlanRecord> = { ...r };
@@ -127,6 +129,10 @@ const mergePlanRecords: Merger = jsonMerger<Record<string, PlanRecord>>((l, r) =
     const starts = [lr.firstStartedAt, rr.firstStartedAt].filter((n): n is number => typeof n === 'number');
     const finishes = [lr.finishedAt, rr.finishedAt].filter((n): n is number => typeof n === 'number');
     const lastDays = [lr.lastDayYmd, rr.lastDayYmd].filter((s): s is string => typeof s === 'string');
+    const lComp = lr.completions ?? (lr.finishedAt ? 1 : 0);
+    const rComp = rr.completions ?? (rr.finishedAt ? 1 : 0);
+    const maxComp = Math.max(lComp, rComp);
+    const repeatDays = Array.from(new Set([...(lr.repeatDays ?? []), ...(rr.repeatDays ?? [])])).sort((a, b) => a - b);
     out[slug] = {
       ...rr, ...lr,
       // Per-day completion dates must UNION — the object spread above would
@@ -136,6 +142,8 @@ const mergePlanRecords: Merger = jsonMerger<Record<string, PlanRecord>>((l, r) =
       firstStartedAt: starts.length ? Math.min(...starts) : undefined,
       finishedAt: finishes.length ? Math.min(...finishes) : undefined,
       lastDayYmd: lastDays.length ? lastDays.sort()[lastDays.length - 1] : undefined,
+      ...(maxComp > 0 ? { completions: maxComp } : {}),
+      ...(repeatDays.length > 0 ? { repeatDays } : {}),
     };
   }
   return out;
@@ -167,12 +175,24 @@ const mergeAchievements: Merger = jsonMerger<Record<string, Award>>((l, r) => {
   return out;
 });
 
-// mood:v2 — { entries: {ymd → entry}, lastShownAt }.
-type Mood = { entries?: Record<string, unknown>; lastShownAt?: number };
-const mergeMood: Merger = jsonMerger<Mood>((l, r) => ({
-  entries: { ...(r.entries ?? {}), ...(l.entries ?? {}) },
-  lastShownAt: Math.max(l.lastShownAt ?? 0, r.lastShownAt ?? 0),
-}));
+// mood:v2 — { entries: {ymd → entry}, lastShownAt }. Per-day newest `at` wins
+// so an edit / added note on another phone never gets clobbered by an older
+// local entry (ties keep local).
+type MoodItem = { mood?: unknown; note?: unknown; at?: number; verse?: unknown };
+type Mood = { entries?: Record<string, MoodItem>; lastShownAt?: number };
+const mergeMood: Merger = jsonMerger<Mood>((l, r) => {
+  const entries: Record<string, MoodItem> = { ...(r.entries ?? {}) };
+  for (const [ymd, le] of Object.entries(l.entries ?? {})) {
+    const re = entries[ymd];
+    if (!re || (le?.at ?? 0) >= (re?.at ?? 0)) {
+      entries[ymd] = le;
+    }
+  }
+  return {
+    entries,
+    lastShownAt: Math.max(l.lastShownAt ?? 0, r.lastShownAt ?? 0),
+  };
+});
 
 // Quiz ladder. Every field is a monotonic lifetime counter, so max-per-field is
 // correct and a device that is behind can never drag the user backwards.
@@ -332,6 +352,8 @@ export const MERGERS: Record<string, Merger> = {
   'daily-verses:first-launch-date': minYmd,
   // "Her Story" anchor (dev-guide §11d): a restored device may jump forward in the series — correct.
   'story:start-ymd:v1': minYmd,
+  // Bible Stories Season 1 completed episodes (union so story.first & story.season1 stay in sync).
+  'bible-stories:completed:v1': unionStringArray,
   // False Friends deck progress (§11e): completion sticky, the earlier answer stands.
   'falseFriends:progress:v1': jsonMerger<FalseFriendsProgress>((l, r) => mergeFalseFriendsProgress(l, r)),
   'falseFriends:deck-done:v1': sticky1,   // the deck's one plan record is already in plan-completion; the latch travels so a restored phone does not fire it again

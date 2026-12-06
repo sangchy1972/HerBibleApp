@@ -8,6 +8,7 @@ import DayDetailSheet from '../components/mood/DayDetailSheet';
 import { Chevron, DoubleChevron } from '../components/mood/MonthChevrons';
 import { MOOD_COLOR, MOOD_SLIDER_ORDER, type Mood } from '../components/MoodEmoji';
 import { useMoodCheckIn, type MoodEntry } from '../state/MoodCheckInContext';
+import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 import { useUILanguage } from '../state/UILanguageContext';
 import { localeFor } from '../i18n/locale';
 import { useT } from '../i18n/useT';
@@ -92,6 +93,11 @@ function MonthView({
   const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
+  const todayYmd = useCurrentDayYmd();
+  const todayDate = React.useMemo(() => {
+    const [yy, mm, dd] = todayYmd.split('-').map(Number);
+    return new Date(yy, mm - 1, dd, 12);
+  }, [todayYmd]);
   const picks = React.useMemo(() => {
     const m: Record<string, Mood> = {};
     for (const [k, e] of Object.entries(entries)) m[k] = e.mood;
@@ -101,7 +107,7 @@ function MonthView({
   const y = cursor.getFullYear();
   const m0 = cursor.getMonth();
   const { count, pct } = monthStats(picks, y, m0);
-  const streak = currentStreak(picks);
+  const streak = currentStreak(picks, todayDate);
   // LABELS format a NOON-of-the-15th anchor, never the cursor itself. The
   // cursor is pinned to local MIDNIGHT of the 1st, and Hermes' Android
   // toLocaleDateString can render a Date in UTC instead of the device zone —
@@ -134,7 +140,7 @@ function MonthView({
         <Stat n={`${pct}%`} label={t('moodDashboard.stats.ofMonth', { month: monthShort })} />
       </View>
 
-      <MonthCalendar cursor={cursor} entries={entries} onDayPress={onDayPress} />
+      <MonthCalendar cursor={cursor} entries={entries} onDayPress={onDayPress} today={todayDate} />
 
       <View style={styles.legend}>
         <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.legendBar} />
@@ -165,13 +171,17 @@ function YearView({
   const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
+  const todayYmd = useCurrentDayYmd();
+  const now = React.useMemo(() => {
+    const [yy, mm, dd] = todayYmd.split('-').map(Number);
+    return new Date(yy, mm - 1, dd, 12);
+  }, [todayYmd]);
   const picks = React.useMemo(() => {
     const m: Record<string, Mood> = {};
     for (const [k, e] of Object.entries(entries)) m[k] = e.mood;
     return m;
   }, [entries]);
 
-  const now = new Date();
   const { pct, dayOfYear, total, daysRemaining } = yearStats(picks, year, now);
   // Noon of the 15th, not midnight of the 1st — see the note in MonthView.
   const monthShort = (i: number) => new Date(2021, i, 15, 12).toLocaleDateString(localeFor(lang), { month: 'short' }).toUpperCase();

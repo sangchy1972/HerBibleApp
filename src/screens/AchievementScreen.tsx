@@ -8,8 +8,10 @@ import SignInSheet from '../components/SignInSheet';
 import { ACHIEVEMENTS, achievementUi, localizedAchievementName, localizedAchievementRule, type Achievement } from '../constants/achievements';
 import { useAchievements } from '../state/AchievementsContext';
 import { useBadges } from '../state/BadgesContext';
-import { useTranslation } from '../state/TranslationsContext';
+import { useUILanguage } from '../state/UILanguageContext';
+import type { LanguageCode } from '../state/TranslationsContext';
 import { useAuth } from '../state/AuthContext';
+import { localeFor } from '../i18n/locale';
 import { useT } from '../i18n/useT';
 import { BG, ROSE, GREEN_DONE, BTN_RADIUS, CARD_RADIUS, TXT, TXTSUB, P, FONTS } from '../constants/theme';
 import type { RootStackScreenProps } from '../navigation/types';
@@ -30,7 +32,9 @@ function labelFor(a: Achievement): string | null {
     case 'notesCount':
     case 'highlightsCount':
     case 'highlightedBooks':
+    case 'booksRead':
     case 'planCount':
+    case 'storiesRead':
     case 'shareCount':
       return String(c.total);
     case 'planInWindow':
@@ -50,7 +54,8 @@ export default function AchievementScreen({ navigation }: RootStackScreenProps<'
   const t = useT();
   const { earned, newBadgeIds, markBadgesSeen } = useAchievements();
   const { prefetchAll } = useBadges();
-  const { current: translation } = useTranslation();
+  const { lang: uiLang } = useUILanguage();
+  const langCode = uiLang as LanguageCode;
 
   // The ribbons clear when she LEAVES, not when she arrives. Clearing on entry
   // would wipe them before she has scrolled far enough to see the badge they
@@ -68,7 +73,7 @@ export default function AchievementScreen({ navigation }: RootStackScreenProps<'
   // local cache (the binary ships without it). No-op once cached / per launch.
   useEffect(() => { prefetchAll(); }, [prefetchAll]);
   const { user } = useAuth();
-  const ui = achievementUi(translation.code);
+  const ui = achievementUi(langCode);
   const [detail, setDetail] = useState<Achievement | null>(null);
   const [showSignIn, setShowSignIn] = useState(false);
 
@@ -109,7 +114,7 @@ export default function AchievementScreen({ navigation }: RootStackScreenProps<'
                 badge={a}
                 count={earned[a.id]?.count || 1}
                 locked={false}
-                lang={translation.code}
+                lang={langCode}
                 isNew={ribbons.has(a.id)}
                 newLabel={ui.newRibbon}
                 onPress={() => setDetail(a)}
@@ -128,7 +133,7 @@ export default function AchievementScreen({ navigation }: RootStackScreenProps<'
               badge={a}
               count={1}
               locked
-              lang={translation.code}
+              lang={langCode}
               onPress={() => setDetail(a)}
             />
           ))}
@@ -141,7 +146,7 @@ export default function AchievementScreen({ navigation }: RootStackScreenProps<'
           earnedAt={earned[detail.id]?.firstAwardedAt ?? null}
           count={earned[detail.id]?.count || 0}
           onClose={() => setDetail(null)}
-          lang={translation.code}
+          lang={langCode}
         />
       )}
 
@@ -165,7 +170,7 @@ function BadgeTile({ badge, count, locked, lang, isNew = false, newLabel = 'NEW'
   badge: Achievement;
   count: number;
   locked: boolean;
-  lang: ReturnType<typeof useTranslation>['current']['code'];
+  lang: LanguageCode;
   /** Earned since she last opened this screen. Locked badges never get it. */
   isNew?: boolean;
   newLabel?: string;
@@ -198,7 +203,7 @@ function DetailSheet({ badge, earnedAt, count, onClose, lang }: {
   earnedAt: number | null;
   count: number;
   onClose: () => void;
-  lang: ReturnType<typeof useTranslation>['current']['code'];
+  lang: LanguageCode;
 }) {
   const insets = useSafeAreaInsets();
   const t = useT();
@@ -242,8 +247,8 @@ function DetailSheet({ badge, earnedAt, count, onClose, lang }: {
         {earnedAt ? (
           <Text style={styles.sheetEarned}>
             {count > 1
-              ? t('achievement.earnedOnCount', { date: new Date(earnedAt).toLocaleDateString(), count })
-              : t('achievement.earnedOn', { date: new Date(earnedAt).toLocaleDateString() })}
+              ? t('achievement.earnedOnCount', { date: new Date(earnedAt).toLocaleDateString(localeFor(lang)), count })
+              : t('achievement.earnedOn', { date: new Date(earnedAt).toLocaleDateString(localeFor(lang)) })}
           </Text>
         ) : (
           <Text style={styles.sheetEarnedLocked}>{t('achievement.locked')}</Text>

@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Mood } from '../components/MoodEmoji';
 import { logEvent } from '../services/firebase';
@@ -82,10 +83,16 @@ const Ctx = createContext<MoodCheckInState | null>(null);
 
 export function MoodCheckInProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<PersistedV2>(DEFAULT);
+  const stateRef = useRef<PersistedV2>(DEFAULT);
+  stateRef.current = state;
   const [ready, setReady] = useState(false);
   const [promptMode, setPromptMode] = useState<PromptMode>(null);
   const promptVisible = promptMode !== null;
-  const firedRef = useRef(false);
+  // Tracks the last (dayYmd, lastShownAt) cycle we evaluated so the daily
+  // prompt fires at most once per cycle, while still re-arming automatically
+  // across midnight or on foreground return ≥ 8h after a skip.
+  const firedCycleRef = useRef<string | null>(null);
+  const [resumeTick, setResumeTick] = useState(0);
 
   // Load v2; migrate a v1 store once if that's all we have.
   useEffect(() => {
@@ -93,7 +100,9 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
       try {
         const rawV2 = await AsyncStorage.getItem(STORAGE_KEY_V2);
         if (rawV2) {
-          setState({ ...DEFAULT, ...JSON.parse(rawV2) });
+          const hydrated = { ...DEFAULT, ...JSON.parse(rawV2) };
+          stateRef.current = hydrated;
+          setState(hydrated);
           return;
         }
         const rawV1 = await AsyncStorage.getItem(STORAGE_KEY_V1);
@@ -102,6 +111,7 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
           const entries: Record<string, MoodEntry> = {};
           for (const [k, mood] of Object.entries(v1.picks || {})) entries[k] = { mood, at: 0 };
           const migrated: PersistedV2 = { entries, lastShownAt: v1.lastShownAt || 0 };
+          stateRef.current = migrated;
           setState(migrated);
           // Persist forward so we never migrate twice (v1 is left as a backup).
           AsyncStorage.setItem(STORAGE_KEY_V2, JSON.stringify(migrated)).catch(() => {});
@@ -114,10 +124,25 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
     })();
   }, []);
 
-  const persist = (next: PersistedV2) => {
-    setState(next);
-    AsyncStorage.setItem(STORAGE_KEY_V2, JSON.stringify(next)).catch(() => {});
-  };
+  // Re-check the 8-hour re-ask rule when the app returns to foreground.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') setResumeTick(n => n + 1);
+    });
+    return () => sub.remove();
+  }, []);
+
+  // Functional updater avoids stale-closure write races (e.g. recordPick
+  // immediately followed by attachTodayVerse or markShownNow).
+  const updateState = useCallback((updater: (prev: PersistedV2) => PersistedV2 | null) => {
+    setState(prev => {
+      const next = updater(prev);
+      if (!next) return prev;
+      stateRef.current = next;
+      AsyncStorage.setItem(STORAGE_KEY_V2, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  }, []);
 
   // Open the daily prompt once per mount when it's due — but ONLY after the
   // user is in the app proper (onboarding done, per user). The gate sits
@@ -141,29 +166,26 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
   // second open.
   const { ready: tourReady, pending: tourPending, active: tourActive, ranThisSession: tourRan } = useFirstRunTour();
   const tourOwed = tourReady && (tourPending || tourActive || tourRan);
-  useEffect(() => {
-    if (!ready || !obReady || !obDone || tourOwed || firedRef.current) return;
-    firedRef.current = true;
-    if (computeShouldShow(state)) {
-      const timer = setTimeout(() => {
-        // ONLY request. `lastShownAt` used to be persisted here — before the
-        // coordinator had granted anything — so a grant that never came (a gate
-        // up, the wave cap, a force-quit) still burned today's check-in. The
-        // SHEET marks it now, when it is actually on screen (markShownNow).
-        // Never downgrades a manual open that beat the timer.
-        setPromptMode(p => p ?? 'auto');
-      }, OPEN_DELAY_MS);
-      return () => clearTimeout(timer);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, obReady, obDone, tourOwed]);
-
-  // Rolls at midnight and on foreground, so the readers below (todayMood,
-  // todayNote — the home card) flip to the new day: the memo used to read the
-  // date only when state changed, and a check-in saved after midnight landed
-  // on yesterday's key (review 2026-09-24). The writers take a FRESH key at
-  // call time — the hook's tick trails midnight by a second.
+  // Rolls at midnight and on foreground, so both the auto-prompt and the
+  // readers below (todayMood, todayNote — the home card) flip to the new day.
+  // Writers take a FRESH key at call time — the hook's tick trails midnight by 1s.
   const dayYmd = useCurrentDayYmd();
+
+  useEffect(() => {
+    if (!ready || !obReady || !obDone || tourOwed) return;
+    if (!computeShouldShow(stateRef.current)) return;
+    const cycleKey = `${dayYmd}:${stateRef.current.lastShownAt}`;
+    if (firedCycleRef.current === cycleKey) return;
+    firedCycleRef.current = cycleKey;
+    const timer = setTimeout(() => {
+      if (!computeShouldShow(stateRef.current)) return;
+      // ONLY request. The SHEET marks `lastShownAt` when actually on screen.
+      // Never downgrades a manual open that beat the timer.
+      setPromptMode(p => p ?? 'auto');
+    }, OPEN_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [ready, obReady, obDone, tourOwed, dayYmd, resumeTick]);
+
   const value = useMemo<MoodCheckInState>(() => {
     const today = dayYmd;
     const picks: Record<string, Mood> = {};
@@ -180,40 +202,54 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
       promptMode,
       openPrompt: () => setPromptMode('manual'),
       closePrompt: () => setPromptMode(null),
-      markShownNow: () => persist({ ...state, lastShownAt: Date.now() }),
-      shouldShow: () => computeShouldShow(state),
-      markShown: () => persist({ ...state, lastShownAt: Date.now() }),
+      markShownNow: () => updateState(prev => ({ ...prev, lastShownAt: Date.now() })),
+      shouldShow: () => computeShouldShow(stateRef.current),
+      markShown: () => updateState(prev => ({ ...prev, lastShownAt: Date.now() })),
       recordPick: (mood, note) => {
         const key = todayKey();
         const clean = note?.trim() || undefined;
-        logEvent('mood_check_in', { mood, backfill: false, hasNote: !!clean, edit: !!state.entries[key] });
-        persist({
-          ...state,
-          entries: { ...state.entries, [key]: { mood, note: clean, at: Date.now() } },
+        logEvent('mood_check_in', { mood, backfill: false, hasNote: !!clean, edit: !!stateRef.current.entries[key] });
+        updateState(prev => ({
+          ...prev,
+          entries: { ...prev.entries, [key]: { mood, note: clean, at: Date.now() } },
           lastShownAt: Date.now(),
-        });
+        }));
       },
       recordPickFor: (dateKey, mood, note) => {
         const now = todayKey();
+        // Guard against future dates polluting streak / month / year statistics.
+        if (dateKey > now) return;
         const clean = note?.trim() || undefined;
-        logEvent('mood_check_in', { mood, backfill: dateKey !== now, hasNote: !!clean, edit: !!state.entries[dateKey] });
-        persist({
-          ...state,
-          entries: { ...state.entries, [dateKey]: { mood, note: clean, at: Date.now() } },
-          // Only bump the "shown today" clock for an actual today write, so a
-          // back-fill of a past day doesn't suppress today's own prompt.
-          lastShownAt: dateKey === now ? Date.now() : state.lastShownAt,
+        logEvent('mood_check_in', { mood, backfill: dateKey !== now, hasNote: !!clean, edit: !!stateRef.current.entries[dateKey] });
+        updateState(prev => {
+          const existing = prev.entries[dateKey];
+          const sameMood = existing?.mood === mood;
+          // Keep the day's paired verse and original check-in timestamp when
+          // she is only adding/editing her note for the same mood; drop the
+          // old verse only when the mood itself changed.
+          const nextEntry: MoodEntry = sameMood
+            ? { ...existing, mood, note: clean, at: existing.at || Date.now() }
+            : { mood, note: clean, at: Date.now() };
+          return {
+            ...prev,
+            entries: { ...prev.entries, [dateKey]: nextEntry },
+            // Only bump the "shown today" clock for an actual today write, so a
+            // back-fill of a past day doesn't suppress today's own prompt.
+            lastShownAt: dateKey === now ? Date.now() : prev.lastShownAt,
+          };
         });
       },
       attachTodayVerse: (verse) => {
         const key = todayKey();
-        const cur = state.entries[key];
-        if (!cur) return;
-        persist({ ...state, entries: { ...state.entries, [key]: { ...cur, verse } } });
+        updateState(prev => {
+          const cur = prev.entries[key];
+          if (!cur) return null;
+          return { ...prev, entries: { ...prev.entries, [key]: { ...cur, verse } } };
+        });
       },
       entryFor: (dateKey) => state.entries[dateKey] ?? null,
     };
-  }, [state, ready, promptMode, dayYmd]);
+  }, [state, ready, promptMode, dayYmd, updateState]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

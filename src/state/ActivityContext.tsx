@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 interface ActivityState {
+  hydrated: boolean;
   dates: Set<string>;        // 'YYYY-MM-DD'
   streak: number;            // consecutive days ending today (or yesterday if today not yet marked)
   markToday: () => void;
@@ -76,6 +77,7 @@ export function ActivityProvider({ children }: { children: React.ReactNode }) {
   }, [hydratedState, dates]);
 
   const value = useMemo<ActivityState>(() => ({
+    hydrated: hydratedState,
     dates,
     streak: computeStreak(dates),
     markToday: () => {
@@ -91,7 +93,7 @@ export function ActivityProvider({ children }: { children: React.ReactNode }) {
       next.add(d);
       persist(next);
     },
-  }), [dates]);
+  }), [hydratedState, dates]);
 
   return <ActivityContext.Provider value={value}>{children}</ActivityContext.Provider>;
 }

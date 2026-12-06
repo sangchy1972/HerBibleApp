@@ -4,6 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // Progress writes go through the storage guard: a full Android disk drops the
 // re-fetchable caches and retries instead of losing the write silently.
 import { setItemCritical } from '../services/storageBudget';
+import { CANONICAL_BOOK_SLUGS, chaptersInBook } from '../constants/bibleBookNames';
+import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 
 export const TOTAL_BIBLE_CHAPTERS = 1189;
 export const TOTAL_BIBLE_BOOKS = 66;
@@ -39,9 +41,12 @@ function readingStreakOf(dates: Set<string>): number {
 }
 
 interface ReadChaptersState {
+  hydrated: boolean;
   read: Set<string>;
   chaptersRead: number;
   booksTouched: number;
+  /** Number of Bible books where ALL canonical chapters (1..chaptersInBook) are marked read. */
+  booksCompleted: number;
   percent: number;
   readDates: Set<string>;
   readToday: boolean;
@@ -62,10 +67,12 @@ interface ReadChaptersState {
 const ReadChaptersContext = createContext<ReadChaptersState | null>(null);
 
 export function ReadChaptersProvider({ children }: { children: React.ReactNode }) {
+  const [hydrated, setHydrated] = useState(false);
   const [read, setRead] = useState<Set<string>>(new Set());
   const [readDates, setReadDates] = useState<Set<string>>(new Set());
   const [dailyCounts, setDailyCounts] = useState<Record<string, number>>({});
   const [dailyChapters, setDailyChapters] = useState<Record<string, string[]>>({});
+  const todayYmd = useCurrentDayYmd();
 
   useEffect(() => {
     Promise.all([
@@ -96,7 +103,7 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
           if (parsed && typeof parsed === 'object') setDailyCounts(parsed);
         } catch {}
       }
-    });
+    }).catch(() => {}).finally(() => { setHydrated(true); });
   }, []);
 
   const persistRead = (next: Set<string>) => {
@@ -129,14 +136,35 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
   };
 
   const value = useMemo<ReadChaptersState>(() => {
-    // `today` for the derived fields is the memo's day; the mark handlers
-    // read the clock again at call time so a chapter finished at 00:30 after
-    // an app left open across midnight lands on the right day (and week).
-    const today = ymd(new Date());
+    // `todayYmd` ticks at midnight & on foreground so readToday / readingStreak
+    // stay fresh when the app stays warm across midnight.
+    const today = todayYmd;
+    const byBook = new Map<string, Set<number>>();
+    for (const entry of read) {
+      const sep = entry.indexOf(':');
+      if (sep <= 0) continue;
+      const slug = entry.slice(0, sep);
+      const ch = Number(entry.slice(sep + 1));
+      if (!Number.isInteger(ch) || ch < 1) continue;
+      let set = byBook.get(slug);
+      if (!set) { set = new Set(); byBook.set(slug, set); }
+      set.add(ch);
+    }
+    let booksCompleted = 0;
+    for (const slug of CANONICAL_BOOK_SLUGS) {
+      const total = chaptersInBook(slug);
+      const set = byBook.get(slug);
+      if (!set || set.size < total) continue;
+      let valid = 0;
+      for (const ch of set) if (ch >= 1 && ch <= total) valid += 1;
+      if (valid >= total) booksCompleted += 1;
+    }
     return {
+      hydrated,
       read,
       chaptersRead: read.size,
-      booksTouched: new Set([...read].map(k => k.split(':')[0])).size,
+      booksTouched: byBook.size,
+      booksCompleted,
       percent: Math.min(100, Math.round((read.size / TOTAL_BIBLE_CHAPTERS) * 100)),
       readDates,
       readToday: readDates.has(today),
@@ -144,7 +172,7 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
       dailyCounts,
       dailyChapters,
       markRead: (bookSlug, chapter) => {
-        const today = ymd(new Date());
+        const nowToday = ymd(new Date());
         const k = keyOf(bookSlug, chapter);
         if (!read.has(k)) {
           const nextRead = new Set(read);
@@ -155,17 +183,17 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
           logEvent('chapter_read', { book: bookSlug, chapter });
           // Recap counter — only on a genuine unread→read transition, so
           // re-tapping an already-completed chapter can't inflate the week.
-          persistCounts({ ...dailyCounts, [today]: (dailyCounts[today] ?? 0) + 1 });
-          persistChapters({ ...dailyChapters, [today]: [...(dailyChapters[today] ?? []), k] });
+          persistCounts({ ...dailyCounts, [nowToday]: (dailyCounts[nowToday] ?? 0) + 1 });
+          persistChapters({ ...dailyChapters, [nowToday]: [...(dailyChapters[nowToday] ?? []), k] });
         }
-        if (!readDates.has(today)) {
+        if (!readDates.has(nowToday)) {
           const nextDates = new Set(readDates);
-          nextDates.add(today);
+          nextDates.add(nowToday);
           persistDates(nextDates);
         }
       },
       markUnread: (bookSlug, chapter) => {
-        const today = ymd(new Date());
+        const nowToday = ymd(new Date());
         const k = keyOf(bookSlug, chapter);
         if (read.has(k)) {
           const nextRead = new Set(read);
@@ -174,13 +202,13 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
           // Mirror the counter down (floor 0) so a same-day mistake corrects
           // itself; un-marking on a LATER day deliberately leaves history —
           // same stance as readDates above.
-          const cur = dailyCounts[today] ?? 0;
-          if (cur > 0) persistCounts({ ...dailyCounts, [today]: cur - 1 });
+          const cur = dailyCounts[nowToday] ?? 0;
+          if (cur > 0) persistCounts({ ...dailyCounts, [nowToday]: cur - 1 });
         }
       },
       isRead: (bookSlug, chapter) => read.has(keyOf(bookSlug, chapter)),
     };
-  }, [read, readDates, dailyCounts, dailyChapters]);
+  }, [hydrated, read, readDates, dailyCounts, dailyChapters, todayYmd]);
 
   return <ReadChaptersContext.Provider value={value}>{children}</ReadChaptersContext.Provider>;
 }

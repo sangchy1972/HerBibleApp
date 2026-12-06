@@ -17,6 +17,7 @@ export interface DayRecord { m: boolean; e: boolean; mAt?: string; eAt?: string 
 export type DayRecords = Record<string, DayRecord>;
 
 interface PrayerState {
+  hydrated: boolean;
   morning: boolean;              // currently-selected tab
   mDone: boolean;                // today's morning completed
   eDone: boolean;                // today's evening completed
@@ -118,6 +119,7 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
   // (owner 2026-09-13 — the old 06:00 gate left a dead zone where nothing on
   // the home card was actionable), so the morning tab is live all day.
   // Previously `hr >= 6 && hr < 18`, which wrongly showed Evening from 00:00–06:00.
+  const [hydrated, setHydrated] = useState(false);
   const [morning, setMorning] = useState(prayerKindAt() === 'morning');   // EVENING_STARTS_HOUR, state/prayerClock
   const [records, setRecords] = useState<DayRecords>({});
   // Local calendar day; ticks at midnight (foreground resume + midnight timer)
@@ -128,7 +130,8 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then(raw => { if (raw) setRecords(JSON.parse(raw)); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => { setHydrated(true); });
   }, []);
 
   const persist = (next: DayRecords) => {
@@ -154,6 +157,7 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
       .sort();
 
     return {
+      hydrated,
       morning,
       mDone: todayRec.m,
       eDone: todayRec.e,
@@ -186,7 +190,7 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
         persist({ ...records, [key]: next });
       },
     };
-  }, [morning, records, todayYmd]);
+  }, [hydrated, morning, records, todayYmd]);
 
   // Durable analytics dimensions — the headline retention-driver cohorts:
   // does the user do BOTH slots, and what streak bucket are they in.

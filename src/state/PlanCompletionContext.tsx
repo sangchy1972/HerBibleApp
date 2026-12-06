@@ -28,6 +28,10 @@ interface PlanRecord {
   // had to fake dates as start+(N-1). Absent for days completed before this
   // field existed; callers fall back to the projection.
   dayDates?: Record<number, string>;
+  /** Full rounds completed (1 on first finish; ≥ 2 after re-completing every day). */
+  completions?: number;
+  /** Days completed during the current repeat round after `finishedAt` is already set. */
+  repeatDays?: number[];
 }
 
 type PlanRecords = Record<string, PlanRecord>;   // slug → record
@@ -85,7 +89,11 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
           const clean: PlanRecords = {};
           for (const [slug, r] of Object.entries(parsed ?? {})) {
             if (!r || typeof r !== 'object') continue;
-            clean[slug] = { ...r, completedDays: Array.isArray(r.completedDays) ? r.completedDays : [] };
+            clean[slug] = {
+              ...r,
+              completedDays: Array.isArray(r.completedDays) ? r.completedDays : [],
+              ...(Array.isArray(r.repeatDays) ? { repeatDays: r.repeatDays } : {}),
+            };
           }
           setRecords(clean);
         } catch { /* unparseable → start empty rather than crash */ }
@@ -110,16 +118,40 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
       // completed day IS the start, and the journey stamps it here.
       const isNewPlan = !records[slug];
       const current = records[slug] || { completedDays: [], firstStartedAt: Date.now() };
-      if (current.completedDays.includes(day)) return;
+      const ymd = localYmd(new Date());
+      const isStory = isSidePlanSlug(slug);
+
+      if (current.completedDays.includes(day)) {
+        // Re-walking a previously completed study plan: track the repeat round
+        // so finishing every day a second time earns `plan.deepRoots` (二刷精研).
+        if (!current.finishedAt || isStory || total <= 0) return;
+        const prevRepeat = Array.isArray(current.repeatDays) ? current.repeatDays : [];
+        if (prevRepeat.includes(day)) return;
+        const nextRepeat = [...prevRepeat, day].sort((a, b) => a - b);
+        const finishedRepeat = nextRepeat.length >= total;
+        const baseCompletions = current.completions ?? 1;
+        const next: PlanRecord = {
+          ...current,
+          dayDates: { ...(current.dayDates ?? {}), [day]: ymd },
+          lastDayYmd: ymd,
+          completions: finishedRepeat ? baseCompletions + 1 : baseCompletions,
+          repeatDays: finishedRepeat ? [] : nextRepeat,
+        };
+        persist({ ...records, [slug]: next });
+        logEvent('plan_day_complete', { slug, day, repeat: 1 });
+        if (finishedRepeat) logEvent('plan_complete', { slug, total, repeat: 1 });
+        return;
+      }
+
       const completedDays = [...current.completedDays, day].sort((a, b) => a - b);
       const justFinished = completedDays.length >= total && !current.finishedAt;
-      const ymd = localYmd(new Date());
       const next: PlanRecord = {
         ...current,
         dayDates: { ...(current.dayDates ?? {}), [day]: ymd },
         completedDays,
         firstStartedAt: current.firstStartedAt || Date.now(),
-        finishedAt: completedDays.length >= total ? Date.now() : current.finishedAt,
+        finishedAt: completedDays.length >= total ? (current.finishedAt ?? Date.now()) : current.finishedAt,
+        completions: completedDays.length >= total ? Math.max(1, current.completions ?? 0) : current.completions,
         lastDayYmd: ymd,
       };
       persist({ ...records, [slug]: next });
@@ -127,7 +159,6 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
       // dev-guide §11d/§11e) is a plan for the badge counters and the Activity
       // list, and nothing else: no "Started a new plan" milestone, no email
       // soft-ask trigger, no plan analytics — their own contexts log their events.
-      const isStory = isSidePlanSlug(slug);
       if (isNewPlan && !isStory) recordJourneyEvent({ id: `plan:${slug}`, kind: 'plan', at: Date.now(), slug });
       // Her FIRST plan day ever → the email soft-ask becomes eligible
       // (EmailSoftAskHost reads the flag on a later app open; spec §2).
@@ -150,6 +181,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
       .map(r => localYmd(new Date(r.finishedAt!))),
     hasRepeatedPlan: (totals) =>
       Object.entries(records).some(([slug, r]) => {
+        if ((r.completions ?? 0) >= 2) return true;
         const t = totals[slug];
         return t != null && r.completedDays.length > t;
       }),

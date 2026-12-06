@@ -15,7 +15,9 @@ import { achievementUi, localizedAchievementName, localizedAchievementRule } fro
 import { useAchievements } from '../state/AchievementsContext';
 import { useNudgeCoordinator } from '../state/NudgeCoordinatorContext';
 import { NUDGE_PRIORITY } from '../state/nudgePriority';
-import { useTranslation } from '../state/TranslationsContext';
+import { useUILanguage } from '../state/UILanguageContext';
+import type { LanguageCode } from '../state/TranslationsContext';
+import { useShare } from '../state/ShareContext';
 import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
@@ -81,9 +83,11 @@ function SavedToast({ label, bottom }: { label: string; bottom: number }) {
 
 export default function AchievementUnlockSheet() {
   const { awardQueue, dismissAward } = useAchievements();
-  const { current: translation } = useTranslation();
+  const { lang: uiLang } = useUILanguage();
+  const langCode = uiLang as LanguageCode;
+  const { recordShare } = useShare();
   const t = useT();
-  const ui = achievementUi(translation.code);
+  const ui = achievementUi(langCode);
   const insets = useSafeAreaInsets();
 
   const visible = awardQueue.length > 0;
@@ -196,12 +200,13 @@ export default function AchievementUnlockSheet() {
     try {
       const url = await captureCard();
       if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(url, { mimeType: CAPTURE_MIME, dialogTitle: current ? localizedAchievementName(current, translation.code) : undefined });
+        await Sharing.shareAsync(url, { mimeType: CAPTURE_MIME, dialogTitle: current ? localizedAchievementName(current, langCode) : undefined });
         if (current) logEvent('share', { content_type: 'achievement', item_id: current.id, method: 'system' });
+        recordShare();
       }
     } catch { /* user cancelled / capture failed — silent */ }
     finally { setBusy(false); setShareOpen(false); }
-  }, [busy, captureCard, current, translation.code]);
+  }, [busy, captureCard, current, langCode, recordShare]);
 
   const saveToGallery = useCallback(async () => {
     if (busy) return;
@@ -213,20 +218,22 @@ export default function AchievementUnlockSheet() {
       // by the expo-media-library strings already in app.json.
       await MediaLibrary.saveToLibraryAsync(url);
       if (current) logEvent('share', { content_type: 'achievement', item_id: current.id, method: 'save' });
+      recordShare();
       setShareOpen(false);
       showToast(t('shareVerse.saveAlert.title'));
     } catch { setShareOpen(false); }
     finally { setBusy(false); }
-  }, [busy, captureCard, current, translation.code, showToast, t]);
+  }, [busy, captureCard, current, recordShare, showToast, t]);
 
   // Not `if (!current) return null` any more: the confirmation toast has to
-  // survive the badge being dequeued.
-  if (!current) {
+  // survive the badge being dequeued. Also never mount a `<Modal visible={false}>`
+  // while waiting for an ad or coordinator grant (dev-guide §2).
+  if (!current || !show) {
     return savedToast ? <SavedToast label={t('achievement.savedToast')} bottom={insets.bottom + 90} /> : null;
   }
 
-  const name = localizedAchievementName(current, translation.code);
-  const description = localizedAchievementRule(current, translation.code);
+  const name = localizedAchievementName(current, langCode);
+  const description = localizedAchievementRule(current, langCode);
   const cardProps = {
     badgeId: current.id,
     iconKey: current.iconKey,
@@ -309,23 +316,24 @@ export default function AchievementUnlockSheet() {
         </View>
       ) : null}
 
-      {/* Share / save actions — slides up when the Share button is tapped
-          (same idea as the verse share). The OS sheet from "Share" lists
-          Facebook / Instagram / X / etc.; "Save" writes to the photo library. */}
-      <Modal visible={shareOpen} transparent animationType="slide" onRequestClose={() => setShareOpen(false)}>
-        <Pressable style={styles.sheetBackdrop} onPress={() => setShareOpen(false)} />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 14 }]}>
-          <View style={styles.sheetHandle} />
-          <TouchableOpacity style={styles.sheetRow} activeOpacity={0.75} onPress={shareSystem} disabled={busy}>
-            <Feather name="share-2" size={21} color={TXT} />
-            <Text style={styles.sheetRowText}>{t('common.share')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.sheetRow} activeOpacity={0.75} onPress={saveToGallery} disabled={busy}>
-            <Feather name="download" size={21} color={TXT} />
-            <Text style={styles.sheetRowText}>{t('shareVerse.btn.save')}</Text>
-          </TouchableOpacity>
-        </View>
-      </Modal>
+      {/* Share / save actions — conditionally mounted so no hidden RN Modal
+          sits in the tree (dev-guide §2). */}
+      {shareOpen && (
+        <Modal visible transparent animationType="slide" onRequestClose={() => setShareOpen(false)}>
+          <Pressable style={styles.sheetBackdrop} onPress={() => setShareOpen(false)} />
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + 14 }]}>
+            <View style={styles.sheetHandle} />
+            <TouchableOpacity style={styles.sheetRow} activeOpacity={0.75} onPress={shareSystem} disabled={busy}>
+              <Feather name="share-2" size={21} color={TXT} />
+              <Text style={styles.sheetRowText}>{t('common.share')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.sheetRow} activeOpacity={0.75} onPress={saveToGallery} disabled={busy}>
+              <Feather name="download" size={21} color={TXT} />
+              <Text style={styles.sheetRowText}>{t('shareVerse.btn.save')}</Text>
+            </TouchableOpacity>
+          </View>
+        </Modal>
+      )}
     </Modal>
   );
 }

@@ -16,6 +16,7 @@ import { useFeaturedPlans } from './FeaturedPlansContext';
 import { useBibleStories } from './BibleStoriesContext';
 import { useActivity } from './ActivityContext';
 import { recordJourneyEvent } from './journeyLog';
+import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 
 // Per-badge record. `count` lets repeatable badges (streak resets, triple-day)
 // stack — the awarded gallery shows ×N alongside the badge for count > 1.
@@ -77,19 +78,23 @@ function ymd(d: Date): string {
 
 export function AchievementsProvider({ children }: { children: React.ReactNode }) {
   const prayer = usePrayer();
-  const { notes } = useNotes();
-  const { count: highlightsCount, highlights } = useHighlights();
+  const { notes, hydrated: notesHydrated } = useNotes();
+  const { count: highlightsCount, highlights, hydrated: highlightsHydrated } = useHighlights();
   const {
+    hydrated: readHydrated,
     chaptersRead, percent: readPercent,
-    readToday, readingStreak, booksTouched,
+    readToday, readingStreak, booksCompleted,
   } = useReadChapters();
-  const { shareCount } = useShare();
-  const { completedPlans, completedPlanFinishedDates, hasRepeatedPlan, records: planRecords } = usePlanCompletion();
+  const { shareCount, hydrated: shareHydrated } = useShare();
+  const {
+    hydrated: plansHydrated,
+    completedPlans, completedPlanFinishedDates, hasRepeatedPlan, records: planRecords,
+  } = usePlanCompletion();
   const { summary: planSummary } = useFeaturedPlans();
-  const { completedCount: storiesRead } = useBibleStories();
+  const { completedCount: storiesRead, hydrated: storiesHydrated } = useBibleStories();
   // For milestone.fullYear (v2.3): app age ≥ 365 days AND ≥ 300 distinct
   // active days. ActivityContext.dates already tracks the latter.
-  const { dates: activityDates } = useActivity();
+  const { dates: activityDates, hydrated: activityHydrated } = useActivity();
 
   const [earned, setEarned] = useState<EarnedMap>({});
   const [awardQueue, setAwardQueue] = useState<Achievement[]>([]);
@@ -98,7 +103,19 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const seenRef = useRef<Set<string>>(new Set());
   const prevPassingRef = useRef<Set<string>>(new Set());
-  const loadedRef = useRef(false);
+  // State (not ref-only) so finishing hydration ALWAYS triggers a recompute,
+  // and gated on ALL upstream contexts so cold-start hydration order can NEVER
+  // briefly see zeros, erase prevPassingRef, and falsely re-award repeatable badges.
+  const [selfLoaded, setSelfLoaded] = useState(false);
+  const allHydrated = selfLoaded
+    && prayer.hydrated
+    && notesHydrated
+    && highlightsHydrated
+    && readHydrated
+    && shareHydrated
+    && plansHydrated
+    && storiesHydrated
+    && activityHydrated;
   // True only when (a) the user has prior earned data AND (b) the saved
   // schema version is older than the current one. While true, recompute
   // silently absorbs newly-passing badges into `earned` without queuing
@@ -146,12 +163,16 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
       }
 
       // Migration trigger: existing user data + schema mismatch. New users
-      // (empty `earned`) skip migration so first-action popups still fire.
+      // (empty `earned`) skip migration AND stamp CURRENT_SCHEMA immediately
+      // so Launch #2 never falsely enters 3-second silent migration mode.
       const hasPriorData = Object.keys(parsedEarned).length > 0;
       const isOldSchema = rawSchema !== CURRENT_SCHEMA;
       migrationModeRef.current = hasPriorData && isOldSchema;
-      loadedRef.current = true;
-    });
+      if (!hasPriorData && isOldSchema) {
+        setItemCritical(SCHEMA_KEY, CURRENT_SCHEMA).catch(() => {});
+      }
+      setSelfLoaded(true);
+    }).catch(() => { setSelfLoaded(true); });
 
     // Auto-expire migration mode. Even if recompute is somehow not called
     // (no context state changes during the window), we eventually flip
@@ -184,9 +205,9 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
   }, [highlights]);
 
   // Today's "did anything count today" flags for the triple-combo badge.
-  // v2.3 broadens the third leg to "note OR highlight" — a user who only
-  // highlights today (no notes) still qualifies.
-  const today = ymd(new Date());
+  // Backed by useCurrentDayYmd() so tripleToday, anniversary, fullYear, and
+  // repeatable daily caps automatically stay accurate across midnight.
+  const today = useCurrentDayYmd();
   const noteAddedToday = useMemo(() => {
     return notes.some(n => {
       const d = new Date(n.savedAt);
@@ -201,20 +222,24 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
   const bookCompletedToday = readToday;
   const prayerDoneToday = prayer.mDone || prayer.eDone;
 
-  // Days since first launch + anniversary check (month/day match, year ago or more).
+  // Days since first launch + anniversary check (DST-immune UTC day math,
+  // plus Feb 29 → Feb 28 fallback in non-leap years).
   const { daysSinceFirstLaunch, isAnniversaryToday } = useMemo(() => {
     if (!firstLaunchDate) return { daysSinceFirstLaunch: 0, isAnniversaryToday: false };
-    const first = new Date(firstLaunchDate + 'T00:00:00');
-    const now = new Date();
-    const daysSince = Math.floor((now.getTime() - first.getTime()) / 86_400_000);
-    const isAnniv = daysSince >= 365
-      && now.getMonth() === first.getMonth()
-      && now.getDate() === first.getDate();
+    const [fy, fm, fd] = firstLaunchDate.split('-').map(Number);
+    const [ty, tm, td] = today.split('-').map(Number);
+    if (!fy || !fm || !fd || !ty || !tm || !td) {
+      return { daysSinceFirstLaunch: 0, isAnniversaryToday: false };
+    }
+    const daysSince = Math.max(0, Math.floor((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000));
+    const isLeapNow = (ty % 4 === 0 && ty % 100 !== 0) || ty % 400 === 0;
+    const leapFallback = fm === 2 && fd === 29 && !isLeapNow && tm === 2 && td === 28;
+    const isAnniv = daysSince >= 365 && ((tm === fm && td === fd) || leapFallback);
     return { daysSinceFirstLaunch: daysSince, isAnniversaryToday: isAnniv };
-  }, [firstLaunchDate]);
+  }, [firstLaunchDate, today]);
 
   const recompute = useCallback(() => {
-    if (!loadedRef.current) return;
+    if (!allHydrated) return;
     const snapshot = {
       currentPrayerStreak: prayer.currentStreak,
       totalPrayerCompleteDays: prayer.totalComplete,
@@ -237,7 +262,9 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
       notesCount: notes.length,
       highlightsCount,
       distinctHighlightedBooks,
-      booksRead: booksTouched,
+      // True completed books (every chapter read), matching the badge rules
+      // for scripture.books10 / 20 / 30 / 50 ("完整读完 N 个书卷").
+      booksRead: booksCompleted,
       planCount: completedPlans.length,
       planRecentDates: completedPlanFinishedDates,
       hasRepeatedPlan: hasRepeatedPlan(
@@ -333,13 +360,18 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
         const count = next?.[def.id]?.count ?? 1;
         recordJourneyEvent({ id: `badge:${def.id}:${count}`, kind: 'badge', at: Date.now(), badgeId: def.id, count });
       });
-      setAwardQueue(prev => [...prev, ...newAwards]);
+      setAwardQueue(prev => {
+        const queued = new Set(prev.map(a => a.id));
+        const unique = newAwards.filter(a => !queued.has(a.id));
+        return unique.length > 0 ? [...prev, ...unique] : prev;
+      });
     }
   }, [
+    allHydrated, today,
     prayer.currentStreak, prayer.totalComplete, prayer.earlyBirdStreak, prayer.everPrayed, prayerDoneToday,
     chaptersRead, readPercent, readingStreak, bookCompletedToday,
     noteAddedToday, highlightAddedToday,
-    notes.length, highlightsCount, distinctHighlightedBooks, booksTouched,
+    notes.length, highlightsCount, distinctHighlightedBooks, booksCompleted,
     shareCount, daysSinceFirstLaunch, activityDates.size, isAnniversaryToday, earned,
     completedPlans, completedPlanFinishedDates, planRecords, planSummary,
     hasRepeatedPlan, storiesRead,

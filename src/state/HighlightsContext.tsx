@@ -15,6 +15,7 @@ export interface Highlight {
 }
 
 interface HighlightsState {
+  hydrated: boolean;
   highlights: Record<string, Highlight>;
   count: number;
   /** `source` is analytics-only; we log `verse_highlight` for 'bible' (the
@@ -31,14 +32,18 @@ const makeId = (translation: string, bookSlug: string, chapter: number, verse: n
   `${translation}:${bookSlug}:${chapter}:${verse}`;
 
 export function HighlightsProvider({ children }: { children: React.ReactNode }) {
+  const [hydrated, setHydrated] = useState(false);
   const [highlights, setHighlights] = useState<Record<string, Highlight>>({});
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY).then(raw => {
-      if (raw) {
-        try { setHighlights(JSON.parse(raw)); } catch {}
-      }
-    });
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then(raw => {
+        if (raw) {
+          try { setHighlights(JSON.parse(raw)); } catch {}
+        }
+      })
+      .catch(() => {})
+      .finally(() => { setHydrated(true); });
   }, []);
 
   const persist = (next: Record<string, Highlight>) => {
@@ -47,6 +52,7 @@ export function HighlightsProvider({ children }: { children: React.ReactNode }) 
   };
 
   const value = useMemo<HighlightsState>(() => ({
+    hydrated,
     highlights,
     count: Object.keys(highlights).length,
     setHighlight: (h, source) => {
@@ -74,7 +80,7 @@ export function HighlightsProvider({ children }: { children: React.ReactNode }) 
     },
     getColor: (translation, bookSlug, chapter, verse) =>
       highlights[makeId(translation, bookSlug, chapter, verse)]?.color,
-  }), [highlights]);
+  }), [hydrated, highlights]);
 
   return <HighlightsContext.Provider value={value}>{children}</HighlightsContext.Provider>;
 }

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import Animated, {
-  useSharedValue, useAnimatedStyle, withRepeat, withTiming, cancelAnimation, Easing,
+  useSharedValue, useAnimatedStyle, withRepeat, withTiming, cancelAnimation, Easing, useReducedMotion,
 } from 'react-native-reanimated';
 import Svg, { Polygon, Defs, RadialGradient, Stop, Circle } from 'react-native-svg';
 
@@ -38,17 +38,19 @@ function rayPoints(size: number, index: number): string {
 }
 
 export default function BadgeRays({ size, opacity = 0.3 }: { size: number; opacity?: number }) {
+  const reduceMotion = useReducedMotion();
   const spin = useSharedValue(0);
 
   useEffect(() => {
     spin.value = 0;
+    if (reduceMotion) return;
     spin.value = withRepeat(
       withTiming(1, { duration: SPIN_MS, easing: Easing.linear }),
       -1,
       false,
     );
     return () => cancelAnimation(spin);
-  }, [spin]);
+  }, [spin, reduceMotion]);
 
   const style = useAnimatedStyle(() => ({
     transform: [{ rotate: `${spin.value * 360}deg` }],

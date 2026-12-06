@@ -97,7 +97,12 @@ export default function MoodCheckInSheet() {
   const granted = auto && promptVisible && coord.isActive('moodCheckIn');
   const markedRef = useRef(false);
   useEffect(() => {
-    if (granted && !markedRef.current) { markedRef.current = true; markShownNow(); }
+    if (granted && !markedRef.current) {
+      markedRef.current = true;
+      markShownNow();
+    } else if (!granted) {
+      markedRef.current = false;
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [granted]);
   if (promptMode === 'manual') return <Sheet manual />;

@@ -17,6 +17,7 @@ export interface Note {
 }
 
 interface NotesState {
+  hydrated: boolean;
   notes: Note[];
   addNote: (text: string, verse?: { ref: string; text: string }, kind?: NoteKind) => void;
   editNote: (id: string, text: string) => void;
@@ -27,12 +28,14 @@ const NotesContext = createContext<NotesState | null>(null);
 const STORAGE_KEY = 'notes:v1';
 
 export function NotesProvider({ children }: { children: React.ReactNode }) {
+  const [hydrated, setHydrated] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then(raw => { if (raw) setNotes(JSON.parse(raw)); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => { setHydrated(true); });
   }, []);
 
   const persist = (next: Note[]) => {
@@ -41,6 +44,7 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
   };
 
   const value = useMemo<NotesState>(() => ({
+    hydrated,
     notes,
     addNote: (text, verse, kind) => {
       const trimmed = text.trim();
@@ -68,7 +72,7 @@ export function NotesProvider({ children }: { children: React.ReactNode }) {
       ));
     },
     removeNote: (id) => persist(notes.filter((n) => n.id !== id)),
-  }), [notes]);
+  }), [hydrated, notes]);
 
   return <NotesContext.Provider value={value}>{children}</NotesContext.Provider>;
 }

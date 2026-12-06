@@ -75,13 +75,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: CARD_RADIUS,
     padding: 16,
-    borderWidth: 1,
-    borderColor: INK_06,
-    shadowColor: '#1E1B2E',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
   },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 12 },
   iconWrap: {
@@ -93,12 +86,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   kicker: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: FONTS.latoBold,
     fontWeight: '700',
     color: ROSE,
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    letterSpacing: 0.2,
   },
   title: { fontSize: 17, fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT, marginTop: 1 },
   metaPill: {
@@ -107,7 +99,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: ROSE_WASH,
   },
-  metaPillText: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700', color: ROSE },
+  metaPillText: { fontSize: 14, fontFamily: FONTS.latoBold, fontWeight: '700', color: ROSE },
   donePill: {
     flexDirection: 'row',
     alignItems: 'center',

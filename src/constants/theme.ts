@@ -24,6 +24,8 @@ export const VERDICT_GREEN = '#3E7A3E';
 export const VERDICT_AMBER = '#8A5E00';
 export const GOLD_WASH = 'rgba(240,182,64,0.14)';
 export const BG = '#FBF7F6';
+export const SURFACE_WARM = '#F2EAE8';
+export const IMAGE_RADIUS = 10;
 // The app's "done" green. Was hardcoded in five places (plan covers' check
 // badge, FeaturedPlanDetail, three spots in ProfileScreen) before being given a
 // name; the quiz's correct-answer state is the sixth consumer and the reason it
@@ -38,7 +40,7 @@ export const GOLD = '#F0B640';
 // (App.tsx) and the Bible reader's "default" theme so every screen shares one
 // color code. (The reader previously used a warm #F0EEEB that read yellowish
 // next to these.)
-export const SCREEN_BG = '#F9F7F7';   // was #F2F2F2 — warmer near-white (owner 2026-08-21)
+export const SCREEN_BG = BG;   // unified with BG (#FBF7F6) across all tabs & readers per docs/design-principles.md
 export const P = 17; // horizontal padding
 // The app-wide type floor (owner 2026-09-29): no `fontSize` below this, in a
 // stylesheet, inline or in scaleFont(); an `adjustsFontSizeToFit` text keeps

@@ -58,4 +58,5 @@ export const EARLY_BADGE_IDS: readonly string[] = [
 export const BADGE_IMAGES: Record<string, ImageSourcePropType> = {
   'prayer.first': require('../../assets/badges/prayer-first.png'),
   'scripture.first': require('../../assets/badges/scripture-first.png'),
+  'story.first': require('../../assets/badges/story-first.png'),
 };

@@ -13,10 +13,10 @@ import * as Clipboard from 'expo-clipboard';
 import { useAudioPlayer } from 'expo-audio';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
-import { LinearGradient } from 'expo-linear-gradient';
-import { ROSE, GOLD, LAV, TXT, TXTSUB, P, FONTS, BTN_RADIUS, CARD_RADIUS } from '../constants/theme';
+import { ROSE, GOLD, LAV, TXT, TXTSUB, BG, P, FONTS, BTN_RADIUS, CARD_RADIUS, IMAGE_RADIUS } from '../constants/theme';
 import {
   AnimatedProgressBar,
+  CelebrationConfetti,
   SparkBurst,
   StaggerReveal,
   usePopShake,
@@ -339,11 +339,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
                 />
               )}
               <Text style={[styles.sectionCaption, { color: readerTheme.txt }]}>{s.caption}</Text>
-              <View style={styles.refRow}>
-                <View style={[styles.refLine, { backgroundColor: readerTheme.border }]} />
-                <Text style={[styles.refText, { color: readerTheme.sub }]}>{s.reference}</Text>
-                <View style={[styles.refLine, { backgroundColor: readerTheme.border }]} />
-              </View>
+              <Text style={[styles.refText, { color: readerTheme.sub }]}>{s.reference}</Text>
               {/* Each verse rendered as its own paragraph so we can give a 10px
                   after-gap (per user); Merriweather body, line-height −10%. */}
               {s.body.split('\n').filter(Boolean).map((para, j) => (
@@ -420,7 +416,6 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
 // Confetti celebration that bursts from BEHIND the checkmark on the completion
 // card. Same asset as PlanDayDone's plan-complete animation; plays ONCE.
 const LOTTIE_CONGRATS = require('../../assets/lottie/plan-congrats.json');
-const LOTTIE_CONFETTI = require('../../assets/lottie/confetti.json');
 
 function GPDoneCard({
   slot, day, total, slotComplete, planComplete, nextRound, accent, onContinue,
@@ -430,9 +425,6 @@ function GPDoneCard({
   accent: string; onContinue: () => void;
 }) {
   const t = useT();
-  const gradient = slot === 'morning'
-    ? (['#FEF1F6', '#FBDCE9', '#FCE1ED'] as const)
-    : (['#F1EDF8', '#DDD2EF', '#E5DBF4'] as const);
 
   const message = planComplete
     ? t('gpDone.roundComplete', { round: nextRound })
@@ -446,12 +438,7 @@ function GPDoneCard({
 
   return (
     <View style={styles.doneOverlay}>
-      <LinearGradient colors={gradient} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFillObject} />
-      {isGrand && (
-        <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
-          <LottieView source={LOTTIE_CONFETTI} autoPlay loop={false} style={StyleSheet.absoluteFillObject} />
-        </View>
-      )}
+      <CelebrationConfetti active />
       <StaggerReveal delay={0} distance={14} scaleFrom={0.78} spring style={styles.checkWrap}>
         <LottieView source={LOTTIE_CONGRATS} autoPlay loop={false} style={styles.congratsLottie} />
       </StaggerReveal>
@@ -508,24 +495,19 @@ const styles = StyleSheet.create({
   sectionWrap: { paddingHorizontal: P + 7, paddingTop: 26 },
   // Morning-Psalm art piece: inset + rounded like the app's cards, 3:2-ish
   // crop of the 1280×853 source. Sits above the section caption.
-  sectionArt: { width: '100%', height: 190, borderRadius: CARD_RADIUS, marginBottom: 22, backgroundColor: '#EADFE8' },
+  sectionArt: { width: '100%', height: 190, borderRadius: IMAGE_RADIUS, marginBottom: 22, backgroundColor: '#EADFE8' },
   sectionCaption: {
     fontSize: 25, fontWeight: '600', color: TXT, fontFamily: FONTS.loraBold,
-    textAlign: 'center', marginBottom: 14,
+    textAlign: 'center', marginBottom: 8,
   },
-  refRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20, paddingHorizontal: 6 },
-  refLine: { flex: 1, height: 1, backgroundColor: 'rgba(30,27,46,0.18)' },
-  refText: { fontSize: 15, color: TXTSUB, fontFamily: FONTS.lato, letterSpacing: 0.3 },
+  refText: { fontSize: 15, color: TXTSUB, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.3, textAlign: 'center', marginBottom: 20 },
   body: {
-    // Byte-matched to the home Verse card body (PrayerScreen `heroText`) per
-    // user: same face, size, and line-height. Only the colour differs — the
-    // hero text is white on a dark photo; the reader sits on a light page, so
-    // it keeps the dark TXT colour for legibility.
-    fontFamily: FONTS.merriweather,     // = heroText
-    fontSize: 17.82,                    // 19.16 → 17.82 (-7 % per user)
-    lineHeight: 34.03,                  // 29.59 → 34.03 (+15 % line spacing per user)
+    // Reading serif body — tightened ~10% line-height per docs/design-principles.md.
+    fontFamily: FONTS.merriweather,
+    fontSize: 17.82,
+    lineHeight: 28.5,
     color: TXT,
-    marginBottom: 14.38,                // 12.5 → 14.38 (+15 % paragraph spacing per user)
+    marginBottom: 14,
   },
   copyAllBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -541,15 +523,12 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
   amenBtn: {
-    width: '100%', height: 50.54, borderRadius: 17.07, paddingHorizontal: 24,   // 53.2 → 50.54 (-5 % per user)
+    width: '100%', height: 50.54, borderRadius: BTN_RADIUS, paddingHorizontal: 24,
     alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18, shadowRadius: 10, elevation: 4,
   },
   // Locked state until the passage is read to the end — flat grey, no shadow.
   amenBtnDisabled: {
     backgroundColor: '#DEDAE3',
-    shadowOpacity: 0, elevation: 0,
   },
   amenText: { color: '#fff', fontSize: 18, fontWeight: '600', letterSpacing: 0.5, fontFamily: FONTS.loraBold },   // '700' makes Android drop Lora for system sans (§1)
   amenTextDisabled: { color: '#A49DAE' },
@@ -559,10 +538,11 @@ const styles = StyleSheet.create({
   },
   toastText: { color: '#fff', fontSize: 14, fontFamily: FONTS.latoBold, letterSpacing: 0.4 },
 
-  // Completion celebration overlay.
+  // Completion celebration overlay — flat warm paper ground (no pastel gradient).
   doneOverlay: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 30,
+    backgroundColor: BG,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 30,
@@ -591,7 +571,6 @@ const styles = StyleSheet.create({
   // radius was a full 26 pill before; now identical to buttons elsewhere.
   doneBtn: {
     height: 52, borderRadius: BTN_RADIUS, alignItems: 'center', justifyContent: 'center',
-    shadowColor: ROSE, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 14, elevation: 4,
   },
   doneBtnText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700', letterSpacing: 0.3, fontFamily: FONTS.sansBold },
 });

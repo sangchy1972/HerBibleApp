@@ -14,8 +14,11 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
+import LottieView from 'lottie-react-native';
 import { GOLD, ROSE } from '../../constants/theme';
 export { STREAK_MILESTONES, isStreakMilestone } from '../../constants/streakMilestones';
+
+const LOTTIE_CONFETTI = require('../../../assets/lottie/confetti.json');
 
 const RESTING_STYLE = { opacity: 1 } as const;
 
@@ -607,6 +610,52 @@ export function usePopShake() {
   }));
 
   return { animatedStyle, triggerPop, triggerShake };
+}
+
+/**
+ * Unified full-bleed celebratory confetti burst (`assets/lottie/confetti.json`).
+ * Honours OS reduce-motion and stays strictly `pointerEvents="none"` so it
+ * never blocks taps or overlaps foreground typography.
+ */
+export function CelebrationConfetti({ active = true }: { active?: boolean }) {
+  const reduceMotion = useReducedMotion();
+  if (!active || reduceMotion) return null;
+  return (
+    <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
+      <LottieView
+        source={LOTTIE_CONFETTI}
+        autoPlay
+        loop={false}
+        style={StyleSheet.absoluteFillObject}
+      />
+    </View>
+  );
+}
+
+/**
+ * Spring-landing stage for a physical hexagonal enamel badge or milestone icon.
+ * Replaces flat pink/gold gradient circles across settlement screens.
+ */
+export function CelebrationBadgeHero({
+  children,
+  size = 152,
+  delay = 40,
+}: {
+  children: React.ReactNode;
+  size?: number;
+  delay?: number;
+}) {
+  return (
+    <StaggerReveal
+      delay={delay}
+      distance={14}
+      scaleFrom={0.72}
+      spring
+      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
+    >
+      {children}
+    </StaggerReveal>
+  );
 }
 
 const styles = StyleSheet.create({

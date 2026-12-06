@@ -3,13 +3,14 @@ import { View, Text, TouchableOpacity, StyleSheet, Share } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import LottieView from 'lottie-react-native';
-import { ROSE, GOLD, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { ROSE, GOLD, TXT, TXTSUB, P, FONTS, BTN_RADIUS, BG } from '../constants/theme';
 import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { usePlanCompletion } from '../state/PlanCompletionContext';
 import type { RootStackScreenProps } from '../navigation/types';
 import { useT } from '../i18n/useT';
 import {
   AnimatedProgressBar,
+  CelebrationConfetti,
   StaggerReveal,
 } from '../components/shared/CelebrationMotion';
 
@@ -21,7 +22,6 @@ import {
 //     paired with full-screen confetti + golden rays + shimmering 100% bar.
 const LOTTIE_DAY_DONE = require('../../assets/lottie/day-done.json');
 const LOTTIE_PLAN_CONGRATS = require('../../assets/lottie/plan-congrats.json');
-const LOTTIE_CONFETTI = require('../../assets/lottie/confetti.json');
 
 export default function PlanDayDone({ route, navigation }: RootStackScreenProps<'PlanDayDone'>) {
   const t = useT();
@@ -69,11 +69,7 @@ export default function PlanDayDone({ route, navigation }: RootStackScreenProps<
 
   return (
     <View style={styles.root}>
-      {planComplete && (
-        <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
-          <LottieView source={LOTTIE_CONFETTI} autoPlay loop={false} style={StyleSheet.absoluteFillObject} />
-        </View>
-      )}
+      <CelebrationConfetti active />
       <TouchableOpacity onPress={onContinue} style={[styles.closeBtn, { top: insets.top + 12 }]} hitSlop={10}>
         <Feather name="x" size={24} color={TXT} />
       </TouchableOpacity>
@@ -135,7 +131,7 @@ export default function PlanDayDone({ route, navigation }: RootStackScreenProps<
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#FBF7F6' },
+  root: { flex: 1, backgroundColor: BG },
   closeBtn: {
     position: 'absolute', right: P, zIndex: 10,
     width: 40, height: 40, borderRadius: 20,
@@ -175,18 +171,12 @@ const styles = StyleSheet.create({
   // 46.94 / 17.07) so the plan-done CTAs match the home CTA exactly (per user).
   shareBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 10, height: 51.63, borderRadius: 17.07, backgroundColor: ROSE,          // 46.94 → 51.63 (+10 % per user)
-    shadowColor: ROSE, shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25, shadowRadius: 14, elevation: 4,
+    gap: 10, height: 52, borderRadius: BTN_RADIUS, backgroundColor: ROSE,
   },
-  shareBtnText: { fontFamily: FONTS.sansBold, fontSize: 17.5, fontWeight: '700', color: '#FFFFFF', letterSpacing: 0.4 },   // CTA size unified at 17.5 (was 16) — per user
+  shareBtnText: { fontFamily: FONTS.sansBold, fontSize: 17.5, fontWeight: '700', color: '#FFFFFF', letterSpacing: 0.4 },
   continueBtn: {
-    height: 51.63, borderRadius: 17.07, backgroundColor: '#FFFFFF',             // 46.94 → 51.63 (+10 % per user)
-    // No gray border per user — a soft shadow keeps the white button readable
-    // on the cream background instead.
+    height: 52, borderRadius: BTN_RADIUS, backgroundColor: '#FFFFFF',
     alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08, shadowRadius: 8, elevation: 2,
   },
   continueBtnText: { fontFamily: FONTS.sansBold, fontSize: 17.5, fontWeight: '700', color: TXT, letterSpacing: 0.4 },   // CTA size unified at 17.5 (was 16) — per user
 });

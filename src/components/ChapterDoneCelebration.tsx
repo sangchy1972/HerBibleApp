@@ -1,10 +1,5 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import Animated, {
-  useSharedValue, useAnimatedStyle, withSpring, withTiming, withDelay, cancelAnimation, Easing,
-} from 'react-native-reanimated';
-import LottieView from 'lottie-react-native';
-import Feather from '@expo/vector-icons/Feather';
 import { ROSE, GOLD, TXT, TXTSUB, BG, P, BTN_RADIUS, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
 import { useUILanguage } from '../state/UILanguageContext';
@@ -13,9 +8,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSheetSurface } from '../state/promptSurface';
 import {
   AnimatedProgressBar,
-  SparkBurst,
+  CelebrationBadgeHero,
+  CelebrationConfetti,
   StaggerReveal,
 } from './shared/CelebrationMotion';
+import BadgeIcon from './BadgeIcon';
 
 // "Well Done" moment after Mark-as-Complete in the Bible reader.
 // Conditionally mounted by caller (`{wellDone && <ChapterDoneCelebration ... />}`)
@@ -23,7 +20,6 @@ import {
 // Elevates automatically to a golden "Book Completed!" milestone ceremony
 // (full-screen confetti + golden rays + 100% shimmering bar) when the user
 // finishes the final unread chapter of any of the 66 books.
-const LOTTIE_CONFETTI = require('../../assets/lottie/confetti.json');
 const VERSES = [
   { refKey: 'wellDone.r1', textKey: 'wellDone.v1' },
   { refKey: 'wellDone.r2', textKey: 'wellDone.v2' },
@@ -51,38 +47,6 @@ export default function ChapterDoneCelebration({
   const insets = useSafeAreaInsets();
   const t = useT();
   const { lang } = useUILanguage();
-  const badgeScale = useSharedValue(0.35);
-  const badgeOpacity = useSharedValue(0);
-  const checkRotate = useSharedValue(-28);
-
-  useEffect(() => {
-    if (!visible) return undefined;
-    badgeScale.value = 0.35;
-    badgeOpacity.value = 0;
-    checkRotate.value = -28;
-    badgeOpacity.value = withTiming(1, { duration: 240, easing: Easing.out(Easing.quad) });
-    badgeScale.value = withSpring(1, { damping: 9, stiffness: 210, mass: 0.9 });
-    checkRotate.value = withDelay(90, withSpring(0, { damping: 10, stiffness: 220 }));
-    const wd = setTimeout(() => {
-      badgeOpacity.value = 1;
-      badgeScale.value = 1;
-      checkRotate.value = 0;
-    }, 900);
-    return () => {
-      clearTimeout(wd);
-      cancelAnimation(badgeScale);
-      cancelAnimation(badgeOpacity);
-      cancelAnimation(checkRotate);
-    };
-  }, [visible, badgeScale, badgeOpacity, checkRotate]);
-
-  const badgeStyle = useAnimatedStyle(() => ({
-    opacity: badgeOpacity.value,
-    transform: [{ scale: badgeScale.value }],
-  }));
-  const iconStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${checkRotate.value}deg` }],
-  }));
 
   if (!visible) return null;
 
@@ -96,41 +60,24 @@ export default function ChapterDoneCelebration({
   return (
     <Modal visible transparent={false} animationType="fade" onRequestClose={onClose}>
       <View style={[styles.root, { paddingBottom: insets.bottom + 34 }]}>
-        {bookCompleted && (
-          <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
-            <LottieView
-              source={LOTTIE_CONFETTI}
-              autoPlay
-              loop={false}
-              style={StyleSheet.absoluteFillObject}
-            />
-          </View>
-        )}
+        <CelebrationConfetti active />
 
         <View style={styles.center}>
-          <View style={styles.stage}>
-            <SparkBurst
-              triggerKey={1}
-              color={accent}
-              secondaryColor={bookCompleted ? ROSE : GOLD}
-              size={bookCompleted ? 220 : 185}
-              delay={100}
-              style={StyleSheet.absoluteFillObject}
+          <CelebrationBadgeHero size={bookCompleted ? 172 : 154} delay={40}>
+            <BadgeIcon
+              id="scripture.first"
+              iconKey={bookCompleted ? 'award' : 'book-open'}
+              rarity={bookCompleted ? 'legendary' : 'rare'}
+              size={bookCompleted ? 156 : 140}
+              shine
             />
-            <Animated.View style={[styles.medal, { backgroundColor: accent }, badgeStyle]}>
-              <View style={[styles.medalRing, { borderColor: bookCompleted ? 'rgba(240,179,58,0.32)' : 'rgba(230,63,105,0.22)' }]} />
-              <Animated.View style={iconStyle}>
-                <Feather name={bookCompleted ? 'award' : 'check'} size={46} color="#FFFFFF" />
-              </Animated.View>
-            </Animated.View>
-          </View>
+          </CelebrationBadgeHero>
 
           <StaggerReveal delay={170} distance={18} spring style={styles.textBlock}>
             <Text style={styles.title}>
               {bookCompleted ? t('wellDone.bookCompleteTitle') : t('wellDone.title')}
             </Text>
-            <View style={styles.divider} />
-            <Text style={styles.subtitle}>{t('wellDone.subtitle')}</Text>
+            <Text style={[styles.subtitle, { marginTop: 12 }]}>{t('wellDone.subtitle')}</Text>
 
             {hasBookStats && (
               <View style={styles.bookProgressWrap}>

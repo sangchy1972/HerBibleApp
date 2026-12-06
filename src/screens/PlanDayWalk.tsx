@@ -905,16 +905,14 @@ const styles = StyleSheet.create({
   progressSegFilled: { backgroundColor: ROSE },
   progressSegEmpty: { backgroundColor: 'rgba(30,27,46,0.12)' },
 
-  // Close button
+  // Close button — flat editorial surface, no border/shadow
   closeBtn: {
     position: 'absolute',
     right: 14,
     width: 36, height: 36, borderRadius: 18,
     backgroundColor: 'rgba(255,255,255,0.92)',
-    borderWidth: 1, borderColor: 'rgba(30,27,46,0.06)',
     alignItems: 'center', justifyContent: 'center',
     zIndex: 5,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4, elevation: 2,
   },
 
   // Page content
@@ -934,8 +932,8 @@ const styles = StyleSheet.create({
     fontSize: 23, lineHeight: 35, color: TXT,
     paddingLeft: 14, borderLeftWidth: 4, borderLeftColor: ROSE,
   },
-  paragraph: { fontFamily: FONTS.serif, fontVariationSettings: SERIF_BODY, fontSize: 19.5, lineHeight: 32, color: TXT },
-  prayerBody: { fontFamily: FONTS.serif, fontVariationSettings: SERIF_BODY, fontSize: 19.5, lineHeight: 33, color: TXT },
+  paragraph: { fontFamily: FONTS.serif, fontVariationSettings: SERIF_BODY, fontSize: 19.5, lineHeight: 30, color: TXT },
+  prayerBody: { fontFamily: FONTS.serif, fontVariationSettings: SERIF_BODY, fontSize: 19.5, lineHeight: 30, color: TXT },
 
   chapterHeader: {
     fontFamily: FONTS.loraBold, fontSize: 14, fontWeight: '600',   // '700' makes Android drop Lora for system sans (§1)
@@ -1011,17 +1009,14 @@ const styles = StyleSheet.create({
     width: 34, height: 34, borderRadius: 17,
     alignItems: 'center', justifyContent: 'center',
   },
-  // Standalone next button, OUTSIDE the pill (right of it) per user — same
-  // height as the pill so the two read as a balanced pair.
+  // Standalone next button, OUTSIDE the pill — crisp flat fill, zero glow shadow.
   nextBtn: {
     width: 51, height: 51, borderRadius: 25.5,
     backgroundColor: ROSE,
     alignItems: 'center', justifyContent: 'center',
-    shadowColor: ROSE, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 3,
   },
-  // Last page — ROSE flips to green so "this day is finished" registers
-  // at a glance (per user). Shadow tracks the new fill.
-  nextBtnDone: { backgroundColor: '#3FAE6A', shadowColor: '#3FAE6A' },
+  // Last page — ROSE flips to green so "this day is finished" registers at a glance.
+  nextBtnDone: { backgroundColor: '#3FAE6A' },
   pillRef: {
     flex: 1, textAlign: 'center',
     fontSize: 16, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT,

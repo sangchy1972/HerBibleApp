@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, Pressable, Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withDelay, Easing, cancelAnimation,
 } from 'react-native-reanimated';
@@ -20,7 +19,8 @@ import { useTranslation } from '../state/TranslationsContext';
 import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
-import { ROSE, TXT, FONTS, BTN_RADIUS } from '../constants/theme';
+import { ROSE, TXT, FONTS, BTN_RADIUS, BG } from '../constants/theme';
+import { CelebrationConfetti } from './shared/CelebrationMotion';
 
 // Full-screen "New Achievement" unlock. Mounted once at the app root (next to
 // the navigation container) so it can fire from inside any screen — the queue
@@ -245,7 +245,8 @@ export default function AchievementUnlockSheet() {
           moment, never a black screen with nothing to tap (review 2026-09-28).
           Pink pulled 50 % lighter (per user): each stop moved half-way to white
           — #FFF6FA → #FFFBFD, #FBE3EE → #FDF1F6. */}
-      <LinearGradient colors={['#FFFBFD', '#FDF1F6']} style={StyleSheet.absoluteFillObject} />
+      <View style={[StyleSheet.absoluteFillObject, { backgroundColor: BG }]} />
+      <CelebrationConfetti active={show} />
       <Animated.View style={[StyleSheet.absoluteFillObject, riseStyle]}>
         {/* +20 px at both ends (per user) — the headline sat on the status bar and
             the Collect button on the gesture bar. */}
@@ -348,7 +349,6 @@ const styles = StyleSheet.create({
     height: 54, borderRadius: BTN_RADIUS, backgroundColor: ROSE,
     alignItems: 'center', justifyContent: 'center',
     marginHorizontal: 4,
-    shadowColor: ROSE, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.28, shadowRadius: 14, elevation: 5,
   },
   collectText: { color: '#FFFFFF', fontFamily: FONTS.sansBold, fontWeight: '700', fontSize: 19, letterSpacing: 0.6 },
   // Off-screen capture host — rendered but pushed far off-screen and invisible.

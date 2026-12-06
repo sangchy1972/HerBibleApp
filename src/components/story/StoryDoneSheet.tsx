@@ -8,7 +8,7 @@ import { useSheetSurface } from '../../state/promptSurface';
 import { ROSE, TXT, TXTSUB, P, FONTS, BTN_RADIUS } from '../../constants/theme';
 import { useT } from '../../i18n/useT';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StaggerReveal } from '../shared/CelebrationMotion';
+import { CelebrationConfetti, StaggerReveal } from '../shared/CelebrationMotion';
 
 // The moment a story is finished (dev-guide §11d): a small in-screen sheet —
 // the day-done animation, one line saying it counted as a plan, Continue.
@@ -26,6 +26,7 @@ export default function StoryDoneSheet({ onClose }: { onClose: () => void }) {
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <SheetBackdrop onClose={onClose} />
+      <CelebrationConfetti active />
       <GestureDetector gesture={pan.gesture}>
         <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 36 }, pan.sheetStyle]}>
           <View style={styles.handle} />

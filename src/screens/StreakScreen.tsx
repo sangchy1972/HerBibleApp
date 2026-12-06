@@ -593,11 +593,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: '#FFFFFF',
-    borderRadius: CARD_RADIUS + 4,
+    borderRadius: CARD_RADIUS,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderWidth: 1.2,
-    borderColor: `${ROSE}33`,
   },
   graceIcon: {
     width: 40,

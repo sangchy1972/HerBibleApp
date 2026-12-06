@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Polygon, Defs, LinearGradient as SvgGrad, Stop } from 'react-native-svg';
 import Animated, {
   useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, withDelay, Easing, cancelAnimation,
 } from 'react-native-reanimated';
@@ -141,50 +142,47 @@ export default function BadgeIcon({
           )}
         </View>
       ) : (
-        // Designed medallion fallback — filled gradient body + white
-        // glyph + a soft highlight arc at the top so it reads as a real
-        // badge silhouette, not an empty placeholder circle. Sized + tinted
-        // by rarity. Locked variant desaturates to a neutral gray gradient
-        // and dims the glyph; earned variant fully colored.
-        <View
-          style={[
-            styles.placeholder,
-            { width: size, height: size, borderRadius: size / 2 },
-          ]}
-        >
-          <LinearGradient
-            colors={locked ? ['#D9D5D0', '#A09995'] : palette.grad}
-            start={{ x: 0.3, y: 0 }}
-            end={{ x: 0.7, y: 1 }}
-            style={[StyleSheet.absoluteFillObject, { borderRadius: size / 2 }]}
-          />
-          {/* Top-half highlight ring — a thin lighter arc that reads as
-              specular light catching the medallion edge. Pure cosmetic. */}
-          <View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              top: size * 0.04, left: size * 0.04, right: size * 0.04,
-              height: size * 0.46,
-              borderTopLeftRadius: size / 2,
-              borderTopRightRadius: size / 2,
-              borderTopWidth: 1,
-              borderLeftWidth: 1,
-              borderRightWidth: 1,
-              borderColor: locked ? 'rgba(255,255,255,0.20)' : palette.ring,
-            }}
-          />
+        // Physical hexagonal brushed-brass & cloisonné enamel fallback —
+        // matches assets/badges/*.png geometry instead of a flat glossy circle.
+        <View style={[styles.placeholder, { width: size, height: size }]}>
+          <Svg width={size} height={size} viewBox="0 0 100 100" style={StyleSheet.absoluteFillObject}>
+            <Defs>
+              <SvgGrad id={`hexBg-${rarity}-${locked ? 'l' : 'u'}`} x1="0" y1="0" x2="0.4" y2="1">
+                <Stop offset="0%" stopColor={locked ? '#DDD9D5' : palette.grad[0]} />
+                <Stop offset="100%" stopColor={locked ? '#A7A09C' : palette.grad[1]} />
+              </SvgGrad>
+              <SvgGrad id={`hexBrass-${locked ? 'l' : 'u'}`} x1="0" y1="0" x2="1" y2="1">
+                <Stop offset="0%" stopColor={locked ? '#C8C3BE' : '#DFC278'} />
+                <Stop offset="50%" stopColor={locked ? '#9A9490' : '#A98944'} />
+                <Stop offset="100%" stopColor={locked ? '#B8B3AE' : '#D4B56A'} />
+              </SvgGrad>
+            </Defs>
+            <Polygon
+              points="50,3 93,27 93,73 50,97 7,73 7,27"
+              fill={`url(#hexBg-${rarity}-${locked ? 'l' : 'u'})`}
+              stroke={`url(#hexBrass-${locked ? 'l' : 'u'})`}
+              strokeWidth="4.5"
+              strokeLinejoin="round"
+            />
+            <Polygon
+              points="50,9 87,30 87,70 50,91 13,70 13,30"
+              fill="none"
+              stroke={locked ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.38)'}
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+          </Svg>
           <Feather
             name={iconName}
-            size={Math.round(size * 0.5)}
-            color={locked ? 'rgba(255,255,255,0.55)' : '#fff'}
+            size={Math.round(size * 0.42)}
+            color={locked ? 'rgba(255,255,255,0.58)' : '#FFFDF9'}
             style={{ marginBottom: label ? 2 : 0 }}
           />
           {label ? (
             <Text
               style={[
                 styles.label,
-                { color: '#fff', opacity: locked ? 0.55 : 1, fontSize: Math.max(9, size * 0.13) },
+                { color: '#FFFDF9', opacity: locked ? 0.58 : 1, fontSize: Math.max(10, size * 0.13) },
               ]}
               numberOfLines={1}
             >

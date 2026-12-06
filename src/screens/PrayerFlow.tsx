@@ -2343,10 +2343,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'flex-start',
     gap: 10,
-    height: 46.59,                                                              // 51.77 → 46.59 (-10 % per user)
-    borderRadius: 14.63,                                                        // 24.39 → 14.63 (-40 % per user; now a rounded rect, no longer a full capsule)
-    paddingHorizontal: 22,                                                      // breathing room around the icon + label since the pill no longer stretches
-    marginTop: 62,                                                              // section spacing kept
+    height: 46.59,
+    borderRadius: BTN_RADIUS,
+    paddingHorizontal: 22,
+    marginTop: 62,
     backgroundColor: '#FFFFFF',
   },
   reflectText: {
@@ -2361,11 +2361,11 @@ const styles = StyleSheet.create({
   // for the label — set inline by the consumer.
   amenBtn: {
     alignSelf: 'stretch',
-    height: 46.27,                                                              // 48.71 → 46.27 (-5 % per user)
-    borderRadius: 14.63,                                                        // 24.39 → 14.63 (-40 % per user; rounded rect, no longer a full capsule)
+    height: 46.27,
+    borderRadius: BTN_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 50,                                                             // 100 → 50 (段前距离减半 per user)
+    marginTop: 50,
     backgroundColor: '#FFFFFF',
   },
   addPrayerLink: {
@@ -2385,11 +2385,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   amenContinueBtn: {
-    // Aligned to PrayerScreen.startBtn per user — same height + radius as the
-    // primary CTA on the home screen so the action feels familiar.
-    paddingHorizontal: 44,                                                       // kept so the button hugs the "Continue" label with breathing room (parent centers it; no alignSelf:'stretch')
+    paddingHorizontal: 44,
     height: 49.41,
-    borderRadius: 17.07,
+    borderRadius: BTN_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.95)',
@@ -2787,11 +2785,6 @@ const rationaleStyles = StyleSheet.create({
     backgroundColor: ROSE,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: ROSE,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 14,
-    elevation: 4,
   },
   allowText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF', letterSpacing: 0.3 },
 });

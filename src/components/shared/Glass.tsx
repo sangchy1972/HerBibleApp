@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, ViewStyle, StyleProp, TouchableOpacity } from 'react-native';
+import { CARD_RADIUS } from '../../constants/theme';
 
 interface GlassProps {
   children: React.ReactNode;
@@ -9,10 +10,8 @@ interface GlassProps {
 
 export default function Glass({ children, style, onPress }: GlassProps) {
   const base: ViewStyle = {
-    backgroundColor: 'rgba(255,255,255,0.70)',
-    borderRadius: 20,                    // unified card radius (per user)
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS,
   };
 
   if (onPress) {

@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '700', color: TXT, flex: 1, textAlign: 'center' },
   divider: { height: 1, backgroundColor: 'rgba(30,27,46,0.08)' },
   scroll: { paddingHorizontal: P + 4, paddingTop: 18 },
-  updated: { fontSize: 12, color: TXTSUB, fontStyle: 'italic', marginBottom: 16 },
+  updated: { fontSize: 14, color: TXTSUB, marginBottom: 16 },
   heading: {
     fontSize: 18,
     fontWeight: '700',

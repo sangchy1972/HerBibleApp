@@ -132,7 +132,7 @@ export default function StoryScreen({ navigation, route }: RootStackScreenProps<
                   ))}
                 </Text>
                 {p.id === article.verseAfter && (
-                  <View style={[styles.verseBlock, { backgroundColor: readerTheme.surface, borderWidth: 1, borderColor: readerTheme.border }]}>
+                  <View style={[styles.verseBlock, { backgroundColor: readerTheme.surface }]}>
                     <TouchableOpacity onPress={openVerse} hitSlop={6} accessibilityRole="button" style={styles.refRow}>
                       <Text style={styles.ref} maxFontSizeMultiplier={1.3}>{refLabel.toUpperCase()}</Text>
                       <Feather name="chevron-right" size={16} color={ROSE} />
@@ -165,21 +165,21 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: P - 6, paddingBottom: 6 },
   headerBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  eyebrow: { flex: 1, textAlign: 'center', fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.8, color: ROSE },
+  eyebrow: { flex: 1, textAlign: 'center', fontSize: 14, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.4, color: ROSE },
   body: { flex: 1 },
   // Owner 2026-09-23: +5 pt each side over the screen gutter.
   scroll: { paddingHorizontal: P + 5, paddingTop: 10 },
   title: { fontSize: 28, lineHeight: 36, fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT },
   meta: { fontSize: 15, fontFamily: FONTS.lato, color: TXTSUB, letterSpacing: 0.2, marginTop: 8, marginBottom: 22 },
-  para: { fontSize: 18.5, lineHeight: 30, fontFamily: FONTS.lato, color: TXT, marginBottom: 18 },
+  para: { fontSize: 18.5, lineHeight: 28.5, fontFamily: FONTS.lato, color: TXT, marginBottom: 18 },
   paraBold: { fontFamily: FONTS.latoBold, fontWeight: '700' },
-  paraItalic: { fontStyle: 'italic' },
+  paraItalic: { fontFamily: FONTS.latoBold, fontWeight: '700' },
   verseBlock: { backgroundColor: INK_06, borderRadius: CARD_RADIUS, padding: 18, marginBottom: 22, marginTop: 4 },
   refRow: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginBottom: 8 },
   ref: { fontSize: 14, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.8, color: ROSE },
   // Merriweather is for scripture only (dev-guide §1).
-  verse: { fontSize: 19.5, lineHeight: 31, fontFamily: FONTS.merriweather, color: TXT },
-  source: { fontSize: 13.5, fontFamily: FONTS.lato, color: TXTSUB, letterSpacing: 0.3, marginTop: 10 },
+  verse: { fontSize: 19.5, lineHeight: 30, fontFamily: FONTS.merriweather, color: TXT },
+  source: { fontSize: 14, fontFamily: FONTS.lato, color: TXTSUB, letterSpacing: 0.3, marginTop: 10 },
   cta: { height: 52, borderRadius: BTN_RADIUS, backgroundColor: ROSE, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 },
   ctaDone: { backgroundColor: GREEN_DONE },
   ctaWaiting: { opacity: 0.5 },

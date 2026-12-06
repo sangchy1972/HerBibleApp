@@ -99,18 +99,18 @@ const styles = StyleSheet.create({
   // The section title, in the TouchPoints title face, centred above the cards
   // (owner 2026-09-18); its plan-complete caption sits centred under it.
   title: { fontSize: 20, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, marginBottom: 2, textAlign: 'center' },
-  completeNote: { fontSize: 12.5, color: GREEN, fontFamily: FONTS.latoBold, letterSpacing: 0.4, marginTop: 4, textAlign: 'center' },
+  completeNote: { fontSize: 14, color: GREEN, fontFamily: FONTS.latoBold, letterSpacing: 0.3, marginTop: 4, textAlign: 'center' },
   card: {
     borderRadius: CARD_RADIUS, overflow: 'hidden', marginTop: 12,
     flexDirection: 'row', alignItems: 'center', gap: 14,
     paddingVertical: 14, paddingLeft: 14, paddingRight: 14,
   },
-  thumb: { width: THUMB, height: THUMB, borderRadius: BTN_RADIUS, overflow: 'hidden', backgroundColor: '#F3B7CC' },
+  thumb: { width: THUMB, height: THUMB, borderRadius: 10, overflow: 'hidden', backgroundColor: '#F3B7CC' },
   thumbEvening: { backgroundColor: '#C7BCEA' },
   copy: { flex: 1, minWidth: 0 },
   eyebrow: {
-    fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.8,
-    textTransform: 'uppercase', color: ROSE, marginBottom: 5,
+    fontSize: 14, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.4,
+    color: ROSE, marginBottom: 4,
   },
   eyebrowDone: { color: GREEN },
   reading: { fontSize: 18, lineHeight: 24, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT },

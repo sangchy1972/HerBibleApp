@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BLACK, CARD_RADIUS, BTN_RADIUS, FONTS, GREEN_DONE, ROSE } from '../../constants/theme';
+import { BLACK, BTN_RADIUS, FONTS, GREEN_DONE, IMAGE_RADIUS, ROSE } from '../../constants/theme';
 import { storyPhotoUrl, storyText } from '../../constants/stories';
 import { storyCaption } from '../../services/storySchedule';
 import { useStories } from '../../state/StoriesContext';
@@ -118,11 +118,11 @@ export default function StoryCard({ onOpen, onArchive }: { onOpen: (id: string) 
 }
 
 const EYEBROW = {
-  fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700' as const, letterSpacing: 0.8, color: 'rgba(255,255,255,0.75)',
+  fontSize: 14, fontFamily: FONTS.latoBold, fontWeight: '700' as const, letterSpacing: 0.6, color: 'rgba(255,255,255,0.86)',
 };
 
 const styles = StyleSheet.create({
-  card: { height: CARD_H, borderRadius: CARD_RADIUS, overflow: 'hidden', backgroundColor: BLACK },
+  card: { height: CARD_H, borderRadius: IMAGE_RADIUS, overflow: 'hidden', backgroundColor: BLACK },
   cardDone: { height: CARD_H_DONE },
   veil: { ...StyleSheet.absoluteFillObject, backgroundColor: BLACK, opacity: 0.4 },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' },
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   eyebrowDone: { ...EYEBROW, marginBottom: 6 },
   titleDone: { fontSize: 17, lineHeight: 22, fontFamily: FONTS.loraBold, fontWeight: '600', color: '#FFFFFF', textAlign: 'left', marginBottom: 8 },
   captionRowDone: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  caption: { flexShrink: 1, fontSize: 12.5, fontFamily: FONTS.lato, color: 'rgba(255,255,255,0.65)', letterSpacing: 0.2 },
+  caption: { flexShrink: 1, fontSize: 14, fontFamily: FONTS.lato, color: 'rgba(255,255,255,0.78)', letterSpacing: 0.2 },
   archiveLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   doneCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: GREEN_DONE, alignItems: 'center', justifyContent: 'center' },
 });

@@ -11,7 +11,7 @@ import { useBadges } from '../state/BadgesContext';
 import { useTranslation } from '../state/TranslationsContext';
 import { useAuth } from '../state/AuthContext';
 import { useT } from '../i18n/useT';
-import { ROSE, BTN_RADIUS, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { BG, ROSE, GREEN_DONE, BTN_RADIUS, CARD_RADIUS, TXT, TXTSUB, P, FONTS } from '../constants/theme';
 import type { RootStackScreenProps } from '../navigation/types';
 
 // Pull a small numeric "label" from the badge condition so the inset reads
@@ -82,7 +82,7 @@ export default function AchievementScreen({ navigation }: RootStackScreenProps<'
           <Feather name="chevron-left" size={26} color={TXT} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{ui.title}</Text>
-        <View style={styles.headerBtn} />
+        <View style={{ width: 42, height: 42 }} />
       </View>
 
       {!user && (
@@ -155,7 +155,7 @@ function SectionHeader({ title, count, accent }: { title: string; count: number;
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionTitle}>
         {title}
-        <Text style={[styles.sectionCount, accent && { color: '#7B9F4A' }]}>  ·  {count}</Text>
+        <Text style={[styles.sectionCount, accent && { color: GREEN_DONE }]}>  ·  {count}</Text>
       </Text>
     </View>
   );
@@ -172,21 +172,23 @@ function BadgeTile({ badge, count, locked, lang, isNew = false, newLabel = 'NEW'
   onPress: () => void;
 }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={styles.tile}>
-      <BadgeIcon
-        id={badge.id}
-        iconKey={badge.iconKey}
-        rarity={badge.rarity}
-        size={88}
-        locked={locked}
-        count={count}
-        label={labelFor(badge)}
-        isNew={isNew && !locked}
-        newLabel={newLabel}
-      />
-      <Text style={[styles.tileName, locked && styles.tileNameLocked]} numberOfLines={2}>
-        {localizedAchievementName(badge, lang)}
-      </Text>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.82} style={styles.tileWrap}>
+      <View style={styles.tileCard}>
+        <BadgeIcon
+          id={badge.id}
+          iconKey={badge.iconKey}
+          rarity={badge.rarity}
+          size={82}
+          locked={locked}
+          count={count}
+          label={labelFor(badge)}
+          isNew={isNew && !locked}
+          newLabel={newLabel}
+        />
+        <Text style={[styles.tileName, locked && styles.tileNameLocked]} numberOfLines={2}>
+          {localizedAchievementName(badge, lang)}
+        </Text>
+      </View>
     </TouchableOpacity>
   );
 }
@@ -255,44 +257,55 @@ function DetailSheet({ badge, earnedAt, count, onClose, lang }: {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#FBF7F6' },
+  root: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: P,
-    paddingVertical: 12,
-    backgroundColor: '#F5C2D5',
+    paddingTop: 8,
+    paddingBottom: 12,
+    backgroundColor: BG,
   },
-  headerBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  headerBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   // Mirrors PlanScreen.heading ("My Plans") 1:1 per user — Lora bold @ 25.31.
-  headerTitle: { fontSize: 25.31, fontWeight: '600', color: TXT, fontFamily: FONTS.loraBold },
+  headerTitle: { fontSize: 24, fontWeight: '600', color: TXT, fontFamily: FONTS.loraBold },
   signInBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FBEEEE',
-    paddingHorizontal: P,
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: P,
+    marginBottom: 8,
+    borderRadius: CARD_RADIUS,
+    paddingHorizontal: 14,
     paddingVertical: 12,
     gap: 12,
   },
-  signInText: { flex: 1, fontSize: 13, color: ROSE, fontFamily: FONTS.lato, letterSpacing: 0.4 },
+  signInText: { flex: 1, fontSize: 13.5, color: ROSE, fontFamily: FONTS.lato, letterSpacing: 0.3 },
   signInBtn: { backgroundColor: ROSE, paddingHorizontal: 18, paddingVertical: 9, borderRadius: BTN_RADIUS },
   signInBtnText: { color: '#fff', fontSize: 14, fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 0.4 },
-  scroll: { paddingHorizontal: P, paddingTop: 18 },
+  scroll: { paddingHorizontal: P - 5, paddingTop: 10 },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 18,
+    paddingHorizontal: 5,
+    marginBottom: 14,
     marginTop: 4,
-    // Decorative side hairlines removed per user — title sits flush left now.
   },
   // Mirrors ProfileScreen.sectionTitle (Faith Achievement / My Notes) 1:1.
-  sectionTitle: { fontSize: 19.85, fontWeight: '600', color: TXT, fontFamily: FONTS.loraBold },
-  sectionCount: { color: TXTSUB, fontSize: 16, fontWeight: '700' },
+  sectionTitle: { fontSize: 20, fontWeight: '600', color: TXT, fontFamily: FONTS.loraBold },
+  sectionCount: { color: TXTSUB, fontSize: 15.5, fontWeight: '700', fontFamily: FONTS.latoBold },
   emptyHint: {
     textAlign: 'center',
     color: TXTSUB,
-    fontSize: 14,
+    fontSize: 14.5,
     paddingVertical: 24,
     paddingHorizontal: 30,
   },
@@ -300,24 +313,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'flex-start',
-    rowGap: 22,
   },
-  tile: {
+  tileWrap: {
     width: '33.3333%',
+    padding: 5,
+  },
+  tileCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     alignItems: 'center',
-    paddingHorizontal: 4,
-    paddingVertical: 4,
+    paddingHorizontal: 6,
+    paddingTop: 12,
+    paddingBottom: 11,
+    minHeight: 144,
+    justifyContent: 'flex-start',
   },
   tileName: {
     marginTop: 8,
-    fontSize: 14,
-    fontWeight: '400',                          // Lato regular per user
+    fontSize: 13.5,
+    fontWeight: '600',
     color: TXT,
     textAlign: 'center',
-    lineHeight: 18,
-    fontFamily: FONTS.lato, letterSpacing: 0.4,
+    lineHeight: 17.5,
+    fontFamily: FONTS.latoBold,
+    letterSpacing: 0.2,
   },
-  tileNameLocked: { color: TXTSUB },             // weight stays regular; locked state only shifts color
+  tileNameLocked: { color: TXTSUB, fontWeight: '400', fontFamily: FONTS.lato },
   sheetBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(20,16,28,0.55)' },
   sheet: {
     position: 'absolute',
@@ -342,7 +363,7 @@ const styles = StyleSheet.create({
     fontSize: 15, color: TXTSUB, lineHeight: 22, paddingHorizontal: 6,
   },
   sheetEarned: { marginTop: 14, textAlign: 'center', fontSize: 13, color: ROSE, fontWeight: '600' },
-  sheetEarnedLocked: { marginTop: 14, textAlign: 'center', fontSize: 13, color: TXTSUB, fontStyle: 'italic' },
+  sheetEarnedLocked: { marginTop: 14, textAlign: 'center', fontSize: 14, color: TXTSUB },
   sheetClose: {
     marginTop: 22,
     backgroundColor: ROSE,

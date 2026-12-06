@@ -54,7 +54,7 @@ import { startUsController, stopUsController, usOnShowOpportunity, isUsControlle
 import { startAdEngine, stopAdEngine, isAdEngineActive, engineOnShowOpportunity, engineOnForeground, engineCancelPendingShow } from './adEngine';
 import { startAppOpenAd, stopAppOpenAd, appOpenOnForeground, maybeShowAppOpenAd } from './appOpenAd';
 import { hydrateAdValueStore } from './adValueStore';
-import { setInterstitialVisible, noteInterstitialShown } from './interstitialVisibility';
+import { setInterstitialVisible, noteInterstitialShown, isInterstitialVisible } from './interstitialVisibility';
 import { firstOpenGateActive, gateSignalFill, gateSignalError } from './firstOpenAdGate';
 import { deviceRegion } from './deviceRegion';
 import { initAdRevenue, onAdPaid } from './adRevenue';
@@ -404,7 +404,7 @@ function scheduleSimpleRetry(ms: number): void {
   clearSimpleRetry();
   simpleRetryTimer = setTimeout(() => {
     simpleRetryTimer = null;
-    if (!adsRemoved && !loaded && !simpleLoading) preload();
+    if (!isAdFreeNow() && !loaded && !simpleLoading && !simpleShowing) preload();
   }, ms);
 }
 let lastShownAt = 0;
@@ -611,28 +611,26 @@ function attachPaidListener(ad: any, adUnitName: string): void {
 }
 
 function preload(): void {
-  if (!InterstitialAdCls || adsRemoved) return;
-  if (simpleLoading) return;                  // one request in flight at a time
+  if (!InterstitialAdCls || isAdFreeNow()) return;
+  if (simpleLoading || simpleShowing) return; // one request in flight; never stomp showing ad
   clearSimpleRetry();
   try {
-    // No manual requestNonPersonalizedAdsOnly: with UMP integrated (initAds
-    // gathers consent first), the SDK reads the user's consent (IAB TCF string)
-    // and automatically serves personalized vs non-personalized per their choice
-    // and region — forcing non-personalized here would needlessly drop revenue
-    // for users who DID consent.
+    // If a launch/hot-start fill wait is active on non-US iOS, jump straight to
+    // the ww_00 safety net so cold_start/app_open doesn't time out behind 4 high-floor misses.
+    if (Platform.OS === 'ios' && !__DEV__ && pendingSimple) {
+      iosWwTierIdx = IOS_WW_UNITS.length - 1;
+    }
     const unit = currentSimpleUnit();
-    interstitial = InterstitialAdCls.createForAdRequest(unit.id, {});
+    const ad = InterstitialAdCls.createForAdRequest(unit.id, {});
+    interstitial = ad;
     loaded = false;
-    interstitial.addAdEventListener(AdEventTypeEnum.LOADED, () => {
+    ad.addAdEventListener(AdEventTypeEnum.LOADED, () => {
+      if (interstitial !== ad) return;
       simpleLoading = false;
       simpleFailures = 0;
       iosWwTierIdx = 0;
       loaded = true;
       loadedAt = Date.now();
-      // A breadcrumb, not a metric: the 2026-09-28 iOS crash (dev-guide §12)
-      // struck 7–10 s after `ads_route preload` with nothing logged in
-      // between, so the load RESULT is written too — the next report shows
-      // whether the ad response had already arrived.
       logEvent('ad_loaded', { path: 'simple', unit: unit.name });
       if (pendingSimple) {
         const p = pendingSimple;
@@ -641,33 +639,34 @@ function preload(): void {
       }
     });
     // When the user closes the ad, immediately preload the next one.
-    interstitial.addAdEventListener(AdEventTypeEnum.CLOSED, () => { simpleShowing = false; loaded = false; iosWwTierIdx = 0; setInterstitialVisible(false); preload(); });
-    // A LOAD error is not a close: clearing the visible flag here lied while
-    // another unit's ad was genuinely on screen (the first-open gate then
-    // released early; the 45s stuck-timer accounting was skewed). CLOSED and
-    // the visibility module's own failsafe own the flag (swarm 2026-08-22).
-    // A PRESENT refused after show() is the one exception (review 2026-09-28):
-    // it arrives here too — never as a rejection, the bridge resolved show()
-    // before UIKit answered — and the ad is spent. Drop the flag we raised
-    // ourselves and replace the ad, or the 45 s failsafe owns the screen:
-    // prompts refused, the launch replay holding, a hot start misattributed.
-    interstitial.addAdEventListener(AdEventTypeEnum.ERROR, (e: any) => {
+    ad.addAdEventListener(AdEventTypeEnum.CLOSED, () => {
+      if (interstitial !== ad) return;
+      simpleShowing = false;
+      loaded = false;
+      iosWwTierIdx = 0;
+      setInterstitialVisible(false);
+      preload();
+    });
+    ad.addAdEventListener(AdEventTypeEnum.ERROR, (e: any) => {
+      if (interstitial !== ad) return;
       loaded = false;
       if (!simpleShowing) {
         // A load failure (the same event carries a refused present below):
         // on non-US iOS prod, step quickly down through HB_ios_splash_ww_04→00
-        // before backing off; otherwise retry with exponential backoff.
+        // on real no-fill, but back off immediately on network/offline errors.
         simpleLoading = false;
-        if (Platform.OS === 'ios' && !__DEV__ && iosWwTierIdx + 1 < IOS_WW_UNITS.length) {
+        const errStr = String(e?.code ?? e?.message ?? '').toLowerCase();
+        const isNetErr = errStr.includes('network') || errStr.includes('timeout') || errStr.includes('offline');
+        if (Platform.OS === 'ios' && !__DEV__ && !isNetErr && iosWwTierIdx + 1 < IOS_WW_UNITS.length) {
           iosWwTierIdx += 1;
-          logEvent('ad_load_failed', { path: 'simple', unit: unit.name, code: String(e?.code ?? e?.message ?? '').slice(0, 60), step_down: iosWwTierIdx });
+          logEvent('ad_load_failed', { path: 'simple', unit: unit.name, code: errStr.slice(0, 60), step_down: iosWwTierIdx });
           scheduleSimpleRetry(1200);
           return;
         }
         iosWwTierIdx = 0;
         simpleFailures += 1;
         const retryMs = simpleLoadRetryDelayMs(simpleFailures);
-        logEvent('ad_load_failed', { path: 'simple', unit: unit.name, code: String(e?.code ?? e?.message ?? '').slice(0, 60), retry_s: Math.round(retryMs / 1000) });
+        logEvent('ad_load_failed', { path: 'simple', unit: unit.name, code: errStr.slice(0, 60), retry_s: Math.round(retryMs / 1000) });
         scheduleSimpleRetry(retryMs);
         return;
       }
@@ -677,18 +676,9 @@ function preload(): void {
       logEvent('ad_show_failed', { path: 'simple' });
       preload();
     });
-    // Impression-level ad revenue — the worldwide path (every non-US user and
-    // all of iOS), which until now captured NO revenue at all.
-    //
-    // Subscribed LAST and in its own try/catch on purpose: the library THROWS
-    // on an unknown event type, so on a dev client built before PAID existed
-    // `AdEventTypeEnum.PAID` is undefined and this call blows up. Higher in the
-    // function that would have skipped LOADED/CLOSED/ERROR and load() itself —
-    // turning "no revenue data" into "no ads at all". Analytics must never be
-    // able to take the ad stack down with it.
-    attachPaidListener(interstitial, unit.name);
+    attachPaidListener(ad, unit.name);
     simpleLoading = true;
-    interstitial.load();
+    ad.load();
   } catch { simpleLoading = false; /* swallow — the next foreground / opportunity asks again */ }
 }
 
@@ -863,7 +853,10 @@ function parkBehindSheet(placement: AdPlacement, opts?: { waitForFillMs?: number
     pendingSheetShow = null;
     offSheet?.(); offSheet = null;
     if (Date.now() > p.until) return;         // she has moved on
-    try { maybeShowInterstitial(p.placement, p.opts); } catch { /* never throw from a listener */ }
+    // Defer via showInterstitialAfterNavigation (500ms settle on iOS) instead
+    // of firing synchronously inside popSheet() while UIKit is still dismissing
+    // the Modal view controller.
+    try { showInterstitialAfterNavigation(p.placement, p.opts); } catch { /* never throw from a listener */ }
   });
 }
 
@@ -904,6 +897,7 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
   }
   pendingSimple = null;
   if (AppState.currentState !== 'active') return;   // never show off-foreground
+  if (simpleShowing || isInterstitialVisible()) return;
   const now = Date.now();
   if (now - lastShownAt < MIN_INTERVAL_MS) return;
   try {
@@ -932,12 +926,13 @@ export function cancelPendingFillWait(): void {
  *  every ad path at once — expired ads out, replacements requested — so a
  *  hot-start opportunity a moment later finds something to show. */
 export function adsOnForeground(): void {
-  if (adsRemoved) return;
+  if (isAdFreeNow()) return;
   retryUmpConsentIfNeeded();
   if (!initialized) return;
   appOpenOnForeground();
   if (isAdEngineActive()) { engineOnForeground(); return; }
   if (isUsControllerActive()) return;                 // own tickers + 50-min eviction
+  if (simpleShowing) return;
   if (loaded && Date.now() - loadedAt >= SIMPLE_EXPIRY_MS) { loaded = false; preload(); }
   else if (!interstitial || (!loaded && !simpleLoading)) preload();
 }

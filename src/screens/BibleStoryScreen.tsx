@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  AppState,
+  BackHandler,
   Image,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -85,7 +88,20 @@ export default function BibleStoryScreen({
   const [bgmOn, setBgmOn] = useState(true);
   const [bgmReady, setBgmReady] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
+
+  const mountedRef = useRef(true);
+  const loadReqRef = useRef(0);
+  const stepRef = useRef<StepIndex>(0);
+  stepRef.current = step;
+  const isCompletedRef = useRef(isCompleted);
+  isCompletedRef.current = isCompleted;
   const wasCompletedOnEntry = useRef(isCompleted(meta.id));
+  const adFiredRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   // Single persistent audio player for the episode's verified CC0 BGM loop.
   const player = useAudioPlayer(null, { keepAudioSessionActive: true });
@@ -93,45 +109,76 @@ export default function BibleStoryScreen({
   bgmOnRef.current = bgmOn;
   const bgmReadyRef = useRef(bgmReady);
   bgmReadyRef.current = bgmReady;
+
+  const pauseBgmSafe = useCallback(() => {
+    try { player.pause(); } catch { /* ignore */ }
+  }, [player]);
+
   useAdAudioPause(
     () => {
       const was = bgmOnRef.current && bgmReadyRef.current;
-      if (was) {
-        try { player.pause(); } catch { /* ignore */ }
-      }
+      if (was) pauseBgmSafe();
       return was;
     },
     () => {
-      if (!bgmOnRef.current || !bgmReadyRef.current) return;
+      if (!mountedRef.current || !bgmOnRef.current || !bgmReadyRef.current) return;
+      if (AppState.currentState !== 'active' || !navigation.isFocused()) return;
       void applyMixAudioMode().then(() => {
-        if (!bgmOnRef.current || !bgmReadyRef.current) return;
+        if (!mountedRef.current || !bgmOnRef.current || !bgmReadyRef.current) return;
+        if (AppState.currentState !== 'active' || !navigation.isFocused()) return;
         try { player.play(); } catch { /* ignore */ }
       });
     },
   );
 
+  // Pause BGM when app backgrounds / screen locks; resume cleanly on return.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') {
+        pauseBgmSafe();
+      } else if (mountedRef.current && bgmOnRef.current && bgmReadyRef.current && navigation.isFocused()) {
+        void applyMixAudioMode().then(() => {
+          if (!mountedRef.current || !bgmOnRef.current || !bgmReadyRef.current) return;
+          if (AppState.currentState !== 'active' || !navigation.isFocused()) return;
+          try { player.play(); } catch { /* ignore */ }
+        });
+      }
+    });
+    return () => sub.remove();
+  }, [navigation, pauseBgmSafe, player]);
+
   const loadCurrent = useCallback(async () => {
+    const reqId = ++loadReqRef.current;
     setLoading(true);
     setFailed(false);
     try {
       const ep = await loadEpisode(meta.id);
+      if (!mountedRef.current || loadReqRef.current !== reqId) return;
       setEpisode(ep);
     } catch {
+      if (!mountedRef.current || loadReqRef.current !== reqId) return;
       setFailed(true);
     } finally {
-      setLoading(false);
+      if (mountedRef.current && loadReqRef.current === reqId) {
+        setLoading(false);
+      }
     }
   }, [loadEpisode, meta.id]);
 
+  // Reset per-episode state ONLY when the episode id / entry / loader changes.
+  // `isCompleted` is intentionally read via ref so marking the episode complete
+  // on Step 4 NEVER re-triggers this effect or resets step back to 0.
   useEffect(() => {
+    setEpisode(null);
     setStep(0);
     setCoverBroken(false);
-    wasCompletedOnEntry.current = isCompleted(meta.id);
+    adFiredRef.current = false;
+    wasCompletedOnEntry.current = isCompletedRef.current(meta.id);
     void loadCurrent();
     try {
       logEvent('bible_story_open', { id: meta.id, from: from ?? 'hub' });
     } catch { /* non-fatal */ }
-  }, [meta.id, from, loadCurrent, isCompleted]);
+  }, [meta.id, from, loadCurrent]);
 
   // Load and start ambient instrumental BGM once the episode opens.
   useEffect(() => {
@@ -142,12 +189,15 @@ export default function BibleStoryScreen({
       try {
         await applyMixAudioMode();
         const resolved = await resolveStoryBgmSource(meta.bgmTrackId);
-        if (!alive) return;
+        if (!alive || !mountedRef.current) return;
+        if (Platform.OS === 'android') {
+          try { player.pause(); } catch { /* ignore */ }
+        }
         player.replace({ uri: resolved.uri });
         player.loop = true;
         player.volume = 0.42;
         setBgmReady(true);
-        if (bgmOn) {
+        if (bgmOnRef.current && AppState.currentState === 'active' && navigation.isFocused()) {
           player.play();
         }
       } catch {
@@ -156,26 +206,24 @@ export default function BibleStoryScreen({
     })();
     return () => {
       alive = false;
-      try {
-        player.pause();
-      } catch { /* ignore */ }
+      pauseBgmSafe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta.bgmTrackId]);
 
   const toggleBgm = useCallback(() => {
-    setBgmOn(prev => {
-      const next = !prev;
-      try {
-        if (next && bgmReady) {
-          player.play();
-        } else {
-          player.pause();
-        }
-      } catch { /* ignore */ }
-      return next;
-    });
-  }, [bgmReady, player]);
+    const next = !bgmOnRef.current;
+    bgmOnRef.current = next;
+    setBgmOn(next);
+    if (next && bgmReadyRef.current) {
+      void applyMixAudioMode().then(() => {
+        if (!mountedRef.current || !bgmOnRef.current || !bgmReadyRef.current) return;
+        try { player.play(); } catch { /* ignore */ }
+      });
+    } else {
+      pauseBgmSafe();
+    }
+  }, [pauseBgmSafe, player]);
 
   const goStep = useCallback((next: StepIndex) => {
     setStep(next);
@@ -188,31 +236,77 @@ export default function BibleStoryScreen({
     }
   }, [markCompleted, meta.id]);
 
-  const onClose = useCallback(() => {
-    try { player.pause(); } catch { /* ignore */ }
-    navigation.goBack();
-    if (step === 4) {
-      showInterstitialAfterNavigation('story_end');
-    }
-  }, [navigation, player, step]);
+  const fireStoryEndAdOnce = useCallback(() => {
+    if (adFiredRef.current || stepRef.current !== 4) return;
+    adFiredRef.current = true;
+    showInterstitialAfterNavigation('story_end');
+  }, []);
 
-  const openInBible = useCallback(() => {
-    try { player.pause(); } catch { /* ignore */ }
-    navigation.navigate('Tabs', {
-      screen: 'bible',
-      params: {
-        focus: {
-          bookSlug: meta.bookSlug,
-          chapter: meta.chapter,
-          verseStart: meta.verseStart,
-          verseEnd: meta.verseEnd,
-        },
-      },
+  // Android hardware back: step back through Acts 3 -> 2 -> 1 -> 0 before
+  // dismissing the screen; exit on Step 0 / Step 4 runs `beforeRemove`.
+  useEffect(() => {
+    if (Platform.OS !== 'android') return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (stepRef.current >= 1 && stepRef.current <= 3) {
+        goStep((stepRef.current - 1) as StepIndex);
+        return true;
+      }
+      return false;
     });
-    if (step === 4) {
-      showInterstitialAfterNavigation('story_end');
+    return () => sub.remove();
+  }, [goStep]);
+
+  // Any removal (header X/back, swipe-down on iOS, hardware Back on Android):
+  // always stop BGM cleanly and fire `story_end` once if leaving Step 4.
+  useEffect(() => {
+    const unsub = navigation.addListener('beforeRemove', () => {
+      pauseBgmSafe();
+      fireStoryEndAdOnce();
+    });
+    return unsub;
+  }, [fireStoryEndAdOnce, navigation, pauseBgmSafe]);
+
+  const onClose = useCallback(() => {
+    pauseBgmSafe();
+    navigation.goBack();
+  }, [navigation, pauseBgmSafe]);
+
+  // Reset the root stack across the fullScreenModal boundary (PlanDayDone rule)
+  // so iOS never presents Tabs as a sheet stacked on top of BibleStory.
+  const openInBible = useCallback(() => {
+    pauseBgmSafe();
+    fireStoryEndAdOnce();
+    navigation.reset({
+      index: 0,
+      routes: [{
+        name: 'Tabs',
+        params: {
+          screen: 'bible',
+          params: {
+            focus: {
+              bookSlug: meta.bookSlug,
+              chapter: meta.chapter,
+              verseStart: meta.verseStart,
+              verseEnd: meta.verseEnd,
+            },
+          },
+        },
+      }],
+    });
+  }, [fireStoryEndAdOnce, meta, navigation, pauseBgmSafe]);
+
+  const openAllStories = useCallback(() => {
+    pauseBgmSafe();
+    fireStoryEndAdOnce();
+    if (from === 'hub') {
+      navigation.goBack();
+    } else {
+      navigation.reset({
+        index: 1,
+        routes: [{ name: 'Tabs' }, { name: 'BibleStoriesHub' }],
+      });
     }
-  }, [meta, navigation, player, step]);
+  }, [fireStoryEndAdOnce, from, navigation, pauseBgmSafe]);
 
   const nextEpisode = useMemo(() => {
     const idx = BIBLE_STORIES_CATALOG.findIndex(e => e.id === meta.id);
@@ -235,13 +329,19 @@ export default function BibleStoryScreen({
     return (
       <View style={[styles.coverRoot, { backgroundColor: meta.accentBg }]}>
         <StatusBar style="light" />
-        <Image
-          source={coverBroken ? EP01_FALLBACK : { uri: bibleStoryCoverUrl(meta.id) }}
-          defaultSource={meta.id === 'ep01-hagar' ? EP01_FALLBACK : undefined}
-          style={StyleSheet.absoluteFillObject}
-          resizeMode="cover"
-          onError={() => setCoverBroken(true)}
-        />
+        {/* Bundled fallback underneath remote image for Episode 1 so both iOS
+            and Android render immediately with zero blank flash offline. */}
+        {meta.id === 'ep01-hagar' && (
+          <Image source={EP01_FALLBACK} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+        )}
+        {!coverBroken && (
+          <Image
+            source={{ uri: bibleStoryCoverUrl(meta.id) }}
+            style={StyleSheet.absoluteFillObject}
+            resizeMode="cover"
+            onError={() => setCoverBroken(true)}
+          />
+        )}
         <LinearGradient
           colors={['rgba(16,14,20,0.38)', 'rgba(16,14,20,0.12)', 'rgba(16,14,20,0.88)']}
           locations={[0, 0.42, 1]}
@@ -379,7 +479,13 @@ export default function BibleStoryScreen({
           <StaggerReveal delay={340} distance={12} style={styles.doneActions}>
             {nextEpisode ? (
               <TouchableOpacity
-                onPress={() => navigation.replace('BibleStory', { id: nextEpisode.id, from: 'next' })}
+                onPress={() => {
+                  pauseBgmSafe();
+                  // Advancing directly into the next episode should not pop a
+                  // mid-binge interstitial between episodes.
+                  adFiredRef.current = true;
+                  navigation.replace('BibleStory', { id: nextEpisode.id, from: from ?? 'next' });
+                }}
                 activeOpacity={0.88}
                 style={styles.primaryCta}
               >
@@ -391,10 +497,7 @@ export default function BibleStoryScreen({
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
-                onPress={() => {
-                  try { player.pause(); } catch { /* ignore */ }
-                  navigation.replace('BibleStoriesHub');
-                }}
+                onPress={openAllStories}
                 activeOpacity={0.88}
                 style={styles.primaryCta}
               >

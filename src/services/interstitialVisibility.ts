@@ -48,13 +48,28 @@ export function isInterstitialVisible(): boolean {
 // will believe no ad has ever shown.
 let lastShownAt = 0;
 
-export function noteInterstitialShown(): void {
+/** Stamps the shared ad clock and returns the previous timestamp so a refused
+ *  presentation (ERROR before OPENED, or show() throw/rejection) can roll it back. */
+export function noteInterstitialShown(): number {
+  const prev = lastShownAt;
   lastShownAt = Date.now();
+  return prev;
+}
+
+/** Roll back a tentative pre-show stamp when AdMob refuses to present. */
+export function revertInterstitialShown(prev: number): void {
+  lastShownAt = prev;
 }
 
 /** ms since the last interstitial presented; huge (never-shown) before the first. */
 export function msSinceLastInterstitial(): number {
-  return lastShownAt === 0 ? Number.MAX_SAFE_INTEGER : Date.now() - lastShownAt;
+  if (lastShownAt === 0) return Number.MAX_SAFE_INTEGER;
+  const delta = Date.now() - lastShownAt;
+  return delta < 0 ? Number.MAX_SAFE_INTEGER : delta;
+}
+
+export function __resetInterstitialClockForTest(): void {
+  lastShownAt = 0;
 }
 
 /** Subscribe to visibility flips. Returns the unsubscribe function. */

@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
   // Today's date, in the slot the reference layout gives its award badge.
   // Same treatment it had on the old verse card.
   date: {
-    fontFamily: FONTS.merriweatherBold, fontSize: 28.6, fontWeight: '700',
+    fontFamily: FONTS.merriweatherBold, fontSize: 28.6, fontWeight: '600',
     letterSpacing: 0.2, textAlign: 'center', marginBottom: 16,
   },
   // The verse is the headline of this card — bigger and bolder than before, to
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
     // shrinking the glyphs while leaving the leading fixed makes the block look
     // airy and broken, not smaller.
     fontFamily: FONTS.merriweatherBold, fontSize: 24.3, lineHeight: 34.2,
-    fontWeight: '700', textAlign: 'center',
+    fontWeight: '600', textAlign: 'center',
   },
   source: { fontFamily: FONTS.merriweather, fontSize: 16.5, lineHeight: 25, textAlign: 'center', marginTop: 14 },
   shadow: { textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
@@ -636,6 +636,6 @@ const styles = StyleSheet.create({
   progressTrackOnPhoto: { backgroundColor: 'rgba(255,255,255,0.28)' },
   progressPct: {
     marginTop: 10, fontFamily: FONTS.merriweatherBold, fontSize: 13,
-    fontWeight: '700', letterSpacing: 0.3, color: TXTSUB,
+    fontWeight: '600', letterSpacing: 0.3, color: TXTSUB,
   },
 });

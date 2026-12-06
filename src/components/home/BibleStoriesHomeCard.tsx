@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { CARD_RADIUS, FONTS, IMAGE_RADIUS, ROSE, TXT, TXTSUB } from '../../constants/theme';
@@ -30,6 +30,7 @@ export default function BibleStoriesHomeCard({
   const [broken, setBroken] = useState(false);
 
   const ep = nextUnreadEpisode();
+  useEffect(() => { setBroken(false); }, [ep.id]);
   const seriesTitle = BIBLE_STORY_SERIES_TITLE[ep.seriesId][langKey]
     ?? BIBLE_STORY_SERIES_TITLE[ep.seriesId].en;
   const title = ep.title[langKey] ?? ep.title.en;
@@ -53,13 +54,17 @@ export default function BibleStoriesHomeCard({
         accessibilityRole="button"
       >
         <View style={[styles.thumbWrap, { backgroundColor: ep.accentBg }]}>
-          <Image
-            source={broken ? EP01_FALLBACK : { uri: bibleStoryCoverUrl(ep.id) }}
-            defaultSource={ep.id === 'ep01-hagar' ? EP01_FALLBACK : undefined}
-            style={styles.thumb}
-            resizeMode="cover"
-            onError={() => setBroken(true)}
-          />
+          {ep.id === 'ep01-hagar' && (
+            <Image source={EP01_FALLBACK} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+          )}
+          {!broken && (
+            <Image
+              source={{ uri: bibleStoryCoverUrl(ep.id) }}
+              style={styles.thumb}
+              resizeMode="cover"
+              onError={() => setBroken(true)}
+            />
+          )}
         </View>
         <View style={styles.copy}>
           <Text style={styles.meta} numberOfLines={1}>

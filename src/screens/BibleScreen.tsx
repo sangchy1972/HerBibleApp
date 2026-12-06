@@ -1051,7 +1051,8 @@ export default function BibleScreen() {
   useEffect(() => {
     const jump = route.params?.jump;
     if (!jump) return;
-    focusVisitRef.current = false;
+    // Block the mount-time last-read rehydrate from clobbering this explicit jump.
+    focusVisitRef.current = true;
     setFocusRange(null);
     goToChapter(jump.bookSlug, jump.chapter);
     navigation.setParams({ jump: undefined } as never);
@@ -1062,18 +1063,21 @@ export default function BibleScreen() {
   // progress. The visit ref above blocks the rehydrate from clobbering us.
   useEffect(() => {
     const incoming = route.params?.focus;
-    if (!incoming) return;
-    // Incoming focus is in canonical (KJV-style) numbering. Translate it
-    // into whatever the active translation's chapter file actually uses
-    // (Lutherbibel/LSG diverge on Psalms with Hebrew titles, Joel, Malachi).
-    const focus = adjustFocus(translation.code, incoming);
-    focusVisitRef.current = true;
-    setBookSlug(focus.bookSlug);
-    setChapter(focus.chapter);
-    setFocusRange(focus);
-    if (route.params?.bedtime) setBedtime(true);
+    const incomingBedtime = route.params?.bedtime;
+    if (!incoming && !incomingBedtime) return;
+    if (incoming) {
+      // Incoming focus is in canonical (KJV-style) numbering. Translate it
+      // into whatever the active translation's chapter file actually uses
+      // (Lutherbibel/LSG diverge on Psalms with Hebrew titles, Joel, Malachi).
+      const focus = adjustFocus(translation.code, incoming);
+      focusVisitRef.current = true;
+      setBookSlug(focus.bookSlug);
+      setChapter(focus.chapter);
+      setFocusRange(focus);
+    }
+    if (incomingBedtime) setBedtime(true);
     navigation.setParams({ focus: undefined, bedtime: undefined } as never);
-  }, [route.params?.focus, navigation, translation.code]);
+  }, [route.params?.focus, route.params?.bedtime, navigation, translation.code]);
   // Drop the highlight when leaving the tab so a normal next visit reads
   // without dimming. Reset the visit flag too so the next entry rehydrates.
   useFocusEffect(

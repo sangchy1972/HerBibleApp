@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
@@ -585,15 +585,20 @@ export function usePopShake() {
   const scale = useSharedValue(1);
   const tx = useSharedValue(0);
 
-  const triggerPop = (peak = 1.1) => {
+  useEffect(() => () => {
+    cancelAnimation(scale);
+    cancelAnimation(tx);
+  }, [scale, tx]);
+
+  const triggerPop = React.useCallback((peak = 1.1) => {
     if (reduceMotion) return;
     scale.value = withSequence(
       withSpring(peak, { damping: 8, stiffness: 360 }),
       withSpring(1, { damping: 11, stiffness: 260 }),
     );
-  };
+  }, [reduceMotion, scale]);
 
-  const triggerShake = (amp = 9) => {
+  const triggerShake = React.useCallback((amp = 9) => {
     if (reduceMotion) return;
     tx.value = withSequence(
       withTiming(-amp, { duration: 48 }),
@@ -603,13 +608,13 @@ export function usePopShake() {
       withTiming(-amp * 0.3, { duration: 48 }),
       withTiming(0, { duration: 48 }),
     );
-  };
+  }, [reduceMotion, tx]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: tx.value }, { scale: scale.value }] as const,
   }));
 
-  return { animatedStyle, triggerPop, triggerShake };
+  return useMemo(() => ({ animatedStyle, triggerPop, triggerShake }), [animatedStyle, triggerPop, triggerShake]);
 }
 
 /**

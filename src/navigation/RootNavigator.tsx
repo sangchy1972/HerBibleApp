@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import TabNavigator from './TabNavigator';
 import StreakScreen from '../screens/StreakScreen';
@@ -49,6 +49,7 @@ import FollowHimScreen from '../screens/FollowHimScreen';
 import OnboardingFlow from '../screens/OnboardingFlow';
 import { useOnboarding } from '../state/OnboardingContext';
 import { useReminderInterstitial } from '../state/ReminderInterstitialContext';
+import { setOnboardingVisible } from '../services/adFrequency';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -56,6 +57,11 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export default function RootNavigator() {
   const { ready, done, finish } = useOnboarding();
   const reminder = useReminderInterstitial();
+
+  useEffect(() => {
+    setOnboardingVisible(ready && !done);
+    return () => { setOnboardingVisible(false); };
+  }, [ready, done]);
   // Gate on BOTH ready flags so we never flash the main tabs and then snap
   // to the interstitial — the launch LoadingOverlay covers this window.
   if (!ready || !reminder.ready) return null;

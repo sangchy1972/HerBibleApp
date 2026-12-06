@@ -3,20 +3,29 @@ jest.mock('react-native', () => ({
   AppState: { currentState: 'active' },
 }));
 jest.mock('../src/services/firebase', () => ({ logEvent: jest.fn() }));
-jest.mock('../src/services/adRevenue', () => ({ onAdPaid: jest.fn() }));
+jest.mock('../src/services/adRevenue', () => ({
+  onAdPaid: jest.fn(),
+  normalizeValue: (v: number) => (v > 10 ? v / 1e6 : v),
+}));
 
 import { AppState, Platform } from 'react-native';
+import { logEvent } from '../src/services/firebase';
+import { onAdPaid } from '../src/services/adRevenue';
 import {
   ANDROID_APP_OPEN_UNITS,
   APP_OPEN_EXPIRY_MS,
   __resetAppOpenForTest,
+  appOpenOnForeground,
   isAppOpenFresh,
   maybeShowAppOpenAd,
   selectAppOpenUnit,
   startAppOpenAd,
   stopAppOpenAd,
 } from '../src/services/appOpenAd';
-import { noteInterstitialShown } from '../src/services/interstitialVisibility';
+import {
+  isInterstitialVisible,
+  noteInterstitialShown,
+} from '../src/services/interstitialVisibility';
 
 describe('Android App Open Ad service (HB_appopen_001..004)', () => {
   beforeEach(() => {
@@ -110,5 +119,112 @@ describe('Android App Open Ad service (HB_appopen_001..004)', () => {
 
     stopAppOpenAd();
     expect(maybeShowAppOpenAd('app_open')).toBe(false);
+  });
+
+  test('appOpenOnForeground during active show never orphans CLOSED or freezes LoadingOverlay', () => {
+    const adInstances: Array<{
+      id: string;
+      listeners: Record<string, ((e?: any) => void)[]>;
+    }> = [];
+    const FakeAppOpenAd = {
+      createForAdRequest: jest.fn((id: string) => {
+        const listeners: Record<string, ((e?: any) => void)[]> = {};
+        adInstances.push({ id, listeners });
+        return {
+          addAdEventListener: (ev: string, fn: (e?: any) => void) => {
+            (listeners[ev] = listeners[ev] || []).push(fn);
+            return () => {
+              listeners[ev] = (listeners[ev] || []).filter(f => f !== fn);
+            };
+          },
+          load: jest.fn(),
+          show: jest.fn().mockResolvedValue(undefined),
+        };
+      }),
+    };
+    const AdEventType = {
+      LOADED: 'loaded',
+      OPENED: 'opened',
+      CLOSED: 'closed',
+      ERROR: 'error',
+      PAID: 'paid',
+    };
+
+    jest.advanceTimersByTime(120_000);
+    startAppOpenAd({
+      AppOpenAd: FakeAppOpenAd,
+      AdEventType,
+      TestIds: { APP_OPEN: 'test-app-open' },
+      isAdsRemoved: () => false,
+    });
+    expect(adInstances).toHaveLength(1);
+    adInstances[0].listeners.loaded.forEach(fn => fn());
+
+    // Present ad -> visibility flag becomes true immediately before show()
+    expect(maybeShowAppOpenAd('app_open')).toBe(true);
+    expect(isInterstitialVisible()).toBe(true);
+
+    // Android emits AppState -> 'active' BEFORE AdMob CLOSED fires!
+    // appOpenOnForeground MUST be a no-op while showing === true.
+    appOpenOnForeground();
+    expect(adInstances).toHaveLength(1);
+    expect(isInterstitialVisible()).toBe(true);
+
+    // PAID emits normalized tROAS event
+    (logEvent as jest.Mock).mockClear();
+    (onAdPaid as jest.Mock).mockClear();
+    adInstances[0].listeners.paid.forEach(fn =>
+      fn({ value: 25000, currency: 'USD', precision: 3 }),
+    );
+    expect(onAdPaid).toHaveBeenCalledTimes(1);
+    expect(logEvent).toHaveBeenCalledWith(
+      'ad_impression_custom',
+      expect.objectContaining({
+        format: 'app_open',
+        value: 0.025,
+        currency: 'USD',
+        precision: 3,
+      }),
+    );
+
+    // CLOSED fires on the original ad -> clears visibility flag cleanly & starts preload!
+    adInstances[0].listeners.closed.forEach(fn => fn());
+    expect(isInterstitialVisible()).toBe(false);
+    expect(adInstances).toHaveLength(2);
+  });
+
+  test('network load error backs off without stepping down tiers', () => {
+    const createdIds: string[] = [];
+    let currentListeners: Record<string, ((e?: any) => void)[]> = {};
+    const FakeAppOpenAd = {
+      createForAdRequest: jest.fn((id: string) => {
+        createdIds.push(id);
+        currentListeners = {};
+        return {
+          addAdEventListener: (ev: string, fn: (e?: any) => void) => {
+            (currentListeners[ev] = currentListeners[ev] || []).push(fn);
+            return () => {};
+          },
+          load: jest.fn(),
+          show: jest.fn().mockResolvedValue(undefined),
+        };
+      }),
+    };
+    const AdEventType = { LOADED: 'loaded', OPENED: 'opened', CLOSED: 'closed', ERROR: 'error', PAID: 'paid' };
+
+    startAppOpenAd({
+      AppOpenAd: FakeAppOpenAd,
+      AdEventType,
+      TestIds: { APP_OPEN: 'test-app-open' },
+      isAdsRemoved: () => false,
+    });
+    expect(createdIds).toHaveLength(1);
+
+    // Network error should back off 10s (NOT 1.5s) and retry same tier
+    currentListeners.error.forEach(fn => fn({ code: 'network-error' }));
+    jest.advanceTimersByTime(3000);
+    expect(createdIds).toHaveLength(1);
+    jest.advanceTimersByTime(7500);
+    expect(createdIds).toHaveLength(2);
   });
 });

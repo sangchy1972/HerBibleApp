@@ -32,7 +32,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { AppState, type AppStateStatus } from 'react-native';
 import { isInterstitialVisible } from './interstitialVisibility';
-import { isNarrationPlaying } from './narrationState';
+import { isNarrationPlaying, isNightSleepPlaying } from './narrationState';
 import { isLaunchOverlayUp } from '../state/promptSurface';
 
 export const REPLAY_AWAY_MS = 15 * 60_000;
@@ -114,7 +114,7 @@ function onAppState(next: AppStateStatus): void {
     bgAt: snap, now, adCausedBg: wasAdCaused,
     overlayEntry: msSinceOverlayTap() < OVERLAY_ENTRY_GRACE_MS,
     launchUp: isLaunchOverlayUp(),
-    listening: isNarrationPlaying(),
+    listening: isNarrationPlaying() || isNightSleepPlaying(),
   });
   if (!replay) return;
   up = true;

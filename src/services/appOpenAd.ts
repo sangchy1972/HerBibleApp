@@ -1,24 +1,30 @@
 import { AppState, Platform } from 'react-native';
 import { MIN_AD_INTERVAL_MS, type AdPlacement } from '../constants/adPacing';
 import {
+  __resetInterstitialClockForTest,
+  isInterstitialVisible,
   msSinceLastInterstitial,
   noteInterstitialShown,
+  revertInterstitialShown,
   setInterstitialVisible,
 } from './interstitialVisibility';
 import { logEvent } from './firebase';
-import { onAdPaid } from './adRevenue';
+import { normalizeValue, onAdPaid } from './adRevenue';
 
 // Dedicated Android App Open Ad controller backed by the 4 live AdMob
 // APP_OPEN units (`HB_appopen_001`..`004`). Used preferentially for
 // `cold_start` and `app_open` (hot-start) opportunities on Android, falling
 // back seamlessly to the interstitial engine when no App Open fill is ready.
 //
-// Benefits:
-//   • Policy-sanctioned format for launch & foreground-resume transitions.
-//   • Independent AdMob demand pool with 3.5-hour cache freshness (vs 50 min).
-//   • Shares the exact global 60s pacing floor (`MIN_AD_INTERVAL_MS`),
-//     `setInterstitialVisible()` (audio pause + bgCausedByAd anti-loop), and
-//     `onAdPaid()` revenue pipeline.
+// Hardening invariants (verified against adEngine.ts):
+//   • Separate `showingAd` vs `currentAd` + `if (showing) return` in
+//     `appOpenOnForeground` and `preloadNext`, so Android's `AppState -> 'active'`
+//     firing before `CLOSED` can NEVER orphan a showing ad or freeze LoadingOverlay.
+//   • `setInterstitialVisible(true, placement)` + `noteInterstitialShown()` are
+//     raised BEFORE `ad.show()`, and `OPENED` re-stamps the exact show moment.
+//   • `ad_impression_custom` emits in `PAID` with real normalized `value` +
+//     `currency` + `precision` (never $0 on show) so Google Ads tROAS stays exact.
+//   • Network errors back off exponentially without burning through all 4 tiers.
 
 export interface AppOpenUnit {
   name: string;
@@ -46,8 +52,10 @@ interface Deps {
 let deps: Deps | null = null;
 let started = false;
 let tierIdx = 0;
+let netFailures = 0;
 let currentAd: any = null;
 let currentUnit: AppOpenUnit | null = null;
+let showingAd: any = null;
 let loaded = false;
 let loadedAt = 0;
 let loading = false;
@@ -75,6 +83,11 @@ export function isAppOpenFresh(atMs: number, nowMs: number = Date.now()): boolea
   return atMs > 0 && nowMs - atMs < APP_OPEN_EXPIRY_MS;
 }
 
+function isNetworkErr(e: any): boolean {
+  const s = String(e?.code ?? e?.message ?? '').toLowerCase();
+  return s.includes('network') || s.includes('timeout') || s.includes('offline');
+}
+
 function clearRetry(): void {
   if (retryTimer != null) {
     clearTimeout(retryTimer);
@@ -84,7 +97,7 @@ function clearRetry(): void {
 
 function preloadNext(): void {
   if (!started || !deps?.AppOpenAd || deps.isAdsRemoved()) return;
-  if (loading || loaded) return;
+  if (showing || loading || loaded) return;
   clearRetry();
   const unit = selectAppOpenUnit(tierIdx, typeof __DEV__ !== 'undefined' && __DEV__, deps.TestIds?.APP_OPEN);
   try {
@@ -94,45 +107,84 @@ function preloadNext(): void {
     loading = true;
     loaded = false;
 
-    ad.addAdEventListener(deps.AdEventType.LOADED, () => {
+    const unsubs: (() => void)[] = [];
+    const sub = (ev: any, fn: (e?: any) => void) => {
+      if (!ev) return;
+      const off = ad.addAdEventListener(ev, fn);
+      if (typeof off === 'function') unsubs.push(off);
+    };
+    const cleanup = () => {
+      for (const off of unsubs) {
+        try { off(); } catch { /* ignore */ }
+      }
+      unsubs.length = 0;
+    };
+
+    sub(deps.AdEventType.LOADED, () => {
       if (currentAd !== ad) return;
       loading = false;
       loaded = true;
       loadedAt = Date.now();
       tierIdx = 0;
+      netFailures = 0;
       logEvent('ad_loaded', { path: 'app_open', unit: unit.name });
     });
 
-    ad.addAdEventListener(deps.AdEventType.CLOSED, () => {
-      if (currentAd !== ad) return;
-      showing = false;
-      loaded = false;
-      currentAd = null;
-      setInterstitialVisible(false);
+    sub(deps.AdEventType.OPENED, () => {
+      if (showingAd !== ad) return;
+      ad.__opened = true;
+      try { noteInterstitialShown(); } catch { /* ignore */ }
+    });
+
+    sub(deps.AdEventType.CLOSED, () => {
+      if (showingAd !== ad && currentAd !== ad) return;
+      if (showingAd === ad) {
+        showing = false;
+        showingAd = null;
+        setInterstitialVisible(false);
+      }
+      if (currentAd === ad) {
+        loaded = false;
+        currentAd = null;
+      }
+      cleanup();
       tierIdx = 0;
       preloadNext();
     });
 
-    ad.addAdEventListener(deps.AdEventType.ERROR, (e: any) => {
-      if (currentAd !== ad) return;
-      loading = false;
-      loaded = false;
-      currentAd = null;
-      if (showing) {
+    sub(deps.AdEventType.ERROR, (e: any) => {
+      if (showingAd === ad) {
         showing = false;
+        showingAd = null;
         setInterstitialVisible(false);
+        if (!ad.__opened && typeof ad.__prevShown === 'number') {
+          revertInterstitialShown(ad.__prevShown);
+        }
+        cleanup();
         logEvent('ad_show_failed', { path: 'app_open', unit: unit.name });
         tierIdx = 0;
         preloadNext();
         return;
       }
+      if (currentAd !== ad) return;
+      loading = false;
+      loaded = false;
+      currentAd = null;
+      cleanup();
       logEvent('ad_load_failed', {
         path: 'app_open',
         unit: unit.name,
         code: String(e?.code ?? e?.message ?? '').slice(0, 60),
       });
+      if (isNetworkErr(e)) {
+        netFailures += 1;
+        const backoffMs = Math.min(10_000 * 2 ** Math.max(0, netFailures - 1), 60_000);
+        retryTimer = setTimeout(() => { retryTimer = null; preloadNext(); }, backoffMs);
+        return;
+      }
+      netFailures = 0;
       if (tierIdx + 1 < ANDROID_APP_OPEN_UNITS.length) {
-        // Step down immediately through HB_appopen_001 -> 002 -> 003 -> 004.
+        // Step down cleanly through HB_appopen_001 -> 002 -> 003 -> 004.
         tierIdx += 1;
         retryTimer = setTimeout(() => { retryTimer = null; preloadNext(); }, 1500);
       } else {
@@ -142,18 +194,30 @@ function preloadNext(): void {
       }
     });
 
+    // PAID stays subscribed for the ad object's full lifetime so post-dismiss
+    // revenue callbacks never drop (matches adEngine.ts).
     if (deps.AdEventType?.PAID) {
       let paidSeen = false;
       try {
         ad.addAdEventListener(deps.AdEventType.PAID, (e: any) => {
           if (paidSeen) return;
           paidSeen = true;
+          const rawVal = normalizeValue(e?.value);
+          const currency = e?.currency || 'USD';
           onAdPaid({
             value: e?.value,
-            currency: e?.currency,
+            currency,
             precision: e?.precision,
             format: 'app_open',
             adUnitName: unit.name,
+          });
+          logEvent('ad_impression_custom', {
+            format: 'app_open',
+            placement: ad.__placement || 'app_open',
+            unit: unit.name,
+            value: rawVal,
+            currency,
+            precision: e?.precision ?? 0,
           });
         });
       } catch { /* older SDK build without PAID */ }
@@ -171,22 +235,31 @@ export function startAppOpenAd(d: Deps): void {
   deps = d;
   started = true;
   tierIdx = 0;
+  netFailures = 0;
   preloadNext();
 }
 
 export function stopAppOpenAd(): void {
   started = false;
   clearRetry();
+  if (showing) {
+    showing = false;
+    showingAd = null;
+    setInterstitialVisible(false);
+  }
   currentAd = null;
   currentUnit = null;
   loaded = false;
   loadedAt = 0;
   loading = false;
-  showing = false;
 }
 
 export function appOpenOnForeground(): void {
   if (!started || !deps || deps.isAdsRemoved()) return;
+  // Critical: on Android, MainActivity.onResume fires 'active' BEFORE
+  // AdEventType.CLOSED crosses the bridge. Never overwrite currentAd while
+  // an App Open Ad is still on screen.
+  if (showing) return;
   if (loaded && !isAppOpenFresh(loadedAt)) {
     loaded = false;
     currentAd = null;
@@ -204,37 +277,51 @@ export function maybeShowAppOpenAd(placement: AdPlacement): boolean {
   if (Platform.OS !== 'android') return false;
   if (placement !== 'cold_start' && placement !== 'app_open') return false;
   if (AppState.currentState !== 'active') return false;
+  if (showing || isInterstitialVisible()) return false;
   if (msSinceLastInterstitial() < MIN_AD_INTERVAL_MS) return false;
 
   if (loaded && !isAppOpenFresh(loadedAt)) {
     loaded = false;
     currentAd = null;
   }
-  if (!currentAd || !loaded || showing) {
+  if (!currentAd || !loaded) {
     if (!loading) preloadNext();
     return false;
   }
 
+  const ad = currentAd;
+  currentAd = null;
+  loaded = false;
+  ad.__placement = placement;
+  ad.__opened = false;
+  showing = true;
+  showingAd = ad;
+  // Raise visibility BEFORE show() so adAudio pauses playback and bgCausedByAd
+  // is armed before GMA launches AdActivity.
+  setInterstitialVisible(true, placement);
+  const prevShown = noteInterstitialShown();
+  ad.__prevShown = prevShown;
+
   try {
-    showing = true;
-    loaded = false;
-    const unitName = currentUnit?.name ?? 'HB_appopen_001';
-    const res = currentAd.show();
+    const res = ad.show();
     if (res && typeof res.catch === 'function') {
       res.catch(() => {
+        if (showingAd !== ad) return;
         showing = false;
-        currentAd = null;
+        showingAd = null;
         setInterstitialVisible(false);
+        if (!ad.__opened) revertInterstitialShown(prevShown);
         preloadNext();
       });
     }
-    setInterstitialVisible(true, placement);
-    noteInterstitialShown();
-    logEvent('ad_impression_custom', { format: 'app_open', placement, unit: unitName });
     return true;
   } catch {
-    showing = false;
-    currentAd = null;
+    if (showingAd === ad) {
+      showing = false;
+      showingAd = null;
+      setInterstitialVisible(false);
+      if (!ad.__opened) revertInterstitialShown(prevShown);
+    }
     preloadNext();
     return false;
   }
@@ -242,5 +329,6 @@ export function maybeShowAppOpenAd(placement: AdPlacement): boolean {
 
 export function __resetAppOpenForTest(): void {
   stopAppOpenAd();
+  __resetInterstitialClockForTest();
   deps = null;
 }

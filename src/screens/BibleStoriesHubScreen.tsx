@@ -68,9 +68,11 @@ export default function BibleStoriesHubScreen({
         accessibilityRole="button"
       >
         <View style={[styles.thumbWrap, { backgroundColor: ep.accentBg }]}>
+          {ep.id === 'ep01-hagar' && (
+            <Image source={EP01_FALLBACK} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+          )}
           <Image
             source={{ uri: bibleStoryCoverUrl(ep.id) }}
-            defaultSource={ep.id === 'ep01-hagar' ? EP01_FALLBACK : undefined}
             style={styles.thumb}
             resizeMode="cover"
           />

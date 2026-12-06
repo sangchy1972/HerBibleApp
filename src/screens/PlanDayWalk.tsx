@@ -129,19 +129,22 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
   // (Not reachable through today's navigation, since the language picker lives
   // behind the Profile tab and this screen is a full-screen modal over it — but
   // one deep link away from being real.)
-  const planLang = useRef(uiLang);
+  const planKeyRef = useRef(`${uiLang}:${slug}`);
   useEffect(() => {
-    if (planLang.current === uiLang) return;
-    planLang.current = uiLang;
+    const key = `${uiLang}:${slug}`;
+    if (planKeyRef.current === key) return;
+    planKeyRef.current = key;
     setPlan(null);
-  }, [uiLang]);
+  }, [uiLang, slug]);
 
   useEffect(() => {
-    if (plan) return;
+    if (plan && plan.slug === slug) return;
+    let alive = true;
     loadPlan(slug)
-      .then(setPlan)
-      .catch(() => setError(t('plan.dayLoadError')));
-  }, [slug, plan, loadPlan]);
+      .then((next) => { if (alive) setPlan(next); })
+      .catch(() => { if (alive) setError(t('plan.dayLoadError')); });
+    return () => { alive = false; };
+  }, [slug, plan, loadPlan, t]);
 
   const dayContent = useMemo(() => plan?.days.find(d => d.day === day), [plan, day]);
 

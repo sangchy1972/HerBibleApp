@@ -50,7 +50,13 @@
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent } from './firebase';
-import { setInterstitialVisible, noteInterstitialShown } from './interstitialVisibility';
+import {
+  setInterstitialVisible,
+  noteInterstitialShown,
+  revertInterstitialShown,
+  isInterstitialVisible,
+  msSinceLastInterstitial,
+} from './interstitialVisibility';
 import { firstOpenGateActive, gateSignalFill, gateSignalError } from './firstOpenAdGate';
 import { onAdPaid, normalizeValue } from './adRevenue';
 import { deviceRegion } from './deviceRegion';
@@ -584,9 +590,9 @@ export function engineCancelPendingShow(): void { pendingShow = null; }
 export function engineOnShowOpportunity(placement: Placement, bypassInterval = false, waitForFillMs = 0): boolean {
   if (adsOff()) return false;
   ensureDay();
-  if (showing) return false;
+  if (showing || isInterstitialVisible()) return false;
   if (AppState.currentState !== 'active') return false;
-  if (!bypassInterval && Date.now() - lastShownAt < MIN_INTERVAL_MS) return false;
+  if (!bypassInterval && (Date.now() - lastShownAt < MIN_INTERVAL_MS || msSinceLastInterstitial() < MIN_INTERVAL_MS)) return false;
   evictExpired();
   if (cache.length === 0) {
     pump();
@@ -621,6 +627,8 @@ export function engineOnShowOpportunity(placement: Placement, bypassInterval = f
     try { offError(); } catch {}
     try { slot.ad.__cleanup?.(); } catch {}
   };
+  let opened = false;
+  let prevSharedShown = 0;
   try {
     // A presentation REFUSED after show() arrives as ERROR, never as CLOSED
     // (the bridge's show() promise resolves before the SDK decides). Until
@@ -631,6 +639,7 @@ export function engineOnShowOpportunity(placement: Placement, bypassInterval = f
       try {
         showing = false;
         setInterstitialVisible(false);
+        if (!opened) revertInterstitialShown(prevSharedShown);
         logEvent('ad_show_failed', { placement, path: 'engine', unit: slot.unit.name });
         cleanup();
         for (const s of units.values()) s.abandoned = false;
@@ -639,7 +648,7 @@ export function engineOnShowOpportunity(placement: Placement, bypassInterval = f
     });
     slot.ad.__showing = true;
     offOpened = slot.ad.addAdEventListener(deps!.AdEventType.OPENED, () => {
-      try { lastShownAt = Date.now(); noteInterstitialShown(); } catch {}
+      try { opened = true; lastShownAt = Date.now(); noteInterstitialShown(); } catch {}
     });
     offClosed = slot.ad.addAdEventListener(deps!.AdEventType.CLOSED, () => {
       try {
@@ -656,18 +665,24 @@ export function engineOnShowOpportunity(placement: Placement, bypassInterval = f
     // Stamped here AND in OPENED. OPENED is the accurate moment, but if the SDK
     // ever drops it the shared clock would believe no ad had shown and every
     // trigger gated on it (adFrequency's churn rule) would fire again immediately.
-    // The OPENED stamp lands microseconds later and simply wins.
-    noteInterstitialShown();
+    // The OPENED stamp lands microseconds later and simply wins; if show fails
+    // or is refused before OPENED, roll the shared clock back cleanly.
+    prevSharedShown = noteInterstitialShown();
     const r = slot.ad.show();
     if (r && typeof r.then === 'function') {
       r.then(() => {}).catch(() => {
-        showing = false; setInterstitialVisible(false); cleanup(); pump();
+        showing = false;
+        setInterstitialVisible(false);
+        if (!opened) revertInterstitialShown(prevSharedShown);
+        cleanup();
+        pump();
       });
     }
     return true;
   } catch {
     showing = false;
     setInterstitialVisible(false);
+    if (!opened) revertInterstitialShown(prevSharedShown);
     cleanup();
     pump();
     return false;

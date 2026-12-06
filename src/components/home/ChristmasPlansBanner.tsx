@@ -28,13 +28,17 @@ export default function ChristmasPlansBanner({ onOpen }: { onOpen: () => void })
       accessibilityRole="button"
       accessibilityLabel={`${t('home.xmasBanner.title')}. ${t('home.xmasBanner.meta')}`}
     >
-      <Image
-        source={broken ? FALLBACK : { uri: BANNER_URI }}
-        defaultSource={FALLBACK}
-        style={StyleSheet.absoluteFillObject}
-        resizeMode="cover"
-        onError={() => setBroken(true)}
-      />
+      {/* Bundled local WebP underneath so both iOS and Android paint instantly
+          with zero flash even offline (Android ignores defaultSource). */}
+      <Image source={FALLBACK} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+      {!broken && (
+        <Image
+          source={{ uri: BANNER_URI }}
+          style={StyleSheet.absoluteFillObject}
+          resizeMode="cover"
+          onError={() => setBroken(true)}
+        />
+      )}
       <LinearGradient
         colors={['rgba(16,12,18,0.80)', 'rgba(16,12,18,0.46)', 'rgba(16,12,18,0.10)']}
         locations={[0, 0.56, 1]}

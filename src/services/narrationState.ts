@@ -9,10 +9,17 @@ let playing = false;
 // probed / loaded (100 ms – 1.5 s). Still a listening session — a return that
 // lands in that gap must not replay the launch screen over it.
 let advancing = false;
+// Active Night Sanctuary bedtime sleep audio (15–60 min sleep timer). Kept
+// separate from Bible narration so BedtimePsalmHost can still distinguish
+// chapter narration, while launchReplay & hot-start ads never blast a sleeping
+// user who unlocks her phone mid-timer.
+let nightSleepPlaying = false;
 export function setNarrationPlaying(v: boolean): void { playing = v; }
 export function setNarrationAdvancing(v: boolean): void { advancing = v; }
 export function isNarrationPlaying(): boolean { return playing || advancing; }
-export function __resetNarrationStateForTest(): void { playing = false; advancing = false; }
+export function setNightSleepPlaying(v: boolean): void { nightSleepPlaying = v; }
+export function isNightSleepPlaying(): boolean { return nightSleepPlaying; }
+export function __resetNarrationStateForTest(): void { playing = false; advancing = false; nightSleepPlaying = false; }
 
 // Bumped by AudioMiniContext.stopNarration (the pill's X). An autoplay advance
 // that was mid-probe when she stopped the session compares generations and

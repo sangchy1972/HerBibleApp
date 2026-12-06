@@ -96,6 +96,13 @@ const EXCLUDED = new Set([
 
 let installYmd = '';
 let lastRoute: string | null = null;
+// Live flag set by RootNavigator while OnboardingFlow is mounted on screen so
+// hot-start ads never interrupt onboarding (e.g. switching to email for magic
+// link sign-in) without altering Day-0 post-onboarding hot-start behavior.
+let onboardingVisible = false;
+export function setOnboardingVisible(active: boolean): void {
+  onboardingVisible = active;
+}
 // In-memory and per-process on purpose — NOT persisted. Persisting churnCount
 // would mean 5 switches today plus one tomorrow earns an ad on the first tap of a
 // fresh launch, which is the interruption pattern we most want to avoid. It does
@@ -449,6 +456,15 @@ async function decideHotStart(bgAtSnap: number | null, adCaused: boolean, deferr
   // hot-start ad racing it could legally stack two interstitials back to
   // back (the gate's show bypasses the interval floor; swarm 2026-08-22).
   if (isFirstOpenGateActiveSafe()) return;
+  // Never interrupt an active onboarding flow (e.g. magic-link email switch)
+  // or stack a hot-start ad right before onboarding_first.
+  if (onboardingVisible) return;
+  // Never blast a full-screen ad over an active Night Sanctuary sleep timer.
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const ns = require('./narrationState') as { isNightSleepPlaying?: () => boolean };
+    if (ns.isNightSleepPlaying?.()) return;
+  } catch { /* ignore */ }
   if (bgAtSnap != null && (await peekPendingRoute()) != null) return;
 
   // NO day gate (owner 2026-08-08): a hot start monetizes from day 0. The

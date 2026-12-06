@@ -7,6 +7,7 @@ import {
   fallbackEpisode1,
   getBibleStoryMeta,
 } from '../src/constants/bibleStoriesCatalog';
+import { BOOK_CODE_TO_SLUG } from '../src/constants/bibleBookCode';
 import { evaluateAchievements, type EvaluatorSnapshot } from '../src/services/achievementsEvaluator';
 
 const LANGS = ['en', 'zh-Hans', 'zh-Hant', 'es', 'pt', 'de', 'fr'] as const;
@@ -56,9 +57,18 @@ describe('Bible Stories Season 1 catalog & achievements', () => {
   test('chapter ribbon matches by both bookSlug and USFM bookCode', () => {
     expect(bibleStoryForChapter('genesis', 16)?.id).toBe('ep01-hagar');
     expect(bibleStoryForChapter('GEN', 16)?.id).toBe('ep01-hagar');
-    expect(bibleStoryForChapter('1-samuel', 1)?.id).toBe('ep03-hannah');
+    expect(bibleStoryForChapter('i-samuel', 1)?.id).toBe('ep03-hannah');
+    expect(bibleStoryForChapter('1SA', 1)?.id).toBe('ep03-hannah');
+    expect(bibleStoryForChapter('i-kings', 19)?.id).toBe('ep09-elijah-whisper');
+    expect(bibleStoryForChapter('1KI', 19)?.id).toBe('ep09-elijah-whisper');
     expect(bibleStoryForChapter('PSA', 23)?.id).toBe('ep11-good-shepherd');
     expect(bibleStoryForChapter('genesis', 1)).toBeUndefined();
+  });
+
+  test('every episode bookSlug matches canonical BOOK_CODE_TO_SLUG[bookCode]', () => {
+    for (const ep of BIBLE_STORIES_CATALOG) {
+      expect(ep.bookSlug).toBe(BOOK_CODE_TO_SLUG[ep.bookCode]);
+    }
   });
 
   test('bedtimeStoryForDay cycles deterministically and never returns undefined', () => {

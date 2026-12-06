@@ -29,7 +29,12 @@
 import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent } from './firebase';
-import { setInterstitialVisible, noteInterstitialShown } from './interstitialVisibility';
+import {
+  isInterstitialVisible,
+  msSinceLastInterstitial,
+  setInterstitialVisible,
+  noteInterstitialShown,
+} from './interstitialVisibility';
 import { onAdPaid, normalizeValue } from './adRevenue';
 import { MIN_AD_INTERVAL_MS, type AdPlacement } from '../constants/adPacing';
 
@@ -608,9 +613,9 @@ export function isUsControllerActive(): boolean {
 export function usOnShowOpportunity(placement: AdPlacement = 'unknown', waitForFillMs = 0): boolean {
   if (adsOff()) return false;
   ensureDay();
-  if (showing) return false;
+  if (showing || isInterstitialVisible()) return false;
   if (AppState.currentState !== 'active') return false;            // never show off-foreground
-  if (Date.now() - lastShownAt < MIN_INTERVAL_MS) return false;   // frequency cap
+  if (Date.now() - lastShownAt < MIN_INTERVAL_MS || msSinceLastInterstitial() < MIN_INTERVAL_MS) return false;   // frequency cap
   evictExpired();
   if (cache.length === 0) {
     pump();

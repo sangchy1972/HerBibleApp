@@ -60,6 +60,8 @@ export function pickStoryBgmTrack(
     return list[idx];
   }
   const s = String(storyKey);
+  const exact = list.find(t => t.id === s);
+  if (exact) return exact;
   let h = 0;
   for (let i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) | 0;
   return list[Math.abs(h) % list.length];
@@ -120,16 +122,24 @@ export async function ensureStoryBgmCached(file: string): Promise<string | null>
   if (running) return running;
 
   const work = (async () => {
+    const tmp = `${dest}.tmp`;
     try {
       await FileSystem.makeDirectoryAsync(CACHE_DIR, { intermediates: true }).catch(() => {});
-      const tmp = `${dest}.tmp`;
       const res = await FileSystem.downloadAsync(storyBgmRemoteUrl(file), tmp);
-      if (res.status >= 200 && res.status < 300) {
-        await FileSystem.moveAsync({ from: tmp, to: dest });
-        return dest;
+      const ctype = String(res.headers?.['content-type'] ?? res.headers?.['Content-Type'] ?? '').toLowerCase();
+      if (res.status >= 200 && res.status < 300 && !ctype.includes('text/html')) {
+        const info = await FileSystem.getInfoAsync(tmp);
+        if (info.exists && (info.size ?? 0) > 10_000) {
+          // iOS throws if destination exists (e.g. truncated old file).
+          await FileSystem.deleteAsync(dest, { idempotent: true }).catch(() => {});
+          await FileSystem.moveAsync({ from: tmp, to: dest });
+          return dest;
+        }
       }
       await FileSystem.deleteAsync(tmp, { idempotent: true }).catch(() => {});
-    } catch { /* best-effort cache */ }
+    } catch {
+      await FileSystem.deleteAsync(tmp, { idempotent: true }).catch(() => {});
+    }
     return null;
   })().finally(() => { inflight.delete(file); });
 

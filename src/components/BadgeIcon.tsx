@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Polygon, Defs, LinearGradient as SvgGrad, Stop } from 'react-native-svg';
 import Animated, {
-  useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, withDelay, Easing, cancelAnimation,
+  useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, withDelay, Easing, cancelAnimation, useReducedMotion,
 } from 'react-native-reanimated';
 import Feather from '@expo/vector-icons/Feather';
 import type { BadgeRarity } from '../constants/achievements';
@@ -36,8 +36,10 @@ const RARITY: Record<BadgeRarity, { grad: [string, string]; ring: string }> = {
 const SWEEP_MS = 1050;
 const REST_MS = 1950;   // SWEEP + REST ≈ 3s period, per spec
 function BadgeShine({ size, radius }: { size: number; radius: number }) {
+  const reduceMotion = useReducedMotion();
   const p = useSharedValue(0);
   useEffect(() => {
+    if (reduceMotion) return;
     const phase = Math.random() * (SWEEP_MS + REST_MS);
     p.value = withDelay(
       phase,
@@ -52,7 +54,7 @@ function BadgeShine({ size, radius }: { size: number; radius: number }) {
       ),
     );
     return () => cancelAnimation(p);
-  }, [p]);
+  }, [p, reduceMotion]);
 
   const bandW = size * 0.42;
   const anim = useAnimatedStyle(() => ({
@@ -61,6 +63,8 @@ function BadgeShine({ size, radius }: { size: number; radius: number }) {
       { rotate: '20deg' },
     ],
   }));
+
+  if (reduceMotion) return null;
 
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { borderRadius: radius, overflow: 'hidden' }]}>
@@ -112,6 +116,9 @@ export default function BadgeIcon({
   const bundled = id ? BADGE_IMAGES[id] : undefined;
   const remoteUri = id ? badgeUri(id) : null;
   const source = bundled ?? (remoteUri ? { uri: remoteUri } : undefined);
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const bgGradId = `hexBg-${uid}`;
+  const brassGradId = `hexBrass-${uid}`;
   const palette = RARITY[rarity];
   const iconName = (iconKey as keyof typeof Feather.glyphMap) in Feather.glyphMap
     ? (iconKey as keyof typeof Feather.glyphMap)
@@ -147,11 +154,11 @@ export default function BadgeIcon({
         <View style={[styles.placeholder, { width: size, height: size }]}>
           <Svg width={size} height={size} viewBox="0 0 100 100" style={StyleSheet.absoluteFillObject}>
             <Defs>
-              <SvgGrad id={`hexBg-${rarity}-${locked ? 'l' : 'u'}`} x1="0" y1="0" x2="0.4" y2="1">
+              <SvgGrad id={bgGradId} x1="0" y1="0" x2="0.4" y2="1">
                 <Stop offset="0%" stopColor={locked ? '#DDD9D5' : palette.grad[0]} />
                 <Stop offset="100%" stopColor={locked ? '#A7A09C' : palette.grad[1]} />
               </SvgGrad>
-              <SvgGrad id={`hexBrass-${locked ? 'l' : 'u'}`} x1="0" y1="0" x2="1" y2="1">
+              <SvgGrad id={brassGradId} x1="0" y1="0" x2="1" y2="1">
                 <Stop offset="0%" stopColor={locked ? '#C8C3BE' : '#DFC278'} />
                 <Stop offset="50%" stopColor={locked ? '#9A9490' : '#A98944'} />
                 <Stop offset="100%" stopColor={locked ? '#B8B3AE' : '#D4B56A'} />
@@ -159,8 +166,8 @@ export default function BadgeIcon({
             </Defs>
             <Polygon
               points="50,3 93,27 93,73 50,97 7,73 7,27"
-              fill={`url(#hexBg-${rarity}-${locked ? 'l' : 'u'})`}
-              stroke={`url(#hexBrass-${locked ? 'l' : 'u'})`}
+              fill={`url(#${bgGradId})`}
+              stroke={`url(#${brassGradId})`}
               strokeWidth="4.5"
               strokeLinejoin="round"
             />

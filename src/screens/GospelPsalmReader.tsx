@@ -192,7 +192,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
     Image.prefetch(gpGospelHeroUrl(d.gospel)).catch(() => {});
     Image.prefetch(gpPsalmHeroUrl(d.morningPsalm)).catch(() => {});
     Image.prefetch(gpPsalmHeroUrl(d.eveningPsalm)).catch(() => {});
-  }, [translation.code, translation.source]);
+  }, [translation.id, translation.source]);
   useEffect(() => {
     // Warm BOTH slots' current day + their tomorrows — the two slots may sit
     // on different plan days now. fetchChapter dedupes, so overlap costs nil.

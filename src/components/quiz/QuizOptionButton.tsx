@@ -154,7 +154,7 @@ const STATE_BOX: Record<OptionState, object> = {
 
 const STATE_TEXT: Record<OptionState, object> = {
   idle: {},
-  correct: { color: '#FFFFFF', fontFamily: FONTS.merriweatherBold, fontWeight: '700' },
-  wrong: { color: '#FFFFFF', fontFamily: FONTS.merriweatherBold, fontWeight: '700' },
+  correct: { color: '#FFFFFF', fontFamily: FONTS.merriweatherBold, fontWeight: '600' },
+  wrong: { color: '#FFFFFF', fontFamily: FONTS.merriweatherBold, fontWeight: '600' },
   tried: { color: TXTSUB },
 };

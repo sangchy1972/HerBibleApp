@@ -45,7 +45,7 @@ export function BibleStoriesProvider({ children }: { children: React.ReactNode }
 
   const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
 
-  const isCompleted = useCallback((id: string) => completedSet.has(id), [completedSet]);
+  const isCompleted = useCallback((id: string) => completedRef.current.includes(id), []);
 
   const markCompleted = useCallback((id: string) => {
     if (completedRef.current.includes(id)) return;

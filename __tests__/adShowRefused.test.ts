@@ -15,7 +15,11 @@ jest.mock('react-native', () => ({
 
 import { startAdEngine, engineOnShowOpportunity, stopAdEngine } from '../src/services/adEngine';
 import { startUsController, stopUsController, usOnShowOpportunity } from '../src/services/usInterstitial';
-import { isInterstitialVisible, setInterstitialVisible } from '../src/services/interstitialVisibility';
+import {
+  isInterstitialVisible,
+  setInterstitialVisible,
+  __resetInterstitialClockForTest,
+} from '../src/services/interstitialVisibility';
 
 type Listener = (e?: unknown) => void;
 class FakeAd {
@@ -41,8 +45,8 @@ const shownAds = () => FakeAd.all.filter(a => a.shown > 0);
 /** The one ad shown so far — call it right after the first show. */
 const theShown = () => { const s = shownAds(); if (s.length !== 1) throw new Error(`expected one shown ad, got ${s.length}`); return s[0]; };
 
-beforeEach(() => { jest.useFakeTimers(); jest.setSystemTime(new Date('2026-09-28T09:00:00Z')); FakeAd.all = []; setInterstitialVisible(false); });
-afterEach(() => { stopAdEngine(); stopUsController(); setInterstitialVisible(false); jest.useRealTimers(); });
+beforeEach(() => { jest.useFakeTimers(); jest.setSystemTime(new Date('2026-09-28T09:00:00Z')); FakeAd.all = []; setInterstitialVisible(false); __resetInterstitialClockForTest(); });
+afterEach(() => { stopAdEngine(); stopUsController(); setInterstitialVisible(false); __resetInterstitialClockForTest(); jest.useRealTimers(); });
 
 describe('Android engine — a present refused after show()', () => {
   async function boot() {

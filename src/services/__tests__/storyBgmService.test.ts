@@ -41,6 +41,12 @@ describe('storyBgmService', () => {
     expect(pickStoryBgmTrack('ep01-hagar').id).toBe(pickStoryBgmTrack('ep01-hagar').id);
   });
 
+  it('resolves every exact track ID 1:1 without hashing collisions', () => {
+    for (const track of DEFAULT_STORY_BGM_TRACKS) {
+      expect(pickStoryBgmTrack(track.id).id).toBe(track.id);
+    }
+  });
+
   it('returns cached local file URI when present on disk', async () => {
     (FileSystem.getInfoAsync as jest.Mock).mockResolvedValueOnce({ exists: true, size: 650000 });
     const res = await resolveStoryBgmSource(1);

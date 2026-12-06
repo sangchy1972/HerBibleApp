@@ -2,7 +2,7 @@
 # Checks all 72 achievement badges against the live R2 CDN and reports any
 # that are missing (HTTP != 200). Run after uploading. No deps beyond curl.
 set -uo pipefail
-BASE="https://covers.everlandapps.com/v1/badges"
+BASE="https://covers.everlandapps.com/v2/badges"
 FILES=(
   highlight-count10.png
   highlight-count100.png
@@ -76,6 +76,8 @@ FILES=(
   scripture-streak3.png
   scripture-streak30.png
   scripture-streak7.png
+  story-first.png
+  story-season1.png
 )
 missing=0; ok=0
 for f in "${FILES[@]}"; do
@@ -83,4 +85,4 @@ for f in "${FILES[@]}"; do
   if [ "$code" = "200" ]; then ok=$((ok+1)); else echo "MISSING ($code): $f"; missing=$((missing+1)); fi
 done
 echo "----"
-echo "present: $ok / 72   missing: $missing"
+echo "present: $ok / ${#FILES[@]}   missing: $missing"

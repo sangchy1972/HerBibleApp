@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, Image, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
+import Feather from '@expo/vector-icons/Feather';
 import AnimatedIllustration from './shared/AnimatedIllustration';
 import Animated, {
   Easing, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming,
   interpolate, cancelAnimation, useReducedMotion,
 } from 'react-native-reanimated';
-import { ROSE, GOLD, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
+import { ROSE, GOLD, LAV, TXT, TXTSUB, FONTS, CARD_RADIUS, BTN_RADIUS, GREEN_DONE } from '../constants/theme';
+
+const CLAY_KEY = require('../../assets/clay/game-key.webp');
 import {
   isStreakMilestone,
   StaggerReveal,
@@ -115,10 +118,12 @@ interface Props {
   /** Full-screen quiz / puzzle collection, from the quiz card at the bottom. */
   onOpenQuiz: () => void;
   onOpenPuzzleCollection: () => void;
+  /** Optional Next handoff straight into the 4-stage Daily Grace Walk (Stage 1 pre-lit). */
+  onOpenGraceWalk?: () => void;
 }
 
 export default function WeeklyProgressView({
-  morning, prayedYmd, onOpenReminder, onBack, onOpenGospelPsalm, onOpenPlan, onOpenQuiz, onOpenPuzzleCollection,
+  morning, prayedYmd, onOpenReminder, onBack, onOpenGospelPsalm, onOpenPlan, onOpenQuiz, onOpenPuzzleCollection, onOpenGraceWalk,
 }: Props) {
   const t = useT();
   const { lang } = useUILanguage();
@@ -273,7 +278,43 @@ export default function WeeklyProgressView({
         )}
       </StaggerReveal>
 
-      <StaggerReveal delay={280} distance={16}>
+      <StaggerReveal delay={220} distance={16}>
+        {onOpenGraceWalk && (
+          <View style={styles.graceWalkCard}>
+            <View style={styles.graceWalkTop}>
+              <View style={[styles.graceWalkBadge, { backgroundColor: morning ? '#FCEBF0' : '#EFEAF8' }]}>
+                <Text style={[styles.graceWalkBadgeText, { color: accent }]}>
+                  {t('weekly.graceWalk.badge', { n: 1 })}
+                </Text>
+              </View>
+              <View style={styles.graceDotsRow}>
+                <View style={styles.graceDotDone}>
+                  <Feather name="check" size={11} color="#FFFFFF" />
+                </View>
+                <View style={[styles.graceDotNext, { backgroundColor: accent }]} />
+                <View style={styles.graceDotIdle} />
+                <View style={styles.graceDotIdle} />
+              </View>
+            </View>
+            <View style={styles.graceWalkBody}>
+              <View style={styles.graceWalkCopy}>
+                <Text style={styles.graceWalkTitle}>{t('weekly.graceWalk.title')}</Text>
+                <Text style={styles.graceWalkSub}>{t('weekly.graceWalk.sub')}</Text>
+              </View>
+              <Image source={CLAY_KEY} style={styles.graceWalkKey} resizeMode="contain" fadeDuration={0} />
+            </View>
+            <TouchableOpacity
+              onPress={onOpenGraceWalk}
+              activeOpacity={0.85}
+              style={[styles.graceWalkCta, { backgroundColor: accent }]}
+              accessibilityRole="button"
+            >
+              <Text style={styles.graceWalkCtaText}>{t('weekly.graceWalk.cta')}</Text>
+              <Feather name="arrow-right" size={17} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+        )}
+
         <View style={styles.nextWrap}>
           <GospelPsalmCards onOpen={onOpenGospelPsalm} />
         </View>
@@ -593,6 +634,93 @@ const styles = StyleSheet.create({
   backText: { fontSize: 18, fontWeight: '700' },                                  // color set inline (morning → ROSE / evening → LAV)
   // The two next-step sections share the weekly card's 16-pt gutter; the 20
   // above each matches the gap the quiz card keeps below (its own paddingTop).
+  graceWalkCard: {
+    marginHorizontal: 16,
+    marginTop: 18,
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS,
+    padding: 18,
+  },
+  graceWalkTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 10,
+  },
+  graceWalkBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  graceWalkBadgeText: {
+    fontSize: 12,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  graceDotsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  graceDotDone: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: GREEN_DONE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  graceDotNext: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  graceDotIdle: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#E5DBD8',
+  },
+  graceWalkBody: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 14,
+  },
+  graceWalkCopy: { flex: 1 },
+  graceWalkTitle: {
+    fontSize: 18,
+    fontFamily: FONTS.loraBold,
+    fontWeight: '600',
+    color: TXT,
+  },
+  graceWalkSub: {
+    fontSize: 14,
+    fontFamily: FONTS.lato,
+    color: TXTSUB,
+    lineHeight: 20,
+    marginTop: 4,
+  },
+  graceWalkKey: {
+    width: 52,
+    height: 52,
+  },
+  graceWalkCta: {
+    height: 48,
+    borderRadius: BTN_RADIUS,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  graceWalkCtaText: {
+    fontSize: 16,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
   nextWrap: { marginHorizontal: 16, marginTop: 20 },
   quizWrap: { marginHorizontal: -1 },
   laterBtn: { marginTop: 14, alignItems: 'center', paddingVertical: 6 },

@@ -1,14 +1,14 @@
-// The nine clay mood faces, keyed by mood id — shared by the check-in grid
-// and the Activity timeline so a mood row shows the face she tapped.
+// The nine luminous silk-porcelain mochi mood faces, keyed by mood id — shared
+// by the check-in grid, Home TodayMoodCard, DayDetailSheet, and Activity
+// timeline so a mood row shows the face she tapped.
 //
-// Cut by scripts/build_mood_art.py from the owner's white-background renders
-// (2026-09-24, after the first cut clipped the art): every file is the same
-// 512² square, NOTHING is cropped (the canvas fits the widest-reaching
-// decorations of all nine — halo, hearts, clouds, sparkles), and the FACE is
-// the same diameter in every file, centred. So the face is a fixed fraction
-// of the file's side: draw a file at face / MOOD_ART_FACE_FRACTION and the
-// face comes out `face` wide, decorations spilling around it.
-export const MOOD_ART_FACE_FRACTION = 620 / 905;   // the pipeline's face diameter / canvas side
+// Every file is a 512² transparent WebP (≤ 33 KB each) with NOTHING cropped
+// (halo, hearts, sprout, lightning, praying hands, olive sprig, teardrop all
+// fit cleanly inside the canvas) and the mochi body normalised to the exact
+// same width and centre across all nine. Draw a file at
+// `face / MOOD_ART_FACE_FRACTION` and the face body lands `face` wide while
+// decorations float naturally around it.
+export const MOOD_ART_FACE_FRACTION = 356 / 460;   // normalised mochi body width / canvas side
 export const MOOD_ART: Record<string, number> = {
   angry: require('../../assets/mood/angry.webp'),
   weak: require('../../assets/mood/weak.webp'),

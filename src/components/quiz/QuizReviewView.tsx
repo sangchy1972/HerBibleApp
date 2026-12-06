@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withRepeat, withDelay,
   Easing, useReducedMotion,
 } from 'react-native-reanimated';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { ROSE, TXT, TXTSUB, BTN_RADIUS, FONTS, ROSE_WASH } from '../../constants/theme';
+import { ROSE, TXT, TXTSUB, BTN_RADIUS, FONTS, ROSE_WASH, VERDICT_GREEN } from '../../constants/theme';
 import { useT } from '../../i18n/useT';
-import QuizSegmentRing from './QuizSegmentRing';
+import ScoreArcKey from '../shared/ScoreArcKey';
 import PuzzleBoard from './PuzzleBoard';
 import MysteryRewardBar from './MysteryRewardBar';
 import MysteryGiftBurst from './MysteryGiftBurst';
+
+const CLAY_KEY = require('../../../assets/clay/game-key.webp');
 import { rewardPreview, MYSTERY_EVERY } from '../../state/quizProgress';
 import { drawEarnedAt } from '../../state/cardDraw';
 import { DAILY_SET_LIMIT } from '../../state/quizHistory';
@@ -249,20 +251,21 @@ export default function QuizReviewView({
     () => (earnsCard && !reduceMotion ? 'fill' : 'done'),
   );
 
+  const scorePct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
   if (!done) {
-    // Same staggered arrival as the reward shape, and the same mystery bar at
-    // the bottom. A missed set still moved her toward the card — the old screen
-    // said "3 left to get right" and then nothing, so a retry read as pure loss
-    // when it is actually a pause. The ring replaces the refresh icon AND the
-    // score line: it says both, in the place the eye already goes.
     return (
       <View style={styles.root}>
         <ScrollView contentContainerStyle={styles.retryContent} showsVerticalScrollIndicator={false}>
-          <Rise at={T_HEADLINE} settled={settled}>
-            {/* The glyphs read as "two slash five" and the per-question state is
-                colour-only, so the ring speaks the sentence the old score line
-                used to say. That is also what keeps quiz.review.score alive. */}
-            <QuizSegmentRing segments={segments} label={t('quiz.review.score', { n: correct, total })} />
+          <Rise at={T_HEADLINE} settled={settled} style={{ width: '100%' }}>
+            <ScoreArcKey
+              compact
+              score={scorePct}
+              threshold={100}
+              thresholdLabel="100%"
+              scoreCaption={t('memory.score.label')}
+              badgeLabel={t('quiz.review.score', { n: correct, total })}
+            />
           </Rise>
           <Rise at={T_LABEL} settled={settled}>
             <Text style={styles.retryHeadline} numberOfLines={2} maxFontSizeMultiplier={1.3}>
@@ -320,7 +323,13 @@ export default function QuizReviewView({
           </Text>
         </Rise>
 
-        <Rise at={T_LABEL} settled={settled}>
+        <Rise at={T_LABEL} settled={settled} style={styles.doneMetaWrap}>
+          <View style={styles.keyScorePill}>
+            <Image source={CLAY_KEY} style={styles.keyScoreIcon} resizeMode="contain" fadeDuration={0} />
+            <Text style={styles.keyScoreText} numberOfLines={1} maxFontSizeMultiplier={1.25}>
+              {t('quiz.review.keyReady', { n: 100 })}
+            </Text>
+          </View>
           <Text style={styles.rewardLabel} maxFontSizeMultiplier={1.3}>
             {view.outOfArt ? t('quiz.reward.allArt') : t('quiz.reward.tile')}
           </Text>
@@ -455,9 +464,27 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.loraBold, fontWeight: '600', fontSize: 24,
     color: TXT, textAlign: 'center', letterSpacing: 0.3,
   },
+  doneMetaWrap: { alignItems: 'center' },
+  keyScorePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#E6F1E6',
+    borderRadius: 999,
+    paddingHorizontal: 13,
+    paddingVertical: 5,
+    marginTop: 8,
+  },
+  keyScoreIcon: { width: 22, height: 22 },
+  keyScoreText: {
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    fontSize: 13,
+    color: VERDICT_GREEN,
+  },
   rewardLabel: {
     fontFamily: FONTS.latoBold, fontSize: 14.9, color: TXTSUB,    // 13.5 → 14.9 (+10 % per user)
-    letterSpacing: 0.5, textAlign: 'center', marginTop: 12, marginBottom: 14,
+    letterSpacing: 0.5, textAlign: 'center', marginTop: 10, marginBottom: 14,
     textTransform: 'uppercase',
   },
   mystery: { marginTop: 24, width: '100%', paddingHorizontal: 9 },

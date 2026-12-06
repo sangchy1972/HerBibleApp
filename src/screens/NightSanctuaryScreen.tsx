@@ -1,11 +1,20 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AnimatedIllustration from '../components/shared/AnimatedIllustration';
 import { LinearGradient } from 'expo-linear-gradient';
 import Feather from '@expo/vector-icons/Feather';
-import { useAudioPlayer } from 'expo-audio';
+import { useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
 import {
-  BUNDLED_PIANO_AUDIO,
   NIGHT_AMBIENT_TRACKS,
   SLEEP_TIMER_OPTIONS,
   reflectionPairForDay,
@@ -14,12 +23,27 @@ import {
   type NightMoodChoice,
   type SleepTimerMinutes,
 } from '../constants/nightSanctuary';
-import { LAV, ROSE, GOLD, FONTS, CARD_RADIUS, BTN_RADIUS } from '../constants/theme';
+import { LAV, ROSE, GOLD, FONTS, CARD_RADIUS, BTN_RADIUS, IMAGE_RADIUS } from '../constants/theme';
+import { bedtimeStoryForDay, bibleStoryCoverUrl } from '../constants/bibleStoriesCatalog';
+import { useUILanguage } from '../state/UILanguageContext';
+import type { LanguageCode } from '../state/TranslationsContext';
 import { usePremium } from '../state/PremiumContext';
 import { useDisplayScale } from '../state/DisplayScaleContext';
 import { useTranslation } from '../state/TranslationsContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
+import { useAudioMini } from '../state/AudioMiniContext';
+import { useGospelsPsalms } from '../state/GospelsPsalmsContext';
+import { dayNumber } from '../state/backgroundPick';
+import { todayYmd } from '../hooks/useCurrentDayYmd';
+import { tonightsPsalm } from '../services/bedtimePsalm';
+import { setNightSleepPlaying } from '../services/narrationState';
 import { useAdAudioPause } from '../services/adAudio';
+import { applyMixAudioMode } from '../services/audioSession';
+import {
+  cachedNightAudioUri,
+  prefetchNightTracks,
+  resolveNightTrackSource,
+} from '../services/nightAudioCache';
 import { localizeReference } from '../services/parseReference';
 import { logEvent } from '../services/firebase';
 import { useT } from '../i18n/useT';
@@ -28,11 +52,17 @@ import type { RootStackScreenProps } from '../navigation/types';
 // Night Sanctuary (PRD-3):
 //   1. Optional 10-second binary evening check-in (Grateful vs Heavy Heart)
 //      with a tailored calming Scripture promise.
-//   2. Calming Ambient Audio mixer (Peaceful Piano free + 4 Mixkit nature loops
-//      for Premium, graceful offline fallback to bundled piano).
-//   3. Sleep Timer (15 / 30 / 45 / 60 min) with smooth 15-second linear volume
-//      fade-out and `useAdAudioPause` compliance.
-//   4. One-tap shortcut into Tonight's Bedtime Psalm reader.
+//   2. Calming Ambient Audio player (Peaceful Piano free — backed by a real 45s
+//      bundled piano loop + cached devotional evening piano — plus 4 verified
+//      disk-cached Mixkit nature loops for Premium).
+//   3. Single persistent `useAudioPlayer(null, { keepAudioSessionActive: true })`
+//      instance + `player.replace()` + `applyMixAudioMode()` so switching tracks
+//      never triggers iOS's 100 ms `pause() -> AVAudioSession.setActive(false)`
+//      race and always plays through the hardware mute switch.
+//   4. Wall-clock Sleep Timer (15 / 30 / 45 / 60 min) with smooth 15-second
+//      linear fade-out driven by both foreground timer & native status ticks
+//      (so locked Android screens still fade & stop accurately).
+//   5. One-tap shortcut into Tonight's Bedtime Psalm reader.
 
 function dayOfYearNow(): number {
   const now = new Date();
@@ -47,89 +77,283 @@ function formatMMSS(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
 }
 
+/**
+ * Render-null leaf that owns the high-frequency `useAudioPlayerStatus`
+ * subscription so `NightSanctuaryScreen` never re-renders on every ~500 ms
+ * native audio tick, while still driving wall-clock sleep-timer fade/stop on
+ * locked Android phones and belt-and-suspenders loop recovery on iOS.
+ */
+function NightAudioStatusBridge({
+  player,
+  onTick,
+  onFinished,
+}: {
+  player: AudioPlayer;
+  onTick: () => void;
+  onFinished: () => void;
+}) {
+  const status = useAudioPlayerStatus(player);
+  const onTickRef = useRef(onTick);
+  onTickRef.current = onTick;
+  const onFinishedRef = useRef(onFinished);
+  onFinishedRef.current = onFinished;
+
+  useEffect(() => {
+    if (!status) return;
+    if (status.playing) onTickRef.current();
+    if (status.didJustFinish) onFinishedRef.current();
+  }, [status]);
+
+  return null;
+}
+
 export default function NightSanctuaryScreen({ navigation, route }: RootStackScreenProps<'NightSanctuary'>) {
   const insets = useSafeAreaInsets();
   const t = useT();
+  const { lang: uiLang } = useUILanguage();
+  const bedtimeStory = useMemo(() => bedtimeStoryForDay(dayOfYearNow()), []);
   const { hasPremium } = usePremium();
   const { fs } = useDisplayScale();
   const { current: translation } = useTranslation();
   const prayerBg = usePrayerBackgrounds();
+  const { stopNarration } = useAudioMini();
+  const gp = useGospelsPsalms();
 
   const [mood, setMood] = useState<NightMoodChoice | null>(null);
   const [activeTrack, setActiveTrack] = useState<NightAmbientTrack>(NIGHT_AMBIENT_TRACKS[0]);
   const [playing, setPlaying] = useState(false);
+  const [loadingTrackId, setLoadingTrackId] = useState<NightAmbientTrack['id'] | null>(null);
+  const [audioError, setAudioError] = useState(false);
   const [timerMin, setTimerMin] = useState<SleepTimerMinutes>(15);
   const [remainingSec, setRemainingSec] = useState<number>(15 * 60);
 
-  useEffect(() => {
-    logEvent('night_sanctuary_open', { from: route.params?.from ?? 'home' });
-  }, [route.params?.from]);
+  // One persistent player for the screen's entire lifetime (matches BibleScreen).
+  // `keepAudioSessionActive: true` prevents iOS from tearing down AVAudioSession
+  // during track swaps or pause/resume transitions.
+  const player = useAudioPlayer(null, { keepAudioSessionActive: true });
 
   const eveningBgAudio = useMemo(() => prayerBg.audioFor('evening'), [prayerBg]);
-  const audioSource = useMemo(() => {
-    if (!activeTrack.remoteUrl) return eveningBgAudio ?? BUNDLED_PIANO_AUDIO;
-    return { uri: activeTrack.remoteUrl };
-  }, [activeTrack, eveningBgAudio]);
+  const eveningBgAudioRef = useRef(eveningBgAudio);
+  eveningBgAudioRef.current = eveningBgAudio;
 
-  const player = useAudioPlayer(audioSource);
-  const playingRef = useRef(playing);
-  playingRef.current = playing;
+  const mountedRef = useRef(true);
+  const reqIdRef = useRef(0);
+  const playingRef = useRef(false);
+  const loadedTrackIdRef = useRef<string | null>(null);
+  const loadedSourceKeyRef = useRef<string | null>(null);
+  const deadlineMsRef = useRef<number | null>(null);
+  const timerMinRef = useRef<SleepTimerMinutes>(timerMin);
+  timerMinRef.current = timerMin;
+  const remainingSecRef = useRef<number>(remainingSec);
+  remainingSecRef.current = remainingSec;
 
   useEffect(() => {
-    try { player.loop = true; } catch {}
+    logEvent('night_sanctuary_open', { from: route.params?.from ?? 'home' });
+    // Stop any running Bible chapter narration so it never speaks over sleep audio.
+    stopNarration();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.params?.from]);
+
+  // Pre-warm the 4 nature loops into verified local cache when Premium is active
+  // so subsequent taps start in 0 ms even offline.
+  useEffect(() => {
+    if (hasPremium) prefetchNightTracks(NIGHT_AMBIENT_TRACKS);
+  }, [hasPremium]);
+
+  // Report sleep-audio playback to the ad/launch-replay gate so hot-start ads
+  // and launch replays never ambush a user who unlocked their screen while
+  // Night Sanctuary sleep audio is playing.
+  useEffect(() => {
+    setNightSleepPlaying(playing);
+    return () => { setNightSleepPlaying(false); };
+  }, [playing]);
+
+  // Hard stop & cancel in-flight loads on unmount.
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      reqIdRef.current += 1;
+      playingRef.current = false;
+      setNightSleepPlaying(false);
+      deadlineMsRef.current = null;
+      try { player.pause(); } catch {}
+    };
   }, [player]);
 
-  // Respect global ad audio pause contract (dev-guide §5).
-  useAdAudioPause(
-    () => {
-      const was = playingRef.current;
-      if (was) { try { player.pause(); } catch {} }
-      return was;
-    },
-    () => {
-      if (playingRef.current) { try { player.play(); } catch {} }
-    },
-  );
-
-  // Sync play/pause & clean up on unmount.
-  useEffect(() => {
-    try {
-      if (playing) {
-        player.volume = sleepFadeVolume(remainingSec);
-        player.play();
-      } else {
-        player.pause();
-      }
-    } catch { /* degrade cleanly */ }
-  }, [playing, player, activeTrack]);
-
-  useEffect(() => () => {
+  const pausePlayback = useCallback(() => {
+    reqIdRef.current += 1;
+    setLoadingTrackId(null);
+    if (deadlineMsRef.current != null) {
+      const left = Math.max(1, Math.ceil((deadlineMsRef.current - Date.now()) / 1000));
+      setRemainingSec(left);
+      remainingSecRef.current = left;
+      deadlineMsRef.current = null;
+    }
+    playingRef.current = false;
+    setPlaying(false);
     try { player.pause(); } catch {}
   }, [player]);
 
-  // Sleep timer countdown with 15-second linear fade-out.
+  const stopForSleepTimer = useCallback(() => {
+    reqIdRef.current += 1;
+    deadlineMsRef.current = null;
+    playingRef.current = false;
+    setPlaying(false);
+    setLoadingTrackId(null);
+    const full = timerMinRef.current * 60;
+    setRemainingSec(full);
+    remainingSecRef.current = full;
+    try {
+      player.pause();
+      player.volume = 1;
+    } catch {}
+  }, [player]);
+
+  const startTrack = useCallback(
+    async (track: NightAmbientTrack, resetTimer: boolean) => {
+      const reqId = ++reqIdRef.current;
+      setActiveTrack(track);
+      setAudioError(false);
+
+      const initialSecs = resetTimer
+        ? timerMinRef.current * 60
+        : Math.max(1, remainingSecRef.current);
+      if (resetTimer) {
+        setRemainingSec(initialSecs);
+        remainingSecRef.current = initialSecs;
+      }
+
+      const needsDownload = Boolean(track.remoteUrl && !cachedNightAudioUri(track.cacheFilename));
+      if (needsDownload) {
+        setLoadingTrackId(track.id);
+      }
+
+      const res = await resolveNightTrackSource(track, eveningBgAudioRef.current);
+      if (!mountedRef.current || reqIdRef.current !== reqId) return;
+      setLoadingTrackId(null);
+
+      if (!res.ok) {
+        playingRef.current = false;
+        deadlineMsRef.current = null;
+        setPlaying(false);
+        setAudioError(true);
+        try { player.pause(); } catch {}
+        logEvent('night_sanctuary_audio_error', { track: track.id, reason: res.reason });
+        return;
+      }
+
+      const sourceKey =
+        typeof res.source === 'number'
+          ? `asset:${res.source}`
+          : String(res.source?.uri ?? '');
+
+      stopNarration();
+      await applyMixAudioMode();
+      if (!mountedRef.current || reqIdRef.current !== reqId) return;
+
+      try {
+        const needsSwap =
+          loadedTrackIdRef.current !== track.id || loadedSourceKeyRef.current !== sourceKey;
+        if (needsSwap) {
+          // On Android, pause before swap so an ended ExoPlayer clears playWhenReady.
+          // On iOS, NEVER pause before replace — replace() swaps natively without
+          // triggering AVAudioSession deactivation.
+          if (Platform.OS === 'android') {
+            try { player.pause(); } catch {}
+          }
+          player.replace(res.source);
+          loadedTrackIdRef.current = track.id;
+          loadedSourceKeyRef.current = sourceKey;
+        }
+        deadlineMsRef.current = Date.now() + initialSecs * 1000;
+        player.muted = false;
+        player.loop = true;
+        player.volume = sleepFadeVolume(initialSecs);
+        // Explicit play() after replace() activates the audio session AND
+        // registers iOS's AVPlayerItemDidPlayToEndTime observer on the NEW item.
+        player.play();
+        playingRef.current = true;
+        setPlaying(true);
+        logEvent('night_sanctuary_play', {
+          track: track.id,
+          timer_min: timerMinRef.current,
+          cached: res.fromCache ? 1 : 0,
+        });
+      } catch {
+        playingRef.current = false;
+        deadlineMsRef.current = null;
+        setPlaying(false);
+        setAudioError(true);
+      }
+    },
+    [player, stopNarration],
+  );
+
+  // Respect global ad audio pause contract (dev-guide §5) and restore MIX mode
+  // after an interstitial (AdMob SDK leaves iOS AVAudioSession in .ambient).
+  useAdAudioPause(
+    () => {
+      const was = playingRef.current;
+      if (was) {
+        try { player.pause(); } catch {}
+      }
+      return was;
+    },
+    () => {
+      if (!playingRef.current) return;
+      void applyMixAudioMode().then(() => {
+        if (!mountedRef.current || !playingRef.current) return;
+        try { player.play(); } catch {}
+      });
+    },
+  );
+
+  const syncSleepDeadline = useCallback(() => {
+    if (!playingRef.current || deadlineMsRef.current == null) return;
+    const leftSec = Math.ceil((deadlineMsRef.current - Date.now()) / 1000);
+    if (leftSec <= 0) {
+      stopForSleepTimer();
+      return;
+    }
+    try { player.volume = sleepFadeVolume(leftSec); } catch {}
+    if (leftSec !== remainingSecRef.current) {
+      remainingSecRef.current = leftSec;
+      setRemainingSec(leftSec);
+    }
+  }, [player, stopForSleepTimer]);
+
+  // Belt-and-suspenders loop guard: if native loop ever emits didJustFinish
+  // while playback is still intended, seek to 0 and resume immediately.
+  const onAudioFinished = useCallback(() => {
+    if (!playingRef.current) return;
+    try {
+      void player.seekTo(0);
+      player.play();
+    } catch {}
+  }, [player]);
+
+  // Foreground 1-second countdown display + fade-out tick (backed by
+  // NightAudioStatusBridge's native tick when the screen is locked).
   useEffect(() => {
     if (!playing) return undefined;
-    const id = setInterval(() => {
-      setRemainingSec((prev) => {
-        const next = prev - 1;
-        try { player.volume = sleepFadeVolume(next); } catch {}
-        if (next <= 0) {
-          setPlaying(false);
-          try { player.pause(); } catch {}
-          return timerMin * 60;
-        }
-        return next;
-      });
-    }, 1000);
+    const id = setInterval(syncSleepDeadline, 1000);
     return () => clearInterval(id);
-  }, [playing, player, timerMin]);
+  }, [playing, syncSleepDeadline]);
 
   const pair = useMemo(() => reflectionPairForDay(dayOfYearNow()), []);
   const branchRef = mood === 'heavy'
-    ? localizeReference(translation.code, pair.heavyRef)
-    : localizeReference(translation.code, pair.gratefulRef);
+    ? localizeReference(uiLang, pair.heavyRef)
+    : localizeReference(uiLang, pair.gratefulRef);
   const branchText = mood === 'heavy' ? t(pair.heavyKey) : t(pair.gratefulKey);
+
+  const handleTogglePlay = () => {
+    if (playing || loadingTrackId) {
+      pausePlayback();
+    } else {
+      void startTrack(activeTrack, false);
+    }
+  };
 
   const selectTrack = (track: NightAmbientTrack) => {
     if (track.premium && !hasPremium) {
@@ -137,15 +361,22 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
       navigation.navigate('RemoveAds', { source: 'night' });
       return;
     }
-    setActiveTrack(track);
-    setRemainingSec(timerMin * 60);
-    setPlaying(true);
-    logEvent('night_sanctuary_play', { track: track.id, timer_min: timerMin });
+    if (activeTrack.id === track.id && playing && !loadingTrackId) {
+      pausePlayback();
+      return;
+    }
+    void startTrack(track, activeTrack.id !== track.id);
   };
 
   const selectTimer = (m: SleepTimerMinutes) => {
     setTimerMin(m);
-    setRemainingSec(m * 60);
+    timerMinRef.current = m;
+    const secs = m * 60;
+    setRemainingSec(secs);
+    remainingSecRef.current = secs;
+    if (playingRef.current) {
+      deadlineMsRef.current = Date.now() + secs * 1000;
+    }
     try { player.volume = 1; } catch {}
   };
 
@@ -154,6 +385,12 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
       colors={['#161229', '#221B3D', '#18142C']}
       style={[styles.root, { paddingTop: insets.top + 8 }]}
     >
+      <NightAudioStatusBridge
+        player={player}
+        onTick={syncSleepDeadline}
+        onFinished={onAudioFinished}
+      />
+
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} hitSlop={10}>
           <Feather name="chevron-left" size={26} color="#FFFFFF" />
@@ -166,6 +403,7 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 36 }]}
       >
+        <AnimatedIllustration name="night_moon_lantern" size={118} style={{ alignSelf: 'center', marginBottom: 14 }} />
         {/* Step 1: Gentle Binary Evening Reflection */}
         <View style={styles.card}>
           <Text style={styles.eyebrow}>{t('nightSanctuary.checkin.eyebrow').toUpperCase()}</Text>
@@ -211,11 +449,29 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
             <TouchableOpacity
               style={styles.playToggle}
               activeOpacity={0.85}
-              onPress={() => setPlaying(p => !p)}
+              onPress={handleTogglePlay}
             >
-              <Feather name={playing ? 'pause' : 'play'} size={22} color="#FFFFFF" />
+              {loadingTrackId ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Feather name={playing ? 'pause' : 'play'} size={22} color="#FFFFFF" />
+              )}
             </TouchableOpacity>
           </View>
+
+          {audioError && (
+            <View style={styles.errorBanner}>
+              <Feather name="wifi-off" size={15} color="#FFD2DC" />
+              <Text style={styles.errorText}>{t('quiz.error.desc')}</Text>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => void startTrack(activeTrack, false)}
+                style={styles.retryBtn}
+              >
+                <Text style={styles.retryText}>{t('common.retry')}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
 
           <View style={styles.timerRow}>
             <View style={styles.timerLabelRow}>
@@ -249,6 +505,7 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
             {NIGHT_AMBIENT_TRACKS.map((track) => {
               const selected = activeTrack.id === track.id;
               const locked = track.premium && !hasPremium;
+              const isLoading = loadingTrackId === track.id;
               return (
                 <TouchableOpacity
                   key={track.id}
@@ -268,6 +525,8 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
                       <Feather name="lock" size={12} color={GOLD} />
                       <Text style={styles.premiumChipText}>{t('nightSanctuary.premiumBadge')}</Text>
                     </View>
+                  ) : isLoading ? (
+                    <ActivityIndicator size="small" color={ROSE} />
                   ) : selected && playing ? (
                     <Feather name="volume-2" size={18} color={ROSE} />
                   ) : (
@@ -279,13 +538,60 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
           </View>
         </View>
 
+        {/* Step 2.5: Concise Bedtime Bible Story (Touchpoint #3 — owner-refined copy) */}
+        <TouchableOpacity
+          style={styles.bedtimeStoryCard}
+          activeOpacity={0.88}
+          onPress={() => {
+            pausePlayback();
+            navigation.navigate('BibleStory', { id: bedtimeStory.id, from: 'night_sanctuary' });
+          }}
+        >
+          <View style={[styles.bedtimeThumbWrap, { backgroundColor: bedtimeStory.accentBg }]}>
+            <Image
+              source={{ uri: bibleStoryCoverUrl(bedtimeStory.id) }}
+              style={styles.bedtimeThumb}
+              resizeMode="cover"
+            />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+            <Text style={styles.bedtimeStoryEyebrow} numberOfLines={1}>
+              {t('bibleStories.bedtimeTitle')} · {t('bibleStories.minShort', { n: bedtimeStory.durationMin })}
+            </Text>
+            <Text style={styles.bedtimeStoryTitle} numberOfLines={1}>
+              {bedtimeStory.title[uiLang as LanguageCode] ?? bedtimeStory.title.en}
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={20} color="#D8CEF2" />
+        </TouchableOpacity>
+
         {/* Step 3: Tonight's Bedtime Psalm Reader Shortcut */}
         <TouchableOpacity
           style={styles.psalmCard}
           activeOpacity={0.88}
           onPress={() => {
-            setPlaying(false);
-            navigation.navigate('Tabs', { screen: 'bible', params: { bedtime: true } });
+            pausePlayback();
+            const psalm = tonightsPsalm(gp.evening, dayNumber(todayYmd()));
+            navigation.reset({
+              index: 0,
+              routes: [
+                {
+                  name: 'Tabs',
+                  params: {
+                    screen: 'bible',
+                    params: {
+                      focus: {
+                        bookSlug: 'psalms',
+                        chapter: psalm.chapter,
+                        verseStart: psalm.vStart ?? 1,
+                        verseEnd: psalm.vEnd ?? 999,
+                      },
+                      bedtime: true,
+                    },
+                  },
+                },
+              ],
+            });
           }}
         >
           <View style={styles.psalmIcon}>
@@ -374,6 +680,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(230,63,105,0.22)',
+    borderWidth: 1,
+    borderColor: 'rgba(230,63,105,0.45)',
+    borderRadius: CARD_RADIUS,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginBottom: 12,
+  },
+  errorText: {
+    flex: 1,
+    fontSize: 12.5,
+    fontFamily: FONTS.lato,
+    color: '#FFE4EB',
+  },
+  retryBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: ROSE,
+  },
+  retryText: {
+    fontSize: 12,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
   timerRow: { marginBottom: 14, gap: 8 },
   timerLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   timerLabel: { fontSize: 13, fontFamily: FONTS.lato, color: '#D8CEF2' },
@@ -425,6 +761,34 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(240,182,64,0.16)',
   },
   premiumChipText: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700', color: GOLD },
+  bedtimeStoryCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: CARD_RADIUS,
+    padding: 12,
+  },
+  bedtimeThumbWrap: {
+    width: 64,
+    height: 52,
+    borderRadius: IMAGE_RADIUS,
+    overflow: 'hidden',
+    flexShrink: 0,
+  },
+  bedtimeThumb: { width: '100%', height: '100%' },
+  bedtimeStoryEyebrow: {
+    fontSize: 14,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    color: '#D8CEF2',
+  },
+  bedtimeStoryTitle: {
+    fontSize: 16.5,
+    fontFamily: FONTS.loraBold,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
   psalmCard: {
     flexDirection: 'row',
     alignItems: 'center',

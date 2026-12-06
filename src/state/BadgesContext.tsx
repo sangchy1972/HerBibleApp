@@ -3,7 +3,7 @@ import React, {
 } from 'react';
 import { ACHIEVEMENTS } from '../constants/achievements';
 import { BADGE_IMAGES, EARLY_BADGE_IDS } from '../constants/badgeImages';
-import { cachedBadgeUri, downloadBadge } from '../services/badgeImageService';
+import { cachedBadgeUri, downloadBadge, isBadgeMissingOnCdn } from '../services/badgeImageService';
 
 // Badge-art availability layer.
 //
@@ -56,7 +56,7 @@ export function BadgesProvider({ children }: { children: React.ReactNode }) {
   const prefetchAll = useCallback(() => {
     if (inFlightRef.current || allCachedRef.current) return;
     const pending = downloadOrder().filter(
-      a => !BADGE_IMAGES[a.id] && !cachedBadgeUri(a.id),
+      a => !BADGE_IMAGES[a.id] && !cachedBadgeUri(a.id) && !isBadgeMissingOnCdn(a.id),
     );
     if (pending.length === 0) {
       allCachedRef.current = true;
@@ -77,7 +77,7 @@ export function BadgesProvider({ children }: { children: React.ReactNode }) {
             // Flush early for the first few above-the-fold badges, then every
             // 4 so the gallery fills smoothly without 70 re-renders.
             if (landed <= 2 || landed % 4 === 0) setVersion(v => v + 1);
-          } else {
+          } else if (!isBadgeMissingOnCdn(item.id)) {
             failed += 1;
           }
         }

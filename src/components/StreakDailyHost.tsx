@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, BackHandler } from 'react-nat
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LottieView from 'lottie-react-native';
+import AnimatedIllustration from './shared/AnimatedIllustration';
 import {
   AnimatedProgressBar,
   isStreakMilestone,
@@ -35,7 +36,6 @@ import { ROSE, GOLD, TXT, TXTSUB, BTN_RADIUS, CARD_RADIUS, FONTS, P } from '../c
 // streak guide owns that moment), and a broken-streak user opening to a big
 // "0" would be pure discouragement — win-back is a different feature.
 const LAST_SHOWN_YMD_KEY = 'nudge:streakDaily:lastYmd:v1';
-const LOTTIE_FIRE = require('../../assets/lottie/fire-streak.json');
 const LOTTIE_CONFETTI = require('../../assets/lottie/confetti.json');
 
 const ymdOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -167,7 +167,7 @@ export default function StreakDailyHost() {
       <View style={[styles.content, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 30 }]}>
         <View style={styles.hero}>
           <StaggerReveal delay={0} distance={16} scaleFrom={0.65} spring style={styles.flameStage}>
-            <LottieView source={LOTTIE_FIRE} autoPlay loop style={styles.flame} />
+            <AnimatedIllustration name="streak_flame" size={146} />
           </StaggerReveal>
           <StaggerReveal delay={SLOT * 1} distance={16} scaleFrom={0.7} spring>
             <RollingNumber

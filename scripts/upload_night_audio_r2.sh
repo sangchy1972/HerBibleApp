@@ -6,13 +6,16 @@
 # IMPORTANT: unset stale CLOUDFLARE_API_TOKEN before running so wrangler uses `wrangler login`.
 set -euo pipefail
 
+if [ "${1:-}" = "--oauth" ]; then
+  unset CLOUDFLARE_API_TOKEN CF_API_TOKEN CLOUDFLARE_API_KEY
+fi
 if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] || [ -n "${CF_API_TOKEN:-}" ] || [ -n "${CLOUDFLARE_API_KEY:-}" ]; then
   echo "⚠ Warning: CLOUDFLARE_API_TOKEN / CF_API_TOKEN / CLOUDFLARE_API_KEY is set in env."
-  echo "  If wrangler 401s, run: unset CLOUDFLARE_API_TOKEN CF_API_TOKEN CLOUDFLARE_API_KEY"
+  echo "  If wrangler 401s, re-run with: bash scripts/upload_night_audio_r2.sh --oauth"
 fi
 
 BUCKET="herbible-audio-7languages"
-PREFIX="night/v1/ambient"
+PREFIX="night/v2/ambient"
 SRC_DIR="$(cd "$(dirname "$0")/.." && pwd)/_cdn_ready/night_audio"
 
 for file in night_rain.mp3 fireplace_glow.mp3 calm_stream.mp3 soft_wind.mp3; do

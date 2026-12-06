@@ -1,14 +1,15 @@
 // Night Sanctuary — peaceful evening reflection & calming ambient audio.
 //
 // Ambient tracks are freshly sourced from Mixkit under the Mixkit Sound Effects
-// Free License (see docs/audio-licenses.md) and staged for R2 upload at:
-//   https://audio.everlandapps.com/night/v1/ambient/<file>.mp3
+// Free License (see docs/audio-licenses.md) and served from Cloudflare R2 at:
+//   https://audio.everlandapps.com/night/v2/ambient/<file>.mp3
 //
-// Offline/fallback safety: Peaceful Piano uses the bundled `audio-default.m4a`,
-// and every remote ambient track falls back cleanly if unreachable so playback
-// never crashes.
+// Offline/fallback safety: Peaceful Piano uses the real 45s bundled piano loop
+// `assets/prayer-bg/audio-default.m4a` (instant 0 ms playback, 100% offline-safe),
+// while the 4 Premium nature loops download & verify to local cache via
+// `services/nightAudioCache.ts` so repeat plays are instant and offline-safe.
 
-export const NIGHT_AUDIO_CDN_BASE = 'https://audio.everlandapps.com/night/v1/ambient';
+export const NIGHT_AUDIO_CDN_BASE = 'https://audio.everlandapps.com/night/v2/ambient';
 export const BUNDLED_PIANO_AUDIO = require('../../assets/prayer-bg/audio-default.m4a');
 
 export type NightMoodChoice = 'grateful' | 'heavy';
@@ -21,6 +22,8 @@ export interface NightAmbientTrack {
   premium: boolean;
   /** Remote MP3 URL on R2 (null = bundled asset). */
   remoteUrl: string | null;
+  /** Local disk-cache filename for remote MP3 tracks (null = bundled asset). */
+  cacheFilename: string | null;
 }
 
 export const NIGHT_AMBIENT_TRACKS: readonly NightAmbientTrack[] = [
@@ -31,6 +34,7 @@ export const NIGHT_AMBIENT_TRACKS: readonly NightAmbientTrack[] = [
     subKey: 'nightSanctuary.track.piano.sub',
     premium: false,
     remoteUrl: null,
+    cacheFilename: null,
   },
   {
     id: 'night_rain',
@@ -39,6 +43,7 @@ export const NIGHT_AMBIENT_TRACKS: readonly NightAmbientTrack[] = [
     subKey: 'nightSanctuary.track.rain.sub',
     premium: true,
     remoteUrl: `${NIGHT_AUDIO_CDN_BASE}/night_rain.mp3`,
+    cacheFilename: 'night_rain.mp3',
   },
   {
     id: 'fireplace_glow',
@@ -47,6 +52,7 @@ export const NIGHT_AMBIENT_TRACKS: readonly NightAmbientTrack[] = [
     subKey: 'nightSanctuary.track.fireplace.sub',
     premium: true,
     remoteUrl: `${NIGHT_AUDIO_CDN_BASE}/fireplace_glow.mp3`,
+    cacheFilename: 'fireplace_glow.mp3',
   },
   {
     id: 'calm_stream',
@@ -55,6 +61,7 @@ export const NIGHT_AMBIENT_TRACKS: readonly NightAmbientTrack[] = [
     subKey: 'nightSanctuary.track.stream.sub',
     premium: true,
     remoteUrl: `${NIGHT_AUDIO_CDN_BASE}/calm_stream.mp3`,
+    cacheFilename: 'calm_stream.mp3',
   },
   {
     id: 'soft_wind',
@@ -63,6 +70,7 @@ export const NIGHT_AMBIENT_TRACKS: readonly NightAmbientTrack[] = [
     subKey: 'nightSanctuary.track.wind.sub',
     premium: true,
     remoteUrl: `${NIGHT_AUDIO_CDN_BASE}/soft_wind.mp3`,
+    cacheFilename: 'soft_wind.mp3',
   },
 ];
 

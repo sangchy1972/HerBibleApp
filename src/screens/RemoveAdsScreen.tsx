@@ -27,6 +27,7 @@ import { logEvent } from '../services/firebase';
 
 // Same gift art the onboarding trial sheet uses.
 const GIFT_BOX = require('../../assets/paywall/gift-box.png');
+const REWARD_GIFT_CLAY = require('../../assets/reward-gift.png');
 const TRIAL_SHEET_H = Math.round(Dimensions.get('window').height * 0.56);
 
 type PlanId = 'lifetime' | 'annual' | 'monthly';
@@ -257,7 +258,7 @@ export default function RemoveAdsScreen({ navigation, route }: RootStackScreenPr
 
         {canClaimTaste && !tasteActive && (
           <TouchableOpacity style={styles.tasteClaimCard} activeOpacity={0.85} onPress={() => { void onClaimTaste(); }}>
-            <Feather name="gift" size={18} color={ROSE} />
+            <Image source={REWARD_GIFT_CLAY} style={styles.tasteClaimImg} resizeMode="contain" />
             <View style={{ flex: 1 }}>
               <Text style={styles.tasteClaimTitle}>{t('paywall.taste.offerTitle')}</Text>
               <Text style={styles.tasteClaimSub}>{t('paywall.taste.offerSub')}</Text>
@@ -477,6 +478,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: `${ROSE}40`,
   },
+  tasteClaimImg: { width: 30, height: 34 },
   tasteClaimTitle: {
     fontSize: 15,
     fontFamily: FONTS.loraBold,

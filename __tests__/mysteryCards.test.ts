@@ -8,7 +8,7 @@
 // lands on a reader who trusted it.
 
 import {
-  MYSTERY_CARDS, MYSTERY_CARD_COUNT, CARD_THEMES, cardById, localizedCardBody,
+  MYSTERY_CARDS, MYSTERY_CARD_COUNT, CARD_THEMES, cardById, localizedCardBody, mysteryCardArtUrl,
 } from '../src/constants/mysteryCards';
 import { MYSTERY_EVERY } from '../src/state/quizProgress';
 
@@ -259,5 +259,15 @@ describe('lookup helpers', () => {
     // rendering blank cards on the day it is added, before its pass is done.
     const partial = { ...MYSTERY_CARDS[0], body: { en: MYSTERY_CARDS[0].body.en } };
     expect(localizedCardBody(partial, 'de')).toBe(MYSTERY_CARDS[0].body.en);
+  });
+
+  it('maps every one of the 43 mystery cards to a unique versioned R2 postcard URL', () => {
+    const urls = MYSTERY_CARDS.map(c => mysteryCardArtUrl(c.id));
+    expect(new Set(urls).size).toBe(MYSTERY_CARD_COUNT);
+    for (const c of MYSTERY_CARDS) {
+      expect(mysteryCardArtUrl(c.id)).toBe(
+        `https://covers.everlandapps.com/illustrations/mystery/v1/${c.id}.jpg`,
+      );
+    }
   });
 });

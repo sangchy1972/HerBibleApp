@@ -31,6 +31,9 @@ import Glass from '../components/shared/Glass';
 const APP_VERSION =
   Constants.expoConfig?.version ?? Constants.nativeAppVersion ?? '\u2014';
 
+const REWARD_GIFT_CLAY = require('../../assets/reward-gift.png');
+const OPEN_BIBLE_CLAY = require('../../assets/clay/open-bible.webp');
+
 import Logo from '../components/shared/Logo';
 import { ROSE, ROSE_WASH, BTN_RADIUS, CARD_RADIUS, LAV, TXT, TXTSUB, P, FONTS, INK_06 } from '../constants/theme';
 import { getHighlightColor } from '../constants/highlightColors';
@@ -692,7 +695,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
             style={styles.tasteGiftCard}
           >
             <View style={styles.tasteGiftIcon}>
-              <Feather name="gift" size={18} color={ROSE} />
+              <Image source={REWARD_GIFT_CLAY} style={styles.tasteGiftImg} resizeMode="contain" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.tasteGiftTitle}>{t('paywall.taste.offerTitle')}</Text>
@@ -779,7 +782,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
           style={styles.readingMapCard}
         >
           <View style={styles.readingMapIcon}>
-            <Feather name="map" size={18} color={ROSE} />
+            <Image source={OPEN_BIBLE_CLAY} style={styles.readingMapImg} resizeMode="contain" />
           </View>
           <View style={{ flex: 1 }}>
             <View style={styles.readingMapTop}>
@@ -1742,13 +1745,14 @@ const styles = StyleSheet.create({
     borderColor: INK_06,
   },
   readingMapIcon: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: 12,
     backgroundColor: ROSE_WASH,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  readingMapImg: { width: 32, height: 32 },
   readingMapTop: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1780,13 +1784,14 @@ const styles = StyleSheet.create({
     borderColor: `${ROSE}33`,
   },
   tasteGiftIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: ROSE_WASH,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  tasteGiftImg: { width: 28, height: 32 },
   tasteGiftTitle: { fontSize: 14.5, fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT },
   tasteGiftSub: { fontSize: 12.5, fontFamily: FONTS.lato, color: TXTSUB, marginTop: 2 },
   tasteActiveBanner: {

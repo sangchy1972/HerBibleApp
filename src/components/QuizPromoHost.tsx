@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView } from 'react-native';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { View, Text, Image, TouchableOpacity, StyleSheet, Modal, ScrollView } from 'react-native';
 import Animated, {
   Easing, useSharedValue, useAnimatedStyle, withTiming,
 } from 'react-native-reanimated';
@@ -17,6 +16,8 @@ import { logEvent } from '../services/firebase';
 import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
 import type { RootStackParamList } from '../navigation/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const REWARD_GIFT_CLAY = require('../../assets/reward-gift.png');
 
 // "Finish a quiz set, earn a reward card" — feature discovery for the quiz.
 //
@@ -168,7 +169,7 @@ export default function QuizPromoHost({ inGap }: {
       <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={dismiss} />
       <Animated.View style={[styles.card, cardStyle]}>
         <View style={styles.icon}>
-          <MaterialCommunityIcons name="cards-outline" size={26} color={ROSE} />
+          <Image source={REWARD_GIFT_CLAY} style={styles.iconGift} resizeMode="contain" />
         </View>
         <Text style={styles.title} maxFontSizeMultiplier={1.3}>{t('nudge.quiz.title')}</Text>
         {/* Scrolls rather than clips. This is the longest body of any nudge in
@@ -210,6 +211,7 @@ const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject, zIndex: 60, backgroundColor: 'rgba(20,12,24,0.45)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
   card: { width: '100%', backgroundColor: '#FFFFFF', borderRadius: 20, paddingTop: 24, paddingBottom: 16, paddingHorizontal: 22, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.18, shadowRadius: 24, elevation: 8 },
   icon: { width: 56, height: 56, borderRadius: 28, backgroundColor: `${ROSE}16`, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  iconGift: { width: 38, height: 42 },
   title: { fontSize: 20, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, textAlign: 'center', marginBottom: 8 },
   bodyWrap: { flexGrow: 0, alignSelf: 'stretch', maxHeight: 168, marginBottom: 16 },
   bodyBox: { flexGrow: 1, justifyContent: 'center' },

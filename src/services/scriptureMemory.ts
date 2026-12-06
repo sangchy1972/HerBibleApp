@@ -33,6 +33,21 @@ export interface FirstLetterToken extends MemoryToken {
   clue: string;
 }
 
+export interface RebuildChunk {
+  id: string;
+  text: string;
+  order: number;
+}
+
+export interface RebuildStepData {
+  /** Expected sequence of phrase chunks in reading order (0..N-1). */
+  expected: RebuildChunk[];
+  /** Deterministically shuffled chunks for tapping back into order. */
+  shuffled: RebuildChunk[];
+}
+
+export const MEMORY_PASS_SCORE = 80;
+
 export interface MasteredVerseRecord {
   ref: string;
   text: string;
@@ -286,6 +301,114 @@ export function buildFirstLetterStep(text: string): FirstLetterToken[] {
     const pad = (cjk ? '＿' : '_').repeat(hiddenCount);
     return { ...t, clue: `${chars[0]}${pad}` };
   });
+}
+
+/**
+ * Level 2: Split a verse into 4–6 natural phrase chunks (supporting both Latin
+ * space-delimited scripts and CJK punctuation/clauses) and deterministically
+ * shuffle them so the reader can rebuild the verse in order.
+ */
+export function buildRebuildStep(text: string, seed: string): RebuildStepData {
+  const clean = text.trim().replace(/\s+/g, ' ');
+  if (!clean) return { expected: [], shuffled: [] };
+
+  let rawParts: string[] = [];
+
+  if (isCjkText(clean)) {
+    // Split after CJK clause punctuation while keeping punctuation attached.
+    const clauses = clean
+      .split(/(?<=[，。；：、！？])/u)
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    // Subdivide long clauses if we have fewer than 4 chunks.
+    const expanded: string[] = [];
+    for (const clause of clauses) {
+      const chars = Array.from(clause);
+      if (clauses.length < 4 && chars.length >= 8) {
+        const half = Math.ceil(chars.length / 2);
+        expanded.push(chars.slice(0, half).join(''), chars.slice(half).join(''));
+      } else {
+        expanded.push(clause);
+      }
+    }
+
+    // If still too few (single unpunctuated clause), break into 3-5 char phrases.
+    if (expanded.length < 3) {
+      const chars = Array.from(clean);
+      const target = Math.max(2, Math.min(5, Math.ceil(chars.length / 4)));
+      const per = Math.ceil(chars.length / target);
+      rawParts = [];
+      for (let i = 0; i < chars.length; i += per) {
+        rawParts.push(chars.slice(i, i + per).join(''));
+      }
+    } else if (expanded.length > 6) {
+      // Merge shortest adjacent chunks down to 6.
+      rawParts = [...expanded];
+      while (rawParts.length > 6) {
+        let minIdx = 0;
+        let minLen = Infinity;
+        for (let i = 0; i < rawParts.length - 1; i++) {
+          const sum = rawParts[i].length + rawParts[i + 1].length;
+          if (sum < minLen) {
+            minLen = sum;
+            minIdx = i;
+          }
+        }
+        rawParts.splice(minIdx, 2, `${rawParts[minIdx]}${rawParts[minIdx + 1]}`);
+      }
+    } else {
+      rawParts = expanded;
+    }
+  } else {
+    const words = clean.split(' ').filter(Boolean);
+    if (words.length <= 3) {
+      rawParts = words;
+    } else {
+      const targetChunks = words.length <= 8 ? 4 : words.length <= 15 ? 5 : 6;
+      const baseSize = Math.floor(words.length / targetChunks);
+      let remainder = words.length % targetChunks;
+      let cursor = 0;
+      for (let c = 0; c < targetChunks && cursor < words.length; c++) {
+        const size = baseSize + (remainder > 0 ? 1 : 0);
+        if (remainder > 0) remainder--;
+        rawParts.push(words.slice(cursor, cursor + size).join(' '));
+        cursor += size;
+      }
+    }
+  }
+
+  const expected: RebuildChunk[] = rawParts
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map((chunkText, order) => ({
+      id: `rc:${order}:${chunkText}`,
+      text: chunkText,
+      order,
+    }));
+
+  if (expected.length < 2) {
+    return { expected, shuffled: [...expected] };
+  }
+
+  let shuffled = deterministicShuffle(expected, `${seed}:rebuild`);
+  // Guarantee the shuffled chips are never already in solved order.
+  if (shuffled.every((c, idx) => c.order === idx)) {
+    shuffled = [...shuffled.slice(1), shuffled[0]];
+  }
+  return { expected, shuffled };
+}
+
+/**
+ * Pure score percentage (35..100) for Scripture Memory levels.
+ * Starts at 100% and applies a gentle per-mistake penalty scaled to level size
+ * so passing >= 80% feels lively yet encouraging.
+ */
+export function computeMemoryScore(totalUnits: number, mistakes: number): number {
+  const safeUnits = Math.max(1, Math.floor(totalUnits));
+  const safeMistakes = Math.max(0, Math.floor(mistakes));
+  const penaltyPerMistake = Math.max(5, Math.min(10, Math.round(35 / safeUnits)));
+  return Math.max(35, Math.min(100, 100 - safeMistakes * penaltyPerMistake));
 }
 
 /**

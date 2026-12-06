@@ -3,7 +3,8 @@ import { View, Text, TouchableOpacity, StyleSheet, BackHandler, ActivityIndicato
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { BG, TXT, TXTSUB, FONTS, ROSE, ROSE_WASH, BTN_RADIUS } from '../constants/theme';
+import { BG, TXT, TXTSUB, FONTS, ROSE, ROSE_WASH, BTN_RADIUS, VERDICT_GREEN } from '../constants/theme';
+import { incrementGraceWalkKeys } from '../services/graceWalkStorage';
 import { useT } from '../i18n/useT';
 import { useQuiz } from '../state/QuizContext';
 import { currentPosition, triedFlags, sessionSummary } from '../state/quizSession';
@@ -289,6 +290,7 @@ export default function QuizChallengeScreen({ navigation }: RootStackScreenProps
             // whatever now owns the screen.
             const committed = progress.completedSets + 1;
             const painting = paintingFinishedBy(committed, QUIZ_ART_COUNT, LAST_ART_TILES);
+            void incrementGraceWalkKeys(1);
             finish();
             if (painting != null) setFinishedPainting(painting);
           }}
@@ -316,13 +318,19 @@ export default function QuizChallengeScreen({ navigation }: RootStackScreenProps
   // user) — its own body has the reward layout, and two progress bars on one
   // screen was exactly the complaint. Only the close button survives.
   const inSummary = session?.phase === 'summary';
+  const answeredCount = segments.filter(s => s === 'correct' || s === 'wrong').length;
+  const liveScorePct = answeredCount > 0
+    ? Math.round((segments.filter(s => s === 'correct').length / answeredCount) * 100)
+    : null;
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={goHome} hitSlop={12} style={styles.close}>
-          <Feather name="x" size={24} color={TXT} />
-        </TouchableOpacity>
+        <View style={styles.headerSide}>
+          <TouchableOpacity onPress={goHome} hitSlop={12} style={styles.close}>
+            <Feather name="x" size={24} color={TXT} />
+          </TouchableOpacity>
+        </View>
         <View style={styles.headerCopy}>
           {!inSummary && !bankLoading && !bankFailed ? (
             <Text style={styles.level} numberOfLines={1} maxFontSizeMultiplier={1.3}>
@@ -330,8 +338,20 @@ export default function QuizChallengeScreen({ navigation }: RootStackScreenProps
             </Text>
           ) : null}
         </View>
-        {/* Balances the close button so the title stays optically centred. */}
-        <View style={styles.close} />
+        {/* Balances the close button and displays live set accuracy while answering. */}
+        <View style={[styles.headerSide, styles.headerSideRight]}>
+          {!inSummary && !bankLoading && !bankFailed && liveScorePct !== null ? (
+            <View style={[styles.liveScorePill, liveScorePct >= 80 ? styles.liveScoreGood : styles.liveScoreLow]}>
+              <Text
+                style={[styles.liveScoreText, liveScorePct >= 80 ? styles.liveScoreTextGood : styles.liveScoreTextLow]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.2}
+              >
+                {t('quiz.liveScore', { n: liveScorePct })}
+              </Text>
+            </View>
+          ) : null}
+        </View>
       </View>
 
       {!inSummary && !bankLoading && !bankFailed ? (
@@ -515,7 +535,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 12, paddingTop: 6, paddingBottom: 8,
   },
+  headerSide: { minWidth: 56, height: 40, justifyContent: 'center', alignItems: 'flex-start' },
+  headerSideRight: { alignItems: 'flex-end' },
   close: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  liveScorePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  liveScoreGood: { backgroundColor: '#E6F1E6' },
+  liveScoreLow: { backgroundColor: '#FCEBF0' },
+  liveScoreText: { fontFamily: FONTS.latoBold, fontWeight: '700', fontSize: 13 },
+  liveScoreTextGood: { color: VERDICT_GREEN },
+  liveScoreTextLow: { color: ROSE },
   headerCopy: { flex: 1, alignItems: 'center' },
   level: {
     fontFamily: FONTS.loraBold, fontWeight: '600', fontSize: 19.26,   // 18 → +7 % per user

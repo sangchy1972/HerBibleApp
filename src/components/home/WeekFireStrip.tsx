@@ -1,15 +1,14 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import LottieView from 'lottie-react-native';
 import Animated, {
   Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming,
 } from 'react-native-reanimated';
 import { ROSE, TXT, TXTSUB, CARD_RADIUS, FONTS } from '../../constants/theme';
+import { useScreenActive } from '../../hooks/useScreenActive';
+import AnimatedIllustration from '../shared/AnimatedIllustration';
 import FireFlame from '../shared/FireFlame';
 import { usePrayer } from '../../state/PrayerContext';
-
-const PLANT_LOTTIE = require('../../../assets/lottie/weekly-plant.json');
 
 // The home screen's week strip (owner 2026-08-22, replacing the Daily Rhythm
 // bar wholesale): the current Sun–Sat week as DATE numbers, one glyph per day —
@@ -33,13 +32,17 @@ const SZ = 28;
 
 function DashedRing({ color, width = 1.5, spin = false }: { color: string; width?: number; spin?: boolean }) {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const rot = useSharedValue(0);
   useEffect(() => {
-    if (!spin || reduceMotion) return undefined;
+    if (!spin || reduceMotion || !screenActive) {
+      cancelAnimation(rot);
+      return undefined;
+    }
     rot.value = 0;
     rot.value = withRepeat(withTiming(360, { duration: 7500, easing: Easing.linear }), -1, false);
     return () => cancelAnimation(rot);
-  }, [spin, reduceMotion, rot]);
+  }, [spin, reduceMotion, screenActive, rot]);
   const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rot.value}deg` }] }));
   const svg = (
     <Svg width={SZ} height={SZ} viewBox={`0 0 ${SZ} ${SZ}`}>
@@ -95,14 +98,9 @@ export default function WeekFireStrip({ onPressDay }: { onPressDay?: (ymd: strin
               {full ? (
                 <FireFlame size={SZ} opacity={1} />
               ) : half ? (
-                // Final frame only — a grown sapling, not a playing animation.
-                <LottieView
-                  source={PLANT_LOTTIE}
-                  autoPlay={false}
-                  loop={false}
-                  progress={1}
-                  style={styles.plant}
-                />
+                // Lightweight static gouache sprout (replaces a per-cell native LottieView
+                // parser on the permanently-mounted Home strip).
+                <AnimatedIllustration name="weekly_sprout" size={SZ + 4} paused />
               ) : isToday ? (
                 <DashedRing color={ROSE} width={2.5} spin />
               ) : (

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, LayoutChangeEvent, Keyboard, BackHandler, type TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AnimatedIllustration from '../components/shared/AnimatedIllustration';
 import Feather from '@expo/vector-icons/Feather';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, FadeIn,
@@ -551,6 +552,7 @@ export default function PlanScreen() {
                 </>
               ) : (
                 <View style={styles.emptyHint}>
+                  <AnimatedIllustration name="onboarding_welcome" size={148} style={{ marginBottom: 6 }} />
                   <Text style={styles.emptyTitle}>{t('plan.empty.notStarted.title')}</Text>
                   <Text style={styles.emptyDesc}>{t('plan.empty.notStarted.desc')}</Text>
                   <TouchableOpacity onPress={() => setTab('explore')} style={[styles.exploreCta, { backgroundColor: ROSE }]}>
@@ -766,6 +768,7 @@ export default function PlanScreen() {
                 })
               ) : (
                 <View style={styles.emptyHint}>
+                  <AnimatedIllustration name="plans_rain_bud" size={136} style={{ marginBottom: 6 }} />
                   <Text style={styles.emptyTitle}>{t('plan.empty.completed.title')}</Text>
                   <Text style={styles.emptyDesc}>{t('plan.empty.completed.desc')}</Text>
                   <TouchableOpacity onPress={() => setTab('explore')} style={[styles.exploreCta, { backgroundColor: ROSE }]}>

@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image, ScrollView, BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Feather from '@expo/vector-icons/Feather';
 import Animated, {
   FadeIn, Easing, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, interpolate,
   cancelAnimation, useReducedMotion,
@@ -12,6 +11,7 @@ import { ROSE, TXT, BTN_RADIUS, CARD_RADIUS, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
 
 const APP_ICON = require('../../assets/icon.png');
+const REMINDER_BELL_CLAY = require('../../assets/clay/reminder-bell.webp');
 
 // The second push, shown ONLY after she declines the OS notification dialog
 // (owner 2026-08-09, modelled on a competitor's screen). Full-screen, same cream
@@ -104,10 +104,13 @@ function Bar({ label, value, fill, heightPct, starred }: {
 }) {
   return (
     <View style={styles.barCol}>
-      {/* Vector, not the 🔔 emoji: §1 grants exactly two emoji exceptions and this
-          is not one of them, and the glyph differs between One UI and Pixel. */}
+      {/* Velvet-matte soft-clay 3D bell matching the app's gift-box clay tier. */}
       {starred
-        ? <View style={styles.bell}><Feather name="bell" size={20} color={YELLOW} /></View>
+        ? (
+          <View style={styles.bell}>
+            <Image source={REMINDER_BELL_CLAY} style={styles.bellImg} resizeMode="contain" />
+          </View>
+        )
         : <View style={styles.bellSpacer} />}
       <View style={styles.barCard}>
         <Text style={styles.barLabel} numberOfLines={2} maxFontSizeMultiplier={1.2}>{label}</Text>
@@ -180,8 +183,9 @@ const styles = StyleSheet.create({
   },
   bars: { flexDirection: 'row', gap: 14, justifyContent: 'center' },
   barCol: { flex: 1, maxWidth: 150, alignItems: 'center' },
-  bell: { height: 26, justifyContent: 'center', marginBottom: 0 },
-  bellSpacer: { height: 26 },
+  bell: { height: 32, justifyContent: 'center', marginBottom: 4 },
+  bellImg: { width: 28, height: 28 },
+  bellSpacer: { height: 32, marginBottom: 4 },
   // Fixed height so the two fills are comparable; overflow hidden keeps the
   // fill's square top edge inside the card's rounded corners.
   barCard: {

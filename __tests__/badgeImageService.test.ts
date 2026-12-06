@@ -38,6 +38,7 @@ jest.mock('expo-file-system', () => {
 import {
   cachedBadgeUri,
   downloadBadge,
+  isBadgeMissingOnCdn,
   __resetBadgeServiceForTest,
 } from '../src/services/badgeImageService';
 
@@ -57,10 +58,10 @@ describe('badgeImageService', () => {
   });
 
   test('rejects 0-byte / truncated cached files and re-downloads cleanly', async () => {
-    mockFiles.set('badge-images:v2/prayer-streak7.png', {
+    mockFiles.set('badge-images:v3/prayer-streak7.png', {
       exists: true,
       size: 0,
-      uri: 'file:///cache/badge-images:v2/prayer-streak7.png',
+      uri: 'file:///cache/badge-images:v3/prayer-streak7.png',
     });
     expect(cachedBadgeUri('prayer.streak7')).toBeNull();
 
@@ -72,7 +73,7 @@ describe('badgeImageService', () => {
 
     const ok = await downloadBadge('prayer.streak7');
     expect(ok).toBe(true);
-    expect(cachedBadgeUri('prayer.streak7')).toBe('file:///cache/badge-images:v2/prayer-streak7.png');
+    expect(cachedBadgeUri('prayer.streak7')).toBe('file:///cache/badge-images:v3/prayer-streak7.png');
   });
 
   test('falls back to original R2 URL when CF transform returns 404 and skips CF on subsequent badges', async () => {
@@ -122,5 +123,17 @@ describe('badgeImageService', () => {
     global.fetch = okFetch as any;
     expect(await downloadBadge('note.first')).toBe(true);
     expect(String(okFetch.mock.calls[0][0])).toContain('/cdn-cgi/image/');
+    expect(isBadgeMissingOnCdn('note.first')).toBe(false);
+  });
+
+  test('marks definitive HTTP 404 on untransformed origin as missing this session', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      headers: { get: () => 'text/html' },
+    }) as any;
+
+    expect(await downloadBadge('story.season1')).toBe(false);
+    expect(isBadgeMissingOnCdn('story.season1')).toBe(true);
   });
 });

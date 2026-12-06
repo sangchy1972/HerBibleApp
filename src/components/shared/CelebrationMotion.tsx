@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import LottieView from 'lottie-react-native';
 import { GOLD, ROSE } from '../../constants/theme';
+import { useScreenActive } from '../../hooks/useScreenActive';
 export { STREAK_MILESTONES, isStreakMilestone } from '../../constants/streakMilestones';
 
 const LOTTIE_CONFETTI = require('../../../assets/lottie/confetti.json');
@@ -310,12 +311,19 @@ export function MilestoneRays({
   style?: StyleProp<ViewStyle>;
 }) {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const rot = useSharedValue(0);
   const pulse = useSharedValue(0.95);
   const fade = useSharedValue(reduceMotion ? 1 : 0);
 
   useEffect(() => {
-    if (reduceMotion) return undefined;
+    if (reduceMotion || !screenActive) {
+      cancelAnimation(fade);
+      cancelAnimation(rot);
+      cancelAnimation(pulse);
+      if (reduceMotion) fade.value = 1;
+      return undefined;
+    }
     fade.value = withTiming(1, { duration: 480, easing: Easing.out(Easing.quad) });
     rot.value = withRepeat(
       withTiming(360, { duration: 18000, easing: Easing.linear }),
@@ -335,7 +343,7 @@ export function MilestoneRays({
       cancelAnimation(rot);
       cancelAnimation(pulse);
     };
-  }, [reduceMotion, fade, rot, pulse]);
+  }, [reduceMotion, screenActive, fade, rot, pulse]);
 
   const raysStyle = useAnimatedStyle(() => ({
     opacity: fade.value,
@@ -493,6 +501,7 @@ export function AnimatedProgressBar({
   style?: StyleProp<ViewStyle>;
 }) {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const clamped = Math.max(0, Math.min(100, pct));
   const clampedPrev = Math.max(0, Math.min(100, prevPct));
   const fill = useSharedValue(reduceMotion ? clamped : clampedPrev);
@@ -509,7 +518,7 @@ export function AnimatedProgressBar({
       delay,
       withTiming(clamped, { duration, easing: Easing.out(Easing.cubic) }),
     );
-    if (shimmer && clamped > 0) {
+    if (shimmer && clamped > 0 && screenActive) {
       shine.value = -1;
       const sweep = withTiming(2, { duration: 750, easing: Easing.inOut(Easing.quad) });
       shine.value = withDelay(
@@ -518,12 +527,15 @@ export function AnimatedProgressBar({
           ? withRepeat(withSequence(sweep, withDelay(1800, withTiming(-1, { duration: 0 }))), -1, false)
           : sweep,
       );
+    } else {
+      cancelAnimation(shine);
+      shine.value = -1;
     }
     return () => {
       cancelAnimation(fill);
       cancelAnimation(shine);
     };
-  }, [clamped, clampedPrev, delay, duration, shimmer, reduceMotion, fill, shine]);
+  }, [clamped, clampedPrev, delay, duration, shimmer, reduceMotion, screenActive, fill, shine]);
 
   const fillStyle = useAnimatedStyle(() => ({
     width: `${fill.value}%`,

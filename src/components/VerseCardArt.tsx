@@ -2,8 +2,8 @@ import React from 'react';
 import { View, Text, Image, StyleSheet, type ImageSourcePropType } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
-import { ROSE, LAV, FONTS, SERIF_BODY } from '../constants/theme';
-import { VERSE_FORMATS, type VerseFormat } from '../constants/shareBackgrounds';
+import { ROSE, LAV, TXT, FONTS, SERIF_BODY } from '../constants/theme';
+import { VERSE_FORMATS, type ShareLayoutMode, type VerseFormat } from '../constants/shareBackgrounds';
 import Logo from './shared/Logo';
 
 interface Props {
@@ -11,21 +11,114 @@ interface Props {
   reference: string;
   text: string;
   width: number;        // render width (in display points); height is derived from ratio
-  // Optional photo backdrop — when provided, replaces the default pink/lav
-  // gradient placeholder. The caller is responsible for passing the prayer
-  // background that was on screen when share was tapped, so the share card
-  // matches what the user just saw.
+  // Optional photo / illustration source — when provided, replaces the default
+  // pink/lav gradient placeholder.
   bgSource?: ImageSourcePropType;
-  // Fires when the backdrop has finished loading (or failed). The share
+  // `scenic` (default): full-bleed background photo with subtle scrim + white serif copy.
+  // `postcard`: warm cream stationery with a dedicated top rounded art window (zero
+  // text over Jesus, orientation-matched landscape/portrait framing) and dark-plum copy below.
+  layout?: ShareLayoutMode;
+  // Fires when the artwork has finished loading (or failed). The share
   // sheet's full-size capture waits for it: a 1080 px canvas decodes its
   // photo afresh, and a capture taken first ships a blank card.
   onBgLoadEnd?: () => void;
 }
 
-export default function VerseCardArt({ format, reference, text, width, bgSource, onBgLoadEnd }: Props) {
+const POSTCARD_BG = '#FFFCF8';
+
+export default function VerseCardArt({
+  format, reference, text, width, bgSource, layout = 'scenic', onBgLoadEnd,
+}: Props) {
   const meta = VERSE_FORMATS[format];
   const height = (width * meta.h) / meta.w;
   const scale = width / meta.w;        // 1 when rendering full-size, < 1 for previews
+
+  if (layout === 'postcard' && bgSource) {
+    const isSquare = format === 'square';
+    const isPortrait = format === 'portrait';
+    const isWallpaper = format === 'wallpaper';
+
+    // Exact proportional framing across all 4 export formats so Jesus's head
+    // is never cropped, wallpaper leaves lock-screen clock headroom above the
+    // illustration, and the serif verse breathes cleanly below.
+    const framePadX = Math.round((isSquare ? 56 : isPortrait ? 88 : 76) * scale);
+    const framePadTop = Math.round((isWallpaper ? 430 : isSquare ? 52 : 64) * scale);
+    const artW = width - framePadX * 2;
+    const artH = Math.round(
+      isSquare ? artW * 0.56
+        : isPortrait ? artW * 1.02
+          : artW * 1.18,
+    );
+    const verseFont = Math.round((isSquare ? 41 : isPortrait ? 47 : 50) * scale);
+    const refFont = Math.round((isSquare ? 27 : 31) * scale);
+    const brandTextFont = Math.round((isSquare ? 24 : 27) * scale);
+    const logoSize = Math.round((isSquare ? 42 : 46) * scale);
+    const maxLines = isSquare ? 4 : isPortrait ? 6 : 7;
+
+    return (
+      <View style={[styles.postcardCanvas, { width, height }]}>
+        <View
+          style={[
+            styles.postcardArtFrame,
+            {
+              marginTop: framePadTop,
+              width: artW,
+              height: artH,
+              borderRadius: Math.round(28 * scale),
+              borderWidth: Math.max(1, Math.round(2 * scale)),
+            },
+          ]}
+        >
+          <Image
+            source={bgSource}
+            style={styles.postcardArtImg}
+            resizeMode="cover"
+            resizeMethod="resize"
+            onLoadEnd={onBgLoadEnd}
+          />
+        </View>
+
+        <View
+          style={[
+            styles.postcardBody,
+            {
+              paddingHorizontal: Math.round(88 * scale),
+              paddingTop: Math.round((isSquare ? 34 : 44) * scale),
+              paddingBottom: Math.round((isSquare ? 96 : 118) * scale),
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.postcardVerse,
+              { fontSize: verseFont, lineHeight: Math.round(verseFont * 1.38) },
+            ]}
+            numberOfLines={maxLines}
+            allowFontScaling={false}
+          >
+            {`“${text}”`}
+          </Text>
+          <Text
+            style={[
+              styles.postcardRef,
+              { fontSize: refFont, marginTop: Math.round((isSquare ? 22 : 28) * scale) },
+            ]}
+            numberOfLines={1}
+            allowFontScaling={false}
+          >
+            {reference}
+          </Text>
+        </View>
+
+        <View style={[styles.brandRow, { bottom: Math.round((isSquare ? 40 : 54) * scale), gap: Math.round(14 * scale) }]}>
+          <Logo size={logoSize} />
+          <Text style={[styles.brand, { fontSize: brandTextFont }]} allowFontScaling={false}>
+            HER BIBLE
+          </Text>
+        </View>
+      </View>
+    );
+  }
 
   // Iterative sizing per user. Verse + ref bumped another +25 % on top of
   // the previous +20 % round; bottom "Her Bible" wordmark got its own +40 %
@@ -45,9 +138,18 @@ export default function VerseCardArt({ format, reference, text, width, bgSource,
   return (
     <View style={[styles.canvas, { width, height }]}>
       {bgSource ? (
-        // resizeMethod: a photo of her own can be 12 MP; Android then decodes
-        // it down to this canvas instead of holding the whole bitmap.
-        <Image source={bgSource} style={StyleSheet.absoluteFillObject} resizeMode="cover" resizeMethod="resize" onLoadEnd={onBgLoadEnd} />
+        <>
+          {/* resizeMethod: a photo of her own can be 12 MP; Android then decodes
+              it down to this canvas instead of holding the whole bitmap. */}
+          <Image source={bgSource} style={StyleSheet.absoluteFillObject} resizeMode="cover" resizeMethod="resize" onLoadEnd={onBgLoadEnd} />
+          {/* Gentle optical contrast veil so white serif scripture stays legible over bright skies or golden rays. */}
+          <LinearGradient
+            colors={['rgba(18,12,28,0.18)', 'rgba(18,12,28,0.30)', 'rgba(18,12,28,0.42)']}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFillObject}
+          />
+        </>
       ) : (
         <LinearGradient
           colors={['#F9D6E2', '#E9C9F0', '#C9B7F4']}
@@ -114,6 +216,40 @@ function FlowerMark({ size, light = false }: { size: number; light?: boolean }) 
 
 const styles = StyleSheet.create({
   canvas: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  postcardCanvas: {
+    overflow: 'hidden',
+    backgroundColor: POSTCARD_BG,
+    alignItems: 'center',
+  },
+  postcardArtFrame: {
+    overflow: 'hidden',
+    backgroundColor: '#F3E8E4',
+    borderColor: 'rgba(180,140,126,0.22)',
+  },
+  postcardArtImg: {
+    width: '100%',
+    height: '100%',
+  },
+  postcardBody: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  postcardVerse: {
+    fontFamily: FONTS.serif,
+    fontVariationSettings: SERIF_BODY,
+    color: TXT,
+    textAlign: 'center',
+  },
+  postcardRef: {
+    color: ROSE,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    textAlign: 'center',
+  },
   blob: {
     position: 'absolute',
     borderRadius: 9999,

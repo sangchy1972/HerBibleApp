@@ -17,7 +17,10 @@ import { cfImage } from './cfImage';
 // device that prefetched early showed only the handful of badges that existed
 // then. v2 starts clean, and downloadBadge below now HEAD-guards every fetch
 // so a non-image response is never written.
-const BADGE_CACHE_SUBDIR = 'badge-images:v2';
+// Cache key is the SUBDIR version. Bumped v2 → v3 for the v2/badges vivid 3D
+// rose-gold / champagne-gold medallion re-art pass so existing devices fetch
+// the fresh art cleanly instead of serving old v1 cached PNGs.
+const BADGE_CACHE_SUBDIR = 'badge-images:v3';
 const HEAD_TIMEOUT_MS = 8000;
 const MIN_VALID_PNG_BYTES = 100;
 
@@ -25,9 +28,19 @@ const MIN_VALID_PNG_BYTES = 100;
 // on the zone this session so we don't pay a wasted 404 HEAD on every badge if
 // transforms are toggled off. `null` = not probed yet.
 let cfTransformSupported: boolean | null = null;
+// Badge IDs confirmed HTTP 404 on the untransformed CDN origin this session
+// (e.g. a newly added badge whose PNG is not uploaded to R2 yet). Remembered
+// per session so BadgesProvider does not re-HEAD R2 on every screen mount,
+// while transient offline failures (status === 0) still retry cleanly.
+const notFoundIds = new Set<string>();
+
+export function isBadgeMissingOnCdn(id: string): boolean {
+  return notFoundIds.has(id);
+}
 
 export function __resetBadgeServiceForTest(): void {
   cfTransformSupported = null;
+  notFoundIds.clear();
 }
 
 function cacheDir(): Directory | null {
@@ -110,6 +123,9 @@ export async function downloadBadge(id: string): Promise<boolean> {
         // never on transient network errors (status === 0).
         if (isTransformed && (head.status === 400 || head.status === 403 || head.status === 404)) {
           cfTransformSupported = false;
+        }
+        if (!isTransformed && head.status === 404) {
+          notFoundIds.add(id);
         }
         continue;
       }

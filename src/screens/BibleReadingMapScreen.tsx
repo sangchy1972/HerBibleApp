@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions,
+  View, Text, FlatList, Platform, TouchableOpacity, StyleSheet, useWindowDimensions, type ListRenderItem,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +24,107 @@ import { tallyRender } from '../services/renderStorm';
 
 type FilterTab = 'all' | 'OT' | 'NT';
 
+const BookMapCard = memo(function BookMapCard({
+  item,
+  name,
+  isExpanded,
+  cellW,
+  rereadLabel,
+  nextLabel,
+  onToggleExpand,
+  onOpenChapter,
+}: {
+  item: BookMapItem;
+  name: string;
+  isExpanded: boolean;
+  cellW: number;
+  rereadLabel: string;
+  nextLabel: string;
+  onToggleExpand: (slug: string) => void;
+  onOpenChapter: (slug: string, chapter: number) => void;
+}) {
+  const readSet = useMemo(() => (isExpanded ? new Set(item.readChapters) : null), [isExpanded, item.readChapters]);
+  const barColor = item.completed ? GREEN_DONE : ROSE;
+
+  return (
+    <View style={[styles.bookCard, { marginBottom: 10 }]}>
+      <View style={styles.bookRowTop}>
+        <TouchableOpacity
+          style={styles.bookInfoHit}
+          activeOpacity={0.75}
+          onPress={() => onToggleExpand(item.slug)}
+        >
+          <View style={[styles.ordinalBadge, item.completed && styles.ordinalBadgeDone]}>
+            {item.completed ? (
+              <Feather name="check" size={14} color="#FFFFFF" />
+            ) : (
+              <Text style={styles.ordinalText}>{String(item.ordinal).padStart(2, '0')}</Text>
+            )}
+          </View>
+          <View style={styles.bookMeta}>
+            <View style={styles.bookTitleRow}>
+              <Text style={styles.bookName} numberOfLines={1}>{name}</Text>
+              <Text style={[styles.bookCount, item.completed && { color: VERDICT_GREEN }]}>
+                {item.readCount}/{item.totalChapters}
+              </Text>
+            </View>
+            <View style={styles.barTrack}>
+              <View style={[styles.barFill, { width: `${item.percent}%`, backgroundColor: barColor }]} />
+            </View>
+          </View>
+          <Feather
+            name={isExpanded ? 'chevron-up' : 'chevron-down'}
+            size={18}
+            color={TXTSUB}
+          />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.jumpBtn, item.completed && styles.jumpBtnDone]}
+          activeOpacity={0.8}
+          onPress={() => onOpenChapter(item.slug, item.nextUnreadChapter)}
+          hitSlop={6}
+        >
+          <Text style={[styles.jumpBtnText, item.completed && styles.jumpBtnTextDone]} numberOfLines={1}>
+            {item.completed ? rereadLabel : nextLabel}
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {isExpanded && readSet && (
+        <View style={styles.chapterMatrix}>
+          {Array.from({ length: item.totalChapters }, (_, idx) => {
+            const ch = idx + 1;
+            const done = readSet.has(ch);
+            const isNext = !item.completed && ch === item.nextUnreadChapter;
+            return (
+              <TouchableOpacity
+                key={ch}
+                onPress={() => onOpenChapter(item.slug, ch)}
+                activeOpacity={0.75}
+                style={[
+                  styles.chCell,
+                  { width: cellW, height: cellW },
+                  done && styles.chCellDone,
+                  isNext && styles.chCellNext,
+                ]}
+              >
+                <Text style={[
+                  styles.chCellText,
+                  done && styles.chCellTextDone,
+                  isNext && styles.chCellTextNext,
+                ]}>
+                  {ch}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
+    </View>
+  );
+});
+
 export default function BibleReadingMapScreen({ navigation }: RootStackScreenProps<'BibleReadingMap'>) {
   tallyRender('BibleReadingMapScreen');
   const insets = useSafeAreaInsets();
@@ -44,100 +145,148 @@ export default function BibleReadingMapScreen({ navigation }: RootStackScreenPro
   // 8 chapter cells per row inside a book card (padding 14*2 + borderWidth 1*2 = 30).
   const cellW = Math.max(30, Math.floor((screenW - P * 2 - 30 - 7 * 6) / 8));
 
-  const openChapter = (bookSlug: string, chapter: number) => {
+  const openChapter = useCallback((bookSlug: string, chapter: number) => {
     AsyncStorage.setItem('bible:last-read', JSON.stringify({ bookSlug, chapter })).catch(() => {});
     navigation.navigate('Tabs', {
       screen: 'bible',
       params: { jump: { bookSlug, chapter } },
     });
-  };
+  }, [navigation]);
 
-  const renderBookCard = (item: BookMapItem) => {
-    const name = localizeBookName(translation.code, item.slug, item.slug);
-    const isExpanded = expandedSlug === item.slug;
-    const readSet = isExpanded ? new Set(item.readChapters) : null;
-    const barColor = item.completed ? GREEN_DONE : ROSE;
+  const toggleExpand = useCallback((slug: string) => {
+    setExpandedSlug(prev => (prev === slug ? null : slug));
+  }, []);
 
-    return (
-      <View key={item.slug} style={styles.bookCard}>
-        <View style={styles.bookRowTop}>
-          <TouchableOpacity
-            style={styles.bookInfoHit}
-            activeOpacity={0.75}
-            onPress={() => setExpandedSlug(isExpanded ? null : item.slug)}
-          >
-            <View style={[styles.ordinalBadge, item.completed && styles.ordinalBadgeDone]}>
-              {item.completed ? (
-                <Feather name="check" size={14} color="#FFFFFF" />
-              ) : (
-                <Text style={styles.ordinalText}>{String(item.ordinal).padStart(2, '0')}</Text>
-              )}
-            </View>
-            <View style={styles.bookMeta}>
-              <View style={styles.bookTitleRow}>
-                <Text style={styles.bookName} numberOfLines={1}>{name}</Text>
-                <Text style={[styles.bookCount, item.completed && { color: VERDICT_GREEN }]}>
-                  {item.readCount}/{item.totalChapters}
-                </Text>
-              </View>
-              <View style={styles.barTrack}>
-                <View style={[styles.barFill, { width: `${item.percent}%`, backgroundColor: barColor }]} />
-              </View>
-            </View>
-            <Feather
-              name={isExpanded ? 'chevron-up' : 'chevron-down'}
-              size={18}
-              color={TXTSUB}
+  const renderBookItem = useCallback<ListRenderItem<BookMapItem>>(({ item }) => (
+    <BookMapCard
+      item={item}
+      name={localizeBookName(translation.code, item.slug, item.slug)}
+      isExpanded={expandedSlug === item.slug}
+      cellW={cellW}
+      rereadLabel={t('readingMap.reread')}
+      nextLabel={t('readingMap.chShort', { ch: item.nextUnreadChapter })}
+      onToggleExpand={toggleExpand}
+      onOpenChapter={openChapter}
+    />
+  ), [translation.code, expandedSlug, cellW, t, toggleExpand, openChapter]);
+
+  const listHeader = useMemo(() => (
+    <>
+      {/* Overall Bible progress hero */}
+      <StaggerReveal delay={0} distance={14} style={styles.heroCard}>
+        <View style={styles.heroTopRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.heroKicker}>{t('readingMap.overall')}</Text>
+            <RollingNumber
+              value={map.overall.percent}
+              from={0}
+              duration={640}
+              delay={120}
+              suffix="%"
+              style={styles.heroBig}
             />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.jumpBtn, item.completed && styles.jumpBtnDone]}
-            activeOpacity={0.8}
-            onPress={() => openChapter(item.slug, item.nextUnreadChapter)}
-            hitSlop={6}
-          >
-            <Text style={[styles.jumpBtnText, item.completed && styles.jumpBtnTextDone]} numberOfLines={1}>
-              {item.completed
-                ? t('readingMap.reread')
-                : t('readingMap.chShort', { ch: item.nextUnreadChapter })}
+            <Text style={styles.heroSub}>
+              {t('readingMap.chaptersProgress', {
+                read: map.overall.readChapters,
+                total: map.overall.totalChapters,
+              })}
             </Text>
-          </TouchableOpacity>
+          </View>
+          <View style={styles.heroBadge}>
+            <Feather name="book-open" size={20} color={ROSE} />
+            <Text style={styles.heroBadgeNum}>
+              {map.overall.booksCompleted}/{map.overall.totalBooks}
+            </Text>
+            <Text style={styles.heroBadgeLabel} numberOfLines={1}>
+              {t('readingMap.booksCompleted')}
+            </Text>
+          </View>
         </View>
 
-        {isExpanded && readSet && (
-          <View style={styles.chapterMatrix}>
-            {Array.from({ length: item.totalChapters }, (_, idx) => {
-              const ch = idx + 1;
-              const done = readSet.has(ch);
-              const isNext = !item.completed && ch === item.nextUnreadChapter;
-              return (
-                <TouchableOpacity
-                  key={ch}
-                  onPress={() => openChapter(item.slug, ch)}
-                  activeOpacity={0.75}
-                  style={[
-                    styles.chCell,
-                    { width: cellW, height: cellW },
-                    done && styles.chCellDone,
-                    isNext && styles.chCellNext,
-                  ]}
-                >
-                  <Text style={[
-                    styles.chCellText,
-                    done && styles.chCellTextDone,
-                    isNext && styles.chCellTextNext,
-                  ]}>
-                    {ch}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+        <AnimatedProgressBar
+          pct={map.overall.percent}
+          prevPct={0}
+          delay={120}
+          duration={780}
+          color={ROSE}
+          trackColor={INK_06}
+          height={10}
+          shimmer
+          style={{ marginBottom: 14 }}
+        />
+
+        <View style={styles.testamentSplit}>
+          <View style={styles.testamentBox}>
+            <View style={styles.testamentHead}>
+              <Text style={styles.testamentName}>{t('readingMap.ot')}</Text>
+              <Text style={styles.testamentPct}>{map.ot.percent}%</Text>
+            </View>
+            <AnimatedProgressBar
+              pct={map.ot.percent}
+              prevPct={0}
+              delay={220}
+              duration={720}
+              color={ROSE}
+              trackColor={INK_06}
+              height={6}
+              shimmer
+            />
+            <Text style={styles.testamentSub}>
+              {map.ot.readChapters}/{map.ot.totalChapters} · {map.ot.booksCompleted}/{map.ot.totalBooks}
+            </Text>
           </View>
-        )}
+
+          <View style={styles.testamentBox}>
+            <View style={styles.testamentHead}>
+              <Text style={styles.testamentName}>{t('readingMap.nt')}</Text>
+              <Text style={styles.testamentPct}>{map.nt.percent}%</Text>
+            </View>
+            <AnimatedProgressBar
+              pct={map.nt.percent}
+              prevPct={0}
+              delay={280}
+              duration={720}
+              color={LAV}
+              trackColor={INK_06}
+              height={6}
+              shimmer
+            />
+            <Text style={styles.testamentSub}>
+              {map.nt.readChapters}/{map.nt.totalChapters} · {map.nt.booksCompleted}/{map.nt.totalBooks}
+            </Text>
+          </View>
+        </View>
+      </StaggerReveal>
+
+      {/* Testament filter pills */}
+      <View style={styles.filterRow}>
+        {([
+          { id: 'all' as const, label: t('readingMap.filter.all', { n: map.overall.totalBooks }) },
+          { id: 'OT' as const, label: t('readingMap.filter.ot', { n: map.ot.totalBooks }) },
+          { id: 'NT' as const, label: t('readingMap.filter.nt', { n: map.nt.totalBooks }) },
+        ]).map(tab => {
+          const active = filter === tab.id;
+          return (
+            <TouchableOpacity
+              key={tab.id}
+              onPress={() => setFilter(tab.id)}
+              activeOpacity={0.85}
+              style={[styles.filterPill, active && styles.filterPillActive]}
+            >
+              <Text
+                style={[styles.filterPillText, active && styles.filterPillTextActive]}
+                numberOfLines={1}
+              >
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
-    );
-  };
+
+      <Text style={styles.hint}>{t('readingMap.tapHint')}</Text>
+    </>
+  ), [map, filter, t]);
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8 }]}>
@@ -149,129 +298,19 @@ export default function BibleReadingMapScreen({ navigation }: RootStackScreenPro
         <View style={styles.backBtn} />
       </View>
 
-      <ScrollView
+      <FlatList
+        data={visibleBooks}
+        keyExtractor={item => item.slug}
+        renderItem={renderBookItem}
+        ListHeaderComponent={listHeader}
+        extraData={expandedSlug}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]}
-      >
-        {/* Overall Bible progress hero */}
-        <StaggerReveal delay={0} distance={14} style={styles.heroCard}>
-          <View style={styles.heroTopRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.heroKicker}>{t('readingMap.overall')}</Text>
-              <RollingNumber
-                value={map.overall.percent}
-                from={0}
-                duration={640}
-                delay={120}
-                suffix="%"
-                style={styles.heroBig}
-              />
-              <Text style={styles.heroSub}>
-                {t('readingMap.chaptersProgress', {
-                  read: map.overall.readChapters,
-                  total: map.overall.totalChapters,
-                })}
-              </Text>
-            </View>
-            <View style={styles.heroBadge}>
-              <Feather name="book-open" size={20} color={ROSE} />
-              <Text style={styles.heroBadgeNum}>
-                {map.overall.booksCompleted}/{map.overall.totalBooks}
-              </Text>
-              <Text style={styles.heroBadgeLabel} numberOfLines={1}>
-                {t('readingMap.booksCompleted')}
-              </Text>
-            </View>
-          </View>
-
-          <AnimatedProgressBar
-            pct={map.overall.percent}
-            prevPct={0}
-            delay={120}
-            duration={780}
-            color={ROSE}
-            trackColor={INK_06}
-            height={10}
-            shimmer
-            style={{ marginBottom: 14 }}
-          />
-
-          <View style={styles.testamentSplit}>
-            <View style={styles.testamentBox}>
-              <View style={styles.testamentHead}>
-                <Text style={styles.testamentName}>{t('readingMap.ot')}</Text>
-                <Text style={styles.testamentPct}>{map.ot.percent}%</Text>
-              </View>
-              <AnimatedProgressBar
-                pct={map.ot.percent}
-                prevPct={0}
-                delay={220}
-                duration={720}
-                color={ROSE}
-                trackColor={INK_06}
-                height={6}
-                shimmer
-              />
-              <Text style={styles.testamentSub}>
-                {map.ot.readChapters}/{map.ot.totalChapters} · {map.ot.booksCompleted}/{map.ot.totalBooks}
-              </Text>
-            </View>
-
-            <View style={styles.testamentBox}>
-              <View style={styles.testamentHead}>
-                <Text style={styles.testamentName}>{t('readingMap.nt')}</Text>
-                <Text style={styles.testamentPct}>{map.nt.percent}%</Text>
-              </View>
-              <AnimatedProgressBar
-                pct={map.nt.percent}
-                prevPct={0}
-                delay={280}
-                duration={720}
-                color={LAV}
-                trackColor={INK_06}
-                height={6}
-                shimmer
-              />
-              <Text style={styles.testamentSub}>
-                {map.nt.readChapters}/{map.nt.totalChapters} · {map.nt.booksCompleted}/{map.nt.totalBooks}
-              </Text>
-            </View>
-          </View>
-        </StaggerReveal>
-
-        {/* Testament filter pills */}
-        <View style={styles.filterRow}>
-          {([
-            { id: 'all' as const, label: t('readingMap.filter.all', { n: map.overall.totalBooks }) },
-            { id: 'OT' as const, label: t('readingMap.filter.ot', { n: map.ot.totalBooks }) },
-            { id: 'NT' as const, label: t('readingMap.filter.nt', { n: map.nt.totalBooks }) },
-          ]).map(tab => {
-            const active = filter === tab.id;
-            return (
-              <TouchableOpacity
-                key={tab.id}
-                onPress={() => setFilter(tab.id)}
-                activeOpacity={0.85}
-                style={[styles.filterPill, active && styles.filterPillActive]}
-              >
-                <Text
-                  style={[styles.filterPillText, active && styles.filterPillTextActive]}
-                  numberOfLines={1}
-                >
-                  {tab.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        <Text style={styles.hint}>{t('readingMap.tapHint')}</Text>
-
-        {/* 66-book progress list */}
-        <View style={styles.list}>
-          {visibleBooks.map(renderBookCard)}
-        </View>
-      </ScrollView>
+        initialNumToRender={12}
+        maxToRenderPerBatch={10}
+        windowSize={7}
+        removeClippedSubviews={Platform.OS === 'android'}
+      />
     </View>
   );
 }

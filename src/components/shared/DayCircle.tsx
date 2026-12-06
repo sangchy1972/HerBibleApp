@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { memo, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, cancelAnimation, useReducedMotion } from 'react-native-reanimated';
 import { ROSE, LAV, TXT, TXTSUB } from '../../constants/theme';
+import { useScreenActive } from '../../hooks/useScreenActive';
 import FireFlame from './FireFlame';
 
 interface DayCircleProps {
@@ -20,9 +21,10 @@ const SZ = 28;
 // day reads as live/waiting without implying completion.
 function TodayRing({ color }: { color: string }) {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const spin = useSharedValue(0);
   useEffect(() => {
-    if (reduceMotion) {
+    if (reduceMotion || !screenActive) {
       cancelAnimation(spin);
       spin.value = 0;
       return;
@@ -30,7 +32,7 @@ function TodayRing({ color }: { color: string }) {
     // 6 s per full turn — gentle, just enough motion to feel alive.
     spin.value = withRepeat(withTiming(360, { duration: 6000, easing: Easing.linear }), -1, false);
     return () => cancelAnimation(spin);
-  }, [spin, reduceMotion]);
+  }, [spin, reduceMotion, screenActive]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
   return (
     <Animated.View style={style}>
@@ -50,7 +52,7 @@ function TodayRing({ color }: { color: string }) {
   );
 }
 
-export default function DayCircle({ label, done, half, isToday, morning }: DayCircleProps) {
+function DayCircle({ label, done, half, isToday, morning }: DayCircleProps) {
   return (
     <View style={styles.container}>
       <Text style={[styles.label, { color: isToday ? TXT : TXTSUB, fontWeight: isToday ? '700' : '500' }]}>
@@ -109,3 +111,5 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
 });
+
+export default memo(DayCircle);

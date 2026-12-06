@@ -11,6 +11,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useIsFocused, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useScreenActive } from '../hooks/useScreenActive';
 import { setTabBarHidden, resetTabBarHidden, useTabBarCollapsed } from '../state/immersiveReading';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withSequence, withDelay, withRepeat,
@@ -904,16 +905,17 @@ const THEMES = READER_THEMES;
 // audio). Pure transform on the UI thread — cheap on low-end devices.
 function SpinningNote() {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const spin = useSharedValue(0);
   useEffect(() => {
-    if (reduceMotion) {
+    if (reduceMotion || !screenActive) {
       cancelAnimation(spin);
       spin.value = 0;
       return;
     }
     spin.value = withRepeat(withTiming(360, { duration: 3600, easing: Easing.linear }), -1, false);
     return () => { cancelAnimation(spin); spin.value = 0; };
-  }, [spin, reduceMotion]);
+  }, [spin, reduceMotion, screenActive]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
   return (
     <Animated.View style={style}>
@@ -1324,6 +1326,8 @@ export default function BibleScreen() {
     return () => { cancelled = true; };
   }, [parallelCanRender, verses, translation.code, secondaryEdition.id, secondaryEdition.code, secondaryEdition.source, bookSlug, chapter, retryTick]);
   const [selVerse, setSelVerse] = useState<number | null>(null);
+  const selVerseRef = useRef<number | null>(null);
+  selVerseRef.current = selVerse;
   // The lexicon guide (dev-guide §7): a spotlight on one word of the first
   // verse, then a callout in the sheet. This screen picks the word, lends the
   // verse row's measurer and reports what ends the spotlight; the stage
@@ -1394,23 +1398,61 @@ export default function BibleScreen() {
   const READ_TIMER_THRESHOLD_SECONDS = 300;
   const READ_TIMER_KEY_PREFIX = 'bible-reading-time:';
   const todayKey = useCurrentDayYmd();
-  const [secondsToday, setSecondsToday] = useState(0);
-  // Track WHICH calendar day `secondsToday` belongs to (not a plain boolean):
+  // Kept in a ref rather than React state: `secondsToday` is never rendered in
+  // the UI, and ticking `useState` every 1,000 ms forced a full 3,900-line
+  // reconciliation of every verse + lexicon word span once per second while
+  // reading (and never even stopped past 300s).
+  const secondsTodayRef = useRef(0);
+  // Track WHICH calendar day `secondsTodayRef` belongs to (not a plain boolean):
   // across a midnight rollover, the new day stays un-hydrated until its own
   // AsyncStorage read lands, preventing yesterday's ≥300s count from firing
   // markRead() at 00:00:01 or writing yesterday's seconds into today's key.
   const [hydratedDay, setHydratedDay] = useState<string | null>(null);
   const timerHydrated = hydratedDay === todayKey;
   const timerThresholdFiredRef = useRef(false);
+  const readTimerCtxRef = useRef({
+    todayKey,
+    bookSlug,
+    chapter,
+    versesLen: verses.length,
+    markRead,
+    markToday,
+    readDates,
+  });
+  readTimerCtxRef.current = {
+    todayKey,
+    bookSlug,
+    chapter,
+    versesLen: verses.length,
+    markRead,
+    markToday,
+    readDates,
+  };
+  const showToastRef = useRef<((msg: string, opts?: { icon?: keyof typeof Feather.glyphMap; ms?: number }) => void) | null>(null);
+  const maybeFireReadingThreshold = useCallback((): boolean => {
+    if (timerThresholdFiredRef.current) return true;
+    if (secondsTodayRef.current < READ_TIMER_THRESHOLD_SECONDS) return false;
+    const ctx = readTimerCtxRef.current;
+    if (!ctx.versesLen) return false;    // chapter still loading — wait
+    timerThresholdFiredRef.current = true;
+    AsyncStorage.setItem(READ_TIMER_KEY_PREFIX + ctx.todayKey, String(READ_TIMER_THRESHOLD_SECONDS)).catch(() => {});
+    const todayWasAlreadyMarked = ctx.readDates.has(ctx.todayKey);
+    ctx.markRead(ctx.bookSlug, ctx.chapter);
+    ctx.markToday();
+    if (!todayWasAlreadyMarked) {
+      showToastRef.current?.('5 minutes of reading · counted toward Days Read', { icon: 'check', ms: 2000 });
+    }
+    return true;
+  }, []);
   useEffect(() => {
     let alive = true;
     timerThresholdFiredRef.current = false;
-    setSecondsToday(0);
+    secondsTodayRef.current = 0;
     AsyncStorage.getItem(READ_TIMER_KEY_PREFIX + todayKey)
       .then(raw => {
         if (!alive) return;
         const restored = raw ? parseInt(raw, 10) : 0;
-        setSecondsToday(Number.isFinite(restored) && restored > 0 ? restored : 0);
+        secondsTodayRef.current = Number.isFinite(restored) && restored > 0 ? restored : 0;
         setHydratedDay(todayKey);
       })
       .catch(() => { if (alive) setHydratedDay(todayKey); });
@@ -1418,17 +1460,26 @@ export default function BibleScreen() {
   }, [todayKey]);
   useEffect(() => {
     if (!timerHydrated) return;
+    if (maybeFireReadingThreshold()) return;
     let interval: ReturnType<typeof setInterval> | null = null;
-    const startTimer = () => {
-      if (interval) return;
-      interval = setInterval(() => {
-        if (AppState.currentState === 'active') {
-          setSecondsToday(s => s + 1);
-        }
-      }, 1000);
-    };
     const stopTimer = () => {
       if (interval) { clearInterval(interval); interval = null; }
+    };
+    const startTimer = () => {
+      if (interval || timerThresholdFiredRef.current) return;
+      interval = setInterval(() => {
+        if (AppState.currentState !== 'active') return;
+        if (timerThresholdFiredRef.current) { stopTimer(); return; }
+        secondsTodayRef.current += 1;
+        const sec = secondsTodayRef.current;
+        if (sec >= READ_TIMER_THRESHOLD_SECONDS) {
+          if (maybeFireReadingThreshold()) stopTimer();
+          return;
+        }
+        if (sec % 10 === 0) {
+          AsyncStorage.setItem(READ_TIMER_KEY_PREFIX + readTimerCtxRef.current.todayKey, String(sec)).catch(() => {});
+        }
+      }, 1000);
     };
     const focusUnsub = navigation.addListener('focus', startTimer);
     const blurUnsub  = navigation.addListener('blur', stopTimer);
@@ -1443,26 +1494,11 @@ export default function BibleScreen() {
       blurUnsub();
       appSub.remove();
     };
-  }, [navigation, timerHydrated]);
+  }, [navigation, timerHydrated, maybeFireReadingThreshold]);
   useEffect(() => {
-    if (!timerHydrated) return;
-    if (secondsToday >= READ_TIMER_THRESHOLD_SECONDS) return;
-    if (secondsToday % 10 !== 0) return;
-    AsyncStorage.setItem(READ_TIMER_KEY_PREFIX + todayKey, String(secondsToday)).catch(() => {});
-  }, [secondsToday, todayKey, timerHydrated]);
-  useEffect(() => {
-    if (!timerHydrated) return;
-    if (timerThresholdFiredRef.current) return;
-    if (secondsToday < READ_TIMER_THRESHOLD_SECONDS) return;
-    if (!verses.length) return;          // chapter still loading — wait
-    timerThresholdFiredRef.current = true;
-    const todayWasAlreadyMarked = readDates.has(todayKey);
-    markRead(bookSlug, chapter);
-    markToday();
-    if (!todayWasAlreadyMarked) {
-      showToast('5 minutes of reading · counted toward Days Read', { icon: 'check', ms: 2000 });
-    }
-  }, [timerHydrated, secondsToday, verses.length, bookSlug, chapter, markRead, markToday, readDates, todayKey]);
+    if (!timerHydrated || !verses.length) return;
+    maybeFireReadingThreshold();
+  }, [timerHydrated, verses.length, maybeFireReadingThreshold]);
 
   // Reset scroll to the top when the chapter changes. Without this, picking
   // a chapter from the drawer kept the previous chapter's scroll offset, so
@@ -1691,7 +1727,7 @@ export default function BibleScreen() {
 
   const lastYRef = useRef(0);
   const onReaderScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setSelVerse(null);                                   // preserved: any scroll clears the selection
+    if (selVerseRef.current !== null) setSelVerse(null); // preserved: any scroll clears the selection without 60Hz state checks
     if (!readerFocusedRef.current) return;               // background auto-scroll must not touch the tab bar
     const y = e.nativeEvent.contentOffset.y;
     const dy = y - lastYRef.current;
@@ -1784,6 +1820,7 @@ export default function BibleScreen() {
     setToast({ text: msg, icon: opts.icon });
     toastTimerRef.current = setTimeout(() => setToast(null), opts.ms ?? 1400);
   };
+  showToastRef.current = showToast;
   useEffect(() => () => { if (toastTimerRef.current) clearTimeout(toastTimerRef.current); }, []);
 
   // ── Original-language lexicon (owner 2026-09-17, dev-guide §11c) ─────────

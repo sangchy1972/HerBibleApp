@@ -15,12 +15,17 @@ const CAPTURE_FORMAT = 'jpg' as const;
 const CAPTURE_QUALITY = 0.8;
 const CAPTURE_MIME = 'image/jpeg';
 
-/** Capture an off-screen node to a temp file. */
-export async function captureCard(node: unknown): Promise<string> {
+/** Capture an off-screen node to a temp file, optionally pinned to exact pixel dimensions. */
+export async function captureCard(
+  node: unknown,
+  dims?: { width?: number; height?: number },
+): Promise<string> {
   const uri = await captureRef(node as never, {
     format: CAPTURE_FORMAT,
     quality: CAPTURE_QUALITY,
     result: 'tmpfile',
+    ...(dims?.width ? { width: dims.width } : null),
+    ...(dims?.height ? { height: dims.height } : null),
   });
   return uri.startsWith('file://') ? uri : `file://${uri}`;
 }
@@ -39,10 +44,14 @@ export type ShareResult = 'shared' | 'cancelled' | 'unavailable' | 'failed';
  * and a dismissal as a thrown error indistinguishable from a real failure
  * except by its message.
  */
-export async function shareCard(node: unknown, dialogTitle?: string): Promise<ShareResult> {
+export async function shareCard(
+  node: unknown,
+  dialogTitle?: string,
+  dims?: { width?: number; height?: number },
+): Promise<ShareResult> {
   try {
     if (!(await Sharing.isAvailableAsync())) return 'unavailable';
-    const uri = await captureCard(node);
+    const uri = await captureCard(node, dims);
     await Sharing.shareAsync(uri, { mimeType: CAPTURE_MIME, dialogTitle });
     return 'shared';
   } catch (e) {
@@ -99,10 +108,11 @@ export async function saveCard(
   node: unknown,
   onOk: () => void,
   strings: { failTitle: string; tryAgain: string; openSettings?: string; cancel?: string },
+  dims?: { width?: number; height?: number },
 ): Promise<boolean> {
   try {
     if (!(await ensureGalleryWriteAccess())) { showGalleryDenied(strings); return false; }
-    const uri = await captureCard(node);
+    const uri = await captureCard(node, dims);
     await MediaLibrary.saveToLibraryAsync(uri);
     onOk();
     return true;

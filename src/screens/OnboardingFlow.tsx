@@ -69,6 +69,7 @@ const LEGAL_PRIVACY_URL = 'https://covers.everlandapps.com/legal/privacy.html';
 
 const TRIAL_SHEET_H = Math.round(Dimensions.get('window').height * 0.56);
 const GIFT_BOX = require('../../assets/paywall/gift-box.png');
+const REMINDER_BELL_CLAY = require('../../assets/clay/reminder-bell.webp');
 // Two 16:9 hero photos (1600×900 webp, ≤150 KB each — cropped/compressed from
 // the user's originals, bundled into the binary so they're offline-ready).
 const HERO_INTRO_IMG = require('../../assets/onboarding-hero-intro.webp');
@@ -786,7 +787,9 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
                 {notifySubParts[1] ?? ''}
               </Text>
               <LinearGradient colors={['#F9D9E6', '#F4A6C0', ROSE]} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={styles.notifHero}>
-                <Ionicons name="notifications-outline" size={44} color="#FFFFFF" style={{ opacity: 0.5 }} />
+                <View style={styles.notifBellBadge}>
+                  <Image source={REMINDER_BELL_CLAY} style={styles.notifBellImg} resizeMode="contain" />
+                </View>
                 {/* Mock heads-up notification. Pinned to the TOP of the hero —
                     that's where real notifications drop from. Uses the REAL app
                     icon and the REAL morning-reminder copy (notif.push.morning),
@@ -1101,6 +1104,13 @@ const styles = StyleSheet.create({
   // paddingTop reserves the strip the (now top-pinned) mock banner occupies, so
   // the centred bell glyph settles BELOW it instead of colliding with it.
   notifHero: { width: '100%', height: 188, borderRadius: 30, alignItems: 'center', justifyContent: 'center', paddingTop: 72, marginTop: 4, overflow: 'hidden' },
+  notifBellBadge: {
+    width: 68, height: 68, borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#8E2547', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.14, shadowRadius: 12, elevation: 3,
+  },
+  notifBellImg: { width: 50, height: 50 },
   // ── Login page (reference layout: brand row → big title → provider stack) ──
   loginBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 14 },
   loginBrandName: { fontSize: 21, color: ROSE, fontFamily: FONTS.loraBold, fontWeight: '600' },

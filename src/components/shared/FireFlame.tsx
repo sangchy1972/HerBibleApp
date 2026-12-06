@@ -1,4 +1,4 @@
-import React, { useEffect, useId } from 'react';
+import React, { memo, useEffect, useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 import Animated, {
@@ -11,6 +11,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import { useScreenActive } from '../../hooks/useScreenActive';
 
 // Vector flame for the streak badge. Opt-in `animated` adds a gentle living
 // breath/flicker on hero badges (home header streak chip, profile stat) while
@@ -22,16 +23,20 @@ interface Props {
   animated?: boolean;
 }
 
-export default function FireFlame({ size = 18, opacity = 1, animated = false }: Props) {
+function FireFlame({ size = 18, opacity = 1, animated = false }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const outerId = `flameOuter_${uid}`;
   const innerId = `flameInner_${uid}`;
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
+  const running = animated && !reduceMotion && screenActive;
   const breath = useSharedValue(1);
   const tilt = useSharedValue(0);
 
   useEffect(() => {
-    if (!animated || reduceMotion) {
+    if (!running) {
+      cancelAnimation(breath);
+      cancelAnimation(tilt);
       breath.value = 1;
       tilt.value = 0;
       return undefined;
@@ -56,7 +61,7 @@ export default function FireFlame({ size = 18, opacity = 1, animated = false }: 
       cancelAnimation(breath);
       cancelAnimation(tilt);
     };
-  }, [animated, reduceMotion, breath, tilt]);
+  }, [running, breath, tilt]);
 
   const animStyle = useAnimatedStyle(() => ({
     transform: [{ scaleY: breath.value }, { scaleX: 1 / Math.sqrt(breath.value) }, { rotate: `${tilt.value}deg` }],
@@ -96,3 +101,5 @@ export default function FireFlame({ size = 18, opacity = 1, animated = false }: 
     </Animated.View>
   );
 }
+
+export default memo(FireFlame);

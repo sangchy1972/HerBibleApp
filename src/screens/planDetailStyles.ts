@@ -1,158 +1,372 @@
 import { StyleSheet } from 'react-native';
-import { ROSE, TXT, TXTSUB, P, FONTS, SERIF_BODY } from '../constants/theme';
+import {
+  BG,
+  CARD_RADIUS,
+  FONTS,
+  P,
+  ROSE,
+  ROSE_WASH,
+  SERIF_BODY,
+  TXT,
+  TXTSUB,
+} from '../constants/theme';
 
-// Single source of truth for the plan-detail page layout. Both the demo
-// PlanDetail (inline in PlanScreen.tsx, keyed off the placeholder
-// "Identity in Christ") and the corpus-backed FeaturedPlanDetail import
-// from here so every margin / font-size tweak ripples to both screens.
-//
-// If you change one number, you've changed it for every plan detail —
-// that is intentional. Don't fork a copy in either screen.
+// Single source of truth for the Plan Detail screen (`FeaturedPlanDetail.tsx`).
+// Palette & surface rules (owner-approved visual spec):
+//   • Screen ground = BG (#FBF7F6 warm blush ivory)
+//   • All cards / tiles = pure crisp #FFFFFF (zero grey shadows, zero grey borders,
+//     zero horizontal divider lines)
+//   • Luminous brand ROSE (#E63F69) + sage GREEN_DONE (#7DB87D)
+//   • Bundled fonts: FONTS.loraBold (MUST pair with fontWeight '600' on Android),
+//     FONTS.serif + SERIF_BODY (Source Serif 4 opsz 35 / wght 400 at +10% body size),
+//     FONTS.lato / FONTS.latoBold.
 export const detailStyles = StyleSheet.create({
-  scroll: { paddingHorizontal: P, paddingBottom: 115, paddingTop: 0 },
-  nav: { paddingTop: 7, marginBottom: 16 },
-  backBtn: {
-    width: 39,
-    height: 39,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.85)',
+  screen: {
+    flex: 1,
+    backgroundColor: BG,
+  },
+  scrollContent: {
+    paddingBottom: 64,
+  },
+
+  // ── Full-bleed Cloud-Feather Hero & Pinned Collapsed Mist Header ──────────
+  heroZone: {
+    width: '100%',
+    overflow: 'hidden',
+    backgroundColor: '#BFE2F8',
+  },
+  heroCloudWrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: -1,
+    height: 112,
+  },
+  collapsedHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    overflow: 'hidden',
+    backgroundColor: BG,
+    zIndex: 10,
+  },
+  collapsedCloudWrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: -1,
+    height: 62,
+  },
+
+  // ── Floating Bold Frosted-White Nav Buttons (Back & Share) ────────────────
+  floatingNav: {
+    position: 'absolute',
+    left: P,
+    right: P,
+    zIndex: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  navBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.92)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.95)',
+    borderColor: 'rgba(255,255,255,0.98)',
     alignItems: 'center',
     justifyContent: 'center',
   },
+
+  // ── Main Editorial Body Stack (Zero divider lines, generous whitespace) ──
+  body: {
+    paddingHorizontal: P,
+    paddingTop: 6,
+    gap: 22,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  titleBlock: {
+    flex: 1,
+    minWidth: 0,
+  },
   title: {
-    fontSize: 22.5,                                                              // 25 → 22.5 (-10 % per user)
+    fontSize: 25,
+    fontWeight: '600', // loraBold MUST pair with 600 (700 drops Lora on Android)
+    fontFamily: FONTS.loraBold,
+    color: TXT,
+    lineHeight: 31,
+  },
+  categorySub: {
+    fontSize: 14.5,
+    fontFamily: FONTS.lato,
+    color: TXTSUB,
+    marginTop: 4,
+    letterSpacing: 0.2,
+  },
+
+  // Signature Bright Rose-Pink Circular Play CTA — crisp flat, zero glow shadow
+  playCtaShadow: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    flexShrink: 0,
+  },
+  playCtaGrad: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // ── Pure Crisp White 3-Column Editorial Stat Card (Zero grey shadows) ────
+  statCard: {
+    flexDirection: 'row',
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS,
+    paddingVertical: 15,
+    paddingHorizontal: 16,
+    gap: 10,
+  },
+  statCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  statVal: {
+    fontSize: 17.5,
+    fontWeight: '700',
+    fontFamily: FONTS.latoBold,
+    color: TXT,
+    fontVariant: ['tabular-nums'],
+  },
+  statValRose: {
+    color: ROSE,
+  },
+  statLabel: {
+    fontSize: 14,
+    fontFamily: FONTS.lato,
+    color: TXTSUB,
+  },
+
+  // ── Plan Description (+10% comfortable Source Serif 4 body prose) ────────
+  subtitle: {
+    fontSize: 18.5,
     fontWeight: '600',
     fontFamily: FONTS.loraBold,
     color: TXT,
-    lineHeight: 29,                                                              // 32 → 29 (proportional to fontSize)
-    marginBottom: 6,                                                             // 16 → 6 — `planInfo` now sits below the title and supplies the breathing room before the hero
+    lineHeight: 26,
+    marginBottom: 6,
   },
-  // "N days · M min/day" — the meta line directly under the title, above
-  // the hero. Lightweight Lato so it reads as a caption and doesn't
-  // compete with the title.
-  planInfo: {
+  goal: {
+    fontSize: 18.5,
+    fontFamily: FONTS.serif,
+    fontVariationSettings: SERIF_BODY,
+    color: 'rgba(30,27,46,0.74)',
+    lineHeight: 29,
+  },
+
+  // ── Daily Plan — Enlarged 5-Column × 3-Row Grid ──────────────────────────
+  sectionBlock: {
+    gap: 12,
+  },
+  sectionHead: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '600', // loraBold pairs with 600
+    fontFamily: FONTS.loraBold,
+    color: TXT,
+    lineHeight: 26,
+  },
+  sectionMeta: {
     fontSize: 14,
-    fontFamily: FONTS.lato, letterSpacing: 0.4,
-    color: TXTSUB,
-    marginBottom: 16,
+    fontWeight: '700',
+    fontFamily: FONTS.latoBold,
+    color: ROSE,
+    fontVariant: ['tabular-nums'],
   },
-  // Real CDN cover image — `heroPlaceholder` (dashed border + "HERO IMAGE"
-  // label) is retired; the wrapper now holds a PlanCover that fetches the
-  // 281×173 webp keyed on slug and falls back to the plan's gradient pair
-  // while loading or on 404.
-  heroWrap: {
-    width: '100%',
-    height: 230,
-    borderRadius: 17,
-    overflow: 'hidden',
-    marginBottom: 18,
-  },
-  subtitle: { fontSize: 18, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, marginBottom: 6, lineHeight: 26 },
-  goal: { fontSize: 17, fontFamily: FONTS.serif, fontVariationSettings: SERIF_BODY, color: TXTSUB, lineHeight: 26, marginBottom: 25 },
-  dailyPlanLabel: { fontSize: 18, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, marginBottom: 12 },
-  dayStrip: { marginHorizontal: -P, marginBottom: 0 },
-  dayStripContent: { paddingHorizontal: P, gap: 9, paddingBottom: 7, marginBottom: 23 },
-  dayBtn: {
-    flexShrink: 0,
-    width: 72,
-    paddingVertical: 12,
-    borderRadius: 11,
-    borderWidth: 1,
+  gridPagerRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    position: 'relative',
+    justifyContent: 'flex-end',
+    gap: 8,
+    marginTop: -4,
   },
-  dayNum: { fontSize: 20, fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 0.4, lineHeight: 25 },
-  dayDate: { fontSize: 13, fontFamily: FONTS.lato, letterSpacing: 0.4, marginTop: 2 },
-  // Tiny check pip in the top-right of completed day cells. Subtle enough
-  // not to disrupt the day strip's visual rhythm; only renders for corpus
-  // plans (the demo doesn't track completion).
-  dayCheck: {
-    position: 'absolute', top: 3, right: 3,
-    width: 18, height: 18, borderRadius: 9,                                     // 14 → 18 (enlarged per user)
-    alignItems: 'center', justifyContent: 'center',
+  gridPagerBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  dayContent: { marginBottom: 18, marginTop: 15 },
+  gridPagerLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    fontFamily: FONTS.latoBold,
+    color: TXTSUB,
+    fontVariant: ['tabular-nums'],
+  },
+  dayGrid: {
+    gap: 10,
+  },
+  dayGridRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  dayCell: {
+    flex: 1,
+    minHeight: 50,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayCellSpacer: {
+    flex: 1,
+  },
+  dayCellText: {
+    fontSize: 16.5,
+    fontWeight: '700',
+    fontFamily: FONTS.latoBold,
+    color: 'rgba(30,27,46,0.74)',
+    fontVariant: ['tabular-nums'],
+  },
+
+  // ── Daily Reading Block (Day N of Total + ~M min + 3D Icon Pure Cards) ───
   dayHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    gap: 10,
   },
-  // Identical to dailyPlanLabel (18 / 600 / loraBold) per user — "Day N of M"
-  // now matches the "Daily Plan" header exactly. (Also fixes the Lora-700
-  // Android fallback: loraBold must pair with 600, never 700.)
-  dayTitle: { fontSize: 18, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT },
-  timeBadge: { paddingHorizontal: 11, paddingVertical: 5, borderRadius: 15.4 }, // 11 → 15.4 (+40 % per user)
-  timeBadgeText: { fontSize: 15, fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 0.5 },  // Lato (latoBold)
+  timeBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 16,
+    backgroundColor: ROSE_WASH,
+  },
+  timeBadgeText: {
+    fontSize: 14.5,
+    fontWeight: '700',
+    fontFamily: FONTS.latoBold,
+    color: ROSE,
+    letterSpacing: 0.3,
+    fontVariant: ['tabular-nums'],
+  },
   walkRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 13,
-    paddingHorizontal: 15,
-    paddingVertical: 15,
-    backgroundColor: 'rgba(255,255,255,0.7)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.92)',
-    borderRadius: 13,
-    marginBottom: 9,
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS,
   },
-  walkIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+  walkIconSlot: {
+    width: 50,
+    height: 50,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
-  walkMeta: { flex: 1 },
-  walkCaption: { fontSize: 13, fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 2 },
-  walkTitle: { fontSize: 17, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT },
+  walk3dIcon: {
+    width: 50,
+    height: 50,
+  },
+  walkMeta: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  walkCaption: {
+    fontSize: 14,
+    fontWeight: '700',
+    fontFamily: FONTS.latoBold,
+    color: ROSE,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  walkTitle: {
+    fontSize: 18.5,
+    fontWeight: '600', // loraBold pairs with 600
+    fontFamily: FONTS.loraBold,
+    color: TXT,
+    lineHeight: 24,
+  },
+  verseList: {
+    gap: 10,
+  },
   verseRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 13,
-    paddingHorizontal: 15,
-    paddingVertical: 14,
-    backgroundColor: 'rgba(255,255,255,0.55)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.85)',
-    borderRadius: 13,
-    marginBottom: 9,
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS,
   },
-  verseIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: 'rgba(30,27,46,0.05)',
+  verseIconSlot: {
+    width: 50,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
-  verseName: { flex: 1, fontSize: 17, fontWeight: '500', fontFamily: FONTS.serif, fontVariationSettings: SERIF_BODY, color: TXT },
-  startReadingBtn: {
-    height: 55,
-    borderRadius: 28,
-    alignSelf: 'stretch',
+  verse3dIcon: {
+    width: 42,
+    height: 42,
+  },
+  verseName: {
+    flex: 1,
+    fontSize: 18.5,
+    fontFamily: FONTS.serif,
+    fontVariationSettings: SERIF_BODY,
+    color: TXT,
+    lineHeight: 25,
+  },
+
+  // ── Loading / Error Cards (Pure white on #FBF7F6) ─────────────────────────
+  loading: {
+    paddingVertical: 32,
+    borderRadius: CARD_RADIUS,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 46,
   },
-  startReadingText: { color: '#fff', fontSize: 18, fontWeight: '700', fontFamily: FONTS.latoBold, letterSpacing: 0.3 },
-  loading: { paddingVertical: 36, alignItems: 'center', justifyContent: 'center' },
   errorCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingHorizontal: 15, paddingVertical: 14,
-    backgroundColor: 'rgba(255,255,255,0.55)',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)',
-    borderRadius: 13, marginBottom: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 15,
+    backgroundColor: '#FFFFFF',
+    borderRadius: CARD_RADIUS,
   },
-  errorText: { flex: 1, fontSize: 14, fontFamily: FONTS.lato, letterSpacing: 0.4, color: TXTSUB, lineHeight: 20 },
+  errorText: {
+    flex: 1,
+    fontSize: 14.5,
+    fontFamily: FONTS.lato,
+    letterSpacing: 0.3,
+    color: TXTSUB,
+    lineHeight: 21,
+  },
 
-  // "Not today's reading" confirm dialog — custom card (replaces the OS Alert)
-  // styled like an iOS-style sheet: dim backdrop, rounded white card, bold
-  // serif body, then a divided two-button row (No on the left, Yes on the right).
+  // ── "Not today's reading" confirm dialog (No left, Yes right) ─────────────
   dialogOverlay: {
     flex: 1,
     backgroundColor: 'rgba(20,16,28,0.45)',
@@ -175,7 +389,7 @@ export const detailStyles = StyleSheet.create({
   },
   dialogBody: {
     fontSize: 18,
-    fontWeight: '600',                       // loraBold pairs with 600 (700 drops Lora on Android)
+    fontWeight: '600',
     fontFamily: FONTS.loraBold,
     color: TXT,
     textAlign: 'center',

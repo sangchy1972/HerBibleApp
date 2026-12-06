@@ -16,6 +16,7 @@ import PagerView from 'react-native-pager-view';
 import Svg, { Path, Circle } from 'react-native-svg';
 import LottieView from 'lottie-react-native';
 import AnimatedIllustration from '../components/shared/AnimatedIllustration';
+import { useScreenActive } from '../hooks/useScreenActive';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withDelay, withRepeat, withSequence, withSpring,
   Easing, FadeIn, runOnJS, interpolateColor, useReducedMotion, cancelAnimation,
@@ -56,6 +57,7 @@ import { useOnboarding } from '../state/OnboardingContext';
 import { localizeReference } from '../services/parseReference';
 import { dailyLabels } from '../constants/dailyVersesLabels';
 import WeeklyProgressView from '../components/WeeklyProgressView';
+import { markGraceWalkPrayerLit } from '../services/graceWalkStorage';
 import ShareVerseSheet from '../components/ShareVerseSheet';
 import VerseNoteSheet from '../components/VerseNoteSheet';
 import PrayerComposeSheet from '../components/prayer/PrayerComposeSheet';
@@ -1147,11 +1149,12 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const headingOpacity = useSharedValue(0);
   const buttonOpacity = useSharedValue(0);
 
-  // Music icon spin (respects OS Reduce Motion accessibility preference).
+  // Music icon spin (respects OS Reduce Motion, pauses when muted or off-screen).
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const musicSpin = useSharedValue(0);
   useEffect(() => {
-    if (reduceMotion) {
+    if (reduceMotion || !musicOn || !screenActive) {
       cancelAnimation(musicSpin);
       musicSpin.value = 0;
       return;
@@ -1162,7 +1165,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       false
     );
     return () => { cancelAnimation(musicSpin); };
-  }, [musicSpin, reduceMotion]);
+  }, [musicSpin, reduceMotion, musicOn, screenActive]);
   const musicSpinStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${musicSpin.value}deg` }],
   }));
@@ -1399,6 +1402,11 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   };
   const handleOpenQuiz = () => navigation.navigate('Quiz');
   const handleOpenPuzzleCollection = () => navigation.navigate('PuzzleCollection');
+  const handleOpenGraceWalk = () => {
+    setShowWeekly(false);
+    void markGraceWalkPrayerLit();
+    navigation.replace('GraceWalk', { from: 'prayer' });
+  };
 
   const handleSheetClose = () => {
     // Return to the weekly/sapling screen (still mounted underneath) rather than
@@ -1941,6 +1949,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
             onOpenPlan={handleOpenPlan}
             onOpenQuiz={handleOpenQuiz}
             onOpenPuzzleCollection={handleOpenPuzzleCollection}
+            onOpenGraceWalk={handleOpenGraceWalk}
           />
         </View>
       )}

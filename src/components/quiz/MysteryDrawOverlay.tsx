@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, TouchableWithoutFeedback, StyleSheet,
+  View, Text, Image, TouchableOpacity, TouchableWithoutFeedback, StyleSheet,
   BackHandler, useWindowDimensions,
 } from 'react-native';
 import Animated, {
@@ -13,7 +13,7 @@ import { SparkBurst } from '../shared/CelebrationMotion';
 import { useT } from '../../i18n/useT';
 import { useQuiz } from '../../state/QuizContext';
 import { useUILanguage } from '../../state/UILanguageContext';
-import { localizedCardBody, MYSTERY_CARD_COUNT, type MysteryCard } from '../../constants/mysteryCards';
+import { localizedCardBody, mysteryCardArtUrl, MYSTERY_CARD_COUNT, type MysteryCard } from '../../constants/mysteryCards';
 import type { UILanguageCode } from '../../state/UILanguageContext';
 import { MysteryCardBack, MysteryCardFront, CARD_RADIUS } from './MysteryCardFace';
 import MysteryCardArt, { CARD_SHARE_WIDTH } from './MysteryCardArt';
@@ -59,8 +59,15 @@ export default function MysteryDrawOverlay({
   const { drawSpread, resolveDrawPick, drawCard, likeCard, cardIsLiked, logCardShare, collectedCards } = useQuiz();
   const collectedCount = collectedCards.length;
   const shotRef = useRef<View>(null);
+  const artReadyIdRef = useRef<string>('');
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const waitForArt = useCallback(async (cardId: string) => {
+    for (let i = 0; i < 50 && artReadyIdRef.current !== cardId; i += 1) {
+      await new Promise(r => setTimeout(r, 50));
+    }
+  }, []);
 
   // Measured, not fixed. A hardcoded height clips the longest cards — the pool
   // runs 30-46 words (against a 27-48 band) and the tallest need 7 lines at this
@@ -91,6 +98,12 @@ export default function MysteryDrawOverlay({
   const scrim = useSharedValue(0);
   const prompt = useSharedValue(0);
   const actions = useSharedValue(0);
+
+  // Preload all 4 face-down spread postcards so the artwork is warm in memory
+  // before the flip finishes.
+  useEffect(() => {
+    spread.forEach(c => { Image.prefetch(mysteryCardArtUrl(c.id)).catch(() => {}); });
+  }, [spread]);
 
   useEffect(() => {
     // 0.82 → 0.93 (owner 2026-08-14): the review screen's own copy was reading
@@ -190,26 +203,29 @@ export default function MysteryDrawOverlay({
     // that is comparable across the app, since the verse and badge sheets log
     // at the same point.
     logCardShare(chosen.id, 'system');
+    await waitForArt(chosen.id);
     // A false return means the sheet never opened (no share provider). Without
     // this she taps, nothing happens, and there is no way to tell whether it
     // worked.
     // Silent on 'cancelled' — she changed her mind, that is not an error.
-    const r = await shareCard(shotRef.current, t('quiz.card.share'));
+    const r = await shareCard(shotRef.current, t('quiz.card.share'), { width: CARD_SHARE_WIDTH });
     if (r === 'unavailable' || r === 'failed') showToast(t('error.couldNotShare'));
     setBusy(false);
-  }, [busy, chosen, logCardShare, showToast, t]);
+  }, [busy, chosen, logCardShare, showToast, t, waitForArt]);
 
   const onSave = useCallback(async () => {
     if (busy || !chosen) return;
     setBusy(true);
     logCardShare(chosen.id, 'save');
+    await waitForArt(chosen.id);
     await saveCard(
       shotRef.current,
       () => showToast(t('shareVerse.saveAlert.title')),
       { failTitle: t('error.couldNotSave'), tryAgain: t('common.tryAgain'), openSettings: t('common.openSettings'), cancel: t('common.cancel') },
+      { width: CARD_SHARE_WIDTH },
     );
     setBusy(false);
-  }, [busy, chosen, logCardShare, showToast, t]);
+  }, [busy, chosen, logCardShare, showToast, t, waitForArt]);
 
   const scrimStyle = useAnimatedStyle(() => ({ opacity: scrim.value }));
   const promptStyle = useAnimatedStyle(() => ({ opacity: phase === 'spread' ? prompt.value : 0 }));
@@ -256,6 +272,8 @@ export default function MysteryDrawOverlay({
             card={card}
             index={i}
             geom={geom}
+            insetsTop={insets.top}
+            insetsBottom={insets.bottom}
             lang={lang}
             phase={phase}
             isChosen={chosenIndex === i}
@@ -267,15 +285,15 @@ export default function MysteryDrawOverlay({
         ))}
       </View>
 
-      {/* Measuring copy: the real front at the real width, laid out off-screen
-          so its intrinsic height can be read once. */}
+      {/* Measuring copy: the real postcard front at the real width, laid out
+          off-screen so its intrinsic height (art frame + text) can be read once. */}
       {chosen && finalH == null ? (
         <View style={styles.offscreen} pointerEvents="none">
           <View
             style={{ width: geom.finalW }}
             onLayout={e => setFinalH(Math.round(e.nativeEvent.layout.height))}
           >
-            <MysteryCardFront body={localizedCardBody(chosen, lang)} inline />
+            <MysteryCardFront body={localizedCardBody(chosen, lang)} cardId={chosen.id} inline />
           </View>
         </View>
       ) : null}
@@ -286,7 +304,12 @@ export default function MysteryDrawOverlay({
       {chosen ? (
         <View style={styles.offscreen} pointerEvents="none" collapsable={false}>
           <View ref={shotRef} collapsable={false}>
-            <MysteryCardArt body={localizedCardBody(chosen, lang)} width={CARD_SHARE_WIDTH} />
+            <MysteryCardArt
+              body={localizedCardBody(chosen, lang)}
+              cardId={chosen.id}
+              width={CARD_SHARE_WIDTH}
+              onArtLoadEnd={() => { artReadyIdRef.current = chosen.id; }}
+            />
           </View>
         </View>
       ) : null}
@@ -348,16 +371,18 @@ function IconAction({
 }
 
 function DrawCard({
-  card, index, geom, lang, phase, isChosen, typing, finalH, onPress, onTypingDone,
+  card, index, geom, insetsTop, insetsBottom, lang, phase, isChosen, typing, finalH, onPress, onTypingDone,
 }: {
   card: MysteryCard;
   index: number;
   geom: { gutter: number; gap: number; w: number; h: number; originX: number; finalW: number };
+  insetsTop: number;
+  insetsBottom: number;
   lang: UILanguageCode;
   phase: Phase;
   isChosen: boolean;
   typing: boolean;
-  /** Measured intrinsic height of the revealed card, or null while measuring. */
+  /** Measured intrinsic height of the revealed postcard, or null while measuring. */
   finalH: number | null;
   onPress: () => void;
   onTypingDone: () => void;
@@ -368,10 +393,12 @@ function DrawCard({
 
   const startLeft = geom.originX + col * (geom.w + geom.gap);
   const startTop = height * 0.26 + row * (geom.h + geom.gap);
-  const grownH = Math.max(210, finalH ?? 210);
-  // Centre the grown card on the same band the spread occupied, so it does not
-  // jump up or down as it widens.
-  const finalTop = Math.max(height * 0.14, height * 0.42 - grownH / 2);
+  const actionDockH = Math.max(28, insetsBottom + 16) + 188;
+  const topFloor = Math.max(16, insetsTop + 12);
+  const availH = Math.max(240, height - topFloor - actionDockH);
+  const grownH = Math.min(availH, Math.max(260, finalH ?? 380));
+  // Centre the postcard cleanly between the status bar and the bottom action row.
+  const finalTop = topFloor + Math.max(0, (availH - grownH) / 2);
 
   const enter = useSharedValue(0);
   const grow = useSharedValue(0);
@@ -437,7 +464,7 @@ function DrawCard({
             <MysteryCardBack />
           </Animated.View>
           <Animated.View style={[StyleSheet.absoluteFill, frontStyle]}>
-            <MysteryCardFront body={body} typing={typing && isChosen} onTypingDone={onTypingDone} />
+            <MysteryCardFront body={body} cardId={card.id} typing={typing && isChosen} onTypingDone={onTypingDone} />
           </Animated.View>
         </View>
       </TouchableWithoutFeedback>

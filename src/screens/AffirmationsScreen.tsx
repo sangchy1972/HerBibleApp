@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View, Text, FlatList, TouchableOpacity, StyleSheet, Dimensions, type ViewToken,
+  AppState,
+  Dimensions,
+  FlatList,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  type ViewToken,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,10 +26,14 @@ import { useUILanguage } from '../state/UILanguageContext';
 import { useTranslation } from '../state/TranslationsContext';
 import { useDisplayScale } from '../state/DisplayScaleContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
+import { useAudioMini } from '../state/AudioMiniContext';
 import { useSavedVerses } from '../state/SavedVersesContext';
 import { usePremium } from '../state/PremiumContext';
 import { useAdAudioPause } from '../services/adAudio';
-import { maybeShowInterstitial } from '../services/ads';
+import { applyMixAudioMode } from '../services/audioSession';
+import { resolveBundledAudioAsset } from '../services/nightAudioCache';
+import { BUNDLED_PIANO_AUDIO } from '../constants/nightSanctuary';
+import { showInterstitialAfterNavigation } from '../services/ads';
 import { localizeReference } from '../services/parseReference';
 import { logEvent } from '../services/firebase';
 import ShareVerseSheet from '../components/ShareVerseSheet';
@@ -50,6 +62,7 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
   const { current: translation } = useTranslation();
   const { fs } = useDisplayScale();
   const prayerBg = usePrayerBackgrounds();
+  const { stopNarration } = useAudioMini();
   const { addVerse, hasVerse } = useSavedVerses();
   const { hasPremium } = usePremium();
   const { toast, show: showToast } = useToast(2200);
@@ -58,35 +71,107 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
   const [category, setCategory] = useState<AffirmationCategory>(
     AFFIRMATION_CATEGORIES.some(c => c.id === initialCat) ? initialCat : 'all',
   );
+  useEffect(() => {
+    const next = route.params?.category as AffirmationCategory | undefined;
+    if (next && AFFIRMATION_CATEGORIES.some(c => c.id === next)) {
+      setCategory(next);
+    }
+  }, [route.params?.category]);
   const [musicOn, setMusicOn] = useState(true);
   const [shareItem, setShareItem] = useState<BibleAffirmation | null>(null);
   const [seenCount, setSeenCount] = useState(1);
   const seenIdsRef = useRef<Set<string>>(new Set());
   const celebratedRef = useRef(false);
   const adOfferedRef = useRef(false);
+  const skipExitAdRef = useRef(false);
+  const listRef = useRef<FlatList<BibleAffirmation>>(null);
+  const hasPremiumRef = useRef(hasPremium);
+  hasPremiumRef.current = hasPremium;
 
   const items = useMemo(() => filterAffirmations(category), [category]);
   const slot = new Date().getHours() >= 18 || new Date().getHours() < 4 ? 'evening' : 'morning';
   const musicSource = useMemo(() => prayerBg.audioFor(slot), [prayerBg, slot]);
-  const player = useAudioPlayer(musicSource);
+  const player = useAudioPlayer(null, { keepAudioSessionActive: true });
   const musicOnRef = useRef(musicOn);
   musicOnRef.current = musicOn;
+  const loadedKeyRef = useRef<string | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
     logEvent('affirmations_open', { category });
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
   }, [category]);
 
   useEffect(() => {
-    try {
-      player.loop = true;
-      player.volume = 0.45;
-      if (musicOn) player.play();
-      else player.pause();
-    } catch {}
+    stopNarration();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!musicOn) {
+      try { player.pause(); } catch {}
+      return () => { cancelled = true; };
+    }
+    void (async () => {
+      const source = musicSource ?? (await resolveBundledAudioAsset(BUNDLED_PIANO_AUDIO));
+      const key = typeof source === 'number' ? `asset:${source}` : String(source?.uri ?? '');
+      await applyMixAudioMode();
+      if (cancelled || !mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+      try {
+        if (loadedKeyRef.current !== key) {
+          if (Platform.OS === 'android') { try { player.pause(); } catch {} }
+          player.replace(source);
+          loadedKeyRef.current = key;
+        }
+        player.muted = false;
+        player.loop = true;
+        player.volume = 0.45;
+        player.play();
+      } catch {}
+    })();
+    return () => { cancelled = true; };
   }, [player, musicOn, musicSource]);
 
-  useEffect(() => () => {
-    try { player.pause(); } catch {}
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') {
+        try { player.pause(); } catch {}
+      } else if (musicOnRef.current && loadedKeyRef.current && navigation.isFocused()) {
+        void applyMixAudioMode().then(() => {
+          if (!mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+          try { player.play(); } catch {}
+        });
+      }
+    });
+    const unsubBlur = navigation.addListener('blur', () => {
+      try { player.pause(); } catch {}
+    });
+    const unsubBeforeRemove = navigation.addListener('beforeRemove', () => {
+      try { player.pause(); } catch {}
+      if (
+        !skipExitAdRef.current &&
+        seenIdsRef.current.size >= 3 &&
+        !hasPremiumRef.current &&
+        !adOfferedRef.current
+      ) {
+        adOfferedRef.current = true;
+        showInterstitialAfterNavigation('affirmations_end');
+      }
+    });
+    return () => {
+      sub.remove();
+      unsubBlur();
+      unsubBeforeRemove();
+    };
+  }, [player, navigation]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      try { player.pause(); } catch {}
+    };
   }, [player]);
 
   useAdAudioPause(
@@ -96,7 +181,11 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
       return was;
     },
     () => {
-      if (musicOnRef.current) { try { player.play(); } catch {} }
+      if (!musicOnRef.current || !loadedKeyRef.current) return;
+      void applyMixAudioMode().then(() => {
+        if (!mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+        try { player.play(); } catch {}
+      });
     },
   );
 
@@ -112,10 +201,6 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
         showToast(t('affirmations.done5Toast'));
         logEvent('affirmations_milestone_5');
       }
-      if (count >= 7 && !adOfferedRef.current && !hasPremium) {
-        adOfferedRef.current = true;
-        void maybeShowInterstitial('nav');
-      }
     }
   }).current;
 
@@ -124,7 +209,7 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
   const renderItem = useCallback(({ item, index }: { item: BibleAffirmation; index: number }) => {
     const palette = CARD_PALETTES[index % CARD_PALETTES.length];
     const copy = item.text[lang] ?? item.text.en;
-    const refLabel = localizeReference(translation.code, item.verseRef);
+    const refLabel = localizeReference(lang, item.verseRef);
     const saved = hasVerse(refLabel);
 
     return (
@@ -141,16 +226,26 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
               style={styles.refPill}
               activeOpacity={0.82}
               onPress={() => {
-                navigation.navigate('Tabs', {
-                  screen: 'bible',
-                  params: {
-                    focus: {
-                      bookSlug: item.bookSlug,
-                      chapter: item.chapter,
-                      verseStart: item.verse,
-                      verseEnd: item.verse,
+                skipExitAdRef.current = true;
+                try { player.pause(); } catch {}
+                navigation.reset({
+                  index: 0,
+                  routes: [
+                    {
+                      name: 'Tabs',
+                      params: {
+                        screen: 'bible',
+                        params: {
+                          focus: {
+                            bookSlug: item.bookSlug,
+                            chapter: item.chapter,
+                            verseStart: item.verse,
+                            verseEnd: item.verse,
+                          },
+                        },
+                      },
                     },
-                  },
+                  ],
                 });
               }}
             >
@@ -190,11 +285,12 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
         </View>
       </LinearGradient>
     );
-  }, [lang, translation.code, hasVerse, addVerse, showToast, t, fs, insets.top, insets.bottom, navigation]);
+  }, [lang, translation.code, hasVerse, addVerse, showToast, t, fs, insets.top, insets.bottom, navigation, player]);
 
   return (
     <View style={styles.root}>
       <FlatList
+        ref={listRef}
         data={items}
         keyExtractor={(it) => it.id}
         renderItem={renderItem}
@@ -210,7 +306,11 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
       {/* Floating top chrome */}
       <View style={[styles.topChrome, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
         <View style={styles.topRow}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn} hitSlop={10}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.iconBtn}
+            hitSlop={10}
+          >
             <Feather name="chevron-left" size={26} color="#FFFFFF" />
           </TouchableOpacity>
           <View style={styles.progressPill}>
@@ -244,7 +344,7 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
 
       {shareItem && (
         <ShareVerseSheet
-          reference={localizeReference(translation.code, shareItem.verseRef)}
+          reference={localizeReference(lang, shareItem.verseRef)}
           text={shareItem.text[lang] ?? shareItem.text.en}
           bgSource={prayerBg.imageFor(slot)}
           onClose={() => setShareItem(null)}

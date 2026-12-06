@@ -97,6 +97,12 @@ export function setAppRemountHandler(fn: () => void): void {
   remountHandler = fn;
 }
 
+// Immediately remount the provider tree so every context re-hydrates cleanly
+// from AsyncStorage (e.g. after in-app account deletion wipes local data).
+export function triggerAppRemount(): void {
+  remountHandler?.();
+}
+
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return Promise.race([
     p,

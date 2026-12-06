@@ -1,11 +1,13 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import {
   ROSE, ROSE_WASH, TXT, TXTSUB, BG, CARD_RADIUS, BTN_RADIUS, FONTS, P, INK_06, GREEN_WASH, VERDICT_GREEN,
 } from '../../constants/theme';
 import { useScriptureMemory } from '../../state/ScriptureMemoryContext';
 import { useT } from '../../i18n/useT';
+
+const OPEN_BIBLE_CLAY = require('../../../assets/clay/open-bible.webp');
 
 export default function ScriptureMemoryCard({
   verseRef,
@@ -24,7 +26,7 @@ export default function ScriptureMemoryCard({
       <TouchableOpacity onPress={onPress} activeOpacity={0.88} style={styles.card}>
         <View style={styles.topRow}>
           <View style={styles.iconWrap}>
-            <Feather name="bookmark" size={18} color={ROSE} />
+            <Image source={OPEN_BIBLE_CLAY} style={styles.iconImg} resizeMode="contain" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.kicker}>{t('memory.home.kicker')}</Text>
@@ -78,13 +80,14 @@ const styles = StyleSheet.create({
   },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 12 },
   iconWrap: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: 12,
     backgroundColor: ROSE_WASH,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  iconImg: { width: 32, height: 32 },
   kicker: {
     fontSize: 14,
     fontFamily: FONTS.latoBold,

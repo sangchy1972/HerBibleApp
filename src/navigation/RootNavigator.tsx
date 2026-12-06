@@ -37,6 +37,7 @@ import FalseFriendsCardScreen from '../screens/FalseFriendsCardScreen';
 import FalseFriendsDoneScreen from '../screens/FalseFriendsDoneScreen';
 import BibleReadingMapScreen from '../screens/BibleReadingMapScreen';
 import ScriptureMemoryScreen from '../screens/ScriptureMemoryScreen';
+import GraceWalkScreen from '../screens/GraceWalkScreen';
 import AffirmationsScreen from '../screens/AffirmationsScreen';
 import NightSanctuaryScreen from '../screens/NightSanctuaryScreen';
 import FeaturedPlanDetail from '../screens/FeaturedPlanDetail';
@@ -287,6 +288,11 @@ export default function RootNavigator() {
       <Stack.Screen
         name="ScriptureMemory"
         component={ScriptureMemoryScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 300 }}
+      />
+      <Stack.Screen
+        name="GraceWalk"
+        component={GraceWalkScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 300 }}
       />
       <Stack.Screen

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { Platform, View, Text, TouchableOpacity, StyleSheet, AppState, BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import { useAudioPlayer } from 'expo-audio';
@@ -7,6 +7,8 @@ import Animated from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSheetPan, SheetBackdrop } from './shared/sheetPan';
 import { useSheetSurface } from '../state/promptSurface';
+import { useAudioMini } from '../state/AudioMiniContext';
+import { useAdAudioPause } from '../services/adAudio';
 import {
   NOTIFICATION_SOUNDS,
   soundOptionFor,
@@ -15,6 +17,8 @@ import {
 import { ROSE, ROSE_WASH, TXT, TXTSUB, FONTS, CARD_RADIUS, INK_06 } from '../constants/theme';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
+import { applyMixAudioMode } from '../services/audioSession';
+import { resolveBundledAudioAsset } from '../services/nightAudioCache';
 
 // Swipe-dismissible reminder sound picker with instant chime preview.
 // Obeys dev-guide §2: useSheetSurface, useSheetPan, insets.bottom, pointerEvents="box-none".
@@ -30,24 +34,68 @@ export default function NotificationSoundSheet({ selected, onSelect, onClose }: 
   const insets = useSafeAreaInsets();
   const t = useT();
   const pan = useSheetPan(onClose, true);
-  const [previewId, setPreviewId] = useState<NotificationSoundId | null>(null);
-
-  const previewSource = previewId ? soundOptionFor(previewId).previewAsset : null;
-  const player = useAudioPlayer(previewSource);
+  const { stopNarration } = useAudioMini();
+  const player = useAudioPlayer(null, { keepAudioSessionActive: true });
+  const mountedRef = useRef(true);
+  const previewReqRef = useRef(0);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
-    if (!previewSource) return;
-    try {
-      player.seekTo(0);
-      player.play();
-    } catch { /* audio preview best-effort */ }
-  }, [previewId, previewSource, player]);
+    mountedRef.current = true;
+    const appSub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') { try { player.pause(); } catch {} }
+    });
+    const backSub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onCloseRef.current();
+      return true;
+    });
+    return () => {
+      mountedRef.current = false;
+      previewReqRef.current += 1;
+      appSub.remove();
+      backSub.remove();
+      try { player.pause(); } catch {}
+    };
+  }, [player]);
+
+  useAdAudioPause(
+    () => {
+      let was = false;
+      try { was = player.playing; } catch {}
+      try { player.pause(); } catch {}
+      return was;
+    },
+    () => { /* one-shot chime preview — never auto-resume after an ad */ },
+  );
+
+  const playPreview = useCallback(
+    async (assetModule: number) => {
+      const reqId = ++previewReqRef.current;
+      stopNarration();
+      const resolved = await resolveBundledAudioAsset(assetModule);
+      await applyMixAudioMode();
+      if (!mountedRef.current || previewReqRef.current !== reqId || AppState.currentState !== 'active') return;
+      try {
+        if (Platform.OS === 'android') {
+          try { player.pause(); } catch {}
+        }
+        player.replace(resolved);
+        player.muted = false;
+        player.loop = false;
+        player.volume = 1;
+        player.play();
+      } catch { /* audio preview best-effort */ }
+    },
+    [player],
+  );
 
   const handlePick = (id: NotificationSoundId) => {
     onSelect(id);
     logEvent('notif_sound_selected', { sound: id });
-    if (soundOptionFor(id).previewAsset) {
-      setPreviewId(id);
+    const asset = soundOptionFor(id).previewAsset;
+    if (asset) {
+      void playPreview(asset);
       logEvent('notif_sound_preview', { sound: id });
     }
   };
@@ -90,8 +138,7 @@ export default function NotificationSoundSheet({ selected, onSelect, onClose }: 
                     <TouchableOpacity
                       hitSlop={8}
                       onPress={() => {
-                        setPreviewId(null);
-                        setTimeout(() => setPreviewId(opt.id), 20);
+                        if (opt.previewAsset) void playPreview(opt.previewAsset);
                         logEvent('notif_sound_preview', { sound: opt.id });
                       }}
                       style={styles.playBtn}

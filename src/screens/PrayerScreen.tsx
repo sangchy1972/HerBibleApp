@@ -10,6 +10,7 @@ import Svg, { Path, Line, Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedIllustration from '../components/shared/AnimatedIllustration';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import { useScreenActive } from '../hooks/useScreenActive';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withRepeat, withDelay, withSequence, withSpring,
   interpolateColor, runOnJS, Easing, useReducedMotion, cancelAnimation,
@@ -54,6 +55,7 @@ import { dailyCount, type VerseSlot } from '../state/verseCommentsFeed';
 import { hydrateCommentLikes } from '../state/verseCommentLikes';
 import MyReadingPlansCard from '../components/MyReadingPlansCard';
 import QuizChallengeCard from '../components/home/QuizChallengeCard';
+import GraceWalkCard from '../components/home/GraceWalkCard';
 import ScriptureMemoryCard from '../components/home/ScriptureMemoryCard';
 import RatePromptHost from '../components/RatePromptHost';
 import StreakGuideTrigger from '../components/StreakGuideTrigger';
@@ -350,11 +352,12 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
   // user is ready to flip from a finished morning to evening.
   const pulseActive = canStart || readyToSwitch;
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   // Pulse range 0.92 → 1.0 (was 0.9 → 1.0) — magnitude -20 % per user, so
   // the breathing motion is gentler. Duration 1300 → 1180 (+10 % speed).
   const pulse = useSharedValue(1);
   useEffect(() => {
-    if (!pulseActive || reduceMotion) {
+    if (!pulseActive || reduceMotion || !screenActive) {
       cancelAnimation(pulse);
       pulse.value = 1;
       return;
@@ -366,7 +369,7 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
       true,
     );
     return () => { cancelAnimation(pulse); };
-  }, [pulse, pulseActive, reduceMotion]);
+  }, [pulse, pulseActive, reduceMotion, screenActive]);
   // Asymmetric breath per user — the horizontal stretch is clearly LARGER than
   // the vertical so the pill reads as squishing wider/narrower, not puffing
   // uniformly. X follows `pulse` directly (0.92 ↔ 1.0, 8 % range); Y is mapped
@@ -706,13 +709,17 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   // both prayers done ⇔ 100 ⇔ the streak day completes. Counting unchanged.
   const pct = (mDone ? 50 : 0) + (eDone ? 50 : 0);
 
-  // Tick once per minute so the wait-state countdown updates without forcing
-  // the whole screen onto a faster clock.
+  // Tick once per minute ONLY while Home is visible and foregrounded so the
+  // permanently-mounted 2,200-line screen never re-renders off-screen. Re-sync
+  // immediately whenever the user returns to Home.
+  const screenActive = useScreenActive();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
+    if (!screenActive) return undefined;
+    setNow(new Date());
     const id = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(id);
-  }, []);
+  }, [screenActive]);
   const today = now;
   const dateStr = today.toLocaleDateString(localeFor(lang), { weekday: 'long', month: 'short', day: 'numeric' });
 
@@ -1424,7 +1431,16 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       </View>
       </TabSection>
 
-      {/* Scripture Memory — 3-step ~1-min verse memorization card (v1.8.0 A2).
+      {/* Daily Grace Walk — 4-stage post-prayer interactive journey (Stage 1 Prayer
+          through Stage 4 Blessing Seal). Always reachable from Home as well as via
+          PrayerFlow's post-Amen WeeklyProgressView Next CTA. */}
+      <TabSection delay={66}>
+        <GraceWalkCard
+          onPress={() => navTap('grace_walk', () => navigation.navigate('GraceWalk', { from: 'home' }))}
+        />
+      </TabSection>
+
+      {/* Scripture Memory — 4-level verse memorization card.
           Sits right above Quiz Challenge so both interactive habits stay easy to
           discover on Home. */}
       <TabSection delay={67}>

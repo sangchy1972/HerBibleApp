@@ -640,6 +640,16 @@ export function cardById(id: string): MysteryCard {
   return byId.get(id) ?? MYSTERY_CARDS[0];
 }
 
+/** Versioned R2 base URL for the 43 unique 1200x800 (3:2) Jesus postcard illustrations.
+ *  One image per durable card id (`<id>.jpg`), smart-cropped with face-safe anchors.
+ *  Bumping artwork later uses /v2/ — never overwrite live keys (Cloudflare cache). */
+export const MYSTERY_ART_BASE = 'https://covers.everlandapps.com/illustrations/mystery/v1';
+
+/** Public CDN URL for a mystery card's 3:2 postcard illustration. */
+export function mysteryCardArtUrl(cardId: string): string {
+  return `${MYSTERY_ART_BASE}/${cardId}.jpg`;
+}
+
 /** Falls back to English so a half-translated pool renders rather than blanks. */
 export function localizedCardBody(c: MysteryCard, lang: LanguageCode): string {
   return c.body[lang] || c.body.en || '';

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Share } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
-import LottieView from 'lottie-react-native';
+import AnimatedIllustration from '../components/shared/AnimatedIllustration';
 import { ROSE, GOLD, TXT, TXTSUB, P, FONTS, BTN_RADIUS, BG } from '../constants/theme';
 import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { usePlanCompletion } from '../state/PlanCompletionContext';
@@ -14,14 +14,12 @@ import {
   StaggerReveal,
 } from '../components/shared/CelebrationMotion';
 
-// Day-completion congrats. Plays a Lottie above the headline, shows progress,
-// lets the user share their progress or continue back to the plan detail.
-// Two animations (extracted from the user's dotLottie files into plain JSON):
-//   • day-done.json      — checkmark; days 1..n-1 of a plan
-//   • plan-congrats.json — confetti celebration; the FINAL day (plan complete),
-//     paired with full-screen confetti + golden rays + shimmering 100% bar.
-const LOTTIE_DAY_DONE = require('../../assets/lottie/day-done.json');
-const LOTTIE_PLAN_CONGRATS = require('../../assets/lottie/plan-congrats.json');
+// Day-completion congrats. Plays our low-end-safe GPU layered gouache
+// illustration above the headline, shows progress, and lets the user share
+// or continue back to the plan detail:
+//   • prayer_hands_star — days 1..n-1 of a plan
+//   • plan_complete     — the FINAL day (plan complete), paired with
+//     full-screen confetti + shimmering 100% golden bar.
 
 export default function PlanDayDone({ route, navigation }: RootStackScreenProps<'PlanDayDone'>) {
   const t = useT();
@@ -77,11 +75,9 @@ export default function PlanDayDone({ route, navigation }: RootStackScreenProps<
       <View style={[styles.content, { paddingTop: insets.top + 26, paddingBottom: insets.bottom + 74 }]}>
         <View style={styles.centerBlock}>
           <StaggerReveal delay={0} distance={14} scaleFrom={0.78} spring style={styles.lottieWrap}>
-            <LottieView
-              source={planComplete ? LOTTIE_PLAN_CONGRATS : LOTTIE_DAY_DONE}
-              autoPlay
-              loop
-              style={planComplete ? { width: 280, height: 168 } : { width: 216, height: 216 }}
+            <AnimatedIllustration
+              name={planComplete ? 'plan_complete' : 'prayer_hands_star'}
+              size={planComplete ? 210 : 196}
             />
           </StaggerReveal>
 

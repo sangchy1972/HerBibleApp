@@ -6,7 +6,7 @@ import Animated, {
   useReducedMotion,
 } from 'react-native-reanimated';
 import { type Mood } from '../MoodEmoji';
-import { MOOD_ART_FACE_FRACTION } from '../../constants/moodArt';
+import { MOOD_ART, MOOD_ART_FACE_FRACTION } from '../../constants/moodArt';
 
 // Grid order mirrors the owner's artwork sheet row by row (NOT the old
 // slider's heavy→radiant ramp): the faithful praying-hands sit at the centre
@@ -33,17 +33,8 @@ import { ROSE, TXT, TXTSUB, FONTS, CARD_RADIUS, BTN_RADIUS, INK_10 } from '../..
 // fills the ring and the decorations float into the gutters instead of being
 // clipped (owner 2026-09-24: the previous cut lost the steam, the halo and
 // the clouds at the tile edges).
-const AVATAR: Record<Mood, ReturnType<typeof require>> = {
-  angry: require('../../../assets/mood/angry.webp'),
-  weak: require('../../../assets/mood/weak.webp'),
-  anxious: require('../../../assets/mood/anxious.webp'),
-  fearful: require('../../../assets/mood/fearful.webp'),
-  faithful: require('../../../assets/mood/faithful.webp'),
-  sad: require('../../../assets/mood/sad.webp'),
-  calm: require('../../../assets/mood/calm.webp'),
-  happy: require('../../../assets/mood/happy.webp'),
-  blessed: require('../../../assets/mood/blessed.webp'),
-};
+// Bundled 512² transparent WebP faces shared via constants/moodArt.ts.
+const AVATAR = MOOD_ART;
 
 const TITLE_MS = 500;          // title beat
 const STAGGER_MS = 250;        // avatar i enters at TITLE_MS + i*STAGGER
@@ -208,23 +199,33 @@ function MoodTile({ mood, index, label, selected, dimmed, size, cellW, reduceMot
     transform: [{ scale: (0.5 + enter.value * 0.5) * squeeze.value }],
   }));
 
+  const boxSize = size + 14;
+  const imgSize = size / MOOD_ART_FACE_FRACTION;
+  const imgOffset = (boxSize - imgSize) / 2;
+
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={[styles.cell, { width: cellW }]} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }}>
       <Animated.View style={[styles.tileInner, st]}>
-        <View style={[
-          styles.avatarRing,
-          { width: size + 14, height: size + 14, borderRadius: (size + 14) / 2 },
-          selected && styles.avatarRingOn,
-        ]}>
-          {/* Drawn larger than the ring and centred on it: the face (a fixed
-              fraction of the file) lands exactly `size` wide inside the ring,
-              the decorations overflow around it. */}
+        {/* Outer unbordered anchor box keeps the Image pixel-centered (no 2.5px
+            border inset drift) and prevents Android borderRadius clipping of
+            overflowing decorations (halo, clouds, sparkles, lightning). */}
+        <View style={[styles.avatarBox, { width: boxSize, height: boxSize }]}>
+          <View
+            pointerEvents="none"
+            style={[
+              styles.avatarRing,
+              { borderRadius: Math.round(boxSize * 0.34) },
+              selected && styles.avatarRingOn,
+            ]}
+          />
           <Image
             source={AVATAR[mood]}
             style={{
               position: 'absolute',
-              width: size / MOOD_ART_FACE_FRACTION, height: size / MOOD_ART_FACE_FRACTION,
-              left: (size + 14 - size / MOOD_ART_FACE_FRACTION) / 2, top: (size + 14 - size / MOOD_ART_FACE_FRACTION) / 2,
+              width: imgSize,
+              height: imgSize,
+              left: imgOffset,
+              top: imgOffset,
               opacity: dimmed ? 0.45 : 1,
             }}
             resizeMode="contain"
@@ -255,10 +256,13 @@ const styles = StyleSheet.create({
   },
   cell: { alignItems: 'center', overflow: 'visible' },
   tileInner: { alignItems: 'center', overflow: 'visible' },
-  avatarRing: {
+  avatarBox: {
     alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2.5, borderColor: 'transparent',
     overflow: 'visible',
+  },
+  avatarRing: {
+    ...StyleSheet.absoluteFillObject,
+    borderWidth: 2.5, borderColor: 'transparent',
   },
   avatarRingOn: { borderColor: ROSE, backgroundColor: 'rgba(230,63,105,0.07)' },
   tileLabel: {

@@ -106,8 +106,10 @@ export type RootStackParamList = {
   FalseFriendsDone: { deck?: 'kjv-false-friends' | 'kjv-false-friends-2' } | undefined;
   /** 66-book Bible Reading Map (v1.8.0 A1.3). */
   BibleReadingMap: undefined;
-  /** 3-step Scripture Memory practice (v1.8.0 A2). */
-  ScriptureMemory: { ref?: string; text?: string; source?: 'today' | 'saved' | 'bank' | 'overlay' | 'notif' } | undefined;
+  /** 4-level Scripture Memory practice (v1.8.0 A2, upgraded with Grace Walk). */
+  ScriptureMemory: { ref?: string; text?: string; source?: 'today' | 'saved' | 'bank' | 'overlay' | 'notif'; fromGraceWalk?: boolean } | undefined;
+  /** Daily Grace Walk — 4-stage post-prayer interactive journey. */
+  GraceWalk: { from?: 'prayer' | 'home' } | undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

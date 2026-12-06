@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions, BackHandler,
+  View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions, BackHandler,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
@@ -9,7 +9,7 @@ import { useT } from '../i18n/useT';
 import { useQuiz } from '../state/QuizContext';
 import { useUILanguage } from '../state/UILanguageContext';
 import {
-  MYSTERY_CARD_COUNT, localizedCardBody, type MysteryCard,
+  MYSTERY_CARD_COUNT, localizedCardBody, mysteryCardArtUrl, type MysteryCard,
 } from '../constants/mysteryCards';
 import { MysteryCardFront, CARD_RADIUS } from '../components/quiz/MysteryCardFace';
 import MysteryCardArt, { CARD_SHARE_WIDTH } from '../components/quiz/MysteryCardArt';
@@ -130,6 +130,7 @@ export default function CardCollectionScreen({ navigation }: RootStackScreenProp
           rows.map(c => (
             <CardRow
               key={c.id}
+              cardId={c.id}
               body={localizedCardBody(c, lang)}
               liked={cardIsLiked(c.id)}
               onPress={() => openCard(c)}
@@ -143,9 +144,19 @@ export default function CardCollectionScreen({ navigation }: RootStackScreenProp
   );
 }
 
-function CardRow({ body, liked, onPress }: { body: string; liked: boolean; onPress: () => void }) {
+function CardRow({ cardId, body, liked, onPress }: { cardId: string; body: string; liked: boolean; onPress: () => void }) {
+  const [thumbErr, setThumbErr] = useState(false);
   return (
     <TouchableOpacity style={styles.row} onPress={onPress} activeOpacity={0.85} accessibilityRole="button">
+      {!thumbErr ? (
+        <Image
+          source={{ uri: mysteryCardArtUrl(cardId) }}
+          style={styles.rowThumb}
+          resizeMode="cover"
+          resizeMethod="resize"
+          onError={() => setThumbErr(true)}
+        />
+      ) : null}
       <Text style={styles.rowText} numberOfLines={2} maxFontSizeMultiplier={1.4}>
         {body}
       </Text>
@@ -154,18 +165,25 @@ function CardRow({ body, liked, onPress }: { body: string; liked: boolean; onPre
   );
 }
 
-/** Full card, plus the same three actions the draw overlay offers. */
+/** Full postcard, plus the same three actions the draw overlay offers. */
 function CardDetail({ card, onClose }: { card: MysteryCard; onClose: () => void }) {
   const t = useT();
   const { lang } = useUILanguage();
   const { width } = useWindowDimensions();
   const { likeCard, cardIsLiked, logCardShare } = useQuiz();
   const shotRef = useRef<View>(null);
+  const artReadyRef = useRef<string>('');
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const body = localizedCardBody(card, lang);
   const liked = cardIsLiked(card.id);
+
+  const waitForArt = async () => {
+    for (let i = 0; i < 50 && artReadyRef.current !== card.id; i += 1) {
+      await new Promise(r => setTimeout(r, 50));
+    }
+  };
 
   // Android back closes the CARD, not the whole collection. Registered here so
   // it sits above the navigator's default handler; without it she taps back to
@@ -187,8 +205,9 @@ function CardDetail({ card, onClose }: { card: MysteryCard; onClose: () => void 
     if (busy) return;
     setBusy(true);
     logCardShare(card.id, 'system');
+    await waitForArt();
     // Silent on 'cancelled' — she changed her mind, that is not an error.
-    const r = await shareCard(shotRef.current, t('quiz.card.share'));
+    const r = await shareCard(shotRef.current, t('quiz.card.share'), { width: CARD_SHARE_WIDTH });
     if (r === 'unavailable' || r === 'failed') showToast(t('error.couldNotShare'));
     setBusy(false);
   };
@@ -197,10 +216,12 @@ function CardDetail({ card, onClose }: { card: MysteryCard; onClose: () => void 
     if (busy) return;
     setBusy(true);
     logCardShare(card.id, 'save');
+    await waitForArt();
     await saveCard(
       shotRef.current,
       () => showToast(t('shareVerse.saveAlert.title')),
       { failTitle: t('error.couldNotSave'), tryAgain: t('common.tryAgain'), openSettings: t('common.openSettings'), cancel: t('common.cancel') },
+      { width: CARD_SHARE_WIDTH },
     );
     setBusy(false);
   };
@@ -213,7 +234,7 @@ function CardDetail({ card, onClose }: { card: MysteryCard; onClose: () => void 
           a fixed box would either clip the long ones or leave the short ones
           swimming. */}
       <View style={[styles.detailCard, { width: width - P * 2 }]}>
-        <MysteryCardFront body={body} inline />
+        <MysteryCardFront body={body} cardId={card.id} inline />
       </View>
 
       <View style={styles.detailActions}>
@@ -236,7 +257,12 @@ function CardDetail({ card, onClose }: { card: MysteryCard; onClose: () => void 
           on Android. */}
       <View style={styles.offscreen} pointerEvents="none" collapsable={false}>
         <View ref={shotRef} collapsable={false}>
-          <MysteryCardArt body={body} width={CARD_SHARE_WIDTH} />
+          <MysteryCardArt
+            body={body}
+            cardId={card.id}
+            width={CARD_SHARE_WIDTH}
+            onArtLoadEnd={() => { artReadyRef.current = card.id; }}
+          />
         </View>
       </View>
     </View>
@@ -299,7 +325,14 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#FFFFFF', borderRadius: 14,
-    paddingVertical: 15, paddingHorizontal: 16, marginBottom: 10,
+    paddingVertical: 12, paddingHorizontal: 14, marginBottom: 10,
+  },
+  rowThumb: {
+    width: 66,
+    height: 44,
+    borderRadius: 8,
+    marginRight: 12,
+    backgroundColor: '#F3E8E4',
   },
   rowText: {
     flex: 1, fontFamily: FONTS.merriweather, fontSize: 14,

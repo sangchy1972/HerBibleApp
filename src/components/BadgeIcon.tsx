@@ -1,4 +1,4 @@
-import React, { useEffect, useId } from 'react';
+import React, { memo, useEffect, useId } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Polygon, Defs, LinearGradient as SvgGrad, Stop } from 'react-native-svg';
@@ -9,6 +9,7 @@ import Feather from '@expo/vector-icons/Feather';
 import type { BadgeRarity } from '../constants/achievements';
 import { BADGE_IMAGES } from '../constants/badgeImages';
 import { useBadges } from '../state/BadgesContext';
+import { useScreenActive } from '../hooks/useScreenActive';
 import { GREEN_DONE, BG } from '../constants/theme';
 
 // Per-rarity palette. The placeholder now renders as a filled medallion
@@ -37,9 +38,14 @@ const SWEEP_MS = 1050;
 const REST_MS = 1950;   // SWEEP + REST ≈ 3s period, per spec
 function BadgeShine({ size, radius }: { size: number; radius: number }) {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const p = useSharedValue(0);
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || !screenActive) {
+      cancelAnimation(p);
+      p.value = 0;
+      return;
+    }
     const phase = Math.random() * (SWEEP_MS + REST_MS);
     p.value = withDelay(
       phase,
@@ -54,7 +60,7 @@ function BadgeShine({ size, radius }: { size: number; radius: number }) {
       ),
     );
     return () => cancelAnimation(p);
-  }, [p, reduceMotion]);
+  }, [p, reduceMotion, screenActive]);
 
   const bandW = size * 0.42;
   const anim = useAnimatedStyle(() => ({
@@ -105,7 +111,7 @@ interface Props {
   shine?: boolean;
 }
 
-export default function BadgeIcon({
+function BadgeIcon({
   id, iconKey, rarity, size = 88, locked = false, count = 1, label = null,
   isNew = false, newLabel = 'NEW', shine = true,
 }: Props) {
@@ -140,6 +146,7 @@ export default function BadgeIcon({
             source={source}
             style={{ width: size, height: size, opacity: locked ? 0.55 : 1 }}
             resizeMode="contain"
+            fadeDuration={0}
           />
           {locked && (
             <View
@@ -281,3 +288,5 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
 });
+
+export default memo(BadgeIcon);

@@ -52,7 +52,7 @@ describe('Night Sanctuary, Comfort Text, Affirmations, Sounds & Geo', () => {
     expect(free[0].remoteUrl).toBeNull();
     expect(prem).toHaveLength(4);
     for (const t of prem) {
-      expect(t.remoteUrl).toMatch(/^https:\/\/audio\.everlandapps\.com\/night\/v1\/ambient\/.+\.mp3$/);
+      expect(t.remoteUrl).toMatch(/^https:\/\/audio\.everlandapps\.com\/night\/v2\/ambient\/.+\.mp3$/);
     }
     expect(reflectionPairForDay(0)).toBeDefined();
     expect(reflectionPairForDay(-1)).toBeDefined();

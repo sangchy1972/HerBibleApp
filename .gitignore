@@ -63,6 +63,8 @@ _cdn_ready/
 
 # Google Play service-account key for `eas submit` — secret, never commit
 play-service-account.json
+client_secret.json
+admob-token.json
 
 # Play policy audit skill scratch dir
 .scratch/
@@ -90,5 +92,8 @@ ruvector.db
 # Consolidated local design/content source library (formerly Desktop/Her Bible)
 studio-assets/
 
-# Local Obsidian vault metadata
+# Local Obsidian vault & agent tooling metadata
 .obsidian/
+.agents/
+.hallmark/
+skills-lock.json

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { ROSE } from '../../constants/theme';
 import type { TaggedSegment } from '../../constants/lexicon';
@@ -16,7 +16,7 @@ import type { TaggedSegment } from '../../constants/lexicon';
 // paints a nested span's background as a full-line-height block.
 export type TaggedWord = [string, string, string];
 
-export default function TaggedVerseText({ segs, onPress, onWordLongPress, highlightIndex, redLetterColor }: {
+function TaggedVerseText({ segs, onPress, onWordLongPress, highlightIndex, redLetterColor }: {
   segs: TaggedSegment[];
   onPress: () => void;
   onWordLongPress: (word: TaggedWord) => void;
@@ -48,3 +48,5 @@ export default function TaggedVerseText({ segs, onPress, onWordLongPress, highli
 const styles = StyleSheet.create({
   mark: { color: ROSE, textDecorationLine: 'underline' },
 });
+
+export default memo(TaggedVerseText);

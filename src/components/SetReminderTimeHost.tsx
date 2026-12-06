@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, BackHandler, AppState, Platform, Linking } from 'react-native';
+import { View, Text, Image, TouchableOpacity, StyleSheet, BackHandler, AppState, Platform, Linking } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
@@ -56,6 +56,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // — as the competitor's does — that a floating window is what delivers reminders.
 // We deep-link to the app's notification page, whose FIRST row is the master
 // switch, so there is no long list to hunt through either way.
+const REMINDER_BELL_CLAY = require('../../assets/clay/reminder-bell.webp');
+
 export type ReminderAskStep = 'osAsk' | 'push' | 'coach' | 'morning' | 'evening';
 export default function SetReminderTimeHost() {
   const insets = useSafeAreaInsets();
@@ -285,9 +287,14 @@ export default function SetReminderTimeHost() {
     <View style={[styles.overlay, { paddingBottom: insets.bottom }]} pointerEvents="box-none">
       <TouchableOpacity style={[StyleSheet.absoluteFill, styles.backdrop]} activeOpacity={1} onPress={dismiss} />
       <Animated.View entering={safeEntering(FadeIn.duration(200))} style={styles.card}>
-        {/* bell-off, not bell: this card exists because the reminder is OFF, and
-            the icon should say so before the title does. */}
-        <View style={styles.icon}><Feather name="bell-off" size={26} color={ROSE} /></View>
+        {/* Soft-clay bell with a crisp muted badge: this card exists because the
+            reminder is OFF, and the icon should say so before the title does. */}
+        <View style={styles.icon}>
+          <Image source={REMINDER_BELL_CLAY} style={styles.iconBell} resizeMode="contain" />
+          <View style={styles.iconOffBadge}>
+            <Feather name="slash" size={11} color="#FFFFFF" />
+          </View>
+        </View>
         <Text style={styles.title}>{t('nudge.notifOff.title')}</Text>
         <Text style={styles.body}>{t('nudge.notifOff.body')}</Text>
         <TouchableOpacity style={styles.cta} activeOpacity={0.9} onPress={() => setStep('coach')}>
@@ -322,6 +329,13 @@ const styles = StyleSheet.create({
   backdrop: { backgroundColor: 'rgba(20,12,24,0.45)' },
   card: { width: '100%', backgroundColor: '#FFFFFF', borderRadius: 20, paddingTop: 24, paddingBottom: 16, paddingHorizontal: 22, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.18, shadowRadius: 24, elevation: 8 },   // 22 → 28.6 (+30 % card radius per user)
   icon: { width: 56, height: 56, borderRadius: 28, backgroundColor: `${ROSE}16`, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  iconBell: { width: 38, height: 38 },
+  iconOffBadge: {
+    position: 'absolute', right: -1, bottom: -1,
+    width: 20, height: 20, borderRadius: 10,
+    backgroundColor: ROSE, borderWidth: 2, borderColor: '#FFFFFF',
+    alignItems: 'center', justifyContent: 'center',
+  },
   title: { fontSize: 20, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, textAlign: 'center', marginBottom: 8 },
   body: { fontSize: 14.5, lineHeight: 21, color: TXTSUB, textAlign: 'center', fontFamily: FONTS.lato, letterSpacing: 0.4, marginBottom: 20 },
   cta: { alignSelf: 'stretch', height: 48, borderRadius: 24, backgroundColor: ROSE, alignItems: 'center', justifyContent: 'center' },

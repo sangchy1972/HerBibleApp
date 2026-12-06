@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Modal } from 'react-native';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, FlatList, Platform, TouchableOpacity, StyleSheet, Modal, type ListRenderItem } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import Animated, { FadeIn, SlideInDown, Easing, useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
@@ -50,6 +50,17 @@ function labelFor(a: Achievement): string | null {
 // How far the detail sheet starts below its resting position.
 const SHEET_TRAVEL = 520;
 
+type GalleryRow =
+  | { kind: 'header'; key: string; title: string; count: number; accent?: boolean; topGap?: number }
+  | { kind: 'empty'; key: string; text: string }
+  | { kind: 'badges'; key: string; locked: boolean; items: Achievement[] };
+
+function chunk3(list: Achievement[]): Achievement[][] {
+  const rows: Achievement[][] = [];
+  for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3));
+  return rows;
+}
+
 export default function AchievementScreen({ navigation }: RootStackScreenProps<'Achievement'>) {
   const insets = useSafeAreaInsets();
   const t = useT();
@@ -81,6 +92,59 @@ export default function AchievementScreen({ navigation }: RootStackScreenProps<'
   const earnedList = useMemo(() => ACHIEVEMENTS.filter(a => !!earned[a.id]), [earned]);
   const lockedList = useMemo(() => ACHIEVEMENTS.filter(a => !earned[a.id]), [earned]);
 
+  // Virtualized 3-column rows: avoids mounting & decoding all 74 PNG badges on
+  // push and prevents tapping one badge from re-rendering the entire gallery.
+  const rows = useMemo<GalleryRow[]>(() => {
+    const out: GalleryRow[] = [
+      { kind: 'header', key: 'h:awarded', title: ui.awarded, count: earnedList.length, accent: true },
+    ];
+    if (earnedList.length === 0) {
+      out.push({ kind: 'empty', key: 'empty:awarded', text: t('achievement.emptyHint') });
+    } else {
+      chunk3(earnedList).forEach((items, idx) => {
+        out.push({ kind: 'badges', key: `e:${idx}`, locked: false, items });
+      });
+    }
+    out.push({ kind: 'header', key: 'h:locked', title: ui.toCollect, count: lockedList.length, topGap: 32 });
+    chunk3(lockedList).forEach((items, idx) => {
+      out.push({ kind: 'badges', key: `l:${idx}`, locked: true, items });
+    });
+    return out;
+  }, [ui.awarded, ui.toCollect, earnedList, lockedList, t]);
+
+  const handleSelectBadge = useCallback((badge: Achievement) => {
+    setDetail(badge);
+  }, []);
+
+  const renderRow = useCallback<ListRenderItem<GalleryRow>>(({ item }) => {
+    if (item.kind === 'header') {
+      return (
+        <View style={item.topGap ? { marginTop: item.topGap } : undefined}>
+          <SectionHeader title={item.title} count={item.count} accent={item.accent} />
+        </View>
+      );
+    }
+    if (item.kind === 'empty') {
+      return <Text style={styles.emptyHint}>{item.text}</Text>;
+    }
+    return (
+      <View style={styles.grid}>
+        {item.items.map(a => (
+          <BadgeTile
+            key={a.id}
+            badge={a}
+            count={item.locked ? 1 : (earned[a.id]?.count || 1)}
+            locked={item.locked}
+            lang={langCode}
+            isNew={!item.locked && ribbons.has(a.id)}
+            newLabel={ui.newRibbon}
+            onSelect={handleSelectBadge}
+          />
+        ))}
+      </View>
+    );
+  }, [earned, langCode, ribbons, ui.newRibbon, handleSelectBadge]);
+
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.header}>
@@ -100,46 +164,17 @@ export default function AchievementScreen({ navigation }: RootStackScreenProps<'
         </View>
       )}
 
-      <ScrollView
+      <FlatList
+        data={rows}
+        keyExtractor={item => item.key}
+        renderItem={renderRow}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}
-      >
-        <SectionHeader title={ui.awarded} count={earnedList.length} accent />
-        {earnedList.length === 0 ? (
-          <Text style={styles.emptyHint}>{t('achievement.emptyHint')}</Text>
-        ) : (
-          <View style={styles.grid}>
-            {earnedList.map(a => (
-              <BadgeTile
-                key={a.id}
-                badge={a}
-                count={earned[a.id]?.count || 1}
-                locked={false}
-                lang={langCode}
-                isNew={ribbons.has(a.id)}
-                newLabel={ui.newRibbon}
-                onPress={() => setDetail(a)}
-              />
-            ))}
-          </View>
-        )}
-
-        <View style={{ height: 32 }} />
-
-        <SectionHeader title={ui.toCollect} count={lockedList.length} />
-        <View style={styles.grid}>
-          {lockedList.map(a => (
-            <BadgeTile
-              key={a.id}
-              badge={a}
-              count={1}
-              locked
-              lang={langCode}
-              onPress={() => setDetail(a)}
-            />
-          ))}
-        </View>
-      </ScrollView>
+        initialNumToRender={7}
+        maxToRenderPerBatch={6}
+        windowSize={7}
+        removeClippedSubviews={Platform.OS === 'android'}
+      />
 
       {detail && (
         <DetailSheet
@@ -167,7 +202,9 @@ function SectionHeader({ title, count, accent }: { title: string; count: number;
   );
 }
 
-function BadgeTile({ badge, count, locked, lang, isNew = false, newLabel = 'NEW', onPress }: {
+const BadgeTile = memo(function BadgeTile({
+  badge, count, locked, lang, isNew = false, newLabel = 'NEW', onSelect,
+}: {
   badge: Achievement;
   count: number;
   locked: boolean;
@@ -175,10 +212,10 @@ function BadgeTile({ badge, count, locked, lang, isNew = false, newLabel = 'NEW'
   /** Earned since she last opened this screen. Locked badges never get it. */
   isNew?: boolean;
   newLabel?: string;
-  onPress: () => void;
+  onSelect: (badge: Achievement) => void;
 }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.82} style={styles.tileWrap}>
+    <TouchableOpacity onPress={() => onSelect(badge)} activeOpacity={0.82} style={styles.tileWrap}>
       <View style={styles.tileCard}>
         <BadgeIcon
           id={badge.id}
@@ -190,6 +227,10 @@ function BadgeTile({ badge, count, locked, lang, isNew = false, newLabel = 'NEW'
           label={labelFor(badge)}
           isNew={isNew && !locked}
           newLabel={newLabel}
+          // Only animate the metallic sheen on NEW badges in the 74-badge grid
+          // so veteran users never stack 40–74 simultaneous GPU LinearGradient
+          // loops; tapping any badge opens DetailSheet with full sheen.
+          shine={isNew && !locked}
         />
         <Text style={[styles.tileName, locked && styles.tileNameLocked]} numberOfLines={2}>
           {localizedAchievementName(badge, lang)}
@@ -197,7 +238,7 @@ function BadgeTile({ badge, count, locked, lang, isNew = false, newLabel = 'NEW'
       </View>
     </TouchableOpacity>
   );
-}
+});
 
 function DetailSheet({ badge, earnedAt, count, onClose, lang }: {
   badge: Achievement;

@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { View, Text, Image, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { ROSE, TXT, FONTS } from '../../constants/theme';
+import { mysteryCardArtUrl } from '../../constants/mysteryCards';
 
 // The two faces of a mystery card, and the typewriter that reveals the front.
 //
@@ -43,15 +44,19 @@ export function MysteryCardBack({ style }: { style?: StyleProp<ViewStyle> }) {
 }
 
 /**
- * The written side. `typing` runs the reveal; `false` renders it complete.
+ * The written side — formatted as a warm stationery postcard:
+ * an inset 3:2 illustration window on top (zero text over Jesus) and the
+ * cream letter copy below. `typing` runs the reveal; `false` renders complete.
  *
  * Quotation marks are part of the design — she is being quoted something said
  * to her, and without them the sentence reads as app copy.
  */
 export function MysteryCardFront({
-  body, typing = false, onTypingDone, inline = false, style,
+  body, cardId, typing = false, onTypingDone, inline = false, style,
 }: {
   body: string;
+  /** Durable mystery card id — pairs the postcard with its unique 3:2 illustration. */
+  cardId?: string;
   typing?: boolean;
   onTypingDone?: () => void;
   /**
@@ -65,9 +70,26 @@ export function MysteryCardFront({
 }) {
   const quoted = useMemo(() => `“${body}”`, [body]);
   const shown = useTypewriter(quoted, typing, onTypingDone);
+  const [artFailed, setArtFailed] = useState(false);
+
+  useEffect(() => { setArtFailed(false); }, [cardId]);
+
+  const showArt = !!cardId && !artFailed;
 
   return (
-    <View style={[inline ? styles.faceInline : styles.face, styles.front, style]}>
+    <View style={[inline ? styles.faceInline : styles.face, styles.front, showArt && styles.frontPostcard, style]}>
+      {showArt ? (
+        <View style={styles.artFrame}>
+          <Image
+            source={{ uri: mysteryCardArtUrl(cardId) }}
+            style={styles.artImage}
+            resizeMode="cover"
+            resizeMethod="resize"
+            onError={() => setArtFailed(true)}
+          />
+        </View>
+      ) : null}
+
       {/* The FULL text is always laid out, transparent, and the visible copy is
           absolutely positioned over it — the wrapper takes its size from the
           ghost, so the overlay lands on exactly the same box.
@@ -75,7 +97,7 @@ export function MysteryCardFront({
           A growing substring instead would reflow the centred block on every
           new line and the text would visibly jump. That reads as a rendering
           bug, not as typing. */}
-      <View>
+      <View style={showArt ? styles.bodyWrapPostcard : undefined}>
         <Text style={[styles.body, styles.ghost]} allowFontScaling={false}>
           {quoted}
         </Text>
@@ -153,10 +175,34 @@ const styles = StyleSheet.create({
     paddingVertical: 34,
     paddingHorizontal: 22,
   },
+  frontPostcard: {
+    justifyContent: 'flex-start',
+    paddingTop: 12,
+    paddingBottom: 22,
+    paddingHorizontal: 12,
+  },
+  artFrame: {
+    width: '100%',
+    aspectRatio: 3 / 2,
+    borderRadius: 11,
+    overflow: 'hidden',
+    backgroundColor: '#F3E8E4',
+    borderWidth: 1,
+    borderColor: 'rgba(180,140,126,0.20)',
+  },
+  artImage: {
+    width: '100%',
+    height: '100%',
+  },
+  bodyWrapPostcard: {
+    width: '100%',
+    marginTop: 16,
+    paddingHorizontal: 10,
+  },
   body: {
     fontFamily: FONTS.merriweather,
     fontSize: CARD_FONT,
-    lineHeight: CARD_FONT * 1.8,
+    lineHeight: CARD_FONT * 1.72,
     color: TXT,
     textAlign: 'center',
   },

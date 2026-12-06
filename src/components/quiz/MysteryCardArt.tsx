@@ -1,7 +1,8 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Image, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FONTS } from '../../constants/theme';
+import { mysteryCardArtUrl } from '../../constants/mysteryCards';
 import Logo from '../shared/Logo';
 import { CARD_SATIN, CARD_CREAM } from './MysteryCardFace';
 
@@ -32,10 +33,14 @@ import { CARD_SATIN, CARD_CREAM } from './MysteryCardFace';
 export const CARD_SHARE_WIDTH = 1080;
 
 export default function MysteryCardArt({
-  body, width = CARD_SHARE_WIDTH,
+  body, cardId, width = CARD_SHARE_WIDTH, onArtLoadEnd,
 }: {
   body: string;
+  /** Durable mystery card id — embeds its unique 3:2 postcard illustration above the copy. */
+  cardId?: string;
   width?: number;
+  /** Fires when the postcard illustration finishes loading (or errors), so capture waits cleanly. */
+  onArtLoadEnd?: () => void;
 }) {
   // Everything scales off the design width so the captured image is identical
   // to the preview, just larger.
@@ -43,6 +48,11 @@ export default function MysteryCardArt({
   const px = (n: number) => Math.round(n * k);
 
   const font = px(13.4);
+  const [artFailed, setArtFailed] = useState(false);
+
+  useEffect(() => { setArtFailed(false); }, [cardId]);
+
+  const showArt = !!cardId && !artFailed;
 
   return (
     <LinearGradient
@@ -56,8 +66,8 @@ export default function MysteryCardArt({
           styles.card,
           {
             borderRadius: px(12),
-            paddingTop: px(32),
-            paddingHorizontal: px(24),
+            paddingTop: showArt ? px(12) : px(32),
+            paddingHorizontal: showArt ? px(12) : px(24),
             paddingBottom: px(18),
             // iOS shadow + Android elevation. The 1px white rim is a border
             // rather than a second shadow because Android cannot stack two.
@@ -67,14 +77,41 @@ export default function MysteryCardArt({
           },
         ]}
       >
-        <Text
-          style={[styles.body, { fontSize: font, lineHeight: Math.round(font * 1.8) }]}
-          allowFontScaling={false}
-        >
-          {`“${body}”`}
-        </Text>
+        {showArt ? (
+          <View
+            style={[
+              styles.artFrame,
+              {
+                borderRadius: px(9),
+                marginBottom: px(18),
+                borderWidth: Math.max(1, px(0.6)),
+              },
+            ]}
+          >
+            <Image
+              source={{ uri: mysteryCardArtUrl(cardId) }}
+              style={styles.artImage}
+              resizeMode="cover"
+              resizeMethod="resize"
+              onError={() => {
+                setArtFailed(true);
+                onArtLoadEnd?.();
+              }}
+              onLoadEnd={onArtLoadEnd}
+            />
+          </View>
+        ) : null}
 
-        <View style={[styles.brand, { marginTop: px(24), gap: px(8) }]}>
+        <View style={showArt ? { paddingHorizontal: px(12) } : undefined}>
+          <Text
+            style={[styles.body, { fontSize: font, lineHeight: Math.round(font * 1.72) }]}
+            allowFontScaling={false}
+          >
+            {`“${body}”`}
+          </Text>
+        </View>
+
+        <View style={[styles.brand, { marginTop: px(20), gap: px(8) }]}>
           <Logo size={px(19)} />
           <Text style={[styles.wordmark, { fontSize: px(11.5) }]} allowFontScaling={false}>
             HER BIBLE
@@ -92,6 +129,17 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.28,
     elevation: 6,
     borderColor: 'rgba(255,255,255,0.35)',
+  },
+  artFrame: {
+    width: '100%',
+    aspectRatio: 3 / 2,
+    overflow: 'hidden',
+    backgroundColor: '#F3E8E4',
+    borderColor: 'rgba(180,140,126,0.22)',
+  },
+  artImage: {
+    width: '100%',
+    height: '100%',
   },
   body: {
     fontFamily: FONTS.merriweather,

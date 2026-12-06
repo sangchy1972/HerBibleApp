@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, BackHandler } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
@@ -23,6 +23,7 @@ import { useT } from '../i18n/useT';
 
 const ITEM_H = 58;
 const VISIBLE = 3;
+const REMINDER_BELL_CLAY = require('../../assets/clay/reminder-bell.webp');
 
 function Wheel<T>({ values, value, onChange, format, width }: {
   values: T[];
@@ -127,6 +128,9 @@ export default function ReminderTimeScreen({
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + 34, paddingBottom: insets.bottom + 20 }]}>
+      <Animated.View entering={safeEntering(FadeIn.duration(280))} style={styles.bellWrap}>
+        <Image source={REMINDER_BELL_CLAY} style={styles.bellArt} resizeMode="contain" />
+      </Animated.View>
       <Animated.Text entering={safeEntering(FadeIn.duration(320))} style={styles.title}>
         {t(slot === 'morning' ? 'reminderTime.title.morning' : 'reminderTime.title.night')}
       </Animated.Text>
@@ -185,6 +189,8 @@ const RING = '#E8C87A';
 
 const styles = StyleSheet.create({
   root: { ...StyleSheet.absoluteFillObject, backgroundColor: CREAM, paddingHorizontal: 26 },
+  bellWrap: { marginBottom: 10 },
+  bellArt: { width: 48, height: 48 },
   title: {
     fontSize: 27,
     fontWeight: '600',                 // loraBold + 600, never 700 (Android drops Lora)

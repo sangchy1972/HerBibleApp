@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, Linking, Platform, Image, useWindowDimensions,
+  View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, BackHandler, Linking, Platform, Image, useWindowDimensions,
   type ImageSourcePropType,
 } from 'react-native';
 import { useSheetSurface } from '../state/promptSurface';
@@ -30,7 +30,11 @@ import { safeEntering } from '../utils/safeEntering';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { useSharedValue, useAnimatedStyle, withTiming, runOnJS } from 'react-native-reanimated';
 import VerseCardArt from './VerseCardArt';
-import { FORMAT_ORDER, SHARE_ART, VERSE_FORMATS, fitCard, type VerseFormat } from '../constants/shareBackgrounds';
+import {
+  FORMAT_ORDER, SHARE_ART, SHARE_JESUS_ART, SHARE_JESUS_PAGE_COUNT, SHARE_JESUS_PAGE_SIZE,
+  VERSE_FORMATS, findShareJesusArt, fitCard, shareCaptureDimensions, shareJesusArtUrlFor,
+  type ShareLayoutMode, type VerseFormat,
+} from '../constants/shareBackgrounds';
 import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
 import { useShare } from '../state/ShareContext';
 import { logEvent } from '../services/firebase';
@@ -62,11 +66,11 @@ const TODAY = 'today';
 const GRID_COLS = 4;
 const GRID_GAP = 8;
 // Everything in the sheet except the preview and the grid, in points (handle,
-// title, subtitle, chips, share row, paddings, the gap above the sheet, +5 %
+// title, subtitle, chips, tab bar, share row, paddings, gap above sheet, +5 %
 // iOS type). The preview takes what the window has left, within these bounds.
-const FIXED_CHROME_H = 280;
-const PREVIEW_MIN_H = 140;
-const PREVIEW_MAX_H = 360;
+const FIXED_CHROME_H = 316;
+const PREVIEW_MIN_H = 136;
+const PREVIEW_MAX_H = 340;
 // The Android photo picker is informational-noted once per process (Play
 // likes the transparency; iOS shows nothing — App Review 5.1.1(iv), see
 // ProfileScreen.pickPhoto). A second pick in the same session skips it.
@@ -120,14 +124,34 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
   const t = useT();
   const [selected, setSelected] = useState<VerseFormat>('square');
   const [busy, setBusy] = useState(false);
+  const [bgTab, setBgTab] = useState<'scenic' | 'jesus'>('scenic');
+  const [jesusPage, setJesusPage] = useState(0);
   const [bgKey, setBgKey] = useState<string>(bgSource ? TODAY : SHARE_ART[0].id);
   // Her own photo: the picker's cache-file URI, held for this sheet only —
   // never persisted (a sandbox path is worthless after an update, Pattern W).
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+
+  const selectedJesus = findShareJesusArt(bgKey);
+  const cardLayout: ShareLayoutMode = selectedJesus ? selectedJesus.mode : 'scenic';
   const cardBg: ImageSourcePropType | undefined =
-    bgKey === TODAY ? bgSource
+    selectedJesus ? { uri: shareJesusArtUrlFor(selectedJesus, selected) }
+    : bgKey === TODAY ? bgSource
     : bgKey === PHOTO ? (photoUri ? { uri: photoUri } : undefined)
     : SHARE_ART.find(a => a.id === bgKey)?.source;
+
+  const jesusPageItems = SHARE_JESUS_ART.slice(
+    jesusPage * SHARE_JESUS_PAGE_SIZE,
+    (jesusPage + 1) * SHARE_JESUS_PAGE_SIZE,
+  );
+
+  // Warm the visible Jesus art page thumbnails when entering the tab or flipping pages.
+  useEffect(() => {
+    if (bgTab !== 'jesus') return;
+    const start = jesusPage * SHARE_JESUS_PAGE_SIZE;
+    SHARE_JESUS_ART.slice(start, start + SHARE_JESUS_PAGE_SIZE).forEach(a => {
+      Image.prefetch(a.thumbUrl).catch(() => {});
+    });
+  }, [bgTab, jesusPage]);
 
   // The sheet is sized from the window so it never scrolls: the preview takes
   // what is left after the fixed chrome and the two grid rows (SE: ~140 pt,
@@ -166,14 +190,27 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
   // was missed.
   const dragY = useSharedValue(SHEET_TRAVEL);
   const backdropO = useSharedValue(0);
+  const closing = useSharedValue(false);
   useEffect(() => {
+    closing.value = false;
     backdropO.value = withTiming(1, { duration: 180 });
     dragY.value = withTiming(0, { duration: 360, easing: Easing.out(Easing.cubic) });
     // Watchdog: a dropped timing on a saturated UI thread snaps into place
-    // instead of leaving the sheet off-screen (RatePromptSheet's pattern).
-    const wd = setTimeout(() => { backdropO.value = 1; dragY.value = 0; }, 900);
+    // instead of leaving the sheet off-screen, while never fighting a swipe-down dismiss.
+    const wd = setTimeout(() => { if (!closing.value) { backdropO.value = 1; dragY.value = 0; } }, 900);
     return () => clearTimeout(wd);
-  }, [backdropO, dragY]);
+  }, [backdropO, dragY, closing]);
+  // Handle Android hardware Back when mounted inline (AffirmationsScreen,
+  // PastVersesScreen) instead of popping the parent screen underneath.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onCloseRef.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropO.value }));
   const pan = Gesture.Pan()
     .activeOffsetY(12)
@@ -181,6 +218,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
     .onEnd(e => {
       'worklet';
       if (e.translationY > 120 || e.velocityY > 800) {
+        closing.value = true;
         dragY.value = withTiming(800, { duration: 280 }, f => { if (f) runOnJS(onClose)(); });
       } else {
         dragY.value = withTiming(0, { duration: 240 });
@@ -254,16 +292,20 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
     }
   };
 
-  // Capture the selected format as a tmp JPG. Reused by every action
-  // (per-app share, download, system share sheet).
+  // Capture the selected format as a tmp JPG pinned to EXACT export pixel
+  // dimensions (1080x1080 / 1080x1620 / 1080x1920 / 1080x2340), so 3x Retina
+  // and high-DPI Android phones never export bloated 3240px+ bitmaps.
   const captureCard = async (): Promise<string> => {
     await waitForCanvas();
     const node = canvasRef.current;
     if (!node) throw new Error('Card not ready');
+    const dims = shareCaptureDimensions(selected);
     const uri = await captureRef(node, {
       format: CAPTURE_FORMAT,
       quality: CAPTURE_QUALITY,
       result: 'tmpfile',
+      width: dims.width,
+      height: dims.height,
     });
     return uri.startsWith('file://') ? uri : `file://${uri}`;
   };
@@ -499,14 +541,35 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
     }
   };
 
-  // The grid: her photo first (a plus tile until she picks one), today's
-  // prayer photo when the caller has one, then the bundled scenes.
-  const tiles: { key: string; source: ImageSourcePropType | null }[] = [
+  // The grid: either the 8 scenic photo tiles (Your photo + Today + 6 bundled)
+  // OR 8 curated orientation-matched Jesus postcard/scenic artworks (3 pages).
+  const scenicTiles: { key: string; source: ImageSourcePropType | null }[] = [
     { key: PHOTO, source: photoUri ? { uri: photoUri } : null },
     ...(bgSource ? [{ key: TODAY, source: bgSource }] : []),
     ...SHARE_ART.map(a => ({ key: a.id, source: a.source })),
   ];
+  const jesusTiles: { key: string; source: ImageSourcePropType | null }[] = jesusPageItems.map(a => ({
+    key: a.id,
+    source: { uri: a.thumbUrl },
+  }));
+  const tiles = bgTab === 'jesus' ? jesusTiles : scenicTiles;
   const meta = VERSE_FORMATS[selected];
+
+  const switchToTab = (next: 'scenic' | 'jesus') => {
+    setBgTab(next);
+    if (next === 'jesus' && !findShareJesusArt(bgKey)) {
+      const first = jesusPageItems[0];
+      if (first) setBgKey(first.id);
+    } else if (next === 'scenic' && findShareJesusArt(bgKey)) {
+      setBgKey(bgSource ? TODAY : SHARE_ART[0].id);
+    }
+  };
+  const cycleJesusPage = () => {
+    const nextPage = (jesusPage + 1) % SHARE_JESUS_PAGE_COUNT;
+    setJesusPage(nextPage);
+    const firstOnPage = SHARE_JESUS_ART[nextPage * SHARE_JESUS_PAGE_SIZE];
+    if (firstOnPage) setBgKey(firstOnPage.id);
+  };
 
   return (
     // box-none, so the ROOT can never swallow a touch on its own — only the
@@ -515,10 +578,10 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
     // instead of passing it through (proven in LoadingOverlay's own comment).
     <View style={styles.overlay} pointerEvents="box-none">
       <Animated.View
+        pointerEvents="none"
         style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.45)' }, backdropStyle]}
-      >
-        <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
-      </Animated.View>
+      />
+      <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
 
       <GestureDetector gesture={pan}>
         <Animated.View
@@ -528,10 +591,17 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
           <Text style={styles.title}>{t('shareVerse.title')}</Text>
           <Text style={styles.desc}>{t('shareVerse.desc')}</Text>
 
-          {/* The live card — the size she picked, the background she picked. */}
+          {/* The live card — the size she picked, orientation-matched art + layout. */}
           <View style={[styles.previewBox, { height: previewH }]}>
             <View style={[styles.previewFrame, { width: preview.width, height: preview.height }]}>
-              <VerseCardArt format={selected} reference={reference} text={text} width={preview.width} bgSource={cardBg} />
+              <VerseCardArt
+                format={selected}
+                reference={reference}
+                text={text}
+                width={preview.width}
+                bgSource={cardBg}
+                layout={cardLayout}
+              />
             </View>
           </View>
 
@@ -552,6 +622,46 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
                 </TouchableOpacity>
               );
             })}
+          </View>
+
+          <View style={styles.tabRow}>
+            <View style={styles.tabGroup}>
+              <TouchableOpacity
+                onPress={() => switchToTab('scenic')}
+                activeOpacity={0.85}
+                style={[styles.tabPill, bgTab === 'scenic' && styles.tabPillOn]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: bgTab === 'scenic' }}
+              >
+                <Text style={[styles.tabLabel, bgTab === 'scenic' && styles.tabLabelOn]}>
+                  {t('shareVerse.tab.scenic')}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => switchToTab('jesus')}
+                activeOpacity={0.85}
+                style={[styles.tabPill, bgTab === 'jesus' && styles.tabPillOn]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: bgTab === 'jesus' }}
+              >
+                <Text style={[styles.tabLabel, bgTab === 'jesus' && styles.tabLabelOn]}>
+                  {t('shareVerse.tab.illustrations')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+            {bgTab === 'jesus' ? (
+              <TouchableOpacity
+                onPress={cycleJesusPage}
+                activeOpacity={0.8}
+                style={styles.moreBtn}
+                accessibilityRole="button"
+              >
+                <Feather name="refresh-cw" size={12} color={ROSE} />
+                <Text style={styles.moreLabel}>
+                  {`${t('shareVerse.tab.more')} · ${jesusPage + 1}/${SHARE_JESUS_PAGE_COUNT}`}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
 
           <View style={[styles.grid, { gap: GRID_GAP }]}>
@@ -613,14 +723,19 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
             )}
           </View>
 
-          {/* The off-screen full-resolution canvas — captured on demand.
-              Capture options match the runtime capture (JPG @ 0.8) so the
-              ViewShot tree doesn't pre-allocate a PNG buffer we won't use. */}
+          {/* The off-screen full-resolution canvas — captured on demand at exact
+              pixel dimensions (`meta.w` × `meta.h`). */}
           <View style={styles.offscreen} pointerEvents="none">
             <ViewShot
               key={canvasKey}
               ref={r => { canvasRef.current = r; }}
-              options={{ format: CAPTURE_FORMAT, quality: CAPTURE_QUALITY, result: 'tmpfile' }}
+              options={{
+                format: CAPTURE_FORMAT,
+                quality: CAPTURE_QUALITY,
+                result: 'tmpfile',
+                width: meta.w,
+                height: meta.h,
+              }}
               // Opaque backing: JPEG has no alpha, so any transparent pixel
               // (a rounded corner, an image that fails to load) flattens to
               // BLACK in the shared file. Same fix as the badge card.
@@ -632,6 +747,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
                 text={text}
                 width={meta.w}
                 bgSource={cardBg}
+                layout={cardLayout}
                 onBgLoadEnd={() => { readyKeyRef.current = canvasKey; }}
               />
             </ViewShot>
@@ -755,7 +871,36 @@ const styles = StyleSheet.create({
   // re-fits inside it), so switching Square → Story never reflows the sheet.
   previewBox: { alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   previewFrame: { borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(30,27,46,0.06)' },
-  chips: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 14 },
+  chips: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 10 },
+  tabRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+    minHeight: 30,
+  },
+  tabGroup: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tabPill: {
+    height: 28,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    backgroundColor: 'rgba(30,27,46,0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabPillOn: { backgroundColor: ROSE },
+  tabLabel: { fontSize: 12.5, fontFamily: FONTS.latoBold, fontWeight: '700', color: TXTSUB },
+  tabLabelOn: { color: '#FFFFFF' },
+  moreBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 28,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    backgroundColor: 'rgba(230,63,105,0.08)',
+  },
+  moreLabel: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700', color: ROSE },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     height: 34, paddingHorizontal: 14, borderRadius: 17,

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import LottieView from 'lottie-react-native';
+import AnimatedIllustration from '../components/shared/AnimatedIllustration';
 import { ROSE, ROSE_WASH, TXT, TXTSUB, BG, P, BTN_RADIUS, FONTS } from '../constants/theme';
 import { useFalseFriends } from '../state/FalseFriendsContext';
 import { useT } from '../i18n/useT';
@@ -12,7 +12,6 @@ import ContentFadeIn from '../components/shared/ContentFadeIn';
 // The deck's completion screen (spec §5): cards completed, how often the
 // modern sense was chosen — "that is the point" — and the way into review.
 // Re-reachable from the index.
-const LOTTIE = require('../../assets/lottie/plan-congrats.json');
 
 export default function FalseFriendsDoneScreen({ navigation, route }: RootStackScreenProps<'FalseFriendsDone'>) {
   const insets = useSafeAreaInsets();
@@ -30,7 +29,7 @@ export default function FalseFriendsDoneScreen({ navigation, route }: RootStackS
         <Feather name="x" size={24} color={TXT} />
       </TouchableOpacity>
       <View style={styles.center}>
-        <LottieView source={LOTTIE} autoPlay loop style={styles.lottie} />
+        <AnimatedIllustration name="plan_complete" size={184} />
         {/* The lines land one after another under the animation (90 ms steps). */}
         <ContentFadeIn delay={0}><Text style={styles.title} maxFontSizeMultiplier={1.3}>{t('ff.done.title')}</Text></ContentFadeIn>
         <ContentFadeIn delay={90}><Text style={styles.line} maxFontSizeMultiplier={1.3}>{t('ff.done.cards', { n: stats.completed, total: stats.total })}</Text></ContentFadeIn>

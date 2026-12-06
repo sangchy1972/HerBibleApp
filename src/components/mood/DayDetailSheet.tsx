@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, Dimensions,
-  Keyboard, Platform, useWindowDimensions,
+  Keyboard, Platform, useWindowDimensions, BackHandler,
 } from 'react-native';
 import { useSheetSurface } from '../../state/promptSurface';
 import Feather from '@expo/vector-icons/Feather';
@@ -31,8 +31,15 @@ export default function DayDetailSheet({ dateKey, onClose }: { dateKey: string; 
   const { lang } = useUILanguage();
   const { entryFor, recordPickFor } = useMoodCheckIn();
   const entry = entryFor(dateKey);
-  // Days with no entry open straight into edit (back-fill).
+  // Days with no entry open straight into edit (back-fill). Reset when dateKey swaps.
   const [editing, setEditing] = useState(!entry);
+  const prevDateKeyRef = useRef(dateKey);
+  useEffect(() => {
+    if (prevDateKeyRef.current !== dateKey) {
+      prevDateKeyRef.current = dateKey;
+      setEditing(!entryFor(dateKey));
+    }
+  }, [dateKey, entryFor]);
   const { height: winH } = useWindowDimensions();
 
   // Keyboard avoidance (same approach as the daily sheet).
@@ -52,34 +59,46 @@ export default function DayDetailSheet({ dateKey, onClose }: { dateKey: string; 
   const backdropO = useSharedValue(0);
   const sheetTY = useSharedValue(SCREEN_H);
   const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (exitTimer.current) clearTimeout(exitTimer.current); }, []);
+  const enterTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (exitTimer.current) clearTimeout(exitTimer.current);
+    if (enterTimer.current) clearTimeout(enterTimer.current);
+  }, []);
   useEffect(() => {
     backdropO.value = withTiming(1, { duration: 200 });
     sheetTY.value = withTiming(0, { duration: 380, easing: Easing.out(Easing.cubic) });
-    const wd = setTimeout(() => { backdropO.value = 1; sheetTY.value = 0; }, 800);
-    return () => clearTimeout(wd);
+    enterTimer.current = setTimeout(() => {
+      if (closingRef.current) return;
+      backdropO.value = 1;
+      sheetTY.value = 0;
+    }, 800);
+    return () => { if (enterTimer.current) clearTimeout(enterTimer.current); };
   }, [backdropO, sheetTY]);
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropO.value }));
   const sheetAnim = useAnimatedStyle(() => ({ transform: [{ translateY: sheetTY.value }] }));
 
   const dismiss = () => {
-    if (closing) return;
+    if (closingRef.current) return;
+    closingRef.current = true;
     setClosing(true);
+    if (enterTimer.current) { clearTimeout(enterTimer.current); enterTimer.current = null; }
     backdropO.value = withTiming(0, { duration: 180 });
     sheetTY.value = withTiming(SCREEN_H, { duration: 240, easing: Easing.in(Easing.cubic) }, (fin) => {
       if (fin) runOnJS(onClose)();
     });
-    // Exit watchdog. Without it a dropped callback left the sheet off-screen with
-    // an opacity-0 backdrop that STILL captured touches (a zero-opacity view is
-    // hit-testable on Android), so the next tap anywhere was eaten — and
-    // useSheetSurface(true) kept holding the prompt surface the whole time.
-    // MoodCheckInSheet, its sibling, has had both this and the `closing` gate.
-    // Kept in a ref and cleared on unmount: a stale one used to fire into the
-    // NEXT sheet opened within 700 ms and close it mid-rise (review 2026-09-24).
     if (exitTimer.current) clearTimeout(exitTimer.current);
     exitTimer.current = setTimeout(onClose, 700);
   };
+
+  // Android hardware BACK closes this sheet instead of popping the screen behind it.
+  const dismissRef = useRef(dismiss);
+  dismissRef.current = dismiss;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { dismissRef.current(); return true; });
+    return () => sub.remove();
+  }, []);
 
   const [y, m, d] = dateKey.split('-').map(Number);
   // NOON, not midnight: Hermes' Android toLocaleDateString can render in UTC,
@@ -103,7 +122,7 @@ export default function DayDetailSheet({ dateKey, onClose }: { dateKey: string; 
         <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={dismiss} />
       </Animated.View>
 
-      <Animated.View style={[styles.sheet, { height: winH - 50 }, sheetAnim]}>
+      <Animated.View style={[styles.sheet, { height: winH - 50 }, sheetAnim]} pointerEvents={closing ? 'none' : 'auto'}>
         <View style={styles.handle} />
         <ScrollView
           ref={scrollRef}
@@ -183,8 +202,8 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   date: { fontSize: 13, fontWeight: '700', letterSpacing: 1, color: TXTSUB, textTransform: 'uppercase', flexShrink: 1 },
   closeBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(30,27,46,0.06)' },
-  emojiWrap: { alignItems: 'center', marginTop: 22, marginBottom: 18 },
-  moodLabel: { fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT, fontSize: 24, marginTop: 12 },
+  emojiWrap: { alignItems: 'center', marginTop: 24, marginBottom: 18 },
+  moodLabel: { fontFamily: FONTS.loraBold, fontWeight: '600', color: TXT, fontSize: 24, marginTop: 16 },
   note: { fontSize: 16, lineHeight: 24, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.4 },
   noNote: { fontSize: 15, lineHeight: 22, color: TXTSUB },
   editBtn: {

@@ -90,7 +90,8 @@ export default function WeeklyRecapFlow({ onClose }: { onClose: () => void }) {
 
   // Localized single-letter-ish weekday labels, Sunday-first to match the data.
   const dayLabels = useMemo(() => {
-    const base = new Date(2026, 0, 4); // a known Sunday
+    // Anchor at local noon so Android Hermes UTC+ formatting never shifts weekday back 1 day.
+    const base = new Date(2026, 0, 4, 12); // a known Sunday
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(base);
       d.setDate(base.getDate() + i);

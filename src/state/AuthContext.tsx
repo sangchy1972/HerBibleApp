@@ -4,7 +4,7 @@ import { importAvatar, migrateStoredAvatar, resolveAvatarUri, clearAvatarFiles }
 import { onAuthChanged, googleSignIn, facebookSignIn, appleFirebaseSignIn, firebaseSignOut, deleteAccount as fbDeleteAccount, sendEmailSignInLink, completeEmailSignIn, type AuthUser } from '../services/firebaseAuth';
 import { setAnalyticsUser, logEvent, setUserProps } from '../services/firebase';
 import { syncEmailProfileDevice } from '../services/emailProfile';
-import { backupNow, deleteCloudBackup } from '../services/cloudBackup';
+import { backupNow, deleteCloudBackup, triggerAppRemount } from '../services/cloudBackup';
 import { BACKUP_KEYS } from '../services/progressMerge';
 import { resetJourneyCache } from './journeyLog';
 import { resetOverlayCardsCache } from './overlayCardsPrefs';
@@ -209,10 +209,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLocalUser(null);
     setPhotoOverride(undefined);
     await clearAvatarFiles();
+    const extraGraceKeys = await AsyncStorage.getAllKeys()
+      .then(keys => keys.filter(k => k.startsWith('graceWalk:v1:')))
+      .catch(() => [] as string[]);
     const wipeKeys = [
       LOCAL_USER_KEY,
       PHOTO_OVERRIDE_KEY,
       'auth:signed-up:v1',
+      'graceWalkKeys:v1',
+      'scriptureMemoryLevels:v1',
+      ...extraGraceKeys,
       ...BACKUP_KEYS.filter(k => k !== 'onboarding:done:v1'),
     ];
     await AsyncStorage.multiRemove(Array.from(new Set(wipeKeys))).catch(() => {});
@@ -222,6 +228,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try { await firebaseSignOut(); } catch {}
     setAnalyticsUser(null);
     logEvent('account_delete');
+    // Remount the entire provider tree so every mounted context discards the
+    // deleted account's in-memory state instead of re-persisting it on the next edit.
+    triggerAppRemount();
   }, []);
 
   const updateProfile = useCallback((patch: Partial<User>) => {

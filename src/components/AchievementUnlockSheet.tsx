@@ -215,7 +215,7 @@ export default function AchievementUnlockSheet() {
     try {
       if (!(await ensureGalleryWriteAccess())) {
         showGalleryDenied({
-          failTitle: t('shareVerse.saveFail.title'),
+          failTitle: t('error.couldNotSave'),
           tryAgain: t('common.tryAgain'),
           openSettings: t('common.openSettings'),
           cancel: t('common.cancel'),

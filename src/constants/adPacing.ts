@@ -29,6 +29,9 @@ export type AdPlacement =
   | 'prayer_end'
   | 'gospel_end'
   | 'plan_end'
+  | 'chapter_end'      // Dismissing ChapterDoneCelebration after completing a Bible chapter
+  | 'story_end'        // Leaving Bible Story after completing the 3-act ceremony (respects global 60s floor)
+  | 'affirmations_end' // Leaving Daily Affirmations after viewing >=3 cards
   | 'quiz_retry'
   | 'memory_end'  // Leaving Scripture Memory after completing all 3 steps (respects global 60s floor)
   | 'mood_verse'  // Continue on the mood check-in's verse card, 400 ms after the tap

@@ -52,6 +52,7 @@ import { logEvent, setUserProps } from './firebase';
 import { ensureAttRequested } from './att';
 import { startUsController, stopUsController, usOnShowOpportunity, isUsControllerActive, usCancelPendingShow } from './usInterstitial';
 import { startAdEngine, stopAdEngine, isAdEngineActive, engineOnShowOpportunity, engineOnForeground, engineCancelPendingShow } from './adEngine';
+import { startAppOpenAd, stopAppOpenAd, appOpenOnForeground, maybeShowAppOpenAd } from './appOpenAd';
 import { hydrateAdValueStore } from './adValueStore';
 import { setInterstitialVisible, noteInterstitialShown } from './interstitialVisibility';
 import { firstOpenGateActive, gateSignalFill, gateSignalError } from './firstOpenAdGate';
@@ -63,6 +64,7 @@ import { installAdWatchdog, checkAdDeathOnLaunch } from './adWatchdog';
 
 let mobileAdsFn: any = null;
 let InterstitialAdCls: any = null;
+let AppOpenAdCls: any = null;
 let AdEventTypeEnum: any = null;
 let TestIdsObj: any = null;
 let AdsConsentObj: any = null;   // UMP (User Messaging Platform) consent API
@@ -71,6 +73,7 @@ try {
   const ads = require('react-native-google-mobile-ads');
   mobileAdsFn = ads.default;
   InterstitialAdCls = ads.InterstitialAd;
+  AppOpenAdCls = ads.AppOpenAd;
   AdEventTypeEnum = ads.AdEventType;
   TestIdsObj = ads.TestIds;
   AdsConsentObj = ads.AdsConsent;
@@ -102,6 +105,26 @@ const REAL_INTERSTITIAL_UNIT_ID = Platform.select({
 // our own LIVE ad (that gets the AdMob account flagged). The production build
 // uses the real unit. To verify the real unit on a device safely, register it as
 // a test device in AdMob instead of removing this guard.
+// Dedicated iOS Worldwide (non-US) waterfall tiers — all 5 units exist live in
+// AdMob (HB_ios_splash_ww_04 → 00). Non-US iOS production builds try the higher
+// tiers first and step down cleanly to ww_00 on load failure so non-US eCPM is
+// no longer capped at a single no-floor unit.
+const IOS_WW_UNITS: readonly { name: string; id: string }[] = [
+  { name: 'HB_ios_splash_ww_04', id: 'ca-app-pub-4656643588243987/3302532281' },
+  { name: 'HB_ios_splash_ww_03', id: 'ca-app-pub-4656643588243987/1719337978' },
+  { name: 'HB_ios_splash_ww_02', id: 'ca-app-pub-4656643588243987/3032419649' },
+  { name: 'HB_ios_splash_ww_01', id: 'ca-app-pub-4656643588243987/6644361592' },
+  { name: 'HB_ios_splash_ww_00', id: 'ca-app-pub-4656643588243987/8692353122' },
+];
+let iosWwTierIdx = 0;
+
+function currentSimpleUnit(): { name: string; id: string } {
+  if (Platform.OS === 'ios' && !__DEV__) {
+    return IOS_WW_UNITS[Math.min(iosWwTierIdx, IOS_WW_UNITS.length - 1)];
+  }
+  return { name: 'ww_interstitial', id: INTERSTITIAL_UNIT_ID };
+}
+
 const INTERSTITIAL_UNIT_ID: string = __DEV__
   ? (TestIdsObj?.INTERSTITIAL ?? 'ca-app-pub-3940256099942544/1033173712')
   : REAL_INTERSTITIAL_UNIT_ID;
@@ -414,6 +437,7 @@ export async function setAdsRemoved(value: boolean): Promise<void> {
     clearSimpleRetry();
     try { stopUsController(); } catch {}
     try { stopAdEngine(); } catch {}
+    try { stopAppOpenAd(); } catch {}
   }
   try { await AsyncStorage.setItem(REMOVE_ADS_KEY, value ? '1' : '0'); } catch {}
 }
@@ -538,6 +562,9 @@ async function startAdStack(): Promise<void> {
     if (Platform.OS === 'android' && InterstitialAdCls) {
       await bounded(hydrateAdValueStore(), 2000, undefined, 'ad_value_store');
       void startAdEngine({ Interstitial: InterstitialAdCls, AdEventType: AdEventTypeEnum, isAdsRemoved: () => isAdFreeNow() });
+      if (AppOpenAdCls) {
+        startAppOpenAd({ AppOpenAd: AppOpenAdCls, AdEventType: AdEventTypeEnum, TestIds: TestIdsObj, isAdsRemoved: () => isAdFreeNow() });
+      }
       return;
     }
 
@@ -593,18 +620,20 @@ function preload(): void {
     // and automatically serves personalized vs non-personalized per their choice
     // and region — forcing non-personalized here would needlessly drop revenue
     // for users who DID consent.
-    interstitial = InterstitialAdCls.createForAdRequest(INTERSTITIAL_UNIT_ID, {});
+    const unit = currentSimpleUnit();
+    interstitial = InterstitialAdCls.createForAdRequest(unit.id, {});
     loaded = false;
     interstitial.addAdEventListener(AdEventTypeEnum.LOADED, () => {
       simpleLoading = false;
       simpleFailures = 0;
+      iosWwTierIdx = 0;
       loaded = true;
       loadedAt = Date.now();
       // A breadcrumb, not a metric: the 2026-09-28 iOS crash (dev-guide §12)
       // struck 7–10 s after `ads_route preload` with nothing logged in
       // between, so the load RESULT is written too — the next report shows
       // whether the ad response had already arrived.
-      logEvent('ad_loaded', { path: 'simple' });
+      logEvent('ad_loaded', { path: 'simple', unit: unit.name });
       if (pendingSimple) {
         const p = pendingSimple;
         pendingSimple = null;
@@ -612,7 +641,7 @@ function preload(): void {
       }
     });
     // When the user closes the ad, immediately preload the next one.
-    interstitial.addAdEventListener(AdEventTypeEnum.CLOSED, () => { simpleShowing = false; loaded = false; setInterstitialVisible(false); preload(); });
+    interstitial.addAdEventListener(AdEventTypeEnum.CLOSED, () => { simpleShowing = false; loaded = false; iosWwTierIdx = 0; setInterstitialVisible(false); preload(); });
     // A LOAD error is not a close: clearing the visible flag here lied while
     // another unit's ad was genuinely on screen (the first-open gate then
     // released early; the 45s stuck-timer accounting was skewed). CLOSED and
@@ -626,11 +655,19 @@ function preload(): void {
       loaded = false;
       if (!simpleShowing) {
         // A load failure (the same event carries a refused present below):
-        // ask again after a backoff — never leave the session without a request.
+        // on non-US iOS prod, step quickly down through HB_ios_splash_ww_04→00
+        // before backing off; otherwise retry with exponential backoff.
         simpleLoading = false;
+        if (Platform.OS === 'ios' && !__DEV__ && iosWwTierIdx + 1 < IOS_WW_UNITS.length) {
+          iosWwTierIdx += 1;
+          logEvent('ad_load_failed', { path: 'simple', unit: unit.name, code: String(e?.code ?? e?.message ?? '').slice(0, 60), step_down: iosWwTierIdx });
+          scheduleSimpleRetry(1200);
+          return;
+        }
+        iosWwTierIdx = 0;
         simpleFailures += 1;
         const retryMs = simpleLoadRetryDelayMs(simpleFailures);
-        logEvent('ad_load_failed', { path: 'simple', code: String(e?.code ?? e?.message ?? '').slice(0, 60), retry_s: Math.round(retryMs / 1000) });
+        logEvent('ad_load_failed', { path: 'simple', unit: unit.name, code: String(e?.code ?? e?.message ?? '').slice(0, 60), retry_s: Math.round(retryMs / 1000) });
         scheduleSimpleRetry(retryMs);
         return;
       }
@@ -649,7 +686,7 @@ function preload(): void {
     // function that would have skipped LOADED/CLOSED/ERROR and load() itself —
     // turning "no revenue data" into "no ads at all". Analytics must never be
     // able to take the ad stack down with it.
-    attachPaidListener(interstitial, 'ww_interstitial');
+    attachPaidListener(interstitial, unit.name);
     simpleLoading = true;
     interstitial.load();
   } catch { simpleLoading = false; /* swallow — the next foreground / opportunity asks again */ }
@@ -839,6 +876,12 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
   if (isAdFreeNow() || !initialized) return;
   if (presenterBlockedBySheet(Platform.OS, sheetOpen())) { parkBehindSheet(placement, opts); return; }
   const waitMs = opts?.waitForFillMs ?? 0;
+  // ANDROID launch / hot-start: prefer native App Open Ad (HB_appopen_001..004)
+  // when cached & fresh; falls through seamlessly to the interstitial engine
+  // if no App Open fill is ready so fill rate never regresses.
+  if (Platform.OS === 'android' && (placement === 'cold_start' || placement === 'app_open')) {
+    if (maybeShowAppOpenAd(placement)) return;
+  }
   // ANDROID: the spec engine (own cache, shared interval floor, paid-side impression
   // logging). Returns silently if nothing is cached yet — unless asked to wait
   // for the next fill (hot start).
@@ -892,6 +935,7 @@ export function adsOnForeground(): void {
   if (adsRemoved) return;
   retryUmpConsentIfNeeded();
   if (!initialized) return;
+  appOpenOnForeground();
   if (isAdEngineActive()) { engineOnForeground(); return; }
   if (isUsControllerActive()) return;                 // own tickers + 50-min eviction
   if (loaded && Date.now() - loadedAt >= SIMPLE_EXPIRY_MS) { loaded = false; preload(); }

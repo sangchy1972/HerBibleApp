@@ -85,7 +85,7 @@ const EXCLUDED = new Set([
   // exactly like PlanDayDone; the False Friends card is a quiz-before-answer
   // flow that must not be interrupted on the way in (§11e, spec §3). Their
   // browse surfaces (StoryArchive, the deck index) stay countable.
-  'Story', 'FalseFriendsCard', 'FalseFriendsDone',
+  'Story', 'BibleStory', 'FalseFriendsCard', 'FalseFriendsDone',
   // The prayer journal never carries an ad and coming and going must not
   // count toward the navigation interstitial (handoff-prayer-journal §6).
   'PrayerJournal',

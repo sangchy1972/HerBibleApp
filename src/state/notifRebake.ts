@@ -9,6 +9,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { hydrateFromStorage, syncRichReminders } from './NotificationsContext';
 import { UI_LANGUAGES, type UILanguageCode } from './UILanguageContext';
+import { detectDeviceLanguage } from '../i18n/detectDeviceLanguage';
 
 const STAMP_KEY = 'notif:rebakeYmd:v1';
 const SETTINGS_KEY = 'notifications:v1';
@@ -19,7 +20,16 @@ export function localYmd(d: Date = new Date()): string {
 }
 
 function asLang(raw: string | null): UILanguageCode {
-  return UI_LANGUAGES.some(l => l.code === raw) ? (raw as UILanguageCode) : 'en';
+  if (raw && UI_LANGUAGES.some(l => l.code === raw)) return raw as UILanguageCode;
+  // Unset `'ui:lang:v1'` means the user accepted her auto-detected device
+  // language on first run without manually toggling the language picker —
+  // match UILanguageContext's own device-locale detection instead of rebaking
+  // all 19 rich notifications into English.
+  if (raw == null && typeof detectDeviceLanguage === 'function') {
+    const detected = detectDeviceLanguage();
+    if (UI_LANGUAGES.some(l => l.code === detected)) return detected;
+  }
+  return 'en';
 }
 
 // One re-bake at a time: two deliveries landing together (a Doze batch) share

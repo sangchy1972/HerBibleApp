@@ -1,7 +1,8 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
+import AnimatedIllustration from './shared/AnimatedIllustration';
 import Animated from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSheetPan, SheetBackdrop } from './shared/sheetPan';
@@ -35,6 +36,15 @@ export default function GraceReconnectSheet({
   const insets = useSafeAreaInsets();
   const t = useT();
   const pan = useSheetPan(onClose, true);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onCloseRef.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
 
   return (
     <View style={styles.root} pointerEvents="box-none">
@@ -42,9 +52,7 @@ export default function GraceReconnectSheet({
       <GestureDetector gesture={pan.gesture}>
         <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }, pan.sheetStyle]}>
           <View style={styles.handle} />
-          <View style={styles.iconBadge}>
-            <Feather name="sunrise" size={28} color={ROSE} />
-          </View>
+          <AnimatedIllustration name="onboarding_sunrise" size={132} style={{ marginBottom: 6 }} />
           <Text style={styles.title}>{t('graceReconnect.title')}</Text>
           <Text style={styles.body}>{t('graceReconnect.body')}</Text>
 

@@ -465,6 +465,9 @@ const Ctx = createContext<NotificationsState | null>(null);
 export function NotificationsProvider({ children }: { children: React.ReactNode }) {
   const { lang } = useUILanguage();
   const [settings, setSettings] = useState<NotifMap>(DEFAULTS);
+  const settingsRef = useRef<NotifMap>(DEFAULTS);
+  settingsRef.current = settings;
+  const dirtyRef = useRef(false);
   // `ready` is state (not a ref) so the scheduling effect's dep graph is
   // explicit — the effect re-fires the moment hydration completes. A ref
   // wouldn't trigger that re-fire; current code only re-runs on settings
@@ -478,24 +481,42 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
 
   // Every permission value this provider learns goes through here. A denied →
   // granted flip forgets the delivery stamp (notifDelivery.clearDelivered,
-  // 2026-09-24 review): the silence before the grant was the OS's doing, and
-  // the Notifications screen must not call it a battery saver for the next
-  // 30 h. The ref starts null so the FIRST read of a granted install (the
-  // common cold start) is not a flip and the stamp — the diagnosis — survives.
+  // 2026-09-24 review) AND resets `lastExtraSyncAt` so returning from OS
+  // Settings within 60s never skips scheduling extras / win-back / streak nudge.
   const lastPermRef = useRef<boolean | null>(null);
   const notePermission = useCallback((granted: boolean) => {
-    if (lastPermRef.current === false && granted) void clearDelivered();
+    if (lastPermRef.current === false && granted) {
+      void clearDelivered();
+      lastExtraSyncAt = 0;
+    }
     lastPermRef.current = granted;
     setPermissionGranted(granted);
   }, []);
 
-  // 1) Hydrate persisted settings from disk (once, on mount).
+  // 1) Hydrate persisted settings from disk (once, on mount). If a write beat
+  //    hydration, keep the user's live edit on top of the hydrated copy.
   useEffect(() => {
+    let live = true;
     AsyncStorage.getItem(STORAGE_KEY)
-      .then(raw => setSettings(hydrateFromStorage(raw)))
+      .then(raw => {
+        if (!live) return;
+        const disk = hydrateFromStorage(raw);
+        setSettings(prev => {
+          const next = dirtyRef.current ? prev : disk;
+          settingsRef.current = next;
+          return next;
+        });
+      })
       .catch(() => { /* fall through — defaults are already in state */ })
-      .finally(() => setReady(true));
+      .finally(() => { if (live) setReady(true); });
+    return () => { live = false; };
   }, []);
+
+  useEffect(() => {
+    if (!ready || !dirtyRef.current) return;
+    dirtyRef.current = false;
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(settings)).catch(() => {});
+  }, [ready, settings]);
 
   // 1b) Track OS notification permission on mount + every foreground, so
   //     consumers (reminder toggle, set-time popup) know whether reminders can
@@ -509,12 +530,12 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     return () => sub.remove();
   }, [notePermission]);
 
-  // 1c) Complete-streak evening nudge — reschedule/cancel whenever prayer state
-  //     or the calendar day changes (morning done + evening pending → 20:45 push).
+  // 1c) Complete-streak evening nudge — reschedule/cancel whenever prayer state,
+  //     permission, or the calendar day changes (morning done + evening pending → 20:45 push).
   useEffect(() => {
     if (!ready) return;
     requestCompleteStreakSync(prayer.mDone, prayer.eDone, todayYmd, lang);
-  }, [ready, prayer.mDone, prayer.eDone, todayYmd, lang]);
+  }, [ready, permissionGranted, prayer.mDone, prayer.eDone, todayYmd, lang]);
 
   // 2) Configure the Android notification channel (once, on mount).
   //    Re-runs on lang change so the channel display name in system
@@ -557,16 +578,15 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     ]).catch(err => { if (__DEV__) console.warn('[notifications] action category setup failed:', err); });
   }, [lang]);
 
-  // 4) Sync OS-level schedule whenever settings OR lang changes. Title +
-  //    body strings are baked in at schedule time, so a language switch
-  //    must trigger a re-schedule for the next day's reminder to arrive
-  //    in the new language.
+  // 4) Sync OS-level schedule whenever settings, permission, OR lang changes.
+  //    Title + body strings are baked in at schedule time, so a language switch
+  //    or granting permission in OS Settings triggers an immediate reschedule.
   useEffect(() => {
     if (!ready) return;
     syncScheduledNotifications(settings, lang);
     syncRichReminders(settings, lang);  // rich Notifee morning/night reminders
     requestExtraSync(settings, lang, interactiveMode);   // interactive prompt + win-back (serialized; gated on OS permission inside)
-  }, [ready, settings, lang, interactiveMode]);
+  }, [ready, permissionGranted, settings, lang, interactiveMode]);
 
   // 5) Re-sync every time the app returns to the foreground. A DAILY trigger
   //    bakes ONE day's title/body at schedule time and then repeats THAT exact
@@ -613,9 +633,12 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     setUserProps({ notif_enabled: SLOTS.some(s => settings[s].enabled) ? 'on' : 'off' });
   }, [ready, settings]);
 
-  const persist = useCallback((next: NotifMap) => {
+  const updateSettings = useCallback((updater: (prev: NotifMap) => NotifMap): NotifMap => {
+    const next = updater(settingsRef.current);
+    settingsRef.current = next;
+    dirtyRef.current = true;
     setSettings(next);
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+    return next;
   }, []);
 
   // Permission gate. On Android 13+ this surfaces the POST_NOTIFICATIONS
@@ -626,8 +649,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
   const setEnabled = useCallback(async (key: NotifKey, value: boolean): Promise<boolean> => {
     if (value && !(await ensureNotificationPermission(lang))) return false;
     if (value) notePermission(true);   // got past the permission gate → granted
-    const next = { ...settings, [key]: { ...settings[key], enabled: value } };
-    persist(next);
+    const next = updateSettings(prev => ({ ...prev, [key]: { ...prev[key], enabled: value } }));
     logEvent('reminder_toggle', { key, enabled: value, source: 'settings' });
     // On enable, fire an instant confirmation so the user sees it works now —
     // the scheduled daily reminder itself won't arrive until HH:MM.
@@ -635,11 +657,11 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
       if (__DEV__) console.warn('[notifications] confirmation push failed:', err);
     });
     return true;
-  }, [settings, lang, persist, notePermission]);
+  }, [lang, updateSettings, notePermission]);
 
   const setSchedule = useCallback((key: NotifKey, hour: number, minute: number) => {
-    persist({ ...settings, [key]: { ...settings[key], hour, minute } });
-  }, [settings, persist]);
+    updateSettings(prev => ({ ...prev, [key]: { ...prev[key], hour, minute } }));
+  }, [updateSettings]);
 
   const requestPermissionAndEnableDefaults = useCallback(async (): Promise<boolean> => {
     // Direct OS prompt — the calling surface (e.g. the onboarding notify step)
@@ -658,53 +680,30 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
       // Turn on the two daily reminders so the opt-in delivers value
       // immediately; the sync effect schedules them off this state change.
       // (Evening reminder's key is `night`.)
-      persist({
-        ...settings,
-        morning: { ...settings.morning, enabled: true },
-        night: { ...settings.night, enabled: true },
-      });
+      updateSettings(prev => ({
+        ...prev,
+        morning: { ...prev.morning, enabled: true },
+        night: { ...prev.night, enabled: true },
+      }));
     }
     return granted;
-  }, [settings, persist, notePermission]);
+  }, [updateSettings, notePermission]);
 
-  // Read the permission WITHOUT prompting, and adopt it if it turned on behind
-  // our back — which is exactly what happens when the user flips the switch on
-  // the system settings page we deep-linked her to.
-  //
-  // getPermissionsAsync, NOT requestPermissionsAsync. The latter looks harmless
-  // (it is a no-op once permission is settled) but for a user who has never
-  // been asked it RAISES THE OS DIALOG. On a return-from-Settings check that
-  // means someone who deliberately declined to flip the switch gets a system
-  // prompt thrown at her the instant she reappears — a second ask she never
-  // invited, one frame after she said no by walking away.
   const syncPermissionFromSystem = useCallback(async (adoptDefaults = false): Promise<boolean> => {
     let granted = false;
     try {
       granted = (await Notifications.getPermissionsAsync()).granted;
     } catch { /* no native module — treat as denied */ }
     notePermission(granted);
-    // Turning the two daily reminders on is opt-IN behaviour, so the caller has
-    // to ask for it — and should only ask when permission was OFF before the
-    // trip it is reporting on. Otherwise this silently re-enables reminders the
-    // user deliberately switched off in Profile → Notifications: she turns the
-    // morning one off, meets the Follow Him screen again weeks later, taps
-    // through to Settings where permission is ALREADY granted, comes back, and
-    // her morning reminder is on again with nothing having said so.
-    //
-    // The caller must snapshot BEFORE leaving the app, not compare against
-    // `permissionGranted` here: the provider's own AppState effect re-reads the
-    // permission on every foreground, so by the time this runs the flag may
-    // already have flipped to true and the "was it off?" test would be lost to
-    // a race with no deterministic winner.
     if (granted && adoptDefaults) {
-      persist({
-        ...settings,
-        morning: { ...settings.morning, enabled: true },
-        night: { ...settings.night, enabled: true },
-      });
+      updateSettings(prev => ({
+        ...prev,
+        morning: { ...prev.morning, enabled: true },
+        night: { ...prev.night, enabled: true },
+      }));
     }
     return granted;
-  }, [settings, persist, notePermission]);
+  }, [updateSettings, notePermission]);
 
   const configureReminders = useCallback(async (
     m: { hour: number; minute: number },
@@ -718,14 +717,14 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     notePermission(granted);
     // One atomic persist: both times + enabled. If permission was denied the
     // times are still stored (they apply the moment permission is later granted).
-    persist({
-      ...settings,
+    updateSettings(prev => ({
+      ...prev,
       morning: { hour: m.hour, minute: m.minute, enabled: true },
       night:   { hour: e.hour, minute: e.minute, enabled: true },
-    });
+    }));
     logEvent('reminder_toggle', { key: 'configure', enabled: true, source: 'nudge' });
     return granted;
-  }, [settings, persist, notePermission]);
+  }, [updateSettings, notePermission]);
 
   const enableReminderAt = useCallback(async (key: NotifKey, hour: number, minute: number): Promise<boolean> => {
     const current = await Notifications.getPermissionsAsync();
@@ -734,14 +733,13 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
       granted = (await Notifications.requestPermissionsAsync()).granted;
     }
     notePermission(granted);
-    const next = { ...settings, [key]: { hour, minute, enabled: true } };
-    persist(next);
+    const next = updateSettings(prev => ({ ...prev, [key]: { hour, minute, enabled: true } }));
     logEvent('reminder_toggle', { key, enabled: true, source: 'habit' });
     // Instant confirmation push (parity with the settings toggle) — only when
     // permission actually granted.
     if (granted) fireEnableConfirmation(next[key], lang).catch(() => {});
     return granted;
-  }, [settings, persist, lang, notePermission]);
+  }, [updateSettings, lang, notePermission]);
 
   const value = useMemo<NotificationsState>(() => ({
     ready,

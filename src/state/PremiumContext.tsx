@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import {
   areAdsRemoved,
@@ -58,17 +58,34 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
   const { currentStreak, maxStreak } = usePrayer();
   const [isPaid, setIsPaid] = useState<boolean>(() => areAdsRemoved());
   const [state, setState] = useState<PremiumPersisted>(EMPTY_PREMIUM);
+  const stateRef = useRef<PremiumPersisted>(EMPTY_PREMIUM);
+  stateRef.current = state;
+  const [ready, setReady] = useState(false);
+  const readyRef = useRef(false);
+  readyRef.current = ready;
   const [now, setNow] = useState<number>(() => Date.now());
 
-  // Hydrate persisted taste-pass & grace quota state once on mount.
+  // Hydrate persisted taste-pass & grace quota state once on mount (retries
+  // transient storage errors so a failed read never flashes canClaimTaste or
+  // overwrites tasteClaimedAt with EMPTY_PREMIUM).
   useEffect(() => {
     let live = true;
-    loadPremiumState().then((loaded) => {
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const load = async (attempt: number): Promise<void> => {
+      let loaded: PremiumPersisted;
+      try { loaded = await loadPremiumState(); } catch {
+        if (live && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
+      }
       if (!live) return;
+      stateRef.current = loaded;
       setState(loaded);
       setTempAdFreeUntil(loaded.tasteExpiresAt);
-    }).catch(() => {});
-    return () => { live = false; };
+      readyRef.current = true;
+      setReady(true);
+    };
+    void load(0);
+    return () => { live = false; if (retry) clearTimeout(retry); };
   }, []);
 
   // Stay strictly in sync with IAP purchase/restore events from services/ads.
@@ -94,39 +111,48 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
   const bestStreak = Math.max(currentStreak, maxStreak);
   const tasteActive = isTastePassActive(state, now);
   const hasPremium = hasPremiumAccess(isPaid, state, now);
-  const canClaimTaste = canClaimTastePass(state, bestStreak, isPaid, now);
-  const tasteExpiredUnseen = shouldShowTasteExpiredPrompt(state, isPaid, now);
-  const graceRestoresLeft = remainingGraceRestores(state, hasPremium, now);
+  const canClaimTaste = ready && canClaimTastePass(state, bestStreak, isPaid, now);
+  const tasteExpiredUnseen = ready && shouldShowTasteExpiredPrompt(state, isPaid, now);
+  const graceRestoresLeft = ready ? remainingGraceRestores(state, hasPremium, now) : 0;
 
   const claimTastePass = useCallback(async (): Promise<boolean> => {
+    if (!readyRef.current) return false;
     const ts = Date.now();
-    if (!canClaimTastePass(state, bestStreak, isPaid, ts)) return false;
-    const next = applyClaimTastePass(state, ts);
+    const cur = stateRef.current;
+    if (!canClaimTastePass(cur, bestStreak, isPaid, ts)) return false;
+    const next = applyClaimTastePass(cur, ts);
+    stateRef.current = next;
     setState(next);
     setNow(ts);
     setTempAdFreeUntil(next.tasteExpiresAt);
     await savePremiumState(next);
     logEvent('premium_taste_claimed', { streak: bestStreak });
     return true;
-  }, [state, bestStreak, isPaid]);
+  }, [bestStreak, isPaid]);
 
   const dismissTasteExpired = useCallback(() => {
+    if (!readyRef.current) return;
     setState((prev) => {
       const next = markTasteExpiredPromptDone(prev);
+      stateRef.current = next;
       void savePremiumState(next);
       return next;
     });
   }, []);
 
   const consumeGraceRestore = useCallback((): boolean => {
+    if (!readyRef.current) return false;
     const ts = Date.now();
-    if (remainingGraceRestores(state, hasPremium, ts) <= 0) return false;
-    const next = applyUseGraceRestore(state, ts);
+    const cur = stateRef.current;
+    const premiumNow = hasPremiumAccess(isPaid, cur, ts);
+    if (remainingGraceRestores(cur, premiumNow, ts) <= 0) return false;
+    const next = applyUseGraceRestore(cur, ts);
+    stateRef.current = next;
     setState(next);
     void savePremiumState(next);
     logEvent('grace_reconnect_used', { kind: 'premium_instant' });
     return true;
-  }, [state, hasPremium]);
+  }, [isPaid]);
 
   const value = useMemo<PremiumContextValue>(() => ({
     isPaid,

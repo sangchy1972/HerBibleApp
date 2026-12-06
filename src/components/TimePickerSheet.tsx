@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, BackHandler } from 'react-native';
 import { useSheetSurface } from '../state/promptSurface';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -70,6 +70,15 @@ export default function TimePickerSheet({ initialHour, initialMinute, title, min
   useSheetSurface(true);
   const t = useT();
   const insets = useSafeAreaInsets();
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onCloseRef.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
   const [hour, setHour] = useState(Math.min(maxHour, Math.max(minHour, initialHour)));
   const [minute, setMinute] = useState(initialMinute);
   // Both current callers (NotificationsScreen, PrayerFlow) pass a title;
@@ -105,10 +114,10 @@ export default function TimePickerSheet({ initialHour, initialMinute, title, min
     // hit-testable even if the fade is dropped.
     <View style={styles.overlay} pointerEvents="box-none">
       <Animated.View
+        pointerEvents="none"
         style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.45)' }, dimStyle]}
-      >
-        <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
-      </Animated.View>
+      />
+      <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
       <Animated.View
         style={[styles.sheet, sheetStyle, { paddingBottom: Math.max(insets.bottom, 12) + 16 }]}
       >

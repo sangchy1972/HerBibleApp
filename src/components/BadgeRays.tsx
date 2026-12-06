@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
 import Animated, {
   useSharedValue, useAnimatedStyle, withRepeat, withTiming, cancelAnimation, Easing, useReducedMotion,
 } from 'react-native-reanimated';
@@ -39,6 +39,9 @@ function rayPoints(size: number, index: number): string {
 
 export default function BadgeRays({ size, opacity = 0.3 }: { size: number; opacity?: number }) {
   const reduceMotion = useReducedMotion();
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const beamId = `badgeRayBeam_${uid}`;
+  const coreId = `badgeRayCore_${uid}`;
   const spin = useSharedValue(0);
 
   useEffect(() => {
@@ -61,25 +64,25 @@ export default function BadgeRays({ size, opacity = 0.3 }: { size: number; opaci
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <Defs>
           {/* Beam falloff: solid near the badge, gone by the outer radius. */}
-          <RadialGradient id="badgeRayBeam" cx="50%" cy="50%" r="50%">
+          <RadialGradient id={beamId} cx="50%" cy="50%" r="50%">
             <Stop offset="0" stopColor="#FFFFFF" stopOpacity={1} />
             <Stop offset="0.45" stopColor="#FFFFFF" stopOpacity={0.55} />
             <Stop offset="0.78" stopColor="#FFFFFF" stopOpacity={0.16} />
             <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
           </RadialGradient>
           {/* Wash that hides where the eight apexes meet. */}
-          <RadialGradient id="badgeRayCore" cx="50%" cy="50%" r="50%">
+          <RadialGradient id={coreId} cx="50%" cy="50%" r="50%">
             <Stop offset="0" stopColor="#FFFFFF" stopOpacity={opacity * 0.85} />
             <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={opacity * 0.22} />
             <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill="url(#badgeRayCore)" />
+        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${coreId})`} />
         {Array.from({ length: RAY_COUNT }, (_, i) => (
           <Polygon
             key={i}
             points={rayPoints(size, i)}
-            fill="url(#badgeRayBeam)"
+            fill={`url(#${beamId})`}
             // Alternating strength gives the fan a little depth instead of a
             // mechanical, evenly-lit pinwheel. Multiplies the gradient, so the
             // transparent outer end stays transparent either way.

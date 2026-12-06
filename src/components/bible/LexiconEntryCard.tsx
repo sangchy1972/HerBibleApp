@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { ROSE, TXT, TXTSUB, BG, FONTS } from '../../constants/theme';
@@ -62,15 +62,30 @@ export default function LexiconEntryCard({ entry, form, onOpenVerse, onSeeAll, c
   const { lang } = useUILanguage();
   const [full, setFull] = useState<'closed' | 'loading' | 'open' | 'failed'>('closed');
   const [fullRuns, setFullRuns] = useState<MarkupRun[]>([]);
+  const mountedRef = useRef(true);
+  const activeEntryIdRef = useRef(entry.id);
+  activeEntryIdRef.current = entry.id;
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
   useEffect(() => { setFull('closed'); setFullRuns([]); }, [entry.id]);
 
   const toggleFull = () => {
     if (full === 'open') { setFull('closed'); return; }
+    const reqId = entry.id;
     setFull('loading');
-    try { logEvent('lexicon_full', { id: entry.id }); } catch {}
-    loadLexiconFull(entry.id)
-      .then(f => { setFullRuns(parseLexiconMarkup(f.text)); setFull('open'); })
-      .catch(() => setFull('failed'));
+    try { logEvent('lexicon_full', { id: reqId }); } catch {}
+    loadLexiconFull(reqId)
+      .then(f => {
+        if (!mountedRef.current || activeEntryIdRef.current !== reqId) return;
+        setFullRuns(parseLexiconMarkup(f.text));
+        setFull('open');
+      })
+      .catch(() => {
+        if (!mountedRef.current || activeEntryIdRef.current !== reqId) return;
+        setFull('failed');
+      });
   };
 
   const testament = t(entry.lang === 'H' ? 'lexicon.ot' : 'lexicon.nt');

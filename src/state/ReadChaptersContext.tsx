@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { logEvent } from '../services/firebase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // Progress writes go through the storage guard: a full Android disk drops the
@@ -66,74 +66,144 @@ interface ReadChaptersState {
 
 const ReadChaptersContext = createContext<ReadChaptersState | null>(null);
 
+function pruneCounts(next: Record<string, number>): Record<string, number> {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - DAILY_COUNTS_KEEP_DAYS);
+  const floor = ymd(cutoff);
+  const pruned: Record<string, number> = {};
+  for (const [k, v] of Object.entries(next)) if (k >= floor && v > 0) pruned[k] = v;
+  return pruned;
+}
+
+function pruneChapters(next: Record<string, string[]>): Record<string, string[]> {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - DAILY_COUNTS_KEEP_DAYS);
+  const floor = ymd(cutoff);
+  const pruned: Record<string, string[]> = {};
+  for (const [k, v] of Object.entries(next)) if (k >= floor && v.length) pruned[k] = v;
+  return pruned;
+}
+
 export function ReadChaptersProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [read, setRead] = useState<Set<string>>(new Set());
   const [readDates, setReadDates] = useState<Set<string>>(new Set());
   const [dailyCounts, setDailyCounts] = useState<Record<string, number>>({});
   const [dailyChapters, setDailyChapters] = useState<Record<string, string[]>>({});
+  const readRef = useRef(read);
+  const readDatesRef = useRef(readDates);
+  const dailyCountsRef = useRef(dailyCounts);
+  const dailyChaptersRef = useRef(dailyChapters);
+  const dirtyRead = useRef(false);
+  const dirtyDates = useRef(false);
+  const dirtyCounts = useRef(false);
+  const dirtyChapters = useRef(false);
   const todayYmd = useCurrentDayYmd();
 
   useEffect(() => {
-    Promise.all([
-      AsyncStorage.getItem(STORAGE_KEY),
-      AsyncStorage.getItem(DATES_STORAGE_KEY),
-      AsyncStorage.getItem(DAILY_COUNTS_KEY),
-      AsyncStorage.getItem(DAILY_CHAPTERS_KEY),
-    ]).then(([rawRead, rawDates, rawCounts, rawChapters]) => {
+    let live = true;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const load = async (attempt: number): Promise<void> => {
+      let rawRead: string | null, rawDates: string | null, rawCounts: string | null, rawChapters: string | null;
+      try {
+        [rawRead, rawDates, rawCounts, rawChapters] = await Promise.all([
+          AsyncStorage.getItem(STORAGE_KEY),
+          AsyncStorage.getItem(DATES_STORAGE_KEY),
+          AsyncStorage.getItem(DAILY_COUNTS_KEY),
+          AsyncStorage.getItem(DAILY_CHAPTERS_KEY),
+        ]);
+      } catch {
+        if (live && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
+      }
+      if (!live) return;
       if (rawChapters) {
         try {
           const parsed = JSON.parse(rawChapters) as Record<string, unknown>;
           if (parsed && typeof parsed === 'object') {
-            const clean: Record<string, string[]> = {};
-            for (const [k, v] of Object.entries(parsed)) if (Array.isArray(v)) clean[k] = v.filter((x): x is string => typeof x === 'string');
-            setDailyChapters(clean);
+            const disk: Record<string, string[]> = {};
+            for (const [k, v] of Object.entries(parsed)) {
+              if (Array.isArray(v)) disk[k] = v.filter((x): x is string => typeof x === 'string');
+            }
+            setDailyChapters(prev => {
+              const merged: Record<string, string[]> = { ...disk };
+              for (const [k, v] of Object.entries(prev)) {
+                merged[k] = [...new Set([...(merged[k] ?? []), ...v])];
+              }
+              dailyChaptersRef.current = merged;
+              return merged;
+            });
           }
         } catch {}
       }
       if (rawRead) {
-        try { setRead(new Set(JSON.parse(rawRead) as string[])); } catch {}
+        try {
+          const disk = JSON.parse(rawRead) as string[];
+          if (Array.isArray(disk)) {
+            setRead(prev => {
+              const merged = prev.size ? new Set([...disk, ...prev]) : new Set(disk);
+              readRef.current = merged;
+              return merged;
+            });
+          }
+        } catch {}
       }
       if (rawDates) {
-        try { setReadDates(new Set(JSON.parse(rawDates) as string[])); } catch {}
+        try {
+          const disk = JSON.parse(rawDates) as string[];
+          if (Array.isArray(disk)) {
+            setReadDates(prev => {
+              const merged = prev.size ? new Set([...disk, ...prev]) : new Set(disk);
+              readDatesRef.current = merged;
+              return merged;
+            });
+          }
+        } catch {}
       }
       if (rawCounts) {
         try {
           const parsed = JSON.parse(rawCounts) as Record<string, number>;
-          if (parsed && typeof parsed === 'object') setDailyCounts(parsed);
+          if (parsed && typeof parsed === 'object') {
+            setDailyCounts(prev => {
+              const merged: Record<string, number> = { ...parsed };
+              for (const [k, v] of Object.entries(prev)) {
+                merged[k] = Math.max(merged[k] ?? 0, v);
+              }
+              dailyCountsRef.current = merged;
+              return merged;
+            });
+          }
         } catch {}
       }
-    }).catch(() => {}).finally(() => { setHydrated(true); });
+      setHydrated(true);
+    };
+    void load(0);
+    return () => { live = false; if (retry) clearTimeout(retry); };
   }, []);
 
-  const persistRead = (next: Set<string>) => {
-    setRead(next);
-    setItemCritical(STORAGE_KEY, JSON.stringify([...next])).catch(() => {});
-  };
-  const persistDates = (next: Set<string>) => {
-    setReadDates(next);
-    setItemCritical(DATES_STORAGE_KEY, JSON.stringify([...next])).catch(() => {});
-  };
-  const persistCounts = (next: Record<string, number>) => {
-    // Prune anything older than the keep window so the map stays tiny.
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - DAILY_COUNTS_KEEP_DAYS);
-    const floor = ymd(cutoff);
-    const pruned: Record<string, number> = {};
-    for (const [k, v] of Object.entries(next)) if (k >= floor && v > 0) pruned[k] = v;
-    setDailyCounts(pruned);
-    setItemCritical(DAILY_COUNTS_KEY, JSON.stringify(pruned)).catch(() => {});
-  };
+  useEffect(() => {
+    if (!hydrated || !dirtyRead.current) return;
+    dirtyRead.current = false;
+    setItemCritical(STORAGE_KEY, JSON.stringify([...read])).catch(() => {});
+  }, [hydrated, read]);
 
-  const persistChapters = (next: Record<string, string[]>) => {
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - DAILY_COUNTS_KEEP_DAYS);
-    const floor = ymd(cutoff);
-    const pruned: Record<string, string[]> = {};
-    for (const [k, v] of Object.entries(next)) if (k >= floor && v.length) pruned[k] = v;
-    setDailyChapters(pruned);
-    setItemCritical(DAILY_CHAPTERS_KEY, JSON.stringify(pruned)).catch(() => {});
-  };
+  useEffect(() => {
+    if (!hydrated || !dirtyDates.current) return;
+    dirtyDates.current = false;
+    setItemCritical(DATES_STORAGE_KEY, JSON.stringify([...readDates])).catch(() => {});
+  }, [hydrated, readDates]);
+
+  useEffect(() => {
+    if (!hydrated || !dirtyCounts.current) return;
+    dirtyCounts.current = false;
+    setItemCritical(DAILY_COUNTS_KEY, JSON.stringify(dailyCounts)).catch(() => {});
+  }, [hydrated, dailyCounts]);
+
+  useEffect(() => {
+    if (!hydrated || !dirtyChapters.current) return;
+    dirtyChapters.current = false;
+    setItemCritical(DAILY_CHAPTERS_KEY, JSON.stringify(dailyChapters)).catch(() => {});
+  }, [hydrated, dailyChapters]);
 
   const value = useMemo<ReadChaptersState>(() => {
     // `todayYmd` ticks at midnight & on foreground so readToday / readingStreak
@@ -174,36 +244,65 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
       markRead: (bookSlug, chapter) => {
         const nowToday = ymd(new Date());
         const k = keyOf(bookSlug, chapter);
-        if (!read.has(k)) {
-          const nextRead = new Set(read);
+        if (!readRef.current.has(k)) {
+          const nextRead = new Set(readRef.current);
           nextRead.add(k);
-          persistRead(nextRead);
+          readRef.current = nextRead;
+          dirtyRead.current = true;
+          setRead(nextRead);
           // The reader's one event (2026-10-02): until now reading was only
           // visible through saves and highlights.
           logEvent('chapter_read', { book: bookSlug, chapter });
-          // Recap counter — only on a genuine unread→read transition, so
-          // re-tapping an already-completed chapter can't inflate the week.
-          persistCounts({ ...dailyCounts, [nowToday]: (dailyCounts[nowToday] ?? 0) + 1 });
-          persistChapters({ ...dailyChapters, [nowToday]: [...(dailyChapters[nowToday] ?? []), k] });
+          // Recap counter & daily chapter list — only on a genuine unread→read
+          // transition, deduped so re-marking never creates ghost duplicates.
+          const prevList = dailyChaptersRef.current[nowToday] ?? [];
+          if (!prevList.includes(k)) {
+            const nextChapters = pruneChapters({ ...dailyChaptersRef.current, [nowToday]: [...prevList, k] });
+            dailyChaptersRef.current = nextChapters;
+            dirtyChapters.current = true;
+            setDailyChapters(nextChapters);
+            const nextCounts = pruneCounts({ ...dailyCountsRef.current, [nowToday]: (dailyCountsRef.current[nowToday] ?? 0) + 1 });
+            dailyCountsRef.current = nextCounts;
+            dirtyCounts.current = true;
+            setDailyCounts(nextCounts);
+          }
         }
-        if (!readDates.has(nowToday)) {
-          const nextDates = new Set(readDates);
+        if (!readDatesRef.current.has(nowToday)) {
+          const nextDates = new Set(readDatesRef.current);
           nextDates.add(nowToday);
-          persistDates(nextDates);
+          readDatesRef.current = nextDates;
+          dirtyDates.current = true;
+          setReadDates(nextDates);
         }
       },
       markUnread: (bookSlug, chapter) => {
         const nowToday = ymd(new Date());
         const k = keyOf(bookSlug, chapter);
-        if (read.has(k)) {
-          const nextRead = new Set(read);
+        if (readRef.current.has(k)) {
+          const nextRead = new Set(readRef.current);
           nextRead.delete(k);
-          persistRead(nextRead);
-          // Mirror the counter down (floor 0) so a same-day mistake corrects
-          // itself; un-marking on a LATER day deliberately leaves history —
-          // same stance as readDates above.
-          const cur = dailyCounts[nowToday] ?? 0;
-          if (cur > 0) persistCounts({ ...dailyCounts, [nowToday]: cur - 1 });
+          readRef.current = nextRead;
+          dirtyRead.current = true;
+          setRead(nextRead);
+          // Only unwind today's counter & chapter list when THIS exact chapter
+          // was marked read today — unmarking an older chapter leaves today's
+          // reading credit intact, and removing from dailyChapters prevents
+          // ghost / duplicate rows in the Activity timeline.
+          const todayList = dailyChaptersRef.current[nowToday] ?? [];
+          if (todayList.includes(k)) {
+            const filtered = todayList.filter(x => x !== k);
+            const nextChapters = pruneChapters({ ...dailyChaptersRef.current, [nowToday]: filtered });
+            dailyChaptersRef.current = nextChapters;
+            dirtyChapters.current = true;
+            setDailyChapters(nextChapters);
+            const cur = dailyCountsRef.current[nowToday] ?? 0;
+            if (cur > 0) {
+              const nextCounts = pruneCounts({ ...dailyCountsRef.current, [nowToday]: cur - 1 });
+              dailyCountsRef.current = nextCounts;
+              dirtyCounts.current = true;
+              setDailyCounts(nextCounts);
+            }
+          }
         }
       },
       isRead: (bookSlug, chapter) => read.has(keyOf(bookSlug, chapter)),

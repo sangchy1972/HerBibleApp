@@ -18,6 +18,7 @@ import { initIap, fetchPrices, purchasePlan, restorePurchases, lastPurchaseError
 import { fallbackPricesForRegion } from '../services/iapDisplay';
 import { deviceRegion } from '../services/deviceRegion';
 import { usePremium } from '../state/PremiumContext';
+import { useSheetSurface } from '../state/promptSurface';
 
 // The store's reason, appended as a technical token after the translated body
 // ("…try again in a moment. (item-unavailable)") — what support needs to hear.
@@ -96,6 +97,7 @@ export default function RemoveAdsScreen({ navigation, route }: RootStackScreenPr
   // one last soft pitch. It runs for BOTH ways in, the proactive post-ad prompt
   // and the Profile banner, so the manual path gets it too.
   const [showTrial, setShowTrial] = useState(false);
+  useSheetSurface(showTrial);
   const closePaywall = () => {
     if (showTrial) { navigation.goBack(); return; }   // already offered → leave
     setShowTrial(true);
@@ -110,14 +112,19 @@ export default function RemoveAdsScreen({ navigation, route }: RootStackScreenPr
   const trialInset = Math.max(insets.bottom, 12);
   const trialSheetH = TRIAL_SHEET_H + trialInset;
   const trialDragY = useSharedValue(trialSheetH);
+  const trialClosing = useSharedValue(false);
   useEffect(() => {
     if (showTrial) {
+      trialClosing.value = false;
       trialDragY.value = trialSheetH;
       trialDragY.value = withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) });
-    } else {
-      trialDragY.value = trialSheetH;
+      const wd = setTimeout(() => { if (!trialClosing.value) trialDragY.value = 0; }, 800);
+      return () => clearTimeout(wd);
     }
-  }, [showTrial, trialDragY]);
+    trialClosing.value = false;
+    trialDragY.value = trialSheetH;
+    return undefined;
+  }, [showTrial, trialDragY, trialClosing, trialSheetH]);
   const trialPan = Gesture.Pan()
     .activeOffsetY(12)
     .onUpdate((e) => {
@@ -127,6 +134,7 @@ export default function RemoveAdsScreen({ navigation, route }: RootStackScreenPr
     .onEnd((e) => {
       'worklet';
       if (e.translationY > 120 || e.velocityY > 800) {
+        trialClosing.value = true;
         trialDragY.value = withTiming(trialSheetH, { duration: 240 }, (f) => { if (f) runOnJS(declineTrial)(); });
       } else {
         trialDragY.value = withTiming(0, { duration: 220 });
@@ -332,11 +340,11 @@ export default function RemoveAdsScreen({ navigation, route }: RootStackScreenPr
               </TouchableOpacity>
               <Image source={GIFT_BOX} style={styles.trialGiftImg} resizeMode="contain" />
               <Text style={styles.trialTitle}>{t('obTrial.title')}</Text>
-              {(['b1', 'b2', 'b3'] as const).map((k, i) => (
-                <Animated.View key={k} entering={safeEntering(FadeInRight.duration(450).delay(120 + i * 60))} style={styles.trialBenefitRow}>
+              {(['b1', 'b2', 'b3'] as const).map((k) => (
+                <View key={k} style={styles.trialBenefitRow}>
                   <Feather name="check" size={18} color={ROSE} />
                   <Text style={styles.trialBenefitText}>{t(`obTrial.${k}`)}</Text>
-                </Animated.View>
+                </View>
               ))}
               <Text style={styles.trialPriceLine}>{t('obTrial.priceLine', { price: prices.annual })}</Text>
               <TouchableOpacity onPress={onTrial} activeOpacity={0.85} style={[styles.cta, busy && styles.ctaBusy]} disabled={busy}>

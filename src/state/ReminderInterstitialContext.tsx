@@ -75,16 +75,23 @@ export function ReminderInterstitialProvider({ children }: { children: React.Rea
   // re-open after a morning show re-arms the gate.
   const [slot, setSlot] = useState<string>(() => `${today}:${currentWindow()}`);
 
-  // Keep the slot in sync: foreground transitions catch "reopened the app
-  // in the evening"; the `today` dep catches midnight rollover (the hook
-  // already refreshes on both foreground and a midnight timer).
+  // Keep the slot AND notification permission in sync: foreground transitions
+  // catch both "reopened the app in the evening" AND "user just granted
+  // notification permission in Profile or OS Settings earlier today", so
+  // FollowHimScreen never hijacks the screen for someone already opted in.
   useEffect(() => {
-    const refresh = () => setSlot(`${today}:${currentWindow()}`);
+    let cancelled = false;
+    const refresh = () => {
+      setSlot(`${today}:${currentWindow()}`);
+      Notifications.getPermissionsAsync()
+        .then(p => { if (!cancelled) setNotifGranted(!!p.granted); })
+        .catch(() => {});
+    };
     refresh();
     const sub = AppState.addEventListener('change', s => {
       if (s === 'active') refresh();
     });
-    return () => sub.remove();
+    return () => { cancelled = true; sub.remove(); };
   }, [today]);
 
   // Read persisted state + live permission status once on mount, and again

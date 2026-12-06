@@ -109,8 +109,9 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
   // defaults (18 / 1.8 / 24).
   const [readPrefs, setReadPrefs] = useState({ fontSize: 18, lineH: 1.8, paragraphSpacing: 24 });
   useEffect(() => {
+    let alive = true;
     AsyncStorage.getItem('bible:reader-settings:v1').then(raw => {
-      if (!raw) return;
+      if (!alive || !raw) return;
       try {
         const s = JSON.parse(raw);
         setReadPrefs(p => ({
@@ -120,6 +121,7 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
         }));
       } catch { /* keep defaults */ }
     }).catch(() => {});
+    return () => { alive = false; };
   }, []);
 
   // FeaturedPlansContext drops its cache when the language changes, but this
@@ -179,6 +181,10 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
   const { width: winWidth, height: winHeight } = useWindowDimensions();
   const scrollRef = useRef<ScrollView>(null);
   const [page, setPage] = useState(0);
+  useEffect(() => {
+    setPage(0);
+    scrollRef.current?.scrollTo({ x: 0, animated: false });
+  }, [slug, day]);
   const goTo = (i: number) => {
     const clamped = Math.max(0, Math.min(pages.length - 1, i));
     setPage(clamped);

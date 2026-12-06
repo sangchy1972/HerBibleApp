@@ -68,6 +68,7 @@ export function PlanGuideProvider({ children }: { children: React.ReactNode }) {
   const doneRef = useRef(true);
   doneRef.current = done;
   const [visited, setVisited] = useState(true);    // same safe default
+  const visitedMarkedRef = useRef(false);
   const [stage, setStage] = useState<PlanGuideStage>('idle');
   const [entry, setEntry] = useState<PlanGuideEntry>('home');
   // Synchronous stage mirror — see StreakGuideContext: side effects never live
@@ -86,16 +87,14 @@ export function PlanGuideProvider({ children }: { children: React.ReactNode }) {
       AsyncStorage.getItem(VISITED_KEY).catch(() => '1'),
     ]).then(([d, v]) => {
       setDone(d === '1');
-      setVisited(v === '1');
+      setVisited(visitedMarkedRef.current || v === '1');
     }).finally(() => setReady(true));
   }, []);
 
   const markPlanVisited = useCallback(() => {
-    setVisited(prev => {
-      if (prev) return prev;
-      AsyncStorage.setItem(VISITED_KEY, '1').catch(() => {});
-      return true;
-    });
+    visitedMarkedRef.current = true;
+    AsyncStorage.setItem(VISITED_KEY, '1').catch(() => {});
+    setVisited(true);
   }, []);
 
   const begin = useCallback((e: PlanGuideEntry) => {

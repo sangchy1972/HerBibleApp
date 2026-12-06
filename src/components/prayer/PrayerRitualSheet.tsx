@@ -15,7 +15,7 @@ import {
 import { SparkBurst, StaggerReveal } from '../shared/CelebrationMotion';
 import Logo from '../shared/Logo';
 import { useSheetSurface } from '../../state/promptSurface';
-import { useTranslation } from '../../state/TranslationsContext';
+import { useUILanguage } from '../../state/UILanguageContext';
 import { useT } from '../../i18n/useT';
 import { localizeReference } from '../../services/parseReference';
 import { ensureGalleryWriteAccess, showGalleryDenied } from '../../services/cardShare';
@@ -53,7 +53,7 @@ export default function PrayerRitualSheet({ payload, onClose, onToast }: Props) 
   useSheetSurface(true);
   const insets = useSafeAreaInsets();
   const t = useT();
-  const { current: translation } = useTranslation();
+  const { lang } = useUILanguage();
   const [sharing, setSharing] = useState(false);
   const shotRef = useRef<ViewShot | null>(null);
 
@@ -128,7 +128,7 @@ export default function PrayerRitualSheet({ payload, onClose, onToast }: Props) 
       : isEntrusted
         ? '1 Peter 5:7'
         : 'Philippians 4:6';
-  const verseRef = localizeReference(translation.code, rawRef);
+  const verseRef = localizeReference(lang, rawRef);
   const verseBody = isMilestone
     ? t(payload.milestone.verseKey)
     : isAnswered

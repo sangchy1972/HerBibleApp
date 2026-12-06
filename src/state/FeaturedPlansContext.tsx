@@ -49,19 +49,22 @@ export function FeaturedPlansProvider({ children }: { children: React.ReactNode 
   // removes the loaded gun.
   const loadedRef = useRef(loaded);
   loadedRef.current = loaded;
+  const langRef = useRef(langKey);
+  langRef.current = langKey;
 
   const loadPlan = useCallback(async (slug: string): Promise<FullPlan> => {
     const already = loadedRef.current[slug];
     if (already) return already;
+    const reqLang = langKey;
     // Try the on-disk cache before hitting the network — useful even on
     // first session if a previous session cached this plan.
-    const cached = await getCachedPlan(langKey, slug);
+    const cached = await getCachedPlan(reqLang, slug);
     if (cached) {
-      setLoaded(s => ({ ...s, [slug]: cached }));
+      if (langRef.current === reqLang) setLoaded(s => ({ ...s, [slug]: cached }));
       return cached;
     }
-    const fresh = await getFullPlan(langKey, slug);
-    setLoaded(s => ({ ...s, [slug]: fresh }));
+    const fresh = await getFullPlan(reqLang, slug);
+    if (langRef.current === reqLang) setLoaded(s => ({ ...s, [slug]: fresh }));
     return fresh;
   }, [langKey]);
 

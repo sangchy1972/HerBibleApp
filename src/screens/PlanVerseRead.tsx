@@ -43,8 +43,9 @@ export default function PlanVerseRead({ route, navigation }: RootStackScreenProp
   // at a fixed size, looking nothing like the reader.
   const [readPrefs, setReadPrefs] = useState({ fontSize: 18, lineH: 1.8, paragraphSpacing: 24 });
   useEffect(() => {
+    let alive = true;
     AsyncStorage.getItem('bible:reader-settings:v1').then(raw => {
-      if (!raw) return;
+      if (!alive || !raw) return;
       try {
         const s = JSON.parse(raw);
         setReadPrefs(p => ({
@@ -54,6 +55,7 @@ export default function PlanVerseRead({ route, navigation }: RootStackScreenProp
         }));
       } catch { /* keep defaults */ }
     }).catch(() => {});
+    return () => { alive = false; };
   }, []);
   const bodyType = { fontFamily: FONTS.merriweather, fontSize: readPrefs.fontSize, lineHeight: readPrefs.fontSize * readPrefs.lineH };
 
@@ -66,13 +68,15 @@ export default function PlanVerseRead({ route, navigation }: RootStackScreenProp
   const scrolledRef = useRef(false);
 
   useEffect(() => {
+    let alive = true;
     setChapter(null);
     setError(null);
     scrolledRef.current = false;
     fetchChapter(translation.id, translation.source, focus.bookSlug, focus.chapter)
-      .then(setChapter)
-      .catch(() => setError(t('planRead.chapterError')));
-  }, [translation.id, translation.source, focus.bookSlug, focus.chapter]);
+      .then((ch) => { if (alive) setChapter(ch); })
+      .catch(() => { if (alive) setError(t('planRead.chapterError')); });
+    return () => { alive = false; };
+  }, [translation.id, translation.source, focus.bookSlug, focus.chapter, t]);
 
   const onFocusLayout = (e: LayoutChangeEvent) => {
     if (scrolledRef.current) return;

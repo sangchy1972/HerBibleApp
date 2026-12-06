@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, {
-  useSharedValue, useAnimatedStyle, withTiming, withRepeat, cancelAnimation, runOnJS, Easing,
+  useSharedValue, useAnimatedStyle, withTiming, withRepeat, cancelAnimation, runOnJS, Easing, useReducedMotion,
 } from 'react-native-reanimated';
 import Feather from '@expo/vector-icons/Feather';
 import { ROSE, FONTS } from '../constants/theme';
@@ -127,6 +127,7 @@ export default function AudioMiniHost() {
   // the screen that owns it.
   const show = !!player && !!info && playing && !ownerFocused;
 
+  const reduceMotion = useReducedMotion();
   const enter = useSharedValue(0);     // 0 = off-screen right, 1 = docked
   const width_ = useSharedValue(SIZE);
   const pulse = useSharedValue(0);
@@ -142,9 +143,10 @@ export default function AudioMiniHost() {
   useEffect(() => {
     cancelAnimation(pulse);
     pulse.value = 0;
-    if (!show || expanded) return;
+    if (!show || expanded || reduceMotion) return;
     pulse.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.quad) }), -1, true);
-  }, [show, expanded, pulse]);
+    return () => cancelAnimation(pulse);
+  }, [show, expanded, pulse, reduceMotion]);
 
   useEffect(() => {
     width_.value = withTiming(expanded ? EXPANDED_W : SIZE, { duration: ANIM_MS, easing: EASE });
@@ -154,9 +156,10 @@ export default function AudioMiniHost() {
   useEffect(() => {
     cancelAnimation(spin);
     spin.value = 0;
-    if (!show || expanded) return;
+    if (!show || expanded || reduceMotion) return;
     spin.value = withRepeat(withTiming(360, { duration: 3600, easing: Easing.linear }), -1, false);
-  }, [show, expanded, spin]);
+    return () => cancelAnimation(spin);
+  }, [show, expanded, spin, reduceMotion]);
 
   // Auto-collapse so it settles back out of the way on its own.
   useEffect(() => {

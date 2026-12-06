@@ -15,6 +15,7 @@ import { usePrayer } from '../../state/PrayerContext';
 import { useActivity } from '../../state/ActivityContext';
 import { useQuiz } from '../../state/QuizContext';
 import { useReadChapters } from '../../state/ReadChaptersContext';
+import { useAchievements } from '../../state/AchievementsContext';
 import { logEvent } from '../../services/firebase';
 import {
   computeWeeklyStats, coveredWeekOf, ymdOf, type WeeklyStats,
@@ -43,6 +44,7 @@ export default function WeeklyRecapFlow({ onClose }: { onClose: () => void }) {
   const activity = useActivity();
   const quiz = useQuiz();
   const chapters = useReadChapters();
+  const { firstLaunchDate } = useAchievements();
   const [page, setPage] = useState(0);
   const shotRef = useRef<View>(null);
   const [sharing, setSharing] = useState(false);
@@ -67,6 +69,7 @@ export default function WeeklyRecapFlow({ onClose }: { onClose: () => void }) {
       activityDates: activity.dates,
       quizDays: quiz.history.days,
       chapterCounts: chapters.dailyCounts,
+      firstLaunchYmd: firstLaunchDate,
     }, today);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -79,7 +82,8 @@ export default function WeeklyRecapFlow({ onClose }: { onClose: () => void }) {
   const rangeLabel = useMemo(() => {
     const fmt = (ymd: string) => {
       const [y, m, d] = ymd.split('-').map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString(localeFor(lang), { month: 'short', day: 'numeric' });
+      // Anchor at local noon so Android Hermes UTC+ formatting never shifts off by 1 day.
+      return new Date(y, m - 1, d, 12).toLocaleDateString(localeFor(lang), { month: 'short', day: 'numeric' });
     };
     return `${fmt(stats.weekStartYmd)} – ${fmt(stats.weekEndYmd)}`;
   }, [lang, stats.weekStartYmd, stats.weekEndYmd]);

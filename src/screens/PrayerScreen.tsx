@@ -8,10 +8,11 @@ import AvatarImage from '../components/shared/AvatarImage';
 import Feather from '@expo/vector-icons/Feather';
 import Svg, { Path, Line, Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AnimatedIllustration from '../components/shared/AnimatedIllustration';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withRepeat, withDelay, withSequence, withSpring,
-  interpolateColor, runOnJS, Easing,
+  interpolateColor, runOnJS, Easing, useReducedMotion, cancelAnimation,
 } from 'react-native-reanimated';
 import FireFlame from '../components/shared/FireFlame';
 import StreakBorderAnim from '../components/shared/StreakBorderAnim';
@@ -348,18 +349,24 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
   // Pulse runs in two cases: the slot is open ("Start XXX Prayer →") OR the
   // user is ready to flip from a finished morning to evening.
   const pulseActive = canStart || readyToSwitch;
+  const reduceMotion = useReducedMotion();
   // Pulse range 0.92 → 1.0 (was 0.9 → 1.0) — magnitude -20 % per user, so
   // the breathing motion is gentler. Duration 1300 → 1180 (+10 % speed).
-  const pulse = useSharedValue(0.92);
+  const pulse = useSharedValue(1);
   useEffect(() => {
-    if (!pulseActive) { pulse.value = 1; return; }
+    if (!pulseActive || reduceMotion) {
+      cancelAnimation(pulse);
+      pulse.value = 1;
+      return;
+    }
     pulse.value = 0.92;
     pulse.value = withRepeat(
       withTiming(1, { duration: 1180, easing: Easing.inOut(Easing.quad) }),
       -1,
       true,
     );
-  }, [pulse, pulseActive]);
+    return () => { cancelAnimation(pulse); };
+  }, [pulse, pulseActive, reduceMotion]);
   // Asymmetric breath per user — the horizontal stretch is clearly LARGER than
   // the vertical so the pill reads as squishing wider/narrower, not puffing
   // uniformly. X follows `pulse` directly (0.92 ↔ 1.0, 8 % range); Y is mapped
@@ -533,28 +540,27 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
         </TouchableOpacity>
       )}
 
-      {/* Wait-state hint — toast-style overlay centered on the viewport.
-          Was previously rendered inline below the wait button which pushed
-          everything else down and disturbed the page rhythm (2026-05-22 per
-          user). Now portaled through a Modal so it floats over the entire
-          screen and auto-dismisses (3.2 s timer in `popHint`) or on tap. */}
-      <Modal
-        visible={!!hint}
-        transparent
-        animationType="fade"
-        statusBarTranslucent
-        onRequestClose={() => setHint(null)}
-      >
-        <TouchableOpacity
-          style={styles.hintOverlay}
-          activeOpacity={1}
-          onPress={() => setHint(null)}
+      {/* Wait-state hint — conditionally mounted (dev-guide §2 rules 1 & 5)
+          so switching apps mid-dismiss can never strand an iOS Modal window. */}
+      {!!hint && (
+        <Modal
+          visible
+          transparent
+          animationType="fade"
+          statusBarTranslucent
+          onRequestClose={() => setHint(null)}
         >
-          <View style={styles.hintCard} pointerEvents="none">
-            <Text style={styles.hintText}>{hint}</Text>
-          </View>
-        </TouchableOpacity>
-      </Modal>
+          <TouchableOpacity
+            style={styles.hintOverlay}
+            activeOpacity={1}
+            onPress={() => setHint(null)}
+          >
+            <View style={styles.hintCard} pointerEvents="none">
+              <Text style={styles.hintText}>{hint}</Text>
+            </View>
+          </TouchableOpacity>
+        </Modal>
+      )}
     </View>
   );
 }
@@ -647,7 +653,8 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   useSheetSurface(makeupYmd != null || moreAnchor != null);
   // Warm the persisted comment-likes cache long before the first tap.
   useEffect(() => { hydrateCommentLikes(); }, []);
-  const labels = dailyLabels(translation.code);
+  const { lang } = useUILanguage();
+  const labels = dailyLabels(lang);
   const segment: 'morning' | 'evening' = morning ? 'morning' : 'evening';
   // Daily verse for the active segment. Bundled fallback guarantees a value
   // for the first 3 days even with no network.
@@ -659,15 +666,17 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   const [lastRead, setLastRead] = useState<{ bookSlug: string; chapter: number }>({ bookSlug: 'genesis', chapter: 1 });
   useFocusEffect(
     React.useCallback(() => {
+      let alive = true;
       AsyncStorage.getItem('bible:last-read').then(raw => {
-        if (!raw) return;
+        if (!alive || !raw) return;
         try {
           const v = JSON.parse(raw);
           if (v && typeof v.bookSlug === 'string' && typeof v.chapter === 'number') {
             setLastRead({ bookSlug: v.bookSlug, chapter: v.chapter });
           }
         } catch {}
-      });
+      }).catch(() => {});
+      return () => { alive = false; };
     }, []),
   );
   const continueBookName = localizeBookName(translation.code, lastRead.bookSlug, englishBookName(lastRead.bookSlug));
@@ -705,7 +714,6 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
     return () => clearInterval(id);
   }, []);
   const today = now;
-  const { lang } = useUILanguage();
   const dateStr = today.toLocaleDateString(localeFor(lang), { weekday: 'long', month: 'short', day: 'numeric' });
 
   // ── Home models ───────────────────────────────────────────────────────────
@@ -1099,7 +1107,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   // keys the saved-verses heart and drives the chapter jump, so all surfaces
   // agree (swarm F2, 2026-08-30).
   const liveVerseRef = dailyVerse
-    ? localizeReference(translation.code, displayRefFor(dailyVerse, translation.code))
+    ? localizeReference(lang, displayRefFor(dailyVerse, lang))
     : '';
   const liveVerseText = dailyVerse?.modernText || '';
 
@@ -1251,7 +1259,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
           onBgError={() => prayerBg.reportImageFailure(morning ? 'morning' : 'evening')}
           cardLabel={morning ? labels.verseOfDay : labels.verseOfNight}
           verseRef={dailyVerse
-            ? localizeReference(translation.code, displayRefFor(dailyVerse, translation.code))
+            ? localizeReference(lang, displayRefFor(dailyVerse, lang))
             : ''}
           verseText={dailyVerse?.modernText || ''}
           onBegin={() => navigation.navigate('PrayerFlow', { kind: morning ? 'morning' : 'evening' })}
@@ -1315,9 +1323,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
               activeOpacity={0.85}
               onPress={() => navTap('affirmations', () => navigation.navigate('Affirmations'))}
             >
-              <View style={[styles.sanctuaryIcon, { backgroundColor: 'rgba(230,63,105,0.10)' }]}>
-                <Feather name="sun" size={18} color={ROSE} />
-              </View>
+              <AnimatedIllustration name="onboarding_sunrise" size={44} style={{ marginBottom: 8 }} />
               <Text style={styles.sanctuaryTitle} numberOfLines={1}>{t('home.affirmations.title')}</Text>
               <Text style={styles.sanctuarySub} numberOfLines={1}>{t('home.affirmations.sub')}</Text>
             </TouchableOpacity>
@@ -1326,9 +1332,7 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
               activeOpacity={0.85}
               onPress={() => navTap('night_sanctuary', () => navigation.navigate('NightSanctuary', { from: 'home' }))}
             >
-              <View style={[styles.sanctuaryIcon, { backgroundColor: 'rgba(134,107,192,0.12)' }]}>
-                <Feather name="moon" size={18} color={LAV} />
-              </View>
+              <AnimatedIllustration name="night_moon_lantern" size={44} style={{ marginBottom: 8 }} />
               <Text style={styles.sanctuaryTitle} numberOfLines={1}>{t('home.nightSanctuary.title')}</Text>
               <Text style={styles.sanctuarySub} numberOfLines={1}>{t('home.nightSanctuary.sub')}</Text>
             </TouchableOpacity>
@@ -1616,14 +1620,14 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
         </Modal>
       )}
 
-      <Modal
-        visible={!!moreAnchor}
-        transparent
-        animationType="none"
-        statusBarTranslucent
-        onRequestClose={() => setMoreAnchor(null)}
-      >
-        {moreAnchor ? (
+      {moreAnchor && (
+        <Modal
+          visible
+          transparent
+          animationType="none"
+          statusBarTranslucent
+          onRequestClose={() => setMoreAnchor(null)}
+        >
           <MoreMenu
             anchor={moreAnchor}
             onClose={() => setMoreAnchor(null)}
@@ -1636,8 +1640,8 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
               openVerseInBible();
             }}
           />
-        ) : null}
-      </Modal>
+        </Modal>
+      )}
 
     </ScrollView>
       {/* Celebration star — IN-SCREEN overlay, deliberately NOT a Modal.

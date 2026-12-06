@@ -140,6 +140,14 @@ export function recordJourneyEvent(e: JourneyEntry): void {
   }).catch(() => {});
 }
 
+/** Clear cached entries on account switch / deleteAccount while keeping
+ *  live subscribers attached so a remount re-reads the new account's disk copy. */
+export function resetJourneyCache(): void {
+  entries = null;
+  inflight = null;
+  notify();
+}
+
 export function __resetJourneyForTest(): void {
   entries = null;
   inflight = null;

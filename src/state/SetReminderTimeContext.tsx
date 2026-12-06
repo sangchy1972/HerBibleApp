@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Cadence for the "set your prayer reminders" nudge. The HOST gates on
@@ -60,27 +60,65 @@ const Ctx = createContext<State | null>(null);
 
 export function SetReminderTimeProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<SetReminderPersisted>(DEFAULT);
+  const stateRef = useRef<SetReminderPersisted>(DEFAULT);
+  stateRef.current = state;
   const [ready, setReady] = useState(false);
+  const dirtyRef = useRef(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then(raw => { if (raw) setState({ ...DEFAULT, ...JSON.parse(raw) }); })
-      .catch(() => {})
-      .finally(() => setReady(true));
+    let live = true;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const load = async (attempt: number): Promise<void> => {
+      let raw: string | null;
+      try { raw = await AsyncStorage.getItem(STORAGE_KEY); } catch {
+        if (live && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
+      }
+      if (!live) return;
+      if (raw) {
+        try {
+          const disk = { ...DEFAULT, ...JSON.parse(raw) } as SetReminderPersisted;
+          setState(prev => {
+            const merged: SetReminderPersisted = {
+              baselineAt: disk.baselineAt || prev.baselineAt,
+              lastShownAt: Math.max(disk.lastShownAt, prev.lastShownAt),
+              promptCount: Math.max(disk.promptCount, prev.promptCount),
+              configured: !!(disk.configured || prev.configured),
+            };
+            stateRef.current = merged;
+            return merged;
+          });
+        } catch {}
+      }
+      setReady(true);
+    };
+    void load(0);
+    return () => { live = false; if (retry) clearTimeout(retry); };
   }, []);
 
-  const persist = (next: SetReminderPersisted) => {
-    setState(next);
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+  useEffect(() => {
+    if (!ready || !dirtyRef.current) return;
+    dirtyRef.current = false;
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
+  }, [ready, state]);
+
+  const update = (fn: (prev: SetReminderPersisted) => SetReminderPersisted | null) => {
+    setState(prev => {
+      const next = fn(prev);
+      if (!next) return prev;
+      stateRef.current = next;
+      dirtyRef.current = true;
+      return next;
+    });
   };
 
   const value = useMemo<State>(() => ({
     ready,
-    shouldShow: () => setReminderShouldShow(state),
-    noteEligible: () => { if (state.baselineAt === 0) persist({ ...state, baselineAt: Date.now() }); },
-    markShown: () => persist({ ...state, lastShownAt: Date.now(), promptCount: state.promptCount + 1 }),
+    shouldShow: () => setReminderShouldShow(stateRef.current),
+    noteEligible: () => update(prev => (prev.baselineAt === 0 ? { ...prev, baselineAt: Date.now() } : null)),
+    markShown: () => update(prev => ({ ...prev, lastShownAt: Date.now(), promptCount: prev.promptCount + 1 })),
     configured: state.configured,
-    markConfigured: () => persist({ ...state, configured: true }),
+    markConfigured: () => update(prev => (prev.configured ? null : { ...prev, configured: true })),
   }), [state, ready]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

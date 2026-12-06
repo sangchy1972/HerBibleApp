@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing, runOnJS } from 'react-native-reanimated';
 import { useSheetSurface } from '../state/promptSurface';
+import { useShare } from '../state/ShareContext';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
 import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
@@ -90,6 +91,7 @@ export default function BibleAudioPlayer({
   tallyRender('BibleAudioPlayer');
   const insets = useSafeAreaInsets();
   const t = useT();
+  const { recordShare } = useShare();
   const status = useAudioPlayerStatus(player);
   // The sleep countdown only needs a minute's resolution, and only while the
   // sheet is open with a timer running.
@@ -116,27 +118,32 @@ export default function BibleAudioPlayer({
   const curIdx = curVerse != null ? verses.findIndex(v => v.verse === curVerse) : -1;
 
   // Hidden per-language base rate: EN narration ships slightly slow, so its
-  // real rate = displayed × 1.1 (user still sees/starts at "1x"). Re-applied
-  // whenever the underlying player swaps (chapter change resets the native
-  // rate to 1.0, but the user's choice should stick).
+  // real rate = displayed × 1.1 (user still sees/starts at "1x").
+  // Re-applied on chapter change AND whenever playback starts/resumes so
+  // native player.replace() / iOS AVPlayer.play() never resets the rate to 1.0.
   const baseRate = narrationLang === 'en' ? 1.1 : 1.0;
   useEffect(() => {
     try { player.setPlaybackRate(SPEEDS[speedIdx] * baseRate); } catch {}
-  }, [player, speedIdx, baseRate]);
+  }, [player, speedIdx, baseRate, bookName, chapter, playing]);
 
   // Slide-up entrance + swipe-down dismiss share one translateY (same pattern
   // as ProfileScreen's useSheetPan — every bottom sheet must be swipe-down
   // dismissible). The pan gesture is attached ONLY to the handle/top-bar zone
   // so it can never fight the horizontal progress slider below.
   const slideY = useSharedValue(PARK_Y);
+  const closing = useSharedValue(false);
   useEffect(() => {
     if (visible) {
+      closing.value = false;
       slideY.value = PARK_Y;
       slideY.value = withTiming(0, { duration: 450, easing: Easing.out(Easing.cubic) });
-    } else {
-      slideY.value = PARK_Y;       // park below for the next open
+      const wd = setTimeout(() => { if (!closing.value) slideY.value = 0; }, 800);
+      return () => clearTimeout(wd);
     }
-  }, [visible, slideY]);
+    closing.value = false;
+    slideY.value = PARK_Y;       // park below for the next open
+    return undefined;
+  }, [visible, slideY, closing]);
   const pan = Gesture.Pan()
     .activeOffsetY(12)
     .onUpdate((e) => {
@@ -146,6 +153,7 @@ export default function BibleAudioPlayer({
     .onEnd((e) => {
       'worklet';
       if (e.translationY > 120 || e.velocityY > 800) {
+        closing.value = true;
         slideY.value = withTiming(PARK_Y, { duration: 260 }, (f) => { if (f) runOnJS(onClose)(); });
       } else {
         slideY.value = withTiming(0, { duration: 220 });
@@ -180,7 +188,13 @@ export default function BibleAudioPlayer({
     onNextChapter();               // last verse (or no timestamps) → next chapter
   };
 
-  const onShare = () => { Share.share({ message: `${bookName} ${chapter}` }).catch(() => {}); };
+  const onShare = () => {
+    Share.share({ message: `${bookName} ${chapter}` })
+      .then((res) => {
+        if (res.action !== Share.dismissedAction) recordShare();
+      })
+      .catch(() => {});
+  };
 
   // Mounted only while open (dev-guide §2 rules 1, 5): a kept-mounted Modal
   // with visible=false can strand its native window on iOS (the Share button

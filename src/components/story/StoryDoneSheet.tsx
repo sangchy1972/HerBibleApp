@@ -1,8 +1,8 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, BackHandler } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
-import LottieView from 'lottie-react-native';
+import AnimatedIllustration from '../shared/AnimatedIllustration';
 import { useSheetPan, SheetBackdrop } from '../shared/sheetPan';
 import { useSheetSurface } from '../../state/promptSurface';
 import { ROSE, TXT, TXTSUB, P, FONTS, BTN_RADIUS } from '../../constants/theme';
@@ -11,18 +11,24 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CelebrationConfetti, StaggerReveal } from '../shared/CelebrationMotion';
 
 // The moment a story is finished (dev-guide §11d): a small in-screen sheet —
-// the day-done animation, one line saying it counted as a plan, Continue.
-// Lighter than PlanDayDone on purpose (no progress bar, no share, no full
-// screen). Standard sheet mechanics: dim + slide-up on shared values,
-// swipe-down to dismiss, registered with the sheet surface; the parent
-// mounts it only while open.
-const LOTTIE_DAY_DONE = require('../../../assets/lottie/day-done.json');
+// our layered gouache hands-and-star illustration, one line saying it counted
+// as a plan, Continue. Lighter than PlanDayDone on purpose. Standard sheet
+// mechanics: dim + slide-up on shared values, swipe-down to dismiss.
 
 export default function StoryDoneSheet({ onClose }: { onClose: () => void }) {
   const insets = useSafeAreaInsets();
   const t = useT();
   const pan = useSheetPan(onClose, true);
   useSheetSurface(true);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onCloseRef.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <SheetBackdrop onClose={onClose} />
@@ -31,7 +37,7 @@ export default function StoryDoneSheet({ onClose }: { onClose: () => void }) {
         <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 36 }, pan.sheetStyle]}>
           <View style={styles.handle} />
           <View style={styles.lottieStage}>
-            <LottieView source={LOTTIE_DAY_DONE} autoPlay loop style={styles.lottie} />
+            <AnimatedIllustration name="prayer_hands_star" size={146} />
           </View>
           <StaggerReveal delay={140} distance={14} spring>
             <Text style={styles.title} maxFontSizeMultiplier={1.3}>{t('story.done.title')}</Text>

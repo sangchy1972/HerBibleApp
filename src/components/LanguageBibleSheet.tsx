@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Modal, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Modal, StyleSheet, BackHandler } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import Animated from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -33,6 +33,15 @@ export default function LanguageBibleSheet({ onClose, onToast }: {
   const pan = useSheetPan(onClose, true);
   // Register with the prompt-surface gate so a nudge can't ambush the sheet.
   useSheetSurface(true);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onCloseRef.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
   const { lang: uiLang, meta: uiMeta, setLang: setUILang } = useUILanguage();
   const { current: currentTranslation, pending: dlPending, setTranslation, chooseEdition, editionForLanguage, pauseDownload, resumeDownload } = useTranslation();
   const [langExpanded, setLangExpanded] = useState(true);
@@ -80,24 +89,32 @@ export default function LanguageBibleSheet({ onClose, onToast }: {
   // progress while a switch is downloading comes from the context's `pending`.
   const [dlStates, setDlStates] = useState<Record<string, DownloadState>>({});
   useEffect(() => {
+    let alive = true;
     Promise.all(
-      TRANSLATIONS.map(tr => getDownloadState(tr.id).then(s => [tr.id, s] as const))
-    ).then(entries => setDlStates(Object.fromEntries(entries)));
+      TRANSLATIONS.map(tr => getDownloadState(tr.id).then(s => [tr.id, s] as const)),
+    )
+      .then(entries => { if (alive) setDlStates(Object.fromEntries(entries)); })
+      .catch(() => {});
+    return () => { alive = false; };
   }, []);
   // Reflect a completed background download into dlStates so the row flips to
   // the "downloaded" state once the context finishes + clears `pending`.
   const prevPendingRef = useRef<string | null>(null);
   useEffect(() => {
+    let alive = true;
     const prev = prevPendingRef.current;
     if (prev && !dlPending) {
-      getDownloadState(prev).then(s => setDlStates(p => ({ ...p, [prev]: s })));
+      getDownloadState(prev)
+        .then(s => { if (alive) setDlStates(p => ({ ...p, [prev]: s })); })
+        .catch(() => {});
     }
     prevPendingRef.current = dlPending?.id ?? null;
+    return () => { alive = false; };
   }, [dlPending]);
 
   return (
     <>
-      <View style={styles.overlay}>
+      <View style={styles.overlay} pointerEvents="box-none">
         <SheetBackdrop onClose={onClose} />
         <GestureDetector gesture={pan.gesture}>
         {/* maxHeight 88% + inner ScrollView — without these the 7-row list

@@ -40,6 +40,11 @@ export function setOverlayCardsEnabled(v: boolean): void {
   subs.forEach(f => f());
 }
 
+export function resetOverlayCardsCache(): void {
+  value = null;
+  subs.forEach(f => f());
+}
+
 export function subscribeOverlayCardsEnabled(f: () => void): () => void {
   subs.add(f);
   return () => { subs.delete(f); };

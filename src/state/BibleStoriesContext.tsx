@@ -31,17 +31,35 @@ export function BibleStoriesProvider({ children }: { children: React.ReactNode }
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const completedRef = useRef<string[]>([]);
+  const dirtyRef = useRef(false);
   completedRef.current = completedIds;
 
   useEffect(() => {
     let alive = true;
-    readCompletedBibleStories().then(ids => {
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const load = async (attempt: number): Promise<void> => {
+      let ids: string[];
+      try { ids = await readCompletedBibleStories(); } catch {
+        if (alive && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
+      }
       if (!alive) return;
-      setCompletedIds(ids);
+      // Union any pre-hydration completion with disk AND update completedRef
+      // synchronously so a write before the next render never sees [].
+      const merged = Array.from(new Set([...ids, ...completedRef.current]));
+      completedRef.current = merged;
+      setCompletedIds(merged);
       setHydrated(true);
-    });
-    return () => { alive = false; };
+    };
+    void load(0);
+    return () => { alive = false; if (retry) clearTimeout(retry); };
   }, []);
+
+  useEffect(() => {
+    if (!hydrated || !dirtyRef.current) return;
+    dirtyRef.current = false;
+    void saveCompletedBibleStories(completedIds);
+  }, [hydrated, completedIds]);
 
   const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
 
@@ -51,8 +69,8 @@ export function BibleStoriesProvider({ children }: { children: React.ReactNode }
     if (completedRef.current.includes(id)) return;
     const next = [...completedRef.current, id];
     completedRef.current = next;
+    dirtyRef.current = true;
     setCompletedIds(next);
-    void saveCompletedBibleStories(next);
   }, []);
 
   const nextUnreadEpisode = useCallback((): BibleStoryMeta => {

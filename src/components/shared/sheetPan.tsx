@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Animated, {
   Easing, useSharedValue, useAnimatedStyle, withTiming, runOnJS,
@@ -13,20 +13,30 @@ export const SHEET_OFFSET = 1000;
 
 export function useSheetPan(onClose: () => void, visible: boolean) {
   const dragY = useSharedValue(SHEET_OFFSET);
+  // Shared boolean (JS + worklet readable) so the enter watchdog never snaps
+  // the sheet back open while the user is actively swiping it closed.
+  const closing = useSharedValue(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   // The slide-IN is driven by this shared value too — NOT a reanimated
   // `entering` layout animation. A shared SlideInDown builder reused across
   // remounts intermittently failed to replay, leaving the sheet parked
   // off-screen under the backdrop (the "every-other-tap nothing appears" bug).
-  // Driving translateY ourselves replays reliably every open and always
-  // resets, so the bug can't recur.
+  // Driving translateY ourselves replays reliably every open, and a watchdog
+  // snaps to 0 if UI-thread contention drops the enter timing inside a Modal.
   useEffect(() => {
     if (visible) {
+      closing.value = false;
       dragY.value = SHEET_OFFSET;
       dragY.value = withTiming(0, { duration: 360, easing: Easing.out(Easing.cubic) });
-    } else {
-      dragY.value = SHEET_OFFSET;          // park off-screen, ready for the next open
+      const wd = setTimeout(() => { if (!closing.value) dragY.value = 0; }, 700);
+      return () => clearTimeout(wd);
     }
-  }, [visible, dragY]);
+    closing.value = false;
+    dragY.value = SHEET_OFFSET;          // park off-screen, ready for the next open
+    return undefined;
+  }, [visible, dragY, closing]);
+  const closeNow = () => onCloseRef.current();
   const pan = Gesture.Pan()
     .activeOffsetY(12)
     .onUpdate((e) => {
@@ -36,7 +46,8 @@ export function useSheetPan(onClose: () => void, visible: boolean) {
     .onEnd((e) => {
       'worklet';
       if (e.translationY > 120 || e.velocityY > 800) {
-        dragY.value = withTiming(SHEET_OFFSET, { duration: 280 }, (f) => { if (f) runOnJS(onClose)(); });
+        closing.value = true;
+        dragY.value = withTiming(SHEET_OFFSET, { duration: 280 }, (f) => { if (f) runOnJS(closeNow)(); });
       } else {
         dragY.value = withTiming(0, { duration: 240 });
       }

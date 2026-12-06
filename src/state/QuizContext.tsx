@@ -190,34 +190,43 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
   const stage = (key: string, name: string, params: Record<string, string | number>) => { stagedEvents.current.set(key, { name, params }); };
 
   // ── Hydrate ───────────────────────────────────────────────────────────────
+  // Retries transient storage read errors (up to 2×) instead of swallowing
+  // them and flipping hydrated = true with empty defaults, which would let
+  // the next action overwrite saved quiz ladder / card collection on disk.
   useEffect(() => {
     let alive = true;
-    (async () => {
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const load = async (attempt: number): Promise<void> => {
+      let rawProgress: string | null, rawSession: string | null, rawCards: string | null, rawLikes: string | null, rawHistory: string | null;
       try {
-        const [rawProgress, rawSession, rawCards, rawLikes, rawHistory] = await Promise.all([
-          AsyncStorage.getItem(PROGRESS_KEY).catch(() => null),
-          AsyncStorage.getItem(SESSION_KEY).catch(() => null),
-          AsyncStorage.getItem(CARDS_KEY).catch(() => null),
-          AsyncStorage.getItem(LIKES_KEY).catch(() => null),
-          AsyncStorage.getItem(HISTORY_KEY).catch(() => null),
+        [rawProgress, rawSession, rawCards, rawLikes, rawHistory] = await Promise.all([
+          AsyncStorage.getItem(PROGRESS_KEY),
+          AsyncStorage.getItem(SESSION_KEY),
+          AsyncStorage.getItem(CARDS_KEY),
+          AsyncStorage.getItem(LIKES_KEY),
+          AsyncStorage.getItem(HISTORY_KEY),
         ]);
-        if (!alive) return;
-        setProgress(parseProgress(rawProgress, QUIZ_BANK_VERSION));
-        // parseSession returns null on a bank-version mismatch: the stored qids
-        // may no longer mean what they meant, and grading against the wrong
-        // question is worse than restarting the set.
-        setSession(parseSession(rawSession, QUIZ_BANK_VERSION));
-        // These three are NOT discarded on a bank-version bump. Cards, hearts
-        // and history are addressed by their own ids and dates; a reworded
-        // question has nothing to do with them.
-        setCards(parseCardProgress(rawCards));
-        setLikes(parseCardLikes(rawLikes));
-        setHistory(parseHistory(rawHistory));
-      } finally {
-        if (alive) { hydrated.current = true; setReady(true); }
+      } catch {
+        if (alive && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
       }
-    })();
-    return () => { alive = false; };
+      if (!alive) return;
+      setProgress(parseProgress(rawProgress, QUIZ_BANK_VERSION));
+      // parseSession returns null on a bank-version mismatch: the stored qids
+      // may no longer mean what they meant, and grading against the wrong
+      // question is worse than restarting the set.
+      setSession(parseSession(rawSession, QUIZ_BANK_VERSION));
+      // These three are NOT discarded on a bank-version bump. Cards, hearts
+      // and history are addressed by their own ids and dates; a reworded
+      // question has nothing to do with them.
+      setCards(parseCardProgress(rawCards));
+      setLikes(parseCardLikes(rawLikes));
+      setHistory(parseHistory(rawHistory));
+      hydrated.current = true;
+      setReady(true);
+    };
+    void load(0);
+    return () => { alive = false; if (retry) clearTimeout(retry); };
   }, []);
 
   // Roll the date over: at the next local midnight while the app is open, and
@@ -569,15 +578,17 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
    * stored watermark catches exactly the sets that were missed.
    */
   useEffect(() => {
-    if (!hydrated.current) return;
+    if (!hydrated.current || totalSets <= 0) return;
     setCards(prev => {
       const next = grantDrawsThrough(prev, progress.completedSets, MYSTERY_EVERY, totalSets);
-      if (next !== prev && next.pendingDraw && !prev.pendingDraw) {
+      const prevCount = prev.pendingDraw ? Math.max(1, prev.pendingDraws ?? 1) : 0;
+      const nextCount = next.pendingDraw ? Math.max(1, next.pendingDraws ?? 1) : 0;
+      if (next !== prev && nextCount > prevCount) {
         stage(`draw:${progress.completedSets}`, 'quiz_draw_earned', { completed_sets: progress.completedSets });
       }
       return next;
     });
-  }, [progress.completedSets, totalSets]);
+  }, [ready, progress.completedSets, totalSets]);
 
   // Drain the staged analytics once the state they describe has committed.
   useEffect(() => {

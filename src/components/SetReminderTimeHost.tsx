@@ -171,7 +171,7 @@ export default function SetReminderTimeHost() {
       // must go. Its own timeout is the backstop, not the plan.
       hideSettingsCoach();
       notif.syncPermissionFromSystem(true).then(granted => {
-        if (granted) { srt.markConfigured(); dismissRef.current(); }
+        if (granted) { srtRef.current.markConfigured(); dismissRef.current(); }
       }).catch(() => {});
     });
     return () => sub.remove();

@@ -30,7 +30,7 @@ export interface MoodVerseRef { id: string; edition: string; ref: string }
 /** One day's mood + optional note. `at` is the ms timestamp of the last write
  *  (0 for entries migrated from the noteless v1 store). A new pick drops the
  *  verse — it belonged to the mood she had before. */
-export interface MoodEntry { mood: Mood; note?: string; at: number; verse?: MoodVerseRef }
+export interface MoodEntry { mood: Mood; note?: string; at: number; editedAt?: number; verse?: MoodVerseRef }
 
 interface PersistedV2 {
   entries: Record<string, MoodEntry>;   // 'YYYY-MM-DD' → entry
@@ -86,6 +86,7 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
   const stateRef = useRef<PersistedV2>(DEFAULT);
   stateRef.current = state;
   const [ready, setReady] = useState(false);
+  const dirtyRef = useRef(false);
   const [promptMode, setPromptMode] = useState<PromptMode>(null);
   const promptVisible = promptMode !== null;
   // Tracks the last (dayYmd, lastShownAt) cycle we evaluated so the daily
@@ -94,35 +95,66 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
   const firedCycleRef = useRef<string | null>(null);
   const [resumeTick, setResumeTick] = useState(0);
 
-  // Load v2; migrate a v1 store once if that's all we have.
+  // Load v2; migrate a v1 store once if that's all we have. Retries transient
+  // storage errors and unions any pre-hydration live writes with disk.
   useEffect(() => {
-    (async () => {
+    let live = true;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const mergeHydrated = (disk: PersistedV2, prev: PersistedV2): PersistedV2 => ({
+      entries: { ...disk.entries, ...prev.entries },
+      lastShownAt: Math.max(disk.lastShownAt || 0, prev.lastShownAt || 0),
+    });
+    const load = async (attempt: number): Promise<void> => {
+      let rawV2: string | null, rawV1: string | null;
       try {
-        const rawV2 = await AsyncStorage.getItem(STORAGE_KEY_V2);
-        if (rawV2) {
-          const hydrated = { ...DEFAULT, ...JSON.parse(rawV2) };
-          stateRef.current = hydrated;
-          setState(hydrated);
-          return;
-        }
-        const rawV1 = await AsyncStorage.getItem(STORAGE_KEY_V1);
-        if (rawV1) {
+        [rawV2, rawV1] = await Promise.all([
+          AsyncStorage.getItem(STORAGE_KEY_V2),
+          AsyncStorage.getItem(STORAGE_KEY_V1),
+        ]);
+      } catch {
+        if (live && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
+      }
+      if (!live) return;
+      if (rawV2) {
+        try {
+          const parsed = { ...DEFAULT, ...JSON.parse(rawV2) } as PersistedV2;
+          setState(prev => {
+            const merged = mergeHydrated(parsed, prev);
+            stateRef.current = merged;
+            return merged;
+          });
+        } catch { /* Malformed JSON → fall back to current state */ }
+        setReady(true);
+        return;
+      }
+      if (rawV1) {
+        try {
           const v1 = JSON.parse(rawV1) as { picks?: Record<string, Mood>; lastShownAt?: number };
           const entries: Record<string, MoodEntry> = {};
           for (const [k, mood] of Object.entries(v1.picks || {})) entries[k] = { mood, at: 0 };
           const migrated: PersistedV2 = { entries, lastShownAt: v1.lastShownAt || 0 };
-          stateRef.current = migrated;
-          setState(migrated);
-          // Persist forward so we never migrate twice (v1 is left as a backup).
-          AsyncStorage.setItem(STORAGE_KEY_V2, JSON.stringify(migrated)).catch(() => {});
-        }
-      } catch {
-        // Malformed JSON → fall back to DEFAULT (already set).
-      } finally {
-        setReady(true);
+          dirtyRef.current = true;
+          setState(prev => {
+            const merged = mergeHydrated(migrated, prev);
+            stateRef.current = merged;
+            return merged;
+          });
+        } catch { /* Malformed JSON → keep current state */ }
       }
-    })();
+      setReady(true);
+    };
+    void load(0);
+    return () => { live = false; if (retry) clearTimeout(retry); };
   }, []);
+
+  // Persist after commit once hydrated so pre-hydration writes can never wipe
+  // saved mood history on disk.
+  useEffect(() => {
+    if (!ready || !dirtyRef.current) return;
+    dirtyRef.current = false;
+    AsyncStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state)).catch(() => {});
+  }, [ready, state]);
 
   // Re-check the 8-hour re-ask rule when the app returns to foreground.
   useEffect(() => {
@@ -139,7 +171,7 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
       const next = updater(prev);
       if (!next) return prev;
       stateRef.current = next;
-      AsyncStorage.setItem(STORAGE_KEY_V2, JSON.stringify(next)).catch(() => {});
+      dirtyRef.current = true;
       return next;
     });
   }, []);
@@ -172,19 +204,22 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
   const dayYmd = useCurrentDayYmd();
 
   useEffect(() => {
-    if (!ready || !obReady || !obDone || tourOwed) return;
+    if (!ready || !obReady || !obDone || !tourReady || tourOwed) return;
     if (!computeShouldShow(stateRef.current)) return;
     const cycleKey = `${dayYmd}:${stateRef.current.lastShownAt}`;
     if (firedCycleRef.current === cycleKey) return;
-    firedCycleRef.current = cycleKey;
     const timer = setTimeout(() => {
       if (!computeShouldShow(stateRef.current)) return;
+      // Burn ONLY when the timer actually fires — burning before the delay
+      // meant an AppState flicker during the 1.8s window cleared the timeout
+      // while leaving the cycle permanently consumed.
+      firedCycleRef.current = cycleKey;
       // ONLY request. The SHEET marks `lastShownAt` when actually on screen.
       // Never downgrades a manual open that beat the timer.
       setPromptMode(p => p ?? 'auto');
     }, OPEN_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [ready, obReady, obDone, tourOwed, dayYmd, resumeTick]);
+  }, [ready, obReady, obDone, tourReady, tourOwed, dayYmd, resumeTick]);
 
   const value = useMemo<MoodCheckInState>(() => {
     const today = dayYmd;
@@ -225,11 +260,12 @@ export function MoodCheckInProvider({ children }: { children: React.ReactNode })
           const existing = prev.entries[dateKey];
           const sameMood = existing?.mood === mood;
           // Keep the day's paired verse and original check-in timestamp when
-          // she is only adding/editing her note for the same mood; drop the
-          // old verse only when the mood itself changed.
+          // she is only adding/editing her note for the same mood, while
+          // stamping `editedAt` so cloud sync prefers her latest note edit;
+          // drop the old verse only when the mood itself changed.
           const nextEntry: MoodEntry = sameMood
-            ? { ...existing, mood, note: clean, at: existing.at || Date.now() }
-            : { mood, note: clean, at: Date.now() };
+            ? { ...existing, mood, note: clean, at: existing.at || Date.now(), editedAt: Date.now() }
+            : { mood, note: clean, at: Date.now(), editedAt: Date.now() };
           return {
             ...prev,
             entries: { ...prev.entries, [dateKey]: nextEntry },

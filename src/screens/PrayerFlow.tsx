@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, Dimensions,
-  Keyboard, Platform, Linking, Modal, AppState,
+  Keyboard, Platform, Linking, Modal, AppState, BackHandler,
   type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
 import * as Notifications from 'expo-notifications';
@@ -15,9 +15,10 @@ import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import PagerView from 'react-native-pager-view';
 import Svg, { Path, Circle } from 'react-native-svg';
 import LottieView from 'lottie-react-native';
+import AnimatedIllustration from '../components/shared/AnimatedIllustration';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withDelay, withRepeat, withSequence, withSpring,
-  Easing, FadeIn, runOnJS, interpolateColor,
+  Easing, FadeIn, runOnJS, interpolateColor, useReducedMotion, cancelAnimation,
 } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
 import { ROSE, GOLD, BTN_RADIUS, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
@@ -33,6 +34,8 @@ import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import { useAudioMini } from '../state/AudioMiniContext';
 import { applyMixAudioMode } from '../services/audioSession';
 import { useAdAudioPause } from '../services/adAudio';
+import { isInterstitialVisible } from '../services/interstitialVisibility';
+import { useSheetSurface } from '../state/promptSurface';
 import { useNotes } from '../state/NotesContext';
 import { useNotifications } from '../state/NotificationsContext';
 import { useSetReminderTime } from '../state/SetReminderTimeContext';
@@ -60,13 +63,8 @@ import SavedToast, { useToast } from '../components/shared/SavedToast';
 import { useSavedVerses } from '../state/SavedVersesContext';
 import { useUILanguage } from '../state/UILanguageContext';
 
-// Post-Amen celebration Lotties (both extracted from the user's dotLottie
-// uploads into plain JSON so Metro bundles them like any other asset).
-// Shown on BOTH morning and evening flows — the Amen screen is shared.
-//   • prayer-hands.json — replaces the old static <PrayingHand /> SVG.
-//   • confetti.json     — plays ONCE, full-screen over the Amen canvas,
-//     at the same moment the hands animation appears.
-const LOTTIE_PRAYER_HANDS = require('../../assets/lottie/prayer-hands.json');
+// Post-Amen celebration: layered GPU gouache hands + star (AnimatedIllustration)
+// paired with full-screen confetti burst (confetti.json) on both morning and evening.
 const LOTTIE_CONFETTI = require('../../assets/lottie/confetti.json');
 import { prepareVerseAudio, prepareHolidayVerseAudio, verseIdFor } from '../services/dailyVerseAudioService';
 import { DAILY_VERSE_AUDIO_LANG, resolveDailyVerseAudioLang, resolveHolidayVerseAudioLang, isDailyVerseAudioAvailable, isHolidayVerseAudioAvailable } from '../constants/dailyVerseAudioCdn';
@@ -428,6 +426,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     logEvent('prayer_start', { slot: morning ? 'morning' : 'evening', is_redo: isRedoRef.current, is_makeup: isMakeup, is_replay: isReplay });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const { lang: uiLang } = useUILanguage();
   const { current: translation } = useTranslation();
   const prayerBg = usePrayerBackgrounds();
   const { stopNarration } = useAudioMini();
@@ -436,18 +435,14 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // before opening share.
   const bgImage = prayerBg.imageFor(morning ? 'morning' : 'evening');
   const { getVerse, todayDay } = useDailyVerses();
-  const labels = dailyLabels(translation.code);
+  const labels = dailyLabels(uiLang);
   // Pull today's verse for the segment we entered with. Bundled fallback
   // covers the first 3 days offline; the CDN file expands to 60 once cached.
   const dailyVerse = getVerse(replayDay ?? todayDay, morning ? 'morning' : 'evening');
-  // The corpus stores English book names; localize for the active translation
-  // so Chinese / Spanish / Portuguese / etc. readers see "創世記 1:2" instead
-  // of "Genesis 1:2" under the daily-verse heading.
-  // fr/de psalm-title numbering shift lives in displayRefFor — the shared
-  // helper EVERY surface uses (home hero, save key, chapter jump, past list),
-  // so the number here always agrees with the rest of the app.
-  const refSource = dailyVerse ? displayRefFor(dailyVerse, translation.code) : '';
-  const verseRef = refSource ? localizeReference(translation.code, refSource) : '';
+  // Daily verses & framing follow UI language (useUILanguage), so localize the
+  // reference in uiLang rather than the Bible reader's translation code.
+  const refSource = dailyVerse ? displayRefFor(dailyVerse, uiLang) : '';
+  const verseRef = refSource ? localizeReference(uiLang, refSource) : '';
   const verseText = typeof dailyVerse?.modernText === 'string' ? dailyVerse.modernText : '';
 
   // ── Context-note page (owner 2026-09-05: a full page, not a ⓘ dialog) ────
@@ -537,34 +532,41 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     styles.spokenLine,
     { backgroundColor: morning ? 'rgba(230,63,105,0.55)' : 'rgba(134,107,192,0.55)' },
   ];
-  // Background-music source for this slot. `audioFor` returns either a
-  // local cached `file://` URI (prefetched on app launch via
-  // PrayerBackgroundsContext) or null when no audio is available yet.
-  // We pass the source straight to `useAudioPlayer`; on null it leaves the
-  // player idle and `toggleMusic` becomes a no-op.
-  const audioSource = prayerBg.audioFor(morning ? 'morning' : 'evening');
-  const audioPlayer = useAudioPlayer(audioSource ?? null);
-  // Auto-loop + auto-play. Setting `loop` on every render is safe — it's
-  // idempotent — and covers the case where the player swaps source on
-  // morning↔evening toggle. We only nudge `play()` when the source first
-  // becomes available; the user's toggleMusic action below takes over from
-  // there. Pause on unmount so the music doesn't follow the user to the
-  // congrats screen.
-  // Explicit user intent for the bg music. A SINGLE effect drives the player
-  // from `musicOn` — so a stray re-render can no longer silently resume music
-  // the user turned off (the bug where the bg-music button "wouldn't turn
-  // off": the old auto-play effect re-fired and overrode the pause). Auto-on
-  // when a source is available.
+  // Memoize by primitive key so a fresh `{ uri }` object returned by
+  // `prayerBg.audioFor(...)` on every render never retriggers the play/AppState
+  // effects (which used to restart BGM over interstitial ads or while backgrounded).
+  const rawAudioSource = prayerBg.audioFor(morning ? 'morning' : 'evening');
+  const audioSourceKey = rawAudioSource == null
+    ? ''
+    : (typeof rawAudioSource === 'number' ? `asset:${rawAudioSource}` : String(rawAudioSource.uri ?? ''));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const audioSource = useMemo(() => rawAudioSource, [audioSourceKey]);
+  const audioPlayer = useAudioPlayer(audioSource ?? null, { keepAudioSessionActive: true });
   const [musicOn, setMusicOn] = useState(true);
+  const musicOnRef = useRef(musicOn);
+  musicOnRef.current = musicOn;
+  const audioSourceRef = useRef(audioSource);
+  audioSourceRef.current = audioSource;
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
   useEffect(() => {
     if (!audioSource) return;
     try {
       audioPlayer.loop = true;
       audioPlayer.volume = 0.8;        // bg music −20% per user (sits under the voice)
-      if (musicOn) audioPlayer.play();
-      else audioPlayer.pause();
+      if (musicOn && !endedRef.current && AppState.currentState === 'active' && !isInterstitialVisible() && navigation.isFocused()) {
+        void applyMixAudioMode().then(() => {
+          if (!mountedRef.current || endedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || isInterstitialVisible() || !navigation.isFocused()) return;
+          try { audioPlayer.play(); } catch {}
+        });
+      } else {
+        audioPlayer.pause();
+      }
     } catch {}
-  }, [musicOn, audioSource, audioPlayer]);
+  }, [musicOn, audioSource, audioPlayer, navigation]);
   useEffect(() => () => {
     try { audioPlayer.pause(); } catch {}
   }, [audioPlayer]);
@@ -636,7 +638,6 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // Pause/resume keeps position (same page); changing page restarts the new
   // page's clip from 0. The bg music keeps playing throughout — separate
   // players, separate controls.
-  const { lang: uiLang } = useUILanguage();
   // Holiday verses carry a `holidayId` and live in a SEPARATE audio
   // folder/manifest (their m_NNN/e_NNN ids collide with the regular set), so
   // route narration — availability included — to the holiday pipeline when
@@ -769,7 +770,11 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     () => (readUris ? { uri: readUris[listenStep] } : null),
     [readUris, listenStep],
   );
-  const readPlayer = useAudioPlayer(readSource);
+  const readPlayer = useAudioPlayer(readSource, { keepAudioSessionActive: true });
+  const listenOnRef = useRef(listenOn);
+  listenOnRef.current = listenOn;
+  const readUrisRef = useRef(readUris);
+  readUrisRef.current = readUris;
 
   // Per-step sentence-timings selector. The narration TIME is now read inside
   // each <NarratedBody> (one tiny leaf), so audio-status ticks no longer
@@ -777,24 +782,29 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const timingFor = (step: number): SentenceTiming[] | null =>
     (stepTimings && stepTimings[step]) || null;
 
-  // Pause BOTH players when the app leaves the foreground (backgrounded, call,
-  // lock) and resume per the user's intent when it returns — so audio never
-  // keeps playing in the background and the button state can't desync from the
-  // native player after an interruption.
+  // Pause BOTH players when the app leaves the foreground or the route blurs,
+  // and resume per the user's intent only when mounted, active, focused, and
+  // no interstitial is visible.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active') {
         try { audioPlayer.pause(); } catch {}
         try { readPlayer.pause(); } catch {}
       } else {
-        // Don't resume once the flow has ended (e.g. returning from the
-        // interstitial) — the prayer is over, audio must stay silent.
-        try { if (!endedRef.current && musicOn && audioSource) audioPlayer.play(); } catch {}
-        try { if (!endedRef.current && listenOn && readUris) readPlayer.play(); } catch {}
+        if (!mountedRef.current || endedRef.current || isInterstitialVisible() || !navigation.isFocused()) return;
+        void applyMixAudioMode().then(() => {
+          if (!mountedRef.current || endedRef.current || AppState.currentState !== 'active' || isInterstitialVisible() || !navigation.isFocused()) return;
+          try { if (musicOnRef.current && audioSourceRef.current) audioPlayer.play(); } catch {}
+          try { if (listenOnRef.current && readUrisRef.current) readPlayer.play(); } catch {}
+        });
       }
     });
-    return () => sub.remove();
-  }, [audioPlayer, readPlayer, musicOn, listenOn, audioSource, readUris]);
+    const unsubBlur = navigation.addListener('blur', () => {
+      try { audioPlayer.pause(); } catch {}
+      try { readPlayer.pause(); } catch {}
+    });
+    return () => { sub.remove(); unsubBlur(); };
+  }, [audioPlayer, readPlayer, navigation]);
 
   // The same pause/resume for an interstitial (services/adAudio, 2026-09-29):
   // on iOS the ad is presented in-process and AppState never changes, so the
@@ -812,8 +822,9 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       // MIX first: the SDK leaves the session's category where its video put
       // it (Ambient / SoloAmbient — both follow the ringer switch).
       applyMixAudioMode().then(() => {
-        try { if (!endedRef.current && musicOn && audioSource) audioPlayer.play(); } catch {}
-        try { if (!endedRef.current && listenOn && readUris) readPlayer.play(); } catch {}
+        if (!mountedRef.current || endedRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+        try { if (musicOnRef.current && audioSourceRef.current) audioPlayer.play(); } catch {}
+        try { if (listenOnRef.current && readUrisRef.current) readPlayer.play(); } catch {}
       });
     },
   );
@@ -1136,15 +1147,22 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const headingOpacity = useSharedValue(0);
   const buttonOpacity = useSharedValue(0);
 
-  // Music icon spin
+  // Music icon spin (respects OS Reduce Motion accessibility preference).
+  const reduceMotion = useReducedMotion();
   const musicSpin = useSharedValue(0);
   useEffect(() => {
+    if (reduceMotion) {
+      cancelAnimation(musicSpin);
+      musicSpin.value = 0;
+      return;
+    }
     musicSpin.value = withRepeat(
       withTiming(360, { duration: 9000, easing: Easing.linear }),
       -1,
       false
     );
-  }, [musicSpin]);
+    return () => { cancelAnimation(musicSpin); };
+  }, [musicSpin, reduceMotion]);
   const musicSpinStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${musicSpin.value}deg` }],
   }));
@@ -1365,11 +1383,20 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     navigation.replace('GospelPsalm', { slot });
   };
 
-  // The plan and quiz cards on the weekly screen. navigate(), NOT replace():
-  // the weekly screen is the hub she came from, and backing out should put her
-  // back in front of the other cards rather than dumping her home with the
-  // rest silently skipped. showWeekly stays true so it is still there.
-  const handleOpenPlan = (slug: string) => navigation.navigate('FeaturedPlanDetail', { slug });
+  // FeaturedPlanDetail is a `card` route in RootNavigator while PrayerFlow is
+  // `fullScreenModal`. On iOS, `navigation.navigate('FeaturedPlanDetail')` from
+  // inside a fullScreenModal pushes behind the modal invisibly; reset cleanly
+  // onto [Tabs, FeaturedPlanDetail] so the plan always lands on top.
+  const handleOpenPlan = (slug: string) => {
+    setShowWeekly(false);
+    navigation.reset({
+      index: 1,
+      routes: [
+        { name: 'Tabs' },
+        { name: 'FeaturedPlanDetail', params: { slug } },
+      ],
+    });
+  };
   const handleOpenQuiz = () => navigation.navigate('Quiz');
   const handleOpenPuzzleCollection = () => navigation.navigate('PuzzleCollection');
 
@@ -1413,15 +1440,31 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // `entering={safeEntering(SlideInDown)}` — on the new architecture that painted one frame
   // at the FINAL position before the animation started (user-reported flash:
   // sheet appears → vanishes → slides in). Same class of fix as CommentsSheet.
+  useSheetSurface(showNoteSheet || showSheet);
+
   const noteDragY = useSharedValue(0);
   const noteBackdropO = useSharedValue(0);
+  const noteClosing = useSharedValue(false);
   const openNoteSheet = () => {
+    noteClosing.value = false;
     noteDragY.value = height;
     noteBackdropO.value = 0;
     setShowNoteSheet(true);
     noteDragY.value = withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) });
     noteBackdropO.value = withTiming(1, { duration: 220 });
   };
+  useEffect(() => {
+    if (!showNoteSheet) return;
+    const wd = setTimeout(() => {
+      if (!noteClosing.value) { noteDragY.value = 0; noteBackdropO.value = 1; }
+    }, 800);
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      closeNoteSheet();
+      return true;
+    });
+    return () => { clearTimeout(wd); sub.remove(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showNoteSheet]);
   const noteBackdropStyle = useAnimatedStyle(() => ({ opacity: noteBackdropO.value }));
   const notePan = Gesture.Pan()
     .activeOffsetY(12)
@@ -1432,6 +1475,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     .onEnd((e) => {
       'worklet';
       if (e.translationY > 120 || e.velocityY > 800) {
+        noteClosing.value = true;
         noteDragY.value = withTiming(800, { duration: 560 }, (f) => {
           if (f) runOnJS(closeNoteSheet)();
         });
@@ -1443,19 +1487,28 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     transform: [{ translateY: noteDragY.value }],
   }));
 
-  // Swipe-down dismiss for the habit/time-picker sheet — same pan pattern as
-  // the note sheet above (project convention: every bottom sheet must be
-  // swipe-dismissible; backdrop tap + handle alone is a regression). A swipe
-  // on the TIME PICKER steps back to the habit sheet (mirroring its explicit
-  // close affordance); on the habit sheet it dismisses the whole overlay.
   const habitDragY = useSharedValue(0);
   const habitBackdropO = useSharedValue(0);
+  const habitClosing = useSharedValue(false);
   const habitBackdropStyle = useAnimatedStyle(() => ({ opacity: habitBackdropO.value }));
   const habitSwipeClose = () => {
     habitDragY.value = 0;
     if (showTimePicker) setShowTimePicker(false);
     else handleSheetClose();
   };
+  useEffect(() => {
+    if (!showSheet) return;
+    habitClosing.value = false;
+    const wd = setTimeout(() => {
+      if (!habitClosing.value) { habitDragY.value = 0; habitBackdropO.value = 1; }
+    }, 800);
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      habitSwipeClose();
+      return true;
+    });
+    return () => { clearTimeout(wd); sub.remove(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showSheet, showTimePicker]);
   const habitPan = Gesture.Pan()
     .activeOffsetY(12)
     .onUpdate((e) => {
@@ -1465,6 +1518,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     .onEnd((e) => {
       'worklet';
       if (e.translationY > 120 || e.velocityY > 800) {
+        habitClosing.value = true;
         habitDragY.value = withTiming(800, { duration: 560 }, (f) => {
           if (f) runOnJS(habitSwipeClose)();
         });
@@ -1789,13 +1843,8 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
           </View>
           <Animated.View style={[styles.amenHands, handsContainerStyle]}>
             <View style={styles.handsStage}>
-              {/* Animated praying hands (was the static PrayingHand SVG). */}
-              <LottieView
-                source={LOTTIE_PRAYER_HANDS}
-                autoPlay
-                loop
-                style={{ width: 200, height: 200 }}
-              />
+              {/* Layered GPU gouache hands cradling a floating golden star. */}
+              <AnimatedIllustration name="prayer_hands_star" size={196} />
               <Animated.View style={[styles.starPos, { top: 4, left: 14 }, star1Style]}>
                 <Sparkle size={22} />
               </Animated.View>
@@ -2023,22 +2072,16 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       )}
 
       {showNoteSheet && (
-        // Keyboard-aware overlay (flex-end). paddingBottom = live keyboard
-        // height lifts the sheet's bottom — and the Save button — above the
-        // keyboard deterministically on every device; the noteSheet height is
-        // also capped to the space above the keyboard (inline override below)
-        // so the title never clips. Replaces KeyboardAvoidingView, whose
-        // behavior="height" was flaky on Android.
-        <View style={[styles.sheetOverlay, { paddingBottom: kbHeight }]}>
+        <View style={[styles.sheetOverlay, { paddingBottom: kbHeight }]} pointerEvents="box-none">
           <Animated.View
+            pointerEvents="none"
             style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.4)' }, noteBackdropStyle]}
-          >
-            <TouchableOpacity
-              style={StyleSheet.absoluteFillObject}
-              activeOpacity={1}
-              onPress={closeNoteSheet}
-            />
-          </Animated.View>
+          />
+          <TouchableOpacity
+            style={StyleSheet.absoluteFillObject}
+            activeOpacity={1}
+            onPress={closeNoteSheet}
+          />
           <GestureDetector gesture={notePan}>
             <Animated.View
               style={[styles.noteSheet, kbHeight > 0 ? { height: height - kbHeight - insets.top - 12 } : null, noteSheetAnimStyle]}
@@ -2076,16 +2119,16 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       )}
 
       {showSheet && (
-        <View style={styles.sheetOverlay}>
+        <View style={styles.sheetOverlay} pointerEvents="box-none">
           <Animated.View
+            pointerEvents="none"
             style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.4)' }, habitBackdropStyle]}
-          >
-            <TouchableOpacity
-              style={StyleSheet.absoluteFillObject}
-              activeOpacity={1}
-              onPress={() => !showTimePicker && handleSheetClose()}
-            />
-          </Animated.View>
+          />
+          <TouchableOpacity
+            style={StyleSheet.absoluteFillObject}
+            activeOpacity={1}
+            onPress={() => !showTimePicker && handleSheetClose()}
+          />
           {/* Swipe-down dismissible (habitPan) per the every-sheet convention:
               a swipe on the habit sheet closes the overlay; on the time picker
               it steps back to the habit sheet (same as its explicit close). */}

@@ -5,6 +5,10 @@ import { onAuthChanged, googleSignIn, facebookSignIn, appleFirebaseSignIn, fireb
 import { setAnalyticsUser, logEvent, setUserProps } from '../services/firebase';
 import { syncEmailProfileDevice } from '../services/emailProfile';
 import { backupNow, deleteCloudBackup } from '../services/cloudBackup';
+import { BACKUP_KEYS } from '../services/progressMerge';
+import { resetJourneyCache } from './journeyLog';
+import { resetOverlayCardsCache } from './overlayCardsPrefs';
+import { resetCommentLikesCache } from './verseCommentLikes';
 
 export interface User {
   uid?: string;          // Firebase UID when signed in via Firebase (Google); undefined for legacy local sign-ins
@@ -190,7 +194,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .then(() => firebaseSignOut())
       .catch(() => {});
     setLocalUser(null);
-    AsyncStorage.removeItem(LOCAL_USER_KEY).catch(() => {});
+    setPhotoOverride(undefined);
+    AsyncStorage.multiRemove([LOCAL_USER_KEY, PHOTO_OVERRIDE_KEY]).catch(() => {});
+    void clearAvatarFiles();
     setAnalyticsUser(null);
   }, []);
 
@@ -203,7 +209,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLocalUser(null);
     setPhotoOverride(undefined);
     await clearAvatarFiles();
-    await AsyncStorage.multiRemove([LOCAL_USER_KEY, PHOTO_OVERRIDE_KEY, 'auth:signed-up:v1']).catch(() => {});
+    const wipeKeys = [
+      LOCAL_USER_KEY,
+      PHOTO_OVERRIDE_KEY,
+      'auth:signed-up:v1',
+      ...BACKUP_KEYS.filter(k => k !== 'onboarding:done:v1'),
+    ];
+    await AsyncStorage.multiRemove(Array.from(new Set(wipeKeys))).catch(() => {});
+    resetJourneyCache();
+    resetOverlayCardsCache();
+    resetCommentLikesCache();
     try { await firebaseSignOut(); } catch {}
     setAnalyticsUser(null);
     logEvent('account_delete');

@@ -67,6 +67,15 @@ export default function PrayerResolveSheet({ mode, prayer, onClose, onSave }: Pr
     return () => sub.remove();
   }, []);
 
+  const [kbHeight, setKbHeight] = useState(0);
+  useEffect(() => {
+    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const s = Keyboard.addListener(showEvt, e => setKbHeight(e.endCoordinates?.height ?? 0));
+    const h = Keyboard.addListener(hideEvt, () => setKbHeight(0));
+    return () => { s.remove(); h.remove(); };
+  }, []);
+
   const dragY = useSharedValue(SHEET_TRAVEL);
   const dim = useSharedValue(0);
   useEffect(() => {
@@ -90,21 +99,14 @@ export default function PrayerResolveSheet({ mode, prayer, onClose, onSave }: Pr
   const canForward = date < today;
 
   return (
-    <View style={styles.overlay} pointerEvents="box-none">
-      <Animated.View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.45)' }, dimStyle]}>
-        <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={close} />
-      </Animated.View>
+    <View style={[styles.overlay, kbHeight ? { paddingBottom: kbHeight } : null]} pointerEvents="box-none">
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.45)' }, dimStyle]} />
+      <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={close} />
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.sheet, sheetStyle]}>
-          {/* The bottom inset sits on the scroll CONTENT: on iOS the
-              KeyboardAvoidingView composes its own paddingBottom over `style`
-              — 0 while the keyboard is down — and would drop it (review
-              2026-09-25). `flexShrink` on both keeps the chain bounded by the
-              sheet's max height, so Save stays reachable under the keyboard
-              on an SE-class phone. */}
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.inner}>
+          <View style={styles.inner}>
             <View style={styles.handle} />
-            <ScrollView style={styles.scrollBox} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 16 }]}>
+            <ScrollView style={styles.scrollBox} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingBottom: kbHeight ? 12 : insets.bottom + 16 }]}>
               <Text style={styles.title} maxFontSizeMultiplier={1.2}>{t(answered ? 'prayerResolve.answered.title' : 'prayerResolve.entrust.title')}</Text>
               {!answered && (
                 <Text style={styles.body} maxFontSizeMultiplier={1.3}>{t('prayerResolve.entrust.body')}</Text>
@@ -162,7 +164,7 @@ export default function PrayerResolveSheet({ mode, prayer, onClose, onSave }: Pr
                 <Text style={styles.saveText} maxFontSizeMultiplier={1.2}>{t(answered ? 'prayerResolve.answered.save' : 'prayerResolve.entrust.save')}</Text>
               </TouchableOpacity>
             </ScrollView>
-          </KeyboardAvoidingView>
+          </View>
         </Animated.View>
       </GestureDetector>
     </View>

@@ -375,7 +375,7 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
   // object. Runs once per manifest load; HEAD keeps it to a few hundred bytes.
   useEffect(() => {
     if (!manifest) return;
-    const fn = manifest.images.morning?.[0];
+    const fn = manifest.images?.morning?.[0];
     if (!fn) return;
     const probeUrl = cfImage(`${manifest.base_url}/morning/${fn}`, 64);
     if (probeUrl.indexOf('/cdn-cgi/') === -1) return;       // host not in transform list
@@ -427,7 +427,7 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
         // exact complaint that moved the IMAGES to pickSequential. One track per
         // calendar day, in list order, wrapping at the end, so every file added to
         // the manifest gets its turn.
-        const fn = pickSequential(manifest.audio[slot], ymdForOffset(0));
+        const fn = pickSequential(manifest.audio?.[slot] ?? [], ymdForOffset(0));
         if (fn) {
           const cached = audioCacheFile(slot, fn);
           if (cached && cached.exists) return { uri: cached.uri };

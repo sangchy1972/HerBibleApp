@@ -35,6 +35,11 @@ export function getLikedIds(ymd: string, slot: VerseSlot): Set<number> {
   return new Set(cache[slot]);
 }
 
+export function resetCommentLikesCache(): void {
+  cache = null;
+  hydrated = false;
+}
+
 /** Toggle a row's like and persist. Returns the new liked set for the slot. */
 export function toggleCommentLike(ymd: string, slot: VerseSlot, id: number): Set<number> {
   if (!cache || cache.ymd !== ymd) cache = emptyFor(ymd);

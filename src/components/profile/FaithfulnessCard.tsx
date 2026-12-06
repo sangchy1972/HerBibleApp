@@ -19,9 +19,8 @@ export default function FaithfulnessCard({ onOpen }: { onOpen: (segment: 'answer
   const t = useT();
   const { lang } = useUILanguage();
   const { prayers } = usePrayers();
-  const { current: translation } = useTranslation();
   const latest = latestAnswered(prayers);
-  const reference = localizeReference(translation.code, '1 Samuel 7:12');
+  const reference = localizeReference(lang, '1 Samuel 7:12');
 
   return (
     <View>

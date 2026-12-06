@@ -9,6 +9,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, {
   FadeInDown, FadeIn, FadeInUp, FadeInRight,
   useSharedValue, useAnimatedStyle, withTiming, withSpring, withRepeat, withSequence, runOnJS, Easing,
+  useReducedMotion, cancelAnimation,
 } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
@@ -108,13 +109,20 @@ function PressBounce({ onPress, style, children, disabled }: {
 function PulseCta({ onPress, style, children, disabled }: {
   onPress: () => void; style?: object | object[]; children: React.ReactNode; disabled?: boolean;
 }) {
+  const reduceMotion = useReducedMotion();
   const s = useSharedValue(1);
   useEffect(() => {
+    if (reduceMotion) {
+      cancelAnimation(s);
+      s.value = 1;
+      return;
+    }
     s.value = withRepeat(withSequence(
       withTiming(1.05, { duration: 620, easing: Easing.inOut(Easing.quad) }),
       withTiming(1, { duration: 620, easing: Easing.inOut(Easing.quad) }),
     ), -1);
-  }, [s]);
+    return () => { cancelAnimation(s); };
+  }, [s, reduceMotion]);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   return (
     <Animated.View style={anim}>
@@ -267,7 +275,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
     if (emailBusy || !emailValid) return;
     setEmailBusy(true);
     try {
-      await sendEmailLink(email.trim());
+      await sendEmailLink(email.trim(), lang);
       setEmailSent(true);
     } catch {
       setLoginError(t('signIn.email.error'));
@@ -303,13 +311,15 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
   const [showTrialSheet, setShowTrialSheet] = useState(false);
   useEffect(() => {
     if (stepName !== 'paywall') return;
+    let alive = true;
     (async () => {
       try {
         await initIap();
         const p = await fetchPrices();
-        setObPrices(prev => ({ ...prev, ...p }));
+        if (alive) setObPrices(prev => ({ ...prev, ...p }));
       } catch { /* fallback prices stand */ }
     })();
+    return () => { alive = false; };
   }, [stepName]);
   const buyPlan = async (plan: PlanId) => {
     if (payBusy) return;
@@ -339,14 +349,19 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
   const trialInset = Math.max(insets.bottom, 12);
   const trialSheetH = TRIAL_SHEET_H + trialInset;
   const trialDragY = useSharedValue(trialSheetH);
+  const trialClosing = useSharedValue(false);
   useEffect(() => {
     if (showTrialSheet) {
+      trialClosing.value = false;
       trialDragY.value = trialSheetH;
       trialDragY.value = withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) });
-    } else {
-      trialDragY.value = trialSheetH;
+      const wd = setTimeout(() => { if (!trialClosing.value) trialDragY.value = 0; }, 800);
+      return () => clearTimeout(wd);
     }
-  }, [showTrialSheet, trialDragY]);
+    trialClosing.value = false;
+    trialDragY.value = trialSheetH;
+    return undefined;
+  }, [showTrialSheet, trialDragY, trialClosing, trialSheetH]);
   const trialPan = Gesture.Pan()
     .activeOffsetY(12)
     .onUpdate((e) => {
@@ -356,6 +371,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
     .onEnd((e) => {
       'worklet';
       if (e.translationY > 120 || e.velocityY > 800) {
+        trialClosing.value = true;
         trialDragY.value = withTiming(trialSheetH, { duration: 240 }, (f) => { if (f) runOnJS(declineTrial)(); });
       } else {
         trialDragY.value = withTiming(0, { duration: 220 });
@@ -935,9 +951,9 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
         ) : null}
       </View>
 
-      {/* Reminder-time editor. */}
-      <Modal visible={!!editing} transparent animationType="slide" onRequestClose={() => setEditing(null)}>
-        {editing && (
+      {/* Reminder-time editor — conditionally mounted (dev-guide §2 rule 1). */}
+      {editing && (
+        <Modal visible transparent animationType="slide" onRequestClose={() => setEditing(null)}>
           <TimePickerSheet
             initialHour={settings[editing].hour}
             initialMinute={settings[editing].minute}
@@ -949,8 +965,8 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
             onConfirm={(h, m) => { setSchedule(editing, h, m); setEditing(null); }}
             onClose={() => setEditing(null)}
           />
-        )}
-      </Modal>
+        </Modal>
+      )}
 
       {/* Free-trial offer sheet — conditionally mounted (dev-guide §2 rule 1). */}
       {showTrialSheet && (
@@ -967,11 +983,11 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
                   fringe + dark ribbon outline removed, alpha re-feathered). */}
               <Image source={GIFT_BOX} style={styles.trialGiftImg} resizeMode="contain" />
               <Text style={styles.trialTitle}>{t('obTrial.title')}</Text>
-              {(['b1', 'b2', 'b3'] as const).map((k, i) => (
-                <Animated.View key={k} entering={safeEntering(FadeInRight.duration(450).delay(120 + i * 60))} style={[styles.payBenefitRow, styles.trialBenefitRow]}>
+              {(['b1', 'b2', 'b3'] as const).map((k) => (
+                <View key={k} style={[styles.payBenefitRow, styles.trialBenefitRow]}>
                   <Feather name="check" size={18} color={ROSE} />
                   <Text style={styles.payBenefitText}>{t(`obTrial.${k}`)}</Text>
-                </Animated.View>
+                </View>
               ))}
               <Text style={styles.trialPriceLine}>{t('obTrial.priceLine', { price: obPrices.annual })}</Text>
               <PulseCta onPress={() => buyPlan('annual')} style={styles.cta} disabled={payBusy}>

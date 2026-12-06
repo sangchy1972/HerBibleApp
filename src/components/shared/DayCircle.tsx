@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, cancelAnimation } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, cancelAnimation, useReducedMotion } from 'react-native-reanimated';
 import { ROSE, LAV, TXT, TXTSUB } from '../../constants/theme';
 import FireFlame from './FireFlame';
 
@@ -19,12 +19,18 @@ const SZ = 28;
 // The rotation makes the dashes appear to march "一截一截" (per user) so the
 // day reads as live/waiting without implying completion.
 function TodayRing({ color }: { color: string }) {
+  const reduceMotion = useReducedMotion();
   const spin = useSharedValue(0);
   useEffect(() => {
+    if (reduceMotion) {
+      cancelAnimation(spin);
+      spin.value = 0;
+      return;
+    }
     // 6 s per full turn — gentle, just enough motion to feel alive.
     spin.value = withRepeat(withTiming(360, { duration: 6000, easing: Easing.linear }), -1, false);
     return () => cancelAnimation(spin);
-  }, [spin]);
+  }, [spin, reduceMotion]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
   return (
     <Animated.View style={style}>

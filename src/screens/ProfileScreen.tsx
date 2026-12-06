@@ -2,9 +2,10 @@ import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } fro
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { areAdsRemoved, subscribeAdsRemoved, privacyOptionsRequired, showPrivacyOptionsForm } from '../services/ads';
+import { useSheetSurface } from '../state/promptSurface';
 import { useTabFocusScrollReset } from '../components/shared/useTabFocusEntrance';
 import TabSection from '../components/shared/TabSection';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, StyleSheet, Alert, Share, Platform, Keyboard, Dimensions } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, StyleSheet, Alert, Share, Platform, Keyboard, Dimensions, BackHandler } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import AvatarImage from '../components/shared/AvatarImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -355,12 +356,37 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
   const [showBookmarksSheet, setShowBookmarksSheet] = useState(false);
   const [showHighlightsSheet, setShowHighlightsSheet] = useState(false);
   const [showReflectionsSheet, setShowReflectionsSheet] = useState(false);
+  // Register all 7 in-screen sheets with the prompt surface so root nudges and
+  // iOS interstitials never paint on top of an open Profile sheet, and handle
+  // Android hardware Back cleanly (when no child detail/editor sheet owns it).
+  const anyProfileSheetOpen =
+    showEditNameSheet || showSavedSheet || showCalendarSheet
+    || showNotesSheet || showBookmarksSheet || showHighlightsSheet || showReflectionsSheet;
+  useSheetSurface(anyProfileSheetOpen);
   // When non-null, the VerseNoteSheet opens in edit mode for this note.
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   // Rows open the card first; Edit on the card opens the editor on top of it.
   // Kept as an id so the card re-renders with the live note after a save and
   // unmounts by itself once the note is gone.
   const [viewingNoteId, setViewingNoteId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!anyProfileSheetOpen || editingNote || viewingNoteId) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (showEditNameSheet) setShowEditNameSheet(false);
+      else if (showSavedSheet) setShowSavedSheet(false);
+      else if (showCalendarSheet) setShowCalendarSheet(false);
+      else if (showNotesSheet) setShowNotesSheet(false);
+      else if (showBookmarksSheet) setShowBookmarksSheet(false);
+      else if (showHighlightsSheet) setShowHighlightsSheet(false);
+      else if (showReflectionsSheet) setShowReflectionsSheet(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [
+    anyProfileSheetOpen, editingNote, viewingNoteId,
+    showEditNameSheet, showSavedSheet, showCalendarSheet,
+    showNotesSheet, showBookmarksSheet, showHighlightsSheet, showReflectionsSheet,
+  ]);
   const { toast: savedToast, show: showSavedToast } = useToast();
   // Per-sheet search queries. Each sheet owns its own state so closing one
   // sheet doesn't carry the query into another. The filter is plain
@@ -1138,7 +1164,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
                 </View>
                 <Text style={styles.savedSheetEmptyTitle}>{t('profile.bookmarks.empty')}</Text>
                 <Text style={styles.savedSheetEmptyHint}>
-                  Open any chapter and tap the bookmark icon in the header to save it here.
+                  {t('profile.bookmarks.emptyHint')}
                 </Text>
               </View>
             ) : (
@@ -1188,7 +1214,7 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
                 </View>
                 <Text style={styles.savedSheetEmptyTitle}>{t('profile.highlights.empty')}</Text>
                 <Text style={styles.savedSheetEmptyHint}>
-                  Tap a verse while reading and pick a colour dot to highlight it.
+                  {t('profile.highlights.emptyHint')}
                 </Text>
               </View>
             ) : (

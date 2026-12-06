@@ -16,7 +16,7 @@ import { useFeaturedPlans } from './FeaturedPlansContext';
 import { useBibleStories } from './BibleStoriesContext';
 import { useActivity } from './ActivityContext';
 import { recordJourneyEvent } from './journeyLog';
-import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
+import { todayYmd as todayYmdNow, useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 
 // Per-badge record. `count` lets repeatable badges (streak resets, triple-day)
 // stack — the awarded gallery shows ×N alongside the badge for count > 1.
@@ -57,6 +57,8 @@ interface AchievementsState {
   earnedCount: number;
   /** Whole days since the user's first launch (0 on day one). Drives day-N nudges. */
   daysSinceFirstLaunch: number;
+  /** Local YYYY-MM-DD of first launch (null until hydrated). */
+  firstLaunchDate: string | null;
   awardQueue: Achievement[];
   dismissAward: () => void;
   /** Earned badges the user hasn't seen in the grid yet — the NEW ribbon. */
@@ -142,7 +144,7 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
       if (rawPrev) {
         try { prevPassingRef.current = new Set(JSON.parse(rawPrev) as string[]); } catch {}
       }
-      if (rawFirst) setFirstLaunchDate(rawFirst);
+      setFirstLaunchDate(rawFirst || todayYmdNow());
 
       // BACKFILL, and it matters. A key that has never existed means this build
       // introduced the ribbon — so everything the user already earned is old
@@ -402,9 +404,9 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
   }, [earned, persistSeen]);
 
   const value = useMemo<AchievementsState>(() => ({
-    earned, earnedCount, daysSinceFirstLaunch, awardQueue, dismissAward, recompute,
+    earned, earnedCount, daysSinceFirstLaunch, firstLaunchDate, awardQueue, dismissAward, recompute,
     newBadgeIds, markBadgesSeen,
-  }), [earned, earnedCount, daysSinceFirstLaunch, awardQueue, dismissAward, recompute,
+  }), [earned, earnedCount, daysSinceFirstLaunch, firstLaunchDate, awardQueue, dismissAward, recompute,
        newBadgeIds, markBadgesSeen]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

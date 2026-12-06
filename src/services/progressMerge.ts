@@ -102,12 +102,23 @@ const unionObjectLocalWins: Merger = jsonMerger<Record<string, unknown>>((l, r) 
 // prayer:records:v1 — ymd → { m, e, mAt?, eAt? }. Union days; within a day a
 // completion on EITHER side counts (never un-complete), earliest timestamp kept.
 type PrayerDay = { m?: boolean; e?: boolean; mAt?: string; eAt?: string };
+const minIso = (a?: string, b?: string): string | undefined => {
+  if (a && b) return a <= b ? a : b;
+  return a ?? b;
+};
 const mergePrayerRecords: Merger = jsonMerger<Record<string, PrayerDay>>((l, r) => {
   const out: Record<string, PrayerDay> = { ...r };
   for (const [ymd, ld] of Object.entries(l)) {
     const rd = out[ymd];
     out[ymd] = rd
-      ? { ...rd, ...ld, m: !!(ld.m || rd.m), e: !!(ld.e || rd.e), mAt: ld.mAt ?? rd.mAt, eAt: ld.eAt ?? rd.eAt }
+      ? {
+          ...rd,
+          ...ld,
+          m: !!(ld.m || rd.m),
+          e: !!(ld.e || rd.e),
+          mAt: minIso(ld.mAt, rd.mAt),
+          eAt: minIso(ld.eAt, rd.eAt),
+        }
       : ld;
   }
   return out;
@@ -149,13 +160,38 @@ const mergePlanRecords: Merger = jsonMerger<Record<string, PlanRecord>>((l, r) =
   return out;
 });
 
-// gospels-psalms:progress:v2 — single linear-progress object; whichever side is
-// further along (round, then combined day) wins wholesale.
-type GpProgress = { round?: number; morning?: { day?: number }; evening?: { day?: number } };
+// gospels-psalms:progress:v2 — higher round wins wholesale; within the same
+// round, morning and evening advance independently so each slot takes its
+// further-along side (higher day, then completedYmd present/newer).
+type GpSlot = { day?: number; completedYmd?: string | null; lastDoneYmd?: string | null };
+type GpProgress = { v?: number; round?: number; morning?: GpSlot; evening?: GpSlot };
+function mergeGpSlot(l?: GpSlot, r?: GpSlot): GpSlot | undefined {
+  if (!l) return r;
+  if (!r) return l;
+  const ld = l.day ?? 0;
+  const rd = r.day ?? 0;
+  const maxLast = [l.lastDoneYmd, r.lastDoneYmd].filter((x): x is string => typeof x === 'string').sort().pop() ?? null;
+  if (ld !== rd) {
+    const win = ld > rd ? l : r;
+    return maxLast && win.lastDoneYmd !== maxLast ? { ...win, lastDoneYmd: maxLast } : win;
+  }
+  const lc = l.completedYmd ?? null;
+  const rc = r.completedYmd ?? null;
+  let win = l;
+  if (!lc && rc) win = r;
+  else if (lc && rc && rc > lc) win = r;
+  return maxLast && win.lastDoneYmd !== maxLast ? { ...win, lastDoneYmd: maxLast } : win;
+}
 const mergeGospelsPsalms: Merger = jsonMerger<GpProgress>((l, r) => {
-  const score = (p: GpProgress) =>
-    (p.round ?? 0) * 100000 + (p.morning?.day ?? 0) + (p.evening?.day ?? 0);
-  return score(l) >= score(r) ? l : r;
+  const lRound = l.round ?? 0;
+  const rRound = r.round ?? 0;
+  if (lRound !== rRound) return lRound > rRound ? l : r;
+  return {
+    ...r,
+    ...l,
+    morning: mergeGpSlot(l.morning, r.morning),
+    evening: mergeGpSlot(l.evening, r.evening),
+  };
 });
 
 // achievements:v1 — badgeId → { count, firstAwardedAt, lastAwardedAt }.
@@ -175,16 +211,22 @@ const mergeAchievements: Merger = jsonMerger<Record<string, Award>>((l, r) => {
   return out;
 });
 
-// mood:v2 — { entries: {ymd → entry}, lastShownAt }. Per-day newest `at` wins
-// so an edit / added note on another phone never gets clobbered by an older
-// local entry (ties keep local).
-type MoodItem = { mood?: unknown; note?: unknown; at?: number; verse?: unknown };
+// mood:v2 — { entries: {ymd → entry}, lastShownAt }. Per-day newest edit
+// (`Math.max(editedAt, at)`) wins so an added/edited note on another phone
+// never gets clobbered by an older local entry; ties prefer non-empty note,
+// then local.
+type MoodItem = { mood?: unknown; note?: unknown; at?: number; editedAt?: number; verse?: unknown };
 type Mood = { entries?: Record<string, MoodItem>; lastShownAt?: number };
+const moodStamp = (e?: MoodItem): number => Math.max(e?.editedAt ?? 0, e?.at ?? 0);
+const hasNote = (e?: MoodItem): boolean => typeof e?.note === 'string' && e.note.trim().length > 0;
 const mergeMood: Merger = jsonMerger<Mood>((l, r) => {
   const entries: Record<string, MoodItem> = { ...(r.entries ?? {}) };
   for (const [ymd, le] of Object.entries(l.entries ?? {})) {
     const re = entries[ymd];
-    if (!re || (le?.at ?? 0) >= (re?.at ?? 0)) {
+    if (!re) { entries[ymd] = le; continue; }
+    const ls = moodStamp(le);
+    const rs = moodStamp(re);
+    if (ls > rs || (ls === rs && (hasNote(le) || !hasNote(re)))) {
       entries[ymd] = le;
     }
   }
@@ -225,16 +267,50 @@ const mergeCardProgress = jsonMerger<any>((l, r) => {
     ...(Array.isArray(l?.collected) ? l.collected : []),
     ...(Array.isArray(r?.collected) ? r.collected : []),
   ]));
+  const lPending = l?.pendingDraw === true ? Math.max(1, Number.isInteger(l?.pendingDraws) ? l.pendingDraws : 1) : 0;
+  const rPending = r?.pendingDraw === true ? Math.max(1, Number.isInteger(r?.pendingDraws) ? r.pendingDraws : 1) : 0;
+  const pendingCount = Math.max(lPending, rPending);
   return {
     v: 1,
     collected,
     // Never below the collection size, or a restore would report fewer draws
     // than she visibly holds cards.
     drawsTaken: Math.max(l?.drawsTaken ?? 0, r?.drawsTaken ?? 0, collected.length),
-    pendingDraw: l?.pendingDraw === true || r?.pendingDraw === true,
+    pendingDraw: pendingCount > 0,
+    ...(pendingCount >= 2 ? { pendingDraws: pendingCount } : {}),
     // Max, to match the ladder's own merge: the further-along device wins, and
     // the watermark can never rewind and re-grant draws she already took.
     grantedThroughSets: Math.max(l?.grantedThroughSets ?? 0, r?.grantedThroughSets ?? 0),
+  };
+});
+
+// premium:state:v1 — one-time 24h Taste pass + monthly Grace Reconnect quota.
+// Syncing prevents reinstalls/second devices from resetting the one-time pass
+// or monthly quota, and carries an active 24h pass across devices.
+type PremiumBlob = {
+  tasteClaimedAt?: number;
+  tasteExpiresAt?: number;
+  tasteExpiredPromptDone?: boolean;
+  graceMonth?: string;
+  graceUsedCount?: number;
+};
+const mergePremiumState: Merger = jsonMerger<PremiumBlob>((l, r) => {
+  const lm = typeof l?.graceMonth === 'string' ? l.graceMonth : '';
+  const rm = typeof r?.graceMonth === 'string' ? r.graceMonth : '';
+  let graceMonth = lm;
+  let graceUsedCount = Number(l?.graceUsedCount) || 0;
+  if (rm > lm) {
+    graceMonth = rm;
+    graceUsedCount = Number(r?.graceUsedCount) || 0;
+  } else if (rm === lm) {
+    graceUsedCount = Math.max(Number(l?.graceUsedCount) || 0, Number(r?.graceUsedCount) || 0);
+  }
+  return {
+    tasteClaimedAt: Math.max(Number(l?.tasteClaimedAt) || 0, Number(r?.tasteClaimedAt) || 0),
+    tasteExpiresAt: Math.max(Number(l?.tasteExpiresAt) || 0, Number(r?.tasteExpiresAt) || 0),
+    tasteExpiredPromptDone: !!(l?.tasteExpiredPromptDone || r?.tasteExpiredPromptDone),
+    graceMonth,
+    graceUsedCount,
   };
 });
 
@@ -293,6 +369,7 @@ export const MERGERS: Record<string, Merger> = {
   // delete is a tombstone (so this union cannot resurrect it), ids are
   // collision-safe. Older builds ignore the key; see cloudBackup's carry rule.
   'prayers:v1': unionByIdNewestEdit(),
+  'prayerMilestones:seen:v1': unionStringArray,
   'savedVerses': unionById(),
   'highlights:v1': unionObjectLocalWins,
   'bookmarks:v1': unionById(),
@@ -318,6 +395,7 @@ export const MERGERS: Record<string, Merger> = {
   }),
   'activity:dates': unionStringArray,
   'achievements:v1': mergeAchievements,
+  'achievements:schema': preferLocal,
   'achievements:prev-passing-set:v1': unionStringArray,
   // Union, so "seen on any device" wins. The alternative — intersection — would
   // re-announce badges as NEW on every device the user has ever signed into,
@@ -368,8 +446,13 @@ export const MERGERS: Record<string, Merger> = {
   'bible:current-translation:v1': preferLocal,
   'bible:edition-by-lang:v1': preferLocal,
   'bible:reader-settings:v1': preferLocal,
+  'bible:parallel:v1': preferLocal,
   'bible:autoplay:v1': preferLocal,
+  'display:scaleMode:v1': preferLocal,
   'notifications:v1': preferLocal,
+  'notif:sound:v1': preferLocal,
+  'overlayCards:enabled:v1': preferLocal,
+  'premium:state:v1': mergePremiumState,
   'bible:last-read': preferLocal,
   'auth:photo-override': localOnly,       // a Documents file name — meaningless on another device
   'auth:signed-up:v1': sticky1,

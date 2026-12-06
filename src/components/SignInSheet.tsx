@@ -14,7 +14,7 @@ import { isStrictRegion, setEmailConsent } from '../services/emailProfile';
 import { deviceRegion } from '../services/deviceRegion';
 import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
-import { useTranslation } from '../state/TranslationsContext';
+import { useUILanguage } from '../state/UILanguageContext';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../navigation/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,7 +31,7 @@ export default function SignInSheet({ onClose, onError, inTab = false }: Props) 
   const insets = useSafeAreaInsets();
   const { sendEmailLink, user, emailLinkBusy, emailLinkFailed, clearEmailLinkError } = useAuth();
   const t = useT();
-  const { current: translation } = useTranslation();
+  const { lang: uiLang } = useUILanguage();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   // Shared OAuth flows (Google / Apple / Facebook) — `busy` = the provider
   // mid-flight; drives the in-button spinner + disables the sibling rows.
@@ -66,7 +66,7 @@ export default function SignInSheet({ onClose, onError, inTab = false }: Props) 
     if (emailBusy || !emailValid) return;
     setEmailBusy(true);
     try {
-      await sendEmailLink(email.trim(), translation.code);
+      await sendEmailLink(email.trim(), uiLang);
       setEmailSent(true);
     } catch {
       onError?.(t('signIn.email.error'));
@@ -151,10 +151,10 @@ export default function SignInSheet({ onClose, onError, inTab = false }: Props) 
   return (
     <View style={[styles.overlay, kbHeight ? { paddingBottom: kbHeight } : null]} pointerEvents="box-none">
       <Animated.View
+        pointerEvents="none"
         style={[StyleSheet.absoluteFillObject, styles.backdrop, backdropStyle]}
-      >
-        <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
-      </Animated.View>
+      />
+      <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
       {/* The keyboard case keeps its old geometry (the overlay already lifts
           by kbHeight); otherwise the sheet clears the Android nav bar / iOS
           home indicator, which used to cover the bottom of "Not now". */}

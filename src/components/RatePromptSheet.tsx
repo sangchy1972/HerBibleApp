@@ -10,6 +10,7 @@ import Svg, { Path, Ellipse } from 'react-native-svg';
 import { TXT, TXTSUB, ROSE, GOLD, INK_06, BTN_RADIUS, FONTS } from '../constants/theme';
 import { suppressNextHotStart } from '../services/adFrequency';
 import { useRatePrompt } from '../state/RatePromptContext';
+import { useSheetSurface } from '../state/promptSurface';
 import { logEvent } from '../services/firebase';
 import { useT } from '../i18n/useT';
 
@@ -181,6 +182,7 @@ export default function RatePromptSheet({ onClose }: { onClose: () => void }) {
   // win the slot within a frame. Play's review panel would then be presented
   // BEHIND that Modal: invisible, and the per-user quota spent for nothing.
   const [handingOff, setHandingOff] = useState(false);
+  useSheetSurface(!handingOff);
   // One handoff per prompt, ever. Without this, a double-tap on YES! (the sheet
   // is still on screen for a frame) queues two store launches.
   const busyRef = useRef(false);

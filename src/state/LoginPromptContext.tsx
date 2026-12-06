@@ -41,9 +41,11 @@ const Ctx = createContext<LoginPromptState | null>(null);
 
 export function LoginPromptProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
-  const { count: highlightCount } = useHighlights();
+  const { hydrated: highlightsHydrated, count: highlightCount } = useHighlights();
   const { ready: obReady, done: obDone } = useOnboarding();
   const isLoggedIn = !!user;
+  const highlightCountRef = useRef(highlightCount);
+  highlightCountRef.current = highlightCount;
 
   const [promptVisible, setPromptVisible] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -98,12 +100,12 @@ export function LoginPromptProvider({ children }: { children: React.ReactNode })
     if (obReady && obDoneAtLaunchRef.current === null) obDoneAtLaunchRef.current = obDone;
   }, [obReady, obDone]);
 
-  // Arm only once onboarding is finished (a delay lets a returning user's
-  // hydrated counts become the baseline so they don't fire a spurious "first_*").
+  // Arm only once onboarding AND highlights have hydrated so a returning
+  // user's hydrated count becomes the baseline instead of 0.
   useEffect(() => {
-    if (!hydrated || !obReady || !obDone || armedRef.current) return;
+    if (!hydrated || !obReady || !obDone || !highlightsHydrated || armedRef.current) return;
     const timer = setTimeout(() => {
-      baselineRef.current = { highlights: highlightCount };
+      baselineRef.current = { highlights: highlightCountRef.current };
       armedRef.current = true;
       // Day-1 vs periodic nudge on this open (capped to 1/3-days inside
       // maybePrompt) — skipped in the session onboarding just completed.
@@ -113,7 +115,7 @@ export function LoginPromptProvider({ children }: { children: React.ReactNode })
     }, ARM_DELAY_MS);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, obReady, obDone]);
+  }, [hydrated, obReady, obDone, highlightsHydrated]);
 
   // Milestone observer — fires only on the genuine 0→1 crossing past the armed
   // baseline (so existing data on a returning user doesn't trigger it).

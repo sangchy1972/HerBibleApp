@@ -4,9 +4,10 @@ import Constants from 'expo-constants';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Animated, {
   Easing, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, interpolate,
-  cancelAnimation,
+  cancelAnimation, useReducedMotion,
 } from 'react-native-reanimated';
 import { TXT, TXTSUB, FONTS } from '../constants/theme';
+import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -57,6 +58,7 @@ export interface PermissionCoachProps {
 export default function PermissionCoachOverlay({
   visible, title, switchLabel, onOpenSettings, onDismiss, secondaryLabel, onSecondary,
 }: PermissionCoachProps) {
+  useSheetSurface(visible);
   const insets = useSafeAreaInsets();
   const t = useT();
   // Shared value + watchdog, not `entering=` (§2 rule 2): this renders inside an
@@ -127,8 +129,14 @@ export default function PermissionCoachOverlay({
 // Same choreography as WeeklyProgressView's ReminderToggleHint — a user who has
 // seen that one already knows what this is asking her to do.
 function MockSwitchWithFinger() {
+  const reduceMotion = useReducedMotion();
   const p = useSharedValue(0);
   useEffect(() => {
+    if (reduceMotion) {
+      cancelAnimation(p);
+      p.value = 1;
+      return;
+    }
     p.value = withRepeat(withSequence(
       withTiming(0, { duration: 550 }),                                       // rest, off
       withTiming(1, { duration: 620, easing: Easing.inOut(Easing.cubic) }),   // the flip
@@ -136,7 +144,7 @@ function MockSwitchWithFinger() {
       withTiming(0, { duration: 0 }),                                         // cut, don't rewind
     ), -1, false);
     return () => cancelAnimation(p);
-  }, [p]);
+  }, [p, reduceMotion]);
 
   const TRAVEL = 22;   // 52 track − 2×3 padding − 24 knob
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: p.value * TRAVEL }] }));

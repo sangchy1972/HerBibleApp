@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet, InteractionManager } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StyleSheet, InteractionManager, BackHandler } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Animated from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -12,6 +12,7 @@ import { NUDGE_PRIORITY } from '../../state/nudgePriority';
 import { useSheetSurface } from '../../state/promptSurface';
 import { useT } from '../../i18n/useT';
 import { useUILanguage } from '../../state/UILanguageContext';
+import { useCurrentDayYmd } from '../../hooks/useCurrentDayYmd';
 import { localeFor } from '../../i18n/locale';
 import {
   promptStateFor, shouldPromptRecap, markPromptShown, markPromptOpened,
@@ -39,18 +40,20 @@ export default function WeeklyRecapHost() {
   const { lang } = useUILanguage();
   const insets = useSafeAreaInsets();
   const coord = useNudgeCoordinator();
+  const todayYmd = useCurrentDayYmd();
 
   const [eligible, setEligible] = useState(false);
   const [flowUp, setFlowUp] = useState(false);
   const stateRef = useRef<RecapPromptState | null>(null);
 
-  // One evaluation per app open, deferred out of the cold-start window.
+  // Re-evaluate on mount AND whenever the local calendar day rolls over
+  // (catches Saturday → Sunday midnight when the app stays warm).
   useEffect(() => {
     let alive = true;
     const timer = setTimeout(() => {
       InteractionManager.runAfterInteractions(async () => {
         try {
-          const today = ymdOf(new Date());
+          const today = todayYmd;
           const [rawState, firstLaunch] = await Promise.all([
             AsyncStorage.getItem(PROMPT_KEY),
             AsyncStorage.getItem(FIRST_LAUNCH_DATE_KEY),
@@ -67,7 +70,7 @@ export default function WeeklyRecapHost() {
       });
     }, 2500);
     return () => { alive = false; clearTimeout(timer); };
-  }, []);
+  }, [todayYmd]);
 
   // Coordinator slot — request while eligible, release when not.
   //
@@ -97,10 +100,12 @@ export default function WeeklyRecapHost() {
   useSheetSurface(flowUp);
 
   // Burn the week's one show the moment the sheet actually renders.
-  const burnedRef = useRef(false);
+  const burnedWeekRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!granted || burnedRef.current || !stateRef.current) return;
-    burnedRef.current = true;
+    if (!granted || !stateRef.current) return;
+    const weekKey = stateRef.current.weekStart;
+    if (burnedWeekRef.current === weekKey) return;
+    burnedWeekRef.current = weekKey;
     const next = markPromptShown(stateRef.current, ymdOf(new Date()));
     stateRef.current = next;
     AsyncStorage.setItem(PROMPT_KEY, JSON.stringify(next)).catch(() => {});
@@ -110,6 +115,17 @@ export default function WeeklyRecapHost() {
     setEligible(false);
     coord.notifyDismissed('weeklyRecap');
   }, [coord]);
+
+  const dismissRef = useRef(dismissSheet);
+  dismissRef.current = dismissSheet;
+  useEffect(() => {
+    if (!granted) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      dismissRef.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, [granted]);
 
   const openFlow = useCallback(() => {
     // Opened → never prompt again this week.
@@ -127,18 +143,18 @@ export default function WeeklyRecapHost() {
 
   // Localized covered-week range, e.g. "Aug 30 – Sep 5".
   const rangeLabel = useMemo(() => {
-    const { start, end } = coveredWeekOf(ymdOf(new Date()));
+    const { start, end } = coveredWeekOf(todayYmd);
     const fmt = (ymd: string) => {
       const [y, m, d] = ymd.split('-').map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString(localeFor(lang), { month: 'short', day: 'numeric' });
+      return new Date(y, m - 1, d, 12).toLocaleDateString(localeFor(lang), { month: 'short', day: 'numeric' });
     };
     return `${fmt(start)} – ${fmt(end)}`;
-  }, [lang]);
+  }, [lang, todayYmd]);
 
   return (
     <>
       {granted && (
-        <View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
+        <View style={[StyleSheet.absoluteFillObject, { zIndex: 60, elevation: 60 }]} pointerEvents="box-none">
           <SheetBackdrop onClose={dismissSheet} />
           <GestureDetector gesture={gesture}>
             <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 18 }, sheetStyle]}>

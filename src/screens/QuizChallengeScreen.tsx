@@ -31,7 +31,7 @@ export default function QuizChallengeScreen({ navigation }: RootStackScreenProps
   const insets = useSafeAreaInsets();
   const {
     ready, bank, bankStatus, retryBank, session, questions, currentQuestion, segments, progress, totalSets,
-    open, pick, next, retry, finish, pendingDraw, daily, lifecycle,
+    open, pick, next, retry, finish, pendingDraw, cards, daily, lifecycle,
   } = useQuiz();
 
   // The draw overlay sits ON TOP of the results screen rather than being a
@@ -49,11 +49,12 @@ export default function QuizChallengeScreen({ navigation }: RootStackScreenProps
   // it, then earn another one three sets later, and the overlay silently
   // refuses to open — her new card swallowed with nothing anywhere hinting one
   // was owed.
-  const prevPending = useRef(false);
+  const pendingCount = pendingDraw ? Math.max(1, cards.pendingDraws ?? 1) : 0;
+  const prevPendingCount = useRef(0);
   useEffect(() => {
-    if (pendingDraw && !prevPending.current) drawDismissed.current = false;
-    prevPending.current = pendingDraw;
-  }, [pendingDraw]);
+    if (pendingCount > prevPendingCount.current) drawDismissed.current = false;
+    prevPendingCount.current = pendingCount;
+  }, [pendingCount]);
   // Two taps in one frame dispatch two GO_BACKs; the second pops the parent and
   // she lands two screens away from where she meant to be.
   const navLock = useRef(false);

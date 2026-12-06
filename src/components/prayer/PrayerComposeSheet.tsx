@@ -88,6 +88,15 @@ export default function PrayerComposeSheet({ mode, source, mood, verse, existing
     return () => sub.remove();
   }, []);
 
+  const [kbHeight, setKbHeight] = useState(0);
+  useEffect(() => {
+    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const s = Keyboard.addListener(showEvt, e => setKbHeight(e.endCoordinates?.height ?? 0));
+    const h = Keyboard.addListener(hideEvt, () => setKbHeight(0));
+    return () => { s.remove(); h.remove(); };
+  }, []);
+
   const dragY = useSharedValue(SHEET_TRAVEL);
   const dim = useSharedValue(0);
   useEffect(() => {
@@ -111,17 +120,13 @@ export default function PrayerComposeSheet({ mode, source, mood, verse, existing
   const saveLabel = thanks ? t('prayerThanks.save') : t('prayerCompose.save');
 
   return (
-    <View style={styles.overlay} pointerEvents="box-none">
-      <Animated.View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.45)' }, dimStyle]}>
-        <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={attemptDismiss} />
-      </Animated.View>
+    <View style={[styles.overlay, kbHeight ? { paddingBottom: kbHeight } : null]} pointerEvents="box-none">
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.45)' }, dimStyle]} />
+      <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={attemptDismiss} />
       <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.sheet, sheetStyle]}>
-          {/* The inset is on an inner wrapper: iOS's KeyboardAvoidingView
-              overrides the paddingBottom of its own `style` with the keyboard
-              height — 0 while it is down (review 2026-09-25). */}
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.inner}>
-           <View style={[styles.innerPad, { paddingBottom: insets.bottom + 16 }]}>
+        <Animated.View style={[styles.sheet, kbHeight ? { maxHeight: '92%' } : null, sheetStyle]}>
+          <View style={styles.inner}>
+           <View style={[styles.innerPad, { paddingBottom: kbHeight ? 12 : insets.bottom + 16 }]}>
             <TouchableOpacity activeOpacity={1} onPress={Keyboard.dismiss}>
               <View style={styles.handle} />
               <View style={styles.header}>
@@ -171,7 +176,7 @@ export default function PrayerComposeSheet({ mode, source, mood, verse, existing
               style={styles.input}
             />
            </View>
-          </KeyboardAvoidingView>
+          </View>
         </Animated.View>
       </GestureDetector>
     </View>

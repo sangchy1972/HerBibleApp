@@ -99,11 +99,11 @@ export default function PastVersesScreen({ navigation }: RootStackScreenProps<'P
       for (const seg of ['morning', 'evening'] as const) {
         const v = getVerse(dayOfCycle, seg);
         if (!v) continue;
-        const refRaw = displayRefFor(v, translation.code);
+        const refRaw = displayRefFor(v, lang);
         out.push({
           key: `${i}-${seg}`,
           segment: seg,
-          ref: localizeReference(translation.code, refRaw),
+          ref: localizeReference(lang, refRaw),
           refRaw,
           text: v.modernText,
           // From refRaw's tail, not reference.verse — the fr/de shifted psalms
@@ -115,7 +115,7 @@ export default function PastVersesScreen({ navigation }: RootStackScreenProps<'P
       }
     }
     return out;
-  }, [getVerse, todayDay, daysSinceFirstLaunch, translation.code, t, lang]);
+  }, [getVerse, todayDay, daysSinceFirstLaunch, t, lang]);
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8 }]}>

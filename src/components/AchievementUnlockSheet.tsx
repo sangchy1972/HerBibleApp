@@ -19,6 +19,8 @@ import { useUILanguage } from '../state/UILanguageContext';
 import type { LanguageCode } from '../state/TranslationsContext';
 import { useShare } from '../state/ShareContext';
 import { useSheetSurface } from '../state/promptSurface';
+import { ensureGalleryWriteAccess, showGalleryDenied } from '../services/cardShare';
+import { suppressNextHotStart } from '../services/adFrequency';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
 import { ROSE, TXT, FONTS, BTN_RADIUS, BG } from '../constants/theme';
@@ -172,11 +174,9 @@ export default function AchievementUnlockSheet() {
   // ── Share / save (mirrors ShareVerseSheet) ────────────────────────────────
   const shotRef = useRef<ViewShot | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
-  // The share actions are a second RN Modal, and one that closes ITSELF when
-  // the OS share sheet returns (a trip to WhatsApp and back is a hot start):
-  // registered as a sheet so an iOS interstitial waits for it instead of
-  // presenting from its controller and dying with it (ads.ts, 2026-09-29).
-  useSheetSurface(shareOpen);
+  // Claim prompt surface while EITHER the main unlock Modal OR the nested
+  // share Modal is open so iOS ads / root nudges never present on top of them.
+  useSheetSurface(show || shareOpen);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -200,6 +200,7 @@ export default function AchievementUnlockSheet() {
     try {
       const url = await captureCard();
       if (await Sharing.isAvailableAsync()) {
+        suppressNextHotStart();
         await Sharing.shareAsync(url, { mimeType: CAPTURE_MIME, dialogTitle: current ? localizedAchievementName(current, langCode) : undefined });
         if (current) logEvent('share', { content_type: 'achievement', item_id: current.id, method: 'system' });
         recordShare();
@@ -212,10 +213,17 @@ export default function AchievementUnlockSheet() {
     if (busy) return;
     setBusy(true);
     try {
+      if (!(await ensureGalleryWriteAccess())) {
+        showGalleryDenied({
+          failTitle: t('shareVerse.saveFail.title'),
+          tryAgain: t('common.tryAgain'),
+          openSettings: t('common.openSettings'),
+          cancel: t('common.cancel'),
+        });
+        setShareOpen(false);
+        return;
+      }
       const url = await captureCard();
-      // No explicit permission request: saveToLibraryAsync writes via Android
-      // MediaStore (no READ needed) and triggers the iOS add-only prompt backed
-      // by the expo-media-library strings already in app.json.
       await MediaLibrary.saveToLibraryAsync(url);
       if (current) logEvent('share', { content_type: 'achievement', item_id: current.id, method: 'save' });
       recordShare();

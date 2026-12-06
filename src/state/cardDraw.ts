@@ -73,6 +73,10 @@ export interface CardProgressV1 {
    * NEW ribbon had to work around.
    */
   pendingDraw: boolean;
+  /** Present only when ≥ 2 draws are banked (e.g. deferred a draw and kept
+   *  playing under the 10-set daily cap). Omitted for 0 or 1 so legacy
+   *  records and round-trip shapes stay identical. */
+  pendingDraws?: number;
 }
 
 export const INITIAL_CARD_PROGRESS: CardProgressV1 = {
@@ -205,14 +209,29 @@ export function resolveDraw(
  * Re-collecting an already-held card (possible after a pool reset) does not
  * duplicate it in `collected`, but still counts as a draw.
  */
+/** Number of unspent draws currently banked (0, 1, or ≥ 2). */
+export function pendingDrawCount(p: Pick<CardProgressV1, 'pendingDraw' | 'pendingDraws'>): number {
+  if (!p.pendingDraw) return 0;
+  return Number.isInteger(p.pendingDraws) && (p.pendingDraws as number) >= 2 ? (p.pendingDraws as number) : 1;
+}
+
+function withPendingCount(p: CardProgressV1, count: number): CardProgressV1 {
+  const safe = Math.max(0, Math.floor(count) || 0);
+  const { pendingDraws: _drop, ...rest } = p;
+  if (safe === 0) return { ...rest, pendingDraw: false };
+  if (safe === 1) return { ...rest, pendingDraw: true };
+  return { ...rest, pendingDraw: true, pendingDraws: safe };
+}
+
 export function collectCard(p: CardProgressV1, cardId: string): CardProgressV1 {
   if (!cardId) return p;
-  return {
+  const remaining = Math.max(0, pendingDrawCount(p) - 1);
+  return withPendingCount({
     ...p,
     collected: p.collected.includes(cardId) ? p.collected : [...p.collected, cardId],
     drawsTaken: p.drawsTaken + 1,
-    pendingDraw: false,
-  };
+    pendingDraw: remaining > 0,
+  }, remaining);
 }
 
 /**
@@ -220,10 +239,9 @@ export function collectCard(p: CardProgressV1, cardId: string): CardProgressV1 {
  *
  * Idempotent and CRASH-SAFE: replaying it after a kill re-examines exactly the
  * sets that were never considered, so a draw earned in the frame before the
- * process died is still granted on the next launch. `pendingDraw` is a single
- * boolean rather than a queue on purpose — owing her two draws at once has
- * never been reachable at a 3-set cadence, and a counter would need its own
- * merge rules for no benefit.
+ * process died is still granted on the next launch. Counts every newly earned
+ * draw so deferring a draw and playing further sets under the 10-set daily cap
+ * never loses a card from the 43-card pool.
  */
 export function grantDrawsThrough(
   p: CardProgressV1,
@@ -233,15 +251,16 @@ export function grantDrawsThrough(
 ): CardProgressV1 {
   const n = Math.max(0, Math.floor(completedSets) || 0);
   if (n <= p.grantedThroughSets) return p;
-  let owed = false;
+  let earned = 0;
   for (let k = p.grantedThroughSets + 1; k <= n; k += 1) {
-    if (drawEarnedAt(k, every, totalSets)) { owed = true; break; }
+    if (drawEarnedAt(k, every, totalSets)) earned += 1;
   }
-  return {
+  const nextPending = pendingDrawCount(p) + earned;
+  return withPendingCount({
     ...p,
     grantedThroughSets: n,
-    pendingDraw: p.pendingDraw || owed,
-  };
+    pendingDraw: nextPending > 0,
+  }, nextPending);
 }
 
 /** A completed set earned a draw. Idempotent — two calls do not stack two draws. */
@@ -333,13 +352,18 @@ export function parseCardProgress(raw: string | null): CardProgressV1 {
       ? p.collected.filter((x: unknown) => typeof x === 'string' && x.length > 0)
       : [];
     const unique = [...new Set<string>(collected)];
+    const pending = p.pendingDraw === true;
+    const pendingDraws = pending && Number.isInteger(p.pendingDraws) && p.pendingDraws >= 2
+      ? p.pendingDraws
+      : undefined;
     return {
       v: 1,
       // De-dupe on read: a merge from another device unions the arrays, and a
       // duplicate would inflate the collection count.
       collected: unique,
       drawsTaken: Number.isInteger(p.drawsTaken) && p.drawsTaken >= 0 ? p.drawsTaken : unique.length,
-      pendingDraw: p.pendingDraw === true,
+      pendingDraw: pending,
+      ...(pendingDraws != null ? { pendingDraws } : {}),
       // Absent on a record written before this field existed. Seeding from the
       // collected count x MYSTERY_EVERY rather than 0 stops an upgrade replaying every draw she
       // has ever earned as one big backlog.

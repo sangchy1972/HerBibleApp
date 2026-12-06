@@ -65,6 +65,11 @@ const Ctx = createContext<State | null>(null);
 
 export function PlanCompletionProvider({ children }: { children: React.ReactNode }) {
   const [records, setRecords] = useState<PlanRecords>({});
+  // Synchronous mirror so back-to-back calls in the same tick (e.g. FalseFriendsContext
+  // marking both decks complete in one loop) never read stale render-captured state
+  // and overwrite each other.
+  const recordsRef = useRef<PlanRecords>({});
+  recordsRef.current = records;
 
   // Guards a write from landing before the read that should have preceded it —
   // same failure this repo hit in adRevenue and guards against in QuizContext:
@@ -73,17 +78,23 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
   const hydrated = useRef(false);
   const [hydratedState, setHydratedState] = useState(false);
 
-  // Hydrate.
+  // Hydrate (retries transient SQLite read failures up to 2× so an error never
+  // marks the store hydrated with empty {} and overwrites plan history).
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
+    let live = true;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const load = async (attempt: number): Promise<void> => {
+      let raw: string | null;
+      try { raw = await AsyncStorage.getItem(STORAGE_KEY); } catch {
+        if (live && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
+      }
+      if (!live) return;
       // Sanitised, not trusted. The reduce in `value` reads
       // `r.completedDays.length` inside a PROVIDER-level useMemo, so a single
       // record missing that array throws during render and white-screens the
-      // entire app — not one screen. The parse is not the only way in either:
-      // mergePlanRecords copies a remote-only slug verbatim, so a record
-      // written by another version of the app arrives here unnormalised.
-      .then(raw => {
-        if (!raw) return;
+      // entire app — not one screen.
+      if (raw) {
         try {
           const parsed = JSON.parse(raw) as PlanRecords;
           const clean: PlanRecords = {};
@@ -95,14 +106,19 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
               ...(Array.isArray(r.repeatDays) ? { repeatDays: r.repeatDays } : {}),
             };
           }
+          recordsRef.current = clean;
           setRecords(clean);
         } catch { /* unparseable → start empty rather than crash */ }
-      })
-      .catch(() => {})
-      .finally(() => { hydrated.current = true; setHydratedState(true); });
+      }
+      hydrated.current = true;
+      setHydratedState(true);
+    };
+    void load(0);
+    return () => { live = false; if (retry) clearTimeout(retry); };
   }, []);
 
   const persist = (next: PlanRecords) => {
+    recordsRef.current = next;
     setRecords(next);
     setItemCritical(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
   };
@@ -113,11 +129,12 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
     isDayComplete: (slug, day) => !!records[slug]?.completedDays.includes(day),
     markDayComplete: (slug, day, total) => {
       if (!hydrated.current) return;
+      const curRecords = recordsRef.current;
       // "Started a new plan" = the record's birth. There is no explicit
       // start-write in this app — the Start CTA only navigates — so the first
       // completed day IS the start, and the journey stamps it here.
-      const isNewPlan = !records[slug];
-      const current = records[slug] || { completedDays: [], firstStartedAt: Date.now() };
+      const isNewPlan = !curRecords[slug];
+      const current = curRecords[slug] || { completedDays: [], firstStartedAt: Date.now() };
       const ymd = localYmd(new Date());
       const isStory = isSidePlanSlug(slug);
 
@@ -137,7 +154,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
           completions: finishedRepeat ? baseCompletions + 1 : baseCompletions,
           repeatDays: finishedRepeat ? [] : nextRepeat,
         };
-        persist({ ...records, [slug]: next });
+        persist({ ...curRecords, [slug]: next });
         logEvent('plan_day_complete', { slug, day, repeat: 1 });
         if (finishedRepeat) logEvent('plan_complete', { slug, total, repeat: 1 });
         return;
@@ -154,7 +171,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
         completions: completedDays.length >= total ? Math.max(1, current.completions ?? 0) : current.completions,
         lastDayYmd: ymd,
       };
-      persist({ ...records, [slug]: next });
+      persist({ ...curRecords, [slug]: next });
       // A finished "Her Story" piece or "False Friends" deck (constants/planSlugs,
       // dev-guide §11d/§11e) is a plan for the badge counters and the Activity
       // list, and nothing else: no "Started a new plan" milestone, no email
@@ -162,7 +179,7 @@ export function PlanCompletionProvider({ children }: { children: React.ReactNode
       if (isNewPlan && !isStory) recordJourneyEvent({ id: `plan:${slug}`, kind: 'plan', at: Date.now(), slug });
       // Her FIRST plan day ever → the email soft-ask becomes eligible
       // (EmailSoftAskHost reads the flag on a later app open; spec §2).
-      if (isNewPlan && !isStory && Object.keys(records).every(isSidePlanSlug)) setItemCritical(SOFT_ASK_PENDING_KEY, '1').catch(() => {});
+      if (isNewPlan && !isStory && Object.keys(curRecords).every(isSidePlanSlug)) setItemCritical(SOFT_ASK_PENDING_KEY, '1').catch(() => {});
       if (!isStory) {
         logEvent('plan_day_complete', { slug, day });
         if (justFinished) logEvent('plan_complete', { slug, total });

@@ -22,6 +22,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, recordError } from './firebase';
 import { onAuthChanged } from './firebaseAuth';
 import { BACKUP_KEYS, mergeSnapshots, type Snapshot } from './progressMerge';
+import { resetJourneyCache } from '../state/journeyLog';
+import { resetOverlayCardsCache } from '../state/overlayCardsPrefs';
+import { resetCommentLikesCache } from '../state/verseCommentLikes';
 
 let fsMod: any = null;
 try {
@@ -199,7 +202,10 @@ async function restoreAndMerge(uid: string, wasOnboardingDone: boolean): Promise
   // Remounting first re-hydrates every provider from the merged disk state, so
   // there is no stale writer left. The upload is fire-and-forget; if it fails
   // the next launch re-runs the merge, which is idempotent.
-  if (changedKeys.length) requestRemount(wasOnboardingDone);
+  if (changedKeys.length) {
+    if (changedKeys.includes('overlayCards:enabled:v1')) resetOverlayCardsCache();
+    requestRemount(wasOnboardingDone);
+  }
   void backupNow(true);
 }
 
@@ -218,6 +224,12 @@ async function restoreReplace(uid: string, wasOnboardingDone: boolean): Promise<
   const toRemove = BACKUP_KEYS.filter(k => typeof remote[k] !== 'string' && local[k] != null && !KEEP_ON_REPLACE.has(k));
   if (toSet.length) await AsyncStorage.multiSet(toSet);
   if (toRemove.length) await AsyncStorage.multiRemove(toRemove);
+  // Reset module-level caches BEFORE remounting the provider tree, otherwise
+  // JS module singletons outlive `treeEpoch++` and leak Account A's milestones
+  // or preferences into Account B's session and cloud backup.
+  resetJourneyCache();
+  resetOverlayCardsCache();
+  resetCommentLikesCache();
   await AsyncStorage.setItem(RESTORED_UID_KEY, uid);
   if (toSet.length || toRemove.length) requestRemount(wasOnboardingDone);
   void backupNow(true);

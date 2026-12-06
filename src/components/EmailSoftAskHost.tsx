@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, InteractionManager } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, InteractionManager, BackHandler } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Animated from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -90,10 +90,20 @@ export default function EmailSoftAskHost() {
   }, [dismiss]);
 
   const { gesture, sheetStyle } = useSheetPan(later, granted);
+  const laterRef = useRef(later);
+  laterRef.current = later;
+  useEffect(() => {
+    if (!granted) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      laterRef.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, [granted]);
 
   if (!granted) return null;
   return (
-    <View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
+    <View style={[StyleSheet.absoluteFillObject, { zIndex: 60, elevation: 60 }]} pointerEvents="box-none">
       <SheetBackdrop onClose={later} />
       <GestureDetector gesture={gesture}>
         <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 18 }, sheetStyle]}>

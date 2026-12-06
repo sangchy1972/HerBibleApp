@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setItemCritical } from '../services/storageBudget';
 import { logEvent } from '../services/firebase';
 
 export interface Highlight {
@@ -34,22 +35,43 @@ const makeId = (translation: string, bookSlug: string, chapter: number, verse: n
 export function HighlightsProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [highlights, setHighlights] = useState<Record<string, Highlight>>({});
+  const highlightsRef = useRef<Record<string, Highlight>>({});
+  const dirty = useRef(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then(raw => {
-        if (raw) {
-          try { setHighlights(JSON.parse(raw)); } catch {}
-        }
-      })
-      .catch(() => {})
-      .finally(() => { setHydrated(true); });
+    let live = true;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const load = async (attempt: number): Promise<void> => {
+      let raw: string | null;
+      try { raw = await AsyncStorage.getItem(STORAGE_KEY); } catch {
+        if (live && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
+      }
+      if (!live) return;
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            const disk = parsed as Record<string, Highlight>;
+            setHighlights(prev => {
+              const merged = Object.keys(prev).length ? { ...disk, ...prev } : disk;
+              highlightsRef.current = merged;
+              return merged;
+            });
+          }
+        } catch {}
+      }
+      setHydrated(true);
+    };
+    void load(0);
+    return () => { live = false; if (retry) clearTimeout(retry); };
   }, []);
 
-  const persist = (next: Record<string, Highlight>) => {
-    setHighlights(next);
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
-  };
+  useEffect(() => {
+    if (!hydrated || !dirty.current) return;
+    dirty.current = false;
+    setItemCritical(STORAGE_KEY, JSON.stringify(highlights)).catch(() => {});
+  }, [hydrated, highlights]);
 
   const value = useMemo<HighlightsState>(() => ({
     hydrated,
@@ -57,26 +79,34 @@ export function HighlightsProvider({ children }: { children: React.ReactNode }) 
     count: Object.keys(highlights).length,
     setHighlight: (h, source) => {
       const id = makeId(h.translation, h.bookSlug, h.chapter, h.verse);
-      const existing = highlights[id];
-      // Toggle off if same color tapped again — NOT logged (un-highlight is noise).
-      if (existing && existing.color === h.color) {
-        const next = { ...highlights };
-        delete next[id];
-        persist(next);
-        return;
+      const existing = highlightsRef.current[id];
+      const togglingOff = !!(existing && existing.color === h.color);
+      if (!togglingOff && source === 'bible') {
+        logEvent('verse_highlight', { color: h.color, source: 'bible' });
       }
-      // Add/change a highlight. Analytics: only the Bible-reader page, per product.
-      if (source === 'bible') logEvent('verse_highlight', { color: h.color, source: 'bible' });
-      persist({
-        ...highlights,
-        [id]: { ...h, id, savedAt: new Date().toISOString() },
+      setHighlights(prev => {
+        const cur = prev[id];
+        let next: Record<string, Highlight>;
+        if (cur && cur.color === h.color) {
+          next = { ...prev };
+          delete next[id];
+        } else {
+          next = { ...prev, [id]: { ...h, id, savedAt: new Date().toISOString() } };
+        }
+        highlightsRef.current = next;
+        dirty.current = true;
+        return next;
       });
     },
     removeHighlight: (id) => {
-      if (!highlights[id]) return;
-      const next = { ...highlights };
-      delete next[id];
-      persist(next);
+      setHighlights(prev => {
+        if (!prev[id]) return prev;
+        const next = { ...prev };
+        delete next[id];
+        highlightsRef.current = next;
+        dirty.current = true;
+        return next;
+      });
     },
     getColor: (translation, bookSlug, chapter, verse) =>
       highlights[makeId(translation, bookSlug, chapter, verse)]?.color,

@@ -6,7 +6,7 @@ import type { UILanguageCode } from '../../state/UILanguageContext';
 
 export function ymdToDate(ymd: string): Date {
   const [y, m, d] = ymd.split('-').map(Number);
-  return new Date(y, m - 1, d);      // by parts — `new Date(str)` would read a bare date as UTC
+  return new Date(y, m - 1, d, 12);  // local noon avoids Hermes Android UTC+ day-shift
 }
 
 /** "Sep 21, 2026" style; accepts an ISO stamp or a local YYYY-MM-DD. */

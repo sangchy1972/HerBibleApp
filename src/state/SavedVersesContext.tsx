@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setItemCritical } from '../services/storageBudget';
 import { logEvent } from '../services/firebase';
 
 export interface SavedVerse {
@@ -19,48 +20,72 @@ interface SavedVersesState {
 const SavedVersesContext = createContext<SavedVersesState | null>(null);
 const STORAGE_KEY = 'savedVerses';
 
+function unionSavedVerses(disk: SavedVerse[], live: SavedVerse[]): SavedVerse[] {
+  const byRef = new Map<string, SavedVerse>();
+  for (const v of disk) if (v?.ref) byRef.set(v.ref, v);
+  for (const v of live) if (v?.ref) byRef.set(v.ref, v);
+  return [...byRef.values()].sort((a, b) => String(b.savedAt ?? '').localeCompare(String(a.savedAt ?? '')));
+}
+
 export function SavedVersesProvider({ children }: { children: React.ReactNode }) {
   const [verses, setVerses] = useState<SavedVerse[]>([]);
-  // Guards a write from landing before the read that should have preceded it.
-  // Without it the persist effect fires on mount with the empty initial state
-  // and writes "[]" over her saved verses. Two ways that becomes permanent:
-  // the app is killed in the millisecond before the read resolves, or the
-  // stored JSON is malformed — the parse throws, the catch swallows it, and
-  // the [] this effect already wrote is now the only copy.
-  //
-  // It also matters for CLOUD RESTORE. restoreAndMerge writes the merged keys
-  // and then remounts the provider tree; a fresh SavedVersesProvider that
-  // persists [] on mount is exactly the stale-provider clobber that path was
-  // rewritten to prevent. `savedVerses` is in MERGERS, so this is real data.
-  //
-  // Same guard as QuizContext and BibleScreen's settings persist.
-  const hydrated = useRef(false);
+  const [hydrated, setHydrated] = useState(false);
+  const dirty = useRef(false);
+  const versesRef = useRef<SavedVerse[]>([]);
+  versesRef.current = verses;
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then(raw => { if (raw) setVerses(JSON.parse(raw)); })
-      .catch(() => {})
-      .finally(() => { hydrated.current = true; });
+    let live = true;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const load = async (attempt: number): Promise<void> => {
+      let raw: string | null;
+      try { raw = await AsyncStorage.getItem(STORAGE_KEY); } catch {
+        if (live && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
+      }
+      if (!live) return;
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const disk = parsed as SavedVerse[];
+            setVerses(prev => (prev.length ? unionSavedVerses(disk, prev) : disk));
+          }
+        } catch {}
+      }
+      setHydrated(true);
+    };
+    void load(0);
+    return () => { live = false; if (retry) clearTimeout(retry); };
   }, []);
 
   useEffect(() => {
-    if (!hydrated.current) return;
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(verses)).catch(() => {});
-  }, [verses]);
+    if (!hydrated || !dirty.current) return;
+    dirty.current = false;
+    setItemCritical(STORAGE_KEY, JSON.stringify(verses)).catch(() => {});
+  }, [hydrated, verses]);
 
   const value = useMemo<SavedVersesState>(() => ({
     verses,
     addVerse: (ref, text) => {
       const trimmed = text.trim();
       if (!trimmed) return;
-      if (verses.some(v => v.ref === ref)) return;   // already saved → no event
+      if (versesRef.current.some(v => v.ref === ref)) return;   // already saved → no event
       logEvent('verse_save', {});
       setVerses(prev => {
         if (prev.some(v => v.ref === ref)) return prev;
-        return [{ id: String(Date.now()), ref, text: trimmed, savedAt: new Date().toISOString() }, ...prev];
+        dirty.current = true;
+        return [{ id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, ref, text: trimmed, savedAt: new Date().toISOString() }, ...prev];
       });
     },
-    removeVerse: (id) => setVerses(prev => prev.filter(v => v.id !== id)),
+    removeVerse: (id) => {
+      setVerses(prev => {
+        const next = prev.filter(v => v.id !== id);
+        if (next.length === prev.length) return prev;
+        dirty.current = true;
+        return next;
+      });
+    },
     hasVerse: (ref) => verses.some(v => v.ref === ref),
   }), [verses]);
 

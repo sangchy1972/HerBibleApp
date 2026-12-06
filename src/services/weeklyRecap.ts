@@ -28,6 +28,9 @@ export interface WeekInput {
   quizDays: readonly QuizDay[];
   /** ymd → chapters marked completed that day (ReadChaptersContext daily log). */
   chapterCounts: Readonly<Record<string, number>>;
+  /** Optional install date (YYYY-MM-DD): when present, brand-new users who did
+   *  not exist during the previous week won't be labelled "returningHeart". */
+  firstLaunchYmd?: string | null;
 }
 
 export interface WeekSlice {
@@ -135,9 +138,9 @@ function sliceWeek(input: WeekInput, startYmd: string): WeekSlice {
 // Deterministic first-match order — the rarer, more personal reads win:
 //   returningHeart > steadfastWalker > sunriseKeeper / lampAtDusk >
 //   deepDiver > wordScholar > seedPlanter > quietSojourner.
-export function resolvePersona(cur: WeekSlice, prev: WeekSlice): PersonaId {
+export function resolvePersona(cur: WeekSlice, prev: WeekSlice, canBeReturning = true): PersonaId {
   if (!cur.hasAnyData) return 'quietSojourner';
-  if (prev.activeCount <= 1 && cur.activeCount >= 3) return 'returningHeart';
+  if (canBeReturning && prev.activeCount <= 1 && cur.activeCount >= 3) return 'returningHeart';
   if (cur.activeCount === 7) return 'steadfastWalker';
   if (cur.morningAmen >= 4 && cur.morningAmen >= cur.eveningAmen) return 'sunriseKeeper';
   if (cur.eveningAmen >= 4) return 'lampAtDusk';
@@ -150,7 +153,9 @@ export function computeWeeklyStats(input: WeekInput, todayYmd: string): WeeklySt
   const { start, end } = coveredWeekOf(todayYmd);
   const cur = sliceWeek(input, start);
   const prevStart = addDays(start, -7);
+  const prevEnd = addDays(start, -1);
   const prev = sliceWeek(input, prevStart);
+  const canBeReturning = input.firstLaunchYmd ? input.firstLaunchYmd <= prevEnd : true;
   return {
     weekStartYmd: start,
     weekEndYmd: end,
@@ -163,7 +168,7 @@ export function computeWeeklyStats(input: WeekInput, todayYmd: string): WeeklySt
           quizPct: cur.quizPct !== null && prev.quizPct !== null ? cur.quizPct - prev.quizPct : null,
         }
       : null,
-    persona: resolvePersona(cur, prev),
+    persona: resolvePersona(cur, prev, canBeReturning),
   };
 }
 

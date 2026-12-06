@@ -9,6 +9,7 @@ import type { NavigationProp } from '@react-navigation/native';
 import { useQuiz } from '../state/QuizContext';
 import { useQuizPromo } from '../state/QuizPromoContext';
 import { useNudgeCoordinator } from '../state/NudgeCoordinatorContext';
+import { useSheetSurface } from '../state/promptSurface';
 import { NUDGE_PRIORITY } from '../state/nudgePriority';
 import { mysteryView, MYSTERY_EVERY } from '../state/quizProgress';
 import { useT } from '../i18n/useT';
@@ -138,6 +139,7 @@ export default function QuizPromoHost({ inGap }: {
   }, [cardO]);
   const cardStyle = useAnimatedStyle(() => ({ opacity: cardO.value }));
 
+  useSheetSurface(active);
   if (!active) return null;
 
   const dismiss = () => { coord.notifyDismissed('quizPromo'); coord.releaseSlot('quizPromo'); };

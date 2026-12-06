@@ -86,7 +86,9 @@ export function NudgeCoordinatorProvider({ children }: { children: React.ReactNo
   // has even measured its anchors. So we hard-gate on `pending` too, which is
   // true from the first render after hydration.
   const tour = useFirstRunTour();
-  const tourGateUp = tour.ready && (tour.pending || tour.active);
+  // Fail-closed until tour finishes hydrating: while !tour.ready we do not yet
+  // know whether the first-run tour is owed, so other prompts must wait.
+  const tourGateUp = !tour.ready || tour.pending || tour.active;
 
   // WHERE the user is. Five prompt hosts live at app root with no screen gating
   // of their own, so without this a grant could paint a sheet over the Bible
@@ -101,9 +103,13 @@ export function NudgeCoordinatorProvider({ children }: { children: React.ReactNo
   // route change re-arbitrates even when the global half didn't move.
   const surfaceEpoch = usePromptSurfaceEpoch();
 
+  const [budgetHydrated, setBudgetHydrated] = useState(false);
   useEffect(() => {
-    AsyncStorage.getItem(LAST_BUDGETED_KEY).then(v => { if (v) lastBudgetedAt.current = Number(v) || 0; }).catch(() => {});
-  }, []);
+    AsyncStorage.getItem(LAST_BUDGETED_KEY)
+      .then(v => { if (v) lastBudgetedAt.current = Number(v) || 0; })
+      .catch(() => {})
+      .finally(() => { setBudgetHydrated(true); bump(); });
+  }, [bump]);
 
   // Reset the per-wave counters on every return to the foreground.
   // ONE timer, replaced each time — an array of them grew without bound across a
@@ -160,6 +166,7 @@ export function NudgeCoordinatorProvider({ children }: { children: React.ReactNo
   // Arbitrate ONLY when nothing is currently active — a visible prompt is never
   // preempted; the next one is chosen after it dismisses.
   useEffect(() => {
+    if (!budgetHydrated) return;
     if (activeId !== null) return;
     if (reminderGateUp) return;   // pre-tab Follow-Him gate up → suppress everything
     if (tourGateUp) return;       // first-run tour owed or running → suppress everything

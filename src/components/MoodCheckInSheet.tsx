@@ -275,10 +275,14 @@ function Sheet({ manual = false }: { manual?: boolean }) {
     <View style={styles.overlay} pointerEvents="box-none">
       <Animated.View
         style={[StyleSheet.absoluteFillObject, styles.backdrop, backdropStyle]}
-        pointerEvents={closing ? 'none' : 'auto'}
-      >
-        <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={dismiss} />
-      </Animated.View>
+        pointerEvents="none"
+      />
+      <TouchableOpacity
+        style={StyleSheet.absoluteFillObject}
+        activeOpacity={1}
+        disabled={closing}
+        onPress={dismiss}
+      />
 
       {/* The BODY goes inert while leaving too — the header comment promised
           this but only the backdrop had it, so a tap on Save during the 260 ms

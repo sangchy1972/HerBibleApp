@@ -75,9 +75,8 @@ export default function PromoCard({
   return (
     <Modal transparent visible statusBarTranslucent animationType="none" onRequestClose={close}>
       <View style={[styles.overlay, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-        <Animated.View style={[StyleSheet.absoluteFill, styles.dim, dimStyle]}>
-          <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={backdropDismiss ? close : undefined} />
-        </Animated.View>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.dim, dimStyle]} />
+        <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={backdropDismiss ? close : undefined} />
         <Animated.View style={[styles.card, { width: cardW, maxHeight: winH - 80 }, cardStyle]}>
           <ImageBackground source={image} style={{ height: photoH }} resizeMode="cover" onError={onImageError}>
             <LinearGradient colors={['rgba(20,16,28,0)', 'rgba(20,16,28,0.35)']} style={StyleSheet.absoluteFill} />

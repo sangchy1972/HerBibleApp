@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import Animated, {
   FadeIn, Easing, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, interpolate,
+  cancelAnimation, useReducedMotion,
 } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
 import { useSheetSurface } from '../state/promptSurface';
@@ -122,15 +123,22 @@ function Bar({ label, value, fill, heightPct, starred }: {
 // as PermissionCoachOverlay and WeeklyProgressView's ReminderToggleHint, so a
 // user who has seen either already knows what it is asking.
 function MockSwitchWithFinger() {
+  const reduceMotion = useReducedMotion();
   const p = useSharedValue(0);
   useEffect(() => {
+    if (reduceMotion) {
+      cancelAnimation(p);
+      p.value = 1;
+      return;
+    }
     p.value = withRepeat(withSequence(
       withTiming(0, { duration: 600 }),
       withTiming(1, { duration: 620, easing: Easing.inOut(Easing.cubic) }),
       withTiming(1, { duration: 900 }),
       withTiming(0, { duration: 0 }),
     ), -1, false);
-  }, [p]);
+    return () => cancelAnimation(p);
+  }, [p, reduceMotion]);
   const TRAVEL = 22;
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: p.value * TRAVEL }] }));
   // Same green as PermissionCoachOverlay's mock switch — the two screens appear back

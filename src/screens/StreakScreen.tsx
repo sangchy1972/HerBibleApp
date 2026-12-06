@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
-import LottieView from 'lottie-react-native';
+import AnimatedIllustration from '../components/shared/AnimatedIllustration';
 import { ROSE, ROSE_WASH, GOLD, TXT, TXTSUB, P, FONTS, CARD_RADIUS } from '../constants/theme';
 import {
   AnimatedProgressBar,
@@ -32,7 +32,7 @@ import type { RootStackScreenProps } from '../navigation/types';
 // plain JSON). Replaces the static FireFlame SVG for the BIG flame only —
 // the small milestone/day-circle flames stay on the lightweight SVG.
 // Source comp is 500×690, so width = height × 0.725 keeps its aspect.
-const LOTTIE_FIRE = require('../../assets/lottie/fire-streak.json');
+// Hero floral streak flame uses our low-end-safe GPU layered AnimatedIllustration.
 
 function splitDate(s: string): string {
   return s.split(',').map(p => p.trim()).filter(Boolean).join('\n');
@@ -43,7 +43,8 @@ function formatStreakStart(iso: string | null, lang: UILanguageCode): string {
   if (!iso) return '—';
   const [y, m, d] = iso.split('-').map(Number);
   if (!y || !m || !d) return iso;
-  return new Date(y, m - 1, d).toLocaleDateString(localeFor(lang), {
+  // Anchor at local noon so Android Hermes UTC+ formatting never shifts off by 1 day.
+  return new Date(y, m - 1, d, 12).toLocaleDateString(localeFor(lang), {
     month: 'short', day: 'numeric', year: 'numeric',
   });
 }
@@ -164,15 +165,7 @@ export default function StreakScreen({ navigation }: RootStackScreenProps<'Strea
       <ScrollView showsVerticalScrollIndicator={false}>
         <StaggerReveal delay={0} distance={18} scaleFrom={0.85} spring style={styles.flameSection}>
           <View style={styles.flameStage}>
-            <LottieView
-              source={LOTTIE_FIRE}
-              autoPlay
-              loop
-              style={{
-                width: Math.round(flameSizeForLevel(lvl) * 0.725),
-                height: flameSizeForLevel(lvl),
-              }}
-            />
+            <AnimatedIllustration name="streak_flame" size={flameSizeForLevel(lvl)} />
           </View>
           <View style={styles.streakNumRow}>
             <RollingNumber

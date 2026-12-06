@@ -1,9 +1,9 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // Progress writes go through the storage guard: a full Android disk drops the
 // re-fetchable caches and retries instead of losing the write silently.
 import { setItemCritical } from '../services/storageBudget';
-import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
+import { todayYmd as todayYmdNow, useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 import { setUserProps } from '../services/firebase';
 import { prayerKindAt } from './prayerClock';
 
@@ -122,22 +122,58 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [morning, setMorning] = useState(prayerKindAt() === 'morning');   // EVENING_STARTS_HOUR, state/prayerClock
   const [records, setRecords] = useState<DayRecords>({});
+  const dirtyRef = useRef(false);
   // Local calendar day; ticks at midnight (foreground resume + midnight timer)
   // so mDone/eDone/markDone all key off the SAME day even when the app is left
   // open across midnight (without this, the value memo froze on yesterday).
   const todayYmd = useCurrentDayYmd();
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then(raw => { if (raw) setRecords(JSON.parse(raw)); })
-      .catch(() => {})
-      .finally(() => { setHydrated(true); });
+    let live = true;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const minIso = (a?: string, b?: string) => (a && b ? (a <= b ? a : b) : (a ?? b));
+    const load = async (attempt: number): Promise<void> => {
+      let raw: string | null;
+      try { raw = await AsyncStorage.getItem(STORAGE_KEY); } catch {
+        if (live && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
+      }
+      if (!live) return;
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            const disk = parsed as DayRecords;
+            setRecords(prev => {
+              if (!Object.keys(prev).length) return disk;
+              const merged: DayRecords = { ...disk };
+              for (const [k, v] of Object.entries(prev)) {
+                const d = merged[k];
+                merged[k] = d
+                  ? {
+                      m: !!(d.m || v.m),
+                      e: !!(d.e || v.e),
+                      mAt: minIso(d.mAt, v.mAt),
+                      eAt: minIso(d.eAt, v.eAt),
+                    }
+                  : v;
+              }
+              return merged;
+            });
+          }
+        } catch {}
+      }
+      setHydrated(true);
+    };
+    void load(0);
+    return () => { live = false; if (retry) clearTimeout(retry); };
   }, []);
 
-  const persist = (next: DayRecords) => {
-    setRecords(next);
-    setItemCritical(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
-  };
+  useEffect(() => {
+    if (!hydrated || !dirtyRef.current) return;
+    dirtyRef.current = false;
+    setItemCritical(STORAGE_KEY, JSON.stringify(records)).catch(() => {});
+  }, [hydrated, records]);
 
   const value = useMemo<PrayerState>(() => {
     const today = todayYmd;
@@ -177,17 +213,20 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
       recordOn: (dateKey) => records[dateKey] || { m: false, e: false },
       setMorning,
       markDone: (kind, ymd) => {
-        const key = ymd ?? today;
-        const cur = records[key] || { m: false, e: false };
-        // Stamp the completion time so earlyBirdStreakOf can read it later.
-        // Idempotent: if the boolean is already true we don't overwrite the
-        // earlier timestamp (preserves the actual moment the prayer landed).
+        const key = ymd ?? todayYmdNow();
         const nowIso = new Date().toISOString();
-        const next: DayRecord = kind === 'morning'
-          ? { ...cur, m: true, mAt: cur.m ? cur.mAt : nowIso }
-          : { ...cur, e: true, eAt: cur.e ? cur.eAt : nowIso };
-        if (next.m === cur.m && next.e === cur.e) return;
-        persist({ ...records, [key]: next });
+        setRecords(prev => {
+          const cur = prev[key] || { m: false, e: false };
+          // Stamp the completion time so earlyBirdStreakOf can read it later.
+          // Idempotent: if the boolean is already true we don't overwrite the
+          // earlier timestamp (preserves the actual moment the prayer landed).
+          const next: DayRecord = kind === 'morning'
+            ? { ...cur, m: true, mAt: cur.m ? cur.mAt : nowIso }
+            : { ...cur, e: true, eAt: cur.e ? cur.eAt : nowIso };
+          if (next.m === cur.m && next.e === cur.e) return prev;
+          dirtyRef.current = true;
+          return { ...prev, [key]: next };
+        });
       },
     };
   }, [hydrated, morning, records, todayYmd]);

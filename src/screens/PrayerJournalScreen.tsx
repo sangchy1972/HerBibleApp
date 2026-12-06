@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AnimatedIllustration from '../components/shared/AnimatedIllustration';
 import Feather from '@expo/vector-icons/Feather';
 import { ROSE, LAV, TXT, TXTSUB, P, FONTS, CARD_RADIUS, BTN_RADIUS } from '../constants/theme';
 import { usePrayers } from '../state/PrayersContext';
@@ -77,10 +78,13 @@ export default function PrayerJournalScreen({ navigation, route }: RootStackScre
   const t = useT();
   const insets = useSafeAreaInsets();
   const { lang } = useUILanguage();
-  const { prayers, resolvePrayer, reopenPrayer, checkIn, removePrayer } = usePrayers();
+  const { ready: prayersReady, prayers, resolvePrayer, reopenPrayer, checkIn, removePrayer } = usePrayers();
   const { toast, show: showToast } = useToast(2200);
 
   const [segment, setSegment] = useState<PrayerStatus>(route.params?.segment ?? 'praying');
+  useEffect(() => {
+    if (route.params?.segment) setSegment(route.params.segment);
+  }, [route.params?.segment]);
   const [composeOpen, setComposeOpen] = useState(false);
   const [editing, setEditing] = useState<PrayerEntry | null>(null);
   const [viewingId, setViewingId] = useState<string | null>(null);
@@ -91,11 +95,13 @@ export default function PrayerJournalScreen({ navigation, route }: RootStackScre
 
   useEffect(() => { logEvent('prayer_journal_open', { from: route.params?.from ?? 'profile' }); }, [route.params?.from]);
   useEffect(() => {
+    if (!prayersReady) return;
     let live = true;
     loadSeenPrayerMilestones().then((seen) => {
       if (!live) return;
       // Silently absorb pre-existing earned milestones on first upgrade so a
-      // veteran user isn't bombarded on screen mount.
+      // veteran user isn't bombarded on screen mount (gated on prayersReady so
+      // an unhydrated [] never leaves seenMilestonesRef empty and re-fires all 6).
       if (seen.size === 0 && prayers.length > 0) {
         const baseline = evaluatePrayerMilestones(prayers);
         const set = new Set<string>(baseline);
@@ -107,7 +113,7 @@ export default function PrayerJournalScreen({ navigation, route }: RootStackScre
     }).catch(() => { seenMilestonesRef.current = new Set(); });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [prayersReady]);
 
   const earnedMilestoneIds = useMemo(() => new Set(evaluatePrayerMilestones(prayers)), [prayers]);
 
@@ -290,7 +296,7 @@ export default function PrayerJournalScreen({ navigation, route }: RootStackScre
         )}
         {list.length === 0 ? (
           <View style={styles.empty}>
-            <Feather name={EMPTY_ICON[segment]} size={30} color={segment === 'entrusted' ? LAV : ROSE} />
+            <AnimatedIllustration name="journal_empty" size={136} />
             <Text style={styles.emptyText} maxFontSizeMultiplier={1.3}>{t(EMPTY_KEY[segment])}</Text>
             {emptyVerse && (
               <View style={styles.emptyVerse}>

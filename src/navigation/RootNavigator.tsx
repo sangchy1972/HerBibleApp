@@ -147,7 +147,7 @@ export default function RootNavigator() {
       <Stack.Screen
         name="Policy"
         component={PolicyScreen}
-        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 240 }}
       />
       <Stack.Screen
         name="Settings"

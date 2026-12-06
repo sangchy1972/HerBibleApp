@@ -59,7 +59,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       if (d === '1') setDone(true);
       if (r === '1') setNotifRationaleShown(true);
       if (a) { try { setAnswers(JSON.parse(a) as OnboardingAnswers); } catch { /* keep {} */ } }
-    }).finally(() => setReady(true));
+    }).catch(() => {}).finally(() => setReady(true));
   }, []);
 
   const value = useMemo<OnboardingState>(() => ({

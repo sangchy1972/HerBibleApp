@@ -14,7 +14,7 @@ import { useFocusEffect, useIsFocused, useNavigation, useRoute, type RouteProp }
 import { setTabBarHidden, resetTabBarHidden, useTabBarCollapsed } from '../state/immersiveReading';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withSequence, withDelay, withRepeat,
-  interpolateColor, Easing, cancelAnimation, runOnJS,
+  interpolateColor, Easing, cancelAnimation, runOnJS, useReducedMotion,
   FadeIn, FadeOut, SlideInUp, SlideInDown,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -45,6 +45,7 @@ import { useActivity } from '../state/ActivityContext';
 import { useHighlights } from '../state/HighlightsContext';
 import { useBookmarks } from '../state/BookmarksContext';
 import { useReadChapters, TOTAL_BIBLE_CHAPTERS } from '../state/ReadChaptersContext';
+import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 import { chaptersInBook } from '../constants/bibleBookNames';
 import ShareVerseSheet from '../components/ShareVerseSheet';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
@@ -191,14 +192,19 @@ function BookDrawer({ onClose, books, currentSlug, currentChapter, onPick, chapt
     rows.push({ row: visibleBooks.slice(i, i + 3), startIdx: i });
   }
 
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { onClose(); return true; });
+    return () => sub.remove();
+  }, [onClose]);
+
   return (
-    <View style={styles.drawerOverlay}>
+    <View style={styles.drawerOverlay} pointerEvents="box-none">
       <Animated.View
+        pointerEvents="none"
         entering={safeEntering(FadeIn.duration(300))}
         style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(30,27,46,0.30)' }]}
-      >
-        <TouchableOpacity style={StyleSheet.absoluteFillObject} onPress={onClose} />
-      </Animated.View>
+      />
+      <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
       <Animated.View
         entering={safeEntering(SlideInUp.duration(500).delay(100).easing(Easing.out(Easing.cubic)))}
         style={[styles.drawer, { paddingTop: insets.top + 16 }]}
@@ -657,14 +663,18 @@ function ReaderSheet({
   // screens. Sheet inset is (P+4) each side; reserve ≥8 px between dots.
   const { width: winW } = useWindowDimensions();
   const themeDot = Math.min(36, Math.floor((winW - (P + 4) * 2 - 5 * 8) / 6));
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { onClose(); return true; });
+    return () => sub.remove();
+  }, [onClose]);
   return (
-    <View style={styles.readerOverlay}>
+    <View style={styles.readerOverlay} pointerEvents="box-none">
       <Animated.View
+        pointerEvents="none"
         entering={safeEntering(FadeIn.duration(300))}
         style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,16,28,0.55)' }]}
-      >
-        <TouchableOpacity style={StyleSheet.absoluteFillObject} onPress={onClose} />
-      </Animated.View>
+      />
+      <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
       <Animated.View entering={safeEntering(SlideInDown.duration(500).delay(100).easing(Easing.out(Easing.cubic)))} style={[styles.readerSheet, bottomInset > 0 && { paddingBottom: 36 + bottomInset }]}>
         <View style={styles.sheetHandle} />
         <View style={styles.readerHeader}>
@@ -893,11 +903,17 @@ const THEMES = READER_THEMES;
 // live (per user: replaces the old pause glyph, which made every tap stop the
 // audio). Pure transform on the UI thread — cheap on low-end devices.
 function SpinningNote() {
+  const reduceMotion = useReducedMotion();
   const spin = useSharedValue(0);
   useEffect(() => {
+    if (reduceMotion) {
+      cancelAnimation(spin);
+      spin.value = 0;
+      return;
+    }
     spin.value = withRepeat(withTiming(360, { duration: 3600, easing: Easing.linear }), -1, false);
     return () => { cancelAnimation(spin); spin.value = 0; };
-  }, [spin]);
+  }, [spin, reduceMotion]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
   return (
     <Animated.View style={style}>
@@ -988,14 +1004,9 @@ export default function BibleScreen() {
   // only via `goToChapter` below, so opening a verse from the home-screen
   // card doesn't get recorded as reading progress.
   useEffect(() => {
+    let alive = true;
     AsyncStorage.getItem('bible:last-read').then(raw => {
-      // First-mount-via-card-focus race: the focus-consume effect runs
-      // synchronously and sets the chapter; if this async getItem resolves
-      // afterwards, it would overwrite the focused chapter back to the saved
-      // progress (the original "tap → flashes psalms 23" bug). Skip when a
-      // focus jump already owns the chapter.
-      if (focusVisitRef.current) return;
-      if (!raw) return;
+      if (!alive || focusVisitRef.current || !raw) return;
       try {
         const v = JSON.parse(raw);
         if (v && typeof v.bookSlug === 'string' && typeof v.chapter === 'number') {
@@ -1003,7 +1014,8 @@ export default function BibleScreen() {
           setChapter(v.chapter);
         }
       } catch {}
-    });
+    }).catch(() => {});
+    return () => { alive = false; };
   }, []);
   // Real navigation (drawer, search, saved-verse jump) flows through here so
   // we update last-read in lockstep with the state change. Card-driven focus
@@ -1021,8 +1033,9 @@ export default function BibleScreen() {
       // Skip during a focus-jump or reading-map chapter jump visit — the
       // consume effects below own state so stale storage never clobbers it.
       if (focusVisitRef.current || route.params?.focus || route.params?.jump) return;
+      let alive = true;
       AsyncStorage.getItem('bible:last-read').then(raw => {
-        if (!raw) return;
+        if (!alive || !raw) return;
         try {
           const v = JSON.parse(raw);
           if (v && typeof v.bookSlug === 'string' && typeof v.chapter === 'number') {
@@ -1032,7 +1045,8 @@ export default function BibleScreen() {
             }
           }
         } catch {}
-      });
+      }).catch(() => {});
+      return () => { alive = false; };
     }, [bookSlug, chapter, route.params?.focus, route.params?.jump]),
   );
   // Scroll the verse list back to the chapter title every time the Bible tab
@@ -1159,7 +1173,9 @@ export default function BibleScreen() {
   const SETTINGS_KEY = 'bible:reader-settings:v1';
   const [settingsHydrated, setSettingsHydrated] = useState(false);
   useEffect(() => {
+    let alive = true;
     AsyncStorage.getItem(SETTINGS_KEY).then(raw => {
+      if (!alive) return;
       if (raw) {
         try {
           const s = JSON.parse(raw) as Partial<{
@@ -1181,7 +1197,8 @@ export default function BibleScreen() {
         } catch {}
       }
       setSettingsHydrated(true);
-    });
+    }).catch(() => { if (alive) setSettingsHydrated(true); });
+    return () => { alive = false; };
   }, [setSharedTheme]);
   // Debounced persist: every change to any of the five settings schedules
   // a 300 ms timer; subsequent changes within the window cancel + reset
@@ -1376,30 +1393,31 @@ export default function BibleScreen() {
   // backgrounded session resumes accumulating instead of resetting.
   const READ_TIMER_THRESHOLD_SECONDS = 300;
   const READ_TIMER_KEY_PREFIX = 'bible-reading-time:';
-  const todayKey = ymdLocal(new Date());
+  const todayKey = useCurrentDayYmd();
   const [secondsToday, setSecondsToday] = useState(0);
-  // `useState` (not `useRef`) — the timer effect's deps must include this
-  // so the effect re-runs once hydration finishes. With a ref, the timer
-  // bailed out on cold-start-with-Bible-focused (because hydration is
-  // async, the ref was still false on first run, and `[navigation]` deps
-  // never re-trigger). Using state here forces the effect to re-evaluate
-  // when `hydrated` flips to true, and the gate disappears.
-  const [hydrated, setHydrated] = useState(false);
+  // Track WHICH calendar day `secondsToday` belongs to (not a plain boolean):
+  // across a midnight rollover, the new day stays un-hydrated until its own
+  // AsyncStorage read lands, preventing yesterday's ≥300s count from firing
+  // markRead() at 00:00:01 or writing yesterday's seconds into today's key.
+  const [hydratedDay, setHydratedDay] = useState<string | null>(null);
+  const timerHydrated = hydratedDay === todayKey;
   const timerThresholdFiredRef = useRef(false);
-  // Hydrate the day's accumulator on mount; reset if the date key shifted
-  // since last write (handles app left open across midnight).
   useEffect(() => {
-    AsyncStorage.getItem(READ_TIMER_KEY_PREFIX + todayKey).then(raw => {
-      const restored = raw ? parseInt(raw, 10) : 0;
-      setSecondsToday(Number.isFinite(restored) ? restored : 0);
-      setHydrated(true);
-    });
+    let alive = true;
+    timerThresholdFiredRef.current = false;
+    setSecondsToday(0);
+    AsyncStorage.getItem(READ_TIMER_KEY_PREFIX + todayKey)
+      .then(raw => {
+        if (!alive) return;
+        const restored = raw ? parseInt(raw, 10) : 0;
+        setSecondsToday(Number.isFinite(restored) && restored > 0 ? restored : 0);
+        setHydratedDay(todayKey);
+      })
+      .catch(() => { if (alive) setHydratedDay(todayKey); });
+    return () => { alive = false; };
   }, [todayKey]);
-  // Tick at 1 Hz only while: (a) Bible tab is focused AND (b) the app is in
-  // the foreground AND (c) hydration has landed. Listeners are attached /
-  // detached cleanly so a cold start on a different tab doesn't accumulate.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!timerHydrated) return;
     let interval: ReturnType<typeof setInterval> | null = null;
     const startTimer = () => {
       if (interval) return;
@@ -1425,31 +1443,15 @@ export default function BibleScreen() {
       blurUnsub();
       appSub.remove();
     };
-  }, [navigation, hydrated]);
-  // Persist the accumulator (every 10 ticks is plenty — bounds disk writes
-  // to ~6 / minute). Once past the threshold we no longer need to persist
-  // (the firing already side-effected to ReadChaptersContext + ActivityContext
-  // which have their own AsyncStorage layers). Skipping post-threshold
-  // also keeps writes bounded for users who park on the Bible tab for hours.
+  }, [navigation, timerHydrated]);
   useEffect(() => {
-    if (!hydrated) return;
+    if (!timerHydrated) return;
     if (secondsToday >= READ_TIMER_THRESHOLD_SECONDS) return;
     if (secondsToday % 10 !== 0) return;
     AsyncStorage.setItem(READ_TIMER_KEY_PREFIX + todayKey, String(secondsToday)).catch(() => {});
-  }, [secondsToday, todayKey, hydrated]);
-  // Reset the threshold-fired ref when the calendar day rolls over so a
-  // session that spans midnight can still fire on the new day's first
-  // 5-minute crossing.
+  }, [secondsToday, todayKey, timerHydrated]);
   useEffect(() => {
-    timerThresholdFiredRef.current = false;
-  }, [todayKey]);
-  // Threshold-crossing side effect — when the user crosses 5 min today and
-  // we haven't fired yet, mark current chapter + today as read. Idempotent
-  // against the explicit Mark-as-Complete button (markRead is a Set-add and
-  // markToday is a date-set add). The toast only fires when this is what
-  // *caused* today to flip from unmarked to marked — avoids spamming the
-  // user when they already tapped the button earlier.
-  useEffect(() => {
+    if (!timerHydrated) return;
     if (timerThresholdFiredRef.current) return;
     if (secondsToday < READ_TIMER_THRESHOLD_SECONDS) return;
     if (!verses.length) return;          // chapter still loading — wait
@@ -1460,7 +1462,7 @@ export default function BibleScreen() {
     if (!todayWasAlreadyMarked) {
       showToast('5 minutes of reading · counted toward Days Read', { icon: 'check', ms: 2000 });
     }
-  }, [secondsToday, verses.length, bookSlug, chapter, markRead, markToday, readDates, todayKey]);
+  }, [timerHydrated, secondsToday, verses.length, bookSlug, chapter, markRead, markToday, readDates, todayKey]);
 
   // Reset scroll to the top when the chapter changes. Without this, picking
   // a chapter from the drawer kept the previous chapter's scroll offset, so
@@ -1871,15 +1873,34 @@ export default function BibleScreen() {
     else if (focusRange) lexGuideDismiss('focus');             // a one-shot focus scrolls the reader away
   }, [lexGuideStage, drawer, showPlayer, searchOpen, fontMenu, selVerse, audioPlaying, focusRange, lexGuideDismiss]);
 
+  // Register in-screen sheets and the unread-confirm Modal with the prompt
+  // surface so root nudges / interstitials never paint on top of them.
+  useSheetSurface(drawer || searchOpen || fontMenu || !!unreadConfirm);
+
   // ── Keep the floating audio pill in sync ──────────────────────────────────
-  // Register the player + what it's playing. Re-runs when the chapter changes so
-  // the pill's label follows along.
+  // Register the player + what it's playing. Defer opening BibleAudioPlayer's
+  // <Modal> until BibleScreen finishes focusing + 500ms settle so tapping the
+  // floating pill from a `fullScreenModal` never presents a Modal mid-dismissal
+  // on iOS (which leaves `_isPresented = YES` stranded invisibly).
+  const pendingOpenPlayerRef = useRef(false);
+  const openPlayerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (openPlayerTimerRef.current) clearTimeout(openPlayerTimerRef.current);
+  }, []);
   useEffect(() => {
     registerMini(audioPlayer, {
       label: `${currentBook?.name || bookSlug} ${chapter}`,
       onOpen: () => {
+        if ((navigation as { isFocused?: () => boolean }).isFocused?.()) {
+          setShowPlayer(true);
+          return;
+        }
+        pendingOpenPlayerRef.current = true;
+        const parent = navigation.getParent() as { canGoBack?: () => boolean; popToTop?: () => void } | undefined;
+        if (parent?.canGoBack?.() && parent.popToTop) {
+          parent.popToTop();
+        }
         navigation.navigate('Tabs', { screen: 'bible' });
-        setShowPlayer(true);
       },
     });
     return () => unregisterMini(audioPlayer);
@@ -1890,6 +1911,11 @@ export default function BibleScreen() {
   useFocusEffect(
     React.useCallback(() => {
       setOwnerFocused(true);
+      if (pendingOpenPlayerRef.current) {
+        pendingOpenPlayerRef.current = false;
+        if (openPlayerTimerRef.current) clearTimeout(openPlayerTimerRef.current);
+        openPlayerTimerRef.current = setTimeout(() => { setShowPlayer(true); }, 500);
+      }
       return () => setOwnerFocused(false);
     }, [setOwnerFocused]),
   );

@@ -3,10 +3,10 @@ import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
-import LottieView from 'lottie-react-native';
+import AnimatedIllustration from './shared/AnimatedIllustration';
 import Animated, {
   Easing, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming,
-  interpolate, cancelAnimation,
+  interpolate, cancelAnimation, useReducedMotion,
 } from 'react-native-reanimated';
 import { ROSE, GOLD, LAV, TXT, TXTSUB, FONTS } from '../constants/theme';
 import {
@@ -22,13 +22,9 @@ import GospelPsalmCards from './GospelPsalmCards';
 import NextPlanCard from './NextPlanCard';
 import QuizChallengeCard from './home/QuizChallengeCard';
 
-// Hero animation (replaces the old assets/weekly-jesus.png placeholder slot):
-// the user's plant-loader Lottie, extracted from dotLottie into plain JSON.
-// Plays ONCE on mount and freezes on its final frame (loop={false} holds the
-// last frame in lottie-react-native).
-const HERO_LOTTIE = require('../../assets/lottie/weekly-plant.json');
-// Evening completion shows the streak fire instead of the plant (per user).
-const FIRE_LOTTIE = require('../../assets/lottie/fire-streak.json');
+// Hero animated gouache illustrations (morning → blooming rosebud sprout;
+// day complete / evening → blooming floral streak flame). Low-end-safe GPU
+// layered WebPs replacing the legacy Lottie JSONs.
 
 // Gospel & Psalm banner artwork. The two bundled atmospheric photos (the same
 // pair FollowHimScreen and the prayer-background fallback use) — BUNDLED, not
@@ -219,11 +215,9 @@ export default function WeeklyProgressView({
           line + the weekday calendar (reference layout, per user). */}
       <StaggerReveal delay={130} distance={24} scaleFrom={0.93} spring style={styles.card}>
         <View style={styles.heroStage}>
-          <LottieView
-            source={dayComplete ? FIRE_LOTTIE : HERO_LOTTIE}
-            autoPlay
-            loop={dayComplete}
-            style={styles.heroLottie}
+          <AnimatedIllustration
+            name={dayComplete ? 'streak_flame' : 'weekly_sprout'}
+            size={156}
           />
         </View>
 
@@ -394,8 +388,14 @@ function PrayingHandsGlyph({ color, small }: { color: string; small?: boolean })
 // Coach hint: a finger keeps flipping the toggle ON (~2.9s loop) so the user
 // notices they can open the daily reminder. Only rendered when reminders are OFF.
 function ReminderToggleHint() {
+  const reduceMotion = useReducedMotion();
   const t = useSharedValue(0);
   useEffect(() => {
+    if (reduceMotion) {
+      cancelAnimation(t);
+      t.value = 1;
+      return;
+    }
     t.value = withRepeat(withSequence(
       withTiming(0, { duration: 550 }),                                        // rest at OFF
       withTiming(1, { duration: 620, easing: Easing.inOut(Easing.cubic) }),    // finger flips it ON
@@ -403,7 +403,7 @@ function ReminderToggleHint() {
       withTiming(0, { duration: 0 }),                                          // reset to OFF
     ), -1, false);
     return () => cancelAnimation(t);
-  }, [t]);
+  }, [t, reduceMotion]);
   const TRAVEL = 18;   // 40 track − 2×2 padding − 18 knob
   const knobStyle = useAnimatedStyle(() => ({ transform: [{ translateX: t.value * TRAVEL }] }));
   const handStyle = useAnimatedStyle(() => ({

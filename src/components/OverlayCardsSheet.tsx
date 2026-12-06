@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, AppState } from 'react-native';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, AppState, BackHandler } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import Animated from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -33,6 +33,15 @@ export default function OverlayCardsSheet({ onClose }: { onClose: () => void }) 
   const pan = useSheetPan(onClose, true);
   // Register with the prompt-surface gate so a nudge can't ambush the sheet.
   useSheetSurface(true);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onCloseRef.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
   const enabled = useSyncExternalStore(subscribeOverlayCardsEnabled, getOverlayCardsEnabled);
   const interactiveMode = useSyncExternalStore(subscribeInteractiveSlotMode, getInteractiveSlotMode);
   useEffect(() => { void hydrateInteractiveSlotMode(); }, []);
@@ -71,7 +80,7 @@ export default function OverlayCardsSheet({ onClose }: { onClose: () => void }) 
   );
 
   return (
-    <View style={styles.overlay}>
+    <View style={styles.overlay} pointerEvents="box-none">
       <SheetBackdrop onClose={onClose} />
       <GestureDetector gesture={pan.gesture}>
         <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 36 }, pan.sheetStyle]}>

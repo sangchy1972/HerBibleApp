@@ -35,7 +35,7 @@ import type { RootStackParamList } from '../navigation/types';
 
 function ymdToDate(ymd: string): Date {
   const [y, m, d] = ymd.split('-').map(Number);
-  return new Date(y, m - 1, d);
+  return new Date(y, m - 1, d, 12);
 }
 
 export default function MissedPrayerHost({ todayYmd }: { todayYmd: string }) {

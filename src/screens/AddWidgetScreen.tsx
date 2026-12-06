@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Platform, Dimensions } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Platform, Dimensions, BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import WidgetPreview from '../components/WidgetPreview';
@@ -25,6 +25,14 @@ export default function AddWidgetScreen({ navigation }: RootStackScreenProps<'Ad
   // user a heads-up that matches our UI (the system dialog that follows is the
   // launcher's own, which is what keeps this Google-Play-compliant).
   const [confirmOpen, setConfirmOpen] = useState(false);
+  useEffect(() => {
+    if (!confirmOpen) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setConfirmOpen(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [confirmOpen]);
 
   const onInstall = async () => {
     setConfirmOpen(false);

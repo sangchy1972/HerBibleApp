@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useIsFocused } from '@react-navigation/native';
 import Feather from '@expo/vector-icons/Feather';
-import LottieView from 'lottie-react-native';
+import AnimatedIllustration from '../components/shared/AnimatedIllustration';
 import * as Clipboard from 'expo-clipboard';
 import { useAudioPlayer } from 'expo-audio';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
@@ -106,32 +106,66 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
   // Memoized so the source object identity is stable — otherwise useAudioPlayer
   // rebuilds the player on every render (stutter / leaked handles).
   const musicSlot = morning ? 'evening' : 'morning';
-  const audioSource = useMemo(() => prayerBg.audioFor(musicSlot), [prayerBg, musicSlot]);
-  const player = useAudioPlayer(audioSource ?? null);
+  const rawAudioSource = prayerBg.audioFor(musicSlot);
+  const audioSourceKey = rawAudioSource == null
+    ? ''
+    : (typeof rawAudioSource === 'number' ? `asset:${rawAudioSource}` : String(rawAudioSource.uri ?? ''));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const audioSource = useMemo(() => rawAudioSource, [audioSourceKey]);
+  const player = useAudioPlayer(audioSource ?? null, { keepAudioSessionActive: true });
   const [musicOn, setMusicOn] = useState(true);   // auto-play on enter
+  const musicOnRef = useRef(musicOn);
+  musicOnRef.current = musicOn;
+  const audioSourceRef = useRef(audioSource);
+  audioSourceRef.current = audioSource;
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; try { player.pause(); } catch {} };
+  }, [player]);
   useEffect(() => {
     if (!audioSource) return;
+    let cancelled = false;
     try {
       player.loop = true;
-      if (musicOn) player.play();
-      else player.pause();
+      if (musicOn) {
+        void applyMixAudioMode().then(() => {
+          if (cancelled || !mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+          try { player.play(); } catch {}
+        });
+      } else {
+        player.pause();
+      }
     } catch { /* player may be null on unsupported envs */ }
-  }, [musicOn, audioSource, player]);
-  useEffect(() => () => { try { player.pause(); } catch {} }, [player]);
-  // Pause when the app leaves the foreground so the ambient music never keeps
-  // playing in the background (call, app switch, lock); resume on return only
-  // if the user still has it on.
+    return () => { cancelled = true; };
+  }, [musicOn, audioSource, player, navigation]);
+  // Pause on background OR blur; resume on foreground only if still mounted,
+  // focused, active, and user still wants music on.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
-      if (s !== 'active') { try { player.pause(); } catch {} }
-      else { try { if (musicOn && audioSource) player.play(); } catch {} }
+      if (s !== 'active') {
+        try { player.pause(); } catch {}
+      } else if (mountedRef.current && musicOnRef.current && audioSourceRef.current && navigation.isFocused()) {
+        void applyMixAudioMode().then(() => {
+          if (!mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+          try { player.play(); } catch {}
+        });
+      }
     });
-    return () => sub.remove();
-  }, [player, musicOn, audioSource]);
+    const unsubBlur = navigation.addListener('blur', () => {
+      try { player.pause(); } catch {}
+    });
+    return () => { sub.remove(); unsubBlur(); };
+  }, [player, navigation]);
   // And for an interstitial, which on iOS changes no AppState (services/adAudio).
   useAdAudioPause(
     () => { let was = false; try { was = player.playing; } catch {} try { player.pause(); } catch {} return was; },
-    () => { applyMixAudioMode().then(() => { try { if (musicOn && audioSource) player.play(); } catch {} }); },
+    () => {
+      void applyMixAudioMode().then(() => {
+        if (!mountedRef.current || !musicOnRef.current || !audioSourceRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+        try { player.play(); } catch {}
+      });
+    },
   );
 
   // Fetch the day's scripture. Morning = gospel chapter + morning psalm;
@@ -413,9 +447,6 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
 // advance independently now, so cross-slot pills would mislead): confirms the
 // reading, then one message — round complete / this slot's 89 all done /
 // "day N+1 continues tomorrow" — so the pacing never looks "stuck".
-// Confetti celebration that bursts from BEHIND the checkmark on the completion
-// card. Same asset as PlanDayDone's plan-complete animation; plays ONCE.
-const LOTTIE_CONGRATS = require('../../assets/lottie/plan-congrats.json');
 
 function GPDoneCard({
   slot, day, total, slotComplete, planComplete, nextRound, accent, onContinue,
@@ -440,7 +471,7 @@ function GPDoneCard({
     <View style={styles.doneOverlay}>
       <CelebrationConfetti active />
       <StaggerReveal delay={0} distance={14} scaleFrom={0.78} spring style={styles.checkWrap}>
-        <LottieView source={LOTTIE_CONGRATS} autoPlay loop={false} style={styles.congratsLottie} />
+        <AnimatedIllustration name={isGrand ? 'plan_complete' : 'prayer_hands_star'} size={176} />
       </StaggerReveal>
 
       <StaggerReveal delay={140} distance={16} spring>

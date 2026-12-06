@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GOSPELS_PSALMS_PLAN, GOSPELS_PSALMS_TOTAL_DAYS, type GPlanDay } from '../constants/gospelsPsalmsPlan';
 import { useCurrentDayYmd, todayYmd } from '../hooks/useCurrentDayYmd';
@@ -126,38 +126,77 @@ export function GospelsPsalmsProvider({ children }: { children: React.ReactNode 
   const currentYmd = useCurrentDayYmd();
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<PersistedV2>(INITIAL);
+  const dirtyRef = useRef(false);
+  const pendingSlotsRef = useRef<Set<Slot>>(new Set());
 
   // Hydrate once — v2 if present, else migrate v1 (then drop the v1 key).
+  // Retries transient storage errors so a failed read never marks the store
+  // ready with INITIAL and overwrites existing round/day progress.
   useEffect(() => {
-    AsyncStorage.multiGet([STORAGE_KEY_V2, STORAGE_KEY_V1])
-      .then(([[, rawV2], [, rawV1]]) => {
-        if (rawV2) {
-          try {
-            const p = JSON.parse(rawV2) as Partial<PersistedV2>;
-            setState({
-              v: 2,
-              round: Math.max(1, p.round ?? 1),
-              morning: { day: clampDay(p.morning?.day), completedYmd: p.morning?.completedYmd ?? null, lastDoneYmd: p.morning?.lastDoneYmd ?? null },
-              evening: { day: clampDay(p.evening?.day), completedYmd: p.evening?.completedYmd ?? null, lastDoneYmd: p.evening?.lastDoneYmd ?? null },
-            });
-            return;
-          } catch { /* fall through to v1 / INITIAL */ }
+    let live = true;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const applyPendingSlots = (base: PersistedV2): PersistedV2 => {
+      if (!pendingSlotsRef.current.size) return base;
+      const ymd = todayYmd();
+      let next = base;
+      for (const slot of pendingSlotsRef.current) {
+        const sv = slotView(next[slot], ymd);
+        if (!sv.complete && !sv.doneToday) {
+          next = { ...next, [slot]: { day: sv.day, completedYmd: ymd, lastDoneYmd: ymd } };
+          dirtyRef.current = true;
         }
-        if (rawV1) {
-          try {
-            const migrated = migrateV1(JSON.parse(rawV1) as Partial<PersistedV1>, todayYmd());
-            setState(migrated);
-            AsyncStorage.setItem(STORAGE_KEY_V2, JSON.stringify(migrated)).catch(() => {});
-            AsyncStorage.removeItem(STORAGE_KEY_V1).catch(() => {});
-          } catch { /* keep INITIAL */ }
-        }
-      })
-      .finally(() => setReady(true));
+      }
+      pendingSlotsRef.current.clear();
+      return next;
+    };
+    const load = async (attempt: number): Promise<void> => {
+      let pairs: readonly [string, string | null][];
+      try {
+        pairs = await AsyncStorage.multiGet([STORAGE_KEY_V2, STORAGE_KEY_V1]);
+      } catch {
+        if (live && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
+      }
+      if (!live) return;
+      const [, rawV2] = pairs[0];
+      const [, rawV1] = pairs[1];
+      let loaded: PersistedV2 | null = null;
+      if (rawV2) {
+        try {
+          const p = JSON.parse(rawV2) as Partial<PersistedV2>;
+          loaded = {
+            v: 2,
+            round: Math.max(1, p.round ?? 1),
+            morning: { day: clampDay(p.morning?.day), completedYmd: p.morning?.completedYmd ?? null, lastDoneYmd: p.morning?.lastDoneYmd ?? null },
+            evening: { day: clampDay(p.evening?.day), completedYmd: p.evening?.completedYmd ?? null, lastDoneYmd: p.evening?.lastDoneYmd ?? null },
+          };
+        } catch { /* fall through to v1 / INITIAL */ }
+      }
+      if (!loaded && rawV1) {
+        try {
+          loaded = migrateV1(JSON.parse(rawV1) as Partial<PersistedV1>, todayYmd());
+          dirtyRef.current = true;
+          AsyncStorage.removeItem(STORAGE_KEY_V1).catch(() => {});
+        } catch { /* keep INITIAL */ }
+      }
+      setState(prev => applyPendingSlots(loaded ?? prev));
+      setReady(true);
+    };
+    void load(0);
+    return () => { live = false; if (retry) clearTimeout(retry); };
   }, []);
 
+  // Persist after commit once hydrated so pre-hydration actions can never
+  // overwrite saved Round/Day history with INITIAL.
+  useEffect(() => {
+    if (!ready || !dirtyRef.current) return;
+    dirtyRef.current = false;
+    AsyncStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state)).catch(() => {});
+  }, [ready, state]);
+
   const persist = useCallback((next: PersistedV2) => {
+    dirtyRef.current = true;
     setState(next);
-    AsyncStorage.setItem(STORAGE_KEY_V2, JSON.stringify(next)).catch(() => {});
   }, []);
 
   // Reconciliation: persist any day advancement the view has already derived,
@@ -195,14 +234,18 @@ export function GospelsPsalmsProvider({ children }: { children: React.ReactNode 
   // Amen for a slot. Fresh todayYmd() at CALL time (a stale hook closure here
   // is how v1 stamped wrong dates). Folds any pending view-advancement into
   // the same write. No-op when the slot is complete or already read today.
+  const readyRef = useRef(false);
+  readyRef.current = ready;
   const markDone = useCallback((slot: Slot) => {
+    if (!readyRef.current) {
+      pendingSlotsRef.current.add(slot);
+    }
     setState(prev => {
       const ymd = todayYmd();
       const sv = slotView(prev[slot], ymd);
       if (sv.complete || sv.doneToday) return prev;
-      const next: PersistedV2 = { ...prev, [slot]: { day: sv.day, completedYmd: ymd, lastDoneYmd: ymd } };
-      AsyncStorage.setItem(STORAGE_KEY_V2, JSON.stringify(next)).catch(() => {});
-      return next;
+      dirtyRef.current = true;
+      return { ...prev, [slot]: { day: sv.day, completedYmd: ymd, lastDoneYmd: ymd } };
     });
   }, []);
 

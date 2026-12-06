@@ -11,6 +11,7 @@ import { useBadges } from '../state/BadgesContext';
 import { useUILanguage } from '../state/UILanguageContext';
 import type { LanguageCode } from '../state/TranslationsContext';
 import { useAuth } from '../state/AuthContext';
+import { useSheetSurface } from '../state/promptSurface';
 import { localeFor } from '../i18n/locale';
 import { useT } from '../i18n/useT';
 import { BG, ROSE, GREEN_DONE, BTN_RADIUS, CARD_RADIUS, TXT, TXTSUB, P, FONTS } from '../constants/theme';
@@ -207,6 +208,7 @@ function DetailSheet({ badge, earnedAt, count, onClose, lang }: {
 }) {
   const insets = useSafeAreaInsets();
   const t = useT();
+  useSheetSurface(true);
   // Shared-value entrance, NOT `entering=`: Reanimated layout animations do not
   // reliably run inside an RN Modal on the new arch, and a Modal eats every
   // touch app-wide — so the old markup could leave this screen an input trap

@@ -108,9 +108,8 @@ export default function CommentsSheet({ ymd, slot, count, onClose }: {
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
-      <Animated.View style={[StyleSheet.absoluteFillObject, styles.backdrop, backdropStyle]}>
-        <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
-      </Animated.View>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, styles.backdrop, backdropStyle]} />
+      <TouchableOpacity style={StyleSheet.absoluteFillObject} activeOpacity={1} onPress={onClose} />
 
       <Animated.View
         style={[styles.sheet, { paddingBottom: bottomPad }, sheetAnim]}

@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setItemCritical } from '../services/storageBudget';
+import { useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 
 interface ActivityState {
   hydrated: boolean;
@@ -21,9 +23,15 @@ const dateKey = (d: Date) => {
 
 const todayString = () => dateKey(new Date());
 
-const computeStreak = (dates: Set<string>): number => {
+const computeStreak = (dates: Set<string>, anchorYmd?: string): number => {
   if (dates.size === 0) return 0;
-  const cur = new Date();
+  let cur: Date;
+  if (anchorYmd && /^\d{4}-\d{2}-\d{2}$/.test(anchorYmd)) {
+    const [y, m, d] = anchorYmd.split('-').map(Number);
+    cur = new Date(y, m - 1, d, 12);
+  } else {
+    cur = new Date();
+  }
   // Allow grace: if today not yet marked, start counting from yesterday so the streak doesn't "break" until a full day is missed.
   if (!dates.has(dateKey(cur))) cur.setDate(cur.getDate() - 1);
   let streak = 0;
@@ -36,64 +44,61 @@ const computeStreak = (dates: Set<string>): number => {
 
 export function ActivityProvider({ children }: { children: React.ReactNode }) {
   const [dates, setDates] = useState<Set<string>>(new Set());
-  // A write must not land before the read that should precede it. The home
-  // screen's mount calls markToday() at once, and on a slow cold start the read
-  // was still queued: [today] was persisted over the whole history, the read
-  // then replaced it in memory (today gone again), and on a second open that
-  // day — today already stored, so markToday a no-op — nothing ever wrote the
-  // history back. The streak was gone at the next launch (review 2026-09-24).
-  // Until the read resolves a mark only updates state; the effect below writes
-  // the union once.
-  const hydrated = useRef(false);
+  const todayYmd = useCurrentDayYmd();
   const [hydratedState, setHydratedState] = useState(false);
   const dirty = useRef(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then(raw => {
-        if (!raw) return;
-        let stored: unknown;
-        try { stored = JSON.parse(raw); } catch { return; }
-        if (!Array.isArray(stored)) return;
-        const parsed = stored as string[];
-        // Union, not replace: whatever was marked before the read landed stays.
-        setDates(prev => (prev.size ? new Set([...parsed, ...prev]) : new Set(parsed)));
-      })
-      .catch(() => {})
-      .finally(() => { hydrated.current = true; setHydratedState(true); });
+    let live = true;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    const load = async (attempt: number): Promise<void> => {
+      let raw: string | null;
+      try { raw = await AsyncStorage.getItem(STORAGE_KEY); } catch {
+        if (live && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
+        return;
+      }
+      if (!live) return;
+      if (raw) {
+        try {
+          const stored = JSON.parse(raw);
+          if (Array.isArray(stored)) {
+            const parsed = stored as string[];
+            // Union, not replace: whatever was marked before the read landed stays.
+            setDates(prev => (prev.size ? new Set([...parsed, ...prev]) : new Set(parsed)));
+          }
+        } catch {}
+      }
+      setHydratedState(true);
+    };
+    void load(0);
+    return () => { live = false; if (retry) clearTimeout(retry); };
   }, []);
 
-  const persist = (next: Set<string>) => {
-    setDates(next);
-    if (!hydrated.current) { dirty.current = true; return; }
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify([...next])).catch(() => {});
-  };
-
-  // A mark that beat the read is written once, against the merged set.
+  // Persist after commit once hydrated so pre-hydration marks and rapid calls
+  // always write the merged latest set.
   useEffect(() => {
     if (!hydratedState || !dirty.current) return;
     dirty.current = false;
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify([...dates])).catch(() => {});
+    setItemCritical(STORAGE_KEY, JSON.stringify([...dates])).catch(() => {});
   }, [hydratedState, dates]);
+
+  const addDate = (d: string) => {
+    setDates(prev => {
+      if (prev.has(d)) return prev;
+      const next = new Set(prev);
+      next.add(d);
+      dirty.current = true;
+      return next;
+    });
+  };
 
   const value = useMemo<ActivityState>(() => ({
     hydrated: hydratedState,
     dates,
-    streak: computeStreak(dates),
-    markToday: () => {
-      const d = todayString();
-      if (dates.has(d)) return;
-      const next = new Set(dates);
-      next.add(d);
-      persist(next);
-    },
-    markDate: (d) => {
-      if (dates.has(d)) return;
-      const next = new Set(dates);
-      next.add(d);
-      persist(next);
-    },
-  }), [hydratedState, dates]);
+    streak: computeStreak(dates, todayYmd),
+    markToday: () => addDate(todayString()),
+    markDate: (d) => addDate(d),
+  }), [hydratedState, dates, todayYmd]);
 
   return <ActivityContext.Provider value={value}>{children}</ActivityContext.Provider>;
 }

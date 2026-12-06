@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import Animated, {
   useSharedValue, useAnimatedStyle, useAnimatedProps, withTiming, withDelay, withRepeat,
-  cancelAnimation, runOnJS, Easing,
+  cancelAnimation, runOnJS, Easing, useReducedMotion,
 } from 'react-native-reanimated';
 import { ROSE, TXT, TXTSUB, FONTS, P, BTN_RADIUS } from '../../constants/theme';
 import { measureRefInWindow, type Rect } from '../../state/FirstRunTourContext';
@@ -111,6 +111,7 @@ export default function SpotlightCoach({
 }: SpotlightCoachProps) {
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
+  const reduceMotion = useReducedMotion();
 
   // ── Geometry ──────────────────────────────────────────────────────────────
   const rootRef = useRef<View>(null);
@@ -208,12 +209,14 @@ export default function SpotlightCoach({
     tipY.value = withDelay(TIP_IN_DELAY_MS, withTiming(0, { duration: TIP_IN_MS, easing: SOFT_IN }, (fin) => {
       if (fin) runOnJS(setTipSettled)(true);
     }));
-    halo.value = withDelay(CLOSE_MS + 300, withRepeat(
-      withTiming(0.35, { duration: HALO_MS, easing: Easing.inOut(Easing.quad) }), -1, true,
-    ));
+    if (!reduceMotion) {
+      halo.value = withDelay(CLOSE_MS + 300, withRepeat(
+        withTiming(0.35, { duration: HALO_MS, easing: Easing.inOut(Easing.quad) }), -1, true,
+      ));
+    }
     // Watchdog: a dropped runOnJS must not leave the buttons Reanimated-owned.
     const wd = setTimeout(() => setTipSettled(true), TIP_IN_DELAY_MS + TIP_IN_MS + 400);
-    return () => clearTimeout(wd);
+    return () => { clearTimeout(wd); cancelAnimation(halo); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, tipH]);
 

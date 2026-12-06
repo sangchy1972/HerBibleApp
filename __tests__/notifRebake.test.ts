@@ -9,6 +9,10 @@ jest.mock('../src/state/NotificationsContext', () => ({
   syncRichReminders: jest.fn(async () => true),
 }));
 jest.mock('../src/state/UILanguageContext', () => ({ UI_LANGUAGES: [{ code: 'en' }, { code: 'de' }] }));
+const mockDetectDeviceLanguage = jest.fn(() => 'en');
+jest.mock('../src/i18n/detectDeviceLanguage', () => ({
+  detectDeviceLanguage: () => mockDetectDeviceLanguage(),
+}));
 
 import { syncRichReminders } from '../src/state/NotificationsContext';
 import { rebakeRemindersIfStale } from '../src/state/notifRebake';
@@ -17,7 +21,13 @@ const sync = syncRichReminders as jest.Mock;
 const STAMP_KEY = 'notif:rebakeYmd:v1';
 
 describe('rebakeRemindersIfStale', () => {
-  beforeEach(async () => { await AsyncStorage.clear(); sync.mockReset(); sync.mockResolvedValue(true); });
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    sync.mockReset();
+    sync.mockResolvedValue(true);
+    mockDetectDeviceLanguage.mockReset();
+    mockDetectDeviceLanguage.mockReturnValue('en');
+  });
 
   it('a sync that could not read the permission leaves the day unstamped, so the next delivery retries it', async () => {
     sync.mockResolvedValueOnce(false);
@@ -44,5 +54,12 @@ describe('rebakeRemindersIfStale', () => {
     await AsyncStorage.setItem('ui:lang:v1', 'xx');
     await rebakeRemindersIfStale(new Date(2026, 8, 27, 8, 0));
     expect(sync).toHaveBeenLastCalledWith({ raw: '{"morning":{"hour":9}}' }, 'en');
+  });
+
+  it('uses detectDeviceLanguage() when ui:lang:v1 has never been explicitly stored (auto-detected non-English install)', async () => {
+    mockDetectDeviceLanguage.mockReturnValue('de');
+    await AsyncStorage.setItem('notifications:v1', '{"morning":{"hour":8}}');
+    await rebakeRemindersIfStale(new Date(2026, 8, 28, 8, 0));
+    expect(sync).toHaveBeenLastCalledWith({ raw: '{"morning":{"hour":8}}' }, 'de');
   });
 });

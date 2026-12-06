@@ -1703,9 +1703,11 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'profile.notes.emptyHint':       { en: 'Open any chapter, tap a verse, choose {note} and write what God is speaking to you.', context: 'Empty state of the Profile → Notes sheet. {note} is the reader\'s Note action label (profile.notes.wordLabel).' },
   'profile.bookmarks.label':       { en: 'Bookmarks · {n}',                                       context: 'Header inside the Bookmarks sheet on Profile.' },
   'profile.bookmarks.empty':       { en: 'No bookmarks yet',                                      context: 'Empty-state text inside the Bookmarks sheet.' },
+  'profile.bookmarks.emptyHint':   { en: 'Open any chapter and tap the bookmark icon in the header to save it here.', context: 'Helper hint below empty state inside the Bookmarks sheet.' },
   'profile.bookmarks.wordLabel':   { en: 'Bookmark',                                              context: 'Single-row label inside Bookmarks list (one bookmark item).' },
   'profile.highlights.label':      { en: 'Highlights · {n}',                                      context: 'Header inside the Highlights sheet on Profile.' },
   'profile.highlights.empty':      { en: 'No highlights yet',                                     context: 'Empty-state text inside the Highlights sheet.' },
+  'profile.highlights.emptyHint':  { en: 'Tap a verse while reading and pick a color dot to highlight it.', context: 'Helper hint below empty state inside the Highlights sheet.' },
 
   'mood.label.angry':              { en: 'Angry',                                                 context: 'Mood-picker tile label for the "angry" emotion. Single adjective.' },
   'mood.label.weak':               { en: 'Weak',                                                  context: 'Mood-picker tile label for "weak/tired" emotion. Single adjective.' },

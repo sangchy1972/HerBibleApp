@@ -8,7 +8,7 @@ import Animated, {
 import { safeEntering } from '../utils/safeEntering';
 import { useNavigation, useRoute, useFocusEffect, useIsFocused } from '@react-navigation/native';
 import type { NavigationProp, RouteProp } from '@react-navigation/native';
-import { ROSE, BTN_RADIUS, TXT, TXTSUB, P, FONTS, GREEN_DONE } from '../constants/theme';
+import { ROSE, BTN_RADIUS, IMAGE_RADIUS, TXT, TXTSUB, P, FONTS, GREEN_DONE } from '../constants/theme';
 import { useFeaturedPlans } from '../state/FeaturedPlansContext';
 import { usePlanCompletion } from '../state/PlanCompletionContext';
 import { PLAN_SECTIONS, PLAN_SECTION_LABELS, EMOTION_TAGS, type PlanSectionId } from '../constants/plansApi';
@@ -215,14 +215,19 @@ export default function PlanScreen() {
     return map;
   }, [personalizedSummary]);
 
+  const christmasPlans = useMemo(
+    () => (corpusByPrimary.get('christmas') || []).slice(0, 8),
+    [corpusByPrimary],
+  );
+
   // Featured = a personalized top-5 via the shared recommender, so it gets the
   // engine's diversity rules (≤2 per section, no duplicate tag) and gentle
   // per-day rotation for free — rather than 5 look-alikes from one topic. With
-  // no onboarding signal we keep the original curated first-5 (no regression).
+  // no onboarding signal we keep the original curated first-5 evergreen plans.
   const featuredPlans = useMemo(
     () => hasSignal
       ? recommendPlans({ answers, summaries: summary, excludeSlugs: [], todayYmd, count: 5 })
-      : summary.slice(0, 5),
+      : summary.filter(p => p.primary !== 'christmas').slice(0, 5),
     [answers, summary, todayYmd, hasSignal],
   );
 
@@ -595,6 +600,54 @@ export default function PlanScreen() {
                 />
               ) : (
                 <>
+              {/* CHRISTMAS & ADVENT — seasonal horizontal editorial strip right
+                  at the top of Explore (YouVersion-inspired: crisp 10px photo
+                  covers with clean day count + bold 2-line title below). */}
+              {christmasPlans.length > 0 && (
+                <View style={styles.xmasSection}>
+                  <View style={styles.catHeader}>
+                    <Text style={styles.catName}>{t('plansMeta.section.christmas')}</Text>
+                    <TouchableOpacity
+                      onPress={() => navigation.navigate('PlanCategory', {
+                        primary: 'christmas',
+                        title: t('plansMeta.section.christmas'),
+                      })}
+                      hitSlop={8}
+                    >
+                      <Text style={[styles.seeAll, { color: ROSE }]}>{t('common.seeAll')} ›</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.xmasStrip}
+                  >
+                    {christmasPlans.map(plan => (
+                      <TouchableOpacity
+                        key={plan.slug}
+                        activeOpacity={0.85}
+                        onPress={() => openCorpusPlan(plan.slug)}
+                        style={styles.xmasCard}
+                      >
+                        <PlanCover
+                          slug={plan.slug}
+                          gradient={[plan.colorPrimary, plan.colorSecondary]}
+                          width={162}
+                          height={114}
+                          radius={IMAGE_RADIUS}
+                        />
+                        <Text style={styles.xmasDays}>
+                          {t('plan.row.daysLabel', { n: plan.duration })}
+                        </Text>
+                        <Text style={styles.xmasTitle} numberOfLines={2}>
+                          {plan.title}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+              )}
+
               {/* FEATURED — top 5 picks from the bundled summary. Each card
                   shows the real cover image (CDN-served webp) with a gradient
                   fallback during load. Card 281×173 — same size as the May 14
@@ -660,7 +713,7 @@ export default function PlanScreen() {
               {/* The four non-emotion sections, driven by the centralized
                   PLAN_SECTIONS list. No one-liner under the title per user —
                   the cover stack carries the visual identity. */}
-              {PLAN_SECTIONS.filter(s => s !== 'emotions').map((section: PlanSectionId) => {
+              {PLAN_SECTIONS.filter(s => s !== 'emotions' && s !== 'christmas').map((section: PlanSectionId) => {
                 const plans = (corpusByPrimary.get(section) || []).slice(0, 4);
                 if (plans.length === 0) return null;
                 const title = t(PLAN_SECTION_LABELS[section]);
@@ -807,8 +860,13 @@ const styles = StyleSheet.create({
     marginBottom: -4,
   },
   planMeta: { flex: 1, minWidth: 0 },
-  planDays: { fontSize: 13, fontFamily: FONTS.lato, letterSpacing: 0.4, color: TXTSUB, marginBottom: 3, fontWeight: '500' },
+  planDays: { fontSize: 14, fontFamily: FONTS.lato, letterSpacing: 0.3, color: TXTSUB, marginBottom: 3, fontWeight: '500' },
   planTitle: { fontSize: 15.5, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, lineHeight: 21 },
+  xmasSection: { marginBottom: 26 },
+  xmasStrip: { gap: 12, paddingTop: 6, paddingBottom: 4 },
+  xmasCard: { width: 162 },
+  xmasDays: { fontSize: 14, fontFamily: FONTS.lato, color: TXTSUB, marginTop: 8, marginBottom: 2 },
+  xmasTitle: { fontSize: 15.5, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT, lineHeight: 20.5 },
   progressTrack: {
     height: 5,
     borderRadius: 4,

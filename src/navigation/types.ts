@@ -95,6 +95,10 @@ export type RootStackParamList = {
   Story: { id: string; src?: string };
   /** Every story that has opened on this device, newest first. */
   StoryArchive: undefined;
+  /** 3-Act Immersive Bible Story micro-episode reader (Season 1 — 12 episodes). */
+  BibleStory: { id: string; from?: string };
+  /** Season 1 Bible Stories shelf (Women of Grace + Timeless Encounters). */
+  BibleStoriesHub: undefined;
   /** The KJV False Friends deck (dev-guide §11e): the index, one card, the completion screen. */
   FalseFriends: undefined;
   /** `entry` is the card_view discriminator (addendum §A5): how she got here. */

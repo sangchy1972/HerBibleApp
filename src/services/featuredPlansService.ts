@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { PLANS_API_BASE, PLANS_SUMMARY_VERSION } from '../constants/plansApi';
+import { PLANS_API_BASE, PLANS_SUMMARY_VERSION, SEASONAL_PLANS_CDN_BASE } from '../constants/plansApi';
 import { cfAccessHeaders } from '../constants/cfAccess';
 import { getSessionToken, invalidateSessionToken } from './attestService';
 import type { LanguageCode } from '../state/TranslationsContext';
@@ -164,9 +164,14 @@ async function authedFetch(path: string): Promise<Response> {
 }
 
 async function fetchAndCachePlan(lang: LanguageCode, slug: string): Promise<FullPlan> {
-  const path = `/v1/plans/${lang}/${slug}.json`;
-  const res = await authedFetch(path);
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${path}`);
+  // Seasonal plans (Christmas & Advent) live on the public immutable R2 CDN
+  // rather than the Worker-encrypted evergreen corpus, using the exact same
+  // JSON schema + AsyncStorage cache.
+  const isSeasonal = slug.startsWith('xmas-');
+  const res = isSeasonal
+    ? await fetchWithTimeout(`${SEASONAL_PLANS_CDN_BASE}/${lang}/${slug}.json`, {}, PLAN_NET_TIMEOUT_MS)
+    : await authedFetch(`/v1/plans/${lang}/${slug}.json`);
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${slug}`);
   // Worker's `serveDecrypted` returns the source JSON as a JSON-encoded
   // string inside another JSON envelope, so the first parse can land us
   // on a string. Try both shapes so future protocol tweaks don't break us.

@@ -37,6 +37,9 @@ export interface EvaluatorSnapshot {
   planRecentDates: string[];         // YYYY-MM-DD list of plan-finish dates (rolling window)
   hasRepeatedPlan: boolean;
 
+  // Bible Stories (Season 1 — 12 episodes)
+  storiesRead?: number;
+
   // Misc
   shareCount: number;
   daysSinceFirstLaunch: number;      // for activeYears + anniversary
@@ -73,6 +76,7 @@ function meets(a: Achievement, s: EvaluatorSnapshot): boolean {
     case 'planCount':          return s.planCount >= c.total;
     case 'planInWindow':       return countWithinDays(s.planRecentDates, c.days) >= c.total;
     case 'planRepeated':       return s.hasRepeatedPlan;
+    case 'storiesRead':        return (s.storiesRead ?? 0) >= c.total;
     case 'shareCount':         return s.shareCount >= c.total;
     case 'tripleToday':
       // Per v2.3: prayer + reading + (note OR highlight) all in the same day.

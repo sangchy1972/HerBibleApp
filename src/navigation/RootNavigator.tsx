@@ -30,6 +30,8 @@ import PastVersesScreen from '../screens/PastVersesScreen';
 import ActivityLogScreen from '../screens/ActivityLogScreen';
 import StoryScreen from '../screens/StoryScreen';
 import StoryArchiveScreen from '../screens/StoryArchiveScreen';
+import BibleStoryScreen from '../screens/BibleStoryScreen';
+import BibleStoriesHubScreen from '../screens/BibleStoriesHubScreen';
 import FalseFriendsIndexScreen from '../screens/FalseFriendsIndexScreen';
 import FalseFriendsCardScreen from '../screens/FalseFriendsCardScreen';
 import FalseFriendsDoneScreen from '../screens/FalseFriendsDoneScreen';
@@ -180,6 +182,16 @@ export default function RootNavigator() {
         name="StoryArchive"
         component={StoryArchiveScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="BibleStoriesHub"
+        component={BibleStoriesHubScreen}
+        options={{ animation: 'slide_from_right', animationDuration: 240 }}
+      />
+      <Stack.Screen
+        name="BibleStory"
+        component={BibleStoryScreen}
+        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 300 }}
       />
       {/* False Friends reads as a deck (owner 2026-09-24, "some motion when
           the pages change"): the index slides in from the side, every card is

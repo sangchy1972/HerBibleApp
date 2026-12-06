@@ -1290,6 +1290,12 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'planDetail.dialog.body':        { en: "This is not today's reading. Are you sure to read today?", context: 'Confirmation dialog body when user picks a future day in the strip.' },
   'planDetail.dialog.no':          { en: 'No',             context: 'Confirmation dialog left button — keep current day.' },
   'planDetail.dialog.ok':          { en: 'Yes',            context: 'Confirmation dialog right button — affirms "yes, read out of schedule". Was "OK" — changed to "Yes" per user 2026-05-22 so the button reads as a clear affirmation rather than a neutral "OK". Each language should translate as its native affirmation (是 / Ja / Oui / Sí / Sim), not as a literal "OK" or "Confirm" loanword.' },
+  'planDetail.stat.duration':      { en: 'Duration',       context: 'Label under total days stat on plan detail summary card.' },
+  'planDetail.stat.dailyPace':     { en: 'Daily pace',     context: 'Label under minutes-per-day stat on plan detail summary card.' },
+  'planDetail.stat.completed':     { en: 'Completed',      context: 'Label under completed-days progress stat on plan detail summary card.' },
+  'planDetail.stat.minValue':      { en: '{min} min',      context: 'Daily reading pace value on plan detail stat card. {min} is an integer.' },
+  'planDetail.stat.ofTotal':       { en: '{done} of {total}', context: 'Completed days fraction on plan detail stat card. {done} and {total} are integers.' },
+  'planDetail.doneCount':          { en: '{done} of {total} done', context: 'Right-aligned progress count next to the Daily Plan section header. {done} and {total} are integers.' },
 
   // ─── Plan category screen ────────────────────────────────────────────────
   'planCategory.title.emotions':   { en: 'Emotions',       context: 'Header on PlanCategory screen for the emotions section (shortened from the question-form prompt used on the Plan tab).' },
@@ -1307,11 +1313,13 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'planSearch.showAll':            { en: 'Show all {n}',   context: 'Link at the end of a long result list (only the first 30 render). {n} = total number of matching plans.' },
 
   // ─── Plan section titles (Plan tab + PlanCategory header) ────────────────
+  'plansMeta.section.christmas':   { en: 'Christmas & Advent', context: 'Seasonal Christmas & Advent plan section title.' },
   'plansMeta.section.emotions':    { en: 'How Are You Feeling Today?', context: 'Plan section title. Title-cased on the Plan tab as a question prompt.' },
   'plansMeta.section.walking':     { en: 'Walking with God', context: 'Plan section title.' },
   'plansMeta.section.growth':      { en: 'Personal Growth',  context: 'Plan section title.' },
   'plansMeta.section.roles':       { en: 'Roles & Identity', context: 'Plan section title.' },
   'plansMeta.section.seasons':     { en: 'Life Seasons',     context: 'Plan section title.' },
+  'plansMeta.sectionDesc.christmas':{ en: '20 Advent, Christmas & New Year plans', context: 'Seasonal Christmas section description.' },
   'plansMeta.sectionDesc.emotions':{ en: 'Anxiety, grief, joy, fear — meet God where you are', context: 'Plan section description (one-liner under the title).' },
   'plansMeta.sectionDesc.walking': { en: 'Prayer, devotion & spiritual rhythms', context: 'Plan section description.' },
   'plansMeta.sectionDesc.growth':  { en: 'Identity, courage & wisdom', context: 'Plan section description.' },
@@ -1330,6 +1338,10 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'plansMeta.emotion.forgiveness': { en: 'FORGIVENESS',    context: 'Uppercase mood pill.' },
 
   // ─── Plan sub-tab labels (PlanCategory pill strip) ───────────────────────
+  'plansMeta.sub.xmasAdvent':      { en: 'Advent',         context: 'Christmas & Advent sub-tab — Advent preparation.' },
+  'plansMeta.sub.xmasWomen':       { en: 'Women of Christmas', context: 'Christmas & Advent sub-tab — Mary, Elizabeth, Anna, etc.' },
+  'plansMeta.sub.xmasHeart':       { en: 'Holiday Heart',  context: 'Christmas & Advent sub-tab — peace, grief, family grace during holidays.' },
+  'plansMeta.sub.xmasNewYear':     { en: 'Eve & New Year', context: 'Christmas & Advent sub-tab — Christmas Eve, year-end gratitude, New Year.' },
   'plansMeta.sub.drawNear':        { en: 'Draw Near',      context: 'Walking-with-God sub-tab. "Draw near to God" idiom.' },
   'plansMeta.sub.livingFaith':     { en: 'Living Faith',   context: 'Walking-with-God sub-tab.' },
   'plansMeta.sub.herStory':        { en: 'Her Story',      context: 'Walking-with-God sub-tab — women of Scripture.' },
@@ -1351,6 +1363,26 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'plansMeta.sub.harvestSeason':   { en: 'Harvest Season', context: 'Life-seasons sub-tab — fifties.' },
   'plansMeta.sub.eveningGrace':    { en: 'Evening Grace',  context: 'Life-seasons sub-tab — retirement / later years.' },
   'plansMeta.sub.thresholdSeasons':{ en: 'Threshold Seasons', context: 'Life-seasons sub-tab — major transitions and grief.' },
+  'home.xmasBanner.eyebrow':       { en: 'SEASONAL',       context: 'Short eyebrow above the Christmas & Advent banner on the Home screen.' },
+  'home.xmasBanner.title':         { en: 'Christmas & Advent Plans', context: 'Title of the Christmas & Advent banner card on the Home screen.' },
+  'home.xmasBanner.meta':          { en: '20 Plans',       context: 'Concise count label inside the Christmas banner on the Home screen.' },
+  'home.xmasBanner.cta':           { en: 'Explore',        context: 'Compact CTA button inside the Christmas banner on the Home screen.' },
+
+  // ─── Bible Stories Season 1 (12-Episode 3-Act Micro-Stories) ─────────────
+  'bibleStories.hubTitle':         { en: 'Bible Stories',  context: 'Title of the 12-episode Bible Stories shelf and home card.' },
+  'bibleStories.season1':          { en: 'Season 1',       context: 'Label for Season 1 progress bar (12 episodes).' },
+  'bibleStories.epShort':          { en: 'Ep {n}',         context: 'Compact episode label in story hub list.' },
+  'bibleStories.minShort':         { en: '{n} min',        context: 'Concise reading time badge (e.g. "2 min").' },
+  'bibleStories.startReading':     { en: 'Start Reading',  context: 'Primary CTA on the full-bleed Bible Story cover.' },
+  'bibleStories.bgmToggle':        { en: 'Ambient music',  context: 'Accessibility label for story background music toggle.' },
+  'bibleStories.openInBible':      { en: 'Read in Bible',  context: 'Link on the Act 3 key verse card jumping to the full chapter.' },
+  'bibleStories.readChapter':      { en: 'Read {ref}',     context: 'Secondary button on story completion screen to read the Bible chapter.' },
+  'bibleStories.done.title':       { en: 'Story Complete', context: 'Headline on the story completion celebration screen.' },
+  'bibleStories.done.next':        { en: 'Next: {title}',  context: 'Primary CTA on completion screen opening the next episode.' },
+  'bibleStories.allStories':       { en: 'All Stories',    context: 'Primary CTA after finishing Episode 12.' },
+  'bibleStories.chapterRibbon':    { en: 'Bible Story',    context: 'Kicker label on the Bible chapter reader story ribbon.' },
+  'bibleStories.bedtimeTitle':     { en: 'Bedtime Story',  context: 'Concise label for the bedtime Bible story card in Night Sanctuary.' },
+
   'plansMeta.subEmotion.anxiety':     { en: 'Anxiety',     context: 'Title-cased emotion sub-tab on PlanCategory screen. Distinct from the uppercased pill on the Plan tab.' },
   'plansMeta.subEmotion.anger':       { en: 'Anger',       context: 'Title-cased emotion sub-tab.' },
   'plansMeta.subEmotion.grief':       { en: 'Grief',       context: 'Title-cased emotion sub-tab.' },
@@ -1997,6 +2029,9 @@ export const SOURCE_CATALOG: Record<string, CatalogEntry> = {
   'settings.comfortText.title':        { en: 'Comfort Text', context: 'Settings toggle label enabling larger, easier-to-read text across key devotional views.' },
   'settings.comfortText.sub':          { en: 'Larger devotional type for easier reading', context: 'Short helper subtitle under Comfort Text toggle in Settings.' },
   'shareVerse.format.wallpaper':       { en: 'Wallpaper', context: 'ShareVerseSheet format pill for 9:19.5 phone lock-screen wallpaper.' },
+  'shareVerse.tab.scenic':             { en: 'Photos', context: 'ShareVerseSheet picker tab for full-bleed scenic backgrounds and her own photo. 1 short word.' },
+  'shareVerse.tab.illustrations':      { en: 'Postcards', context: 'ShareVerseSheet picker tab for curated Jesus postcard illustrations. 1 short word.' },
+  'shareVerse.tab.more':               { en: 'More', context: 'ShareVerseSheet compact button that cycles to the next set of Jesus postcard artworks. 1 short word.' },
 
   'notifSound.sectionTitle':           { en: 'Reminder Sound', context: 'Section header in NotificationsScreen for selecting custom chime sound.' },
   'notifSound.rowLabel':               { en: 'Chime', context: 'Row label in NotificationsScreen showing the selected reminder chime.' },

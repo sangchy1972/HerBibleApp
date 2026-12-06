@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useMemo, useState, useCallback, useRef } from 'react';
 import { FEATURED_PLANS_SUMMARY, type PlanSummary } from '../constants/featuredPlansSummary';
+import { CHRISTMAS_PLANS_SUMMARY } from '../constants/christmasPlansSummary';
 import { getPlan as getFullPlan, getCachedPlan, type FullPlan } from '../services/featuredPlansService';
 import { useUILanguage } from './UILanguageContext';
 import type { LanguageCode } from './TranslationsContext';
@@ -33,10 +34,11 @@ export function FeaturedPlansProvider({ children }: { children: React.ReactNode 
   const langKey = lang as LanguageCode;
   const [loaded, setLoaded] = useState<Record<string, FullPlan>>({});
 
-  const summary = useMemo<PlanSummary[]>(
-    () => (FEATURED_PLANS_SUMMARY[langKey] as PlanSummary[]) || (FEATURED_PLANS_SUMMARY.en as PlanSummary[]) || [],
-    [langKey],
-  );
+  const summary = useMemo<PlanSummary[]>(() => {
+    const seasonal = (CHRISTMAS_PLANS_SUMMARY[langKey] as PlanSummary[]) || (CHRISTMAS_PLANS_SUMMARY.en as PlanSummary[]) || [];
+    const evergreen = (FEATURED_PLANS_SUMMARY[langKey] as PlanSummary[]) || (FEATURED_PLANS_SUMMARY.en as PlanSummary[]) || [];
+    return [...seasonal, ...evergreen];
+  }, [langKey]);
 
   // `loaded` is read through a ref, NOT listed as a dep. With it in the deps,
   // every successful load minted a new loadPlan identity → new context value →

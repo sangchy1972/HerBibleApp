@@ -38,6 +38,12 @@ export const PLANS_SUMMARY_VERSION = '1.1.0';
 // Bucket key layout: v1/covers/<plan-slug>.webp.
 export const PLAN_COVER_CDN_BASE = 'https://covers.everlandapps.com/v1/covers';
 
+// Public CDN base for seasonal plan JSONs (e.g. Christmas & Advent 20-plan
+// special). Hosted directly in `herbible-plans-7languages` under
+// `seasonal-plans/v1/<lang>/<slug>.json` (same R2 bucket & custom domain as
+// plan covers, immutable 1-year edge cache).
+export const SEASONAL_PLANS_CDN_BASE = 'https://covers.everlandapps.com/seasonal-plans/v1';
+
 // Google Cloud Project number for Play Integrity (find it in the GCP console:
 // IAM & Admin → Settings → "Project number"). Required on Android. Set to 0
 // to opt out (the dev bypass on the Worker still has to be on).
@@ -46,8 +52,10 @@ export const PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER = 312250019928;
 // Session-token cache key for the attest flow.
 export const plansTokenKey = () => `plans:token`;
 
-// The 5 sections that hold real plans. Featured is computed, not stored.
+// The 6 sections that hold real plans (seasonal Christmas & Advent + 5 evergreen).
+// Featured is computed, not stored.
 export const PLAN_SECTIONS = [
+  'christmas',
   'emotions',
   'walking-with-god',
   'personal-growth',
@@ -62,6 +70,7 @@ export type PlanSectionId = typeof PLAN_SECTIONS[number];
 // "How Are You Feeling Today?" — PlanCategoryScreen shortens it to "Emotions"
 // using its own dedicated key once routed into the category view.
 export const PLAN_SECTION_LABELS: Record<PlanSectionId, string> = {
+  'christmas': 'plansMeta.section.christmas',
   'emotions': 'plansMeta.section.emotions',
   'walking-with-god': 'plansMeta.section.walking',
   'personal-growth': 'plansMeta.section.growth',
@@ -123,6 +132,32 @@ export const EMOTION_TAGS: EmotionTag[] = [
 // render site (PlanCategoryScreen pill strip). Consumers that read `id`
 // only (e.g. routing / filtering) need no change.
 export const SUBTAB_OVERRIDE: Record<string, Record<string, { id: string; label: string }>> = {
+  'christmas': {
+    // Advent Journey (5)
+    'xmas-journey-to-christmas':   { id: 'advent',             label: 'plansMeta.sub.xmasAdvent' },
+    'xmas-hope-peace-joy-love':    { id: 'advent',             label: 'plansMeta.sub.xmasAdvent' },
+    'xmas-light-in-the-dark':      { id: 'advent',             label: 'plansMeta.sub.xmasAdvent' },
+    'xmas-names-of-jesus':         { id: 'advent',             label: 'plansMeta.sub.xmasAdvent' },
+    'xmas-birth-of-jesus':         { id: 'advent',             label: 'plansMeta.sub.xmasAdvent' },
+    // Women of Christmas (5)
+    'xmas-marys-yes':              { id: 'women-of-christmas', label: 'plansMeta.sub.xmasWomen' },
+    'xmas-elizabeth-waiting':      { id: 'women-of-christmas', label: 'plansMeta.sub.xmasWomen' },
+    'xmas-anna-faithful':          { id: 'women-of-christmas', label: 'plansMeta.sub.xmasWomen' },
+    'xmas-women-of-genealogy':     { id: 'women-of-christmas', label: 'plansMeta.sub.xmasWomen' },
+    'xmas-shepherds-and-wise-men': { id: 'women-of-christmas', label: 'plansMeta.sub.xmasWomen' },
+    // Holiday Heart (6)
+    'xmas-calm-in-holiday-rush':   { id: 'holiday-heart',      label: 'plansMeta.sub.xmasHeart' },
+    'xmas-grief-at-christmas':     { id: 'holiday-heart',      label: 'plansMeta.sub.xmasHeart' },
+    'xmas-lonely-holidays':        { id: 'holiday-heart',      label: 'plansMeta.sub.xmasHeart' },
+    'xmas-family-grace':           { id: 'holiday-heart',      label: 'plansMeta.sub.xmasHeart' },
+    'xmas-tired-mom-christmas':    { id: 'holiday-heart',      label: 'plansMeta.sub.xmasHeart' },
+    'xmas-contentment-season':     { id: 'holiday-heart',      label: 'plansMeta.sub.xmasHeart' },
+    // Eve & New Year (4)
+    'xmas-silent-night':           { id: 'new-year',           label: 'plansMeta.sub.xmasNewYear' },
+    'xmas-psalms-of-december':     { id: 'new-year',           label: 'plansMeta.sub.xmasNewYear' },
+    'xmas-year-end-gratitude':     { id: 'new-year',           label: 'plansMeta.sub.xmasNewYear' },
+    'xmas-stepping-into-new-year': { id: 'new-year',           label: 'plansMeta.sub.xmasNewYear' },
+  },
   'walking-with-god': {
     'gift-of-sabbath':              { id: 'draw-near',     label: 'plansMeta.sub.drawNear' },
     'rhythms-of-prayer':            { id: 'draw-near',     label: 'plansMeta.sub.drawNear' },
@@ -268,6 +303,12 @@ export const SUBTAB_OVERRIDE: Record<string, Record<string, { id: string; label:
 // Sub-tab pill order per section. `label` values are i18n catalog KEYS —
 // resolve with `t(label)` at the render site (PlanCategoryScreen).
 export const SUBTAB_ORDER: Record<string, Array<{ id: string; label: string }>> = {
+  'christmas': [
+    { id: 'advent',             label: 'plansMeta.sub.xmasAdvent' },
+    { id: 'women-of-christmas', label: 'plansMeta.sub.xmasWomen' },
+    { id: 'holiday-heart',      label: 'plansMeta.sub.xmasHeart' },
+    { id: 'new-year',           label: 'plansMeta.sub.xmasNewYear' },
+  ],
   'walking-with-god': [
     { id: 'draw-near',     label: 'plansMeta.sub.drawNear' },
     { id: 'living-faith',  label: 'plansMeta.sub.livingFaith' },

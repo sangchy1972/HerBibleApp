@@ -37,6 +37,9 @@ import {
 import { usePremium } from '../state/PremiumContext';
 import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
+import { useUILanguage } from '../state/UILanguageContext';
+import type { LanguageCode } from '../state/TranslationsContext';
+import { bibleStoryForChapter } from '../constants/bibleStoriesCatalog';
 import { useSavedVerses } from '../state/SavedVersesContext';
 import { useActivity } from '../state/ActivityContext';
 import { useHighlights } from '../state/HighlightsContext';
@@ -48,6 +51,7 @@ import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
 import VerseNoteSheet from '../components/VerseNoteSheet';
 import TabSection from '../components/shared/TabSection';
 import ChapterDoneCelebration from '../components/ChapterDoneCelebration';
+import { showInterstitialAfterNavigation } from '../services/ads';
 import { fetchTranslationIndex, fetchChapter, fetchCommentaryChapter, streamingSearchVerses, type BookSummary, type Verse, type VerseHit, type SearchProgress } from '../services/bibleService';
 import { CORPUS_CDN_ROOT } from '../constants/corpus';
 import { useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
@@ -940,6 +944,7 @@ export default function BibleScreen() {
   const route = useRoute<RouteProp<TabParamList, 'bible'>>();
   const navigation = useNavigation();
   const t = useT();
+  const { lang: uiLang } = useUILanguage();
   const { current: translation, pending: pendingDl, chooseEdition } = useTranslation();
   const { themeId: sharedTheme, setThemeId: setSharedTheme, redLetter, setRedLetter } = useReaderTheme();
   // Heads-up shown when the user opens the reader while the Bible for the
@@ -2567,6 +2572,32 @@ export default function BibleScreen() {
           );
         })}
 
+        {/* Contextual Bible Story weaving ribbon (Touchpoint #2) — appears
+            quietly at the foot of chapters that have a 2-min Season 1 story. */}
+        {verses.length > 0 && (() => {
+          const matchedStory = bibleStoryForChapter(bookSlug, chapter);
+          if (!matchedStory) return null;
+          const storyTitle = matchedStory.title[uiLang as LanguageCode] ?? matchedStory.title.en;
+          return (
+            <TouchableOpacity
+              onPress={() => (navigation as any).navigate('BibleStory', { id: matchedStory.id, from: 'bible_chapter' })}
+              activeOpacity={0.85}
+              style={[styles.storyRibbon, { backgroundColor: TH.surface }]}
+              accessibilityRole="button"
+            >
+              <View style={styles.storyRibbonCopy}>
+                <Text style={styles.storyRibbonKicker}>
+                  {t('bibleStories.chapterRibbon')} · {t('bibleStories.minShort', { n: matchedStory.durationMin })}
+                </Text>
+                <Text style={[styles.storyRibbonTitle, { color: TH.txt }]} numberOfLines={1}>
+                  {storyTitle}
+                </Text>
+              </View>
+              <Feather name="chevron-right" size={20} color={ROSE} />
+            </TouchableOpacity>
+          );
+        })()}
+
         {/* Mark-as-Complete CTA — replaces the old "open chapter → counters
             auto-increment" trigger. The user explicitly confirms they read
             by tapping this. First tap fires markToday() + markRead() (which
@@ -2616,7 +2647,10 @@ export default function BibleScreen() {
         return (
           <ChapterDoneCelebration
             visible
-            onClose={() => setWellDone(false)}
+            onClose={() => {
+              setWellDone(false);
+              showInterstitialAfterNavigation('chapter_end');
+            }}
             bookName={bookTitle}
             readCount={readInBook}
             totalChapters={totalCh}
@@ -3052,20 +3086,38 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: BTN_RADIUS,
     backgroundColor: ROSE,
-    marginTop: 40,
+    marginTop: 24,
     marginHorizontal: P,
     marginBottom: 28,
-    shadowColor: ROSE,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 14,
-    elevation: 4,
+  },
+  storyRibbon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginTop: 28,
+    marginHorizontal: P,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: CARD_RADIUS,
+  },
+  storyRibbonCopy: { flex: 1, minWidth: 0, gap: 3 },
+  storyRibbonKicker: {
+    fontSize: 14,
+    fontFamily: FONTS.latoBold,
+    fontWeight: '700',
+    color: ROSE,
+  },
+  storyRibbonTitle: {
+    fontSize: 17,
+    fontFamily: FONTS.loraBold,
+    fontWeight: '600',
+    color: TXT,
   },
   // Muted-green "done" state once `isRead` returns true for this chapter.
   // Same dimensions so the layout doesn't jump after the tap.
   markCompleteBtnDone: {
     backgroundColor: 'rgba(125,184,125,0.85)',
-    shadowOpacity: 0.10,
   },
   markCompleteBtnText: {
     color: '#FFFFFF',
@@ -3501,7 +3553,7 @@ const styles = StyleSheet.create({
     marginBottom: 9,
   },
   noResults: { fontSize: 16, color: TXTSUB, padding: 32, textAlign: 'center' },   // +15% from 14
-  progressLine: { fontSize: 13, color: TXTSUB, paddingHorizontal: 4, paddingBottom: 8, fontStyle: 'italic' },
+  progressLine: { fontSize: 14, color: TXTSUB, paddingHorizontal: 4, paddingBottom: 8 },
   resultRow: {
     flexDirection: 'row',
     alignItems: 'center',

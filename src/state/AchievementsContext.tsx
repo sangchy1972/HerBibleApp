@@ -13,6 +13,7 @@ import { useReadChapters } from './ReadChaptersContext';
 import { useShare } from './ShareContext';
 import { usePlanCompletion } from './PlanCompletionContext';
 import { useFeaturedPlans } from './FeaturedPlansContext';
+import { useBibleStories } from './BibleStoriesContext';
 import { useActivity } from './ActivityContext';
 import { recordJourneyEvent } from './journeyLog';
 
@@ -85,6 +86,7 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
   const { shareCount } = useShare();
   const { completedPlans, completedPlanFinishedDates, hasRepeatedPlan, records: planRecords } = usePlanCompletion();
   const { summary: planSummary } = useFeaturedPlans();
+  const { completedCount: storiesRead } = useBibleStories();
   // For milestone.fullYear (v2.3): app age ≥ 365 days AND ≥ 300 distinct
   // active days. ActivityContext.dates already tracks the latter.
   const { dates: activityDates } = useActivity();
@@ -241,6 +243,7 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
       hasRepeatedPlan: hasRepeatedPlan(
         Object.fromEntries(planSummary.map(p => [p.slug, p.duration])),
       ),
+      storiesRead,
       shareCount,
       daysSinceFirstLaunch,
       activeDaysTotal: activityDates.size,
@@ -339,7 +342,7 @@ export function AchievementsProvider({ children }: { children: React.ReactNode }
     notes.length, highlightsCount, distinctHighlightedBooks, booksTouched,
     shareCount, daysSinceFirstLaunch, activityDates.size, isAnniversaryToday, earned,
     completedPlans, completedPlanFinishedDates, planRecords, planSummary,
-    hasRepeatedPlan,
+    hasRepeatedPlan, storiesRead,
   ]);
 
   // Auto-evaluate whenever any counter that feeds the rules changes.

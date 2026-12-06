@@ -58,6 +58,7 @@ export type AchievementCondition =
   | { kind: 'planCount'; total: number }                // completedPlans.length >= N
   | { kind: 'planInWindow'; total: number; days: number } // N plans completed in last D days
   | { kind: 'planRepeated' }                            // hasRepeatedPlan
+  | { kind: 'storiesRead'; total: number }              // Bible Stories Season 1 episodes completed >= N
   | { kind: 'shareCount'; total: number }
   | { kind: 'tripleToday' }                             // prayer + reading + (note OR highlight) all same day
   | { kind: 'earlyBirdStreak'; days: number }           // prayer completed before 21:00 local, N days in a row
@@ -559,6 +560,18 @@ export const ACHIEVEMENTS: Achievement[] = [
     name: N('Crown of Grace', '至高荣耀', '至高榮耀', 'Corona de Gracia', 'Coroa de Graça', 'Krone der Gnade', 'Couronne de Grâce'),
     rule: R('Hold The Whole Word + A Year of Devotion + Plan Master simultaneously', '同时持有「全书见证」「整年敬虔」「计划大师」', '同時持有「全書見證」「整年敬虔」「計劃大師」', 'Posee las tres leyendas simultáneamente', 'Tenha as três legendárias simultaneamente', 'Die drei Legendären gleichzeitig', 'Détenir les trois légendaires'),
     condition: { kind: 'holdsAll', ids: ['scripture.read100', 'prayer.streak365', 'plan.count30'] },
+  },
+  {
+    id: 'story.first', category: 'scripture', rarity: 'common', iconKey: 'book-open',
+    name: N('Seen by the Spring', '泉水旁的微光', '泉水旁的微光', 'Vista junto a la fuente', 'Vista junto à fonte', 'An der Quelle gesehen', 'Vue près de la source'),
+    rule: R('Finish your first Bible Story', '读完第一篇圣经故事', '讀完第一篇聖經故事', 'Termina tu primera historia bíblica', 'Conclua sua primeira história bíblica', 'Erste Bibelgeschichte abschließen', 'Terminer ta première histoire biblique'),
+    condition: { kind: 'storiesRead', total: 1 },
+  },
+  {
+    id: 'story.season1', category: 'scripture', rarity: 'epic', iconKey: 'sun',
+    name: N('Keeper of Stories', '故事典藏者', '故事典藏者', 'Guardiana de Historias', 'Guardiã das Histórias', 'Hüterin der Geschichten', 'Gardienne des Histoires'),
+    rule: R('Finish all 12 stories in Season 1', '读完第一季全部 12 篇圣经故事', '讀完第一季全部 12 篇聖經故事', 'Completa las 12 historias de la temporada 1', 'Conclua as 12 histórias da temporada 1', 'Alle 12 Geschichten aus Staffel 1 abschließen', 'Terminer les 12 histoires de la saison 1'),
+    condition: { kind: 'storiesRead', total: 12 },
   },
 ];
 

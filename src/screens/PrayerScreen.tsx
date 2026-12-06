@@ -34,6 +34,8 @@ import { dayNumber } from '../state/backgroundPick';
 import SharePromoCard from '../components/home/SharePromoCard';
 import TouchPointsCard from '../components/home/TouchPointsCard';
 import GospelPsalmCards from '../components/GospelPsalmCards';
+import ChristmasPlansBanner from '../components/home/ChristmasPlansBanner';
+import BibleStoriesHomeCard from '../components/home/BibleStoriesHomeCard';
 import StoryCard from '../components/home/StoryCard';
 import TodayMoodCard from '../components/home/TodayMoodCard';
 import DayDetailSheet from '../components/mood/DayDetailSheet';
@@ -1378,6 +1380,31 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
       </TabSection>
       ))}
 
+      {/* Seasonal Christmas & Advent Plans banner — ~353×156 full-bleed
+          editorial photo card right after the daily reading cards so the 20
+          Christmas & Advent plans are discoverable on the very first scroll. */}
+      <TabSection delay={64}>
+        <View style={[styles.section, { paddingTop: 24 }]}>
+          <ChristmasPlansBanner
+            onOpen={() => navTap('xmas_plans', () => navigation.navigate('PlanCategory', {
+              primary: 'christmas',
+              title: t('plansMeta.section.christmas'),
+            }))}
+          />
+        </View>
+      </TabSection>
+
+      {/* Bible Stories Season 1 weaving card (Touchpoint #1) — opens next unread
+          2-minute 3-act micro-episode or the 12-episode hub. */}
+      <TabSection delay={65}>
+        <View style={[styles.section, { paddingTop: 18 }]}>
+          <BibleStoriesHomeCard
+            onOpenEpisode={(id) => navTap('bible_story', () => navigation.navigate('BibleStory', { id, from: 'home' }))}
+            onOpenHub={() => navTap('bible_stories_hub', () => navigation.navigate('BibleStoriesHub'))}
+          />
+        </View>
+      </TabSection>
+
       {/* TouchPoints — "I'm wondering about…" topic chips on a silk gradient
           (owner 2026-09-05). Moved below My Reading Plans on 2026-09-06 (owner):
           the two structured reading entries first, then the one that starts
@@ -1709,7 +1736,7 @@ const styles = StyleSheet.create({
   },
   greetText: {
     fontSize: 25.34,                                                            // 23.04 → 25.34 (+10 % per user)
-    fontWeight: '500',
+    fontWeight: '600',
     color: TXT,
     fontFamily: FONTS.loraBold,
     marginLeft: -3,                                                              // -3 px on this line only — parent wrapper marginLeft 8 stays for the date above

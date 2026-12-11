@@ -58,19 +58,42 @@ private func effectiveYmd(_ date: Date) -> String {
   return String(format: "%04d-%02d-%02d", comps.year ?? 2026, comps.month ?? 1, comps.day ?? 1)
 }
 
+private func resolveSegment(
+  evening: Bool,
+  daySegs: DaySegmentsPayload?,
+  payload: WidgetVersePayload?
+) -> VerseSegmentPayload? {
+  if evening {
+    if let s = daySegs?.evening { return s }
+    if let s = daySegs?.morning { return s }
+    if let s = payload?.evening { return s }
+    return payload?.morning
+  } else {
+    if let s = daySegs?.morning { return s }
+    if let s = daySegs?.evening { return s }
+    if let s = payload?.morning { return s }
+    return payload?.evening
+  }
+}
+
 private func makeEntry(for date: Date) -> VerseEntry {
   let evening = isEveningHour(date)
   let payload = loadPayload()
-  let daySegs = payload?.byYmd?[effectiveYmd(date)]
-  let seg = evening
-    ? (daySegs?.evening ?? daySegs?.morning ?? payload?.evening ?? payload?.morning)
-    : (daySegs?.morning ?? daySegs?.evening ?? payload?.morning ?? payload?.evening)
+  let daySegs: DaySegmentsPayload? = payload?.byYmd?[effectiveYmd(date)]
+  let seg: VerseSegmentPayload? = resolveSegment(
+    evening: evening,
+    daySegs: daySegs,
+    payload: payload
+  )
+  let verseText: String = seg?.verse ?? "Be still, and know that I am God."
+  let refText: String = seg?.reference ?? "Psalm 46:10"
+  let amenText: String = payload?.amenLabel ?? "Amen"
   return VerseEntry(
     date: date,
-    verse: seg?.verse ?? "Be still, and know that I am God.",
-    reference: seg?.reference ?? "Psalm 46:10",
+    verse: verseText,
+    reference: refText,
     isEvening: evening,
-    amenLabel: payload?.amenLabel ?? "Amen"
+    amenLabel: amenText
   )
 }
 
@@ -108,7 +131,8 @@ struct HerBibleVerseProvider: TimelineProvider {
       entries.append(makeEntry(for: next))
     }
 
-    let refreshAfter = nextDate ?? cal.date(byAdding: .hour, value: 6, to: now) ?? now.addingTimeInterval(21600)
+    let fallbackRefresh: Date = cal.date(byAdding: .hour, value: 6, to: now) ?? now.addingTimeInterval(21600)
+    let refreshAfter: Date = nextDate ?? fallbackRefresh
     completion(Timeline(entries: entries, policy: .after(refreshAfter)))
   }
 }

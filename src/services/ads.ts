@@ -31,8 +31,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, setUserProps } from './firebase';
 import { ensureAttRequested } from './att';
 import { startUsController, stopUsController, usOnShowOpportunity, isUsControllerActive, usCancelPendingShow, usOnForeground } from './usInterstitial';
-import { startAdEngine, stopAdEngine, isAdEngineActive, engineOnShowOpportunity, engineOnForeground, engineCancelPendingShow } from './adEngine';
+import { startAdEngine, stopAdEngine, isAdEngineActive, engineOnShowOpportunity, engineOnForeground, engineCancelPendingShow, consumeFirstOpenAdFlag } from './adEngine';
 import { startAppOpenAd, stopAppOpenAd, appOpenOnForeground, maybeShowAppOpenAd } from './appOpenAd';
+import {
+  startAdPreloaders,
+  stopAllAdPreloaders,
+  refreshPreloaderAvailability,
+  notifyPreloadersFirstAmenUnlocked,
+  tryShowPreloadedAppOpen,
+  tryShowPreloadedInterstitial,
+  tryShowPreloadedIosOnboarding,
+} from './adPreloader';
 import { hydrateAdValueStore } from './adValueStore';
 import { setInterstitialVisible, noteInterstitialShown, revertInterstitialShown, isInterstitialVisible } from './interstitialVisibility';
 import { firstOpenGateActive, gateSignalFill, gateSignalError } from './firstOpenAdGate';
@@ -44,6 +53,9 @@ import { installAdWatchdog, checkAdDeathOnLaunch } from './adWatchdog';
 
 let mobileAdsFn: any = null;
 let getAdCapabilitiesFn: any = null;
+let AdPoolsObj: any = null;
+let AdPoolPresetsObj: any = null;
+let AdFormatEnum: any = null;
 let InterstitialAdCls: any = null;
 let AppOpenAdCls: any = null;
 let AdEventTypeEnum: any = null;
@@ -54,6 +66,9 @@ try {
   const ads = require('react-native-google-mobile-ads');
   mobileAdsFn = ads.default;
   getAdCapabilitiesFn = typeof ads.getAdCapabilities === 'function' ? ads.getAdCapabilities : null;
+  AdPoolsObj = ads.AdPools ?? null;
+  AdPoolPresetsObj = ads.AdPoolPresets ?? null;
+  AdFormatEnum = ads.AdFormat ?? null;
   InterstitialAdCls = ads.InterstitialAd;
   AppOpenAdCls = ads.AppOpenAd;
   AdEventTypeEnum = ads.AdEventType;
@@ -541,6 +556,7 @@ export function markFirstAmenCompleted(): boolean {
   // (avoids burning 0%-show-rate App Open requests prior to first Amen).
   if (!wasUnlocked && initialized) {
     try { appOpenOnForeground(); } catch {}
+    try { notifyPreloadersFirstAmenUnlocked(); } catch {}
   }
   return !wasUnlocked;
 }
@@ -700,6 +716,7 @@ export async function setAdsRemoved(value: boolean): Promise<void> {
     try { stopUsController(); } catch {}
     try { stopAdEngine(); } catch {}
     try { stopAppOpenAd(); } catch {}
+    try { stopAllAdPreloaders(); } catch {}
   }
   try { await AsyncStorage.setItem(REMOVE_ADS_KEY, value ? '1' : '0'); } catch {}
 }
@@ -868,6 +885,19 @@ async function startAdStack(): Promise<void> {
           isUnlocked: () => firstAmenUnlocked,
         });
       }
+      if (AdPoolsObj && AdPoolPresetsObj && AdFormatEnum && getAdCapabilitiesFn) {
+        startAdPreloaders({
+          AdPools: AdPoolsObj,
+          AdPoolPresets: AdPoolPresetsObj,
+          AdFormat: AdFormatEnum,
+          AdEventType: AdEventTypeEnum,
+          getAdCapabilities: getAdCapabilitiesFn,
+          TestIds: TestIdsObj,
+          isAdsRemoved: () => isAdFreeNow(),
+          isFirstAmenUnlocked: () => firstAmenUnlocked,
+          consumeAndroidFirstOpenAdFlag: consumeFirstOpenAdFlag,
+        });
+      }
       initialized = true;
       return;
     }
@@ -875,6 +905,8 @@ async function startAdStack(): Promise<void> {
     // ── iOS (untouched until its own unit set arrives): US → the 26-unit
     // waterfall controller (LIVE units, hence !__DEV__ — verify via TestFlight
     // or an AdMob test device); everyone else → the single-unit preload.
+    // Official Google Mobile Ads Preloading API (`GADInterstitialAdPreloader`
+    // via `AdPools`) runs alongside to keep a warm safety-net buffer ready.
     // Only preload the dedicated first-open unit (`7247618944`) while the user
     // has NOT yet completed her first Amen — returning iOS users never show it,
     // so preloading on every cold start wasted requests and hurt Show Rate (R1).
@@ -886,6 +918,25 @@ async function startAdStack(): Promise<void> {
       void startUsController({ Interstitial: InterstitialAdCls, AdEventType: AdEventTypeEnum, isAdsRemoved: () => isAdFreeNow() });
     } else {
       preload();
+    }
+    if (AdPoolsObj && AdPoolPresetsObj && AdFormatEnum && getAdCapabilitiesFn) {
+      startAdPreloaders({
+        AdPools: AdPoolsObj,
+        AdPoolPresets: AdPoolPresetsObj,
+        AdFormat: AdFormatEnum,
+        AdEventType: AdEventTypeEnum,
+        getAdCapabilities: getAdCapabilitiesFn,
+        TestIds: TestIdsObj,
+        isAdsRemoved: () => isAdFreeNow(),
+        isFirstAmenUnlocked: () => firstAmenUnlocked,
+        onFillAvailable: () => {
+          if (pendingSimple) {
+            const p = pendingSimple;
+            pendingSimple = null;
+            if (Date.now() <= p.until) maybeShowInterstitial(p.placement);
+          }
+        },
+      });
     }
     initialized = true;
   } catch { /* never crash on ads init */ }
@@ -1074,7 +1125,19 @@ export function maybeShowOnboardingInterstitial(): boolean {
     noteInterstitialShown();
     return true;
   }
-  if (!onboardingInterstitial || !onboardingLoaded) return false;
+  if (!onboardingInterstitial || !onboardingLoaded) {
+    if (Platform.OS === 'ios' && tryShowPreloadedIosOnboarding({
+      onShown: () => {
+        onboardingShown = true;
+        lastShownAt = Date.now();
+      },
+    })) {
+      onboardingShown = true;
+      lastShownAt = Date.now();
+      return true;
+    }
+    return false;
+  }
   if (onboardingShowing || isInterstitialVisible()) return false;
   if (AppState.currentState !== 'active') return false;
   const prevLastShown = lastShownAt;
@@ -1191,10 +1254,15 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
   if (isAdFreeNow() || !initialized || !firstAmenUnlocked) return;
   if (presenterBlockedBySheet(Platform.OS, sheetOpen())) { parkBehindSheet(placement, opts); return; }
   const waitMs = opts?.waitForFillMs ?? 0;
-  // ANDROID launch / hot-start: prefer native App Open Ad (HB_appopen_001..004)
-  // when cached & fresh; falls through seamlessly to the interstitial engine
-  // if no App Open fill is ready so fill rate never regresses.
+  // ANDROID launch / hot-start: prefer Google's official AppOpenAdPreloader
+  // (`HB_appopen_001` -> `004`), then single-shot App Open fallback, then the
+  // interstitial engine so fill rate never regresses.
   if (Platform.OS === 'android' && (placement === 'cold_start' || placement === 'app_open')) {
+    if (tryShowPreloadedAppOpen(placement, () => {
+      if (!maybeShowAppOpenAd(placement) && isAdEngineActive()) {
+        engineOnShowOpportunity(placement, false, waitMs);
+      }
+    })) return;
     if (maybeShowAppOpenAd(placement)) return;
   }
   // ANDROID: the spec engine (own cache, shared interval floor, paid-side impression
@@ -1202,17 +1270,29 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
   // for the next fill (hot start).
   if (isAdEngineActive()) { engineOnShowOpportunity(placement, false, waitMs); return; }
   // iOS US: the waterfall controller (own cache, frequency cap,
-  // impression-level logging). Returns silently if nothing is cached yet —
-  // unless asked to wait for the next fill (the cold start's cache is empty
-  // by definition; an overnight return's was evicted — review 2026-09-24).
-  if (isUsControllerActive()) { usOnShowOpportunity(placement, waitMs); return; }
-  // Non-US simple path: show the single preloaded interstitial.
+  // impression-level logging). If the ladder cache is empty, try Google's
+  // official `GADInterstitialAdPreloader` safety-net pool immediately.
+  if (isUsControllerActive()) {
+    if (!usOnShowOpportunity(placement, waitMs)) {
+      if (tryShowPreloadedInterstitial(placement, { onShown: () => { lastShownAt = Date.now(); } })) {
+        usCancelPendingShow();
+      }
+    }
+    return;
+  }
+  // Non-US simple path: show the single preloaded interstitial, or fall back
+  // immediately to Google's official `GADInterstitialAdPreloader` buffer.
   if (loaded && Date.now() - loadedAt >= SIMPLE_EXPIRY_MS) {
     // Too old for AdMob to show — replace it instead of failing the show.
     loaded = false;
     preload();
   }
   if (!interstitial || !loaded) {
+    if (tryShowPreloadedInterstitial(placement, { onShown: () => { lastShownAt = Date.now(); } })) {
+      pendingSimple = null;
+      if (!interstitial || !simpleLoading) preload();
+      return;
+    }
     // Set pendingSimple BEFORE preload() so non-US iOS cold/hot-start fill waits
     // jump straight to the ww_00 safety net inside preload().
     pendingSimple = waitMs > 0 ? { placement, until: Date.now() + waitMs } : null;
@@ -1273,6 +1353,7 @@ export function adsOnForeground(): void {
   retryUmpConsentIfNeeded();
   if (!initialized) return;
   appOpenOnForeground();
+  refreshPreloaderAvailability();
   if (isAdEngineActive()) { engineOnForeground(); return; }
   if (isUsControllerActive()) { usOnForeground(); return; }
   if (simpleShowing) return;
@@ -1297,6 +1378,7 @@ export function __configureAdsForTest(overrides?: {
   try { stopUsController(); } catch {}
   try { stopAdEngine(); } catch {}
   try { stopAppOpenAd(); } catch {}
+  try { stopAllAdPreloaders(); } catch {}
   umpGathered = null;
   consentInfo = null;
   umpInfoFailed = false;

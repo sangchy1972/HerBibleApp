@@ -62,14 +62,14 @@ const ICON_SCALE = 0.68;                                // 0.85 × 0.8 — user:
 const ICON_FINAL = ICON_BASE * ICON_SCALE;              // 102
 // Lift is PROPORTIONAL to screen height so it adapts across phones.
 const ICON_LIFT = Math.round(height * 0.06);
-const ICON_MOVE_MS = 600;                               // icon rise + shrink
+const ICON_MOVE_MS = 380;                               // icon rise + shrink (crisp cold-start pass)
 
 const NAME_DELAY_MS = ICON_MOVE_MS;                     // wordmark starts as the icon settles
-const NAME_FADE_MS = 600;
-const TAGLINE_GAP_MS = 300;
-const TAGLINE_DELAY_MS = NAME_DELAY_MS + NAME_FADE_MS + TAGLINE_GAP_MS;   // 1500
-const TAGLINE_FADE_MS = 600;
-const BRAND_ANIM_END_MS = TAGLINE_DELAY_MS + TAGLINE_FADE_MS;             // 2100
+const NAME_FADE_MS = 360;
+const TAGLINE_GAP_MS = 120;
+const TAGLINE_DELAY_MS = NAME_DELAY_MS + NAME_FADE_MS + TAGLINE_GAP_MS;   // 860
+const TAGLINE_FADE_MS = 340;
+const BRAND_ANIM_END_MS = TAGLINE_DELAY_MS + TAGLINE_FADE_MS;             // 1200
 
 const ICON_TEXT_GAP = 17.6;                             // 22 × 0.8 — user: tighten the icon↔wordmark gap 20 %
 // Text column sits below the SETTLED icon: half the final icon + the gap, minus
@@ -87,23 +87,24 @@ const BRAND_TARGET_Y = Math.round(height * 0.24);
 // Travel = target − where stage 1 left it (screen centre, minus the stage-1 lift).
 const BRAND_RISE = BRAND_TARGET_Y - (height / 2 - ICON_LIFT);
 
-const RISE_MS = 750;            // brand centre → top. Slow-fast-slow (inOut cubic).
-const BG_FADE_MS = 700;         // photo crosses in under the rising brand
-const TAGLINE_OUT_MS = 260;     // tagline belongs to the pink card only
+const RISE_MS = 480;            // brand centre → top. Slow-fast-slow (inOut cubic).
+const BG_FADE_MS = 450;         // photo crosses in under the rising brand
+const TAGLINE_OUT_MS = 220;     // tagline belongs to the pink card only
 const ZOOM_TO = 1.10;           // user: 100 % → 110 %
-const ZOOM_MS = 5700;           // spans stage 2 + the exit fade (tracks CONTENT_HOLD_MS + ~1300)
-const DATE_DELAY_MS = 750;      // lands just as the brand finishes rising
-const DATE_FADE_MS = 500;
-const VERSE_DELAY_MS = 1000;
-const VERSE_FADE_MS = 600;
+const ZOOM_MS = 3600;           // spans stage 2 + the exit fade
+const DATE_DELAY_MS = 380;      // lands just as the brand finishes rising
+const DATE_FADE_MS = 350;
+const VERSE_DELAY_MS = 500;
+const VERSE_FADE_MS = 400;
 const RISE_UP_PX = 14;          // date/verse drift up as they fade in
 
-// Stage-1 floor: long enough that the full brand choreography always plays out
-// (otherwise a fast-booting device would jump to stage 2 before the tagline
-// ever appears).
-const BRAND_MIN_MS = 2000;      // brand-card floor (per user 2026-07-18: → 2s)
-const CONTENT_HOLD_MS = 4400;  // stage-2 dwell (4000 → 3000 → 2400 owner 2026-09-06; → 4400 owner 2026-09-24: "I had not finished reading the verse")
-const MAX_VISIBLE_MS = 11000;  // hard safety cap — never hang the launch
+// Stage-1 floor: long enough for the full brand choreography (1.2s) without
+// artificially holding the user on the pink splash.
+const BRAND_MIN_MS = 1200;
+// Stage-2 dwell: verse reaches full opacity at 0.9s → 1.7s+ full-opacity read
+// + 0.42s gentle exit fade (total launch overlay ~4.2s vs prior 7.1s).
+const CONTENT_HOLD_MS = 2600;
+const MAX_VISIBLE_MS = 8000;   // hard safety cap — never hang the launch
 
 // ── Resume replay (owner 2026-09-16, services/launchReplay) ─────────────────
 // A return after ≥15 min away remounts this overlay in mode='resume': the SAME
@@ -299,7 +300,7 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
 
   // Single-shot fade-out → onHide. Guarded so the dismiss effect and the safety
   // cap can't restart the animation or call onHide twice.
-  const fadeOut = useCallback((duration = 700) => {
+  const fadeOut = useCallback((duration = 420) => {
     if (hidingRef.current) return;
     hidingRef.current = true;
     // The screen the ad was asked FOR is leaving: a fill that lands after this

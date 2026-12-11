@@ -1,59 +1,62 @@
 import React, { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import TabNavigator from './TabNavigator';
-import StreakScreen from '../screens/StreakScreen';
-import TopicsScreen from '../screens/TopicsScreen';
-import TopicGuideScreen from '../screens/TopicGuideScreen';
-import LexiconEntryScreen from '../screens/LexiconEntryScreen';
-import LexiconSearchScreen from '../screens/LexiconSearchScreen';
-import TopicQuestionScreen from '../screens/TopicQuestionScreen';
-import PrayerFlow from '../screens/PrayerFlow';
-import GospelPsalmReader from '../screens/GospelPsalmReader';
-import QuizChallengeScreen from '../screens/QuizChallengeScreen';
-import PuzzleCollectionScreen from '../screens/PuzzleCollectionScreen';
-import CardCollectionScreen from '../screens/CardCollectionScreen';
-import QuizProgressScreen from '../screens/QuizProgressScreen';
-import MoodDashboardScreen from '../screens/MoodDashboardScreen';
-import RemoveAdsScreen from '../screens/RemoveAdsScreen';
-import HelpCenterScreen from '../screens/HelpCenterScreen';
-import HelpAnswerScreen from '../screens/HelpAnswerScreen';
-import AddWidgetScreen from '../screens/AddWidgetScreen';
-import AboutUsScreen from '../screens/AboutUsScreen';
-import PolicyScreen from '../screens/PolicyScreen';
-import NotificationsScreen from '../screens/NotificationsScreen';
-import SettingsScreen from '../screens/SettingsScreen';
-import OtherNotificationsScreen from '../screens/OtherNotificationsScreen';
-import AchievementScreen from '../screens/AchievementScreen';
-import ReflectionsScreen from '../screens/ReflectionsScreen';
-import PrayerJournalScreen from '../screens/PrayerJournalScreen';
-import PastVersesScreen from '../screens/PastVersesScreen';
-import ActivityLogScreen from '../screens/ActivityLogScreen';
-import StoryScreen from '../screens/StoryScreen';
-import StoryArchiveScreen from '../screens/StoryArchiveScreen';
-import BibleStoryScreen from '../screens/BibleStoryScreen';
-import BibleStoriesHubScreen from '../screens/BibleStoriesHubScreen';
-import FalseFriendsIndexScreen from '../screens/FalseFriendsIndexScreen';
-import FalseFriendsCardScreen from '../screens/FalseFriendsCardScreen';
-import FalseFriendsDoneScreen from '../screens/FalseFriendsDoneScreen';
-import BibleReadingMapScreen from '../screens/BibleReadingMapScreen';
-import ScriptureMemoryScreen from '../screens/ScriptureMemoryScreen';
-import GraceWalkScreen from '../screens/GraceWalkScreen';
-import AffirmationsScreen from '../screens/AffirmationsScreen';
-import NightSanctuaryScreen from '../screens/NightSanctuaryScreen';
-import FeaturedPlanDetail from '../screens/FeaturedPlanDetail';
-import PlanCategoryScreen from '../screens/PlanCategoryScreen';
-import PlanDayWalk from '../screens/PlanDayWalk';
-// PlanDayVerses removed — verse_wall pages now live inline inside PlanDayWalk.
-import PlanVerseRead from '../screens/PlanVerseRead';
-import PlanDayDone from '../screens/PlanDayDone';
-import FollowHimScreen from '../screens/FollowHimScreen';
-import OnboardingFlow from '../screens/OnboardingFlow';
 import { useOnboarding } from '../state/OnboardingContext';
 import { useReminderInterstitial } from '../state/ReminderInterstitialContext';
 import { setOnboardingVisible } from '../services/adFrequency';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+// Lazy screen factories (paired with `inlineRequires: true` in metro.config.js):
+// deferring evaluation of all 44 pushed/modal screens (ScriptureMemoryScreen,
+// GraceWalkScreen, PrayerFlow, FeaturedPlanDetail, BibleStoryScreen, etc.)
+// until first navigation removes megabytes of JS evaluation & StyleSheet work
+// from the cold-start critical path while keeping native transitions instant.
+const getStreakScreen = () => require('../screens/StreakScreen').default;
+const getTopicsScreen = () => require('../screens/TopicsScreen').default;
+const getTopicGuideScreen = () => require('../screens/TopicGuideScreen').default;
+const getLexiconEntryScreen = () => require('../screens/LexiconEntryScreen').default;
+const getLexiconSearchScreen = () => require('../screens/LexiconSearchScreen').default;
+const getTopicQuestionScreen = () => require('../screens/TopicQuestionScreen').default;
+const getPrayerFlow = () => require('../screens/PrayerFlow').default;
+const getGospelPsalmReader = () => require('../screens/GospelPsalmReader').default;
+const getQuizChallengeScreen = () => require('../screens/QuizChallengeScreen').default;
+const getPuzzleCollectionScreen = () => require('../screens/PuzzleCollectionScreen').default;
+const getCardCollectionScreen = () => require('../screens/CardCollectionScreen').default;
+const getQuizProgressScreen = () => require('../screens/QuizProgressScreen').default;
+const getMoodDashboardScreen = () => require('../screens/MoodDashboardScreen').default;
+const getRemoveAdsScreen = () => require('../screens/RemoveAdsScreen').default;
+const getHelpCenterScreen = () => require('../screens/HelpCenterScreen').default;
+const getHelpAnswerScreen = () => require('../screens/HelpAnswerScreen').default;
+const getAddWidgetScreen = () => require('../screens/AddWidgetScreen').default;
+const getAboutUsScreen = () => require('../screens/AboutUsScreen').default;
+const getPolicyScreen = () => require('../screens/PolicyScreen').default;
+const getNotificationsScreen = () => require('../screens/NotificationsScreen').default;
+const getSettingsScreen = () => require('../screens/SettingsScreen').default;
+const getOtherNotificationsScreen = () => require('../screens/OtherNotificationsScreen').default;
+const getAchievementScreen = () => require('../screens/AchievementScreen').default;
+const getReflectionsScreen = () => require('../screens/ReflectionsScreen').default;
+const getPrayerJournalScreen = () => require('../screens/PrayerJournalScreen').default;
+const getPastVersesScreen = () => require('../screens/PastVersesScreen').default;
+const getActivityLogScreen = () => require('../screens/ActivityLogScreen').default;
+const getStoryScreen = () => require('../screens/StoryScreen').default;
+const getStoryArchiveScreen = () => require('../screens/StoryArchiveScreen').default;
+const getBibleStoryScreen = () => require('../screens/BibleStoryScreen').default;
+const getBibleStoriesHubScreen = () => require('../screens/BibleStoriesHubScreen').default;
+const getFalseFriendsIndexScreen = () => require('../screens/FalseFriendsIndexScreen').default;
+const getFalseFriendsCardScreen = () => require('../screens/FalseFriendsCardScreen').default;
+const getFalseFriendsDoneScreen = () => require('../screens/FalseFriendsDoneScreen').default;
+const getBibleReadingMapScreen = () => require('../screens/BibleReadingMapScreen').default;
+const getScriptureMemoryScreen = () => require('../screens/ScriptureMemoryScreen').default;
+const getGraceWalkScreen = () => require('../screens/GraceWalkScreen').default;
+const getAffirmationsScreen = () => require('../screens/AffirmationsScreen').default;
+const getNightSanctuaryScreen = () => require('../screens/NightSanctuaryScreen').default;
+const getFeaturedPlanDetail = () => require('../screens/FeaturedPlanDetail').default;
+const getPlanCategoryScreen = () => require('../screens/PlanCategoryScreen').default;
+const getPlanDayWalk = () => require('../screens/PlanDayWalk').default;
+const getPlanVerseRead = () => require('../screens/PlanVerseRead').default;
+const getPlanDayDone = () => require('../screens/PlanDayDone').default;
 
 export default function RootNavigator() {
   const { ready, done, finish } = useOnboarding();
@@ -68,136 +71,137 @@ export default function RootNavigator() {
   if (!ready || !reminder.ready) return null;
 
   // First launch → the new-user questionnaire (goal, age, Bible familiarity,
-  // topics, daily time, reminder times, notification opt-in). Shown once;
-  // `finish` flips `done` true so we never show it again. It collects the
-  // notification permission itself, so it takes priority over the returning-
-  // user "Follow Him" reminder interstitial below.
-  if (!done) return <OnboardingFlow onDone={finish} />;
+  // topics, daily time, reminder times, notification opt-in). Loaded lazily so
+  // returning users never evaluate OnboardingFlow on cold start.
+  if (!done) {
+    const OnboardingFlow = require('../screens/OnboardingFlow').default;
+    return <OnboardingFlow onDone={finish} />;
+  }
 
   // Returning user (day 2+), notifications still off, not yet shown today →
-  // the full-screen "Follow Him" opt-in. Only Skip/Continue dismiss it
-  // (markShownToday flips shouldShow false → re-render into the tabs).
+  // the full-screen "Follow Him" opt-in. Loaded lazily only when triggered.
   if (reminder.shouldShow) {
+    const FollowHimScreen = require('../screens/FollowHimScreen').default;
     return <FollowHimScreen onDone={reminder.markShownToday} />;
   }
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs" component={TabNavigator} />
-      <Stack.Screen name="Streak" component={StreakScreen} />
+      <Stack.Screen name="Streak" getComponent={getStreakScreen} />
       <Stack.Screen
         name="PrayerFlow"
-        component={PrayerFlow}
+        getComponent={getPrayerFlow}
         // 700 → 320 — modal slide was the slowest nav action; PrayerFlow now lifts in feels-instant.
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 320 }}
       />
       <Stack.Screen
         name="GospelPsalm"
-        component={GospelPsalmReader}
+        getComponent={getGospelPsalmReader}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 320 }}
       />
       <Stack.Screen
         name="Quiz"
-        component={QuizChallengeScreen}
+        getComponent={getQuizChallengeScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 320 }}
       />
       <Stack.Screen
         name="PuzzleCollection"
-        component={PuzzleCollectionScreen}
+        getComponent={getPuzzleCollectionScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 280 }}
       />
       <Stack.Screen
         name="CardCollection"
-        component={CardCollectionScreen}
+        getComponent={getCardCollectionScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 280 }}
       />
       <Stack.Screen
         name="QuizProgress"
-        component={QuizProgressScreen}
+        getComponent={getQuizProgressScreen}
       />
       <Stack.Screen
         name="MoodDashboard"
-        component={MoodDashboardScreen}
+        getComponent={getMoodDashboardScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="RemoveAds"
-        component={RemoveAdsScreen}
+        getComponent={getRemoveAdsScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 280 }}
       />
       <Stack.Screen
         name="HelpCenter"
-        component={HelpCenterScreen}
+        getComponent={getHelpCenterScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="HelpAnswer"
-        component={HelpAnswerScreen}
+        getComponent={getHelpAnswerScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="AddWidget"
-        component={AddWidgetScreen}
+        getComponent={getAddWidgetScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 280 }}
       />
       <Stack.Screen
         name="AboutUs"
-        component={AboutUsScreen}
+        getComponent={getAboutUsScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="Policy"
-        component={PolicyScreen}
+        getComponent={getPolicyScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 240 }}
       />
       <Stack.Screen
         name="Settings"
-        component={SettingsScreen}
+        getComponent={getSettingsScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="Topics"
-        component={TopicsScreen}
+        getComponent={getTopicsScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="TopicGuide"
-        component={TopicGuideScreen}
+        getComponent={getTopicGuideScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="TopicQuestion"
-        component={TopicQuestionScreen}
+        getComponent={getTopicQuestionScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="LexiconEntry"
-        component={LexiconEntryScreen}
+        getComponent={getLexiconEntryScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="LexiconSearch"
-        component={LexiconSearchScreen}
+        getComponent={getLexiconSearchScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="Story"
-        component={StoryScreen}
+        getComponent={getStoryScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="StoryArchive"
-        component={StoryArchiveScreen}
+        getComponent={getStoryArchiveScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="BibleStoriesHub"
-        component={BibleStoriesHubScreen}
+        getComponent={getBibleStoriesHubScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="BibleStory"
-        component={BibleStoryScreen}
+        getComponent={getBibleStoryScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 300 }}
       />
       {/* False Friends reads as a deck (owner 2026-09-24, "some motion when
@@ -207,102 +211,102 @@ export default function RootNavigator() {
           back lays it down again; the completion screen fades up. */}
       <Stack.Screen
         name="FalseFriends"
-        component={FalseFriendsIndexScreen}
+        getComponent={getFalseFriendsIndexScreen}
         options={{ animation: 'slide_from_right', animationDuration: 280 }}
       />
       <Stack.Screen
         name="FalseFriendsCard"
-        component={FalseFriendsCardScreen}
+        getComponent={getFalseFriendsCardScreen}
         options={{ animation: 'slide_from_bottom', animationDuration: 380, animationTypeForReplace: 'push' }}
       />
       <Stack.Screen
         name="FalseFriendsDone"
-        component={FalseFriendsDoneScreen}
+        getComponent={getFalseFriendsDoneScreen}
         options={{ animation: 'fade_from_bottom', animationDuration: 360 }}
       />
       <Stack.Screen
         name="Notifications"
-        component={NotificationsScreen}
+        getComponent={getNotificationsScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="OtherNotifications"
-        component={OtherNotificationsScreen}
+        getComponent={getOtherNotificationsScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="Achievement"
-        component={AchievementScreen}
+        getComponent={getAchievementScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="Reflections"
-        component={ReflectionsScreen}
+        getComponent={getReflectionsScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="PrayerJournal"
-        component={PrayerJournalScreen}
+        getComponent={getPrayerJournalScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="PastVerses"
-        component={PastVersesScreen}
+        getComponent={getPastVersesScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="ActivityLog"
-        component={ActivityLogScreen}
+        getComponent={getActivityLogScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="FeaturedPlanDetail"
-        component={FeaturedPlanDetail}
+        getComponent={getFeaturedPlanDetail}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="PlanCategory"
-        component={PlanCategoryScreen}
+        getComponent={getPlanCategoryScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="PlanDayWalk"
-        component={PlanDayWalk}
+        getComponent={getPlanDayWalk}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="PlanVerseRead"
-        component={PlanVerseRead}
+        getComponent={getPlanVerseRead}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="PlanDayDone"
-        component={PlanDayDone}
+        getComponent={getPlanDayDone}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 280 }}
       />
       <Stack.Screen
         name="BibleReadingMap"
-        component={BibleReadingMapScreen}
+        getComponent={getBibleReadingMapScreen}
         options={{ animation: 'slide_from_right', animationDuration: 240 }}
       />
       <Stack.Screen
         name="ScriptureMemory"
-        component={ScriptureMemoryScreen}
+        getComponent={getScriptureMemoryScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 300 }}
       />
       <Stack.Screen
         name="GraceWalk"
-        component={GraceWalkScreen}
+        getComponent={getGraceWalkScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 300 }}
       />
       <Stack.Screen
         name="Affirmations"
-        component={AffirmationsScreen}
+        getComponent={getAffirmationsScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 280 }}
       />
       <Stack.Screen
         name="NightSanctuary"
-        component={NightSanctuaryScreen}
+        getComponent={getNightSanctuaryScreen}
         options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', animationDuration: 280 }}
       />
     </Stack.Navigator>

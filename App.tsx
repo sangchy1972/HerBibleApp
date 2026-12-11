@@ -72,40 +72,19 @@ import { GospelsPsalmsProvider } from './src/state/GospelsPsalmsContext';
 import { StoriesProvider } from './src/state/StoriesContext';
 import { BibleStoriesProvider } from './src/state/BibleStoriesContext';
 import { FalseFriendsProvider } from './src/state/FalseFriendsContext';
-import AchievementUnlockSheet from './src/components/AchievementUnlockSheet';
-import WeeklyRecapHost from './src/components/recap/WeeklyRecapHost';
-import EmailSoftAskHost from './src/components/EmailSoftAskHost';
 import { LoginPromptProvider } from './src/state/LoginPromptContext';
 import { NudgeCoordinatorProvider } from './src/state/NudgeCoordinatorContext';
 import { FirstRunTourProvider } from './src/state/FirstRunTourContext';
 import { StreakGuideProvider } from './src/state/StreakGuideContext';
-import StreakGuideHost from './src/components/StreakGuideHost';
 import { PlanGuideProvider } from './src/state/PlanGuideContext';
-import PlanGuideHost from './src/components/PlanGuideHost';
 import { PrayerJournalGuideProvider } from './src/state/PrayerJournalGuideContext';
-import PrayerJournalGuideHost from './src/components/PrayerJournalGuideHost';
 import { BibleGuideProvider } from './src/state/BibleGuideContext';
-import BibleGuideHost from './src/components/BibleGuideHost';
 import { LexiconGuideProvider } from './src/state/LexiconGuideContext';
-import LexiconGuideHost from './src/components/LexiconGuideHost';
 import { AudioMiniProvider } from './src/state/AudioMiniContext';
 import { SetReminderTimeProvider } from './src/state/SetReminderTimeContext';
 import { QuizPromoProvider } from './src/state/QuizPromoContext';
-import LoginPromptHost from './src/components/LoginPromptHost';
-import MoodCheckInSheet from './src/components/MoodCheckInSheet';
-import SetReminderTimeHost from './src/components/SetReminderTimeHost';
-import WidgetInstallHost from './src/components/WidgetInstallHost';
-import OverlayCardsPromptHost from './src/components/OverlayCardsPromptHost';
-import OverlayCardsSync from './src/components/OverlayCardsSync';
-import StreakDailyHost from './src/components/StreakDailyHost';
-import ResumeRitualHost from './src/components/ResumeRitualHost';
-import RemoveAdsPromptHost from './src/components/RemoveAdsPromptHost';
-import AccountSwitchHost from './src/components/AccountSwitchHost';
-import FirstRunTourHost from './src/components/FirstRunTourHost';
-import AudioMiniHost from './src/components/AudioMiniHost';
 import DeepLinkHandler from './src/navigation/DeepLinkHandler';
 import PrefetchManager from './src/components/PrefetchManager';
-import WidgetSync from './src/components/WidgetSync';
 import LoadingOverlay from './src/components/LoadingOverlay';
 import { installLaunchReplay, setLaunchReplayHandler } from './src/services/launchReplay';
 import { applyMixAudioMode } from './src/services/audioSession';
@@ -117,6 +96,13 @@ import { initAdFrequency, isInstallDay, isFirstOpenUser, noteNavigation } from '
 import { setPromptRoute, setLaunchOverlayUp } from './src/state/promptSurface';
 import { initIap } from './src/services/iap';
 import { hydrateServerRegion } from './src/services/deviceRegion';
+
+// Lazily loaded post-launch modal/nudge/guide/sync hosts — never evaluated or
+// mounted until the cold-start LoadingOverlay finishes its first dismiss.
+function LazyPostLaunchHosts() {
+  const PostLaunchHosts = require('./src/components/PostLaunchHosts').default;
+  return <PostLaunchHosts />;
+}
 
 // Renders nothing; mounting inside the keyed tree is the proof the recovery
 // watchdog waits for (crashDiagnostics.ackRecovery). Harmless on every mount.
@@ -163,14 +149,13 @@ export default function App() {
     // which needs GMA up by ~3 s. 2.5 s is the stagger day-0 installs — the
     // heaviest launches — have run since 2026-09-05; the first-frame burst is
     // over by then, and the verse scene covers the init.
-    const ADS_INIT_COLD_START_DELAY_MS = 2500;
-    const DAY0_ADS_INIT_STAGGER_MS = 2500;
-    // Pre-warm UMP consent info 1.3s AHEAD of initAds on Android (still well past
-    // first-frame layout & DisplayManagerGlobal contention, aligned with CookieWarmup)
-    // so requestInfoUpdate() finishes before GMA/adEngine want to fire their first
-    // cold-start ad request — eliminating false "Personalization disabled" (NPA)
-    // downgrades on fresh installs and returning cold starts.
-    const ANDROID_UMP_PREWARM_DELAY_MS = 1200;
+    // 2500 → 1800 (2026-12-11 cold-start pass): with 44 secondary screens, 3 non-initial
+    // tabs, and 21 post-launch hosts deferred out of the frame-1 JS burst, Android's
+    // initial layout settles much sooner — 1.8s still clears DisplayManagerGlobal
+    // contention safely while giving official AdMob Preloading API a 700ms head start.
+    const ADS_INIT_COLD_START_DELAY_MS = 1800;
+    const DAY0_ADS_INIT_STAGGER_MS = 1800;
+    const ANDROID_UMP_PREWARM_DELAY_MS = 900;
     const ATT_CHAIN_TIMEOUT_MS = 30000;   // mirrors ads.ts ATT_TIMEOUT_MS
     let adsTimer: ReturnType<typeof setTimeout> | null = null;
     let umpTimer: ReturnType<typeof setTimeout> | null = null;
@@ -263,6 +248,13 @@ export default function App() {
   // with a rotating hymn/quote instead of a black screen or a bare logo.
   const [appReady, setAppReady] = React.useState(false);
   const [loadingDone, setLoadingDone] = React.useState(false);
+  // Latches true after the cold-start overlay hides once, so post-launch modal/
+  // nudge/sync hosts stay mounted across later resume replays (never interrupting
+  // AudioMiniHost etc.) without taxing cold-start frame 1.
+  const [postLaunchMounted, setPostLaunchMounted] = React.useState(false);
+  React.useEffect(() => {
+    if (loadingDone && !postLaunchMounted) setPostLaunchMounted(true);
+  }, [loadingDone, postLaunchMounted]);
   // Cloud-restore remount: after a sign-in pulls backed-up progress into
   // AsyncStorage, bumping this key remounts the whole provider tree so every
   // context re-hydrates the restored data (pure-JS "reload"; App itself — and
@@ -441,99 +433,18 @@ export default function App() {
                                         <NavigationContainer ref={navRef} theme={NAV_THEME} onStateChange={onNavStateChange} onReady={() => { setAppReady(true); onNavStateChange(); }}>
                                           <StatusBar style="dark" />
                                           <RootNavigator />
-                                          {/* Mounted inside NavigationContainer
-                                              so the View Details button can
-                                              navigate; reads its queue off
-                                              AchievementsContext, so it fires
-                                              from anywhere a counter changes. */}
-                                          <AchievementUnlockSheet />
-                                          {/* Weekly Recap — the highest-priority
-                                              nudge (see nudgePriority). Checks
-                                              eligibility 2.5s after interactions
-                                              settle; two AsyncStorage reads, no
-                                              other cold-start work. */}
-                                          <WeeklyRecapHost />
-                                          <EmailSoftAskHost />
                                           {/* Routes notification taps + widget
                                               deep-link URLs to the right
                                               destination screen. Must sit
                                               inside NavigationContainer so it
                                               can call navigate(). */}
                                           <DeepLinkHandler />
-                                          {/* Soft login nudges (first badge /
-                                              note / highlight / day-1 / periodic,
-                                              frequency-capped). Inside the nav so
-                                              SignInSheet's legal links work. */}
-                                          <LoginPromptHost />
-                                          {/* Sign-in as a different account than
-                                              the one last restored here: asks
-                                              whether this phone's progress joins
-                                              the new account (owner 2026-09-24). */}
-                                          <AccountSwitchHost />
-                                          {/* Daily mood check-in bottom sheet.
-                                              Self-triggers once/day off the
-                                              MoodCheckInProvider flag; renders
-                                              null until due. */}
-                                          <MoodCheckInSheet />
-                                          {/* Proactive "set your prayer reminders"
-                                              nudge for users who finished onboarding
-                                              without enabling reminders (coordinator-
-                                              managed, gated on notifications-off). */}
-                                          <SetReminderTimeHost />
-                                          {/* Once-a-day full-screen streak
-                                              ritual: first open of each local
-                                              day, streak ≥ 1. Priority 12,
-                                              daily-ritual class. */}
-                                          <StreakDailyHost />
-                                          <ResumeRitualHost />
-                                          {/* One-time widget-install nudge
-                                              (engaged users, day 3+). */}
-                                          <WidgetInstallHost />
-                                          {/* "Appear on top" ask for the daily
-                                              overlay cards (verse + quiz popups
-                                              over the launcher). Android only;
-                                              silent once granted. */}
-                                          <OverlayCardsPromptHost />
-                                          {/* Proactive remove-ads pitch: opens
-                                              the paywall after the first ad of
-                                              a qualifying day (2nd active day,
-                                              then every 7). Null render. */}
-                                          <RemoveAdsPromptHost />
-                                          {/* 3-step first-run spotlight. Mounted
-                                              at app root so it covers the tab bar
-                                              as well as the screen. */}
-                                          {/* Floating control for Bible narration
-                                              that's still playing after the user
-                                              left the Bible tab. Above the tabs,
-                                              below the tour + launch overlay. */}
-                                          <AudioMiniHost />
-                                          <FirstRunTourHost />
-                                          {/* Rookie streak guide overlay (2-step
-                                              spotlight). Root-mounted for the
-                                              same reason as the tour: it must
-                                              cover the tab bar. */}
-                                          <StreakGuideHost />
-                                          <PlanGuideHost />
-                                          {/* 5-step Bible-reader guide, on her
-                                              first ever visit to that tab.
-                                              Root-mounted for the same reason:
-                                              the scrim must cover the tab bar. */}
-                                          <BibleGuideHost />
-                                          <LexiconGuideHost />
-                                          {/* One-step spotlight over the home
-                                              "My Prayers" card, once ever. */}
-                                          <PrayerJournalGuideHost />
-                                          {/* Mirrors today's verse + the card's
-                                              background image to the home-screen
-                                              widget. Null render; needs DailyVerses
-                                              + PrayerBackgrounds (both above). */}
-                                          <WidgetSync />
-                                          {/* Mirrors today's verse + quiz teaser
-                                              into the native overlay-card store
-                                              (popups shown over the launcher at
-                                              her reminder times). Null render;
-                                              Android + permission-gated inside. */}
-                                          <OverlayCardsSync />
+                                          {/* Post-launch modal/nudge/guide/sync
+                                              hosts — deferred until after the
+                                              cold-start overlay dismisses once
+                                              so 21 non-critical subtrees never
+                                              compete with frame 1. */}
+                                          {postLaunchMounted && <LazyPostLaunchHosts />}
                                           {/* Quietly pre-warms prayer-flow
                                               narration + plan covers/details
                                               after launch settles (phases 3-4).

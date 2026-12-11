@@ -397,22 +397,35 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
     return () => { cancelled = true; };
   }, [manifest, todayYmd, cfReady, isBrokenFor, markImageBroken]);
 
+  const cfReadyRef = React.useRef(false);
+  cfReadyRef.current = cfReady;
+
   // One-shot probe: does this zone serve /cdn-cgi/image/ transforms? Uses a
   // tiny (width=64) variant of today's first manifest image as the test
-  // object. Runs once per manifest load; HEAD keeps it to a few hundred bytes.
+  // object. When CF_READY_KEY already persisted '1' from a previous launch,
+  // defer the re-verification HEAD past cold start so returning launches skip
+  // an unnecessary launch-window HTTPS round-trip.
   useEffect(() => {
     if (!manifest) return;
     const fn = manifest.images?.morning?.[0];
     if (!fn) return;
     const probeUrl = cfImage(`${manifest.base_url}/morning/${fn}`, 64);
     if (probeUrl.indexOf('/cdn-cgi/') === -1) return;       // host not in transform list
-    fetch(probeUrl, { method: 'HEAD' })
-      .then(r => {
-        const ok = r.ok && (r.headers.get('content-type') || '').includes('image');
-        setCfReady(ok);
-        AsyncStorage.setItem(CF_READY_KEY, ok ? '1' : '0').catch(() => {});
-      })
-      .catch(() => setCfReady(false));
+    let cancelled = false;
+    const runProbe = () => {
+      if (cancelled) return;
+      fetch(probeUrl, { method: 'HEAD' })
+        .then(r => {
+          if (cancelled) return;
+          const ok = r.ok && (r.headers.get('content-type') || '').includes('image');
+          setCfReady(ok);
+          AsyncStorage.setItem(CF_READY_KEY, ok ? '1' : '0').catch(() => {});
+        })
+        .catch(() => { if (!cancelled) setCfReady(false); });
+    };
+    const timer = cfReadyRef.current ? setTimeout(runProbe, 6000) : null;
+    if (!cfReadyRef.current) runProbe();
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
   }, [manifest]);
 
   const value = useMemo<BackgroundsState>(() => ({

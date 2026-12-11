@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { InteractionManager } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   fetchAndCacheDailyVerses,
@@ -147,9 +148,22 @@ export function DailyVersesProvider({ children }: { children: React.ReactNode })
 
   // Holiday overrides — same load shape (cache → CDN), per language. Reset on
   // language switch so a stale-language holiday verse never leaks through.
+  // On ordinary non-holiday days (~355 days/year), defer the remote CDN check
+  // past cold start so it never competes with today's verse + background image.
   useEffect(() => {
     let cancelled = false;
+    let deferTimer: ReturnType<typeof setTimeout> | null = null;
+    let deferTask: { cancel?: () => void } | null = null;
     setHolidayVerses([]);
+    const isTodayHoliday = holidayIdForYmd(todayYmd) != null;
+    const pullFresh = async () => {
+      try {
+        const fresh = await fetchAndCacheHolidayVerses(lang);
+        if (!cancelled && fresh.length > 0) setHolidayVerses(fresh);
+      } catch (e) {
+        if (__DEV__) console.warn(`[HolidayVerses] CDN fetch failed for "${lang}":`, e);
+      }
+    };
     (async () => {
       try {
         const cached = await getCachedHolidayVerses(lang);
@@ -157,15 +171,21 @@ export function DailyVersesProvider({ children }: { children: React.ReactNode })
       } catch (e) {
         if (__DEV__) console.warn(`[HolidayVerses] cache read failed for "${lang}":`, e);
       }
-      try {
-        const fresh = await fetchAndCacheHolidayVerses(lang);
-        if (!cancelled && fresh.length > 0) setHolidayVerses(fresh);
-      } catch (e) {
-        if (__DEV__) console.warn(`[HolidayVerses] CDN fetch failed for "${lang}":`, e);
+      if (cancelled) return;
+      if (isTodayHoliday) {
+        await pullFresh();
+      } else {
+        deferTask = InteractionManager.runAfterInteractions(() => {
+          deferTimer = setTimeout(() => { if (!cancelled) void pullFresh(); }, 4500);
+        });
       }
     })();
-    return () => { cancelled = true; };
-  }, [lang]);
+    return () => {
+      cancelled = true;
+      deferTask?.cancel?.();
+      if (deferTimer) clearTimeout(deferTimer);
+    };
+  }, [lang, todayYmd]);
 
   // holiday_id for today (null on ordinary days). Drives the override below.
   const todayHolidayId = useMemo(() => holidayIdForYmd(todayYmd), [todayYmd]);

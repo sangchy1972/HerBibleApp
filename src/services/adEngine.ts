@@ -67,6 +67,7 @@ import {
 import { adValueState, recordPaidValue } from './adValueStore';
 import { recordTierOutcome, resetTierStats, tierStats } from './adTierStats';
 import { dayStartAnchorValue } from './adValueStore';
+import { tryShowPreloadedInterstitial } from './adPreloader';
 
 // ── Cadence constants (owner-confirmed) ──────────────────────────────────────
 const TICK_MS = 1000;
@@ -609,6 +610,20 @@ export function engineOnForeground(): void {
 /** Drop a show opportunity still waiting for its fill (ads.cancelPendingFillWait). */
 export function engineCancelPendingShow(): void { pendingShow = null; }
 
+/** Shared R5 first-ad value-exclusion latch so official SDK preloader shows on
+ *  Android share the exact same single install-level flag as adEngine. */
+export function consumeFirstOpenAdFlag(): boolean {
+  if (firstAdShownEver === false) {
+    firstAdShownEver = true;
+    AsyncStorage.setItem(FIRST_AD_KEY, '1').catch(() => {});
+    return true;
+  }
+  if (firstAdShownEver === null) {
+    showBeforeHydration = true;
+  }
+  return false;
+}
+
 export function engineOnShowOpportunity(placement: Placement, bypassInterval = false, waitForFillMs = 0): boolean {
   if (adsOff()) return false;
   ensureDay();
@@ -618,6 +633,17 @@ export function engineOnShowOpportunity(placement: Placement, bypassInterval = f
   if (!bypassInterval && (Date.now() - lastShownAt < minGap || msSinceLastInterstitial() < minGap)) return false;
   evictExpired();
   if (cache.length === 0) {
+    // Official Google Mobile Ads InterstitialAdPreloader fast-path: if the JS
+    // high-floor ladder cache is currently empty, immediately serve a warm fill
+    // from Google's native SDK preloader buffer (0ms wait) while pumping the ladder.
+    if (tryShowPreloadedInterstitial(placement, {
+      bypassInterval,
+      onShown: () => { lastShownAt = Date.now(); },
+    })) {
+      pendingShow = null;
+      pump();
+      return true;
+    }
     pump();
     // Nothing cached: optionally let the next fill inside the window carry
     // this opportunity (hot start only — a natural break like Amen has
@@ -633,12 +659,8 @@ export function engineOnShowOpportunity(placement: Placement, bypassInterval = f
   // FIRST-AD VALUE EXCLUSION: tag the install's first-ever shown ad; its PAID
   // handler will omit value/currency from the buy-side event. Latch burns HERE,
   // at show — see the block comment at the top of the file for why.
-  if (firstAdShownEver === false) {
+  if (consumeFirstOpenAdFlag()) {
     slot.ad.__firstOpenAd = true;
-    firstAdShownEver = true;
-    AsyncStorage.setItem(FIRST_AD_KEY, '1').catch(() => {});
-  } else if (firstAdShownEver === null) {
-    showBeforeHydration = true;
   }
   let offOpened = () => {};
   let offClosed = () => {};

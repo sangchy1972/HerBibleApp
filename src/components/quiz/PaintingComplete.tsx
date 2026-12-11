@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, BackHandler, useWindowDimensions,
+  View, Text, TouchableOpacity, ScrollView, StyleSheet, BackHandler, useWindowDimensions,
 } from 'react-native';
 import Animated, {
-  useSharedValue, useAnimatedStyle, withTiming, withDelay, withRepeat, Easing, interpolate, useReducedMotion,
+  useSharedValue, useAnimatedStyle, withTiming, withDelay, withRepeat, Easing, interpolate, useReducedMotion, cancelAnimation,
 } from 'react-native-reanimated';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROSE, BTN_RADIUS, FONTS } from '../../constants/theme';
+import { useScreenActive } from '../../hooks/useScreenActive';
 import { useT } from '../../i18n/useT';
 import { useQuiz } from '../../state/QuizContext';
 import { artworkAt, artTitle, artArtist, artCaption, artDesc, QUIZ_ART_COUNT, LAST_ART_TILES } from '../../constants/quizArt';
@@ -69,12 +70,30 @@ export default function PaintingComplete({
   // other reason to be moving. Reanimated's synchronous hook, not
   // AccessibilityInfo's promise, which resolves after the first frame.
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   useEffect(() => {
-    if (reduceMotion) { scrim.value = 0.88; rise.value = 1; halo.value = 0; return; }
+    if (reduceMotion) {
+      cancelAnimation(scrim); cancelAnimation(rise); cancelAnimation(halo);
+      scrim.value = 0.88; rise.value = 1; halo.value = 0;
+      return undefined;
+    }
     scrim.value = withTiming(0.88, { duration: 520, easing: Easing.out(Easing.quad) });
     rise.value = withDelay(260, withTiming(1, { duration: 620, easing: Easing.out(Easing.cubic) }));
-    halo.value = withDelay(700, withRepeat(withTiming(1, { duration: 2200, easing: Easing.inOut(Easing.quad) }), -1, true));
+    return () => {
+      cancelAnimation(scrim);
+      cancelAnimation(rise);
+    };
   }, [reduceMotion, scrim, rise, halo]);
+
+  useEffect(() => {
+    if (reduceMotion || !screenActive) {
+      cancelAnimation(halo);
+      halo.value = 0;
+      return undefined;
+    }
+    halo.value = withDelay(700, withRepeat(withTiming(1, { duration: 2200, easing: Easing.inOut(Easing.quad) }), -1, true));
+    return () => cancelAnimation(halo);
+  }, [reduceMotion, screenActive, halo]);
 
   const scrimStyle = useAnimatedStyle(() => ({ opacity: scrim.value }));
   const riseStyle = useAnimatedStyle(() => ({
@@ -116,63 +135,71 @@ export default function PaintingComplete({
     <View style={StyleSheet.absoluteFill}>
       <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, scrimStyle]} />
 
-      <Animated.View style={[styles.body, { paddingTop: insets.top + 24 }, riseStyle]}>
-        <Text style={styles.congrats} numberOfLines={2} maxFontSizeMultiplier={1.25}>
-          {t('quiz.painting.congrats')}
-        </Text>
-        <Text style={styles.sub} numberOfLines={2} maxFontSizeMultiplier={1.25}>
-          {t('quiz.painting.sub')}
-        </Text>
+      <View style={[styles.layoutCol, { paddingTop: insets.top + 20, paddingBottom: Math.max(24, insets.bottom + 16) }]}>
+        <ScrollView
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollBody}
+        >
+          <Animated.View style={[styles.body, riseStyle]}>
+            <Text style={styles.congrats} numberOfLines={2} maxFontSizeMultiplier={1.25}>
+              {t('quiz.painting.congrats')}
+            </Text>
+            <Text style={styles.sub} numberOfLines={2} maxFontSizeMultiplier={1.25}>
+              {t('quiz.painting.sub')}
+            </Text>
 
-        <View style={styles.frame}>
-          {/* The halo is a sibling BEHIND the board, inset negatively — a shadow
-              on the board itself would be clipped by its own overflow:hidden. */}
-          <Animated.View
-            pointerEvents="none"
-            style={[styles.halo, { width: boardW + 46, height: boardW / (art.aspect || 1) + 46 }, haloStyle]}
-          />
-          {/* The finished picture, whole. tilesUnlocked === tileCount for both
-              layouts, so the diptych celebrates as two lit halves rather than a
-              2x2 with two phantom quarters still washed over. */}
-          <PuzzleBoard
-            paintingIndex={paintingIndex}
-            tileCount={tilesOfPainting(paintingIndex, QUIZ_ART_COUNT, LAST_ART_TILES)}
-            tilesUnlocked={tilesOfPainting(paintingIndex, QUIZ_ART_COUNT, LAST_ART_TILES)}
-            size={boardW}
-          />
+            <View style={styles.frame}>
+              {/* The halo is a sibling BEHIND the board, inset negatively — a shadow
+                  on the board itself would be clipped by its own overflow:hidden. */}
+              <Animated.View
+                pointerEvents="none"
+                style={[styles.halo, { width: boardW + 46, height: boardW / (art.aspect || 1) + 46 }, haloStyle]}
+              />
+              {/* The finished picture, whole. tilesUnlocked === tileCount for both
+                  layouts, so the diptych celebrates as two lit halves rather than a
+                  2x2 with two phantom quarters still washed over. */}
+              <PuzzleBoard
+                paintingIndex={paintingIndex}
+                tileCount={tilesOfPainting(paintingIndex, QUIZ_ART_COUNT, LAST_ART_TILES)}
+                tilesUnlocked={tilesOfPainting(paintingIndex, QUIZ_ART_COUNT, LAST_ART_TILES)}
+                size={boardW}
+              />
+            </View>
+
+            <Text style={styles.title} numberOfLines={2} maxFontSizeMultiplier={1.3}>
+              {artTitle(art, lang)}
+            </Text>
+            <Text style={styles.artist} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+              {art.year ? `${artArtist(art, lang)} · ${art.year}` : artArtist(art, lang)}
+            </Text>
+            {/* The scene, in ~30 words. Without it this is a handsome rectangle;
+                with it she has collected Genesis 24. It is the one line that makes
+                the reward belong in a Bible app. */}
+            <Text style={styles.desc} numberOfLines={4} maxFontSizeMultiplier={1.25}>
+              {artDesc(art, lang)}
+            </Text>
+          </Animated.View>
+        </ScrollView>
+
+        <View style={styles.actions}>
+          <View style={styles.iconRow}>
+            <IconAction icon="share-2" label={t('quiz.card.share')} onPress={onShare} />
+            <IconAction icon="download" label={t('quiz.card.save')} onPress={onSave} />
+          </View>
+          <TouchableOpacity style={styles.cta} activeOpacity={0.85} onPress={onDone} accessibilityRole="button">
+            <Text style={styles.ctaText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+              {t('quiz.card.collect')}
+            </Text>
+          </TouchableOpacity>
         </View>
-
-        <Text style={styles.title} numberOfLines={2} maxFontSizeMultiplier={1.3}>
-          {artTitle(art, lang)}
-        </Text>
-        <Text style={styles.artist} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-          {art.year ? `${artArtist(art, lang)} · ${art.year}` : artArtist(art, lang)}
-        </Text>
-        {/* The scene, in ~30 words. Without it this is a handsome rectangle;
-            with it she has collected Genesis 24. It is the one line that makes
-            the reward belong in a Bible app. */}
-        <Text style={styles.desc} numberOfLines={4} maxFontSizeMultiplier={1.25}>
-          {artDesc(art, lang)}
-        </Text>
-      </Animated.View>
+      </View>
 
       {toast ? (
         <View style={styles.toast} pointerEvents="none">
           <Text style={styles.toastText} numberOfLines={2}>{toast}</Text>
         </View>
       ) : null}
-
-      <View style={[styles.actions, { bottom: Math.max(28, insets.bottom + 16) }]}>
-        <View style={styles.iconRow}>
-          <IconAction icon="share-2" label={t('quiz.card.share')} onPress={onShare} />
-          <IconAction icon="download" label={t('quiz.card.save')} onPress={onSave} />
-        </View>
-        <TouchableOpacity style={styles.cta} activeOpacity={0.85} onPress={onDone} accessibilityRole="button">
-          <Text style={styles.ctaText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-            {t('quiz.card.collect')}
-          </Text>
-        </TouchableOpacity>
-      </View>
 
       {/* Off-screen capture source — laid out for real, parked outside the
           viewport. A node hidden with opacity or display:none captures blank
@@ -212,7 +239,9 @@ function IconAction({
 
 const styles = StyleSheet.create({
   scrim: { backgroundColor: '#000000' },
-  body: { flex: 1, alignItems: 'center', paddingHorizontal: 22 },
+  layoutCol: { flex: 1, justifyContent: 'space-between' },
+  scrollBody: { flexGrow: 1, justifyContent: 'center', paddingBottom: 16 },
+  body: { alignItems: 'center', paddingHorizontal: 22 },
   congrats: {
     fontFamily: FONTS.loraBold, fontWeight: '600', fontSize: 27,
     color: '#FFFFFF', textAlign: 'center', letterSpacing: 0.4,
@@ -245,7 +274,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.55)', textAlign: 'center',
     marginTop: 12, paddingHorizontal: 12, letterSpacing: 0.2,
   },
-  actions: { position: 'absolute', left: 22, right: 22 },
+  actions: { paddingHorizontal: 22, paddingTop: 10 },
   iconRow: { flexDirection: 'row', justifyContent: 'center', gap: 34, marginBottom: 22 },
   iconAction: { alignItems: 'center', gap: 6 },
   iconDisc: {

@@ -3,7 +3,7 @@
     "name": "Her Bible",
     "slug": "HerBibleApp",
     "scheme": "herbible",
-    "version": "1.10.0",
+    "version": "1.10.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -79,6 +79,7 @@
       "./plugins/withAndroidPackageQueries.js",
       "./plugins/withWriteStorageMaxSdk.js",
       "./plugins/withCookieWarmup.js",
+      "./plugins/withAndroidPerfAndFixes.js",
       "./plugins/withHsdpCrashGuard.js",
       "./plugins/withLargeScreenCompat.js",
       "./plugins/withNativeDebugSymbols.js",
@@ -178,6 +179,7 @@
       [
         "react-native-google-mobile-ads",
         {
+          "androidSdk": "nextgen",
           "androidAppId": "ca-app-pub-4656643588243987~3632171552",
           "iosAppId": "ca-app-pub-4656643588243987~2208738230",
           "skAdNetworkItems": [
@@ -238,6 +240,7 @@
         "expo-build-properties",
         {
           "android": {
+            "minSdkVersion": 24,
             "compileSdkVersion": 36,
             "targetSdkVersion": 36,
             "enableProguardInReleaseBuilds": true,
@@ -245,6 +248,7 @@
             "kotlinVersion": "2.2.20"
           },
           "ios": {
+            "deploymentTarget": "15.1",
             "useFrameworks": "static",
             "forceStaticLinking": [
               "RNFBApp",
@@ -273,9 +277,9 @@
           "appID": "0000000000000000",
           "clientToken": "00000000000000000000000000000000",
           "displayName": "Her Bible",
-          "autoInitEnabled": false,
-          "isAutoLogAppEventsEnabled": false,
-          "isAdvertiserIDCollectionEnabled": false
+          "isAutoInitEnabled": false,
+          "autoLogAppEventsEnabled": false,
+          "advertiserIDCollectionEnabled": false
         }
       ]
     ],

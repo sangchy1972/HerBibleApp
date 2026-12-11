@@ -14,6 +14,9 @@ import {
   getInteractiveSlotMode, hydrateInteractiveSlotMode, subscribeInteractiveSlotMode,
   type InteractiveSlotMode,
 } from './interactiveSlotPrefs';
+import {
+  getNotificationSound, hydrateNotificationSound, subscribeNotificationSound,
+} from '../constants/notificationSounds';
 
 // ─── Public types ─────────────────────────────────────────────────────────
 
@@ -475,9 +478,14 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
   const [ready, setReady] = useState(false);
   const [permissionGranted, setPermissionGranted] = useState(false);
   const interactiveMode = useSyncExternalStore(subscribeInteractiveSlotMode, getInteractiveSlotMode);
-  useEffect(() => { void hydrateInteractiveSlotMode(); }, []);
+  const soundId = useSyncExternalStore(subscribeNotificationSound, getNotificationSound);
+  useEffect(() => {
+    void hydrateInteractiveSlotMode();
+    void hydrateNotificationSound();
+  }, []);
   const prayer = usePrayer();
   const todayYmd = useCurrentDayYmd();
+  const lastRichSyncRef = useRef<{ sig: string; at: number }>({ sig: '', at: 0 });
 
   // Every permission value this provider learns goes through here. A denied →
   // granted flip forgets the delivery stamp (notifDelivery.clearDelivered,
@@ -488,6 +496,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     if (lastPermRef.current === false && granted) {
       void clearDelivered();
       lastExtraSyncAt = 0;
+      lastRichSyncRef.current = { sig: '', at: 0 };
     }
     lastPermRef.current = granted;
     setPermissionGranted(granted);
@@ -578,47 +587,38 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     ]).catch(err => { if (__DEV__) console.warn('[notifications] action category setup failed:', err); });
   }, [lang]);
 
-  // 4) Sync OS-level schedule whenever settings, permission, OR lang changes.
-  //    Title + body strings are baked in at schedule time, so a language switch
-  //    or granting permission in OS Settings triggers an immediate reschedule.
+  // 4) Sync OS-level schedule whenever settings, permission, chime, OR lang changes.
+  //    Title + body strings are baked in at schedule time, so a language switch,
+  //    chime change, or granting permission in OS Settings triggers an immediate reschedule.
   useEffect(() => {
     if (!ready) return;
+    const sig = `${todayYmd}|${lang}|${soundId}|${permissionGranted ? 1 : 0}|${JSON.stringify(settings)}`;
+    lastRichSyncRef.current = { sig, at: Date.now() };
     syncScheduledNotifications(settings, lang);
     syncRichReminders(settings, lang);  // rich Notifee morning/night reminders
     requestExtraSync(settings, lang, interactiveMode);   // interactive prompt + win-back (serialized; gated on OS permission inside)
-  }, [ready, permissionGranted, settings, lang, interactiveMode]);
+  }, [ready, permissionGranted, settings, lang, soundId, interactiveMode, todayYmd]);
 
-  // 5) Re-sync every time the app returns to the foreground. A DAILY trigger
-  //    bakes ONE day's title/body at schedule time and then repeats THAT exact
-  //    payload every day — so without this, the "rotating" devotional content
-  //    freezes on whichever day it was first scheduled. Re-baking on each
-  //    foreground means the next reminder always reflects the CURRENT day's
-  //    variant (pickDailyVariant is keyed on day-of-year). Re-arming a DAILY
-  //    trigger just points it at the next HH:MM occurrence, so the user's chosen
-  //    time is preserved and nothing drifts. Skipped when no slot is enabled so
-  //    we don't issue pointless cancel calls on every resume.
+  // 5) Re-sync every time the app returns to the foreground, debounced to 60s
+  //    when the calendar day, language, chime, permission, and settings are
+  //    unchanged so closing an interstitial ad or quick app-switching never
+  //    tears down and recreates 19+ AlarmManager triggers back-to-back.
   useEffect(() => {
     if (!ready) return;
     const sub = AppState.addEventListener('change', state => {
       if (state !== 'active') return;
-      // Always re-sync extras on resume — this re-bakes the day's variant AND
-      // pushes the win-back series out, so an active user never receives one.
-      // Debounced so rapid app-switching can't trigger a cancel/schedule storm.
       requestExtraSync(settings, lang, interactiveMode, 60_000);
-      if (SLOTS.some(s => settings[s].enabled)) syncScheduledNotifications(settings, lang);
-      // Re-bake the rich Notifee reminders too so their daily-variant content
-      // (baked once into the trigger) advances to the current day's copy. Called
-      // unconditionally now: the four big-picture EXTRAS are always-on (not gated
-      // by the morning/night toggles), so they must re-bake on every foreground.
-      syncRichReminders(settings, lang);
-      // Clear the verse banners she's already scrolled past. Opening the app is
-      // proof she has seen them, and on iOS this is the ONLY way they ever leave
-      // Notification Center — there is no expiry for a local notification there,
-      // so without this the tray accumulates every banner ever fired.
+      const sig = `${todayYmd}|${lang}|${soundId}|${permissionGranted ? 1 : 0}|${JSON.stringify(settings)}`;
+      const now = Date.now();
+      if (lastRichSyncRef.current.sig !== sig || now - lastRichSyncRef.current.at >= 60_000) {
+        lastRichSyncRef.current = { sig, at: now };
+        if (SLOTS.some(s => settings[s].enabled)) syncScheduledNotifications(settings, lang);
+        syncRichReminders(settings, lang);
+      }
       clearDeliveredBanners();
     });
     return () => sub.remove();
-  }, [ready, settings, lang, interactiveMode]);
+  }, [ready, settings, lang, soundId, permissionGranted, interactiveMode, todayYmd]);
 
   // 6) (Removed) The leave-triggered "background re-engagement" nudge. Per user
   //    feedback it was unnecessary (and awkward — firing after they'd already

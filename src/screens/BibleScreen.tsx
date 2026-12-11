@@ -940,15 +940,69 @@ function AudioStatusBridge({ player, timestamps, onPlayingChange, onVerseChange,
   onTick: () => void;
 }) {
   tallyRender('AudioStatusBridge');
-  const status = useAudioPlayerStatus(player);
-  const playing = !!status.playing;
-  const finished = !!status.didJustFinish;
-  const currentTime = status.currentTime || 0;
-  const verse = playing && timestamps ? verseAtTime(timestamps, currentTime) : null;
-  useEffect(() => { onPlayingChange(playing); }, [playing, onPlayingChange]);
-  useEffect(() => { onVerseChange(verse); }, [verse, onVerseChange]);
-  useEffect(() => { if (finished) onFinished(); }, [finished, onFinished]);
-  useEffect(() => { if (playing) onTick(); }, [playing, currentTime, onTick]);
+  const screenActive = useScreenActive();
+  const screenActiveRef = useRef(screenActive);
+  screenActiveRef.current = screenActive;
+  const timestampsRef = useRef(timestamps);
+  timestampsRef.current = timestamps;
+  const cbRef = useRef({ onPlayingChange, onVerseChange, onFinished, onTick });
+  cbRef.current = { onPlayingChange, onVerseChange, onFinished, onTick };
+  const lastPlayingRef = useRef<boolean | null>(null);
+  const lastVerseRef = useRef<number | null>(null);
+  const finishedEdgeRef = useRef(false);
+
+  // Event-driven listener instead of `useAudioPlayerStatus(player)`: during
+  // background / off-tab narration, zero React state updates fire (~0 Hz UI/JS
+  // render cost instead of 2 Hz), while chapter-end autoplay (`onFinished`),
+  // sleep-timer enforcement (`onTick`), and foreground karaoke verse tracking
+  // stay 100% responsive!
+  useEffect(() => {
+    const handleStatus = (s: { playing?: boolean; didJustFinish?: boolean; currentTime?: number } | null | undefined) => {
+      if (!s) return;
+      const playing = !!s.playing;
+      const finished = !!s.didJustFinish;
+      const currentTime = s.currentTime || 0;
+      if (lastPlayingRef.current !== playing) {
+        lastPlayingRef.current = playing;
+        cbRef.current.onPlayingChange(playing);
+      }
+      if (playing) cbRef.current.onTick();
+      if (finished && !finishedEdgeRef.current) {
+        finishedEdgeRef.current = true;
+        cbRef.current.onFinished();
+      } else if (!finished) {
+        finishedEdgeRef.current = false;
+      }
+      const nextVerse = screenActiveRef.current && playing && timestampsRef.current
+        ? verseAtTime(timestampsRef.current, currentTime)
+        : null;
+      if ((screenActiveRef.current || !playing) && lastVerseRef.current !== nextVerse) {
+        lastVerseRef.current = nextVerse;
+        cbRef.current.onVerseChange(nextVerse);
+      }
+    };
+    let sub: { remove?: () => void } | undefined;
+    try {
+      handleStatus((player as any)?.currentStatus);
+      sub = (player as any)?.addListener?.('playbackStatusUpdate', handleStatus);
+    } catch { /* player released */ }
+    return () => { try { sub?.remove?.(); } catch {} };
+  }, [player]);
+
+  // Re-evaluate active karaoke verse immediately when returning to screen/foreground.
+  useEffect(() => {
+    if (!screenActive) return;
+    try {
+      const s = (player as any)?.currentStatus;
+      const playing = !!s?.playing;
+      const nextVerse = playing && timestamps ? verseAtTime(timestamps, s?.currentTime || 0) : null;
+      if (lastVerseRef.current !== nextVerse) {
+        lastVerseRef.current = nextVerse;
+        onVerseChange(nextVerse);
+      }
+    } catch {}
+  }, [screenActive, player, timestamps, onVerseChange]);
+
   return null;
 }
 
@@ -1512,10 +1566,11 @@ export default function BibleScreen() {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [bookSlug, chapter, focusRange]);
 
-  // Reset measured layouts when the chapter changes so stale offsets from a
-  // previous chapter don't mis-target a focus-scroll.
+  // Reset measured layouts and view refs when the chapter changes so stale
+  // offsets or detached verse view references never accumulate across chapters.
   useEffect(() => {
     verseYRef.current = {};
+    verseRefs.current = {};
   }, [bookSlug, chapter, translation.code]);
 
   // Scroll the focused start-verse near the top once verses have rendered.
@@ -1746,20 +1801,23 @@ export default function BibleScreen() {
   // registration covers both (a second unmount-only effect was redundant).
   useFocusEffect(useCallback(() => () => resetTabBarHidden(), []));
 
+  const readerScreenActive = useScreenActive();
   const lastScrolledVerseRef = useRef<number | null>(null);
   useEffect(() => {
     if (activeAudioVerse == null) {
       lastScrolledVerseRef.current = null;
       return;
     }
+    if (!readerScreenActive || AppState.currentState !== 'active') return;
     if (lastScrolledVerseRef.current === activeAudioVerse) return;
-    lastScrolledVerseRef.current = activeAudioVerse;
     const y = verseYRef.current[activeAudioVerse];
     if (typeof y === 'number') {
-      // Aim ~1/3 from the top of the viewport — readable but not at the edge.
+      // Stamp ONLY after layout `y` is known so unlocking after a background
+      // chapter advance catches up as soon as `onLayout` measures the verse!
+      lastScrolledVerseRef.current = activeAudioVerse;
       scrollRef.current?.scrollTo({ y: Math.max(0, y - 120), animated: true });
     }
-  }, [activeAudioVerse]);
+  }, [activeAudioVerse, readerScreenActive]);
   const [shareVerse, setShareVerse]   = useState<{ ref: string; text: string } | null>(null);
   const [noteVerse, setNoteVerse]     = useState<{ ref: string; text: string } | null>(null);
   // Index into `verses` for the verse whose Explanation is currently open.
@@ -2093,6 +2151,13 @@ export default function BibleScreen() {
   // switch changes nothing here. Narration keeps playing on purpose and the
   // CONTROL travels with her via <AudioMiniHost> (registration effect above).
   const loadedSrcRef = useRef<string | null>(null);
+  const audioRateRef = useRef<number>(translation.code === 'en' ? 1.1 : 1.0);
+  const applyCurrentRate = useCallback(() => {
+    const r = audioRateRef.current;
+    try { (audioPlayer as any).setPlaybackRate(r, 'high'); } catch {
+      try { audioPlayer.setPlaybackRate(r); } catch {}
+    }
+  }, [audioPlayer]);
   useEffect(() => {
     const resume = resumeOnChapterLoadRef.current;
     resumeOnChapterLoadRef.current = false;
@@ -2105,9 +2170,13 @@ export default function BibleScreen() {
       if (!resume && (Platform.OS === 'android' || audioPlayer.playing)) audioPlayer.pause();
       if (!audioSrc) return;                       // edition without narration — Listen is hidden
       audioPlayer.replace(audioSrc);
-      if (resume) audioPlayer.play();
+      applyCurrentRate();
+      if (resume) {
+        audioPlayer.play();
+        applyCurrentRate();
+      }
     } catch { /* released by a tree remount — the next mount owns its own player */ }
-  }, [audioSrc, audioPlayer]);
+  }, [audioSrc, audioPlayer, applyCurrentRate]);
 
   // ── Autoplay + sleep timer (user request 2026-09-16) ─────────────────────
   // 'next' plays straight on into the next chapter (across books, up to
@@ -2515,6 +2584,14 @@ export default function BibleScreen() {
                 if (pendingScrollVerseRef.current === v.verse) {
                   pendingScrollVerseRef.current = null;
                   scrollRef.current?.scrollTo({ y: Math.max(0, y - 16), animated: true });
+                } else if (
+                  activeAudioVerse === v.verse &&
+                  lastScrolledVerseRef.current !== v.verse &&
+                  readerScreenActive &&
+                  AppState.currentState === 'active'
+                ) {
+                  lastScrolledVerseRef.current = v.verse;
+                  scrollRef.current?.scrollTo({ y: Math.max(0, y - 120), animated: true });
                 }
               }}
               style={{ marginBottom: paragraphSpacing }}
@@ -2924,9 +3001,11 @@ export default function BibleScreen() {
       />
       <BibleAudioPlayer
         visible={showPlayer}
+        playing={audioPlaying}
         bookName={currentBook?.name || bookSlug}
         chapter={chapter}
         narrationLang={translation.code}
+        onRateChange={(r) => { audioRateRef.current = r; }}
         player={audioPlayer}
         timestamps={audioTimestamps}
         onClose={() => setShowPlayer(false)}

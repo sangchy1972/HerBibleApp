@@ -93,9 +93,33 @@ export async function hydrateAdValueStore(): Promise<void> {
   if (hydrated) return;
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    if (raw && !dirtySinceHydrateStarted) {
+    if (raw) {
       const clean = sanitize(JSON.parse(raw));
-      if (clean) state = clean;
+      if (clean) {
+        if (!dirtySinceHydrateStarted) {
+          state = clean;
+        } else {
+          // A live paid impression arrived while AsyncStorage was still reading:
+          // merge the historical ledger behind the new live impression(s) instead
+          // of discarding months of LTV / ladder history!
+          const sameDay = clean.dayYmd !== '' && clean.dayYmd === state.dayYmd;
+          const olderPeak = !sameDay && clean.dayYmd !== '' && clean.dayValues.length > 0
+            ? Math.max(clean.prevDayPeak, ...clean.dayValues)
+            : clean.prevDayPeak;
+          state = {
+            v: 1,
+            imps: clean.imps + state.imps,
+            last3: [...clean.last3, ...state.last3].slice(-3),
+            max: Math.max(clean.max, state.max),
+            ltv: clean.ltv + state.ltv,
+            values: [...clean.values, ...state.values].slice(-MAX_SAMPLES),
+            dayYmd: state.dayYmd || clean.dayYmd,
+            dayValues: sameDay ? [...clean.dayValues, ...state.dayValues].slice(-DAY_SAMPLES) : state.dayValues,
+            prevDayPeak: Math.max(olderPeak, state.prevDayPeak),
+          };
+          AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
+        }
+      }
     }
   } catch { /* fresh state — degrades to the new-user flow, the safe direction */ }
   hydrated = true;

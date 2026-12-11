@@ -31,11 +31,12 @@ import { fetchChapter, type Verse } from '../services/bibleService';
 import { localizeBookName } from '../constants/bibleBookNames';
 import { useT } from '../i18n/useT';
 import { logEvent } from '../services/firebase';
-import { showInterstitialAfterNavigation } from '../services/ads';
+import { markFirstAmenCompleted, maybeShowInterstitial, maybeShowOnboardingInterstitial, showInterstitialAfterNavigation } from '../services/ads';
 import type { RootStackScreenProps } from '../navigation/types';
 import { GOSPELS_PSALMS_PLAN, type PsalmRef, type GPlanDay } from '../constants/gospelsPsalmsPlan';
 import { tallyRender } from '../services/renderStorm';
 import { useAdAudioPause } from '../services/adAudio';
+import { isInterstitialVisible } from '../services/interstitialVisibility';
 import { applyMixAudioMode } from '../services/audioSession';
 
 // Gospel & Psalm reader. Morning shows a Gospel chapter + a Psalm; Evening
@@ -129,10 +130,14 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
     try {
       player.loop = true;
       if (musicOn) {
-        void applyMixAudioMode().then(() => {
-          if (cancelled || !mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
-          try { player.play(); } catch {}
-        });
+        let alreadyPlaying = false;
+        try { alreadyPlaying = player.playing; } catch { /* ignore */ }
+        if (!alreadyPlaying) {
+          void applyMixAudioMode().then(() => {
+            if (cancelled || !mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused() || isInterstitialVisible()) return;
+            try { player.play(); } catch {}
+          });
+        }
       } else {
         player.pause();
       }
@@ -147,7 +152,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
         try { player.pause(); } catch {}
       } else if (mountedRef.current && musicOnRef.current && audioSourceRef.current && navigation.isFocused()) {
         void applyMixAudioMode().then(() => {
-          if (!mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+          if (!mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused() || isInterstitialVisible()) return;
           try { player.play(); } catch {}
         });
       }
@@ -162,7 +167,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
     () => { let was = false; try { was = player.playing; } catch {} try { player.pause(); } catch {} return was; },
     () => {
       void applyMixAudioMode().then(() => {
-        if (!mountedRef.current || !musicOnRef.current || !audioSourceRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+        if (!mountedRef.current || !musicOnRef.current || !audioSourceRef.current || AppState.currentState !== 'active' || !navigation.isFocused() || isInterstitialVisible()) return;
         try { player.play(); } catch {}
       });
     },
@@ -268,6 +273,15 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
     markDone(slot);
     logEvent('gospel_psalm_complete', { slot, day: sv.day, round });
     setShowDone(true);
+    // If this Gospel/Psalm reading is the user's very first Amen ever, unlock
+    // the First-Amen ad gate and present the preloaded first-open interstitial
+    // over the inline celebration view (matching PrayerFlow.handleAmen).
+    if (markFirstAmenCompleted()) {
+      setMusicOn(false);
+      if (!maybeShowOnboardingInterstitial()) {
+        maybeShowInterstitial('gospel_end');
+      }
+    }
   };
 
   // Amen stays disabled (grey) until the reader has been scrolled to the end,
@@ -313,7 +327,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
         <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={12} style={styles.headerBtn}>
           <Feather name="chevron-left" size={26} color={readerTheme.txt} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: readerTheme.txt }]}>{t('gp.readerTitle')}</Text>
+        <Text style={[styles.headerTitle, { color: readerTheme.txt }]} numberOfLines={1}>{t('gp.readerTitle')}</Text>
         <TouchableOpacity onPress={() => setMusicOn(m => !m)} hitSlop={12} style={styles.headerBtn} disabled={!audioSource}>
           <Feather
             name="music"
@@ -456,6 +470,7 @@ function GPDoneCard({
   accent: string; onContinue: () => void;
 }) {
   const t = useT();
+  const insets = useSafeAreaInsets();
 
   const message = planComplete
     ? t('gpDone.roundComplete', { round: nextRound })
@@ -468,38 +483,45 @@ function GPDoneCard({
   const isGrand = planComplete || slotComplete;
 
   return (
-    <View style={styles.doneOverlay}>
+    <View style={[styles.doneOverlay, { paddingTop: insets.top + 16, paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
       <CelebrationConfetti active />
-      <StaggerReveal delay={0} distance={14} scaleFrom={0.78} spring style={styles.checkWrap}>
-        <AnimatedIllustration name={isGrand ? 'plan_complete' : 'prayer_hands_star'} size={176} />
-      </StaggerReveal>
+      <ScrollView
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.doneScrollContent}
+        style={{ width: '100%' }}
+      >
+        <StaggerReveal delay={0} distance={14} scaleFrom={0.78} spring style={styles.checkWrap}>
+          <AnimatedIllustration name={isGrand ? 'plan_complete' : 'prayer_hands_star'} size={176} />
+        </StaggerReveal>
 
-      <StaggerReveal delay={140} distance={16} spring>
-        <Text style={styles.doneTitle}>
-          {slot === 'morning' ? t('gpDone.morningTitle') : t('gpDone.eveningTitle')}
-        </Text>
-      </StaggerReveal>
-      <StaggerReveal delay={220} distance={14} style={{ width: '78%', alignItems: 'center' }}>
-        <Text style={styles.doneDay}>
-          {t('gpDone.dayOf', { day, total })}
-        </Text>
-        <AnimatedProgressBar
-          pct={pct}
-          prevPct={prevPct}
-          delay={300}
-          duration={820}
-          color={isGrand ? GOLD : accent}
-          height={8}
-          shimmer
-          style={{ width: '100%', marginTop: 12 }}
-        />
-      </StaggerReveal>
+        <StaggerReveal delay={140} distance={16} spring>
+          <Text style={styles.doneTitle}>
+            {slot === 'morning' ? t('gpDone.morningTitle') : t('gpDone.eveningTitle')}
+          </Text>
+        </StaggerReveal>
+        <StaggerReveal delay={220} distance={14} style={{ width: '78%', alignItems: 'center' }}>
+          <Text style={styles.doneDay}>
+            {t('gpDone.dayOf', { day, total })}
+          </Text>
+          <AnimatedProgressBar
+            pct={pct}
+            prevPct={prevPct}
+            delay={300}
+            duration={820}
+            color={isGrand ? GOLD : accent}
+            height={8}
+            shimmer
+            style={{ width: '100%', marginTop: 12 }}
+          />
+        </StaggerReveal>
 
-      <StaggerReveal delay={340} distance={14}>
-        <Text style={styles.doneMsg}>
-          {message}
-        </Text>
-      </StaggerReveal>
+        <StaggerReveal delay={340} distance={14}>
+          <Text style={styles.doneMsg}>
+            {message}
+          </Text>
+        </StaggerReveal>
+      </ScrollView>
 
       <StaggerReveal delay={440} distance={16} style={styles.doneBtnWrap}>
         <TouchableOpacity onPress={onContinue} activeOpacity={0.9} style={[styles.doneBtn, { backgroundColor: accent }]}>
@@ -517,7 +539,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: P, paddingBottom: 8,
   },
   headerBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 19, fontWeight: '600', color: TXT, fontFamily: FONTS.loraBold },
+  headerTitle: { flex: 1, textAlign: 'center', marginHorizontal: 8, fontSize: 19, fontWeight: '600', color: TXT, fontFamily: FONTS.loraBold },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   errText: { fontSize: 15, color: TXTSUB, fontFamily: FONTS.lato, letterSpacing: 0.4, textAlign: 'center', paddingHorizontal: 32 },
   retryBtn: { marginTop: 18, height: 44, borderRadius: 22, paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center' },
@@ -575,8 +597,14 @@ const styles = StyleSheet.create({
     zIndex: 30,
     backgroundColor: BG,
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 30,
+  },
+  doneScrollContent: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 16,
   },
   // Fixed box for the congrats lottie (the celebration mark itself — the old
   // accent circle + check that stacked on top of it was removed per user).

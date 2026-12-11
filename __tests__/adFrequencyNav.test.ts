@@ -1,9 +1,8 @@
-// Pure-reducer tests for the two navigation ad triggers.
-//
-// `reduceNavigation` is the only place the churn rule (owner 2026-08-09: >5
-// switches AND ≥60s since the last ad) and the legacy every-3rd-transition rule
-// meet. They count differently, threshold differently and have different quiet
-// periods, so their interaction on a shared event is exactly what needs pinning.
+// Pure-reducer tests for the day-tiered navigation ad triggers:
+//   • Day 1 (dayIndex 0): gentle — zero nav/churn interstitials, 60s hot-start, 90s floor
+//   • Day 2 (dayIndex 1): transitional — nav_churn every 6 switches (60s quiet), 15s hot-start, 60s floor
+//   • Day 3+ (dayIndex >= 2): aggressive — nav_churn every 4 switches (45s quiet, no tab collapse)
+//     AND deep nav every 3 non-collapsed transitions, 15s hot-start, 45s floor.
 //
 // adFrequency imports react-native's AppState + AsyncStorage + ads at module
 // scope, so the module is mocked away below and only the pure export is exercised.
@@ -16,14 +15,14 @@ jest.mock('../src/services/interstitialVisibility', () => ({
   isInterstitialVisible: () => false,
 }));
 
-import { reduceNavigation, shouldFireHotStart, type NavCounters } from '../src/services/adFrequency';
+import { reduceNavigation, shouldFireHotStart, navPolicyForDay, type NavCounters } from '../src/services/adFrequency';
 
 const FRESH: NavCounters = { navCount: 0, churnCount: 0, lastWasTabSwitch: false };
-const QUIET = 999_999;   // well past the 60s churn floor
+const QUIET = 999_999;   // well past every quiet floor
 const NOISY = 5_000;     // an ad showed 5s ago
 
 /** Walk a route list, returning every ad the walk earned. */
-function walk(routes: string[], opts: { aggressive: boolean; msSinceAd: number }) {
+function walk(routes: string[], opts: { dayIndex?: number; aggressive?: boolean; msSinceAd: number }) {
   let s = FRESH;
   const shows: (string | null)[] = [];
   for (let i = 1; i < routes.length; i++) {
@@ -40,54 +39,56 @@ function tabHops(n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => TABS[i % TABS.length]);
 }
 
-describe('churn rule: >5 switches AND ≥60s quiet', () => {
-  it('does NOT fire on the 5th switch — "more than 5" means more than 5', () => {
-    const { shows } = walk(tabHops(5), { aggressive: false, msSinceAd: QUIET });
+describe('day-tiered navigation pacing (Day 1 gentle → Day 2 → Day 3+ aggressive)', () => {
+  it('Day 1 (dayIndex 0): zero nav or tab-churn interstitials even after 20 hops, and 90s/60s gentle thresholds', () => {
+    expect(navPolicyForDay(0)).toMatchObject({
+      navEnabled: false,
+      churnEnabled: false,
+      hotStartMinBgMs: 60_000,
+      minIntervalMs: 90_000,
+    });
+    const { shows, state } = walk(tabHops(20), { dayIndex: 0, msSinceAd: QUIET });
     expect(shows).toEqual([]);
+    expect(state.churnCount).toBe(0);
+    expect(state.navCount).toBe(0);
   });
 
-  it('fires on the 6th switch', () => {
-    const { shows } = walk(tabHops(6), { aggressive: false, msSinceAd: QUIET });
-    expect(shows).toEqual(['nav_churn']);
+  it('Day 2 (dayIndex 1): fires nav_churn on the 6th switch with 60s quiet', () => {
+    expect(walk(tabHops(5), { dayIndex: 1, msSinceAd: QUIET }).shows).toEqual([]);
+    expect(walk(tabHops(6), { dayIndex: 1, msSinceAd: QUIET }).shows).toEqual(['nav_churn']);
+    expect(walk(tabHops(6), { dayIndex: 1, msSinceAd: 59_000 }).shows).toEqual([]);
+    expect(walk(tabHops(12), { dayIndex: 1, msSinceAd: QUIET }).shows).toEqual(['nav_churn', 'nav_churn']);
   });
 
-  it('monetizes a pure tab run, which the legacy rule collapses to +1 and never fires on', () => {
-    // The whole reason this rule exists: 12 tab taps, day ≥ 3, legacy rule silent.
-    const { shows } = walk(tabHops(12), { aggressive: true, msSinceAd: QUIET });
-    expect(shows).toContain('nav_churn');
-    expect(shows).not.toContain('nav');
+  it('Day 3+ (dayIndex >= 2): fires nav_churn every 4 screen transitions with 45s quiet (no tab collapsing)', () => {
+    expect(navPolicyForDay(2)).toMatchObject({
+      navEnabled: true,
+      churnEnabled: true,
+      churnSwitches: 4,
+      churnQuietMs: 45_000,
+      minIntervalMs: 45_000,
+    });
+    // 3 tab hops -> not yet; 4th tab hop -> nav_churn fires!
+    const after3 = walk(tabHops(3), { dayIndex: 2, msSinceAd: QUIET });
+    expect(after3.shows).toEqual([]);
+    expect(after3.state.churnCount).toBe(3);
+    expect(after3.state.navCount).toBe(1);   // tab run still collapsed for legacy nav
+
+    expect(walk(tabHops(4), { dayIndex: 2, msSinceAd: 44_999 }).shows).toEqual([]);
+    expect(walk(tabHops(4), { dayIndex: 2, msSinceAd: 45_000 }).shows).toEqual(['nav_churn']);
+    // 12 pure tab hops -> 3 churn ads (hops 4, 8, 12), legacy nav stays quiet
+    expect(walk(tabHops(12), { dayIndex: 2, msSinceAd: QUIET }).shows).toEqual([
+      'nav_churn', 'nav_churn', 'nav_churn',
+    ]);
   });
 
-  it('counts every switch — no tab-run collapsing', () => {
-    const { state } = walk(tabHops(4), { aggressive: true, msSinceAd: QUIET });
-    expect(state.churnCount).toBe(4);   // legacy collapse would have said 1
-    expect(state.navCount).toBe(1);     // …and the legacy counter still does
-  });
-
-  it('stays SILENT inside the quiet minute even past the threshold', () => {
-    const { shows, state } = walk(tabHops(20), { aggressive: false, msSinceAd: NOISY });
+  it('stays SILENT inside the quiet window even past the threshold, then fires on the very next hop once clear', () => {
+    const { shows, state } = walk(tabHops(20), { dayIndex: 2, msSinceAd: NOISY });
     expect(shows).toEqual([]);
     expect(state.churnCount).toBe(20);  // armed and climbing, not reset
-  });
-
-  it('fires on the first switch after the minute clears, without re-earning all 6', () => {
-    let s = FRESH;
-    for (let i = 1; i < tabHops(20).length; i++) {
-      s = reduceNavigation(s, tabHops(20)[i - 1], tabHops(20)[i], { aggressive: false, msSinceAd: NOISY }).next;
-    }
-    const r = reduceNavigation(s, 'prayer', 'bible', { aggressive: false, msSinceAd: QUIET });
+    const r = reduceNavigation(state, 'prayer', 'bible', { dayIndex: 2, msSinceAd: 45_000 });
     expect(r.show).toBe('nav_churn');
     expect(r.next.churnCount).toBe(0);
-  });
-
-  it('has no day gate — a day-0 user churning still earns one', () => {
-    const { shows } = walk(tabHops(6), { aggressive: false, msSinceAd: QUIET });
-    expect(shows).toEqual(['nav_churn']);
-  });
-
-  it('re-arms after firing: the next 6 switches earn another', () => {
-    const { shows } = walk(tabHops(12), { aggressive: false, msSinceAd: QUIET });
-    expect(shows).toEqual(['nav_churn', 'nav_churn']);
   });
 });
 
@@ -143,20 +144,20 @@ describe('legacy nav rule is unchanged', () => {
 });
 
 describe('when both rules are due on one transition', () => {
-  it('asks for exactly one ad, and resets both counters', () => {
-    // 5 mixed transitions gets churn to 5 and nav to 5; the 6th makes both due.
+  it('asks for exactly one ad and resets both counters cleanly', () => {
+    // 6 non-tab transitions on Day 3+: nav fires at #3 (resetting both counters)
+    // and again at #6 — never firing back-to-back on #3 and #4.
     const routes = ['prayer', 'Streak', 'prayer', 'Achievement', 'prayer', 'Streak', 'prayer'];
     let s = FRESH;
     const shows: string[] = [];
     for (let i = 1; i < routes.length; i++) {
-      const r = reduceNavigation(s, routes[i - 1], routes[i], { aggressive: true, msSinceAd: QUIET });
+      const r = reduceNavigation(s, routes[i - 1], routes[i], { dayIndex: 2, msSinceAd: QUIET });
       s = r.next;
       if (r.show) shows.push(r.show);
     }
-    // nav fires at 3 (and resets), churn at 6. Never two on one transition.
-    expect(shows).toEqual(['nav', 'nav_churn']);
+    expect(shows).toEqual(['nav', 'nav']);
     expect(s.churnCount).toBe(0);
-    expect(s.navCount).toBe(0);   // consumed, not left ≥ NAV_EVERY re-firing forever
+    expect(s.navCount).toBe(0);
   });
 
   it('leaves no counter parked above its threshold', () => {
@@ -164,9 +165,9 @@ describe('when both rules are due on one transition', () => {
     // its threshold, which would make every later transition try to fire.
     const routes = ['prayer'];
     for (let i = 0; i < 30; i++) routes.push(i % 3 === 0 ? 'Streak' : TABS[i % 4]);
-    const { state } = walk(routes, { aggressive: true, msSinceAd: QUIET });
+    const { state } = walk(routes, { dayIndex: 2, msSinceAd: QUIET });
     expect(state.navCount).toBeLessThan(3);
-    expect(state.churnCount).toBeLessThanOrEqual(5);
+    expect(state.churnCount).toBeLessThan(4);
   });
 });
 

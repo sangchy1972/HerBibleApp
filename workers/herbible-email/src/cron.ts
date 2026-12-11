@@ -235,7 +235,15 @@ export async function runScheduled(env: Env, store: Store, deps: CronDeps = {}):
     if (sendsLeftThisRun > 0) {
       const zones = (await getTimezones()).filter(tz => localParts(new Date(now), tz).hour === 9);
       if (zones.length) {
-        const profiles = await store.profilesInTimezones(zones, 40);
+        // Filter directly to the 2..15-day welcome window AND skip anyone who
+        // already received/suppressed Welcome #3, so older cohorts never starve
+        // new Day-2..14 readers behind `LIMIT 40`!
+        const profiles = await store.profilesInTimezones(zones, 40, {
+          emailId: 'tx_welcome_3',
+          keySuffixes: [':welcome3'],
+          signedUpMin: now - 15 * DAY,
+          signedUpMax: now - 2 * DAY,
+        });
         for (const profile of profiles) {
           if (sendsLeftThisRun <= 0) break;
           if (profile.signed_up_at == null || now - profile.signed_up_at < 2 * DAY) continue;   // cheap pre-filter

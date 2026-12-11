@@ -10,6 +10,7 @@ import {
   BackHandler,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import Feather from '@expo/vector-icons/Feather';
 import LottieView from 'lottie-react-native';
 import Animated from 'react-native-reanimated';
@@ -464,10 +465,12 @@ export default function ScriptureMemoryScreen({ route, navigation }: RootStackSc
     return true;
   }, [view, onExit]);
 
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', handleHeaderBack);
-    return () => sub.remove();
-  }, [handleHeaderBack]);
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', handleHeaderBack);
+      return () => sub.remove();
+    }, [handleHeaderBack]),
+  );
 
   // ── Live score calculations per active level ───────────────────────────
   const l1Score = useMemo(
@@ -1274,6 +1277,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
+    minWidth: 0,
     fontSize: 18.5,
     fontFamily: FONTS.loraBold,
     fontWeight: '600',
@@ -1281,6 +1285,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   switchBtn: {
+    flexShrink: 1,
+    maxWidth: '42%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,

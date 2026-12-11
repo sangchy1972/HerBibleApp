@@ -17,6 +17,7 @@ jest.mock('react-native', () => ({
 }));
 jest.mock('../src/services/ads', () => ({ maybeShowInterstitial: jest.fn(), showInterstitialAfterNavigation: jest.fn(), adsOnForeground: jest.fn(), adsInitialized: () => true, areAdsRemoved: () => false }));
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { maybeShowInterstitial } from '../src/services/ads';
 import { initAdFrequency, requestReplayAd, REPLAY_FILL_WAIT_MS } from '../src/services/adFrequency';
 import {
@@ -37,7 +38,12 @@ async function returnAfter(ms: number): Promise<void> {
   await jest.advanceTimersByTimeAsync(600);
 }
 
-beforeAll(async () => { await initAdFrequency(); });   // registers adFrequency's own listener once
+// Seed an established returning user (installed 2 days earlier -> Day 3+) so
+// the 15s hot-start threshold applies as expected for returning-user replays.
+beforeAll(async () => {
+  await AsyncStorage.setItem('ads:firstLaunchYmd', '2026-09-14');
+  await initAdFrequency();
+});
 beforeEach(() => {
   jest.useFakeTimers();
   jest.setSystemTime(new Date('2026-09-16T10:00:00Z'));

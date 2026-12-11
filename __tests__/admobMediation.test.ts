@@ -2,7 +2,16 @@
 // production incidents. None of this is style — every rule here maps to a real
 // failure mode we've either hit or verified in the vendor docs.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { ADAPTERS } = require('../plugins/withAdMobMediation.js');
+const {
+  ADAPTERS,
+  isAndroidNextGenEnabled,
+  formatAndroidDependency,
+  IOS_MIN_DEPLOYMENT_TARGET,
+} = require('../plugins/withAdMobMediation.js');
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const appJson = require('../app.json');
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const rngmaPkg = require('../node_modules/react-native-google-mobile-ads/package.json');
 
 type Adapter = {
   key: string; label: string; enabled: boolean;
@@ -75,5 +84,49 @@ describe('AdMob mediation adapter table', () => {
     expect(meta.androidDep).toMatch(/^com\.google\.ads\.mediation:facebook:\d/);
     expect(meta.iosPod).toBe('GoogleMobileAdsMediationFacebook');
     expect(meta.iosPodVersion).toMatch(/^\d+\.\d+/);
+  });
+
+  it('enables Android GMA Next-Gen SDK and meets v17.5.0 dual-platform baselines in app.json', () => {
+    const plugins: any[] = appJson.expo.plugins;
+    const rngma = plugins.find(p => Array.isArray(p) && p[0] === 'react-native-google-mobile-ads');
+    expect(rngma).toBeDefined();
+    expect(rngma[1].androidSdk).toBe('nextgen');
+    expect(isAndroidNextGenEnabled(appJson.expo)).toBe(true);
+
+    const buildProps = plugins.find(p => Array.isArray(p) && p[0] === 'expo-build-properties');
+    expect(buildProps).toBeDefined();
+    expect(buildProps[1].android.minSdkVersion).toBeGreaterThanOrEqual(24);
+    expect(parseFloat(buildProps[1].ios.deploymentTarget)).toBeGreaterThanOrEqual(15.1);
+    expect(parseFloat(IOS_MIN_DEPLOYMENT_TARGET)).toBeGreaterThanOrEqual(15.1);
+
+    // Core SDK pins from installed react-native-google-mobile-ads@17.5.0
+    expect(rngmaPkg.sdkVersions.android.googleMobileAdsNextGen).toBeTruthy();
+    expect(rngmaPkg.sdkVersions.ios.googleMobileAds).toMatch(/^13\.\d+/);
+  });
+
+  it('excludes classic play-services-ads artifacts from enabled Android adapters under Next-Gen', () => {
+    for (const adapter of adapters.filter(a => a.enabled)) {
+      const gradleBlock = formatAndroidDependency(adapter, true);
+      expect(gradleBlock).toContain(adapter.androidDep);
+      expect(gradleBlock).toContain("exclude group: 'com.google.android.gms', module: 'play-services-ads'");
+      expect(gradleBlock).toContain("exclude group: 'com.google.android.gms', module: 'play-services-ads-lite'");
+    }
+  });
+
+  it('ships the RN 0.81.5 Android compatibility patch for react-native-google-mobile-ads', () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const fs = require('fs');
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const path = require('path');
+    const patchPath = path.join(
+      __dirname,
+      '..',
+      'patches',
+      `react-native-google-mobile-ads+${rngmaPkg.version}.patch`,
+    );
+    expect(fs.existsSync(patchPath)).toBe(true);
+    const body = fs.readFileSync(patchPath, 'utf8');
+    expect(body).toContain('getEventDispatcherForReactTag');
+    expect(body).toContain('?: "unknown"');
   });
 });

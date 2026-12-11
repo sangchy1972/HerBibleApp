@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withRepeat, withDelay,
-  Easing, useReducedMotion,
+  cancelAnimation, Easing, useReducedMotion,
 } from 'react-native-reanimated';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { ROSE, TXT, TXTSUB, BTN_RADIUS, FONTS, ROSE_WASH, VERDICT_GREEN } from '../../constants/theme';
+import { useScreenActive } from '../../hooks/useScreenActive';
 import { useT } from '../../i18n/useT';
 import ScoreArcKey from '../shared/ScoreArcKey';
 import PuzzleBoard from './PuzzleBoard';
@@ -207,16 +208,25 @@ export default function QuizReviewView({
   // earned, so the button should not be asking for attention. (Removing that
   // guard was scope creep in an earlier pass — it is not part of the ring/bar
   // request and it reverts a deliberate tweak.)
+  const screenActive = useScreenActive();
   const pulse = useSharedValue(1);
   useEffect(() => {
-    if (!done || reduceMotion) { pulse.value = 1; return; }
+    if (!done || reduceMotion || !screenActive) {
+      cancelAnimation(pulse);
+      pulse.value = 1;
+      return;
+    }
     pulse.value = 0.92;
     pulse.value = withDelay(T_CTA, withRepeat(
       withTiming(1, { duration: 1180, easing: Easing.inOut(Easing.quad) }),
       -1,
       true,
     ));
-  }, [done, reduceMotion, pulse]);
+    return () => {
+      cancelAnimation(pulse);
+      pulse.value = 1;
+    };
+  }, [done, reduceMotion, screenActive, pulse]);
   const pulseStyle = useAnimatedStyle(() => {
     const px = pulse.value;
     const py = 0.97 + (px - 0.92) * (0.03 / 0.08);

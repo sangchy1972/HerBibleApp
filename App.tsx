@@ -165,13 +165,21 @@ export default function App() {
     // over by then, and the verse scene covers the init.
     const ADS_INIT_COLD_START_DELAY_MS = 2500;
     const DAY0_ADS_INIT_STAGGER_MS = 2500;
+    // Pre-warm UMP consent info 1.3s AHEAD of initAds on Android (still well past
+    // first-frame layout & DisplayManagerGlobal contention, aligned with CookieWarmup)
+    // so requestInfoUpdate() finishes before GMA/adEngine want to fire their first
+    // cold-start ad request — eliminating false "Personalization disabled" (NPA)
+    // downgrades on fresh installs and returning cold starts.
+    const ANDROID_UMP_PREWARM_DELAY_MS = 1200;
     const ATT_CHAIN_TIMEOUT_MS = 30000;   // mirrors ads.ts ATT_TIMEOUT_MS
     let adsTimer: ReturnType<typeof setTimeout> | null = null;
+    let umpTimer: ReturnType<typeof setTimeout> | null = null;
     const task = InteractionManager.runAfterInteractions(() => {
       if (Platform.OS === 'android') {
-        // Android has no ATT (the call resolves 'unavailable' instantly) and
-        // UMP runs in parallel inside initAds per the ad-request spec — only
-        // the stagger below matters here.
+        // Android has no ATT (the call resolves 'unavailable' instantly). Start
+        // the shared UMP one-shot ahead of initAds so consent status is settled
+        // before the first ad request, while keeping GMA heavy init staggered.
+        umpTimer = setTimeout(() => { umpTimer = null; void ensureUmpConsentGathered(); }, ANDROID_UMP_PREWARM_DELAY_MS);
         ensureAttRequested().finally(() => {
           // The callback MUST null the handle: the day-0 check below keys on
           // it, and a stale handle after firing would run initAds a second
@@ -211,7 +219,11 @@ export default function App() {
       initAdFrequency();
       // initIap() is NOT here any more — see the deferred effect below.
     });
-    return () => { task.cancel(); if (adsTimer) clearTimeout(adsTimer); };
+    return () => {
+      task.cancel();
+      if (adsTimer) clearTimeout(adsTimer);
+      if (umpTimer) clearTimeout(umpTimer);
+    };
   }, []);
 
   // Configure the iOS audio session ONCE, globally, at launch — play through the

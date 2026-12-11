@@ -36,7 +36,7 @@ import {
   noteInterstitialShown,
 } from './interstitialVisibility';
 import { onAdPaid, normalizeValue } from './adRevenue';
-import { MIN_AD_INTERVAL_MS, type AdPlacement } from '../constants/adPacing';
+import { currentMinAdIntervalMs, type AdPlacement } from '../constants/adPacing';
 
 // ── Constants (spec §0) ──────────────────────────────────────────────────────
 const PUB = 'ca-app-pub-4656643588243987';
@@ -124,8 +124,7 @@ const FLOOR_COOLDOWN_MS = 8000;     // pause when even $40 can't fill (avoid flo
 // AdMob paid value is dollars-per-impression (1e-6 × valueMicros). The ladder
 // floors are eCPM (per-1000). eCPM = perImpression × 1000.
 const ECPM_PER_IMPRESSION = 1000;
-// Global floor between any two interstitials — shared constant, see constants/adPacing.
-const MIN_INTERVAL_MS = MIN_AD_INTERVAL_MS;   // shared — see constants/adPacing
+// Global floor between any two interstitials — day-tiered in constants/adPacing.
 
 const STORAGE_KEY = 'us:ad:state:v1';
 
@@ -189,7 +188,7 @@ function jitter(ms: number): number { return Math.round(ms * (0.8 + Math.random(
 /** True if a load error is connectivity-related (vs a real no-fill). */
 export function isNetworkError(e: any): boolean {
   const s = String(e?.code ?? e?.message ?? '').toLowerCase();
-  return s.includes('network') || s.includes('timeout');
+  return s.includes('network') || s.includes('timeout') || s.includes('offline');
 }
 
 // ── Injected native deps (set by startUsController) ──────────────────────────
@@ -558,6 +557,7 @@ function ensureDay(): void {
 
 function tick(): void {
   if (adsOff()) return;
+  if (AppState.currentState && AppState.currentState !== 'active') return;
   ensureDay();
   pump();
 }
@@ -601,6 +601,11 @@ export function isUsControllerActive(): boolean {
   return started && !adsOff();
 }
 
+export function usOnForeground(): void {
+  if (!isUsControllerActive()) return;
+  try { ensureDay(); evictExpired(); pump(); } catch {}
+}
+
 /**
  * Show opportunity (spec §8): show the highest-floor cached ad, capture its paid
  * value into today's impressions (establishing the window on the first show for a
@@ -615,11 +620,19 @@ export function usOnShowOpportunity(placement: AdPlacement = 'unknown', waitForF
   ensureDay();
   if (showing || isInterstitialVisible()) return false;
   if (AppState.currentState !== 'active') return false;            // never show off-foreground
-  if (Date.now() - lastShownAt < MIN_INTERVAL_MS || msSinceLastInterstitial() < MIN_INTERVAL_MS) return false;   // frequency cap
+  const minGap = currentMinAdIntervalMs();
+  if (Date.now() - lastShownAt < minGap || msSinceLastInterstitial() < minGap) return false;   // frequency cap
   evictExpired();
   if (cache.length === 0) {
     pump();
-    pendingShow = waitForFillMs > 0 ? { placement, until: Date.now() + waitForFillMs } : null;
+    if (waitForFillMs > 0) {
+      // Cold-start / hot-start fill wait (4s): request unit0 safety net
+      // immediately in parallel instead of waiting 3s (UNIT0_EMPTY_DELAY_MS).
+      request(0);
+      pendingShow = { placement, until: Date.now() + waitForFillMs };
+    } else {
+      pendingShow = null;
+    }
     return false;
   }
   pendingShow = null;

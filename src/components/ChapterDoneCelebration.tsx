@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Modal, View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { ROSE, GOLD, TXT, TXTSUB, BG, P, BTN_RADIUS, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
 import { useUILanguage } from '../state/UILanguageContext';
@@ -59,10 +59,15 @@ export default function ChapterDoneCelebration({
 
   return (
     <Modal visible transparent={false} animationType="fade" onRequestClose={onClose}>
-      <View style={[styles.root, { paddingBottom: insets.bottom + 34 }]}>
+      <View style={[styles.root, { paddingTop: Math.max(40, insets.top + 16), paddingBottom: Math.max(insets.bottom, 16) + 22 }]}>
         <CelebrationConfetti active />
 
-        <View style={styles.center}>
+        <ScrollView
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.center}
+          style={{ flex: 1, width: '100%' }}
+        >
           <CelebrationBadgeHero size={bookCompleted ? 172 : 154} delay={40}>
             <BadgeIcon
               id="scripture.first"
@@ -101,9 +106,9 @@ export default function ChapterDoneCelebration({
             <Text style={styles.verseText}>{t(pick.textKey)}</Text>
             <Text style={styles.date}>{dateLine}</Text>
           </StaggerReveal>
-        </View>
+        </ScrollView>
 
-        <StaggerReveal delay={340} distance={16} style={{ width: '100%' }}>
+        <StaggerReveal delay={340} distance={16} style={{ width: '100%', paddingTop: 12 }}>
           <TouchableOpacity onPress={onClose} activeOpacity={0.9} style={[styles.cta, { backgroundColor: ROSE }]}>
             <Text style={styles.ctaText}>{t('wellDone.return')}</Text>
           </TouchableOpacity>
@@ -115,7 +120,7 @@ export default function ChapterDoneCelebration({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG, paddingHorizontal: P + 8, paddingBottom: 34, paddingTop: 40 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  center: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 12 },
   stage: {
     width: 220,
     height: 170,

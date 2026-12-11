@@ -3,6 +3,7 @@ import Animated, {
   useSharedValue, useAnimatedStyle, withRepeat, withTiming, cancelAnimation, Easing, useReducedMotion,
 } from 'react-native-reanimated';
 import Svg, { Polygon, Defs, RadialGradient, Stop, Circle } from 'react-native-svg';
+import { useScreenActive } from '../hooks/useScreenActive';
 
 // Eight white light-beams radiating from behind an unlocked badge, turning
 // slowly. Purely decorative — always rendered with pointerEvents="none" by its
@@ -39,21 +40,26 @@ function rayPoints(size: number, index: number): string {
 
 export default function BadgeRays({ size, opacity = 0.3 }: { size: number; opacity?: number }) {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const beamId = `badgeRayBeam_${uid}`;
   const coreId = `badgeRayCore_${uid}`;
   const spin = useSharedValue(0);
 
   useEffect(() => {
+    if (reduceMotion || !screenActive) {
+      cancelAnimation(spin);
+      spin.value = 0;
+      return;
+    }
     spin.value = 0;
-    if (reduceMotion) return;
     spin.value = withRepeat(
       withTiming(1, { duration: SPIN_MS, easing: Easing.linear }),
       -1,
       false,
     );
     return () => cancelAnimation(spin);
-  }, [spin, reduceMotion]);
+  }, [spin, reduceMotion, screenActive]);
 
   const style = useAnimatedStyle(() => ({
     transform: [{ rotate: `${spin.value * 360}deg` }],

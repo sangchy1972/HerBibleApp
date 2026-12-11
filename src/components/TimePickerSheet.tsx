@@ -21,6 +21,16 @@ function ScrollWheel<T>({ values, value, onChange, format }: {
 }) {
   const idx = Math.max(0, values.indexOf(value));
   const padding = ((VISIBLE - 1) / 2) * ITEM_H;
+  const scrollRef = useRef<ScrollView>(null);
+  const didInitialScrollRef = useRef(false);
+
+  // Android ignores ScrollView `contentOffset` on mount — imperatively align
+  // the wheel on layout and whenever the bounded value index changes externally.
+  useEffect(() => {
+    if (!didInitialScrollRef.current) return;
+    scrollRef.current?.scrollTo({ y: idx * ITEM_H, animated: false });
+  }, [idx, values.length]);
+
   const handleEnd = (e: { nativeEvent: { contentOffset: { y: number } } }) => {
     const y = e.nativeEvent.contentOffset.y;
     const newIdx = Math.max(0, Math.min(values.length - 1, Math.round(y / ITEM_H)));
@@ -30,12 +40,23 @@ function ScrollWheel<T>({ values, value, onChange, format }: {
     <View style={{ flex: 1, height: ITEM_H * VISIBLE }}>
       <View pointerEvents="none" style={styles.wheelHighlight} />
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         snapToInterval={ITEM_H}
         decelerationRate="fast"
         contentContainerStyle={{ paddingTop: padding, paddingBottom: padding }}
         contentOffset={{ x: 0, y: idx * ITEM_H }}
+        onLayout={() => {
+          if (!didInitialScrollRef.current) {
+            didInitialScrollRef.current = true;
+            scrollRef.current?.scrollTo({ y: idx * ITEM_H, animated: false });
+          }
+        }}
         onMomentumScrollEnd={handleEnd}
+        onScrollEndDrag={(e) => {
+          const vy = e.nativeEvent.velocity?.y ?? 0;
+          if (Math.abs(vy) < 0.05) handleEnd(e);
+        }}
       >
         {values.map((v, i) => (
           <View key={i} style={styles.item}>
@@ -79,8 +100,11 @@ export default function TimePickerSheet({ initialHour, initialMinute, title, min
     });
     return () => sub.remove();
   }, []);
-  const [hour, setHour] = useState(Math.min(maxHour, Math.max(minHour, initialHour)));
+  const [hour, setHour] = useState(() => Math.min(maxHour, Math.max(minHour, initialHour)));
   const [minute, setMinute] = useState(initialMinute);
+  useEffect(() => {
+    setHour(h => Math.min(maxHour, Math.max(minHour, h)));
+  }, [minHour, maxHour]);
   // Both current callers (NotificationsScreen, PrayerFlow) pass a title;
   // this fallback keeps the prop optional without forcing every future
   // caller to invent one. English-only is acceptable for the unused default.

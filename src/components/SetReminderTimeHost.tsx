@@ -13,6 +13,7 @@ import { useOnboarding } from '../state/OnboardingContext';
 import { useSetReminderTime } from '../state/SetReminderTimeContext';
 import { useNudgeCoordinator } from '../state/NudgeCoordinatorContext';
 import { NUDGE_PRIORITY } from '../state/nudgePriority';
+import { suppressNextHotStart } from '../services/adFrequency';
 import { useT } from '../i18n/useT';
 import { ROSE, TXT, TXTSUB, FONTS } from '../constants/theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -248,7 +249,10 @@ export default function SetReminderTimeHost() {
           ? t('permCoach.float.enable') : undefined}
         // And a floor: openOverlaySettings returns false on OEMs with no per-app
         // page, which would otherwise be a tap that does nothing.
-        onSecondary={() => { if (!openOverlaySettings()) Linking.openSettings().catch(() => {}); }}
+        onSecondary={() => {
+          if (Platform.OS === 'android') suppressNextHotStart();
+          if (!openOverlaySettings()) Linking.openSettings().catch(() => {});
+        }}
         // Dismissing the card is the same refusal as Cancel on the push card —
         // she has now said no twice, and the daily cadence brings this back
         // tomorrow. Nagging inside one visit is what the cadence exists to avoid.
@@ -260,6 +264,7 @@ export default function SetReminderTimeHost() {
   if (step === 'morning') {
     return (
       <TimePickerSheet
+        key="morning"
         initialHour={mTime.hour}
         initialMinute={mTime.minute}
         title={t('nudge.setReminder.morningTitle')}
@@ -272,6 +277,7 @@ export default function SetReminderTimeHost() {
   if (step === 'evening') {
     return (
       <TimePickerSheet
+        key="evening"
         initialHour={20}
         initialMinute={0}
         title={t('nudge.setReminder.eveningTitle')}

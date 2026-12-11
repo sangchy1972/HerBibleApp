@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, ImageBackground, StyleSheet, Dimensions, TouchableOpacity, BackHandler } from 'react-native';
+import { AppState, View, Text, ImageBackground, StyleSheet, Dimensions, TouchableOpacity, BackHandler } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withDelay, runOnJS, Easing, interpolateColor,
@@ -156,6 +157,7 @@ interface Props {
 
 export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Props) {
   const resume = mode === 'resume';
+  const insets = useSafeAreaInsets();
   const { lang } = useUILanguage();
   const t = useT();
   const reminder = useReminderInterstitial();
@@ -248,23 +250,28 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
   // latches after one success. Loading is now purely content-driven.
   const allReady = contentReady && contextsReady;
   const [progress, setProgress] = useState(0);
+  const progressDone = progress >= 100;
   useEffect(() => {
-    if (!isNewUser) return;
+    if (!isNewUser || progressDone) return;
     const id = setInterval(() => {
+      if (AppState.currentState !== 'active' || isInterstitialVisible()) return;
       setProgress(prev => {
-        // Never freeze (owner 2026-09-06: the bar used to park dead at 90%
-        // while the ad gate held). It rides briskly to ~90, then keeps
-        // CRAWLING asymptotically toward 97 during any wait — always visibly
-        // alive — and sweeps to 100 the moment everything is ready.
         const target = allReady ? 100 : 97;
-        if (prev >= target) return prev;
+        if (prev >= target) {
+          if (target === 100) clearInterval(id);
+          return prev;
+        }
         const crawling = !allReady && prev >= 90;
-        const next = prev + Math.max(crawling ? 0.05 : 0.7, (target - prev) * (crawling ? 0.02 : 0.12));
-        return Math.min(next, target);
+        const next = Math.min(
+          prev + Math.max(crawling ? 0.08 : 0.9, (target - prev) * (crawling ? 0.025 : 0.14)),
+          target,
+        );
+        if (next >= 100) clearInterval(id);
+        return next;
       });
-    }, 55);
+    }, 80);
     return () => clearInterval(id);
-  }, [isNewUser, allReady]);
+  }, [isNewUser, allReady, progressDone]);
 
   // Stage 1 → Stage 2. Entry is gated ONLY on the overlay's OWN content being
   // ready (brand animation done + rotation resolved — both fast & local). It is
@@ -529,7 +536,10 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
           bottom-anchored so it rides under the pink card AND the photo scene.
           The ads notice sits ABOVE the bar (owner 2026-09-06). */}
       {isNewUser && !resume && (
-        <View style={styles.progressWrap} pointerEvents="none">
+        <View
+          style={[styles.progressWrap, { bottom: Math.max(Math.round(height * 0.045), insets.bottom + 12) }]}
+          pointerEvents="none"
+        >
           <View style={[styles.progressTrack, onContent && onPhoto && styles.progressTrackOnPhoto]}>
             <View style={[styles.progressFill, { width: `${progress}%` }]} />
           </View>
@@ -542,7 +552,10 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
       {/* LOWER BLOCK — today's date, then the day's verse. Bottom-anchored so a
           long verse grows upward instead of colliding with the brand above. */}
       {onContent && (
-        <View style={styles.lower} pointerEvents="none">
+        <View
+          style={[styles.lower, { bottom: Math.max(Math.round(height * 0.15) + 100, insets.bottom + 84) }]}
+          pointerEvents="none"
+        >
           <Animated.Text
             numberOfLines={1}
             style={[styles.date, { color: fg }, onPhoto && styles.shadow, dateStyle]}

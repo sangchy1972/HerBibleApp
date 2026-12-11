@@ -187,11 +187,15 @@ function ymdForOffset(offset: number): string {
 
 // HEAD status of a CDN object; 0 when the request itself failed (offline).
 async function headStatus(url: string): Promise<number> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8_000);
   try {
-    const r = await fetch(url, { method: 'HEAD' });
+    const r = await fetch(url, { method: 'HEAD', signal: ctl.signal });
     return r.status;
   } catch {
     return 0;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -255,16 +259,19 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
       setLoaded(true);
     }).catch(() => setLoaded(true));
 
-    fetch(MANIFEST_URL, { cache: 'no-cache' })
+    const manifestCtl = new AbortController();
+    const manifestTimer = setTimeout(() => manifestCtl.abort(), 10_000);
+    fetch(MANIFEST_URL, { cache: 'no-cache', signal: manifestCtl.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((fresh: Manifest | null) => {
         if (cancelled || !fresh || fresh.version !== 1) return;
         setManifest(fresh);
         AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)).catch(() => {});
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => clearTimeout(manifestTimer));
 
-    return () => { cancelled = true; };
+    return () => { cancelled = true; clearTimeout(manifestTimer); manifestCtl.abort(); };
   }, []);
 
   // Prefetch today's morning + evening audio into the local cache as soon as
@@ -283,29 +290,31 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
     // downloads fighting for bandwidth, then warm the remaining tracks one-by-one
     // so every daily rotation stays offline-ready. Bumps `audioReady` as soon as
     // a track lands so `audioFor` switches to it without waiting for a restart.
+    let bgWarmTimer: ReturnType<typeof setTimeout> | null = null;
     (async () => {
       const todayY = ymdForOffset(0);
       const tomorrowY = ymdForOffset(1);
-      const queue: Array<{ slot: Slot; fn: string }> = [];
+      const priorityQueue: Array<{ slot: Slot; fn: string }> = [];
+      const archiveQueue: Array<{ slot: Slot; fn: string }> = [];
       const seen = new Set<string>();
-      const push = (slot: Slot, fn: string | null) => {
+      const push = (into: Array<{ slot: Slot; fn: string }>, slot: Slot, fn: string | null) => {
         if (!fn) return;
         const key = `${slot}/${fn}`;
         if (seen.has(key)) return;
         seen.add(key);
-        queue.push({ slot, fn });
+        into.push({ slot, fn });
       };
       for (const slot of ['morning', 'evening'] as const) {
         const list = manifest.audio?.[slot] ?? [];
-        push(slot, pickSequential(list, todayY));
-        push(slot, pickSequential(list, tomorrowY));
+        push(priorityQueue, slot, pickSequential(list, todayY));
+        push(priorityQueue, slot, pickSequential(list, tomorrowY));
       }
       for (const slot of ['morning', 'evening'] as const) {
         const list = manifest.audio?.[slot] ?? [];
-        for (const fn of list) push(slot, fn);
+        for (const fn of list) push(archiveQueue, slot, fn);
         pruneAudioNotIn(slot, list);
       }
-      for (const { slot, fn } of queue) {
+      for (const { slot, fn } of priorityQueue) {
         if (cancelled) return;
         const target = audioCacheFile(slot, fn);
         if (!target) continue;
@@ -313,8 +322,25 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
         const ok = await downloadIfMissing(`${manifest.base_url}/audio/${slot}/${fn}`, target);
         if (ok && !already && !cancelled) setAudioReady((v) => v + 1);
       }
+      if (cancelled || archiveQueue.length === 0) return;
+      // Defer archive BGM warm-up past the cold-start window and batch the
+      // state bump once at the end instead of triggering 24 tree re-renders.
+      bgWarmTimer = setTimeout(() => {
+        void (async () => {
+          let newlyDownloaded = false;
+          for (const { slot, fn } of archiveQueue) {
+            if (cancelled) return;
+            const target = audioCacheFile(slot, fn);
+            if (!target) continue;
+            const already = target.exists;
+            const ok = await downloadIfMissing(`${manifest.base_url}/audio/${slot}/${fn}`, target);
+            if (ok && !already) newlyDownloaded = true;
+          }
+          if (newlyDownloaded && !cancelled) setAudioReady((v) => v + 1);
+        })();
+      }, 6_000);
     })();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; if (bgWarmTimer) clearTimeout(bgWarmTimer); };
   }, [manifest, todayYmd]);
 
   // Mirror today's morning + evening hero photos to the DISK cache (small
@@ -361,8 +387,9 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
           const displayUrl = cfImage(originalUrl, SCREEN_W);
           if (fn === todayFn) Image.prefetch(displayUrl).catch(() => {});   // warm native cache for today's first paint
           if (!target) continue;
+          const already = target.exists;
           const ok = await downloadIfMissing(displayUrl, target);
-          if (ok && !cancelled) setImgReady(v => v + 1);
+          if (ok && !already && !cancelled) setImgReady(v => v + 1);
         }
         pruneImagesNotIn(slot, keep);   // keep only today + tomorrow
       }

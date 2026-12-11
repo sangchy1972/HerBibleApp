@@ -11,6 +11,7 @@ jest.mock('@notifee/react-native', () => ({
     createChannel: jest.fn(async () => {}),
     setNotificationCategories: jest.fn(async () => {}),
     cancelTriggerNotification: jest.fn(async () => {}),
+    cancelTriggerNotifications: jest.fn(async () => {}),
     createTriggerNotification: jest.fn(async () => 'id'),
     getNotificationSettings: jest.fn(async () => ({ android: { alarm: 1 } })),
   },
@@ -34,7 +35,13 @@ jest.mock('../src/constants/holidayCalendar', () => ({ holidayIdForYmd: () => nu
 
 import notifee from '@notifee/react-native';
 import { getBundledDailyVerses } from '../src/services/dailyVersesService';
-import { syncNotifeeReminders, syncNotifeeExtras, whenNotifeeIdle, type RichSlotConfig } from '../src/state/notifeeReminders';
+import {
+  syncNotifeeReminders,
+  syncNotifeeExtras,
+  syncHourlyVerseBanner,
+  whenNotifeeIdle,
+  type RichSlotConfig,
+} from '../src/state/notifeeReminders';
 import { nextOccurrence } from '../src/state/reminderContent';
 
 const create = notifee.createTriggerNotification as jest.Mock;
@@ -110,5 +117,21 @@ describe('syncNotifeeExtras', () => {
     syncNotifeeExtras(cfg([10, 5, true]), true, 'en');
     await whenNotifeeIdle();
     expect(ids()).toEqual(['her-bible.notifee.verse10', 'her-bible.notifee.verse21']);
+  });
+});
+
+describe('syncHourlyVerseBanner IPC batching (Play Vitals ReceiverService ANR fix)', () => {
+  it('cancels all 24 hourly slots in a single batch cancelTriggerNotifications call', async () => {
+    const cancelBatch = notifee.cancelTriggerNotifications as jest.Mock;
+    const cancelSingle = notifee.cancelTriggerNotification as jest.Mock;
+    cancelBatch.mockClear();
+    cancelSingle.mockClear();
+
+    syncHourlyVerseBanner(false, 'en');
+    await whenNotifeeIdle();
+
+    expect(cancelBatch).toHaveBeenCalledTimes(1);
+    expect(cancelBatch.mock.calls[0][0]).toHaveLength(24);
+    expect(cancelSingle).not.toHaveBeenCalled();
   });
 });

@@ -26,10 +26,18 @@ interface SegmentVerse { verse: string; reference: string; bg?: string | null }
 export interface WidgetVerseCache {
   morning?: SegmentVerse | null;
   evening?: SegmentVerse | null;
+  byYmd?: Record<string, { morning?: SegmentVerse | null; evening?: SegmentVerse | null }> | null;
   amenLabel?: string | null;
   // legacy shape (pre-redesign) — single verse, no segment.
   verse?: string | null;
   reference?: string | null;
+}
+
+function localYmdForWidget(d: Date): string {
+  // Post-midnight hours 00:00–03:59 stay on the previous calendar day's evening verse.
+  const eff = new Date(d);
+  if (eff.getHours() < 4) eff.setDate(eff.getDate() - 1);
+  return `${eff.getFullYear()}-${String(eff.getMonth() + 1).padStart(2, '0')}-${String(eff.getDate()).padStart(2, '0')}`;
 }
 
 // Time-of-day → segment. Per product: after 6 pm show the evening verse; after
@@ -58,7 +66,10 @@ export function buildVerseWidgetElement(
   now: Date = new Date(),
 ): React.ReactElement {
   const segment = segmentForHour(now.getHours());
+  const dayEntry = cache.byYmd?.[localYmdForWidget(now)];
   const seg: SegmentVerse | null =
+    dayEntry?.[segment] ??
+    dayEntry?.[segment === 'evening' ? 'morning' : 'evening'] ??
     cache[segment] ??
     cache[segment === 'evening' ? 'morning' : 'evening'] ??     // other segment if this one's missing
     (cache.verse ? { verse: cache.verse, reference: cache.reference ?? '' } : null);   // legacy

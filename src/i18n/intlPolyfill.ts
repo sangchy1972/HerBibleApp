@@ -27,33 +27,50 @@
 
 // FIRST: capture the device zone before the polyfill can shadow native Intl.
 import { NATIVE_TIME_ZONE } from './nativeTimeZone';
-import '@formatjs/intl-getcanonicallocales/polyfill';
-import '@formatjs/intl-locale/polyfill';
-import '@formatjs/intl-datetimeformat/polyfill';
 
-// Required runtime data — without these, `new Intl.DateTimeFormat()`
-// throws a "missing locale data" error. We add UTC by default; specific
-// timezones (e.g. America/Los_Angeles) can be added later if any screen
-// ever needs to format relative to a fixed TZ rather than the device's.
-import '@formatjs/intl-datetimeformat/add-all-tz';
+// iOS Hermes links Apple's full system ICU (`Intl.DateTimeFormat` already
+// formats all 7 supported locales + native IANA timezones accurately), whereas
+// Android Hermes ships only `en-US` ICU by default. Probe before loading the
+// ~150 KB FormatJS + all-tz polyfill so iOS cold starts skip unnecessary work!
+function needsDateTimePolyfill(): boolean {
+  try {
+    if (typeof Intl === 'undefined' || typeof Intl.DateTimeFormat !== 'function') return true;
+    const probeDate = new Date(Date.UTC(2026, 0, 15, 12, 0, 0));
+    const enMonth = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(probeDate);
+    const zhMonth = new Intl.DateTimeFormat('zh-CN', { month: 'long', timeZone: 'UTC' }).format(probeDate);
+    const esMonth = new Intl.DateTimeFormat('es', { month: 'long', timeZone: 'UTC' }).format(probeDate);
+    return zhMonth === enMonth || esMonth === enMonth;
+  } catch {
+    return true;
+  }
+}
 
-// Per-language locale data — month names, weekday names, day-period
-// names, format patterns. Order matters only for tie-breaking when the
-// user's locale tag is ambiguous; alphabetical is fine here.
-import '@formatjs/intl-datetimeformat/locale-data/de';
-import '@formatjs/intl-datetimeformat/locale-data/en';
-import '@formatjs/intl-datetimeformat/locale-data/es';
-import '@formatjs/intl-datetimeformat/locale-data/fr';
-import '@formatjs/intl-datetimeformat/locale-data/pt';
-import '@formatjs/intl-datetimeformat/locale-data/zh';
-import '@formatjs/intl-datetimeformat/locale-data/zh-Hant';
+if (needsDateTimePolyfill()) {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('@formatjs/intl-getcanonicallocales/polyfill');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('@formatjs/intl-locale/polyfill');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('@formatjs/intl-datetimeformat/polyfill');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('@formatjs/intl-datetimeformat/add-all-tz');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('@formatjs/intl-datetimeformat/locale-data/de');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('@formatjs/intl-datetimeformat/locale-data/en');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('@formatjs/intl-datetimeformat/locale-data/es');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('@formatjs/intl-datetimeformat/locale-data/fr');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('@formatjs/intl-datetimeformat/locale-data/pt');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('@formatjs/intl-datetimeformat/locale-data/zh');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('@formatjs/intl-datetimeformat/locale-data/zh-Hant');
 
-// The polyfill formats in UTC unless told otherwise (`__defaultTimeZone`),
-// and it also replaces Date#toLocaleTimeString — so without this every
-// clock time on Android was off by the zone offset. Only the polyfilled
-// constructor has the setter (native Intl on iOS does not need it); an
-// unknown zone name throws inside and is simply ignored.
-try {
-  const DTF = Intl.DateTimeFormat as unknown as { __setDefaultTimeZone?: (tz: string) => void };
-  if (NATIVE_TIME_ZONE && typeof DTF.__setDefaultTimeZone === 'function') DTF.__setDefaultTimeZone(NATIVE_TIME_ZONE);
-} catch { /* keep UTC rather than crash the entry file */ }
+  try {
+    const DTF = Intl.DateTimeFormat as unknown as { __setDefaultTimeZone?: (tz: string) => void };
+    if (NATIVE_TIME_ZONE && typeof DTF.__setDefaultTimeZone === 'function') DTF.__setDefaultTimeZone(NATIVE_TIME_ZONE);
+  } catch { /* keep UTC rather than crash the entry file */ }
+}

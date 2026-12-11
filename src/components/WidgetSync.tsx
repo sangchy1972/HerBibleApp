@@ -25,14 +25,27 @@ export default function WidgetSync() {
     // the widget uses its bundled landscape art). NOT imageFor — that returns a
     // portrait file:// the ImageWidget can't read and would stretch anyway.
     const bgFor = (slot: 'morning' | 'evening'): string | null => widgetBgUrlFor(slot);
-    const seg = (slot: 'morning' | 'evening') => {
-      const v = getVerse(todayDay, slot);
+    const segForDay = (day: number, slot: 'morning' | 'evening') => {
+      const v = getVerse(day, slot);
       return v ? { verse: v.modernText, reference: v.reference.full_reference, bg: bgFor(slot) } : null;
     };
-    const m = seg('morning');
-    const e = seg('evening');
+    const m = segForDay(todayDay, 'morning');
+    const e = segForDay(todayDay, 'evening');
     if (!m && !e) return;
-    const cache = { morning: m, evening: e, amenLabel: t('widget.amen') };
+    // Pre-bake 7 days of verses keyed by local YYYY-MM-DD so both Android and
+    // iOS widgets advance daily even when the user doesn't open the app!
+    const byYmd: Record<string, { morning?: ReturnType<typeof segForDay>; evening?: ReturnType<typeof segForDay> }> = {};
+    const base = new Date();
+    base.setHours(12, 0, 0, 0);
+    for (let offset = 0; offset < 7; offset++) {
+      const d = new Date(base);
+      d.setDate(base.getDate() + offset);
+      const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const dm = segForDay(todayDay + offset, 'morning');
+      const de = segForDay(todayDay + offset, 'evening');
+      if (dm || de) byYmd[ymd] = { morning: dm, evening: de };
+    }
+    const cache = { morning: m, evening: e, byYmd, amenLabel: t('widget.amen') };
     const ser = JSON.stringify(cache);
     if (ser === last.current) return;
     last.current = ser;

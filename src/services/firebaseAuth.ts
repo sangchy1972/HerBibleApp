@@ -11,11 +11,13 @@
 // instead of crashing at import time.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { isConfigured } from '../constants/oauth';
 
 let authMod: any = null;
 let GoogleSignin: any = null;
 let FBLoginManager: any = null;
 let FBAccessToken: any = null;
+let fbLoaded = false;
 try {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   authMod = require('@react-native-firebase/auth').default;
@@ -24,12 +26,25 @@ try {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   GoogleSignin = require('@react-native-google-signin/google-signin').GoogleSignin;
 } catch { /* native module not in this build */ }
-try {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const fb = require('react-native-fbsdk-next');
-  FBLoginManager = fb.LoginManager;
-  FBAccessToken = fb.AccessToken;
-} catch { /* native module not in this build */ }
+
+// Lazy-load react-native-fbsdk-next ONLY when Facebook OAuth is actually
+// configured. Requiring it at top level eagerly instantiates Android's
+// FBAppEventsLoggerModule (AppEventsLogger.newLogger + synchronous
+// AttributionIdentifiers binder IPC), which triggered 5 Play Vitals ANR
+// clusters even while Facebook login was hidden/unconfigured.
+function ensureFacebookSdkLoaded(): boolean {
+  if (fbLoaded) return !!FBLoginManager && !!FBAccessToken;
+  fbLoaded = true;
+  if (!isConfigured.facebook()) return false;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const fb = require('react-native-fbsdk-next');
+    try { fb.Settings?.initializeSDK?.(); } catch {}
+    FBLoginManager = fb.LoginManager;
+    FBAccessToken = fb.AccessToken;
+  } catch { /* native module not in this build */ }
+  return !!FBLoginManager && !!FBAccessToken;
+}
 
 export interface AuthUser {
   uid: string;
@@ -115,7 +130,7 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 }
 
 export function facebookAuthAvailable(): boolean {
-  return !!authMod && !!FBLoginManager && !!FBAccessToken;
+  return !!authMod && isConfigured.facebook() && ensureFacebookSdkLoaded();
 }
 
 export function appleFirebaseAvailable(): boolean {
@@ -144,7 +159,7 @@ export async function appleFirebaseSignIn(identityToken: string, rawNonce: strin
 // if the user dismissed the dialog, so the caller can stay silent.
 export async function facebookSignIn(): Promise<void> {
   if (!authMod) throw new Error('FIREBASE_AUTH_UNAVAILABLE');
-  if (!FBLoginManager || !FBAccessToken) throw new Error('FB_SDK_UNAVAILABLE');
+  if (!ensureFacebookSdkLoaded() || !FBLoginManager || !FBAccessToken) throw new Error('FB_SDK_UNAVAILABLE');
   const result = await FBLoginManager.logInWithPermissions(['public_profile', 'email']);
   if (result?.isCancelled) throw new Error('CANCELLED');
   const data = await FBAccessToken.getCurrentAccessToken();
@@ -262,28 +277,53 @@ export async function firebaseSignOut(): Promise<void> {
 // other providers we surface REQUIRES_RECENT_LOGIN so the UI can ask the user to
 // sign in again. Returns quietly if there is no Firebase user (e.g. the legacy
 // Apple/local path has no server account — the caller still clears local data).
-export async function deleteAccount(): Promise<void> {
+async function reauthGoogleUser(user: any): Promise<void> {
+  const providerId = user.providerData?.[0]?.providerId;
+  if (providerId === 'google.com' && GoogleSignin) {
+    ensureConfigured();
+    await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    const result = await GoogleSignin.signIn();
+    if (result?.type === 'cancelled') throw new Error('REQUIRES_RECENT_LOGIN');
+    const idToken = result?.data?.idToken ?? result?.idToken;
+    if (!idToken) throw new Error('REQUIRES_RECENT_LOGIN');
+    const credential = authMod.GoogleAuthProvider.credential(idToken);
+    await user.reauthenticateWithCredential(credential);
+    return;
+  }
+  throw new Error('REQUIRES_RECENT_LOGIN');
+}
+
+export async function deleteAccount(beforeDeleteUser?: () => Promise<void>): Promise<void> {
   if (!authMod) throw new Error('FIREBASE_AUTH_UNAVAILABLE');
   const user = authMod().currentUser;
-  if (!user) return;   // no server-side account to delete
+  if (!user) {
+    await beforeDeleteUser?.();
+    return;   // no server-side account to delete
+  }
+  // Check token freshness BEFORE running `beforeDeleteUser` (which deletes the
+  // Firestore backup doc): Firebase rejects `user.delete()` if `authTime` is
+  // older than 5 minutes, and deleting the cloud backup before discovering
+  // `REQUIRES_RECENT_LOGIN` would destroy the user's cloud data without
+  // deleting their account!
+  const tokenRes = await (user.getIdTokenResult?.(false)?.catch?.(() => null) ?? Promise.resolve(null));
+  const authTimeMs = tokenRes?.authTime ? Date.parse(tokenRes.authTime) : NaN;
+  if (Number.isFinite(authTimeMs) && Date.now() - authTimeMs > 4 * 60 * 1000) {
+    await reauthGoogleUser(user);
+  }
+  let ranBeforeDelete = false;
+  const runBeforeOnce = async () => {
+    if (ranBeforeDelete) return;
+    ranBeforeDelete = true;
+    await beforeDeleteUser?.();
+  };
   try {
+    await runBeforeOnce();
     await user.delete();
   } catch (e: any) {
     if (e?.code !== 'auth/requires-recent-login') throw e;
-    const providerId = user.providerData?.[0]?.providerId;
-    if (providerId === 'google.com' && GoogleSignin) {
-      // Re-authenticate with a fresh Google credential, then delete.
-      ensureConfigured();
-      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-      const result = await GoogleSignin.signIn();
-      const idToken = result?.data?.idToken ?? result?.idToken;
-      if (!idToken) throw new Error('REQUIRES_RECENT_LOGIN');
-      const credential = authMod.GoogleAuthProvider.credential(idToken);
-      await user.reauthenticateWithCredential(credential);
-      await user.delete();
-      return;
-    }
-    throw new Error('REQUIRES_RECENT_LOGIN');
+    await reauthGoogleUser(user);
+    await runBeforeOnce();
+    await user.delete();
   }
 }
 

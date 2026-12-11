@@ -50,23 +50,29 @@ object OverlayCardStore {
 
   fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+  @Synchronized
   fun writeConfig(ctx: Context, json: String) {
-    // Parse-validate BEFORE persisting, so a malformed payload can never brick
-    // the receiver path — the old config keeps serving.
-    val parsed = parseCards(json) ?: return
-    val root = try { JSONObject(json) } catch (e: Throwable) { null }
-    prefs(ctx).edit()
+    // Parse-validate ONCE before persisting, so a malformed payload can never
+    // brick the receiver path — the old config keeps serving.
+    val root = try { JSONObject(json) } catch (e: Throwable) { return }
+    val parsed = parseCardsFromRoot(root) ?: return
+    val p = prefs(ctx)
+    // Skip identical re-writes so foreground syncs don't queue unnecessary
+    // SharedPreferences.apply() fsyncs (Android 11 QueuedWork ANR 6e131572) or
+    // redundant AlarmManager binder calls.
+    if (p.getString(KEY_CONFIG, null) == json) return
+    p.edit()
       .putString(KEY_CONFIG, json)
-      .putString(KEY_APP_NAME, root?.optString("appName", "") ?: "")
-      .putString(KEY_SVC_TITLE, root?.optString("serviceTitle", "") ?: "")
-      .putString(KEY_SVC_TEXT, root?.optString("serviceText", "") ?: "")
+      .putString(KEY_APP_NAME, root.optString("appName", ""))
+      .putString(KEY_SVC_TITLE, root.optString("serviceTitle", ""))
+      .putString(KEY_SVC_TEXT, root.optString("serviceText", ""))
       // Prayer-completion stamps (owner 2026-08-21): once she has done the
       // morning prayer there is no reason to keep popping the morning verse
       // card at her — same for the evening. JS writes today's ymd on
       // completion; a stale ymd (app not opened today) correctly reads as
       // "not prayed".
-      .putString(KEY_PRAYED_AM, root?.optString("prayedAmYmd", "") ?: "")
-      .putString(KEY_PRAYED_PM, root?.optString("prayedPmYmd", "") ?: "")
+      .putString(KEY_PRAYED_AM, root.optString("prayedAmYmd", ""))
+      .putString(KEY_PRAYED_PM, root.optString("prayedPmYmd", ""))
       .apply()
     OverlayCardScheduler.rescheduleAll(ctx, parsed)
   }
@@ -98,7 +104,10 @@ object OverlayCardStore {
     readCards(ctx).firstOrNull { it.slot == slot }
 
   private fun parseCards(json: String): List<OverlayCard>? = try {
-    val root = JSONObject(json)
+    parseCardsFromRoot(JSONObject(json))
+  } catch (e: Throwable) { null }
+
+  private fun parseCardsFromRoot(root: JSONObject): List<OverlayCard>? = try {
     val arr = root.getJSONArray("cards")
     val out = ArrayList<OverlayCard>(arr.length())
     for (i in 0 until arr.length()) {
@@ -138,6 +147,7 @@ object OverlayCardStore {
   // it (30-min self-destruct, screen off) leaves it eligible again, which is
   // exactly the reference app's behaviour. recordShow counts appearances;
   // markEngaged ends the day for that slot.
+  @Synchronized
   fun recordShow(ctx: Context, slot: String) {
     val am = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 16
     val sameDay = prefs(ctx).getString("periodDay", "") == todayYmd()
@@ -185,6 +195,7 @@ object OverlayCardStore {
     return if (t <= 0L) Long.MAX_VALUE else System.currentTimeMillis() - t
   }
 
+  @Synchronized
   fun markEngaged(ctx: Context, slot: String) {
     prefs(ctx).edit().putString("engaged:$slot", todayYmd()).apply()
   }
@@ -193,6 +204,7 @@ object OverlayCardStore {
     prefs(ctx).getString("engaged:$slot", "") == todayYmd()
 
   /** Bump today's retry counter; true while another retry is allowed. */
+  @Synchronized
   fun bumpRetry(ctx: Context, slot: String, max: Int): Boolean {
     val key = "retry:$slot"
     val dayKey = "retryDay:$slot"
@@ -222,6 +234,7 @@ object OverlayCardStore {
   // The receiver runs without Firebase JS, so events queue in prefs and the app
   // drains them into logEvent() on its next open. Capped so an app never opened
   // again can't grow the file forever.
+  @Synchronized
   fun queueEvent(ctx: Context, name: String, params: Map<String, String>) {
     try {
       val p = prefs(ctx)
@@ -232,6 +245,7 @@ object OverlayCardStore {
     } catch (e: Throwable) { /* analytics must never break the card */ }
   }
 
+  @Synchronized
   fun drainEvents(ctx: Context): String {
     val p = prefs(ctx)
     val out = p.getString(KEY_EVENTS, "[]") ?: "[]"
@@ -363,7 +377,8 @@ object OverlayCardGate {
    *  chances between the cards), oldest-shown breaks ties, and show it.
    *  Callers own the screen-state guards (interactive, unlocked, not our own
    *  foreground). Returns true when a card went up. */
-  fun attemptShow(ctx: Context, preferSlot: String? = null): Boolean {
+  @Synchronized
+  fun attemptShow(ctx: Context, preferSlot: String? = null, awaitWindowOnCallerThread: Boolean = false): Boolean {
     if (OverlayCardWindowController.isShowing()) return false
     if (OverlayCardStore.msSinceAnyShow(ctx) < MIN_GAP_MS) return false
     val cards = OverlayCardStore.readCards(ctx)
@@ -376,7 +391,7 @@ object OverlayCardGate {
       val preferred = cards.firstOrNull { it.slot == want && eligible(ctx, it) }
       if (preferred != null) {
         OverlayCardStore.recordShow(ctx, preferred.slot)
-        OverlayCardWindowController.show(ctx, preferred)
+        OverlayCardWindowController.show(ctx, preferred, awaitWindowOnCallerThread)
         return true
       }
     }
@@ -390,7 +405,7 @@ object OverlayCardGate {
       )
       .firstOrNull() ?: return false
     OverlayCardStore.recordShow(ctx, pick.slot)
-    OverlayCardWindowController.show(ctx, pick)
+    OverlayCardWindowController.show(ctx, pick, awaitWindowOnCallerThread)
     return true
   }
 

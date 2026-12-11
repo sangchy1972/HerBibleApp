@@ -334,20 +334,22 @@ export default function RemoveAdsScreen({ navigation, route }: RootStackScreenPr
         <View style={styles.trialOverlay}>
           <TouchableOpacity style={styles.trialBackdrop} activeOpacity={1} onPress={declineTrial} />
           <GestureDetector gesture={trialPan}>
-            <Animated.View style={[styles.trialSheet, { height: trialSheetH, paddingBottom: trialInset + 22 }, trialSheetStyle]}>
+            <Animated.View style={[styles.trialSheet, { maxHeight: Math.round(Dimensions.get('window').height * 0.86), paddingBottom: trialInset + 22 }, trialSheetStyle]}>
               <View style={styles.trialHandle} />
               <TouchableOpacity onPress={declineTrial} hitSlop={12} style={styles.trialClose}>
                 <Feather name="x" size={20} color={TXTSUB} />
               </TouchableOpacity>
-              <Image source={GIFT_BOX} style={styles.trialGiftImg} resizeMode="contain" />
-              <Text style={styles.trialTitle}>{t('obTrial.title')}</Text>
-              {(['b1', 'b2', 'b3'] as const).map((k) => (
-                <View key={k} style={styles.trialBenefitRow}>
-                  <Feather name="check" size={18} color={ROSE} />
-                  <Text style={styles.trialBenefitText}>{t(`obTrial.${k}`)}</Text>
-                </View>
-              ))}
-              <Text style={styles.trialPriceLine}>{t('obTrial.priceLine', { price: prices.annual })}</Text>
+              <ScrollView bounces={false} showsVerticalScrollIndicator={false} style={{ flexShrink: 1 }}>
+                <Image source={GIFT_BOX} style={styles.trialGiftImg} resizeMode="contain" />
+                <Text style={styles.trialTitle}>{t('obTrial.title')}</Text>
+                {(['b1', 'b2', 'b3'] as const).map((k) => (
+                  <View key={k} style={styles.trialBenefitRow}>
+                    <Feather name="check" size={18} color={ROSE} />
+                    <Text style={styles.trialBenefitText}>{t(`obTrial.${k}`)}</Text>
+                  </View>
+                ))}
+                <Text style={styles.trialPriceLine}>{t('obTrial.priceLine', { price: prices.annual })}</Text>
+              </ScrollView>
               <TouchableOpacity onPress={onTrial} activeOpacity={0.85} style={[styles.cta, busy && styles.ctaBusy]} disabled={busy}>
                 {busy
                   ? <ActivityIndicator color="#FFFFFF" />
@@ -620,7 +622,7 @@ const styles = StyleSheet.create({
   trialOverlay: { flex: 1, justifyContent: 'flex-end' },
   trialBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(20,16,28,0.42)' },
   trialSheet: {
-    height: TRIAL_SHEET_H,
+    minHeight: TRIAL_SHEET_H,
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 22, borderTopRightRadius: 22,
     paddingHorizontal: 24, paddingBottom: 22,

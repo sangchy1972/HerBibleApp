@@ -97,6 +97,11 @@ export async function setNotificationSound(id: NotificationSoundId): Promise<voi
   } catch { /* non-critical */ }
 }
 
+export function resetNotificationSoundCache(): void {
+  currentSound = 'default';
+  listeners.forEach(fn => { try { fn(); } catch {} });
+}
+
 export function __resetNotificationSoundForTest(): void {
   currentSound = 'default';
 }

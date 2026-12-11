@@ -455,19 +455,36 @@ function DrawCard({
   }));
 
   const body = localizedCardBody(card, lang);
+  const needsScroll = isChosen && phase === 'read' && !typing && finalH != null && finalH > grownH + 4;
 
   return (
-    <Animated.View style={[styles.card, box]} pointerEvents={phase === 'spread' ? 'auto' : 'none'}>
-      <TouchableWithoutFeedback onPress={onPress} accessibilityRole="button">
+    <Animated.View
+      style={[styles.card, box]}
+      pointerEvents={phase === 'spread' || needsScroll ? 'auto' : 'none'}
+    >
+      {needsScroll ? (
         <View style={StyleSheet.absoluteFill}>
-          <Animated.View style={[StyleSheet.absoluteFill, backStyle]}>
-            <MysteryCardBack />
-          </Animated.View>
           <Animated.View style={[StyleSheet.absoluteFill, frontStyle]}>
-            <MysteryCardFront body={body} cardId={card.id} typing={typing && isChosen} onTypingDone={onTypingDone} />
+            <MysteryCardFront
+              body={body}
+              cardId={card.id}
+              typing={false}
+              scrollable
+            />
           </Animated.View>
         </View>
-      </TouchableWithoutFeedback>
+      ) : (
+        <TouchableWithoutFeedback onPress={onPress} accessibilityRole="button">
+          <View style={StyleSheet.absoluteFill}>
+            <Animated.View style={[StyleSheet.absoluteFill, backStyle]}>
+              <MysteryCardBack />
+            </Animated.View>
+            <Animated.View style={[StyleSheet.absoluteFill, frontStyle]}>
+              <MysteryCardFront body={body} cardId={card.id} typing={typing && isChosen} onTypingDone={onTypingDone} />
+            </Animated.View>
+          </View>
+        </TouchableWithoutFeedback>
+      )}
     </Animated.View>
   );
 }

@@ -1,5 +1,5 @@
 import { AppState, Platform } from 'react-native';
-import { MIN_AD_INTERVAL_MS, type AdPlacement } from '../constants/adPacing';
+import { currentMinAdIntervalMs, type AdPlacement } from '../constants/adPacing';
 import {
   __resetInterstitialClockForTest,
   isInterstitialVisible,
@@ -42,11 +42,18 @@ export const ANDROID_APP_OPEN_UNITS: readonly AppOpenUnit[] = [
 // so we never attempt to show a stale fill.
 export const APP_OPEN_EXPIRY_MS = 3.5 * 60 * 60 * 1000;
 
+// Fast step-down delay between HB_appopen_001..004 so all 4 tiers resolve
+// comfortably inside LoadingOverlay's 4s LAUNCH_FILL_WAIT_MS window.
+export const APP_OPEN_STEP_DOWN_MS = 400;
+
 interface Deps {
   AppOpenAd: any;
   AdEventType: any;
   TestIds?: { APP_OPEN?: string };
   isAdsRemoved: () => boolean;
+  /** Optional First-Amen gate: when false, skip preloading App Open ads so
+   *  fresh installs don't burn 0%-show-rate requests before Day-1 Amen. */
+  isUnlocked?: () => boolean;
 }
 
 let deps: Deps | null = null;
@@ -97,6 +104,7 @@ function clearRetry(): void {
 
 function preloadNext(): void {
   if (!started || !deps?.AppOpenAd || deps.isAdsRemoved()) return;
+  if (deps.isUnlocked && !deps.isUnlocked()) return;
   if (showing || loading || loaded) return;
   clearRetry();
   const unit = selectAppOpenUnit(tierIdx, typeof __DEV__ !== 'undefined' && __DEV__, deps.TestIds?.APP_OPEN);
@@ -184,9 +192,10 @@ function preloadNext(): void {
       }
       netFailures = 0;
       if (tierIdx + 1 < ANDROID_APP_OPEN_UNITS.length) {
-        // Step down cleanly through HB_appopen_001 -> 002 -> 003 -> 004.
+        // Step down cleanly through HB_appopen_001 -> 002 -> 003 -> 004 inside
+        // the 4s cold-start fill window.
         tierIdx += 1;
-        retryTimer = setTimeout(() => { retryTimer = null; preloadNext(); }, 1500);
+        retryTimer = setTimeout(() => { retryTimer = null; preloadNext(); }, APP_OPEN_STEP_DOWN_MS);
       } else {
         // All 4 tiers missed — back off 45s then retry from top tier.
         tierIdx = 0;
@@ -256,6 +265,7 @@ export function stopAppOpenAd(): void {
 
 export function appOpenOnForeground(): void {
   if (!started || !deps || deps.isAdsRemoved()) return;
+  if (deps.isUnlocked && !deps.isUnlocked()) return;
   // Critical: on Android, MainActivity.onResume fires 'active' BEFORE
   // AdEventType.CLOSED crosses the bridge. Never overwrite currentAd while
   // an App Open Ad is still on screen.
@@ -278,7 +288,7 @@ export function maybeShowAppOpenAd(placement: AdPlacement): boolean {
   if (placement !== 'cold_start' && placement !== 'app_open') return false;
   if (AppState.currentState !== 'active') return false;
   if (showing || isInterstitialVisible()) return false;
-  if (msSinceLastInterstitial() < MIN_AD_INTERVAL_MS) return false;
+  if (msSinceLastInterstitial() < currentMinAdIntervalMs()) return false;
 
   if (loaded && !isAppOpenFresh(loadedAt)) {
     loaded = false;

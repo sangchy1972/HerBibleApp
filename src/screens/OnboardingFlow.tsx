@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Modal, ActivityIndicator, Linking, Dimensions, Image, Platform, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Modal, ActivityIndicator, Alert, Linking, Dimensions, Image, Platform, TextInput } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -25,13 +25,14 @@ import Logo from '../components/shared/Logo';
 import { useProviderSignIn } from '../hooks/useProviderSignIn';
 import { useAuth } from '../state/AuthContext';
 import { warmupGoogleSignIn } from '../services/firebaseAuth';
-import { isStrictRegion, setEmailConsent } from '../services/emailProfile';
+import { isStrictRegion, readEmailProfile, setEmailConsent } from '../services/emailProfile';
 import { deviceRegion } from '../services/deviceRegion';
 import { flushPendingRemount } from '../services/cloudBackup';
-import { maybeShowOnboardingInterstitial } from '../services/ads';
-import { initIap, fetchPrices, purchasePlan, restorePurchases, type PlanId } from '../services/iap';
+import { markFirstAmenPendingIfUnset } from '../services/ads';
+import { initIap, fetchPrices, purchasePlan, restorePurchases, lastPurchaseError, type PlanId } from '../services/iap';
 import { fallbackPricesForRegion } from '../services/iapDisplay';
 import { scaleFont } from '../utils/iosTypeScale';
+import { useScreenActive } from '../hooks/useScreenActive';
 
 // New-user onboarding (first launch only — gated in RootNavigator). Flow v4:
 // welcome + language picker → short intro interstitial → questionnaire →
@@ -111,9 +112,10 @@ function PulseCta({ onPress, style, children, disabled }: {
   onPress: () => void; style?: object | object[]; children: React.ReactNode; disabled?: boolean;
 }) {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const s = useSharedValue(1);
   useEffect(() => {
-    if (reduceMotion) {
+    if (reduceMotion || !screenActive) {
       cancelAnimation(s);
       s.value = 1;
       return;
@@ -123,7 +125,7 @@ function PulseCta({ onPress, style, children, disabled }: {
       withTiming(1, { duration: 620, easing: Easing.inOut(Easing.quad) }),
     ), -1);
     return () => { cancelAnimation(s); };
-  }, [s, reduceMotion]);
+  }, [s, reduceMotion, screenActive]);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   return (
     <Animated.View style={anim}>
@@ -256,17 +258,40 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
     if (consentDone.current) return;
     consentDone.current = true;
     if (strictRegion && !emailOptInRef.current) return;   // unticked → stays pending
-    void setEmailConsent({ marketing: 'granted', habit: true, badge: true }, strictRegion ? 'signup_form' : 'signup_disclosure');
+    void (async () => {
+      if (!strictRegion) {
+        const existing = await readEmailProfile();
+        if (existing.consent?.marketing === 'denied') return;
+      }
+      await setEmailConsent({ marketing: 'granted', habit: true, badge: true }, strictRegion ? 'signup_form' : 'signup_disclosure');
+    })();
   }, [strictRegion]);
+  const advanceFromLogin = useCallback(() => {
+    setStep((s) => {
+      if (STEP_NAMES[s] !== 'login') return s;
+      return Math.min(TOTAL - 1, s + 1);
+    });
+  }, []);
   const { busy: loginBusy, onGoogle, onApple } = useProviderSignIn({
-    onSuccess: () => { persistConsent(); goNext(); },
+    onSuccess: () => { persistConsent(); advanceFromLogin(); },
     onError: (msg) => setLoginError(msg),
   });
   // Email magic-link sub-flow, inline on the page: 'providers' = the button
   // stack, 'email' = the entry form, then `emailSent` = "check your inbox".
   const { sendEmailLink, user: authUser } = useAuth();
-  // The magic link signs in while this page is still up (no onSuccess fires).
-  useEffect(() => { if (stepName === 'login' && authUser) persistConsent(); }, [authUser, stepName, persistConsent]);
+  const prevAuthUidRef = useRef<string | null>(authUser?.uid ?? null);
+  // The magic link signs in while this page is still up (no onSuccess fires):
+  // persist consent AND advance to the final paywall step so the user isn't
+  // stranded on "Check your email".
+  useEffect(() => {
+    const prevUid = prevAuthUidRef.current;
+    const nextUid = authUser?.uid ?? null;
+    prevAuthUidRef.current = nextUid;
+    if (stepName === 'login' && nextUid) {
+      persistConsent();
+      if (!prevUid) advanceFromLogin();
+    }
+  }, [authUser, stepName, persistConsent, advanceFromLogin]);
   const [loginMode, setLoginMode] = useState<'providers' | 'email'>('providers');
   const [email, setEmail] = useState('');
   const [emailBusy, setEmailBusy] = useState(false);
@@ -288,15 +313,6 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
   const goNext = () => {
     const next = Math.min(TOTAL - 1, step + 1);
     setStep(next);
-    // Dedicated first-open interstitial: MUST show once before onboarding
-    // completes (per user). First attempt fires when leaving the welcome
-    // screen; if the unit hasn't filled yet we retry on every later
-    // transition — except INTO the paywall, so an ad never stomps the pitch.
-    // maybeShowOnboardingInterstitial latches after one success, and nothing
-    // calls it after onboarding, so it can never fire twice or late.
-    if (STEP_NAMES[next] !== 'paywall') {
-      try { maybeShowOnboardingInterstitial(); } catch { /* never block the flow */ }
-    }
   };
   const goBack = () => {
     // A pending auto-advance must not fire after the user backs out.
@@ -331,14 +347,24 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
       if (r === 'purchased' || r === 'pending') {
         setShowTrialSheet(false);
         finishAll('completed');   // paywall is the last step — done, enter the app
+      } else if (r === 'error' || r === 'unavailable') {
+        const code = lastPurchaseError();
+        const body = t('paywall.alert.error.body');
+        Alert.alert(t('paywall.alert.error.title'), code ? `${body} (${code})` : body);
       }
     } finally { setPayBusy(false); }
   };
   const onRestore = async () => {
     if (payBusy) return;
     setPayBusy(true);
-    try { if (await restorePurchases()) { setShowTrialSheet(false); finishAll('completed'); } }
-    finally { setPayBusy(false); }
+    try {
+      if (await restorePurchases()) {
+        setShowTrialSheet(false);
+        finishAll('completed');
+      } else {
+        Alert.alert(t('paywall.alert.restore.none.title'), t('paywall.alert.restore.none.body'));
+      }
+    } finally { setPayBusy(false); }
   };
   // Declining the trial sheet (X / backdrop / swipe-down) finishes onboarding
   // — the paywall is the final step, so the user lands in the app.
@@ -458,6 +484,10 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
     if (a.bibleLevel) props.ob_bible_level = a.bibleLevel;
     if (a.timeCommitment) props.ob_time_commitment = String(a.timeCommitment);
     setUserProps(props);
+    // Stamp the First-Amen ad gate as pending ('0') for fresh installs so zero
+    // ads show before the user's first-ever Amen even if she closes the app
+    // right after onboarding and returns on a later calendar day.
+    markFirstAmenPendingIfUnset();
     onDone();   // RootNavigator wires this to OnboardingContext.finish()
     // If a sign-in during onboarding restored cloud progress, the provider-tree
     // remount was deferred to here (a remount mid-flow would reset the flow).
@@ -958,6 +988,7 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
       {editing && (
         <Modal visible transparent animationType="slide" onRequestClose={() => setEditing(null)}>
           <TimePickerSheet
+            key={editing}
             initialHour={settings[editing].hour}
             initialMinute={settings[editing].minute}
             title={t(editing === 'morning' ? 'onboarding.remind.morning' : 'onboarding.remind.evening')}
@@ -977,22 +1008,24 @@ export default function OnboardingFlow({ onDone }: { onDone: () => void }) {
         <View style={styles.trialOverlay}>
           <TouchableOpacity style={styles.trialBackdrop} activeOpacity={1} onPress={declineTrial} />
           <GestureDetector gesture={trialPan}>
-            <Animated.View style={[styles.trialSheet, { height: trialSheetH, paddingBottom: trialInset + 22 }, trialSheetStyle]}>
+            <Animated.View style={[styles.trialSheet, { maxHeight: Math.round(Dimensions.get('window').height * 0.86), paddingBottom: trialInset + 22 }, trialSheetStyle]}>
               <View style={styles.trialHandle} />
               <TouchableOpacity onPress={declineTrial} hitSlop={12} style={styles.trialClose}>
                 <Feather name="x" size={20} color={TXTSUB} />
               </TouchableOpacity>
-              {/* Brand gift box — user-provided art, cleaned (green-screen
-                  fringe + dark ribbon outline removed, alpha re-feathered). */}
-              <Image source={GIFT_BOX} style={styles.trialGiftImg} resizeMode="contain" />
-              <Text style={styles.trialTitle}>{t('obTrial.title')}</Text>
-              {(['b1', 'b2', 'b3'] as const).map((k) => (
-                <View key={k} style={[styles.payBenefitRow, styles.trialBenefitRow]}>
-                  <Feather name="check" size={18} color={ROSE} />
-                  <Text style={styles.payBenefitText}>{t(`obTrial.${k}`)}</Text>
-                </View>
-              ))}
-              <Text style={styles.trialPriceLine}>{t('obTrial.priceLine', { price: obPrices.annual })}</Text>
+              <ScrollView bounces={false} showsVerticalScrollIndicator={false} style={{ flexShrink: 1 }}>
+                {/* Brand gift box — user-provided art, cleaned (green-screen
+                    fringe + dark ribbon outline removed, alpha re-feathered). */}
+                <Image source={GIFT_BOX} style={styles.trialGiftImg} resizeMode="contain" />
+                <Text style={styles.trialTitle}>{t('obTrial.title')}</Text>
+                {(['b1', 'b2', 'b3'] as const).map((k) => (
+                  <View key={k} style={[styles.payBenefitRow, styles.trialBenefitRow]}>
+                    <Feather name="check" size={18} color={ROSE} />
+                    <Text style={styles.payBenefitText}>{t(`obTrial.${k}`)}</Text>
+                  </View>
+                ))}
+                <Text style={styles.trialPriceLine}>{t('obTrial.priceLine', { price: obPrices.annual })}</Text>
+              </ScrollView>
               <PulseCta onPress={() => buyPlan('annual')} style={styles.cta} disabled={payBusy}>
                 {payBusy
                   ? <ActivityIndicator color="#FFFFFF" />
@@ -1157,7 +1190,7 @@ const styles = StyleSheet.create({
   },
   payBenefits: { gap: 11, marginBottom: 22 },
   payBenefitRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  payBenefitText: { fontSize: 16.5, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.4 },
+  payBenefitText: { flex: 1, fontSize: 16.5, color: TXT, fontFamily: FONTS.lato, letterSpacing: 0.4 },
   payPlan: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1.5, borderColor: 'rgba(30,27,46,0.08)',
@@ -1183,7 +1216,7 @@ const styles = StyleSheet.create({
   trialOverlay: { flex: 1, justifyContent: 'flex-end' },
   trialBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(20,16,28,0.42)' },
   trialSheet: {
-    height: TRIAL_SHEET_H,
+    minHeight: TRIAL_SHEET_H,
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 22, borderTopRightRadius: 22,
     paddingHorizontal: 24, paddingBottom: 22,

@@ -10,6 +10,7 @@ import Animated, {
   interpolate, cancelAnimation, useReducedMotion,
 } from 'react-native-reanimated';
 import { ROSE, GOLD, LAV, TXT, TXTSUB, FONTS, CARD_RADIUS, BTN_RADIUS, GREEN_DONE } from '../constants/theme';
+import { useScreenActive } from '../hooks/useScreenActive';
 
 const CLAY_KEY = require('../../assets/clay/game-key.webp');
 import {
@@ -430,9 +431,10 @@ function PrayingHandsGlyph({ color, small }: { color: string; small?: boolean })
 // notices they can open the daily reminder. Only rendered when reminders are OFF.
 function ReminderToggleHint() {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const t = useSharedValue(0);
   useEffect(() => {
-    if (reduceMotion) {
+    if (reduceMotion || !screenActive) {
       cancelAnimation(t);
       t.value = 1;
       return;
@@ -444,7 +446,7 @@ function ReminderToggleHint() {
       withTiming(0, { duration: 0 }),                                          // reset to OFF
     ), -1, false);
     return () => cancelAnimation(t);
-  }, [t, reduceMotion]);
+  }, [t, reduceMotion, screenActive]);
   const TRAVEL = 18;   // 40 track − 2×2 padding − 18 knob
   const knobStyle = useAnimatedStyle(() => ({ transform: [{ translateX: t.value * TRAVEL }] }));
   const handStyle = useAnimatedStyle(() => ({

@@ -103,15 +103,27 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 export async function fetchTranslationIndex(code: string, baseUrl: string): Promise<TranslationIndex> {
-  const cached = await AsyncStorage.getItem(indexKey(code));
-  let data: TranslationIndex;
-  if (cached) {
-    data = JSON.parse(cached) as TranslationIndex;
-  } else {
-    data = await fetchJson<TranslationIndex>(`${baseUrl}/index.json`);
+  const key = indexKey(code);
+  let data: TranslationIndex | null = null;
+  try {
+    const cached = await AsyncStorage.getItem(key);
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached) as TranslationIndex;
+        if (parsed && Array.isArray(parsed.books)) data = parsed;
+      } catch { /* poisoned row — evicted below */ }
+      if (!data) await AsyncStorage.removeItem(key).catch(() => {});
+    }
+  } catch {}
+  if (!data) {
+    const fetched = await fetchJson<TranslationIndex>(`${baseUrl}/index.json`);
+    if (!fetched || !Array.isArray(fetched.books)) {
+      throw new Error(`index ${code}: not an index payload`);
+    }
+    data = fetched;
     // Cache writes are best-effort: a full disk must not turn data we already
     // hold into an error.
-    await AsyncStorage.setItem(indexKey(code), JSON.stringify(data)).catch(() => {});
+    await AsyncStorage.setItem(key, JSON.stringify(data)).catch(() => {});
   }
   // Upstream pd-text-corpus indexes ship English names. Apply on read so cached
   // payloads from earlier sessions also pick up the localized names. `code` is
@@ -187,9 +199,18 @@ const commentaryKey = (lang: string, slug: string, ch: number) =>
 
 export async function fetchCommentaryChapter(cdnRoot: string, lang: string, slug: string, chapter: number): Promise<Chapter> {
   const key = commentaryKey(lang, slug, chapter);
-  const cached = await AsyncStorage.getItem(key);
-  if (cached) return JSON.parse(cached) as Chapter;
+  try {
+    const cached = await AsyncStorage.getItem(key);
+    if (cached) {
+      try {
+        const parsed: unknown = JSON.parse(cached);
+        if (isChapter(parsed)) return parsed;
+      } catch { /* poisoned row — evicted below */ }
+      await AsyncStorage.removeItem(key).catch(() => {});
+    }
+  } catch {}
   const data = await fetchCommentaryWithFallback(cdnRoot, lang, slug, chapter);
+  if (!isChapter(data)) throw new Error(`commentary ${lang}/${slug}/${chapter}: invalid payload`);
   await AsyncStorage.setItem(key, JSON.stringify(data)).catch(() => {});
   return data;
 }

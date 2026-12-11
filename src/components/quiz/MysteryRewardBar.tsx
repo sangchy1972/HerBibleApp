@@ -5,6 +5,7 @@ import Animated, {
   withDelay, Easing, interpolate, useReducedMotion, cancelAnimation, runOnJS,
 } from 'react-native-reanimated';
 import { ROSE, TXT, FONTS, INK_06 } from '../../constants/theme';
+import { useScreenActive } from '../../hooks/useScreenActive';
 import { useT } from '../../i18n/useT';
 import { mysteryView } from '../../state/quizProgress';
 
@@ -77,6 +78,7 @@ export default function MysteryRewardBar({
   // mount, and by then the entering configs are already captured — the first
   // playthrough would animate anyway, which is the run that matters.
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const view = mysteryView(completedSets, totalSets);
   const { target } = view;
   // justEarned: the caller passed the UN-incremented count, so `view` is the
@@ -158,7 +160,11 @@ export default function MysteryRewardBar({
   // exactly what that setting exists to switch off, and this bar also renders
   // on the progress screen, where nothing else moves at all.
   useEffect(() => {
-    if (reduceMotion) { shake.value = 0; return; }
+    if (reduceMotion || !screenActive || fillDoneRef.current) {
+      cancelAnimation(shake);
+      shake.value = 0;
+      return undefined;
+    }
     const wobble = (deg: number, ms: number) =>
       withTiming(deg, { duration: ms, easing: Easing.inOut(Easing.quad) });
     shake.value = withRepeat(
@@ -169,7 +175,8 @@ export default function MysteryRewardBar({
       -1,
       false,
     );
-  }, [shake, reduceMotion]);
+    return () => cancelAnimation(shake);
+  }, [shake, reduceMotion, screenActive]);
   const giftStyle = useAnimatedStyle(() => ({
     transform: [
       { rotate: `${shake.value * 9}deg` },

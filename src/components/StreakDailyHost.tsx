@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, BackHandler } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, BackHandler } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LottieView from 'lottie-react-native';
@@ -164,73 +164,75 @@ export default function StreakDailyHost() {
           <LottieView source={LOTTIE_CONFETTI} autoPlay loop={false} style={StyleSheet.absoluteFillObject} />
         </View>
       )}
-      <View style={[styles.content, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 30 }]}>
-        <View style={styles.hero}>
-          <StaggerReveal delay={0} distance={16} scaleFrom={0.65} spring style={styles.flameStage}>
-            <AnimatedIllustration name="streak_flame" size={146} />
-          </StaggerReveal>
-          <StaggerReveal delay={SLOT * 1} distance={16} scaleFrom={0.7} spring>
-            <RollingNumber
-              value={currentStreak}
-              from={Math.max(0, currentStreak - Math.min(currentStreak, 12))}
-              duration={620}
-              delay={SLOT * 1 + 80}
-              style={styles.big}
-            />
-          </StaggerReveal>
-          <StaggerReveal delay={SLOT * 2} distance={14}>
-            <Text style={styles.caption}>{t('streakDaily.caption')}</Text>
-          </StaggerReveal>
-          {hitMilestone && (
-            <StaggerReveal delay={SLOT * 2 + 60} distance={10} scaleFrom={0.8} spring>
-              <View style={styles.milestonePill}>
-                <Text style={styles.milestonePillText}>{t('milestone.streakBadge', { n: currentStreak })}</Text>
-              </View>
+      <View style={[styles.content, { paddingTop: insets.top + 28, paddingBottom: Math.max(insets.bottom, 16) + 18 }]}>
+        <ScrollView
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollBody}
+        >
+          <View style={styles.hero}>
+            <StaggerReveal delay={0} distance={16} scaleFrom={0.65} spring style={styles.flameStage}>
+              <AnimatedIllustration name="streak_flame" size={146} />
             </StaggerReveal>
-          )}
-          <StaggerReveal delay={SLOT * 3} distance={14}>
-            <Text style={styles.stateLine}>{stateLine}</Text>
-          </StaggerReveal>
-        </View>
-
-        <View style={{ flex: 0.7 }} />
-
-        <View style={styles.lower}>
-          <StaggerReveal delay={SLOT * 4} distance={18} style={styles.milestone}>
-            <View style={styles.milestoneLabels}>
-              <Text style={styles.milestoneNow}>{levelName} · {currentStreak}</Text>
-              <Text style={styles.milestoneNext}>{t(LEVEL_INFO[Math.min(level + 1, 5)].nameKey)} · {next}</Text>
-            </View>
-            <AnimatedProgressBar
-              pct={pct}
-              prevPct={0}
-              delay={SLOT * 4 + 260}
-              duration={720}
-              color={GOLD}
-              trackColor="rgba(30,27,46,0.07)"
-              height={8}
-              shimmer
-            />
-            {remaining > 0 && (
-              <Text style={styles.milestoneSub}>
-                {t('streakDaily.next', { n: remaining, level: t(LEVEL_INFO[Math.min(level + 1, 5)].nameKey) })}
-              </Text>
+            <StaggerReveal delay={SLOT * 1} distance={16} scaleFrom={0.7} spring>
+              <RollingNumber
+                value={currentStreak}
+                from={Math.max(0, currentStreak - Math.min(currentStreak, 12))}
+                duration={620}
+                delay={SLOT * 1 + 80}
+                style={styles.big}
+              />
+            </StaggerReveal>
+            <StaggerReveal delay={SLOT * 2} distance={14}>
+              <Text style={styles.caption}>{t('streakDaily.caption')}</Text>
+            </StaggerReveal>
+            {hitMilestone && (
+              <StaggerReveal delay={SLOT * 2 + 60} distance={10} scaleFrom={0.8} spring>
+                <View style={styles.milestonePill}>
+                  <Text style={styles.milestonePillText}>{t('milestone.streakBadge', { n: currentStreak })}</Text>
+                </View>
+              </StaggerReveal>
             )}
-          </StaggerReveal>
+            <StaggerReveal delay={SLOT * 3} distance={14}>
+              <Text style={styles.stateLine}>{stateLine}</Text>
+            </StaggerReveal>
+          </View>
 
-          <StaggerReveal delay={SLOT * 5} distance={18} style={styles.weekCard}>
-            {DAYS.map((d, i) => {
-              const isToday = i === TODAY_IDX;
-              const done = wasCompleteOn(weekKeys[i]);
-              const half = isToday && (mDone || eDone) && !(mDone && eDone);
-              return <DayCircle key={d} label={d} done={done} half={half} isToday={isToday} morning={true} />;
-            })}
-          </StaggerReveal>
-        </View>
+          <View style={styles.lower}>
+            <StaggerReveal delay={SLOT * 4} distance={18} style={styles.milestone}>
+              <View style={styles.milestoneLabels}>
+                <Text style={styles.milestoneNow} numberOfLines={1}>{levelName} · {currentStreak}</Text>
+                <Text style={styles.milestoneNext} numberOfLines={1}>{t(LEVEL_INFO[Math.min(level + 1, 5)].nameKey)} · {next}</Text>
+              </View>
+              <AnimatedProgressBar
+                pct={pct}
+                prevPct={0}
+                delay={SLOT * 4 + 260}
+                duration={720}
+                color={GOLD}
+                trackColor="rgba(30,27,46,0.07)"
+                height={8}
+                shimmer
+              />
+              {remaining > 0 && (
+                <Text style={styles.milestoneSub}>
+                  {t('streakDaily.next', { n: remaining, level: t(LEVEL_INFO[Math.min(level + 1, 5)].nameKey) })}
+                </Text>
+              )}
+            </StaggerReveal>
 
-        <View style={{ flex: 0.3 }} />
+            <StaggerReveal delay={SLOT * 5} distance={18} style={styles.weekCard}>
+              {DAYS.map((d, i) => {
+                const isToday = i === TODAY_IDX;
+                const done = wasCompleteOn(weekKeys[i]);
+                const half = isToday && (mDone || eDone) && !(mDone && eDone);
+                return <DayCircle key={d} label={d} done={done} half={half} isToday={isToday} morning={true} />;
+              })}
+            </StaggerReveal>
+          </View>
+        </ScrollView>
 
-        <StaggerReveal delay={SLOT * 6} distance={16}>
+        <StaggerReveal delay={SLOT * 6} distance={16} style={{ paddingTop: 12 }}>
           <TouchableOpacity onPress={onContinue} activeOpacity={0.9} style={styles.cta}>
             <Text style={styles.ctaText}>{t('common.continue')}</Text>
           </TouchableOpacity>
@@ -253,6 +255,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFBF7',
   },
   content: { flex: 1, paddingHorizontal: P + 4 },
+  scrollBody: { flexGrow: 1, justifyContent: 'space-between', gap: 20 },
   hero: { alignItems: 'center' },
   flameStage: { width: 190, height: 158, alignItems: 'center', justifyContent: 'center' },
   flame: { width: Math.round(150 * 0.725), height: 150 },
@@ -292,11 +295,11 @@ const styles = StyleSheet.create({
   // then +20% over the taller one's natural ≈96) with content centered.
   milestone: {
     backgroundColor: '#FFFFFF', borderRadius: CARD_RADIUS,
-    height: CARD_H, paddingHorizontal: 16, justifyContent: 'center',
+    minHeight: CARD_H, paddingHorizontal: 16, paddingVertical: 14, justifyContent: 'center',
   },
-  milestoneLabels: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-  milestoneNow: { fontSize: 15, color: TXTSUB, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.4 },
-  milestoneNext: { fontSize: 15, color: GOLD, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.4 },
+  milestoneLabels: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 },
+  milestoneNow: { flexShrink: 1, fontSize: 15, color: TXTSUB, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.4 },
+  milestoneNext: { flexShrink: 1, fontSize: 15, color: GOLD, fontFamily: FONTS.latoBold, fontWeight: '700', letterSpacing: 0.4, textAlign: 'right' },
   track: { height: 8, borderRadius: 4, backgroundColor: 'rgba(30,27,46,0.07)', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 4, backgroundColor: GOLD },
   milestoneSub: {

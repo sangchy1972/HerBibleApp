@@ -24,6 +24,18 @@ async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
   }
 }
 
+function isValidEpisode(p: unknown): p is BibleStoryEpisode {
+  const ep = p as Partial<BibleStoryEpisode> | null;
+  if (!ep || typeof ep !== 'object') return false;
+  if (!Array.isArray(ep.acts) || ep.acts.length < 3) return false;
+  if (!ep.acts.every(a => !!a && typeof a === 'object' && Array.isArray((a as { paragraphs?: unknown }).paragraphs))) {
+    return false;
+  }
+  if (!ep.keyVerse || typeof ep.keyVerse !== 'object' || typeof ep.keyVerse.text !== 'string') return false;
+  if (!ep.prayer || typeof ep.prayer !== 'object' || typeof ep.prayer.body !== 'string') return false;
+  return true;
+}
+
 export async function getCachedBibleStory(
   lang: LanguageCode,
   id: string,
@@ -31,12 +43,14 @@ export async function getCachedBibleStory(
   try {
     const raw = await AsyncStorage.getItem(episodeCacheKey(lang, id));
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as BibleStoryEpisode;
-    if (parsed?.schema === 'bible-story-v1' && Array.isArray(parsed.acts) && parsed.acts.length === 3) {
+    const parsed = JSON.parse(raw) as unknown;
+    if (isValidEpisode(parsed) && parsed.schema === 'bible-story-v1' && parsed.acts.length === 3) {
       return parsed;
     }
+    AsyncStorage.removeItem(episodeCacheKey(lang, id)).catch(() => {});
     return null;
   } catch {
+    AsyncStorage.removeItem(episodeCacheKey(lang, id)).catch(() => {});
     return null;
   }
 }
@@ -51,8 +65,8 @@ export async function loadBibleStoryEpisode(
   try {
     const res = await fetchWithTimeout(bibleStoryJsonUrl(lang, id), FETCH_TIMEOUT_MS);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const parsed = (await res.json()) as BibleStoryEpisode;
-    if (!parsed || !Array.isArray(parsed.acts) || parsed.acts.length < 3) {
+    const parsed = (await res.json()) as unknown;
+    if (!isValidEpisode(parsed)) {
       throw new Error('Malformed episode JSON');
     }
     AsyncStorage.setItem(episodeCacheKey(lang, id), JSON.stringify(parsed)).catch(() => {});
@@ -64,8 +78,8 @@ export async function loadBibleStoryEpisode(
       try {
         const resEn = await fetchWithTimeout(bibleStoryJsonUrl('en', id), FETCH_TIMEOUT_MS);
         if (resEn.ok) {
-          const parsedEn = (await resEn.json()) as BibleStoryEpisode;
-          if (parsedEn && Array.isArray(parsedEn.acts) && parsedEn.acts.length >= 3) {
+          const parsedEn = (await resEn.json()) as unknown;
+          if (isValidEpisode(parsedEn)) {
             return parsedEn;
           }
         }

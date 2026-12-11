@@ -56,4 +56,30 @@ describe('ad watchdog', () => {
     off();
     expect(seen).toEqual([[true, 'nav'], [false, undefined]]);
   });
+
+  it('serializes disk writes so a fast close never leaves a stale stamp behind a slow setItem', async () => {
+    installAdWatchdog();
+    let resolveSet!: () => void;
+    const origSet = AsyncStorage.setItem;
+    const spy = jest.spyOn(AsyncStorage, 'setItem').mockImplementationOnce((k: string, v: string) => {
+      return new Promise<void>(res => {
+        resolveSet = () => {
+          store.set(k, v);
+          res();
+        };
+      });
+    });
+
+    setInterstitialVisible(true, 'app_open');
+    // Immediately closed (e.g., show() threw or rejected in the same tick)
+    setInterstitialVisible(false);
+    await flush();
+    // Now the earlier setItem finishes late — removeItem MUST run AFTER it.
+    resolveSet();
+    await flush();
+    await flush();
+    spy.mockRestore();
+    expect(store.has(KEY)).toBe(false);
+    expect(origSet).toBeDefined();
+  });
 });

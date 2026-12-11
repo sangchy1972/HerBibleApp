@@ -84,6 +84,30 @@ function unionByIdNewestEdit(): Merger {
   });
 }
 
+// Saved verses carry `id: String(Date.now())`, so saving the same `ref` on two
+// devices produces distinct `id`s that `unionById()` would duplicate. Dedupe by
+// normalized `ref` (falling back to `id` when `ref` is absent).
+function unionSavedVerses(): Merger {
+  type Item = { id?: string; ref?: string; savedAt?: string };
+  const keyOf = (x: Item) => {
+    const r = typeof x?.ref === 'string' ? x.ref.trim() : '';
+    return r ? `ref:${r}` : (typeof x?.id === 'string' ? `id:${x.id}` : '');
+  };
+  return jsonMerger<Item[]>((l, r) => {
+    const a = Array.isArray(l) ? l : [];
+    const b = Array.isArray(r) ? r : [];
+    const seen = new Set<string>();
+    const merged: Item[] = [];
+    for (const x of [...a, ...b]) {
+      if (!x) continue;
+      const k = keyOf(x);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      merged.push(x);
+    }
+    return merged.sort((x, y) => String(y?.savedAt ?? '').localeCompare(String(x?.savedAt ?? '')));
+  });
+}
 // Arrays of objects with a stable `id` — union by id, newest `savedAt` first.
 function unionById(): Merger {
   type Item = { id: string; savedAt?: string };
@@ -370,7 +394,7 @@ export const MERGERS: Record<string, Merger> = {
   // collision-safe. Older builds ignore the key; see cloudBackup's carry rule.
   'prayers:v1': unionByIdNewestEdit(),
   'prayerMilestones:seen:v1': unionStringArray,
-  'savedVerses': unionById(),
+  'savedVerses': unionSavedVerses(),
   'highlights:v1': unionObjectLocalWins,
   'bookmarks:v1': unionById(),
   'readChapters:v1': unionStringArray,
@@ -438,6 +462,20 @@ export const MERGERS: Record<string, Merger> = {
   'falseFriends:deck-done:v1:kjv-false-friends-2': sticky1,
   // Scripture Memory progress (v1.8.0 A2): union mastered verses + dates, max sessions.
   'scriptureMemory:v1': jsonMerger<MemoryProgressV1>((l, r) => mergeMemoryProgress(l, r)),
+  // Grace Walk Golden Keys & 4-Level Scripture Memory unlocks (v1.10.0): never reset on reinstall/restore.
+  'graceWalkKeys:v1': maxNumeric,
+  'scriptureMemoryLevels:v1': jsonMerger<Record<string, number>>((l, r) => {
+    const out: Record<string, number> = {};
+    for (const src of [r ?? {}, l ?? {}]) {
+      if (!src || typeof src !== 'object') continue;
+      for (const [k, raw] of Object.entries(src)) {
+        const n = Number(raw);
+        if (!Number.isFinite(n) || n < 1 || n > 4) continue;
+        out[k] = Math.max(out[k] ?? 1, Math.floor(n));
+      }
+    }
+    return out;
+  }),
   'interactiveSlot:mode:v1': preferLocal,
   // Settings & onboarding (device's current choice wins; empty device restores)
   'onboarding:answers:v1': preferLocal,

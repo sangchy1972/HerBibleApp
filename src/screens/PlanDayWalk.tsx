@@ -332,7 +332,8 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
               onCloseExplore={() => setExploreTarget(null)}
               insetTop={20}
               insetBottom={insets.bottom + 120}                                  // 110 → 120 — tracks the bottom bar's +10 px lift so text keeps the same clearance above the pill
-              translationCode={translation.id}                                  // EDITION id — the chapter cache key (highlights below stay keyed by language)
+              editionId={translation.id}                                        // EDITION id — chapter cache key ONLY
+              langCode={translation.code}                                       // LANGUAGE code — book names, highlights & commentary
               translationSource={translation.source}
               getColor={getColor}
               onSelectVerse={setSelected}
@@ -391,9 +392,7 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
               const ref = `${selected.bookTitle} ${selected.chapter}:${selected.verse}`;
               const isSaved = hasVerse(ref);
               const actions = [
-                { key: 'Save', icon: 'heart' as const, onPress: () => {
-                    // Gray-pill confirmation in both directions, matching the
-                    // verse toolbar on BibleScreen.
+                { key: 'Save', label: isSaved ? t('verseToolbar.saved') : t('verseToolbar.save'), icon: 'heart' as const, onPress: () => {
                     const existing = savedList.find(s => s.ref === ref);
                     if (existing) {
                       removeVerse(existing.id);
@@ -403,41 +402,33 @@ export default function PlanDayWalk({ route, navigation }: RootStackScreenProps<
                       showToast(t('common.saved'));
                     }
                   } },
-                { key: 'Copy', icon: 'copy' as const, onPress: () => {
+                { key: 'Copy', label: t('verseToolbar.copy'), icon: 'copy' as const, onPress: () => {
                     Clipboard.setStringAsync(`${selected.text}\n— ${ref}`).catch(() => {});
-                    // Android shows its own system snackbar on clipboard write
-                    // (Android 13+/Samsung One UI) — suppress our app pill on
-                    // Android so the two don't stack. See BibleScreen for the
-                    // matching gate.
                     if (Platform.OS === 'ios') showToast(t('common.copied'));
                     setSelected(null);
                   } },
-                { key: 'Notes', icon: 'edit-2' as const, onPress: () => {
+                { key: 'Notes', label: t('verseToolbar.notes'), icon: 'edit-2' as const, onPress: () => {
                     setNoteVerse({ ref, text: selected.text });
                     setSelected(null);
                   } },
-                { key: 'Share', icon: 'share-2' as const, onPress: () => {
+                { key: 'Share', label: t('verseToolbar.share'), icon: 'share-2' as const, onPress: () => {
                     setShareVerse({ ref, text: selected.text });
                     setSelected(null);
                   } },
-                { key: 'Explore', icon: 'zoom-in' as const, onPress: () => {
-                    // Expand the CDN-fetched explanation INLINE (same flow as
-                    // the Bible reader) instead of navigating to another screen.
+                { key: 'Explore', label: t('verseToolbar.explore'), icon: 'zoom-in' as const, onPress: () => {
                     setExploreTarget({ bookSlug: selected.bookSlug, chapter: selected.chapter, verse: selected.verse });
                     setSelected(null);
                   } },
               ];
               return actions.map(a => (
                 <TouchableOpacity key={a.key} onPress={a.onPress} style={styles.actionBtn}>
-                  {/* Fixed-height icon box so the 20px Save heart and the 18px
-                      Feather glyphs share one baseline (Save used to sit taller). */}
                   <View style={styles.actionIcon}>
                     {a.key === 'Save'
                       ? <Ionicons name={isSaved ? 'heart' : 'heart-outline'} size={20} color={isSaved ? ROSE : TXT} />
                       : <Feather name={a.icon} size={18} color={TXT} />}
                   </View>
-                  <Text style={[styles.actionLabel, a.key === 'Save' && isSaved && { color: ROSE, fontWeight: '700' }]}>
-                    {a.key}
+                  <Text style={[styles.actionLabel, a.key === 'Save' && isSaved && { color: ROSE, fontWeight: '700' }]} numberOfLines={1}>
+                    {a.label}
                   </Text>
                 </TouchableOpacity>
               ));
@@ -588,7 +579,7 @@ function Stagger({ anim, index, style, children }: { anim: SharedValue<number>; 
 
 function PageContent({
   page, dayTitle, isFirstPage, active, readPrefs, exploreTarget, onCloseExplore, insetTop, insetBottom,
-  translationCode, translationSource, getColor, onSelectVerse, onScrollDismiss,
+  editionId, langCode, translationSource, getColor, onSelectVerse, onScrollDismiss,
 }: {
   page: Page;
   dayTitle: string;
@@ -599,7 +590,8 @@ function PageContent({
   onCloseExplore: () => void;
   insetTop: number;
   insetBottom: number;
-  translationCode: string;
+  editionId: string;
+  langCode: string;
   translationSource: string;
   getColor: (tr: string, b: string, ch: number, v: number) => string | undefined;
   onSelectVerse: (sv: SelectedVerse) => void;
@@ -631,7 +623,7 @@ function PageContent({
   if (page.kind === 'scripture_focus') {
     const v = page.section.verse;
     const bookSlug = bookCodeToSlug(v.bookCode);
-    const bookTitle = bookSlug ? localizeBookName(translationCode, bookSlug, v.display.split(' ')[0]) : v.display.split(' ')[0];
+    const bookTitle = bookSlug ? localizeBookName(langCode, bookSlug, v.display.split(' ')[0]) : v.display.split(' ')[0];
     const onTap = () => {
       if (!bookSlug) return;
       onSelectVerse({ bookSlug, bookTitle, chapter: v.chapter, verse: parseVerseRange(v.verses).start, text: v.text });
@@ -678,7 +670,8 @@ function PageContent({
       chapter={page.ref.chapter}
       verseStart={page.verseStart}
       verseEnd={page.verseEnd}
-      translationCode={translationCode}
+      editionId={editionId}
+      langCode={langCode}
       translationSource={translationSource}
       readPrefs={readPrefs}
       exploreTarget={exploreTarget}
@@ -694,11 +687,11 @@ function PageContent({
 
 function VersePage({
   bookSlug, chapter, verseStart, verseEnd,
-  translationCode, translationSource, readPrefs, exploreTarget, onCloseExplore,
+  editionId, langCode, translationSource, readPrefs, exploreTarget, onCloseExplore,
   insetTop, insetBottom, getColor, onSelectVerse, onScrollDismiss,
 }: {
   bookSlug: string; chapter: number; verseStart: number; verseEnd: number;
-  translationCode: string; translationSource: string;
+  editionId: string; langCode: string; translationSource: string;
   readPrefs: ReadPrefs;
   exploreTarget: { bookSlug: string; chapter: number; verse: number } | null;
   onCloseExplore: () => void;
@@ -718,11 +711,11 @@ function VersePage({
 
   useEffect(() => {
     let alive = true;
-    fetchChapter(translationCode, translationSource, bookSlug, chapter)
+    fetchChapter(editionId, translationSource, bookSlug, chapter)
       .then(c => { if (alive) setChapterData(c); })
       .catch(() => { if (alive) setLoadErr(true); });
     return () => { alive = false; };
-  }, [translationCode, translationSource, bookSlug, chapter]);
+  }, [editionId, translationSource, bookSlug, chapter]);
 
   // Inline Explore commentary — SAME CDN endpoint + AsyncStorage cache + 5 s
   // timeout as the Bible reader (fetchCommentaryChapter). Only this VersePage's
@@ -731,14 +724,14 @@ function VersePage({
   const [commentaryState, setCommentaryState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [commentaryByVerse, setCommentaryByVerse] = useState<Record<number, string>>({});
   const loadedKey = useRef<string | null>(null);
-  const commentaryKey = `${translationCode}:${bookSlug}:${chapter}`;
+  const commentaryKey = `${langCode}:${bookSlug}:${chapter}`;
   useEffect(() => {
     if (!exploreMatch) return;
     if (loadedKey.current === commentaryKey && commentaryState === 'ready') return;
     let cancelled = false;
     setCommentaryState('loading');
     const timeout = new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000));
-    Promise.race([fetchCommentaryChapter(CORPUS_CDN_ROOT, translationCode, bookSlug, chapter), timeout])
+    Promise.race([fetchCommentaryChapter(CORPUS_CDN_ROOT, langCode, bookSlug, chapter), timeout])
       .then((data) => {
         if (cancelled) return;
         const lookup: Record<number, string> = {};
@@ -749,14 +742,14 @@ function VersePage({
       })
       .catch(() => { if (!cancelled) setCommentaryState('error'); });
     return () => { cancelled = true; };
-  }, [exploreMatch, commentaryKey, translationCode, bookSlug, chapter]);
+  }, [exploreMatch, commentaryKey, langCode, bookSlug, chapter]);
 
   // `Chapter` doesn't carry the book display name (just the verses), so
   // we fall back to the slug as the English title and let `localizeBookName`
   // override it per UI language.
   const bookTitle = useMemo(
-    () => localizeBookName(translationCode, bookSlug, prettifySlug(bookSlug)),
-    [translationCode, bookSlug],
+    () => localizeBookName(langCode, bookSlug, prettifySlug(bookSlug)),
+    [langCode, bookSlug],
   );
 
   // Verse body matches the Bible reader: Merriweather at the reader's size + line-height.
@@ -788,7 +781,7 @@ function VersePage({
       <Text style={styles.chapterHeader}>{bookTitle} {chapter}</Text>
       {chapterData.verses.map((v: Verse) => {
         const inRange = v.verse >= verseStart && v.verse <= verseEnd;
-        const hl = getColor(translationCode, bookSlug, chapter, v.verse);
+        const hl = getColor(langCode, bookSlug, chapter, v.verse);
         // Map-backed O(1) lookup via getHighlightColor — replaces a per-
         // verse .find() that was O(N=5) every render. Tiny win per verse,
         // but with 30+ verses in long chapters and re-renders on scroll,

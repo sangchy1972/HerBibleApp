@@ -225,7 +225,11 @@ export default function FirstRunTourHost() {
   const centerX = target ? target.x + target.w / 2 : W / 2;
   const tipLeft = clamp(centerX - tipW / 2, P, Math.max(P, W - P - tipW));
   const tipTop = target
-    ? (below ? target.y + target.h + CARET + TIP_GAP : target.y - CARET - TIP_GAP - tipH)
+    ? clamp(
+        below ? target.y + target.h + CARET + TIP_GAP : target.y - CARET - TIP_GAP - tipH,
+        insets.top + 8,
+        Math.max(insets.top + 8, H - insets.bottom - tipH - 12),
+      )
     : 0;
   // Keep the caret inside the bubble's 20px corner radius while still aiming at
   // the hole. For the streak chip (hard right) it slides to its right-hand limit.
@@ -292,7 +296,11 @@ export default function FirstRunTourHost() {
     exitTip(b, 10, 300);
 
     const done = () => (how === 'finish' ? tour.finish() : tour.skip());
-    if (reduceMotion) { scrim.value = withTiming(0, { duration: 150 }, (f) => { if (f) runOnJS(done)(); }); return; }
+    if (reduceMotion) {
+      scrim.value = withTiming(0, { duration: 150 }, (f) => { if (f) runOnJS(done)(); });
+      if (how === 'finish') setTimeout(startPrayer, 160);
+      return;
+    }
 
     const cur = target;
     if (cur) {

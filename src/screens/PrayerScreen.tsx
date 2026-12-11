@@ -892,15 +892,31 @@ export default function PrayerScreen({ navigation }: TabScreenProps<'prayer'>) {
   // tree settle before the route presents; the timer is not cleared on
   // purpose — the flag is spent, so a lost timer would lose the prayer.
   useEffect(() => {
-    if (!isFocused || !consumeFirstPrayer()) return;
-    const go = () => { try { navigation.navigate('PrayerFlow', { kind: prayerKindAt() }); } catch { /* navigator gone */ } };
+    if (!isFocused || !consumeFirstPrayer()) return undefined;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let offVis: (() => void) | null = null;
+    const go = () => {
+      if (cancelled) return;
+      try { navigation.navigate('PrayerFlow', { kind: prayerKindAt() }); } catch { /* navigator gone */ }
+    };
     // The install's first ad may still be on screen from the questionnaire's
     // end: a modal route must not present under it (dev-guide §5, iOS rule V).
     if (isInterstitialVisible()) {
-      const off = onInterstitialVisibility(up => { if (!up) { off(); setTimeout(go, 500); } });
-      return;
+      offVis = onInterstitialVisibility(up => {
+        if (!up) {
+          if (offVis) { offVis(); offVis = null; }
+          timer = setTimeout(go, 500);
+        }
+      });
+    } else {
+      timer = setTimeout(go, 400);
     }
-    setTimeout(go, 400);
+    return () => {
+      cancelled = true;
+      if (offVis) offVis();
+      if (timer) clearTimeout(timer);
+    };
   }, [isFocused, consumeFirstPrayer, navigation]);
 
   // Measure once, 700 ms after we're focused and owed a tour. The delay matters:

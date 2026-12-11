@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
+import { AppState, View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withRepeat, cancelAnimation, runOnJS, Easing, useReducedMotion,
 } from 'react-native-reanimated';
@@ -7,6 +7,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { ROSE, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
 import { useAudioMini } from '../state/AudioMiniContext';
+import { audioMiniSuppressed, usePromptSurfaceEpoch } from '../state/promptSurface';
 import { tallyRender } from '../services/renderStorm';
 
 // Floating audio control — the way OUT of audio that's playing off-screen.
@@ -115,6 +116,11 @@ export default function AudioMiniHost() {
   const { player, info, ownerFocused, playerKey, dropPlayer, stopNarration } = useAudioMini();
   const [playing, setPlaying] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [appActive, setAppActive] = useState(() => AppState.currentState === 'active');
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', s => setAppActive(s === 'active'));
+    return () => sub.remove();
+  }, []);
 
   // The probe hit a released player. Hide the pill and forget the player so
   // nothing subscribes to it again; the owning screen re-registers its live one.
@@ -123,9 +129,11 @@ export default function AudioMiniHost() {
     dropPlayer();
   }, [dropPlayer]);
 
-  // Visible only when audio is actually playing AND the user has moved away from
-  // the screen that owns it.
-  const show = !!player && !!info && playing && !ownerFocused;
+  // Re-evaluate whenever a sheet, nudge, splash, ad, or immersive route changes.
+  usePromptSurfaceEpoch();
+  // Visible only when audio is actually playing, the user has moved away from
+  // the screen that owns it, and no modal/sheet/immersive surface is active.
+  const show = !!player && !!info && playing && !ownerFocused && !audioMiniSuppressed();
 
   const reduceMotion = useReducedMotion();
   const enter = useSharedValue(0);     // 0 = off-screen right, 1 = docked
@@ -139,14 +147,15 @@ export default function AudioMiniHost() {
   }, [show, enter]);
 
   // A slow breath on the collapsed circle — enough to catch the eye as "this is
-  // live", nowhere near a blink.
+  // live", nowhere near a blink. Paused while app is backgrounded so infinite
+  // worklets never churn during screen-off narration.
   useEffect(() => {
     cancelAnimation(pulse);
     pulse.value = 0;
-    if (!show || expanded || reduceMotion) return;
+    if (!show || expanded || reduceMotion || !appActive) return;
     pulse.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.quad) }), -1, true);
     return () => cancelAnimation(pulse);
-  }, [show, expanded, pulse, reduceMotion]);
+  }, [show, expanded, pulse, reduceMotion, appActive]);
 
   useEffect(() => {
     width_.value = withTiming(expanded ? EXPANDED_W : SIZE, { duration: ANIM_MS, easing: EASE });
@@ -156,10 +165,10 @@ export default function AudioMiniHost() {
   useEffect(() => {
     cancelAnimation(spin);
     spin.value = 0;
-    if (!show || expanded || reduceMotion) return;
+    if (!show || expanded || reduceMotion || !appActive) return;
     spin.value = withRepeat(withTiming(360, { duration: 3600, easing: Easing.linear }), -1, false);
     return () => cancelAnimation(spin);
-  }, [show, expanded, spin, reduceMotion]);
+  }, [show, expanded, spin, reduceMotion, appActive]);
 
   // Auto-collapse so it settles back out of the way on its own.
   useEffect(() => {

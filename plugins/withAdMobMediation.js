@@ -41,10 +41,11 @@
 // So: whenever you bump react-native-google-mobile-ads, re-check every adapter
 // version in this table against its changelog, and vice-versa.
 //
-// Pinned for react-native-google-mobile-ads@16.4.0
-//   → Android GMA 25.4.0 / UMP 4.0.0,  iOS GMA 13.5.0 / UMP 3.1.0.
-// All versions below verified against Google's mediation docs + the adapter
-// changelogs + the published podspecs on 2026-07-12.
+// Pinned for react-native-google-mobile-ads@17.5.0
+//   → Android GMA Next-Gen 1.7.0 (classic fallback 25.5.0) / UMP 4.0.0,
+//     iOS GMA 13.13.0 / UMP 3.1.0.
+// All versions below verified against @react-native-google-mobile-ads/{vungle,facebook}@17.5.0
+// and CocoaPods trunk specs on 2026-12-06.
 const {
   withAppBuildGradle, withProjectBuildGradle, withInfoPlist, withDangerousMod,
 } = require('expo/config-plugins');
@@ -52,18 +53,18 @@ const fs = require('fs');
 const path = require('path');
 
 const MARKER = 'withAdMobMediation';
+const IOS_MIN_DEPLOYMENT_TARGET = '15.1';
 
 const ADAPTERS = [
   {
     key: 'liftoff',
     label: 'Liftoff Monetize (Vungle)',
     enabled: true,
-    // Android 7.7.4.0 is the newest RELEASED build (7.7.4.1 is still "in
-    // progress"); built/tested with GMA 25.2.0, fine on our 25.4.0.
-    androidDep: 'com.google.ads.mediation:vungle:7.7.4.0',
-    // podspec: Google-Mobile-Ads-SDK ~> 13.3 → satisfied by 13.5.0.
+    // Verified with @react-native-google-mobile-ads/vungle@17.5.0 (GMA Next-Gen 1.7.0 / GMA 25.5.0).
+    androidDep: 'com.google.ads.mediation:vungle:7.8.0.0',
+    // podspec: VungleAds 7.7.8, Google-Mobile-Ads-SDK ~> 13.3 → satisfied by 13.13.0.
     iosPod: 'GoogleMobileAdsMediationVungle',
-    iosPodVersion: '7.7.4.0',
+    iosPodVersion: '7.7.8.0',
     skAdNetworkIds: ['gta9lk7p23.skadnetwork'],
     // Interstitial: bidding ✅  waterfall ✅
   },
@@ -116,11 +117,11 @@ const ADAPTERS = [
     //    (plugins/withMetaAdvertiserTracking.js), app-ads.txt carries the Meta
     //    line, and the Interstitial placement is registered in AdMob.
     enabled: true,
-    // Built/tested with GMA 25.2.0.
-    androidDep: 'com.google.ads.mediation:facebook:6.21.0.3',
-    // podspec: Google-Mobile-Ads-SDK ~> 13.4 → satisfied by 13.5.0.
+    // Verified with @react-native-google-mobile-ads/facebook@17.5.0 (GMA Next-Gen 1.7.0 / GMA 25.5.0).
+    androidDep: 'com.google.ads.mediation:facebook:6.22.0.1',
+    // podspec: FBAudienceNetwork 6.22.1, Google-Mobile-Ads-SDK ~> 13.3 → satisfied by 13.13.0.
     iosPod: 'GoogleMobileAdsMediationFacebook',
-    iosPodVersion: '6.21.1.1.1',
+    iosPodVersion: '6.22.1.0',
     skAdNetworkIds: ['v9wttpbfk9.skadnetwork', 'n38lu8286q.skadnetwork'],
     // ⚠️ Interstitial: bidding ✅  waterfall ❌ — Meta has been BIDDING-ONLY for
     //    interstitial since 2021. Don't waste time trying to set an eCPM floor
@@ -138,13 +139,41 @@ const ADAPTERS = [
 
 const on = () => ADAPTERS.filter(a => a.enabled);
 
+function isAndroidNextGenEnabled(config) {
+  const plugins = config?.plugins ?? [];
+  for (const entry of plugins) {
+    if (Array.isArray(entry) && entry[0] === 'react-native-google-mobile-ads') {
+      return String(entry[1]?.androidSdk ?? '').toLowerCase() === 'nextgen';
+    }
+  }
+  return false;
+}
+
+// Under GMA Next-Gen SDK (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`),
+// Google-published mediation adapters still declare a transitive dependency on
+// classic `play-services-ads` / `play-services-ads-lite`. Excluding both matches
+// `@react-native-google-mobile-ads/{vungle,facebook}` so classic and Next-Gen
+// artifacts never coexist on the Android classpath.
+function formatAndroidDependency(adapter, nextGen) {
+  if (!nextGen) {
+    return `    implementation '${adapter.androidDep}' // ${MARKER}: ${adapter.label}`;
+  }
+  return [
+    `    implementation('${adapter.androidDep}') { // ${MARKER}: ${adapter.label} (Next-Gen)`,
+    "        exclude group: 'com.google.android.gms', module: 'play-services-ads'",
+    "        exclude group: 'com.google.android.gms', module: 'play-services-ads-lite'",
+    '    }',
+  ].join('\n');
+}
+
 // ── Android: dependencies ──────────────────────────────────────────────────
 function withAndroidDeps(config) {
+  const nextGen = isAndroidNextGenEnabled(config);
   return withAppBuildGradle(config, (cfg) => {
     if (cfg.modResults.language !== 'groovy') return cfg;
     const lines = on()
       .filter(a => !cfg.modResults.contents.includes(a.androidDep))
-      .map(a => `    implementation '${a.androidDep}' // ${MARKER}: ${a.label}`);
+      .map(a => formatAndroidDependency(a, nextGen));
     if (!lines.length) return cfg;
     // The app module has exactly one TOP-LEVEL `dependencies {` (the regex
     // anchors on a newline, so nested blocks can't match).
@@ -200,6 +229,22 @@ function withIosPods(config) {
       ].join('\n');
       contents = contents.replace(/(\n\s*post_install do \|installer\|\n)/, `$1${block}\n`);
     }
+    // Clamp every pod target (including Google-Mobile-Ads-SDK & UMP resource
+    // bundles whose podspecs still declare ios 12.0) to >= 15.1 per RNGMA v17
+    // prerequisites so modern Xcode never rejects < 15.0 bundle targets.
+    if (!contents.includes(`${MARKER}-ios-target`)) {
+      const targetClamp = [
+        `    # ${MARKER}-ios-target — clamp pod & resource-bundle targets to >= ${IOS_MIN_DEPLOYMENT_TARGET}.`,
+        '    installer.pods_project.targets.each do |t|',
+        '      t.build_configurations.each do |c|',
+        "        cur = c.build_settings['IPHONEOS_DEPLOYMENT_TARGET']",
+        `        next if cur && cur.to_f >= ${IOS_MIN_DEPLOYMENT_TARGET}`,
+        `        c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '${IOS_MIN_DEPLOYMENT_TARGET}'`,
+        '      end',
+        '    end',
+      ].join('\n');
+      contents = contents.replace(/(\n\s*post_install do \|installer\|\n)/, `$1${targetClamp}\n`);
+    }
     fs.writeFileSync(podfile, contents);
     return cfg;
   }]);
@@ -229,5 +274,8 @@ module.exports = function withAdMobMediation(config) {
 
 // Exported for the unit test, which guards the invariants that actually bite:
 // every enabled adapter has both platforms filled in, versions are pinned (never
-// floating), and Pangle can't be enabled without its maven repo.
+// floating), Next-Gen excludes classic play-services-ads, and Pangle carries its repo.
 module.exports.ADAPTERS = ADAPTERS;
+module.exports.isAndroidNextGenEnabled = isAndroidNextGenEnabled;
+module.exports.formatAndroidDependency = formatAndroidDependency;
+module.exports.IOS_MIN_DEPLOYMENT_TARGET = IOS_MIN_DEPLOYMENT_TARGET;

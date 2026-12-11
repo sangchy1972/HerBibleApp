@@ -6,7 +6,8 @@ import { logEvent } from '../services/firebase';
 import { onInterstitialVisibility } from '../services/interstitialVisibility';
 import { areAdsRemoved } from '../services/ads';
 import { removeAdsShouldAsk, type RemoveAdsPromptState } from '../state/removeAdsPrompt';
-import { nudgeActive } from '../state/promptSurface';
+import { useOnboarding } from '../state/OnboardingContext';
+import { isLaunchOverlayUp, isResumeSplashUp, nudgeActive, sheetOpen } from '../state/promptSurface';
 import type { RootStackParamList } from '../navigation/types';
 
 // Proactive remove-ads pitch (owner 2026-08-08). Renders NOTHING: it listens
@@ -34,6 +35,9 @@ const ymdOf = (d: Date) =>
 
 export default function RemoveAdsPromptHost() {
   const nav = useNavigation<NavigationProp<RootStackParamList>>();
+  const onboarding = useOnboarding();
+  const onboardingDoneRef = useRef(onboarding.done);
+  onboardingDoneRef.current = onboarding.done;
   const [state, setState] = useState<RemoveAdsPromptState | null>(null);
   // Mirrored so the visibility listener — registered once — always reads the
   // live snapshot instead of the one captured when it was attached.
@@ -91,12 +95,16 @@ export default function RemoveAdsPromptHost() {
 
   // The trigger: an interstitial just went away.
   useEffect(() => {
+    let navTimer: ReturnType<typeof setTimeout> | null = null;
     const off = onInterstitialVisibility(visible => {
       if (visible) return;                   // only the CLOSE edge
       const cur = stateRef.current;
       if (!cur) return;
+      // Never spend or present the proactive paywall during onboarding.
+      if (!onboardingDoneRef.current) return;
       const today = ymdOf(new Date());
-      if (nudgeActive() || !removeAdsShouldAsk(cur, today, areAdsRemoved())) {
+      const surfaceBusy = nudgeActive() || sheetOpen() || isLaunchOverlayUp() || isResumeSplashUp();
+      if (surfaceBusy || !removeAdsShouldAsk(cur, today, areAdsRemoved())) {
         // Still spend today's ad slot: "the FIRST ad of the day" must mean the
         // first one, not "the first one that happened to qualify".
         if (cur.lastAdDayYmd !== today) save({ ...cur, lastAdDayYmd: today });
@@ -107,11 +115,16 @@ export default function RemoveAdsPromptHost() {
       // Let the ad's own dismissal animation finish before we push a full-screen
       // route over it — presenting into a closing native overlay drops the
       // transition on Android.
-      setTimeout(() => {
+      if (navTimer) clearTimeout(navTimer);
+      navTimer = setTimeout(() => {
+        navTimer = null;
+        if (AppState.currentState !== 'active' || nudgeActive() || sheetOpen() || isLaunchOverlayUp() || isResumeSplashUp() || areAdsRemoved()) {
+          return;
+        }
         try { nav.navigate('RemoveAds', { proactive: true }); } catch { /* route not mounted */ }
       }, 450);
     });
-    return off;
+    return () => { off(); if (navTimer) clearTimeout(navTimer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

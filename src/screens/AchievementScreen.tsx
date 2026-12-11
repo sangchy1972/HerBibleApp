@@ -151,7 +151,7 @@ export default function AchievementScreen({ navigation }: RootStackScreenProps<'
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} hitSlop={10}>
           <Feather name="chevron-left" size={26} color={TXT} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{ui.title}</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>{ui.title}</Text>
         <View style={{ width: 42, height: 42 }} />
       </View>
 
@@ -173,7 +173,6 @@ export default function AchievementScreen({ navigation }: RootStackScreenProps<'
         initialNumToRender={7}
         maxToRenderPerBatch={6}
         windowSize={7}
-        removeClippedSubviews={Platform.OS === 'android'}
       />
 
       {detail && (
@@ -324,7 +323,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   // Mirrors PlanScreen.heading ("My Plans") 1:1 per user — Lora bold @ 25.31.
-  headerTitle: { fontSize: 24, fontWeight: '600', color: TXT, fontFamily: FONTS.loraBold },
+  headerTitle: { flex: 1, textAlign: 'center', marginHorizontal: 8, fontSize: 24, fontWeight: '600', color: TXT, fontFamily: FONTS.loraBold },
   signInBar: {
     flexDirection: 'row',
     alignItems: 'center',

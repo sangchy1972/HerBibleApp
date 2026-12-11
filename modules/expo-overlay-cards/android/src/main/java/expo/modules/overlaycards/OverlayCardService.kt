@@ -40,28 +40,59 @@ import android.provider.Settings
 // whole feature requires — is one of the documented exemptions for starting
 // an FGS from the background.
 class OverlayCardService : Service() {
+  private val receiverLock = Any()
+  private val wakeGateLock = Any()
   private var receiver: BroadcastReceiver? = null
-  private var lastWakeAt = 0L
+  @Volatile private var destroyed = false
+  @Volatile private var channelCreated = false
+  @Volatile private var cachedNotifKey: String? = null
+  @Volatile private var cachedNotif: Notification? = null
+  @Volatile private var lastWakeAt = 0L
+  @Volatile private var lastScreenOnAt = 0L
 
   override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onCreate() {
     super.onCreate()
+    destroyed = false
     running = true
+    liveInstance = this
     startInForeground()
     val filter = IntentFilter().apply {
       addAction(Intent.ACTION_USER_PRESENT)   // keyguard dismissed — the unlock
       addAction(Intent.ACTION_SCREEN_ON)      // no-keyguard devices never send USER_PRESENT
     }
     val r = object : BroadcastReceiver() {
-      override fun onReceive(c: Context, i: Intent) { onWake(c.applicationContext) }
+      override fun onReceive(c: Context, i: Intent) { onWake(c.applicationContext, i.action) }
     }
-    receiver = r
-    try {
-      // System-sent protected broadcasts reach NOT_EXPORTED receivers.
-      if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, filter, Context.RECEIVER_NOT_EXPORTED)
-      else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(r, filter)
-    } catch (e: Throwable) { /* no receiver → alarms still work as before */ }
+    // Offload registerReceiver binder IPC off the main thread so a congested
+    // ActivityManagerService cannot ANR service startup (Crashlytics 8625e16e
+    // on 1.8.0). Never hold receiverLock across the binder IPC itself so
+    // onDestroy() on main never blocks waiting on a slow registration.
+    Thread {
+      if (destroyed) return@Thread
+      val registered = try {
+        // System-sent protected broadcasts reach NOT_EXPORTED receivers.
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, filter, Context.RECEIVER_NOT_EXPORTED)
+        else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(r, filter)
+        true
+      } catch (e: Throwable) {
+        // No receiver -> alarms still work as before.
+        false
+      }
+      if (!registered) return@Thread
+      val shouldUnregisterNow = synchronized(receiverLock) {
+        if (destroyed) {
+          true
+        } else {
+          receiver = r
+          false
+        }
+      }
+      if (shouldUnregisterNow) {
+        try { unregisterReceiver(r) } catch (e: Throwable) { }
+      }
+    }.start()
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -83,60 +114,81 @@ class OverlayCardService : Service() {
 
   override fun onDestroy() {
     running = false
-    receiver?.let { try { unregisterReceiver(it) } catch (e: Throwable) { } }
-    receiver = null
+    if (liveInstance === this) liveInstance = null
+    val toUnregister = synchronized(receiverLock) {
+      destroyed = true
+      val r = receiver
+      receiver = null
+      r
+    }
+    toUnregister?.let { try { unregisterReceiver(it) } catch (e: Throwable) { } }
+    cachedNotif = null
+    cachedNotifKey = null
     super.onDestroy()
   }
 
-  private fun onWake(ctx: Context) {
-    try {
-      // SCREEN_ON and USER_PRESENT arrive as a pair on unlock — collapse them.
-      val now = SystemClock.elapsedRealtime()
-      if (now - lastWakeAt < 5_000) return
-      lastWakeAt = now
+  private fun onWake(ctx: Context, action: String?) {
+    // Only debounce BEFORE keyguard check when a real unlocked wake already
+    // passed inside the 5s window. Never stamp `lastWakeAt` on a still-locked
+    // `ACTION_SCREEN_ON`, otherwise unlocking 0.3–4.9s later drops USER_PRESENT!
+    val now = SystemClock.elapsedRealtime()
+    if (now - lastWakeAt < 5_000) return
+    if (action == Intent.ACTION_SCREEN_ON) {
+      if (now - lastScreenOnAt < 400) return
+      lastScreenOnAt = now
+    }
 
-      if (!canDraw()) { stopSelf(); return }
-      val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-      if (km?.isKeyguardLocked == true) return   // SCREEN_ON with the lock still up
-      if (OverlayCardGate.ownAppForeground(ctx)) return
+    Thread {
+      try {
+        if (destroyed) return@Thread
+        if (!canDraw()) { stopSelf(); return@Thread }
+        if (action != Intent.ACTION_USER_PRESENT) {
+          val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+          if (km?.isKeyguardLocked == true) return@Thread   // SCREEN_ON with the lock still up
+        }
+        synchronized(wakeGateLock) {
+          val unlockedNow = SystemClock.elapsedRealtime()
+          if (unlockedNow - lastWakeAt < 5_000) return@Thread
+          lastWakeAt = unlockedNow
+        }
+        if (OverlayCardGate.ownAppForeground(ctx)) return@Thread
 
-      // One attempt per unlock — the rotation picks the least-shown eligible
-      // card and enforces every cap (period budgets, quiz daily cap,
-      // prayer-done suppression, gaps, engagement).
-      OverlayCardGate.attemptShow(ctx)
-    } catch (e: Throwable) { /* a bad unlock must never crash the service */ }
+        // One attempt per unlock — the rotation picks the least-shown eligible
+        // card and enforces every cap (period budgets, quiz daily cap,
+        // prayer-done suppression, gaps, engagement).
+        OverlayCardGate.attemptShow(ctx)
+      } catch (e: Throwable) { /* a bad unlock must never crash the service */ }
+    }.start()
   }
 
   private fun canDraw(): Boolean = try {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Settings.canDrawOverlays(this) else true
   } catch (e: Throwable) { false }
 
-  private fun startInForeground() {
-    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-    if (Build.VERSION.SDK_INT >= 26 && nm != null) {
-      // MIN importance: silent, collapsed — present because the OS requires a
-      // visible anchor for the service, not because we want attention here.
-      val ch = NotificationChannel(CHANNEL_ID, OverlayCardStore.serviceTitle(this), NotificationManager.IMPORTANCE_MIN)
-      ch.setShowBadge(false)
-      nm.createNotificationChannel(ch)
+  private fun currentNotification(): Notification {
+    val key = "${OverlayCardStore.serviceTitle(this)}\n${OverlayCardStore.serviceText(this)}"
+    val existing = cachedNotif
+    if (existing != null && cachedNotifKey == key) return existing
+    return buildForegroundNotification().also {
+      cachedNotifKey = key
+      cachedNotif = it
     }
-    val tap: PendingIntent? = try {
-      packageManager.getLaunchIntentForPackage(packageName)?.let {
-        PendingIntent.getActivity(this, 2001, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-      }
-    } catch (e: Throwable) { null }
-    val icon = resources.getIdentifier("notification_icon", "drawable", packageName)
-      .takeIf { it != 0 } ?: applicationInfo.icon
-    val builder =
-      if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL_ID)
-      else @Suppress("DEPRECATION") Notification.Builder(this).setPriority(Notification.PRIORITY_MIN)
-    val notif = builder
-      .setSmallIcon(icon)
-      .setContentTitle(OverlayCardStore.serviceTitle(this))
-      .setContentText(OverlayCardStore.serviceText(this))
-      .setOngoing(true)
-      .apply { tap?.let { setContentIntent(it) } }
-      .build()
+  }
+
+  private fun refreshPostedNotificationIfChanged() {
+    if (destroyed) return
+    val key = "${OverlayCardStore.serviceTitle(this)}\n${OverlayCardStore.serviceText(this)}"
+    if (cachedNotif != null && cachedNotifKey == key) return
+    try {
+      channelCreated = false
+      val notif = currentNotification()
+      val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+      nm?.notify(NOTIF_ID, notif)
+    } catch (_: Throwable) { }
+  }
+
+  private fun startInForeground() {
+    val notif = currentNotification()
     try {
       if (Build.VERSION.SDK_INT >= 34) {
         startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -150,14 +202,63 @@ class OverlayCardService : Service() {
     }
   }
 
+  private fun ensureForegroundChannel(nm: NotificationManager?, channelName: String) {
+    if (Build.VERSION.SDK_INT < 26 || nm == null) return
+    val existing = try { nm.getNotificationChannel(CHANNEL_ID) } catch (_: Throwable) { null }
+    if (!channelCreated || existing == null) {
+      // Remove legacy IMPORTANCE_MIN channel on upgrade — Android 15 OEMs can
+      // reject IMPORTANCE_MIN foreground-service notifications with
+      // CannotPostForegroundServiceNotificationException (Play Crash a6242743).
+      // IMPORTANCE_LOW stays silent (no sound/vibration/heads-up) and satisfies
+      // Android 15's FGS channel validation contract.
+      try { nm.deleteNotificationChannel(LEGACY_CHANNEL_ID) } catch (_: Throwable) { }
+      val safeName = channelName.ifBlank { "Her Bible" }
+      val ch = NotificationChannel(CHANNEL_ID, safeName, NotificationManager.IMPORTANCE_LOW)
+      ch.setShowBadge(false)
+      ch.setSound(null, null)
+      ch.enableVibration(false)
+      nm.createNotificationChannel(ch)
+      channelCreated = true
+    }
+  }
+
+  private fun buildForegroundNotification(): Notification {
+    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+    val safeTitle = OverlayCardStore.serviceTitle(this).ifBlank { "Her Bible" }
+    val safeText = OverlayCardStore.serviceText(this).ifBlank { "Daily cards are on" }
+    ensureForegroundChannel(nm, safeTitle)
+    val tap: PendingIntent? = try {
+      packageManager.getLaunchIntentForPackage(packageName)?.let {
+        PendingIntent.getActivity(this, 2001, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+      }
+    } catch (e: Throwable) { null }
+    // Always use a valid monochrome drawable for smallIcon (never fall back to
+    // applicationInfo.icon which can be an adaptive-icon mipmap rejected by
+    // Android 15's foreground-service notification validator).
+    val icon = resources.getIdentifier("notification_icon", "drawable", packageName)
+      .takeIf { it != 0 } ?: android.R.drawable.ic_popup_reminder
+    val builder =
+      if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL_ID)
+      else @Suppress("DEPRECATION") Notification.Builder(this).setPriority(Notification.PRIORITY_LOW)
+    return builder
+      .setSmallIcon(icon)
+      .setContentTitle(safeTitle)
+      .setContentText(safeText)
+      .setOngoing(true)
+      .apply { tap?.let { setContentIntent(it) } }
+      .build()
+  }
+
   companion object {
-    private const val CHANNEL_ID = "overlay_cards_service"
+    private const val LEGACY_CHANNEL_ID = "overlay_cards_service"
+    private const val CHANNEL_ID = "overlay_cards_service_v2"
     private const val NOTIF_ID = 2101
     // Up between onCreate and onDestroy. ensure() reads it so a running
     // service is not started again: every startForegroundService() has to be
     // answered by startForeground() (onStartCommand now does), and the
     // cheapest answer is not to ask.
     @Volatile private var running = false
+    @Volatile private var liveInstance: OverlayCardService? = null
 
     /** Idempotent: safe to call from configure, boot, every alarm fire, the
      *  package-replaced receiver, the Notifee delivered event and the
@@ -167,7 +268,10 @@ class OverlayCardService : Service() {
         if (OverlayCardStore.readCards(ctx).isEmpty()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(ctx)) return
         OverlayCardWatchdog.schedule(ctx)
-        if (running) return
+        if (running) {
+          liveInstance?.refreshPostedNotificationIfChanged()
+          return
+        }
         val i = Intent(ctx, OverlayCardService::class.java)
         if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
       } catch (e: Throwable) { /* background-start denied → next ensure retries */ }

@@ -4,6 +4,7 @@ import {
   Dimensions,
   FlatList,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -30,6 +31,7 @@ import { useAudioMini } from '../state/AudioMiniContext';
 import { useSavedVerses } from '../state/SavedVersesContext';
 import { usePremium } from '../state/PremiumContext';
 import { useAdAudioPause } from '../services/adAudio';
+import { isInterstitialVisible } from '../services/interstitialVisibility';
 import { applyMixAudioMode } from '../services/audioSession';
 import { resolveBundledAudioAsset } from '../services/nightAudioCache';
 import { BUNDLED_PIANO_AUDIO } from '../constants/nightSanctuary';
@@ -63,7 +65,7 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
   const { fs } = useDisplayScale();
   const prayerBg = usePrayerBackgrounds();
   const { stopNarration } = useAudioMini();
-  const { addVerse, hasVerse } = useSavedVerses();
+  const { verses: savedList, addVerse, removeVerse, hasVerse } = useSavedVerses();
   const { hasPremium } = usePremium();
   const { toast, show: showToast } = useToast(2200);
 
@@ -89,8 +91,14 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
   hasPremiumRef.current = hasPremium;
 
   const items = useMemo(() => filterAffirmations(category), [category]);
+  const [pageH, setPageH] = useState(WIN_H);
   const slot = new Date().getHours() >= 18 || new Date().getHours() < 4 ? 'evening' : 'morning';
-  const musicSource = useMemo(() => prayerBg.audioFor(slot), [prayerBg, slot]);
+  const rawMusicSource = prayerBg.audioFor(slot);
+  const musicSourceKey = rawMusicSource == null
+    ? ''
+    : (typeof rawMusicSource === 'number' ? `asset:${rawMusicSource}` : String(rawMusicSource.uri ?? ''));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const musicSource = useMemo(() => rawMusicSource, [musicSourceKey]);
   const player = useAudioPlayer(null, { keepAudioSessionActive: true });
   const musicOnRef = useRef(musicOn);
   musicOnRef.current = musicOn;
@@ -117,8 +125,11 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
       const source = musicSource ?? (await resolveBundledAudioAsset(BUNDLED_PIANO_AUDIO));
       const key = typeof source === 'number' ? `asset:${source}` : String(source?.uri ?? '');
       await applyMixAudioMode();
-      if (cancelled || !mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+      if (cancelled || !mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || isInterstitialVisible() || !navigation.isFocused()) return;
       try {
+        // Never interrupt an already-playing ambient loop just because
+        // PrayerBackgrounds finished caching the remote variant in the background.
+        if (loadedKeyRef.current && player.playing) return;
         if (loadedKeyRef.current !== key) {
           if (Platform.OS === 'android') { try { player.pause(); } catch {} }
           player.replace(source);
@@ -139,7 +150,7 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
         try { player.pause(); } catch {}
       } else if (musicOnRef.current && loadedKeyRef.current && navigation.isFocused()) {
         void applyMixAudioMode().then(() => {
-          if (!mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+          if (!mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || isInterstitialVisible() || !navigation.isFocused()) return;
           try { player.play(); } catch {}
         });
       }
@@ -183,7 +194,7 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
     () => {
       if (!musicOnRef.current || !loadedKeyRef.current) return;
       void applyMixAudioMode().then(() => {
-        if (!mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
+        if (!mountedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || isInterstitialVisible() || !navigation.isFocused()) return;
         try { player.play(); } catch {}
       });
     },
@@ -213,9 +224,15 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
     const saved = hasVerse(refLabel);
 
     return (
-      <LinearGradient colors={palette} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={styles.page}>
+      <LinearGradient colors={palette} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={[styles.page, { height: pageH }]}>
         <View style={[styles.pageContent, { paddingTop: insets.top + 110, paddingBottom: insets.bottom + 42 }]}>
-          <View style={styles.centerBlock}>
+          <ScrollView
+            style={{ width: '100%', flex: 1 }}
+            contentContainerStyle={styles.centerBlock}
+            showsVerticalScrollIndicator={false}
+            bounces={false}
+            nestedScrollEnabled
+          >
             <View style={styles.quoteMark}>
               <Feather name="sun" size={24} color="rgba(255,255,255,0.85)" />
             </View>
@@ -252,16 +269,22 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
               <Feather name="book-open" size={14} color="#FFFFFF" />
               <Text style={styles.refPillText}>{refLabel}</Text>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
 
           <View style={styles.bottomActions}>
             <TouchableOpacity
               style={styles.actionCircle}
               activeOpacity={0.82}
               onPress={() => {
-                addVerse(refLabel, copy);
-                showToast(t('affirmations.savedToast'));
-                logEvent('affirmations_save', { id: item.id });
+                if (saved) {
+                  const existing = savedList.find(s => s.ref === refLabel);
+                  if (existing) removeVerse(existing.id);
+                  showToast(t('common.removed'));
+                } else {
+                  addVerse(refLabel, copy);
+                  showToast(t('affirmations.savedToast'));
+                  logEvent('affirmations_save', { id: item.id });
+                }
               }}
             >
               <Ionicons name={saved ? 'heart' : 'heart-outline'} size={24} color={saved ? '#FF9EB8' : '#FFFFFF'} />
@@ -285,10 +308,16 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
         </View>
       </LinearGradient>
     );
-  }, [lang, translation.code, hasVerse, addVerse, showToast, t, fs, insets.top, insets.bottom, navigation, player]);
+  }, [lang, translation.code, hasVerse, savedList, addVerse, removeVerse, showToast, t, fs, insets.top, insets.bottom, navigation, player, pageH]);
 
   return (
-    <View style={styles.root}>
+    <View
+      style={styles.root}
+      onLayout={(e) => {
+        const h = Math.round(e.nativeEvent.layout.height);
+        if (h > 200 && h !== pageH) setPageH(h);
+      }}
+    >
       <FlatList
         ref={listRef}
         data={items}
@@ -297,7 +326,7 @@ export default function AffirmationsScreen({ navigation, route }: RootStackScree
         pagingEnabled
         showsVerticalScrollIndicator={false}
         decelerationRate="fast"
-        snapToInterval={WIN_H}
+        snapToInterval={pageH}
         snapToAlignment="start"
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
@@ -366,9 +395,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   centerBlock: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingVertical: 8,
   },
   quoteMark: {
     width: 48,

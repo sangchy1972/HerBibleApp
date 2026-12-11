@@ -64,9 +64,21 @@ interface Props {
    *  the reader, which also persists it. */
   autoplayMode: AutoplayMode;
   onAutoplayMode: (mode: AutoplayMode) => void;
+  /** Coarse playback flag from the reader so the hidden EN 1.1× base rate
+   *  still re-applies when playback starts/resumes with the sheet closed. */
+  playing?: boolean;
+  /** Syncs the effective rate back to the reader so chapter swaps retain it. */
+  onRateChange?: (effectiveRate: number) => void;
   /** Running sleep timer, or null. `onSleep(null)` cancels. */
   sleep: SleepTimer | null;
   onSleep: (minutes: number | null) => void;
+}
+
+function applySafePlaybackRate(player: AudioPlayer, rate: number): void {
+  const clamped = Math.min(2.0, Math.max(0.5, rate));
+  try { (player as any).setPlaybackRate(clamped, 'high'); } catch {
+    try { player.setPlaybackRate(clamped); } catch {}
+  }
 }
 
 function Chip({ active, label, onPress }: { active: boolean; label: string; onPress: () => void }) {
@@ -83,11 +95,48 @@ function Chip({ active, label, onPress }: { active: boolean; label: string; onPr
   );
 }
 
-export default function BibleAudioPlayer({
-  visible, bookName, chapter, narrationLang, player, timestamps,
+// Lightweight outer wrapper: keeps speedIdx and the hidden EN 1.1× base-rate
+// sync alive while the sheet is closed, WITHOUT mounting `useAudioPlayerStatus`,
+// Reanimated shared values, or Gesture handlers on every 500ms tick in the
+// background (eliminates background render/bridge churn during long autoplay).
+export default function BibleAudioPlayer(props: Props) {
+  const [speedIdx, setSpeedIdx] = useState(0);     // index into SPEEDS (1.0 default)
+  // Hidden per-language base rate: EN narration ships slightly slow, so its
+  // real rate = displayed × 1.1 (user still sees/starts at "1x").
+  // Re-applied on chapter change AND whenever playback starts/resumes so
+  // native player.replace() / iOS AVPlayer.play() never resets the rate to 1.0.
+  const baseRate = props.narrationLang === 'en' ? 1.1 : 1.0;
+  const effectiveRate = Math.min(2.0, SPEEDS[speedIdx] * baseRate);
+  useEffect(() => {
+    props.onRateChange?.(effectiveRate);
+    applySafePlaybackRate(props.player, effectiveRate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.player, effectiveRate, props.bookName, props.chapter, props.playing]);
+
+  // A Modal is its own native window: register it, or a root-mounted prompt
+  // could be granted on top of it (dev-guide §2 rule 4, §4).
+  useSheetSurface(props.visible);
+
+  // Mounted only while open (dev-guide §2 rules 1, 5): a kept-mounted Modal
+  // with visible=false can strand its native window on iOS AND keeps a 2 Hz
+  // native status listener ticking continuously during background narration.
+  if (!props.visible) return null;
+  return (
+    <BibleAudioPlayerSheet
+      {...props}
+      speedIdx={speedIdx}
+      baseRate={baseRate}
+      onCycleSpeed={() => setSpeedIdx(i => (i + 1) % SPEEDS.length)}
+    />
+  );
+}
+
+function BibleAudioPlayerSheet({
+  visible, bookName, chapter, player, timestamps,
   onClose, onPrevChapter, onNextChapter, onQueue,
   autoplayMode, onAutoplayMode, sleep, onSleep,
-}: Props) {
+  speedIdx, baseRate, onCycleSpeed,
+}: Props & { speedIdx: number; baseRate: number; onCycleSpeed: () => void }) {
   tallyRender('BibleAudioPlayer');
   const insets = useSafeAreaInsets();
   const t = useT();
@@ -103,7 +152,6 @@ export default function BibleAudioPlayer({
     return () => clearInterval(id);
   }, [visible, sleep]);
   const sleepLeft = sleepMinutesLeft(sleep?.until ?? null, now);
-  const [speedIdx, setSpeedIdx] = useState(0);     // index into SPEEDS (1.0 default)
   const [seeking, setSeeking] = useState(false);
   const [seekValue, setSeekValue] = useState(0);
 
@@ -117,13 +165,9 @@ export default function BibleAudioPlayer({
   const curVerse = verseAtTime(timestamps, status?.currentTime || 0);
   const curIdx = curVerse != null ? verses.findIndex(v => v.verse === curVerse) : -1;
 
-  // Hidden per-language base rate: EN narration ships slightly slow, so its
-  // real rate = displayed × 1.1 (user still sees/starts at "1x").
-  // Re-applied on chapter change AND whenever playback starts/resumes so
-  // native player.replace() / iOS AVPlayer.play() never resets the rate to 1.0.
-  const baseRate = narrationLang === 'en' ? 1.1 : 1.0;
+  // Also re-apply playback rate when live status flips `playing` while open.
   useEffect(() => {
-    try { player.setPlaybackRate(SPEEDS[speedIdx] * baseRate); } catch {}
+    applySafePlaybackRate(player, SPEEDS[speedIdx] * baseRate);
   }, [player, speedIdx, baseRate, bookName, chapter, playing]);
 
   // Slide-up entrance + swipe-down dismiss share one translateY (same pattern
@@ -160,11 +204,8 @@ export default function BibleAudioPlayer({
       }
     });
   const slideStyle = useAnimatedStyle(() => ({ transform: [{ translateY: slideY.value }] }));
-  // A Modal is its own native window: register it, or a root-mounted prompt
-  // could be granted on top of it (dev-guide §2 rule 4, §4).
-  useSheetSurface(visible);
 
-  const cycleSpeed = () => setSpeedIdx(i => (i + 1) % SPEEDS.length);
+  const cycleSpeed = onCycleSpeed;
   const togglePlay = () => { try { playing ? player.pause() : player.play(); } catch {} };
 
   const onPrev = () => {
@@ -196,10 +237,6 @@ export default function BibleAudioPlayer({
       .catch(() => {});
   };
 
-  // Mounted only while open (dev-guide §2 rules 1, 5): a kept-mounted Modal
-  // with visible=false can strand its native window on iOS (the Share button
-  // above is exactly the app-switch path the ledger describes).
-  if (!visible) return null;
   return (
     <Modal visible animationType="none" transparent onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.overlay}>
@@ -216,7 +253,7 @@ export default function BibleAudioPlayer({
                 <TouchableOpacity onPress={onClose} hitSlop={12} style={styles.topBtn}>
                   <Feather name="chevron-down" size={28} color={TXT} />
                 </TouchableOpacity>
-                <Text style={styles.topTitle}>{t('bibleAudio.playing')}</Text>
+                <Text style={styles.topTitle} numberOfLines={1}>{t('bibleAudio.playing')}</Text>
                 <TouchableOpacity onPress={onShare} hitSlop={12} style={styles.topBtn}>
                   <Feather name="share" size={22} color={TXT} />
                 </TouchableOpacity>
@@ -371,7 +408,7 @@ const styles = StyleSheet.create({
     height: 44,
   },
   topBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  topTitle: { fontSize: 22, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT },
+  topTitle: { flex: 1, textAlign: 'center', marginHorizontal: 8, fontSize: 22, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT },
   body: { flexShrink: 1 },
   bodyContent: { alignItems: 'center', paddingHorizontal: 32 },
   chapterName: {

@@ -7,6 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { safeEntering } from '../utils/safeEntering';
 import { useSheetSurface } from '../state/promptSurface';
+import { useScreenActive } from '../hooks/useScreenActive';
 import { ROSE, TXT, BTN_RADIUS, CARD_RADIUS, FONTS } from '../constants/theme';
 import { useT } from '../i18n/useT';
 
@@ -127,9 +128,10 @@ function Bar({ label, value, fill, heightPct, starred }: {
 // user who has seen either already knows what it is asking.
 function MockSwitchWithFinger() {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const p = useSharedValue(0);
   useEffect(() => {
-    if (reduceMotion) {
+    if (reduceMotion || !screenActive) {
       cancelAnimation(p);
       p.value = 1;
       return;
@@ -141,7 +143,7 @@ function MockSwitchWithFinger() {
       withTiming(0, { duration: 0 }),
     ), -1, false);
     return () => cancelAnimation(p);
-  }, [p, reduceMotion]);
+  }, [p, reduceMotion, screenActive]);
   const TRAVEL = 22;
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: p.value * TRAVEL }] }));
   // Same green as PermissionCoachOverlay's mock switch — the two screens appear back

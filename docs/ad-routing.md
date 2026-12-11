@@ -231,7 +231,8 @@ AdMob 行为政策禁止「通过发布商自建系统按实时价格信息程�
 - 展示时机层不变：adFrequency 的 placement / day 分档 / 60s 全局间隔照旧；
   onboarding 那次展示绕过 60s 但启动间隔时钟。
 - **全 live 单元，dev 包也是**（业主定案 2026-08-05）——调试机必须在 AdMob 注册为测试设备。
-- UMP 在 Android 上与 SDK init **并行、绝不阻塞**（最前面的展示可能非个性化，已接受）。
+- **UMP 在 Android 与 iOS 均确保在首个广告请求前结算 `canRequestAds`**（2026-12-06 修复）：
+  `App.tsx` 在 Android 交互稳定后 `1.2s` 提前预热 `ensureUmpConsentGathered()`，老用户已缓存 `canRequestAds=true` 走快速通道，新安装/未授权用户严格等待 `requestInfoUpdate()`（及 EEA 表单）完成后再启动 `startAdStack()`，并在 `NOT_REQUIRED` 地区自动清理 VPN/备份残留的过期 `IABTCF_*` 字符串，彻底消除冷启动抢跑导致的非欧盟 `Personalization disabled`（NPA）误降级。
 
 ### 埋点变化（仅 Android）
 

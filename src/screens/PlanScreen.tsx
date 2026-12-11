@@ -145,13 +145,6 @@ export default function PlanScreen() {
     });
   }, [setRevealMood]);
   const { lang } = useUILanguage();
-  // Bumped each time the screen comes into focus (and each time the
-  // Profile "My Plan" tile re-enters with a fresh `reset` param). Used
-  // as the key on the page-level Animated.View so React Native remounts
-  // it and replays its FadeIn — softens the abrupt tab-switch transition
-  // the user flagged. First mount also fades in cleanly because the
-  // initial key value is 0.
-  const [fadeKey, setFadeKey] = useState(0);
   const resetSignal = route.params?.reset;
   // Corpus-backed plans powering the Featured carousel, emotion tags, and the
   // category sections — all from the bundled summary (no demo data anymore).
@@ -401,14 +394,12 @@ export default function PlanScreen() {
   // every re-focus.
   useFocusEffect(
     useCallback(() => {
-      setFadeKey(k => k + 1);
       // The search query deliberately SURVIVES a re-focus: she searches, opens a
       // plan, comes back — and her results are still there. (The guide's mood
       // anchor is protected by the guideBusy effect above, not by clearing here.)
       // Always land at the very top of the page on every (re)focus, per user —
       // switching to the Plans tab must not preserve the previous scroll
-      // position. The ScrollView itself isn't remounted by fadeKey, so its
-      // offset has to be reset explicitly.
+      // position.
       scrollRef.current?.scrollTo({ y: 0, animated: false });
     }, []),
   );
@@ -416,18 +407,11 @@ export default function PlanScreen() {
   // Profile "My Plan" tile entry: navigation.navigate(..., { reset: Date.now() })
   // gives us a fresh timestamp every tap. When that changes, jump to the
   // requested tab (`route.params.tab`, default 'current') and scroll to the
-  // top so the user always lands at the same starting point. The Profile "My
-  // Plan" tile sends no `tab` → 'current' (unchanged); the home "Explore Plans"
-  // button sends `tab: 'explore'`. Regular tab-switches don't send `reset`, so
-  // this is a no-op for them — their state is preserved.
+  // top so the user always lands at the same starting point.
   useEffect(() => {
     if (resetSignal !== undefined) {
       const nextTab = route.params?.tab ?? 'current';
       setTab(nextTab);
-      // Bump the fade key in the SAME commit as the tab change so the entrance
-      // replays over the tab we're landing on (e.g. home's "More Plans" →
-      // Explore) rather than over whatever tab was showing before.
-      setFadeKey(k => k + 1);
       scrollRef.current?.scrollTo({ y: 0, animated: false });
     }
   }, [resetSignal]);

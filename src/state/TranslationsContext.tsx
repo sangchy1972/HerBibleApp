@@ -98,6 +98,10 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
   // Monotonic switch token — guards against a rapid second switch whose
   // async download-state lookup resolves out of order with the first.
   const seqRef = useRef(0);
+  // Editions confirmed 100% downloaded on disk during this session. Allows
+  // `setTranslation(current.id)` on first launch or after an interrupted
+  // download to verify `getDownloadState` and finish caching offline chapters.
+  const verifiedCompleteRef = useRef<Set<EditionId>>(new Set());
   // True while the user has paused the background download — stops progress
   // callbacks from un-pausing the UI and tells runFullDownload not to clear.
   const pausedRef = useRef(false);
@@ -150,6 +154,7 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
       if (seqRef.current !== seq || pendingRef.current !== target) return;
       const st = await getDownloadState(target);
       if (st.status === 'complete') {
+        verifiedCompleteRef.current.add(target);
         pendingRef.current = null;
         setPending(null);
       } else {
@@ -167,7 +172,7 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
     abortRef.current?.abort();                            // cancel a prior background download
     abortRef.current = null;
     pausedRef.current = false;
-    if (target === id) {                                  // reverting to the active edition
+    if (target === id && verifiedCompleteRef.current.has(target)) { // already active & verified complete
       pendingRef.current = null;
       setPending(null);
       return;
@@ -182,6 +187,7 @@ export function TranslationsProvider({ children }: { children: React.ReactNode }
       const st = await getDownloadState(target);
       if (seqRef.current !== seq) return;                 // superseded
       if (st.status === 'complete') {                     // fully cached → instant swap, no download
+        verifiedCompleteRef.current.add(target);
         pendingRef.current = null;
         setPending(null);
         applyCode(target);

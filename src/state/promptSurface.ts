@@ -31,6 +31,12 @@ import { isInterstitialVisible, onInterstitialVisibility } from '../services/int
 // is not an ambush ON the reader, and it is the one thing that cannot be shown
 // anywhere else. Widen `alsoOn` per request, NEVER this set.
 const TAB_ROUTES = new Set(['prayer', 'plan', 'profile']);
+const IMMERSIVE_ROUTES = new Set([
+  'PrayerFlow', 'GraceWalk', 'ScriptureMemory', 'Quiz', 'BibleStory', 'Story',
+  'GospelPsalm', 'PlanDayWalk', 'PlanVerseRead', 'PlanDayDone',
+  'NightSanctuary', 'Affirmations', 'RemoveAds', 'Onboarding',
+  'FalseFriendsCard', 'FalseFriendsDone', 'Achievement',
+]);
 
 let route: string | null = null;
 // An in-SCREEN sheet is open (share, comments, note, time picker, day detail, the
@@ -116,7 +122,11 @@ export function resumeSplashSuppressed(): boolean { return Date.now() - splashSu
 // the id: nobody outside the coordinator has any business branching on WHICH
 // prompt is up.
 let nudgeUp = false;
-export function setNudgeActive(v: boolean): void { nudgeUp = v; }
+export function setNudgeActive(v: boolean): void {
+  if (v === nudgeUp) return;
+  nudgeUp = v;
+  notify();
+}
 export function nudgeActive(): boolean { return nudgeUp; }
 
 /** Bracket an in-screen sheet's lifetime (see useSheetSurface). */
@@ -163,8 +173,18 @@ export function promptSurfaceSafe(alsoOn?: readonly string[]): boolean {
   return promptRouteAllowed(alsoOn) && promptSurfaceQuiet();
 }
 
+/** True when the floating AudioMiniHost pill should tuck away so it never
+ *  overlaps sheets, root nudges, launch/resume splashes, ads, or immersive
+ *  modal flows. Deliberately omits routeSettled() so tab switches don't blink. */
+export function audioMiniSuppressed(): boolean {
+  if (isInterstitialVisible() || sheetDepth > 0 || nudgeUp || launchUp || resumeSplashUp) {
+    return true;
+  }
+  return route != null && IMMERSIVE_ROUTES.has(route);
+}
+
 export function __resetPromptSurfaceForTest(): void {
-  route = null; sheetDepth = 0; launchUp = true; nudgeUp = false; routeChangedAt = 0;
+  route = null; sheetDepth = 0; launchUp = true; resumeSplashUp = false; nudgeUp = false; routeChangedAt = 0;
   if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
   notify();
 }

@@ -60,7 +60,7 @@ import {
 import { firstOpenGateActive, gateSignalFill, gateSignalError } from './firstOpenAdGate';
 import { onAdPaid, normalizeValue } from './adRevenue';
 import { deviceRegion } from './deviceRegion';
-import { MIN_AD_INTERVAL_MS, type AdPlacement } from '../constants/adPacing';
+import { currentMinAdIntervalMs, type AdPlacement } from '../constants/adPacing';
 import {
   classifyRegion, planLayers, priorityOf, NEWBIE_UNIT, DAY_START_MULT, type AdUnit, type Region,
 } from './adLadders';
@@ -94,10 +94,8 @@ const DAY_START_ANCHOR_MS = 30 * 60_000;
 const GAP_JITTER = 0.25;
 const SECONDARY_AFTER_PRIMARY_JITTER_MS = 3000;
 const EXPIRY_MS = 50 * 60 * 1000;  // evict before AdMob's ~1h expiry
-// The global floor lives in ONE place now (constants/adPacing) — it used to be
-// re-typed here and in two other files, which is exactly the trap
-// docs/ad-routing.md §4 warned about.
-const MIN_INTERVAL_MS = MIN_AD_INTERVAL_MS;
+// The global floor lives in ONE place (constants/adPacing, day-tiered:
+// 90s Day 1 / 60s Day 2 / 45s Day 3+).
 const BREAKER_KEY = 'adEngine:day:v1';
 // Once-ever-per-install latch: has this install ever SHOWN an interstitial?
 // Drives the buy-side value exclusion below — see FIRST-AD VALUE EXCLUSION.
@@ -234,7 +232,7 @@ function stateOf(name: string): UnitState {
 
 function isNetworkError(e: any): boolean {
   const s = String(e?.code ?? e?.message ?? '').toLowerCase();
-  return s.includes('network') || s.includes('timeout');
+  return s.includes('network') || s.includes('timeout') || s.includes('offline');
 }
 /** Network backoff: 5s, 10s, 20s, 40s… capped 60s, ±20% jitter. */
 function netBackoff(attempt: number): number {
@@ -311,15 +309,24 @@ function desiredRequests(): Desired[] {
     lastPlannedPrimary = primaryName;
   }
   const out: Desired[] = [];
-  if (plan.newbie) out.push({ unit: NEWBIE_UNIT, gapMs: NEWBIE_GAP_MS, breakerLimit: null, kind: 'newbie' });
-  if (plan.probe) out.push({ unit: plan.probe, gapMs: PROBE_GAP_MS, breakerLimit: PROBE_BREAKER, kind: 'probe' });
-  if (plan.primary) out.push({ unit: plan.primary, gapMs: PRIMARY_GAP_MS, breakerLimit: PRIMARY_BREAKER, kind: 'primary' });
-  if (plan.explore) out.push({ unit: plan.explore, gapMs: EXPLORE_GAP_MS, breakerLimit: null, kind: 'explore' });
-  if (plan.secondary) out.push({ unit: plan.secondary, gapMs: NET_GAP_MS, breakerLimit: null, kind: 'secondary' });
-  if (plan.extraNoFloor) out.push({ unit: plan.extraNoFloor, gapMs: NET_GAP_MS, breakerLimit: null, kind: 'extra' });
+  const seen = new Set<string>();
+  const pushUnique = (d: Desired) => {
+    if (seen.has(d.unit.name)) return;
+    seen.add(d.unit.name);
+    out.push(d);
+  };
+  if (plan.newbie) pushUnique({ unit: NEWBIE_UNIT, gapMs: NEWBIE_GAP_MS, breakerLimit: null, kind: 'newbie' });
+  if (plan.probe) pushUnique({ unit: plan.probe, gapMs: PROBE_GAP_MS, breakerLimit: PROBE_BREAKER, kind: 'probe' });
+  if (plan.primary) pushUnique({ unit: plan.primary, gapMs: PRIMARY_GAP_MS, breakerLimit: PRIMARY_BREAKER, kind: 'primary' });
+  if (plan.explore) pushUnique({ unit: plan.explore, gapMs: EXPLORE_GAP_MS, breakerLimit: null, kind: 'explore' });
+  // Push non-delayed safety nets BEFORE secondary so when low-eCPM users map
+  // secondary + extraNoFloor + net to the same no-floor unit (SPLASH_0/WW_0),
+  // it is deduplicated cleanly and never stalled behind secondary's 3s delay.
+  if (plan.extraNoFloor) pushUnique({ unit: plan.extraNoFloor, gapMs: NET_GAP_MS, breakerLimit: null, kind: 'extra' });
   if (plan.netAlwaysOn || cache.length === 0) {
-    out.push({ unit: plan.net, gapMs: NET_GAP_MS, breakerLimit: null, kind: 'net' });
+    pushUnique({ unit: plan.net, gapMs: NET_GAP_MS, breakerLimit: null, kind: 'net' });
   }
+  if (plan.secondary) pushUnique({ unit: plan.secondary, gapMs: NET_GAP_MS, breakerLimit: null, kind: 'secondary' });
   return out;
 }
 
@@ -387,7 +394,9 @@ function request(d: Desired): void {
   if (s.inFlight || isCached(d.unit.name)) return;
   if (Date.now() < s.nextAt) return;
   if (d.breakerLimit != null && tripped.has(d.unit.name)) return;
-  if (s.abandoned && cacheFull()) return;
+  const allowUpgrade = (d.kind === 'probe' || d.kind === 'primary' || d.kind === 'explore')
+    && cache.some(x => priorityOf(x.unit) === 0);
+  if (s.abandoned && cacheFull() && !allowUpgrade) return;
   s.abandoned = false;
 
   let ad: any;
@@ -501,7 +510,14 @@ function pump(): void {
   if (adsOff()) return;
   ensureDay();
   evictExpired();
-  if (cacheFull()) return;
+  const full = cacheFull();
+  // When the 2-slot cache is full: if every cached ad already has a real floor
+  // (> 0), stop requesting to keep Show Rate high. If a $0 no-floor filler is
+  // sitting in cache, still let slow high-floor layers (probe/primary/explore,
+  // already cadence- and breaker-bounded) request and upgrade that $0 slot on
+  // fill so net+secondary can never starve primary/explore/dayAnchor.
+  const hasZeroFloorSlot = full && cache.some(s => priorityOf(s.unit) === 0);
+  if (full && !hasZeroFloorSlot) return;
   const now = Date.now();
   const desired = desiredRequests();
   const primaryDesired = desired.find(x => x.kind === 'primary');
@@ -511,6 +527,7 @@ function pump(): void {
     [desired[i], desired[j]] = [desired[j], desired[i]];
   }
   for (const d of desired) {
+    if (full && d.kind !== 'probe' && d.kind !== 'primary' && d.kind !== 'explore') continue;
     // Secondary waits for the primary's first send (+3s, owner-confirmed) —
     // unless the primary is breaker-tripped or absent, in which case it runs on
     // its own ("熔断后当日剩余时间只跑副层 + 安全网").
@@ -553,7 +570,12 @@ export async function startAdEngine(injected: Deps): Promise<void> {
     logEvent('ads_route', { region: currentRegion(), path: 'engine' });
   }
   pump();
-  if (ticker == null) ticker = setInterval(pump, TICK_MS);
+  if (ticker == null) {
+    ticker = setInterval(() => {
+      if (AppState.currentState && AppState.currentState !== 'active') return;
+      pump();
+    }, TICK_MS);
+  }
 }
 
 /** Torn down when the user buys remove-ads. */
@@ -592,7 +614,8 @@ export function engineOnShowOpportunity(placement: Placement, bypassInterval = f
   ensureDay();
   if (showing || isInterstitialVisible()) return false;
   if (AppState.currentState !== 'active') return false;
-  if (!bypassInterval && (Date.now() - lastShownAt < MIN_INTERVAL_MS || msSinceLastInterstitial() < MIN_INTERVAL_MS)) return false;
+  const minGap = currentMinAdIntervalMs();
+  if (!bypassInterval && (Date.now() - lastShownAt < minGap || msSinceLastInterstitial() < minGap)) return false;
   evictExpired();
   if (cache.length === 0) {
     pump();

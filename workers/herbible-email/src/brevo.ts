@@ -58,18 +58,18 @@ export async function fetchEspEvents(apiKey: string, q: { email?: string; messag
 }
 
 // Inbound webhook events → the vocabulary email_send_log and the profile use.
-export type WebhookKind = 'delivered' | 'opened' | 'clicked' | 'hard_bounce' | 'soft_bounce' | 'complaint' | 'unsubscribed' | 'blocked' | 'other';
+export type WebhookKind = 'delivered' | 'opened' | 'proxy_open' | 'clicked' | 'hard_bounce' | 'soft_bounce' | 'complaint' | 'unsubscribed' | 'blocked' | 'other';
 export interface WebhookEvent { kind: WebhookKind; messageId: string | null; email: string | null; at: number; link: string | null; raw: string }
 
 const KIND_MAP: Record<string, WebhookKind> = {
   delivered: 'delivered',
-  opened: 'opened', unique_opened: 'opened', proxy_open: 'opened',
+  opened: 'opened', unique_opened: 'opened', proxy_open: 'proxy_open',
   click: 'clicked', clicked: 'clicked',
   hard_bounce: 'hard_bounce', hardBounce: 'hard_bounce',
-  soft_bounce: 'soft_bounce', softBounce: 'soft_bounce', deferred: 'soft_bounce',
+  soft_bounce: 'soft_bounce', softBounce: 'soft_bounce', deferred: 'soft_bounce', error: 'soft_bounce',
   spam: 'complaint', complaint: 'complaint',
   unsubscribed: 'unsubscribed', unsubscribe: 'unsubscribed',
-  blocked: 'blocked', invalid_email: 'blocked', error: 'blocked',
+  blocked: 'blocked', invalid_email: 'blocked',
 };
 
 export function parseWebhookEvent(body: unknown): WebhookEvent | null {

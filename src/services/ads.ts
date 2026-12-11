@@ -11,58 +11,39 @@
 // the same defensive pattern used in services/firebase.ts. On such a build all
 // functions below become silent no-ops.
 //
-// ─── ⏳ LEGACY GMA SDK HAS A DEATH DATE — READ THIS BEFORE Q2 2027 ───────────
-// On 2026-07-06 Google announced GMA Next-Gen SDK (Android) and declared the
-// SDK this file uses to be LEGACY:
-//   https://ads-developers.googleblog.com/2026/07/announcing-google-mobile-ads-next-gen.html
-//   "Google Mobile Ads SDK for Android is now legacy."
-// Timetable (https://developers.google.com/admob/android/deprecation):
-//   2027-06-30  Deprecated — ads still serve, technical support ENDS.
-//   2028-06-30  Sunset     — ads at RISK OF NOT SERVING, and Play blocks
-//                            releases for shipping an "outdated SDK".
-// We are deliberately NOT migrating yet (decision 2026-07-12). Why:
-//   • Next-Gen is ANDROID-ONLY. No iOS version exists and Google has not
-//     announced one — the word "iOS" doesn't appear in the announcement.
-//   • NO React Native / Expo / Flutter / Unity wrapper exists for it, from
-//     anyone. Migrating means hand-writing a Kotlin Expo module (init on a
-//     background thread, ~30 interstitial units, a callback bridge that
-//     marshals Next-Gen's background-thread callbacks back to the main thread)
-//     and owning it forever.
-//   • Next-Gen and legacy CANNOT coexist in one Android binary — they share the
-//     com.google.android.gms.ads namespace, so we'd also have to patch
-//     react-native-google-mobile-ads to strip its Android half while keeping it
-//     for iOS. Two ad stacks, two consent wirings, one waterfall behaving two ways.
-//   • The headline Next-Gen win (banner latency) doesn't apply — we run
-//     interstitials only.
-// The RIGHT outcome is the RN library gaining Next-Gen support once, for
-// everyone. Track: https://github.com/invertase/react-native-google-mobile-ads/issues/836
-// (opened Feb 2026, still UNANSWERED as of 2026-07-12).
-// ⇒ REVISIT BY Q2 2027. If issue #836 is still dead by then and Google still
-//   hasn't shipped Next-Gen for iOS, we have to plan the bespoke Android module
-//   with real lead time — not discover the problem when Play blocks a release.
-// Mediation is NOT a blocker either way: Next-Gen reuses the SAME
-// com.google.ads.mediation:* adapters (see plugins/withAdMobMediation.js), ad
-// unit IDs are unchanged, and the UMP API is identical — so the port, when it
-// happens, is about the SDK surface, not the ad business config.
+// ─── GMA Next-Gen SDK (Android) + GMA SDK v13 (iOS) ─────────────────────────
+// Upgraded on 2026-12-06 to react-native-google-mobile-ads@17.5.0:
+//   • Android: GMA Next-Gen SDK 1.7.0 (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0`,
+//     UMP 4.0.0) selected via `androidSdk: "nextgen"` in app.json; mediation adapters
+//     in plugins/withAdMobMediation.js exclude classic `play-services-ads` / `play-services-ads-lite`.
+//     Unlike classic Android, Next-Gen does not self-initialize; startAdStack() always
+//     runs mobileAds().initialize() before ad requests, and RNGMA's NextGenMobileAdsGate
+//     serializes any early calls safely.
+//   • iOS: Google-Mobile-Ads-SDK 13.13.0 (UMP 3.1.0; there is no separate "Next-Gen"
+//     SDK artifact for iOS — v13.x is Google's current iOS line). Pod deployment targets
+//     are clamped to >= 15.1 in plugins/withAdMobMediation.js.
+//   • Runtime verification: `getAdSdkInfo()` exposes `getAdCapabilities()` (`backend`:
+//     'android-next-gen' | 'ios', `sdkVersion`) and logs `ads_sdk_backend` on init.
 
 import { Platform, AppState, InteractionManager } from 'react-native';
 import { sheetOpen, onPromptSurfaceChange } from '../state/promptSurface';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, setUserProps } from './firebase';
 import { ensureAttRequested } from './att';
-import { startUsController, stopUsController, usOnShowOpportunity, isUsControllerActive, usCancelPendingShow } from './usInterstitial';
+import { startUsController, stopUsController, usOnShowOpportunity, isUsControllerActive, usCancelPendingShow, usOnForeground } from './usInterstitial';
 import { startAdEngine, stopAdEngine, isAdEngineActive, engineOnShowOpportunity, engineOnForeground, engineCancelPendingShow } from './adEngine';
 import { startAppOpenAd, stopAppOpenAd, appOpenOnForeground, maybeShowAppOpenAd } from './appOpenAd';
 import { hydrateAdValueStore } from './adValueStore';
-import { setInterstitialVisible, noteInterstitialShown, isInterstitialVisible } from './interstitialVisibility';
+import { setInterstitialVisible, noteInterstitialShown, revertInterstitialShown, isInterstitialVisible } from './interstitialVisibility';
 import { firstOpenGateActive, gateSignalFill, gateSignalError } from './firstOpenAdGate';
 import { deviceRegion } from './deviceRegion';
 import { initAdRevenue, onAdPaid } from './adRevenue';
 import { hydrateAdRevenueConfig, refreshAdRevenueConfig, isFirstRun } from './adRevenueConfig';
-import { MIN_AD_INTERVAL_MS, type AdPlacement } from '../constants/adPacing';
+import { currentMinAdIntervalMs, type AdPlacement } from '../constants/adPacing';
 import { installAdWatchdog, checkAdDeathOnLaunch } from './adWatchdog';
 
 let mobileAdsFn: any = null;
+let getAdCapabilitiesFn: any = null;
 let InterstitialAdCls: any = null;
 let AppOpenAdCls: any = null;
 let AdEventTypeEnum: any = null;
@@ -72,6 +53,7 @@ try {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const ads = require('react-native-google-mobile-ads');
   mobileAdsFn = ads.default;
+  getAdCapabilitiesFn = typeof ads.getAdCapabilities === 'function' ? ads.getAdCapabilities : null;
   InterstitialAdCls = ads.InterstitialAd;
   AppOpenAdCls = ads.AppOpenAd;
   AdEventTypeEnum = ads.AdEventType;
@@ -79,6 +61,21 @@ try {
   AdsConsentObj = ads.AdsConsent;
 } catch {
   /* native module not in this build → no-op everywhere below */
+}
+
+/** Reports the linked native GMA backend & SDK version from RNGMA v17+ (`android-next-gen` / `ios`). */
+export function getAdSdkInfo(): { backend: string; sdkVersion: string } | null {
+  if (!getAdCapabilitiesFn) return null;
+  try {
+    const caps = getAdCapabilitiesFn();
+    if (!caps || typeof caps !== 'object') return null;
+    return {
+      backend: String(caps.backend ?? 'unknown'),
+      sdkVersion: String(caps.sdkVersion ?? 'unknown'),
+    };
+  } catch {
+    return null;
+  }
 }
 
 // ATT lives in its own module now (services/att) so it can be fired at app root
@@ -117,6 +114,13 @@ const IOS_WW_UNITS: readonly { name: string; id: string }[] = [
   { name: 'HB_ios_splash_ww_00', id: 'ca-app-pub-4656643588243987/8692353122' },
 ];
 let iosWwTierIdx = 0;
+// Remember the highest non-US iOS tier that actually filled in this session so
+// low-eCPM regions probe 1 tier above their real fill instead of burning 4
+// consecutive no-fill requests (ww_04..ww_01) before every single impression.
+let iosWwLastFilledIdx: number | null = null;
+function nextIosWwStartIdx(): number {
+  return iosWwLastFilledIdx == null ? 0 : Math.max(0, iosWwLastFilledIdx - 1);
+}
 
 function currentSimpleUnit(): { name: string; id: string } {
   if (Platform.OS === 'ios' && !__DEV__) {
@@ -161,12 +165,17 @@ const ONBOARDING_INTERSTITIAL_UNIT_ID: string = __DEV__
 // ad requests made before the SDK finishes initializing are queued by the native
 // SDK, and if one really does fail, the ERROR handler already reloads.
 const INIT_TIMEOUT_MS = 8000;      // SDK + adapter initialization
-// UMP info update — a network call, no human. 15s, not 6: on a slow EEA
-// network a 6s cut-off skipped the form THIS launch and let it surface on
-// the NEXT one, after ATT had already been answered — the exact optics
-// Apple rejected under 5.1.1(iv). Android calls this fire-and-forget, so the
-// longer bound blocks nothing there.
-const CONSENT_TIMEOUT_MS = 15000;
+// UMP info update — a network call, no human.
+// • iOS: 15s, not 6 — on a slow EEA network a 6s cut-off skipped the form THIS
+//   launch and let it surface on the NEXT one, after ATT had already been
+//   answered — the exact optics Apple rejected under 5.1.1(iv).
+// • Android: 6s per attempt (no ATT ordering hazard; keeps worst-case offline
+//   wait comfortably inside firstOpenAdGate's 15s launch window).
+const IOS_CONSENT_TIMEOUT_MS = 15000;
+const ANDROID_CONSENT_TIMEOUT_MS = 6000;
+const UMP_QUICK_RETRY_DELAY_MS = 800;        // fast retry on transient null-activity / DNS blip
+const ANDROID_CACHED_UMP_WAIT_MS = 1200;     // returning Android user with cached canRequestAds=true
+const UMP_SESSION_RETRY_DELAYS_MS = [5000, 15000, 30000, 60000];
 // The UMP FORM wait is a human reading a full-screen consent sheet, not a
 // network op — and on iOS the ATT prompt is sequenced BEHIND it (Guideline
 // 5.1.1(iv), 2026-08-26): if this bound fired at network scale, ATT would pop
@@ -176,6 +185,10 @@ const CONSENT_TIMEOUT_MS = 15000;
 // ATT + ad init forever (which would re-break 5.1.2(i)).
 const UMP_FORM_TIMEOUT_MS = 90000;
 const ATT_TIMEOUT_MS = 30000;      // waits on a human tapping the iOS prompt
+
+function consentTimeoutMs(): number {
+  return Platform.OS === 'android' ? ANDROID_CONSENT_TIMEOUT_MS : IOS_CONSENT_TIMEOUT_MS;
+}
 
 /** Resolves to `fallback` if `p` hasn't settled within `ms`. Never rejects. */
 function bounded<T>(p: Promise<T>, ms: number, fallback: T, label: string): Promise<T> {
@@ -194,53 +207,163 @@ function bounded<T>(p: Promise<T>, ms: number, fallback: T, label: string): Prom
   });
 }
 
+/** Calls `AdsConsent.requestInfoUpdate()` with one fast retry if it rejects
+ *  quickly (e.g. Android `null-activity` during splash/Activity handoff or a
+ *  cold-start DNS error before the radio settles). A full timeout is NOT
+ *  immediately doubled so offline launches never stall 2× timeoutMs. */
+async function requestUmpInfoWithRetry(labelPrefix: string): Promise<any> {
+  if (!AdsConsentObj) return null;
+  const timeoutMs = consentTimeoutMs();
+  const attemptOnce = (label: string): Promise<{ info: any; rejectedFast: boolean }> =>
+    new Promise((resolve) => {
+      let done = false;
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        logEvent('ads_init_timeout', { step: label });
+        resolve({ info: null, rejectedFast: false });
+      }, timeoutMs);
+      Promise.resolve()
+        .then(() => AdsConsentObj.requestInfoUpdate())
+        .then(
+          (v) => { if (!done) { done = true; clearTimeout(timer); resolve({ info: v ?? null, rejectedFast: false }); } },
+          () => { if (!done) { done = true; clearTimeout(timer); resolve({ info: null, rejectedFast: true }); } },
+        );
+    });
+
+  const first = await attemptOnce(labelPrefix);
+  if (first.info != null || !first.rejectedFast) return first.info;
+  await new Promise<void>((r) => setTimeout(r, UMP_QUICK_RETRY_DELAY_MS));
+  const second = await attemptOnce(`${labelPrefix}_fast_retry`);
+  return second.info;
+}
+
+async function hasStoredTcfSignal(): Promise<boolean> {
+  if (!AdsConsentObj) return false;
+  try {
+    const [tcString, gdprApplies] = await Promise.all([
+      typeof AdsConsentObj.getTCString === 'function'
+        ? Promise.resolve(AdsConsentObj.getTCString()).catch(() => null)
+        : Promise.resolve(null),
+      typeof AdsConsentObj.getGdprApplies === 'function'
+        ? Promise.resolve(AdsConsentObj.getGdprApplies()).catch(() => false)
+        : Promise.resolve(false),
+    ]);
+    return (typeof tcString === 'string' && tcString.trim().length > 0) || gdprApplies === true;
+  } catch {
+    return false;
+  }
+}
+
+/** If Google's UMP server explicitly confirms GDPR/EEA consent is NOT required
+ *  (`status === 'NOT_REQUIRED'` AND `privacyOptionsRequirementStatus === 'NOT_REQUIRED'`),
+ *  yet residual `IABTCF_TCString` or `IABTCF_gdprApplies=1` is still persisted in
+ *  SharedPreferences / NSUserDefaults (e.g. from a prior EEA VPN session or device
+ *  backup), purge it via `AdsConsent.reset()` and immediately re-stamp clean
+ *  `NOT_REQUIRED` state. Otherwise GMA SDK reads stale/expired IABTCF_* keys on
+ *  every ad request and forces `Personalization disabled` (NPA) outside the EEA.
+ *  NEVER runs for EEA/UK/CH users (whose privacyOptionsRequirementStatus is REQUIRED). */
+async function cleanStaleTcfIfNotRequired(info: any): Promise<{ info: any; resetFailed: boolean }> {
+  if (!AdsConsentObj || !info) return { info, resetFailed: false };
+  const status = String(info?.status ?? '');
+  const priv = String(info?.privacyOptionsRequirementStatus ?? '');
+  if (status !== 'NOT_REQUIRED' || priv !== 'NOT_REQUIRED') {
+    return { info, resetFailed: false };
+  }
+  if (typeof AdsConsentObj.reset !== 'function') return { info, resetFailed: false };
+  try {
+    if (!(await hasStoredTcfSignal())) return { info, resetFailed: false };
+    AdsConsentObj.reset();
+    const refreshed = await requestUmpInfoWithRetry('ump_post_reset');
+    logEvent('ump_stale_tcf_cleared', {
+      platform: Platform.OS,
+      refreshed: refreshed != null ? '1' : '0',
+    });
+    return { info: refreshed, resetFailed: refreshed == null };
+  } catch {
+    return { info, resetFailed: false };
+  }
+}
+
 // UMP (GDPR) consent gathering as a shared ONE-SHOT, so App.tsx can sequence it
 // at app root and initAds can await the same promise without a second
-// requestInfoUpdate. Ordering is the whole point (App Review 5.1.1(iv),
-// 2026-08-26, reviewed 1.4.2(28)): the GDPR form must appear BEFORE the ATT
-// prompt — Apple: "If the app shows the GDPR prompt before showing the App
-// Tracking Transparency permission request, there is no need to modify the
-// wording." The reverse order (what 1.4.2 shipped after ATT was hoisted to app
-// root for 5.1.2(i)) reads as "asking permission to track after the user chose
-// Ask App Not to Track". Never rejects; outside consent regions the form call
-// resolves without showing anything.
+// requestInfoUpdate. Ordering is load-bearing on BOTH platforms:
+//  • iOS (App Review 5.1.1(iv), 2026-08-26): GDPR form BEFORE ATT prompt BEFORE
+//    GMA initialize().
+//  • Android (CMP / NPA fix 2026-12-06): UMP used to run fire-and-forget in
+//    parallel with startAdStack(), causing ~20% of cold-start newbie/probe/net
+//    requests to fire while ConsentStatus was still UNKNOWN (canRequestAds=false)
+//    and get downgraded by AdMob to "Personalization disabled" (-89%~-96% eCPM),
+//    which also poisoned adValueStore's target eCPM ladder. Pre-warming UMP in
+//    App.tsx and gating startAdStack() on canRequestAds eliminates the race.
 let umpGathered: Promise<void> | null = null;
 export function ensureUmpConsentGathered(): Promise<void> {
   if (!AdsConsentObj) return Promise.resolve();
   if (!umpGathered) {
     umpGathered = (async () => {
       try {
-        const info = await bounded(AdsConsentObj.requestInfoUpdate(), CONSENT_TIMEOUT_MS, null, 'ump_info');
-        // A timed-out / failed info update is NOT "no consent needed": the
-        // form stays owed and is retried on the next foreground
-        // (retryUmpConsentIfNeeded) — the owner in the EEA saw the GDPR
-        // sheet "skipped by code" on a slow first launch (2026-09-17).
-        umpInfoFailed = info == null;
-        const form = AdsConsentObj.loadAndShowConsentFormIfRequired();
-        // A form answered AFTER the bound (a slow reader on a long form) must
-        // still release an iOS ad stack that initAds meanwhile held — without
-        // waiting for a foreground (audit 2026-09-18). Before the bound the
-        // hold does not exist yet, so this is a no-op on the normal path.
-        form.then(async () => { if (adsHeldForConsent) { await refreshConsentInfo(); await releaseConsentHold(); } }).catch(() => {});
-        await bounded(form, UMP_FORM_TIMEOUT_MS, null, 'ump_form');
+        const rawInfo = await requestUmpInfoWithRetry('ump_info');
+        if (rawInfo == null) {
+          umpInfoFailed = true;
+        } else {
+          const { info, resetFailed } = await cleanStaleTcfIfNotRequired(rawInfo);
+          umpInfoFailed = resetFailed || info == null;
+          if (!umpInfoFailed) {
+            const form = AdsConsentObj.loadAndShowConsentFormIfRequired();
+            // A form answered AFTER the bound (a slow reader on a long form) must
+            // still release a held ad stack — without waiting for a foreground
+            // (audit 2026-09-18). Before the bound the hold does not exist yet,
+            // so this is a no-op on the normal path.
+            form.then(async () => {
+              if (adsHeldForConsent) {
+                await refreshConsentInfo();
+                await releaseConsentHold();
+              }
+            }).catch(() => {});
+            await bounded(form, UMP_FORM_TIMEOUT_MS, null, 'ump_form');
+          }
+        }
       } catch { umpInfoFailed = true; }
       await refreshConsentInfo();
+      if (umpInfoFailed) scheduleUmpSessionRetry();
     })();
   }
   return umpGathered;
 }
 
 // ── Consent state (UMP) ──────────────────────────────────────────────────────
-// What the SDK knows after the last info update — read, never guessed. On
-// iOS the whole ad stack is HELD until `canRequestAds` (Google's UMP
-// contract: no ad request before consent is resolved; outside consent regions
-// the first successful info update says NOT_REQUIRED and ads flow at once).
-// Android keeps the owner's parallel-UMP trade-off (ad-request spec v1.0).
+// What the SDK knows after the last info update — read, never guessed. Both
+// iOS and Android hold the ad stack until `canRequestAds === true` (Google's
+// UMP contract: no ad request before consent is resolved; outside consent
+// regions the first successful info update says NOT_REQUIRED and ads flow at
+// once, and returning users already have cached canRequestAds=true on disk).
 interface ConsentInfo { status: string; canRequestAds: boolean; privacyOptionsRequirementStatus: string }
 let consentInfo: ConsentInfo | null = null;
-let umpInfoFailed = false;                       // retried on the next foreground
+let umpInfoFailed = false;                       // retried in-session + on foreground
 let umpRetryInFlight: Promise<void> | null = null;
-let adsHeldForConsent = false;                   // iOS: initAds stopped before initialize()
+let umpSessionRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let umpSessionRetryCount = 0;
+let adsHeldForConsent = false;                   // initAds stopped before initialize()
+
+function clearUmpSessionRetry(): void {
+  if (umpSessionRetryTimer != null) {
+    clearTimeout(umpSessionRetryTimer);
+    umpSessionRetryTimer = null;
+  }
+}
+
+function scheduleUmpSessionRetry(): void {
+  if (!AdsConsentObj || (!umpInfoFailed && !adsHeldForConsent)) return;
+  if (umpSessionRetryTimer != null || umpSessionRetryCount >= UMP_SESSION_RETRY_DELAYS_MS.length) return;
+  const delayMs = UMP_SESSION_RETRY_DELAYS_MS[umpSessionRetryCount];
+  umpSessionRetryCount += 1;
+  umpSessionRetryTimer = setTimeout(() => {
+    umpSessionRetryTimer = null;
+    if (AppState.currentState === 'active') {
+      retryUmpConsentIfNeeded();
+    }
+  }, delayMs);
+}
 
 async function refreshConsentInfo(): Promise<void> {
   if (!AdsConsentObj) return;
@@ -261,34 +384,45 @@ async function refreshConsentInfo(): Promise<void> {
 }
 
 function consentAllowsAds(): boolean {
-  if (Platform.OS !== 'ios' || !AdsConsentObj) return true;
+  if (!AdsConsentObj) return true;
   return consentInfo?.canRequestAds === true;
 }
 
-/** Every foreground (adsOnForeground): a consent info update that failed at
- *  launch is retried; the form shows if it is owed; a held iOS ad stack
- *  starts once requests are allowed. */
-/** iOS: the ad stack initAds held starts the moment requests are allowed. */
+/** Held ad stack (iOS or Android) starts the moment requests are allowed. */
 async function releaseConsentHold(): Promise<void> {
   if (!adsHeldForConsent || !consentAllowsAds()) return;
   adsHeldForConsent = false;
+  clearUmpSessionRetry();
   await startAdStack();
 }
 
 export function retryUmpConsentIfNeeded(): void {
   // Runs for a failed info update AND for a held stack: a held stack whose
   // info update had succeeded (the form outlived its bound) was never
-  // released before — zero iOS ads for the session (audit 2026-09-18).
+  // released before — zero ads for the session (audit 2026-09-18).
   if (!AdsConsentObj || (!umpInfoFailed && !adsHeldForConsent) || umpRetryInFlight) return;
+  clearUmpSessionRetry();
   umpRetryInFlight = (async () => {
     try {
-      const info = await bounded(AdsConsentObj.requestInfoUpdate(), CONSENT_TIMEOUT_MS, null, 'ump_info_retry');
-      if (info == null) return;
+      const rawInfo = await requestUmpInfoWithRetry('ump_info_retry');
+      if (rawInfo == null) {
+        scheduleUmpSessionRetry();
+        return;
+      }
+      const { info, resetFailed } = await cleanStaleTcfIfNotRequired(rawInfo);
+      if (resetFailed || info == null) {
+        umpInfoFailed = true;
+        scheduleUmpSessionRetry();
+        return;
+      }
       umpInfoFailed = false;
+      umpSessionRetryCount = 0;
       await bounded(AdsConsentObj.loadAndShowConsentFormIfRequired(), UMP_FORM_TIMEOUT_MS, null, 'ump_form_retry');
       await refreshConsentInfo();
       await releaseConsentHold();
-    } catch { /* next foreground */ } finally { umpRetryInFlight = null; }
+    } catch {
+      scheduleUmpSessionRetry();
+    } finally { umpRetryInFlight = null; }
   })();
 }
 
@@ -318,6 +452,7 @@ export function summarizeAdapterStatuses(list: unknown): { ready: number; total:
     const st = s as { name?: string; state?: number };
     const name = String(st?.name ?? '?')
       .replace(/^com\.google\.ads\.mediation\./, '')   // com.google.ads.mediation.vungle → vungle
+      .replace(/^com\.google\.android\.libraries\.ads\.mobile\.sdk\./, '')   // Next-Gen MobileAds
       .replace(/Adapter$/i, '')
       .slice(0, 24);
     const ok = st?.state === 1;                        // AdapterInitializationStateReady
@@ -330,11 +465,136 @@ export function summarizeAdapterStatuses(list: unknown): { ready: number; total:
 // Persisted "user removed ads" flag — flip to true from the Remove-Ads IAP once
 // that's wired (call setAdsRemoved(true) on a successful purchase / restore).
 const REMOVE_ADS_KEY = 'ads:removed:v1';
+// Persisted First-Amen ad gate (owner 2026-12-11): a brand-new user sees ZERO
+// ads during onboarding and ZERO ads anywhere in the app until her very first
+// Amen on Day 1 (when we unlock and immediately fire the preloaded first-open
+// interstitial). SDK initialization and ad preloading still run ahead of time
+// so the first ad is warm and ready the moment she taps Amen.
+const FIRST_AMEN_AD_KEY = 'ads:firstAmenDone:v1';
+const LEGACY_PRAYER_RECORDS_KEY = 'prayer:records:v1';
+const LEGACY_FIRST_AD_KEY = 'adEngine:firstAd:v1';
+const LEGACY_ONBOARDING_DONE_KEY = 'onboarding:done:v1';
+const LEGACY_FIRST_LAUNCH_KEY = 'ads:firstLaunchYmd';
 
-// Frequency cap: never show two interstitials within this window, so e.g.
-// finishing morning prayer and a plan day back-to-back won't double-pop.
-// One shared constant across all three show paths — see constants/adPacing.
-const MIN_INTERVAL_MS = MIN_AD_INTERVAL_MS;   // shared — see constants/adPacing
+function todayYmdLocal(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function hasCompletedPrayerRecord(rawPrayer: string | null): boolean {
+  if (!rawPrayer) return false;
+  try {
+    const parsed = JSON.parse(rawPrayer);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+    return Object.values(parsed as Record<string, { m?: unknown; e?: unknown }>).some(
+      (r) => !!(r && (r.m === true || r.e === true)),
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** PURE: decides whether the First-Amen ad gate is unlocked from disk state,
+ *  handling both brand-new installs and upgrades from builds that predated
+ *  `FIRST_AMEN_AD_KEY`. Exported for unit tests. */
+export function resolveFirstAmenUnlockFromStorage(snap: {
+  rawFlag: string | null;
+  rawPrayer: string | null;
+  rawFirstAd: string | null;
+  rawOnboardingDone: string | null;
+  rawFirstLaunchYmd: string | null;
+  todayYmd: string;
+}): { unlocked: boolean; persistValue: '0' | '1' | null } {
+  if (snap.rawFlag === '1') return { unlocked: true, persistValue: null };
+  if (hasCompletedPrayerRecord(snap.rawPrayer)) {
+    return { unlocked: true, persistValue: '1' };
+  }
+  if (snap.rawFlag === '0') return { unlocked: false, persistValue: null };
+  // Upgrading pre-gate user who already saw an ad or finished onboarding on a
+  // prior calendar day stays unlocked so existing cohorts aren't re-gated.
+  if (
+    snap.rawFirstAd === '1'
+    || (snap.rawOnboardingDone === '1' && !!snap.rawFirstLaunchYmd && snap.rawFirstLaunchYmd !== snap.todayYmd)
+  ) {
+    return { unlocked: true, persistValue: '1' };
+  }
+  return { unlocked: false, persistValue: '0' };
+}
+
+let firstAmenUnlocked = false;
+let firstAmenHydrated = false;
+
+/** True once the user has completed her first-ever Amen (or migrated as a
+ *  returning pre-gate user). No ad may present while this is false. */
+export function isFirstAmenAdUnlocked(): boolean {
+  return firstAmenUnlocked;
+}
+
+/** Unlocks the First-Amen ad gate permanently. Returns `true` ONLY on the very
+ *  first false → true transition (so PrayerFlow / GospelPsalmReader know to
+ *  fire the dedicated first-open interstitial once). Idempotent & one-way. */
+export function markFirstAmenCompleted(): boolean {
+  const wasUnlocked = firstAmenUnlocked;
+  firstAmenUnlocked = true;
+  firstAmenHydrated = true;
+  AsyncStorage.setItem(FIRST_AMEN_AD_KEY, '1').catch(() => {});
+  // Unlock Android App Open preloading now that Day-1 first Amen is complete
+  // (avoids burning 0%-show-rate App Open requests prior to first Amen).
+  if (!wasUnlocked && initialized) {
+    try { appOpenOnForeground(); } catch {}
+  }
+  return !wasUnlocked;
+}
+
+/** Called when OnboardingFlow finishes: if this fresh install hasn't tapped
+ *  Amen yet, stamp '0' on disk so closing before Amen and reopening tomorrow
+ *  won't misclassify the user as a pre-gate returning user. */
+export function markFirstAmenPendingIfUnset(): void {
+  if (firstAmenUnlocked) return;
+  void AsyncStorage.getItem(FIRST_AMEN_AD_KEY)
+    .then((cur) => {
+      if (cur == null && !firstAmenUnlocked) {
+        return AsyncStorage.setItem(FIRST_AMEN_AD_KEY, '0');
+      }
+      return undefined;
+    })
+    .catch(() => {});
+}
+
+async function hydrateFirstAmenGate(): Promise<void> {
+  if (firstAmenHydrated) return;
+  try {
+    const [rawFlag, rawPrayer, rawFirstAd, rawOnboardingDone, rawFirstLaunchYmd] = await Promise.all([
+      AsyncStorage.getItem(FIRST_AMEN_AD_KEY).catch(() => null),
+      AsyncStorage.getItem(LEGACY_PRAYER_RECORDS_KEY).catch(() => null),
+      AsyncStorage.getItem(LEGACY_FIRST_AD_KEY).catch(() => null),
+      AsyncStorage.getItem(LEGACY_ONBOARDING_DONE_KEY).catch(() => null),
+      AsyncStorage.getItem(LEGACY_FIRST_LAUNCH_KEY).catch(() => null),
+    ]);
+    const res = resolveFirstAmenUnlockFromStorage({
+      rawFlag,
+      rawPrayer,
+      rawFirstAd,
+      rawOnboardingDone,
+      rawFirstLaunchYmd,
+      todayYmd: todayYmdLocal(),
+    });
+    // ONE-WAY: if markFirstAmenCompleted() already flipped memory true while
+    // AsyncStorage was reading, never overwrite it back to false.
+    if (!firstAmenUnlocked && res.unlocked) {
+      firstAmenUnlocked = true;
+    }
+    firstAmenHydrated = true;
+    if (res.persistValue != null) {
+      const valueToPersist = firstAmenUnlocked ? '1' : res.persistValue;
+      AsyncStorage.setItem(FIRST_AMEN_AD_KEY, valueToPersist).catch(() => {});
+    }
+  } catch {
+    firstAmenHydrated = true;
+  }
+}
+
+// Frequency cap: never show two interstitials within the active day-tiered
+// floor (90s Day 1 / 60s Day 2 / 45s Day 3+) — shared across all 4 show paths.
 
 let adsRemoved = false;
 let tempAdFreeUntilMs = 0;
@@ -435,6 +695,8 @@ export async function setAdsRemoved(value: boolean): Promise<void> {
   // ads stop immediately (not just no-op behind the flag).
   if (value) {
     clearSimpleRetry();
+    clearUmpSessionRetry();
+    adsHeldForConsent = false;
     try { stopUsController(); } catch {}
     try { stopAdEngine(); } catch {}
     try { stopAppOpenAd(); } catch {}
@@ -471,9 +733,14 @@ export async function initAds(): Promise<void> {
   } catch { /* default: ads on */ }
   if (!mobileAdsFn) return;
   if (adsRemoved) { initialized = true; return; }
+  // Kick off the shared UMP one-shot IMMEDIATELY so on fresh installs its
+  // network round-trip overlaps with watchdog + adRevenue hydration + remote
+  // config refresh below (App.tsx also pre-warms it 1.3s earlier on Android and
+  // sequences GDPR → ATT → initAds on iOS).
+  const umpPromise = ensureUmpConsentGathered();
   // Before the first ad can show: was the last process killed under one?
   installAdWatchdog();
-  void checkAdDeathOnLaunch();
+  await bounded(checkAdDeathOnLaunch(), 1500, null, 'ad_watchdog');
   // Impression-level revenue plumbing. BOTH must be in memory before the first
   // ad can serve: the accumulators (so a mid-day relaunch resumes instead of
   // re-firing today's LTV tiers) and the config (so the very first impression
@@ -486,7 +753,12 @@ export async function initAds(): Promise<void> {
   // On timeout adRevenue stays un-hydrated, and its `hydrated` gate makes that
   // degrade to "don't persist" rather than "overwrite good state with empty".
   try {
-    await bounded(Promise.all([initAdRevenue(), hydrateAdRevenueConfig()]), 2000, undefined, 'ad_revenue_state');
+    await bounded(
+      Promise.all([initAdRevenue(), hydrateAdRevenueConfig(), hydrateFirstAmenGate()]),
+      2000,
+      undefined,
+      'ad_revenue_state',
+    );
   } catch {}
   if (isFirstRun()) {
     // Fresh install: there is no cached config, so `manualAdImpression` is
@@ -499,36 +771,48 @@ export async function initAds(): Promise<void> {
     void refreshAdRevenueConfig().catch(() => {});
   }
   try {
-    // UMP consent. Two orders, on purpose:
-    //  • ANDROID (ad-request spec v1.0): UMP runs IN PARALLEL with SDK init and
-    //    never blocks any request. A request that goes out before the TCF
-    //    signal lands simply serves non-personalized; once the form is done the
-    //    SDK carries the signal automatically. Owner-confirmed trade-off.
-    //  • iOS: serial — GDPR form, THEN the ATT prompt, THEN SDK init. App.tsx
-    //    already ran this exact sequence at app root (5.1.1(iv), 2026-08-26:
-    //    GDPR must precede ATT); both awaits below are the SAME one-shots, so
-    //    they resolve instantly there and only matter if a future caller
-    //    reaches initAds first.
-    if (Platform.OS === 'android') void ensureUmpConsentGathered();
-    else await ensureUmpConsentGathered();
+    // UMP consent before GMA initialize() & first ad request on BOTH platforms:
+    //  • ANDROID: If a prior launch already persisted `canRequestAds === true`
+    //    on disk, give the in-flight `umpPromise` a short 1.2s window (on top
+    //    of App.tsx's 1.3s head start) to finish refreshing / cleaning any
+    //    stale VPN TCF string without stalling returning cold starts. If
+    //    `canRequestAds` is NOT yet true (fresh install or unconsented EEA
+    //    user), await `umpPromise` in full so `startAdStack()` never fires
+    //    requests in `ConsentStatus.UNKNOWN` (`Personalization disabled` / NPA).
+    //  • iOS: serial — GDPR form, THEN the ATT prompt, THEN SDK init (Apple
+    //    5.1.1(iv) & 5.1.2(i)).
+    if (Platform.OS === 'android') {
+      await refreshConsentInfo();
+      const tcfOnDisk = await hasStoredTcfSignal();
+      if (consentInfo?.canRequestAds === true && !tcfOnDisk) {
+        await bounded(umpPromise, ANDROID_CACHED_UMP_WAIT_MS, undefined, 'ump_android_cached');
+        await refreshConsentInfo();
+      } else {
+        await umpPromise;
+      }
+    } else {
+      await umpPromise;
+    }
     // iOS App Tracking Transparency — prompt AFTER the GDPR form (Apple,
     // 5.1.1(iv): a user who tapped "Ask App Not to Track" must not then face a
     // consent sheet that reads as asking to track again; GDPR-first needs no
     // wording change) and BEFORE the GMA SDK reads the IDFA. On "granted" AdMob
     // serves personalized ads + the real IDFA; on denied/restricted it serves
-    // non-personalized (the app still works fully). REQUIRED because App
-    // Privacy declares tracking (IDFA). No-op on Android. Awaited so the SDK
-    // inits with the resolved authorization status; bounded so a prompt the
-    // user never answers (app backgrounded mid-prompt) can't strand ad init.
+    // without IDFA (the app still works fully). REQUIRED because App Privacy
+    // declares tracking (IDFA). No-op on Android. Awaited so the SDK inits with
+    // the resolved authorization status; bounded so a prompt the user never
+    // answers (app backgrounded mid-prompt) can't strand ad init.
     if (Platform.OS === 'ios') {
       try { await bounded(ensureAttRequested(), ATT_TIMEOUT_MS, 'unknown', 'att'); }
       catch { /* never block ads/app on ATT */ }
     }
-    // iOS: no SDK init and no request until consent allows it (see the
-    // consent block above). retryUmpConsentIfNeeded starts the stack later.
+    // Hold SDK init and ad requests on BOTH platforms until UMP `canRequestAds`
+    // is true; scheduleUmpSessionRetry / retryUmpConsentIfNeeded starts the
+    // stack automatically as soon as consent resolves.
     if (!consentAllowsAds()) {
       adsHeldForConsent = true;
-      logEvent('ads_held_for_consent', { status: consentInfo?.status ?? 'none' });
+      logEvent('ads_held_for_consent', { status: consentInfo?.status ?? 'none', platform: Platform.OS });
+      scheduleUmpSessionRetry();
       return;
     }
     await startAdStack();
@@ -539,17 +823,22 @@ export async function initAds(): Promise<void> {
 // stack can start later, once consent allows requests.
 async function startAdStack(): Promise<void> {
   if (initialized || !mobileAdsFn) return;
+  if (adsRemoved) { initialized = true; return; }
   try {
     // The mediation-adapter hazard lives here — see the note on INIT_TIMEOUT_MS.
     // `statuses` is one entry per adapter the SDK found and tried to bring up.
     const statuses = await bounded(mobileAdsFn().initialize(), INIT_TIMEOUT_MS, null, 'gma_init');
-    initialized = true;   // proceed even on timeout — see the note above
+    if (adsRemoved) { initialized = true; return; }
 
     // Per-adapter readiness, straight to Firebase. This is how you verify a
     // mediation config WITHOUT a device: an adapter that's in the binary but has
     // no AdMob mediation group yet reports NOT_READY here, and once you finish
     // configuring it in the console it flips to ok on the next launch. Also the
     // first thing to look at if a network mysteriously never gets fill.
+    const sdkInfo = getAdSdkInfo();
+    if (sdkInfo) {
+      logEvent('ads_sdk_backend', { backend: sdkInfo.backend, sdk_version: sdkInfo.sdkVersion, platform: Platform.OS });
+    }
     if (statuses) {
       const { ready, total, detail } = summarizeAdapterStatuses(statuses);
       logEvent('ads_adapters', { ready, total, detail });
@@ -559,28 +848,46 @@ async function startAdStack(): Promise<void> {
     // equivalents; register debug devices as AdMob test devices instead). It
     // owns the newbie unit too, so the legacy per-platform preloads below are
     // iOS-only now. The engine logs its own ads_route.
+    // Set `initialized = true` ONLY AFTER `startAdEngine` + `startAppOpenAd` are
+    // live so `requestLaunchAd`'s 250ms poll can never observe `initialized`
+    // while `isAdEngineActive()` is still false and fall into the iOS preload path!
     if (Platform.OS === 'android' && InterstitialAdCls) {
       await bounded(hydrateAdValueStore(), 2000, undefined, 'ad_value_store');
-      void startAdEngine({ Interstitial: InterstitialAdCls, AdEventType: AdEventTypeEnum, isAdsRemoved: () => isAdFreeNow() });
+      await bounded(
+        startAdEngine({ Interstitial: InterstitialAdCls, AdEventType: AdEventTypeEnum, isAdsRemoved: () => isAdFreeNow() }),
+        2000,
+        undefined,
+        'ad_engine_init',
+      );
       if (AppOpenAdCls) {
-        startAppOpenAd({ AppOpenAd: AppOpenAdCls, AdEventType: AdEventTypeEnum, TestIds: TestIdsObj, isAdsRemoved: () => isAdFreeNow() });
+        startAppOpenAd({
+          AppOpenAd: AppOpenAdCls,
+          AdEventType: AdEventTypeEnum,
+          TestIds: TestIdsObj,
+          isAdsRemoved: () => isAdFreeNow(),
+          isUnlocked: () => firstAmenUnlocked,
+        });
       }
+      initialized = true;
       return;
     }
 
     // ── iOS (untouched until its own unit set arrives): US → the 26-unit
     // waterfall controller (LIVE units, hence !__DEV__ — verify via TestFlight
-    // or an AdMob test device); everyone else → the single-unit preload. The
-    // onboarding unit loads first, in parallel, as its own request.
-    preloadOnboarding();
+    // or an AdMob test device); everyone else → the single-unit preload.
+    // Only preload the dedicated first-open unit (`7247618944`) while the user
+    // has NOT yet completed her first Amen — returning iOS users never show it,
+    // so preloading on every cold start wasted requests and hurt Show Rate (R1).
+    if (!firstAmenUnlocked) preloadOnboarding();
     const region = deviceRegion();
     const useController = region === 'US' && Platform.OS === 'ios' && !!InterstitialAdCls && !__DEV__;
     logEvent('ads_route', { region: region ?? 'unknown', path: useController ? 'us_controller' : 'preload' });
     if (useController) {
-      startUsController({ Interstitial: InterstitialAdCls, AdEventType: AdEventTypeEnum, isAdsRemoved: () => isAdFreeNow() });
+      void startUsController({ Interstitial: InterstitialAdCls, AdEventType: AdEventTypeEnum, isAdsRemoved: () => isAdFreeNow() });
     } else {
       preload();
     }
+    initialized = true;
   } catch { /* never crash on ads init */ }
 }
 
@@ -628,7 +935,9 @@ function preload(): void {
       if (interstitial !== ad) return;
       simpleLoading = false;
       simpleFailures = 0;
-      iosWwTierIdx = 0;
+      const filledIdx = IOS_WW_UNITS.findIndex(u => u.name === unit.name);
+      if (filledIdx >= 0) iosWwLastFilledIdx = filledIdx;
+      iosWwTierIdx = nextIosWwStartIdx();
       loaded = true;
       loadedAt = Date.now();
       logEvent('ad_loaded', { path: 'simple', unit: unit.name });
@@ -643,7 +952,7 @@ function preload(): void {
       if (interstitial !== ad) return;
       simpleShowing = false;
       loaded = false;
-      iosWwTierIdx = 0;
+      iosWwTierIdx = nextIosWwStartIdx();
       setInterstitialVisible(false);
       preload();
     });
@@ -663,7 +972,7 @@ function preload(): void {
           scheduleSimpleRetry(1200);
           return;
         }
-        iosWwTierIdx = 0;
+        iosWwTierIdx = nextIosWwStartIdx();
         simpleFailures += 1;
         const retryMs = simpleLoadRetryDelayMs(simpleFailures);
         logEvent('ad_load_failed', { path: 'simple', unit: unit.name, code: errStr.slice(0, 60), retry_s: Math.round(retryMs / 1000) });
@@ -746,15 +1055,13 @@ export function kickFirstOpenLoad(): void {
   preloadOnboarding();
 }
 
-// Show the dedicated first-open interstitial ONCE. Returns true if it showed.
-// Callers (the onboarding flow) attempt right after the welcome screen and
-// then on each later step transition until it succeeds — it can never fire
-// twice (onboardingShown latches) and never fires after onboarding because
-// the flow stops calling. Bypasses the interval cap (nothing can have shown
-// before it on a first open) but SETS lastShownAt so the next regular
-// interstitial keeps its distance.
+// Show the dedicated first-open interstitial ONCE (called right after the
+// user's very first Amen in PrayerFlow / GospelPsalmReader — owner 2026-12-11).
+// Returns true if it showed. Bypasses the interval cap (nothing can have shown
+// before her first Amen) and SETS lastShownAt so the next regular interstitial
+// keeps its 60s distance.
 export function maybeShowOnboardingInterstitial(): boolean {
-  if (isAdFreeNow() || !initialized || onboardingShown) return false;
+  if (isAdFreeNow() || !initialized || !firstAmenUnlocked || onboardingShown) return false;
   // ANDROID: the engine owns the newbie unit now. This shows the best cached ad
   // (usually the newbie fill on a first open), bypassing the interval floor — nothing
   // can have shown before it — while still starting the interval clock. The
@@ -768,17 +1075,31 @@ export function maybeShowOnboardingInterstitial(): boolean {
     return true;
   }
   if (!onboardingInterstitial || !onboardingLoaded) return false;
+  if (onboardingShowing || isInterstitialVisible()) return false;
   if (AppState.currentState !== 'active') return false;
+  const prevLastShown = lastShownAt;
+  const prevClock = noteInterstitialShown();
   try {
     onboardingShowing = true;
-    settleShow(onboardingInterstitial.show(), () => { onboardingShowing = false; onboardingLoaded = false; });
     setInterstitialVisible(true, 'onboarding_first');
+    settleShow(onboardingInterstitial.show(), () => {
+      onboardingShowing = false;
+      onboardingLoaded = false;
+      onboardingShown = false;
+      lastShownAt = prevLastShown;
+      revertInterstitialShown(prevClock);
+    });
     onboardingShown = true;
     lastShownAt = Date.now();
-    noteInterstitialShown();
     logEvent('ad_impression_custom', { format: 'interstitial', placement: 'onboarding_first' });
     return true;
-  } catch { return false; }
+  } catch {
+    onboardingShowing = false;
+    setInterstitialVisible(false);
+    lastShownAt = prevLastShown;
+    revertInterstitialShown(prevClock);
+    return false;
+  }
 }
 
 // `show()` resolves/rejects ASYNCHRONOUSLY on the native side ('not-ready',
@@ -811,6 +1132,7 @@ export function navSettleDelayMs(os: string = Platform.OS): number {
 }
 
 export function showInterstitialAfterNavigation(placement: AdPlacement = 'unknown', opts?: { waitForFillMs?: number }): void {
+  if (isAdFreeNow() || !firstAmenUnlocked) return;
   const delay = navSettleDelayMs();
   if (delay === 0) { maybeShowInterstitial(placement, opts); return; }
   // JS idle FIRST, then the native settle (2026-09-29). The 500 ms used to
@@ -866,7 +1188,7 @@ function parkBehindSheet(placement: AdPlacement, opts?: { waitForFillMs?: number
 // A call site that navigates away in the same tick must use
 // showInterstitialAfterNavigation instead (iOS presented-controller rule above).
 export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?: { waitForFillMs?: number }): void {
-  if (isAdFreeNow() || !initialized) return;
+  if (isAdFreeNow() || !initialized || !firstAmenUnlocked) return;
   if (presenterBlockedBySheet(Platform.OS, sheetOpen())) { parkBehindSheet(placement, opts); return; }
   const waitMs = opts?.waitForFillMs ?? 0;
   // ANDROID launch / hot-start: prefer native App Open Ad (HB_appopen_001..004)
@@ -891,25 +1213,46 @@ export function maybeShowInterstitial(placement: AdPlacement = 'unknown', opts?:
     preload();
   }
   if (!interstitial || !loaded) {
-    if (!interstitial || !simpleLoading) preload();   // nothing in flight → ask now
+    // Set pendingSimple BEFORE preload() so non-US iOS cold/hot-start fill waits
+    // jump straight to the ww_00 safety net inside preload().
     pendingSimple = waitMs > 0 ? { placement, until: Date.now() + waitMs } : null;
+    if (!interstitial || !simpleLoading) preload();   // nothing in flight → ask now
     return;
   }
   pendingSimple = null;
   if (AppState.currentState !== 'active') return;   // never show off-foreground
   if (simpleShowing || isInterstitialVisible()) return;
   const now = Date.now();
-  if (now - lastShownAt < MIN_INTERVAL_MS) return;
+  if (now - lastShownAt < currentMinAdIntervalMs()) return;
+  const showingAd = interstitial;
+  const prevLastShown = lastShownAt;
+  const prevClock = noteInterstitialShown();
   try {
     simpleShowing = true;
-    settleShow(interstitial.show(), () => { simpleShowing = false; loaded = false; preload(); });
+    // Raise visibility BEFORE show() (matching adEngine, usInterstitial, and
+    // appOpenAd) so adAudio pauses playback before the native ad presents; clear
+    // it on both rejection and synchronous throw so adWatchdog never gets stuck.
     setInterstitialVisible(true, placement);
+    settleShow(showingAd.show(), () => {
+      if (interstitial !== showingAd) return;
+      simpleShowing = false;
+      loaded = false;
+      lastShownAt = prevLastShown;
+      revertInterstitialShown(prevClock);
+      setInterstitialVisible(false);
+      preload();
+    });
     lastShownAt = now;
-    noteInterstitialShown();
     // NOT `ad_impression` — that's a Firebase auto-collected reserved event
     // (AdMob link). `placement` distinguishes the two call sites.
     logEvent('ad_impression_custom', { format: 'interstitial', placement });
-  } catch { /* if show fails, the CLOSED/ERROR handlers will reload */ }
+  } catch {
+    simpleShowing = false;
+    lastShownAt = prevLastShown;
+    revertInterstitialShown(prevClock);
+    setInterstitialVisible(false);
+    /* if show fails, the CLOSED/ERROR handlers will reload */
+  }
 }
 
 /** The surface that asked with a fill wait is gone (the launch overlay faded
@@ -931,8 +1274,61 @@ export function adsOnForeground(): void {
   if (!initialized) return;
   appOpenOnForeground();
   if (isAdEngineActive()) { engineOnForeground(); return; }
-  if (isUsControllerActive()) return;                 // own tickers + 50-min eviction
+  if (isUsControllerActive()) { usOnForeground(); return; }
   if (simpleShowing) return;
   if (loaded && Date.now() - loadedAt >= SIMPLE_EXPIRY_MS) { loaded = false; preload(); }
   else if (!interstitial || (!loaded && !simpleLoading)) preload();
+}
+
+/** Test-only injection & reset hook so Jest suites can deterministically exercise
+ *  Android/iOS UMP gating, `null-activity` retry, stale-TCF cleanup, and in-session
+ *  consent recovery without requiring native binaries. */
+export function __configureAdsForTest(overrides?: {
+  mobileAds?: any;
+  InterstitialAd?: any;
+  AppOpenAd?: any;
+  AdEventType?: any;
+  TestIds?: any;
+  AdsConsent?: any;
+  firstAmenUnlocked?: boolean;
+}): void {
+  clearSimpleRetry();
+  clearUmpSessionRetry();
+  try { stopUsController(); } catch {}
+  try { stopAdEngine(); } catch {}
+  try { stopAppOpenAd(); } catch {}
+  umpGathered = null;
+  consentInfo = null;
+  umpInfoFailed = false;
+  umpRetryInFlight = null;
+  umpSessionRetryCount = 0;
+  adsHeldForConsent = false;
+  initialized = false;
+  adsRemoved = false;
+  tempAdFreeUntilMs = 0;
+  firstAmenUnlocked = overrides?.firstAmenUnlocked ?? false;
+  firstAmenHydrated = overrides?.firstAmenUnlocked !== undefined;
+  interstitial = null;
+  loaded = false;
+  loadedAt = 0;
+  simpleShowing = false;
+  pendingSimple = null;
+  simpleLoading = false;
+  simpleFailures = 0;
+  iosWwTierIdx = 0;
+  iosWwLastFilledIdx = null;
+  lastShownAt = 0;
+  onboardingInterstitial = null;
+  onboardingLoaded = false;
+  onboardingShown = false;
+  onboardingShowing = false;
+  onboardingRetries = 0;
+  if (overrides) {
+    if ('mobileAds' in overrides) mobileAdsFn = overrides.mobileAds;
+    if ('InterstitialAd' in overrides) InterstitialAdCls = overrides.InterstitialAd;
+    if ('AppOpenAd' in overrides) AppOpenAdCls = overrides.AppOpenAd;
+    if ('AdEventType' in overrides) AdEventTypeEnum = overrides.AdEventType;
+    if ('TestIds' in overrides) TestIdsObj = overrides.TestIds;
+    if ('AdsConsent' in overrides) AdsConsentObj = overrides.AdsConsent;
+  }
 }

@@ -104,4 +104,45 @@ describe('setItemCritical', () => {
     expect(await dropReFetchableCaches()).toBe(1);
     expect(store.has('bibleGuide:done:v1')).toBe(true);
   });
+
+  it('defers iOS background NSCocoaErrorDomain Code=257 writes until foreground without wiping caches', async () => {
+    const rn = require('react-native');
+    const prevOs = rn.Platform.OS;
+    const prevAppState = rn.AppState;
+    const listeners: Array<(state: string) => void> = [];
+    rn.Platform.OS = 'ios';
+    rn.AppState = {
+      currentState: 'background',
+      addEventListener: (_ev: string, fn: (state: string) => void) => {
+        listeners.push(fn);
+        return { remove: () => {} };
+      },
+    };
+    try {
+      store.set('lexicon:kjv:v1:genesis:1', 'keep-me');
+      const real = AsyncStorage.setItem;
+      let locked = true;
+      jest.spyOn(AsyncStorage, 'setItem').mockImplementation(async (k: string, v: string) => {
+        if (locked) throw new Error('Failed to read storage file. NSCocoaErrorDomain Code=257 manifest.json permission denied');
+        return real(k, v);
+      });
+
+      await setItemCritical('quiz:progress:v1', '{"setIndex":2}');
+      // Did not wipe caches or spam Crashlytics while backgrounded/locked
+      expect(store.has('lexicon:kjv:v1:genesis:1')).toBe(true);
+      expect(recordError).not.toHaveBeenCalled();
+      expect(store.get('quiz:progress:v1')).toBeUndefined();
+
+      // App comes back to active (device unlocked) -> deferred write flushes cleanly
+      locked = false;
+      rn.AppState.currentState = 'active';
+      for (const fn of listeners) fn('active');
+      await new Promise(r => setTimeout(r, 0));
+      expect(store.get('quiz:progress:v1')).toBe('{"setIndex":2}');
+      expect(recordError).not.toHaveBeenCalled();
+    } finally {
+      rn.Platform.OS = prevOs;
+      rn.AppState = prevAppState;
+    }
+  });
 });

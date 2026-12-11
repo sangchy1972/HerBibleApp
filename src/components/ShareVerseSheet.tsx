@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, BackHandler, Linking, Platform, Image, useWindowDimensions,
+  View, Text, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, Alert, BackHandler, Linking, Platform, Image, useWindowDimensions,
   type ImageSourcePropType,
 } from 'react-native';
 import { useSheetSurface } from '../state/promptSurface';
@@ -170,9 +170,14 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
   const canvasKey = `${selected}|${bgKey}|${photoUri ?? ''}`;
   const canvasRef = useRef<ViewShot | null>(null);
   const readyKeyRef = useRef<string>('');
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
   const waitForCanvas = async () => {
     if (!cardBg) return;
-    for (let i = 0; i < 60 && readyKeyRef.current !== canvasKey; i += 1) {
+    for (let i = 0; i < 60 && mountedRef.current && readyKeyRef.current !== canvasKey; i += 1) {
       await new Promise(r => setTimeout(r, 50));
     }
   };
@@ -239,6 +244,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
         {
           text: t('shareVerse.install.getApp'),
           onPress: () => {
+            if (Platform.OS === 'android') suppressNextHotStart();
             const url = Platform.OS === 'ios' ? cfg.iosStore : cfg.playStore;
             Linking.openURL(url).catch(() => {});
           },
@@ -282,6 +288,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
     if (Platform.OS === 'android') suppressNextHotStart();
     try {
       const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85, exif: false });
+      if (!mountedRef.current) return;
       const uri = r.canceled ? null : r.assets?.[0]?.uri;
       if (!uri) return;
       setPhotoUri(uri);
@@ -340,6 +347,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
   // auto-fallback — because the target app may genuinely have opened and a
   // system sheet popping up when she returns would read as a glitch.
   const shareSingleGuarded = async (opts: Parameters<typeof RNShare.shareSingle>[0]): Promise<boolean> => {
+    if (Platform.OS === 'android') suppressNextHotStart();
     let tm: ReturnType<typeof setTimeout> | null = null;
     try {
       const single = RNShare.shareSingle(opts);
@@ -411,6 +419,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
       // Same last resort as shareSelected: the system sheet still gets her there.
       try {
         const url = await captureCard();
+        if (Platform.OS === 'android') suppressNextHotStart();
         await Sharing.shareAsync(url, { mimeType: CAPTURE_MIME, dialogTitle: t('shareVerse.appShare.dialogTitle', { app: APP_CONFIG.instagram.label }) });
         recordShare();
         logEvent('share', shareParams('instagram'));
@@ -418,7 +427,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
         Alert.alert(t('error.couldNotShare'), msg);
       }
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   };
 
@@ -476,6 +485,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
       // still pick a destination.
       try {
         const url = await captureCard();
+        if (Platform.OS === 'android') suppressNextHotStart();
         await Sharing.shareAsync(url, { mimeType: CAPTURE_MIME, dialogTitle: t('shareVerse.appShare.dialogTitle', { app: cfg.label }) });
         recordShare();
         logEvent('share', shareParams(app));
@@ -483,7 +493,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
         Alert.alert(t('error.couldNotShare'), msg);
       }
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   };
 
@@ -512,7 +522,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
     } catch (e) {
       Alert.alert(t('error.couldNotSave'), e instanceof Error ? e.message : t('common.tryAgain'));
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   };
 
@@ -529,6 +539,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
         Alert.alert(t('shareVerse.alert.shareUnavail.title'), t('shareVerse.alert.shareUnavail.body'));
         return;
       }
+      if (Platform.OS === 'android') suppressNextHotStart();
       await Sharing.shareAsync(url, { mimeType: CAPTURE_MIME, dialogTitle: t('shareVerse.share.dialogTitle') });
       recordShare();
       logEvent('share', shareParams('system'));
@@ -537,7 +548,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
       if (/cancel|dismiss/i.test(msg)) return;
       Alert.alert(t('error.couldNotShare'), msg);
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   };
 
@@ -605,7 +616,12 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
             </View>
           </View>
 
-          <View style={styles.chips}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chips}
+            style={styles.chipsScroll}
+          >
             {FORMAT_ORDER.map(fmt => {
               const on = selected === fmt;
               return (
@@ -622,7 +638,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
                 </TouchableOpacity>
               );
             })}
-          </View>
+          </ScrollView>
 
           <View style={styles.tabRow}>
             <View style={styles.tabGroup}>
@@ -871,7 +887,8 @@ const styles = StyleSheet.create({
   // re-fits inside it), so switching Square → Story never reflows the sheet.
   previewBox: { alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   previewFrame: { borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(30,27,46,0.06)' },
-  chips: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 10 },
+  chipsScroll: { flexGrow: 0, marginBottom: 10 },
+  chips: { flexGrow: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 },
   tabRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -31,6 +31,7 @@ import {
 import { useBibleStories } from '../state/BibleStoriesContext';
 import { useUILanguage } from '../state/UILanguageContext';
 import { useT } from '../i18n/useT';
+import { showInterstitialAfterNavigation } from '../services/ads';
 import type { LanguageCode } from '../state/TranslationsContext';
 import type { RootStackScreenProps } from '../navigation/types';
 
@@ -62,7 +63,10 @@ export default function BibleStoriesHubScreen({
     return (
       <TouchableOpacity
         key={ep.id}
-        onPress={() => navigation.navigate('BibleStory', { id: ep.id, from: 'hub' })}
+        onPress={() => {
+          navigation.navigate('BibleStory', { id: ep.id, from: 'hub' });
+          showInterstitialAfterNavigation('story_step');
+        }}
         activeOpacity={0.85}
         style={styles.row}
         accessibilityRole="button"

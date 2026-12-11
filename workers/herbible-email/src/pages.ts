@@ -79,7 +79,7 @@ export function invalidLinkPage(locale: Locale): string {
 // Deep-link bounce: try the app's scheme, then offer the stores. The target is
 // whitelisted so an email link can never open an arbitrary URL.
 const GO_TARGETS: Record<string, string> = {
-  home: '', 'verse-of-day': 'verse-of-day', prayer: 'prayer', quiz: 'quiz', plans: 'plan', badges: '',
+  home: '', 'verse-of-day': 'verse-of-day', prayer: 'prayer', quiz: 'quiz', plans: 'plan', badges: 'badges',
 };
 // The slug travels with the link: the app opens THAT plan's page (owner
 // 2026-09-06), and an unknown slug degrades to the Explore tab app-side.

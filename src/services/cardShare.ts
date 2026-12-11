@@ -2,6 +2,7 @@ import { Alert, Linking, Platform } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import * as MediaLibrary from 'expo-media-library';
 import { captureRef } from 'react-native-view-shot';
+import { suppressNextHotStart } from './adFrequency';
 
 // Share / save for mystery cards.
 //
@@ -52,6 +53,7 @@ export async function shareCard(
   try {
     if (!(await Sharing.isAvailableAsync())) return 'unavailable';
     const uri = await captureCard(node, dims);
+    if (Platform.OS === 'android') suppressNextHotStart();
     await Sharing.shareAsync(uri, { mimeType: CAPTURE_MIME, dialogTitle });
     return 'shared';
   } catch (e) {
@@ -97,7 +99,13 @@ export function showGalleryDenied(strings: { failTitle: string; tryAgain: string
   if (strings.openSettings) {
     Alert.alert(strings.failTitle, strings.tryAgain, [
       { text: strings.cancel ?? strings.tryAgain, style: 'cancel' },
-      { text: strings.openSettings, onPress: () => { Linking.openSettings().catch(() => {}); } },
+      {
+        text: strings.openSettings,
+        onPress: () => {
+          if (Platform.OS === 'android') suppressNextHotStart();
+          Linking.openSettings().catch(() => {});
+        },
+      },
     ]);
   } else {
     Alert.alert(strings.failTitle, strings.tryAgain);

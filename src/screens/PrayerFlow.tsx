@@ -27,7 +27,7 @@ import {
   isStreakMilestone,
   StaggerReveal,
 } from '../components/shared/CelebrationMotion';
-import { maybeShowInterstitial } from '../services/ads';
+import { markFirstAmenCompleted, maybeShowInterstitial, maybeShowOnboardingInterstitial } from '../services/ads';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, setUserProps } from '../services/firebase';
 import { usePrayer } from '../state/PrayerContext';
@@ -72,6 +72,14 @@ import { prepareVerseAudio, prepareHolidayVerseAudio, verseIdFor } from '../serv
 import { DAILY_VERSE_AUDIO_LANG, resolveDailyVerseAudioLang, resolveHolidayVerseAudioLang, isDailyVerseAudioAvailable, isHolidayVerseAudioAvailable } from '../constants/dailyVerseAudioCdn';
 import { stepForPage, pageForStep, nextStep, compactPagerPages, STEP_VERSE, STEP_REFLECTION, STEP_PRAYER } from './prayerFlowSteps';
 import { fetchStepTimings, type SentenceTiming } from '../services/verseHighlight';
+import {
+  buildTtsTimings,
+  isPrayerTtsAvailable,
+  speakPrayerSentences,
+  splitTtsSentences,
+  stopPrayerTts,
+  ttsHighlightTimeForIndex,
+} from '../services/prayerTts';
 import HighlightedText from '../components/HighlightedText';
 import type { RootStackScreenProps } from '../navigation/types';
 import { tallyRender } from '../services/renderStorm';
@@ -154,8 +162,15 @@ function ScrollWheel<T>({ values, value, onChange, format }: {
   onChange: (v: T) => void;
   format?: (v: T) => string;
 }) {
+  const scrollRef = useRef<ScrollView>(null);
   const idx = Math.max(0, values.indexOf(value));
   const padding = ((WHEEL_VISIBLE - 1) / 2) * WHEEL_ITEM_HEIGHT;
+  useEffect(() => {
+    const id = setTimeout(() => {
+      scrollRef.current?.scrollTo({ y: idx * WHEEL_ITEM_HEIGHT, animated: false });
+    }, 0);
+    return () => clearTimeout(id);
+  }, [idx, values.length]);
   const handleEnd = (e: { nativeEvent: { contentOffset: { y: number } } }) => {
     const y = e.nativeEvent.contentOffset.y;
     const newIdx = Math.max(0, Math.min(values.length - 1, Math.round(y / WHEEL_ITEM_HEIGHT)));
@@ -165,12 +180,17 @@ function ScrollWheel<T>({ values, value, onChange, format }: {
     <View style={{ flex: 1, height: WHEEL_ITEM_HEIGHT * WHEEL_VISIBLE }}>
       <View pointerEvents="none" style={styles.wheelHighlight} />
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         snapToInterval={WHEEL_ITEM_HEIGHT}
         decelerationRate="fast"
         contentContainerStyle={{ paddingTop: padding, paddingBottom: padding }}
         contentOffset={{ x: 0, y: idx * WHEEL_ITEM_HEIGHT }}
         onMomentumScrollEnd={handleEnd}
+        onScrollEndDrag={(e) => {
+          const vy = Math.abs(e.nativeEvent.velocity?.y ?? 0);
+          if (vy < 0.08) handleEnd(e);
+        }}
         scrollEventThrottle={16}
       >
         {values.map((v, i) => (
@@ -323,30 +343,69 @@ function ReaderGlyph({ size = 22, color }: { size?: number; color: string }) {
 // A8) rather than `useAudioPlayerStatus`, which reads `player.currentStatus`
 // synchronously during render and throws into RootErrorBoundary if a native
 // shared player object is released mid-transition.
-function NarratedBody({ player, active, text, timings, style, highlightStyle }: {
+function NarratedBody({
+  player,
+  active,
+  text,
+  timings,
+  ttsTimings,
+  ttsTime,
+  ttsActive,
+  style,
+  highlightStyle,
+}: {
   player: any;
   active: boolean;
   text: string;
   timings: SentenceTiming[] | null;
+  ttsTimings?: SentenceTiming[] | null;
+  ttsTime?: number;
+  ttsActive?: boolean;
   style?: any;
   highlightStyle?: any;
 }) {
   tallyRender('NarratedBody');
+  const timingsRef = useRef(timings);
+  timingsRef.current = timings;
   const [time, setTime] = useState(-1);
   useEffect(() => {
-    if (!active || !player) { setTime(-1); return; }
+    if (!active || ttsActive || !player) { setTime(-1); return; }
+    const snapToSentence = (rawSec: unknown): number => {
+      if (typeof rawSec !== 'number' || !Number.isFinite(rawSec) || rawSec < 0) return -1;
+      const list = timingsRef.current;
+      if (!list || list.length === 0) return -1;
+      for (let i = 0; i < list.length; i++) {
+        const seg = list[i];
+        if (rawSec >= seg.start && rawSec <= seg.end) {
+          return (seg.start + seg.end) * 0.5;
+        }
+      }
+      return -1;
+    };
     let sub: { remove(): void } | undefined;
     try {
-      const cur = player.currentStatus?.currentTime;
-      setTime(typeof cur === 'number' ? cur : -1);
+      setTime(snapToSentence(player.currentStatus?.currentTime));
       sub = player.addListener?.('playbackStatusUpdate', (s: { currentTime?: number }) => {
-        setTime(typeof s?.currentTime === 'number' ? s.currentTime : -1);
+        const snapped = snapToSentence(s?.currentTime);
+        setTime(prev => (prev === snapped ? prev : snapped));
       });
     } catch {
       setTime(-1);
     }
     return () => { try { sub?.remove(); } catch { /* already released */ } };
-  }, [player, active]);
+  }, [player, active, ttsActive]);
+  if (ttsActive) {
+    return (
+      <HighlightedText
+        text={text}
+        timings={ttsTimings ?? null}
+        time={ttsTime ?? -1}
+        active
+        style={style}
+        highlightStyle={highlightStyle}
+      />
+    );
+  }
   return (
     <HighlightedText text={text} timings={timings} time={active ? time : -1} active={active} style={style} highlightStyle={highlightStyle} />
   );
@@ -558,8 +617,9 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     if (!audioSource) return;
     try {
       audioPlayer.loop = true;
-      audioPlayer.volume = 0.8;        // bg music −20% per user (sits under the voice)
+      audioPlayer.volume = listenOnRef.current ? 0.28 : 0.8;  // duck softly under voice; 0.8 otherwise
       if (musicOn && !endedRef.current && AppState.currentState === 'active' && !isInterstitialVisible() && navigation.isFocused()) {
+        if (audioPlayer.playing) return;
         void applyMixAudioMode().then(() => {
           if (!mountedRef.current || endedRef.current || !musicOnRef.current || AppState.currentState !== 'active' || isInterstitialVisible() || !navigation.isFocused()) return;
           try { audioPlayer.play(); } catch {}
@@ -723,18 +783,53 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const [stepTimings, setStepTimings] = useState<(SentenceTiming[] | null)[] | null>(null);
 
   const verseDay = dailyVerse?.day ?? null;
-  // Listen availability = language recorded AND per-verse: the holiday set is
-  // en/es/pt, and the regular set may have per-language upload holes
-  // (isDailyVerseAudioAvailable) — a visible button that 404s is worse than
-  // no button. verseId stays null when unavailable, which disables the whole
-  // download/timings pipeline below.
+  // Hybrid narration availability (Option C):
+  //   1. CDN pre-recorded neural MP3 takes priority whenever recordings exist
+  //      for this language + verse (zero change needed when future recordings land).
+  //   2. Otherwise, free on-device OS TTS (expo-speech) powers all 7 UI languages
+  //      and all pages (including the Context page & holidays) at $0 cost / offline.
   const verseIdRaw = dailyVerse ? verseIdFor(dailyVerse.day, dailyVerse.segment) : null;
-  const listenOk = !!audioLang && !!verseIdRaw && (
+  const cdnListenOk = !!audioLang && !!verseIdRaw && (
     isHolidayVerse
       ? isHolidayVerseAudioAvailable(audioLang)
       : isDailyVerseAudioAvailable(audioLang, verseIdRaw)
   );
-  const verseId = listenOk ? verseIdRaw : null;
+  const verseId = cdnListenOk ? verseIdRaw : null;
+
+  const meditationRaw = typeof dailyVerse?.meditation === 'string' ? dailyVerse.meditation : '';
+  const ttsPages = useMemo(() => {
+    const rawPages = hasCtxPage
+      ? [verseText, ctxNoteText, meditationRaw, prayerBody]
+      : [verseText, meditationRaw, prayerBody];
+    return rawPages.map((txt) => {
+      const sentences = splitTtsSentences(txt);
+      return { sentences, timings: buildTtsTimings(sentences) };
+    });
+  }, [hasCtxPage, verseText, ctxNoteText, meditationRaw, prayerBody]);
+
+  const ttsEngineAvailable = isPrayerTtsAvailable() && ttsPages.some((p) => p.sentences.length > 0);
+  const useCdnNarration = cdnListenOk;
+  const useTtsNarration = !cdnListenOk && ttsEngineAvailable;
+  const listenOk = cdnListenOk || ttsEngineAvailable;
+  const listenReady = useCdnNarration ? !!readUris : ttsEngineAvailable;
+
+  // TTS playback state: page cursor mirrors `listenStep` for CDN clips;
+  // `ttsSentenceIdx` drives <HighlightedText> sentence highlight; `ttsCursorRef`
+  // preserves mid-page position across pause/resume & ad/background interruptions.
+  const [ttsPage, setTtsPage] = useState(0);
+  const [ttsSentenceIdx, setTtsSentenceIdx] = useState(-1);
+  const ttsPageRef = useRef(0);
+  ttsPageRef.current = ttsPage;
+  const ttsCursorRef = useRef<{ page: number; sentence: number }>({ page: 0, sentence: 0 });
+  const ttsPagesRef = useRef(ttsPages);
+  ttsPagesRef.current = ttsPages;
+  const pageCountRef = useRef(pageCount);
+  pageCountRef.current = pageCount;
+  const useTtsRef = useRef(useTtsNarration);
+  useTtsRef.current = useTtsNarration;
+  const uiLangRef = useRef(uiLang);
+  uiLangRef.current = uiLang;
+  const ttsHighlightTime = ttsHighlightTimeForIndex(ttsSentenceIdx);
 
   // Resolve + download today's narration. keepIds = today's morning + evening
   // so doing one slot's flow doesn't prune the other's cached files;
@@ -784,29 +879,112 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const timingFor = (step: number): SentenceTiming[] | null =>
     (stepTimings && stepTimings[step]) || null;
 
-  // Pause BOTH players when the app leaves the foreground or the route blurs,
-  // and resume per the user's intent only when mounted, active, focused, and
-  // no interstitial is visible.
+  // Smoothly duck background music while narration (CDN MP3 or free TTS) is active
+  // so spoken words sit clearly above piano/strings, then restore when paused.
+  useEffect(() => {
+    if (!audioSource) return;
+    try {
+      audioPlayer.volume = listenOn ? 0.28 : 0.8;
+    } catch {}
+  }, [listenOn, audioSource, audioPlayer]);
+
+  const advanceTtsPage = useCallback((nextPage: number) => {
+    if (nextPage < 0 || nextPage >= pageCountRef.current) return;
+    autoFlipAtRef.current = Date.now();
+    ttsCursorRef.current = { page: nextPage, sentence: 0 };
+    setTtsSentenceIdx(-1);
+    setTtsPage(nextPage);
+    setPage(nextPage);
+    pagerRef.current?.setPage(nextPage);
+  }, []);
+
+  const handleTtsPageComplete = useCallback((completedPage: number) => {
+    if (!mountedRef.current || endedRef.current || !listenOnRef.current) return;
+    const nextPage = completedPage + 1;
+    if (nextPage < pageCountRef.current) {
+      if (showNoteSheetRef.current) {
+        pendingAdvanceRef.current = true;
+        return;
+      }
+      advanceTtsPage(nextPage);
+    } else {
+      // Finished the closing prayer — stop cleanly without auto-tapping Amen.
+      ttsCursorRef.current = { page: completedPage, sentence: 0 };
+      setTtsSentenceIdx(-1);
+      setListenOn(false);
+    }
+  }, [advanceTtsPage]);
+
+  const startTtsFromCursor = useCallback((targetPage: number, startSentence: number) => {
+    if (
+      !mountedRef.current ||
+      endedRef.current ||
+      !listenOnRef.current ||
+      !useTtsRef.current ||
+      AppState.currentState !== 'active' ||
+      isInterstitialVisible() ||
+      !navigation.isFocused()
+    ) {
+      return;
+    }
+    const entry = ttsPagesRef.current[targetPage];
+    if (!entry || entry.sentences.length === 0) {
+      handleTtsPageComplete(targetPage);
+      return;
+    }
+    const clampedIdx = startSentence >= 0 && startSentence < entry.sentences.length ? startSentence : 0;
+    ttsCursorRef.current = { page: targetPage, sentence: clampedIdx };
+    speakPrayerSentences({
+      sentences: entry.sentences,
+      startIndex: clampedIdx,
+      uiLang: uiLangRef.current,
+      onSentenceChange: (idx) => {
+        if (!mountedRef.current) return;
+        ttsCursorRef.current = { page: targetPage, sentence: idx };
+        setTtsSentenceIdx(idx);
+      },
+      onComplete: () => handleTtsPageComplete(targetPage),
+      onError: () => {
+        if (!mountedRef.current) return;
+        setTtsSentenceIdx(-1);
+        setListenOn(false);
+      },
+    });
+  }, [handleTtsPageComplete, navigation]);
+
+  // Pause BOTH players (and on-device TTS) when the app leaves the foreground
+  // or the route blurs, and resume per the user's intent only when mounted,
+  // active, focused, and no interstitial is visible.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active') {
         try { audioPlayer.pause(); } catch {}
         try { readPlayer.pause(); } catch {}
+        stopPrayerTts();
       } else {
         if (!mountedRef.current || endedRef.current || isInterstitialVisible() || !navigation.isFocused()) return;
         void applyMixAudioMode().then(() => {
           if (!mountedRef.current || endedRef.current || AppState.currentState !== 'active' || isInterstitialVisible() || !navigation.isFocused()) return;
           try { if (musicOnRef.current && audioSourceRef.current) audioPlayer.play(); } catch {}
-          try { if (listenOnRef.current && readUrisRef.current) readPlayer.play(); } catch {}
+          if (listenOnRef.current) {
+            if (useTtsRef.current) {
+              const cur = ttsCursorRef.current;
+              const startIdx = cur.page === ttsPageRef.current ? cur.sentence : 0;
+              startTtsFromCursor(ttsPageRef.current, startIdx);
+            } else if (readUrisRef.current) {
+              try { readPlayer.play(); } catch {}
+            }
+          }
         });
       }
     });
     const unsubBlur = navigation.addListener('blur', () => {
       try { audioPlayer.pause(); } catch {}
       try { readPlayer.pause(); } catch {}
+      stopPrayerTts();
     });
     return () => { sub.remove(); unsubBlur(); };
-  }, [audioPlayer, readPlayer, navigation]);
+  }, [audioPlayer, readPlayer, navigation, startTtsFromCursor]);
 
   // The same pause/resume for an interstitial (services/adAudio, 2026-09-29):
   // on iOS the ad is presented in-process and AppState never changes, so the
@@ -815,9 +993,10 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   useAdAudioPause(
     () => {
       let was = false;
-      try { was = audioPlayer.playing || readPlayer.playing; } catch {}
+      try { was = audioPlayer.playing || readPlayer.playing || (listenOnRef.current && useTtsRef.current); } catch {}
       try { audioPlayer.pause(); } catch {}
       try { readPlayer.pause(); } catch {}
+      stopPrayerTts();
       return was;
     },
     () => {
@@ -826,7 +1005,15 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       applyMixAudioMode().then(() => {
         if (!mountedRef.current || endedRef.current || AppState.currentState !== 'active' || !navigation.isFocused()) return;
         try { if (musicOnRef.current && audioSourceRef.current) audioPlayer.play(); } catch {}
-        try { if (listenOnRef.current && readUrisRef.current) readPlayer.play(); } catch {}
+        if (listenOnRef.current) {
+          if (useTtsRef.current) {
+            const cur = ttsCursorRef.current;
+            const startIdx = cur.page === ttsPageRef.current ? cur.sentence : 0;
+            startTtsFromCursor(ttsPageRef.current, startIdx);
+          } else if (readUrisRef.current) {
+            try { readPlayer.play(); } catch {}
+          }
+        }
       });
     },
   );
@@ -844,14 +1031,14 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     return () => {
       try { audioPlayerRef.current?.pause(); } catch {}
       try { readPlayerRef.current?.pause(); } catch {}
+      stopPrayerTts();
     };
   }, []);
 
-  // Play/pause follows `listenOn`; also (re)plays when the cursor moves to a
-  // new clip while listening. Pausing (listenOn=false) holds position so a
-  // resume on the same page continues where it left off.
+  // Play/pause follows `listenOn` for CDN MP3 narration; also (re)plays when the
+  // cursor moves to a new clip while listening. Pausing holds position for resume.
   useEffect(() => {
-    if (!readUris) return;
+    if (!useCdnNarration || !readUris) return;
     try {
       // Voice tuning per user: 1.1× speed (pitch-corrected so it doesn't
       // sound sped-up) and full volume (caps at 1.0 — louder than the 0.8 bg
@@ -867,7 +1054,27 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
         readPlayer.pause();
       }
     } catch {}
-  }, [listenOn, listenStep, readUris, readPlayer]);
+  }, [listenOn, listenStep, useCdnNarration, readUris, readPlayer]);
+
+  // Play/pause follows `listenOn` for free on-device TTS fallback.
+  useEffect(() => {
+    if (!useTtsNarration || !listenOn) {
+      stopPrayerTts();
+      setTtsSentenceIdx(-1);
+      return;
+    }
+    let cancelled = false;
+    void applyMixAudioMode().then(() => {
+      if (cancelled) return;
+      const cur = ttsCursorRef.current;
+      const startIdx = cur.page === ttsPage ? cur.sentence : 0;
+      startTtsFromCursor(ttsPage, startIdx);
+    });
+    return () => {
+      cancelled = true;
+      stopPrayerTts();
+    };
+  }, [listenOn, ttsPage, useTtsNarration, uiLang, startTtsFromCursor]);
 
   // Narration NO LONGER auto-starts (owner 2026-08-09). Entering a prayer gives
   // her the background music and nothing else; the voice is hers to ask for. The
@@ -900,7 +1107,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   const firstEverFlowRef = useRef(!everPrayed);
   useEffect(() => {
     if (listenGuideDecidedRef.current) return;
-    if (!listenOk || !readUris) return;      // button absent or still disabled
+    if (!listenOk || !listenReady) return;   // button absent or still disabled
     listenGuideDecidedRef.current = true;
     let live = true;
     (async () => {
@@ -919,7 +1126,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     })();
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listenOk, readUris]);
+  }, [listenOk, listenReady]);
 
   const noteListenStarted = useCallback(() => {
     usedListenRef.current = true;
@@ -927,8 +1134,9 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     listenLoggedRef.current = true;
     logEvent('prayer_audio_play', {
       slot: morning ? 'morning' : 'evening',
-      lang: audioLang ?? 'none',
-      step: listenStepRef.current,
+      lang: useCdnNarration ? (audioLang ?? 'none') : uiLang,
+      engine: useCdnNarration ? 'cdn' : 'tts',
+      step: useCdnNarration ? listenStepRef.current : ttsPageRef.current,
       // The button is the only way in today (narration no longer auto-plays).
       // Kept in the schema so adding e.g. a "play now" on the coach mark does not
       // require a new event.
@@ -941,7 +1149,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     // for — otherwise it sits over a narration that is already playing.
     setListenGuideUp(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [morning, audioLang]);
+  }, [morning, audioLang, useCdnNarration, uiLang]);
 
   // Auto-advance: a finished clip scrolls to + plays the next step. Stops
   // (without auto-Amen) after the closing prayer.
@@ -986,28 +1194,49 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     showNoteSheetRef.current = showNoteSheet;
     if (showNoteSheet || !pendingAdvanceRef.current) return;
     pendingAdvanceRef.current = false;
-    if (listenOn) advanceNarration(listenStepRef.current);
-  }, [showNoteSheet, listenOn, advanceNarration]);
+    if (!listenOn) return;
+    if (useTtsRef.current) {
+      advanceTtsPage(ttsPageRef.current + 1);
+    } else {
+      advanceNarration(listenStepRef.current);
+    }
+  }, [showNoteSheet, listenOn, advanceNarration, advanceTtsPage]);
 
   // Tapping Amen ends the flow — make sure narration stops before the
   // congrats scene (the topbar Listen button is already hidden by !amened).
   useEffect(() => {
-    if (amened && listenOn) setListenOn(false);
+    if (amened && listenOn) {
+      stopPrayerTts();
+      setTtsSentenceIdx(-1);
+      setListenOn(false);
+    }
   }, [amened, listenOn]);
 
   // Stop narration if the user leaves the flow (unconditional — covers the
   // case where the status snapshot says paused but native is mid-buffer).
   useEffect(() => () => {
     try { readPlayer.pause(); } catch {}
+    stopPrayerTts();
   }, [readPlayer]);
 
   const toggleListen = () => {
-    if (!readUris) return;
+    if (!listenReady) return;
     if (listenOn) {
       pendingAdvanceRef.current = false; // she stopped narrating — a parked flip on sheet close would be a surprise
-      setListenOn(false);            // effect pauses; position kept for resume
+      stopPrayerTts();
+      setTtsSentenceIdx(-1);
+      setListenOn(false);                // effect pauses; position kept for resume
+    } else if (useTtsNarration) {
+      // Free on-device TTS: resume mid-page if still on the paused page, or start
+      // fresh at sentence 0 if the user swiped to another page while paused.
+      if (ttsCursorRef.current.page !== page) {
+        ttsCursorRef.current = { page, sentence: 0 };
+      }
+      setTtsPage(page);
+      setListenOn(true);
+      noteListenStarted();
     } else {
-      // Start/resume from the page the user is on. If they swiped while
+      // Start/resume CDN MP3 from the page the user is on. If they swiped while
       // paused, jump the cursor to the current page (new clip from 0); if
       // they're still on the same page, resume from where it paused.
       advancedFromRef.current = -1;
@@ -1016,7 +1245,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
         setListenStep(want);
         pagerRef.current?.setPage(page);
       }
-      setListenOn(true);             // the play effect picks it up
+      setListenOn(true);                 // the play effect picks it up
       noteListenStarted();
     }
   };
@@ -1037,9 +1266,17 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       : hasCtxPage && landed === 1 ? ctxScrollRef
       : null;
     inner?.current?.scrollTo({ y: 0, animated: false });
-    if (listenOn && landed !== pageForStep(listenStep, flowPages)) {
-      advancedFromRef.current = -1;  // fresh clip — let its finish advance
-      setListenStep(stepForPage(landed, flowPages));
+    if (listenOn) {
+      if (useTtsNarration) {
+        if (landed !== ttsPageRef.current) {
+          ttsCursorRef.current = { page: landed, sentence: 0 };
+          setTtsSentenceIdx(-1);
+          setTtsPage(landed);
+        }
+      } else if (landed !== pageForStep(listenStep, flowPages)) {
+        advancedFromRef.current = -1;  // fresh clip — let its finish advance
+        setListenStep(stepForPage(landed, flowPages));
+      }
     }
   };
 
@@ -1256,6 +1493,8 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     endedRef.current = true;
     try { audioPlayer.pause(); } catch {}
     try { readPlayer.pause(); } catch {}
+    stopPrayerTts();
+    setTtsSentenceIdx(-1);
     if (!isReplay) {
       // is_redo lets BigQuery separate first-of-day completions from same-day
       // redos (which still count an ad per product decision). markDone/streak
@@ -1266,13 +1505,24 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       listenGuideRef.current = noteFlowComplete(listenGuideRef.current, usedListenRef.current);
       persistListenGuide(listenGuideRef.current);
       // Interstitial at this natural break — the congrats scene renders beneath
-      // it, so closing the ad returns the user straight to it. Frequency-capped +
-      // remove-ads-aware inside the service.
-      maybeShowInterstitial('prayer_end');
+      // it, so closing the ad returns the user straight to it. For a brand-new
+      // user, her very first Amen unlocks the First-Amen ad gate and fires the
+      // dedicated first-open unit first (falling back to prayer_end if needed).
+      const isVeryFirstAmen = markFirstAmenCompleted();
+      if (isVeryFirstAmen) {
+        if (!maybeShowOnboardingInterstitial()) {
+          maybeShowInterstitial('prayer_end');
+        }
+      } else {
+        maybeShowInterstitial('prayer_end');
+      }
     }
   };
 
-  const closeFlow = () => navigation.goBack();
+  const closeFlow = () => {
+    stopPrayerTts();
+    navigation.goBack();
+  };
 
   // End of the prayer flow → return to the home screen. The rate prompt is no
   // longer shown here (it used to bleed the praying-hands scene behind it);
@@ -1593,8 +1843,8 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
                 // goes on the button itself rather than a wrapper View.)
                 ref={listenBtnRef}
                 onPress={toggleListen}
-                style={[styles.chromeBtn, styles.chromeBtnWhite, !readUris && { opacity: 0.5 }]}
-                disabled={!readUris}
+                style={[styles.chromeBtn, styles.chromeBtnWhite, !listenReady && { opacity: 0.5 }]}
+                disabled={!listenReady}
               >
                 {/* White button → dark icon (slot tint). Idle shows a
                     "person reading aloud" glyph (per user); playing shows pause
@@ -1609,7 +1859,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       )}
 
       {!amened && (
-        <View style={[styles.progressDots, { bottom: insets.bottom + 37 }]}>
+        <View pointerEvents="none" style={[styles.progressDots, { bottom: insets.bottom + 37 }]}>
           {Array.from({ length: pageCount }).map((_, i) => (
             <PageDot key={i} isActive={i === page} isPast={i < page} />
           ))}
@@ -1639,42 +1889,50 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
           style={StyleSheet.absoluteFillObject}
         >
           {compactPagerPages([
-            <View key="verse" style={styles.pagerPageCenter}>
-              <Animated.View style={styles.pageContent}>
-                <Text style={styles.verseCaption}>{verseCaption}</Text>
-                {/* ⓘ opens the per-language background note (schema 3.2's
-                    context_note — owner 2026-08-30). Rendered only when the
-                    entry carries one, so batch-1 cache/holiday verses without
-                    it keep the plain reference line. */}
-                <View style={styles.pageRefRow}>
-                  <Text style={[styles.pageRef, styles.pageRefInRow]}>{verseRef}</Text>
-                </View>
-                <NarratedBody
-                  player={readPlayer}
-                  text={verseText}
-                  timings={timingFor(0)}
-                  active={listenOn && listenStep === STEP_VERSE}
-                  style={styles.pageVerse}
-                  highlightStyle={spokenHl}
-                />
-                {/* Save / Notes / Share — mirrors the home verse-card affordances.
-                    Lives inside the verse page so it scrolls away with the next
-                    page (it shouldn't follow the user into Meditation / etc.). */}
-                <View style={styles.verseActions}>
-                  <TouchableOpacity onPress={toggleVerseSaved} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
-                    <Ionicons name={verseIsSaved ? 'heart' : 'heart-outline'} size={26} color="#FFFFFF" />
-                    <Text style={styles.verseActionLabel}>{t(verseIsSaved ? 'prayerFlow.verse.saved' : 'prayerFlow.verse.save')}</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setShowVerseNote(true)} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
-                    <Feather name="edit-2" size={24} color="#FFFFFF" />
-                    <Text style={styles.verseActionLabel}>{t('prayerFlow.verse.notes')}</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setShowVerseShare(true)} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
-                    <Feather name="share-2" size={24} color="#FFFFFF" />
-                    <Text style={styles.verseActionLabel}>{t('prayerFlow.verse.share')}</Text>
-                  </TouchableOpacity>
-                </View>
-              </Animated.View>
+            <View key="verse" style={styles.pagerPage}>
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                nestedScrollEnabled
+                overScrollMode="never"
+                bounces={false}
+                style={styles.pageScroll}
+                contentContainerStyle={[
+                  styles.pageScrollContent,
+                  { justifyContent: 'center', paddingTop: insets.top + 60, paddingBottom: insets.bottom + 88 },
+                ]}
+              >
+                <Animated.View style={[styles.pageContent, { paddingBottom: 16 }]}>
+                  <Text style={styles.verseCaption}>{verseCaption}</Text>
+                  <View style={styles.pageRefRow}>
+                    <Text style={[styles.pageRef, styles.pageRefInRow]}>{verseRef}</Text>
+                  </View>
+                  <NarratedBody
+                    player={readPlayer}
+                    text={verseText}
+                    timings={timingFor(0)}
+                    active={useCdnNarration && listenOn && listenStep === STEP_VERSE}
+                    ttsTimings={ttsPages[0]?.timings}
+                    ttsTime={ttsHighlightTime}
+                    ttsActive={useTtsNarration && listenOn && ttsPage === 0}
+                    style={styles.pageVerse}
+                    highlightStyle={spokenHl}
+                  />
+                  <View style={styles.verseActions}>
+                    <TouchableOpacity onPress={toggleVerseSaved} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
+                      <Ionicons name={verseIsSaved ? 'heart' : 'heart-outline'} size={26} color="#FFFFFF" />
+                      <Text style={styles.verseActionLabel}>{t(verseIsSaved ? 'prayerFlow.verse.saved' : 'prayerFlow.verse.save')}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => setShowVerseNote(true)} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
+                      <Feather name="edit-2" size={24} color="#FFFFFF" />
+                      <Text style={styles.verseActionLabel}>{t('prayerFlow.verse.notes')}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => setShowVerseShare(true)} style={styles.verseActionBtn} activeOpacity={0.7} hitSlop={8}>
+                      <Feather name="share-2" size={24} color="#FFFFFF" />
+                      <Text style={styles.verseActionLabel}>{t('prayerFlow.verse.share')}</Text>
+                    </TouchableOpacity>
+                  </View>
+                </Animated.View>
+              </ScrollView>
               {/* "Create image" — the owner's bottom-right way into the card
                   studio (ShareVerseSheet: background grid, her own photo, save,
                   share; 2026-10-02). The page dots own the corner itself, so the
@@ -1714,7 +1972,14 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
                 >
                   <Animated.View style={[styles.pageContent, { paddingTop: insets.top + DEEP_PAGE_TOP }]}>
                     <Text style={[styles.pageCaption, styles.deepPageCaption]}>{t('prayerFlow.ctxGuide.title')}</Text>
-                    <Text style={[styles.pageBody, styles.prayerBody]}>{ctxNoteText}</Text>
+                    <HighlightedText
+                      text={ctxNoteText}
+                      timings={ttsPages[1]?.timings ?? null}
+                      time={ttsHighlightTime}
+                      active={useTtsNarration && listenOn && ttsPage === 1}
+                      style={[styles.pageBody, styles.prayerBody]}
+                      highlightStyle={spokenHl}
+                    />
                   </Animated.View>
                 </ScrollView>
               </View>
@@ -1757,7 +2022,10 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
                       player={readPlayer}
                       text={p}
                       timings={timingFor(1)}
-                      active={listenOn && listenStep === STEP_REFLECTION}
+                      active={useCdnNarration && listenOn && listenStep === STEP_REFLECTION}
+                      ttsTimings={ttsPages[medIdx]?.timings}
+                      ttsTime={ttsHighlightTime}
+                      ttsActive={useTtsNarration && listenOn && ttsPage === medIdx}
                       // Reflection body matches the Closing Prayer body (Merriweather
                       // 18.3 / lh 29.7) per user — same serif voice across the
                       // Reflection / Practice / Prayer deep pages.
@@ -1798,7 +2066,10 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
                     player={readPlayer}
                     text={prayerBody}
                     timings={timingFor(3)}
-                    active={listenOn && listenStep === STEP_PRAYER}
+                    active={useCdnNarration && listenOn && listenStep === STEP_PRAYER}
+                    ttsTimings={ttsPages[prayIdx]?.timings}
+                    ttsTime={ttsHighlightTime}
+                    ttsActive={useTtsNarration && listenOn && ttsPage === prayIdx}
                     style={[styles.pageBody, styles.prayerBody]}
                     highlightStyle={spokenHl}
                   />
@@ -1829,7 +2100,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
       {/* Isolated narration auto-advance — subscribes to audio status here, not
           in the body, so a finished clip advances the page without re-rendering
           the whole flow each status tick. */}
-      <NarrationAdvancer player={readPlayer} active={listenOn} onFinish={handleNarrationFinish} />
+      <NarrationAdvancer player={readPlayer} active={useCdnNarration && listenOn} onFinish={handleNarrationFinish} />
 
       {amened && !showWeekly && !showNotifRationale && (
         // Deep slot-tinted canvas per user — bright ROSE was too searing.
@@ -2228,7 +2499,7 @@ const styles = StyleSheet.create({
   },
   progressDots: {
     position: 'absolute',
-    right: 24,
+    right: 10,
     bottom: 37,
     zIndex: 10,
     alignItems: 'center',

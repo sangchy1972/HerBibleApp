@@ -259,4 +259,32 @@ describe('mergeSnapshots', () => {
     const out = JSON.parse(mergeSnapshots(local, remote).merged['bible-stories:completed:v1'] as string);
     expect(out).toEqual(['ep01-hagar', 'ep02-ruth', 'ep03-hannah']);
   });
+
+  test('graceWalkKeys:v1 and scriptureMemoryLevels:v1 are backed up and merge non-destructively', () => {
+    expect(BACKUP_KEYS).toContain('graceWalkKeys:v1');
+    expect(BACKUP_KEYS).toContain('scriptureMemoryLevels:v1');
+
+    const local = {
+      'graceWalkKeys:v1': '3',
+      'scriptureMemoryLevels:v1': j({ 'psalm 46:5': 2, 'philippians 4:7': 4 }),
+    };
+    const remote = {
+      'graceWalkKeys:v1': '7',
+      'scriptureMemoryLevels:v1': j({ 'psalm 46:5': 3, 'matthew 11:28': 2, 'bad': 99 }),
+    };
+    const merged = mergeSnapshots(local, remote).merged;
+    expect(merged['graceWalkKeys:v1']).toBe('7');
+    expect(JSON.parse(merged['scriptureMemoryLevels:v1'] as string)).toEqual({
+      'psalm 46:5': 3,
+      'philippians 4:7': 4,
+      'matthew 11:28': 2,
+    });
+
+    // Corrupt side falls back cleanly to healthy side
+    const recovered = mergeSnapshots(
+      { 'scriptureMemoryLevels:v1': '{broken' },
+      { 'scriptureMemoryLevels:v1': j({ 'psalm 46:5': 3 }) },
+    ).merged;
+    expect(JSON.parse(recovered['scriptureMemoryLevels:v1'] as string)).toEqual({ 'psalm 46:5': 3 });
+  });
 });

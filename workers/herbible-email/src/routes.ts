@@ -25,6 +25,17 @@ import type { Env, Locale } from './types';
 const DAY = 86_400_000;
 type Channel = 'habit' | 'badge' | 'marketing';
 
+function secretMatches(provided: string | null, expected: string | undefined): boolean {
+  if (!expected || !provided) return false;
+  const enc = new TextEncoder();
+  const a = enc.encode(provided);
+  const b = enc.encode(expected);
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
 function html(body: string, status = 200): Response {
   return new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
@@ -237,7 +248,7 @@ export async function handleRequest(request: Request, env: Env, store: Store, no
   }
 
   if (path === '/admin/esp-events' && request.method === 'GET') {
-    if (!env.WEBHOOK_SECRET || url.searchParams.get('k') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });
+    if (!secretMatches(url.searchParams.get('k'), env.WEBHOOK_SECRET)) return new Response('forbidden', { status: 403 });
     if (!env.BREVO_API_KEY) return json({ error: 'not_configured' }, 503);
     try {
       return json(await fetchEspEvents(env.BREVO_API_KEY, { email: url.searchParams.get('email') ?? undefined, messageId: url.searchParams.get('messageId') ?? undefined }, fetchImpl));
@@ -247,12 +258,12 @@ export async function handleRequest(request: Request, env: Env, store: Store, no
   }
 
   if (path === '/admin/test-send' && request.method === 'POST') {
-    if (!env.WEBHOOK_SECRET || url.searchParams.get('k') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });
+    if (!secretMatches(url.searchParams.get('k'), env.WEBHOOK_SECRET)) return new Response('forbidden', { status: 403 });
     return testSend(url, env, now, fetchImpl);
   }
 
   if (path === '/webhooks/brevo' && request.method === 'POST') {
-    if (!env.WEBHOOK_SECRET || url.searchParams.get('k') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });
+    if (!secretMatches(url.searchParams.get('k'), env.WEBHOOK_SECRET)) return new Response('forbidden', { status: 403 });
     let body: unknown;
     try { body = await request.json(); } catch { return new Response('bad json', { status: 400 }); }
     const events = Array.isArray(body) ? body : [body];
@@ -263,11 +274,14 @@ export async function handleRequest(request: Request, env: Env, store: Store, no
       const profile = send ? await store.getProfile(send.user_id) : ev.email ? await store.getProfileByEmail(ev.email) : null;
       switch (ev.kind) {
         case 'delivered':
-          if (ev.messageId) await store.updateSendByEspId(ev.messageId, { status: 'delivered' });
+          if (ev.messageId && send?.status !== 'bounced') await store.updateSendByEspId(ev.messageId, { status: 'delivered' });
+          break;
+        case 'proxy_open':
+          if (ev.messageId && send?.status !== 'bounced') await store.updateSendByEspId(ev.messageId, { status: 'delivered' });
           break;
         case 'opened':
         case 'clicked':
-          if (ev.messageId) await store.updateSendByEspId(ev.messageId, ev.kind === 'opened' ? { status: 'delivered' } : {});
+          if (ev.messageId && ev.kind === 'opened' && send?.status !== 'bounced') await store.updateSendByEspId(ev.messageId, { status: 'delivered' });
           if (profile) await store.upsertProfile({ user_id: profile.user_id, last_engaged_at: ev.at, sunset_state: 'active' }, now);
           break;
         case 'hard_bounce':

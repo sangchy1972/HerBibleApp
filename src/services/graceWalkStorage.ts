@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { normalizeRefKey } from './scriptureMemory';
+import { setItemCritical } from './storageBudget';
 
 export const GRACE_WALK_DAY_PREFIX = 'graceWalk:v1:';
 export const GRACE_WALK_KEYS_KEY = 'graceWalkKeys:v1';
@@ -87,11 +88,7 @@ export async function loadGraceWalkDay(ymd: string = todayGraceYmd()): Promise<G
 }
 
 export async function saveGraceWalkDay(state: GraceWalkDayState): Promise<void> {
-  try {
-    await AsyncStorage.setItem(`${GRACE_WALK_DAY_PREFIX}${state.ymd}`, JSON.stringify(state));
-  } catch {
-    // Non-critical daily progress; never crash UI on storage errors.
-  }
+  await setItemCritical(`${GRACE_WALK_DAY_PREFIX}${state.ymd}`, JSON.stringify(state));
 }
 
 export async function loadGraceWalkKeys(): Promise<number> {
@@ -107,11 +104,7 @@ export async function loadGraceWalkKeys(): Promise<number> {
 export async function incrementGraceWalkKeys(delta = 1): Promise<number> {
   const cur = await loadGraceWalkKeys();
   const next = Math.max(0, cur + Math.max(0, Math.floor(delta)));
-  try {
-    await AsyncStorage.setItem(GRACE_WALK_KEYS_KEY, String(next));
-  } catch {
-    // ignore storage errors
-  }
+  await setItemCritical(GRACE_WALK_KEYS_KEY, String(next));
   return next;
 }
 
@@ -195,10 +188,6 @@ export async function unlockMemoryLevelForRef(
   const prev = cur[key] ?? 1;
   if (clamped <= prev) return cur;
   const next = { ...cur, [key]: clamped };
-  try {
-    await AsyncStorage.setItem(MEMORY_LEVELS_KEY, JSON.stringify(next));
-  } catch {
-    // ignore storage errors
-  }
+  await setItemCritical(MEMORY_LEVELS_KEY, JSON.stringify(next));
   return next;
 }

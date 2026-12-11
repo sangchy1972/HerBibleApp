@@ -8,6 +8,8 @@ import type { NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from './types';
 import { useAuth } from '../state/AuthContext';
 import { useFeaturedPlans } from '../state/FeaturedPlansContext';
+import { useOnboarding } from '../state/OnboardingContext';
+import { useReminderInterstitial } from '../state/ReminderInterstitialContext';
 import { deepLinkPath, routeForPath } from './deepLinkRoutes';
 import { logEvent } from '../services/firebase';
 import { suppressNextHotStart } from '../services/adFrequency';
@@ -145,6 +147,30 @@ function resetTo(
 
 export default function DeepLinkHandler() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const onboarding = useOnboarding();
+  const reminder = useReminderInterstitial();
+  // `RootNavigator` only mounts `<Stack.Navigator>` once BOTH onboarding and the
+  // returning-user FollowHim gate are cleared. Any cold-start notification or
+  // non-auth deep link arriving earlier must be held and flushed the instant the
+  // stack mounts instead of calling `navigation.reset` into a null navigator!
+  const stackReady = onboarding.ready && onboarding.done && reminder.ready && !reminder.shouldShow;
+  const stackReadyRef = useRef(stackReady);
+  stackReadyRef.current = stackReady;
+  const pendingDestRef = useRef<DeepLinkDest | null>(null);
+  const dispatchDest = useCallback((dest: DeepLinkDest | null) => {
+    if (!dest) return;
+    if (!stackReadyRef.current) {
+      pendingDestRef.current = dest;
+      return;
+    }
+    resetTo(navigation, dest.screen, dest.params);
+  }, [navigation]);
+  useEffect(() => {
+    if (!stackReady || !pendingDestRef.current) return;
+    const dest = pendingDestRef.current;
+    pendingDestRef.current = null;
+    resetTo(navigation, dest.screen, dest.params);
+  }, [stackReady, navigation]);
   // Bundled plan summaries gate the plan deep link: an unknown slug lands on
   // the Explore tab instead of a detail page that would read a null summary.
   const { getSummary } = useFeaturedPlans();
@@ -191,7 +217,7 @@ export default function DeepLinkHandler() {
       // gospel_psalm_complete in BigQuery; `dest` says what the tap opened.
       logEvent('notification_tap', { slot: slotForLog(data?.slot), dest: destForLog(dest) });
       suppressHotStartIfPrayer(dest);
-      if (dest) resetTo(navigation, dest.screen, dest.params);
+      dispatchDest(dest);
     };
 
     // Cold start — replay the last notification tap that opened the app (once).
@@ -203,7 +229,7 @@ export default function DeepLinkHandler() {
     const sub = Notifications.addNotificationResponseReceivedListener(handle);
 
     return () => { mounted = false; sub.remove(); };
-  }, [navigation, routeNotification]);
+  }, [dispatchDest, routeNotification]);
 
   // Handle taps on the RICH Notifee morning/evening reminders (their own event
   // system, separate from expo's above). Covers three arrival paths:
@@ -223,7 +249,7 @@ export default function DeepLinkHandler() {
       if (!dest) return;
       suppressHotStartIfPrayer(dest);
       logEvent('notification_tap', { slot: slotForLog(data?.slot), dest: destForLog(dest), src });
-      resetTo(navigation, dest.screen, dest.params);
+      dispatchDest(dest);
     };
 
     const drainPending = async (src: string) => {
@@ -269,7 +295,7 @@ export default function DeepLinkHandler() {
     });
 
     return () => { mounted = false; unsubFg(); appSub.remove(); };
-  }, [navigation, routeNotification]);
+  }, [dispatchDest, routeNotification]);
 
   // Handle deep-link URLs: email magic-link completion, widget taps, etc.
   // Same warm/cold split as notifications.
@@ -298,7 +324,7 @@ export default function DeepLinkHandler() {
       // Same rule for the widget's herbible://prayer link — an entry WE invited
       // into the prayer flow doesn't open with an ad either.
       suppressHotStartIfPrayer(dest);
-      if (dest) resetTo(navigation, dest.screen, dest.params);
+      dispatchDest(dest);
     };
 
     // Cold start (once per process). The latch closes only when a mounted run
@@ -314,7 +340,7 @@ export default function DeepLinkHandler() {
     const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url));
 
     return () => { mounted = false; sub.remove(); };
-  }, [navigation, completeEmailLink, getSummary, t]);
+  }, [dispatchDest, completeEmailLink, getSummary, t]);
 
   return null;
 }

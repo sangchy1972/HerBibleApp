@@ -24,6 +24,7 @@ import { ensureNotifeeChannel, exactAlarmAllowed, openExactAlarmSettings } from 
 import { useUILanguage } from '../state/UILanguageContext';
 import { canUseFullScreenIntent, openFullScreenIntentSettings } from '../../modules/expo-overlay-cards';
 import { hoursSinceDelivered, isStale } from '../state/notifDelivery';
+import { suppressNextHotStart } from '../services/adFrequency';
 import type { RootStackScreenProps } from '../navigation/types';
 import { tallyRender } from '../services/renderStorm';
 
@@ -113,6 +114,7 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
   // own settings page if the OEM doesn't expose that screen.
   const openBatterySettings = useCallback(() => {
     if (Platform.OS !== 'android') { Linking.openSettings().catch(() => {}); return; }
+    suppressNextHotStart();
     Linking.sendIntent('android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS')
       .catch(() => Linking.openSettings().catch(() => {}));
   }, []);
@@ -152,7 +154,7 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
           <TouchableOpacity
             style={styles.banner}
             activeOpacity={0.85}
-            onPress={() => Linking.openSettings().catch(() => {})}
+            onPress={() => { if (Platform.OS === 'android') suppressNextHotStart(); Linking.openSettings().catch(() => {}); }}
           >
             <Feather name="bell-off" size={20} color={ROSE} style={{ marginTop: 1 }} />
             <View style={{ flex: 1 }}>
@@ -174,7 +176,7 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
           <TouchableOpacity
             style={styles.banner}
             activeOpacity={0.85}
-            onPress={() => { void openExactAlarmSettings(); }}
+            onPress={() => { if (Platform.OS === 'android') suppressNextHotStart(); void openExactAlarmSettings(); }}
           >
             <Feather name="clock" size={20} color={ROSE} style={{ marginTop: 1 }} />
             <View style={{ flex: 1 }}>
@@ -196,7 +198,7 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
           <TouchableOpacity
             style={styles.banner}
             activeOpacity={0.85}
-            onPress={() => { void openFullScreenIntentSettings(); }}
+            onPress={() => { if (Platform.OS === 'android') suppressNextHotStart(); void openFullScreenIntentSettings(); }}
           >
             <Feather name="smartphone" size={20} color={ROSE} style={{ marginTop: 1 }} />
             <View style={{ flex: 1 }}>
@@ -345,6 +347,7 @@ export default function NotificationsScreen({ navigation }: RootStackScreenProps
 
       {editing && (
         <TimePickerSheet
+          key={editing}
           initialHour={settings[editing].hour}
           initialMinute={settings[editing].minute}
           title={t('notif.sheet.scheduleTitle', { section: t(SECTIONS.find(s => s.key === editing)?.titleKey ?? '') })}

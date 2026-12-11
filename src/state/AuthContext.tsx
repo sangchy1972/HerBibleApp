@@ -3,9 +3,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { importAvatar, migrateStoredAvatar, resolveAvatarUri, clearAvatarFiles } from '../services/avatarStore';
 import { onAuthChanged, googleSignIn, facebookSignIn, appleFirebaseSignIn, firebaseSignOut, deleteAccount as fbDeleteAccount, sendEmailSignInLink, completeEmailSignIn, type AuthUser } from '../services/firebaseAuth';
 import { setAnalyticsUser, logEvent, setUserProps } from '../services/firebase';
-import { syncEmailProfileDevice } from '../services/emailProfile';
-import { backupNow, deleteCloudBackup, triggerAppRemount } from '../services/cloudBackup';
+import { syncEmailProfileDevice, EMAIL_PROFILE_KEY, SOFT_ASK_PENDING_KEY, SOFT_ASK_SHOWN_KEY } from '../services/emailProfile';
+import { backupNow, deleteCloudBackup, pendingAccountSwitch, triggerAppRemount } from '../services/cloudBackup';
 import { BACKUP_KEYS } from '../services/progressMerge';
+import { clearDeferredWrites } from '../services/storageBudget';
+import { resetNotificationSoundCache } from '../constants/notificationSounds';
 import { resetJourneyCache } from './journeyLog';
 import { resetOverlayCardsCache } from './overlayCardsPrefs';
 import { resetCommentLikesCache } from './verseCommentLikes';
@@ -79,7 +81,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // window; one storage read + write.
       if (u?.email) {
         const email = u.email;
-        setTimeout(() => { syncEmailProfileDevice(email).catch(() => {}); }, 4000);
+        setTimeout(() => {
+          if (pendingAccountSwitch()) return;
+          syncEmailProfileDevice(email).catch(() => {});
+        }, 4000);
       }
     });
   }, []);
@@ -191,7 +196,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // the chain rather than an await; bounded, and nothing in it can throw
     // (review 2026-09-24).
     Promise.race([backupNow(true).catch(() => {}), new Promise<void>(r => setTimeout(r, SIGN_OUT_FLUSH_MS))])
-      .then(() => firebaseSignOut())
+      .then(async () => {
+        await AsyncStorage.multiRemove([EMAIL_PROFILE_KEY, SOFT_ASK_PENDING_KEY, SOFT_ASK_SHOWN_KEY]).catch(() => {});
+        await firebaseSignOut();
+      })
       .catch(() => {});
     setLocalUser(null);
     setPhotoOverride(undefined);
@@ -204,8 +212,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // THEN wipe every trace of local identity + data and sign out. Order matters:
   // if the delete fails (e.g. needs re-auth) we must NOT pretend it succeeded.
   const deleteAccount = useCallback(async () => {
-    await deleteCloudBackup(); // server-side progress copy — needs auth, so BEFORE the user is deleted
-    await fbDeleteAccount();   // deletes the Firebase user (or no-ops for Apple/local)
+    // Re-authenticates first when the session is >4m old, then deletes the
+    // Firestore backup while still authenticated, then deletes the Auth user.
+    await fbDeleteAccount(() => deleteCloudBackup());
+    clearDeferredWrites();
     setLocalUser(null);
     setPhotoOverride(undefined);
     await clearAvatarFiles();
@@ -216,8 +226,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       LOCAL_USER_KEY,
       PHOTO_OVERRIDE_KEY,
       'auth:signed-up:v1',
+      'quiz:session:v1',
+      'bible:parallel-preview:v1',
       'graceWalkKeys:v1',
       'scriptureMemoryLevels:v1',
+      SOFT_ASK_PENDING_KEY,
+      SOFT_ASK_SHOWN_KEY,
       ...extraGraceKeys,
       ...BACKUP_KEYS.filter(k => k !== 'onboarding:done:v1'),
     ];
@@ -225,6 +239,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     resetJourneyCache();
     resetOverlayCardsCache();
     resetCommentLikesCache();
+    resetNotificationSoundCache();
     try { await firebaseSignOut(); } catch {}
     setAnalyticsUser(null);
     logEvent('account_delete');

@@ -73,7 +73,14 @@ export async function loadTimestamps(
     }
   } catch {}
   try {
-    const res = await fetch(bibleAudioTimestampsUrl(lang, bookSlug, chapter));
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 10_000);
+    let res: Response;
+    try {
+      res = await fetch(bibleAudioTimestampsUrl(lang, bookSlug, chapter), { signal: ctl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
     if (!res.ok) return null;
     const data = sanitizeTimestamps(await res.json());
     if (data) AsyncStorage.setItem(key, JSON.stringify(data)).catch(() => {});
@@ -104,7 +111,14 @@ export async function hasAudio(
   const key = `${lang}|${bookSlug}|${chapter}`;
   if (existenceMemo.has(key)) return existenceMemo.get(key)!;
   try {
-    const res = await fetch(bibleAudioUrl(lang, bookSlug, chapter), { method: 'HEAD' });
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8_000);
+    let res: Response;
+    try {
+      res = await fetch(bibleAudioUrl(lang, bookSlug, chapter), { method: 'HEAD', signal: ctl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
     if (res.ok) { existenceMemo.set(key, true); return true; }
     if (res.status === 404) { existenceMemo.set(key, false); return false; }
     return true;

@@ -37,30 +37,79 @@
 
 import { AppState, type AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { maybeShowInterstitial, showInterstitialAfterNavigation, adsOnForeground, adsInitialized, areAdsRemoved, isAdFreeNow } from './ads';
+import { maybeShowInterstitial, showInterstitialAfterNavigation, adsOnForeground, adsInitialized, areAdsRemoved, isAdFreeNow, isFirstAmenAdUnlocked } from './ads';
 import { msSinceLastInterstitial, isInterstitialVisible, onInterstitialVisibility } from './interstitialVisibility';
 import { peekPendingRoute } from './pendingNotifRoute';
-import type { AdPlacement } from '../constants/adPacing';
+import {
+  DAY1_AD_INTERVAL_MS,
+  DAY2_AD_INTERVAL_MS,
+  DAY3_PLUS_AD_INTERVAL_MS,
+  setAdPacingDayIndex,
+  type AdPlacement,
+} from '../constants/adPacing';
 
 function isAdFreeSafe(): boolean {
   return typeof isAdFreeNow === 'function' ? isAdFreeNow() : areAdsRemoved();
 }
 
-const INSTALL_KEY = 'ads:firstLaunchYmd';
-const AGGRESSIVE_FROM_DAY = 3;     // NAV only: day0..day2 gentle; day>=3 aggressive
-const NAV_EVERY = 3;               // show on every 3rd qualifying transition
-const HOTSTART_MIN_BG_MS = 15_000; // must be backgrounded ≥15s to count as a hot start
+function isFirstAmenUnlockedSafe(): boolean {
+  return typeof isFirstAmenAdUnlocked === 'function' ? isFirstAmenAdUnlocked() : true;
+}
 
-// ── Churn rule (owner 2026-08-09) ───────────────────────────────────────────
-// "MORE than 5" — written as a `>` comparison so the constant reads exactly like
-// the requirement instead of as an off-by-one waiting to happen. Fires on the 6th.
-const CHURN_MIN_SWITCHES = 5;
-// Its own quiet period, deliberately NOT derived from MIN_AD_INTERVAL_MS: this is
-// a product number the owner set (1 min), while the global floor is a pacing
-// number we tune. Deriving one from the other means halving the floor silently
-// halves this too. It is >= the global floor (equal, since the floor went back
-// to 60s on 2026-08-14), so this rule can never sneak an ad past it.
-const CHURN_MIN_SINCE_AD_MS = 60_000;
+const INSTALL_KEY = 'ads:firstLaunchYmd';
+// Calendar-day index since install (Day 1 = 0, Day 2 = 1, Day 3 = 2):
+//   • Day 1 (index 0): gentle retention tier — zero nav/churn ads, relaxed 60s
+//     hot-start threshold, 90s global cooldown (after First-Amen unlock).
+//   • Day 2 (index 1): transitional tier — 6-switch nav_churn, 15s hot-start,
+//     60s global cooldown.
+//   • Day 3+ (index >= 2): aggressive monetization tier — 4-switch nav_churn
+//     (every 4 screen transitions, no tab collapsing), 3-switch deep nav,
+//     15s hot-start, 45s global cooldown.
+const AGGRESSIVE_FROM_DAY = 2;     // Day 3+ (natural 3rd calendar day)
+const NAV_EVERY = 3;               // Day 3+ non-tab browse transitions
+const HOTSTART_MIN_BG_MS = 15_000;
+const DAY1_HOTSTART_MIN_BG_MS = 60_000;
+
+export interface DayAdPolicy {
+  navEnabled: boolean;
+  churnEnabled: boolean;
+  churnSwitches: number;
+  churnQuietMs: number;
+  hotStartMinBgMs: number;
+  minIntervalMs: number;
+}
+
+/** PURE: lifecycle-day display pacing policy (Day 1 gentle → Day 2 → Day 3+ aggressive). */
+export function navPolicyForDay(dayIndex: number): DayAdPolicy {
+  if (dayIndex <= 0) {
+    return {
+      navEnabled: false,
+      churnEnabled: false,
+      churnSwitches: Infinity,
+      churnQuietMs: DAY1_AD_INTERVAL_MS,
+      hotStartMinBgMs: DAY1_HOTSTART_MIN_BG_MS,
+      minIntervalMs: DAY1_AD_INTERVAL_MS,
+    };
+  }
+  if (dayIndex === 1) {
+    return {
+      navEnabled: false,
+      churnEnabled: true,
+      churnSwitches: 6,
+      churnQuietMs: DAY2_AD_INTERVAL_MS,
+      hotStartMinBgMs: HOTSTART_MIN_BG_MS,
+      minIntervalMs: DAY2_AD_INTERVAL_MS,
+    };
+  }
+  return {
+    navEnabled: true,
+    churnEnabled: true,
+    churnSwitches: 4,
+    churnQuietMs: DAY3_PLUS_AD_INTERVAL_MS,
+    hotStartMinBgMs: HOTSTART_MIN_BG_MS,
+    minIntervalMs: DAY3_PLUS_AD_INTERVAL_MS,
+  };
+}
 
 // Bottom tabs — consecutive switches among these collapse to a single count.
 const TABS = new Set(['prayer', 'bible', 'plan', 'profile']);
@@ -89,9 +138,10 @@ const EXCLUDED = new Set([
   // The prayer journal never carries an ad and coming and going must not
   // count toward the navigation interstitial (handoff-prayer-journal §6).
   'PrayerJournal',
-  // Night Sanctuary (bedtime calm space) and Daily Affirmations (own capped
-  // rhythm) must never be interrupted by a navigation interstitial.
-  'NightSanctuary', 'Affirmations',
+  // Night Sanctuary (bedtime calm space), Daily Affirmations, and Grace Walk
+  // (contemplative board with its own step pacing) must never be interrupted
+  // by a navigation interstitial.
+  'NightSanctuary', 'Affirmations', 'GraceWalk',
 ]);
 
 let installYmd = '';
@@ -169,6 +219,7 @@ export async function initAdFrequency(): Promise<void> {
     if (v) installYmd = v;
     else { installYmd = ymd(); AsyncStorage.setItem(INSTALL_KEY, installYmd).catch(() => {}); }
   } catch { installYmd = ymd(); }
+  setAdPacingDayIndex(installDayIndex());
   if (appStateSub == null) appStateSub = AppState.addEventListener('change', onAppState);
 }
 
@@ -187,7 +238,7 @@ export function reduceNavigation(
   s: NavCounters,
   from: string | null,
   to: string,
-  opts: { aggressive: boolean; msSinceAd: number },
+  opts: { dayIndex?: number; aggressive?: boolean; msSinceAd: number },
 ): { next: NavCounters; show: Extract<AdPlacement, 'nav' | 'nav_churn'> | null } {
   if (from == null || from === to) return { next: s, show: null };   // first route / no real change
   // Flows & utility screens: never count, never interrupt. Breaking the tab run
@@ -196,29 +247,43 @@ export function reduceNavigation(
     return { next: { ...s, lastWasTabSwitch: false }, show: null };
   }
 
+  const dayIndex = typeof opts.dayIndex === 'number'
+    ? opts.dayIndex
+    : (opts.aggressive ? AGGRESSIVE_FROM_DAY : 1);
+  const policy = navPolicyForDay(dayIndex);
   const isTabSwitch = TABS.has(from) && TABS.has(to);
   const collapsed = isTabSwitch && s.lastWasTabSwitch;   // a consecutive tab run → +1 total
   const next: NavCounters = { ...s, lastWasTabSwitch: isTabSwitch };
 
-  // CHURN counts every switch. The legacy counter keeps its own rules untouched:
-  // collapsed runs and gentle-tier users still don't advance it.
-  next.churnCount = s.churnCount + 1;
-  if (opts.aggressive && !collapsed) next.navCount = s.navCount + 1;
+  // Day 1 (install day) is gentle: no nav or tab-churn interstitials and no
+  // hidden counter buildup.
+  if (!policy.churnEnabled && !policy.navEnabled) {
+    return { next, show: null };
+  }
 
-  const churnDue = next.churnCount > CHURN_MIN_SWITCHES && opts.msSinceAd >= CHURN_MIN_SINCE_AD_MS;
-  const navDue = next.navCount >= NAV_EVERY;
+  if (policy.churnEnabled) next.churnCount = s.churnCount + 1;
+  if (policy.navEnabled && !collapsed) next.navCount = s.navCount + 1;
 
-  // One ad per transition. Churn wins a tie because its 60s quiet is never
-  // looser than the global floor, so honouring it never shows an ad the legacy
-  // rule would have blocked. When both are due, BOTH counters reset — leaving
-  // navCount at ≥ NAV_EVERY would make every later transition re-fire.
+  const churnDue = policy.churnEnabled
+    && next.churnCount >= policy.churnSwitches
+    && opts.msSinceAd >= policy.churnQuietMs;
+  const navDue = policy.navEnabled && next.navCount >= NAV_EVERY;
+
+  // One ad per transition. Churn wins a tie; when both are due, BOTH counters
+  // reset so navCount never stays parked ≥ NAV_EVERY.
   if (churnDue) {
     return { next: { ...next, churnCount: 0, navCount: navDue ? 0 : next.navCount }, show: 'nav_churn' };
   }
-  if (navDue) return { next: { ...next, navCount: 0 }, show: 'nav' };
-  // Threshold met but still inside the quiet minute: the count deliberately STAYS
-  // armed and climbing, so the first switch after the minute clears fires. Resetting
-  // here would mean a fast tab-hopper who trips the floor once has to earn all 6 again.
+  if (navDue) {
+    // When `nav` fires outside the quiet window an ad actually presents, so
+    // reset churnCount too — prevents a stale churnCount=3 from firing again
+    // 1 hop later on the 4th switch. Inside the quiet window keep churnCount
+    // armed so it can fire once the floor clears.
+    return {
+      next: { ...next, navCount: 0, churnCount: opts.msSinceAd >= policy.churnQuietMs ? 0 : next.churnCount },
+      show: 'nav',
+    };
+  }
   return { next, show: null };
 }
 
@@ -226,7 +291,13 @@ export function reduceNavigation(
 export function noteNavigation(routeName: string): void {
   const from = lastRoute;
   lastRoute = routeName;
+  // Zero nav / churn ads (and zero counter buildup) before the user's very
+  // first Amen on Day 1.
+  if (!isFirstAmenUnlockedSafe()) return;
+  const dayIdx = installDayIndex();
+  setAdPacingDayIndex(dayIdx);
   const { next, show } = reduceNavigation(counters, from, routeName, {
+    dayIndex: dayIdx,
     aggressive: isAggressive(),
     msSinceAd: msSinceLastInterstitial(),
   });
@@ -349,11 +420,13 @@ export function shouldFireHotStart(opts: {
   suppressedUntil: number;   // store-review excursion window
   adCausedBg: boolean;       // the episode began under our own interstitial
   overlayEntry?: boolean;    // the return began on an overlay-card tap
+  minBgMs?: number;          // day-tiered background threshold (60s Day 1, 15s Day 2+)
 }): boolean {
   if (opts.adCausedBg) return false;
   if (opts.overlayEntry) return false;
   if (opts.suppressedUntil > opts.now) return false;
-  return opts.bgAt != null && opts.now - opts.bgAt >= HOTSTART_MIN_BG_MS;
+  const minBg = opts.minBgMs ?? HOTSTART_MIN_BG_MS;
+  return opts.bgAt != null && opts.now - opts.bgAt >= minBg;
 }
 
 // The hot-start decision runs ONE BEAT after 'active', not synchronously in
@@ -387,9 +460,11 @@ let hotStartDecisionTimer: ReturnType<typeof setTimeout> | null = null;
  *  (HOTSTART_SUPPRESS_WINDOW_MS). Shared by the +600ms decision and the
  *  launch replay's request so the two can never disagree. */
 function hotStartVerdict(bgAt: number | null, adCaused: boolean): boolean {
+  const minBgMs = navPolicyForDay(installDayIndex()).hotStartMinBgMs;
   const base = {
     bgAt, now: Date.now(), adCausedBg: adCaused,
     overlayEntry: msSinceOverlayTap() < OVERLAY_ENTRY_GRACE_MS,
+    minBgMs,
   };
   const fire = shouldFireHotStart({ ...base, suppressedUntil: hotStartSuppressedUntil });
   if (fire || shouldFireHotStart({ ...base, suppressedUntil: 0 })) hotStartSuppressedUntil = 0;
@@ -457,8 +532,8 @@ async function decideHotStart(bgAtSnap: number | null, adCaused: boolean, deferr
   // back (the gate's show bypasses the interval floor; swarm 2026-08-22).
   if (isFirstOpenGateActiveSafe()) return;
   // Never interrupt an active onboarding flow (e.g. magic-link email switch)
-  // or stack a hot-start ad right before onboarding_first.
-  if (onboardingVisible) return;
+  // or fire any hot-start ad before the user's very first Amen on Day 1.
+  if (onboardingVisible || !isFirstAmenUnlockedSafe()) return;
   // Never blast a full-screen ad over an active Night Sanctuary sleep timer.
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -499,7 +574,7 @@ const REPLAY_SHOW_SLACK_MS = 600;
 export async function requestReplayAd(): Promise<'shown' | 'skipped'> {
   const ep = replayEpisode;
   replayEpisode = null;
-  if (!ep || !isLaunchReplayUpSafe() || isAdFreeSafe()) return 'skipped';
+  if (!ep || !isLaunchReplayUpSafe() || isAdFreeSafe() || !isFirstAmenUnlockedSafe()) return 'skipped';
   if (await peekPendingRoute()) return 'skipped';
   if (!hotStartVerdict(ep.bgAt, ep.adCaused) || isInterstitialVisible()) return 'skipped';
   return new Promise(resolve => {
@@ -545,7 +620,7 @@ let launchAdAsked = false;
 export async function requestLaunchAd(): Promise<'shown' | 'skipped'> {
   if (launchAdAsked) return 'skipped';
   launchAdAsked = true;
-  if (isAdFreeSafe() || isFirstOpenGateActiveSafe() || isInterstitialVisible()) return 'skipped';
+  if (isAdFreeSafe() || !isFirstAmenUnlockedSafe() || isFirstOpenGateActiveSafe() || isInterstitialVisible()) return 'skipped';
   if (await peekPendingRoute()) return 'skipped';
   // Read AFTER the stash: DeepLinkHandler's drain removes the stash and arms
   // the flag in the same microtask, and its removeItem is ahead of our peek
@@ -598,6 +673,7 @@ function onAppState(next: AppStateStatus): void {
     return;
   }
   if (next === 'active') {
+    setAdPacingDayIndex(installDayIndex());
     // First thing on every return: evict what AdMob would refuse to show and
     // request replacements, so the decision 0.6–2.2 s below finds a fill —
     // or, failing that, one lands inside its wait window.

@@ -1,18 +1,39 @@
-// The ONE global floor between any two interstitials.
+// The ONE global floor between any two interstitials — now day-tiered in ONE
+// single place so every show path (adEngine, usInterstitial, appOpenAd, ads)
+// reads the exact same cooldown for the user's current lifecycle day:
+//   • Day 1 (installDayIndex === 0): 90s — gentle retention protection after first Amen
+//   • Day 2 (installDayIndex === 1): 60s — transitional pacing
+//   • Day 3+ (installDayIndex >= 2): 45s — aggressive monetization (paired with
+//     4-switch nav_churn & bgCausedByAd chain protection)
 //
-// This constant used to be re-typed in three places — adEngine (Android),
-// usInterstitial (the iOS US ladder) and ads (the iOS non-US single unit) — and
-// docs/ad-routing.md §4 flagged it as a silent trap: changing one left the other
-// two at the old value while the person editing believed they had moved the
-// global floor. It lives here now so there is exactly one number to change.
-//
-// 60s → 30s on 2026-08-08 (owner); 30s → 60s on 2026-08-14 (owner: ad density
-// felt too high). The 30s spell is also what made the ad-close hot-start chain
-// reachable (see adFrequency's bgCausedByAd) — that fix stays regardless of
-// this number. Every show path still enforces it, and it is the ONLY thing
-// standing between e.g. a prayer_end ad and the hot-start ad that could
-// otherwise follow it seconds later — do not remove it, only tune it.
-export const MIN_AD_INTERVAL_MS = 60 * 1000;
+// `MIN_AD_INTERVAL_MS` stays exported as the Day-2 baseline (60s) and default
+// before `adFrequency` hydrates so unit tests and callers stay consistent.
+export const DAY1_AD_INTERVAL_MS = 90 * 1000;
+export const DAY2_AD_INTERVAL_MS = 60 * 1000;
+export const DAY3_PLUS_AD_INTERVAL_MS = 45 * 1000;
+export const MIN_AD_INTERVAL_MS = DAY2_AD_INTERVAL_MS;
+
+/** Pure day-tiered global cooldown between any two interstitials. */
+export function minAdIntervalMsForDay(dayIndex: number): number {
+  if (dayIndex <= 0) return DAY1_AD_INTERVAL_MS;
+  if (dayIndex === 1) return DAY2_AD_INTERVAL_MS;
+  return DAY3_PLUS_AD_INTERVAL_MS;
+}
+
+// Defaults to Day 2 (60s) until adFrequency hydrates `installDayIndex()`.
+let activePacingDayIndex = 1;
+
+export function setAdPacingDayIndex(dayIndex: number): void {
+  activePacingDayIndex = Number.isFinite(dayIndex) ? Math.max(0, Math.floor(dayIndex)) : 1;
+}
+
+export function currentMinAdIntervalMs(): number {
+  return minAdIntervalMsForDay(activePacingDayIndex);
+}
+
+export function __resetAdPacingForTest(): void {
+  activePacingDayIndex = 1;
+}
 
 /**
  * Every placement a CALLER may ask for.
@@ -30,7 +51,8 @@ export type AdPlacement =
   | 'gospel_end'
   | 'plan_end'
   | 'chapter_end'      // Dismissing ChapterDoneCelebration after completing a Bible chapter
-  | 'story_end'        // Leaving Bible Story after completing the 3-act ceremony (respects global 60s floor)
+  | 'story_step'       // Forward act transitions inside BibleStory (Act 1→2, 2→3, 3→Done) & story switching
+  | 'story_end'        // Leaving Bible Story or advancing to Next Episode after completing the 3-act ceremony (respects global 60s floor)
   | 'affirmations_end' // Leaving Daily Affirmations after viewing >=3 cards
   | 'quiz_retry'
   | 'memory_end'  // Leaving Scripture Memory after completing all 3 steps (respects global 60s floor)

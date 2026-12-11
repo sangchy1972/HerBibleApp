@@ -63,7 +63,12 @@ export interface ConsentRow {
 }
 
 export interface SendCounts { today: number; last7d: number; last30d: number }
-export interface NotDecided { emailId: string; keySuffixes: string[] }
+export interface NotDecided {
+  emailId: string;
+  keySuffixes: string[];
+  signedUpMin?: number;
+  signedUpMax?: number;
+}
 
 export interface Store {
   getProfile(uid: string): Promise<ProfileRow | null>;
@@ -158,17 +163,33 @@ export class D1Store implements Store {
   }
 
   async profilesInTimezones(zones: string[], limit: number, notDecided?: NotDecided): Promise<ProfileRow[]> {
-    if (!zones.length) return [];
-    const binds: unknown[] = [...zones];
-    let sql = `SELECT * FROM user_email_profile p WHERE p.timezone IN (${zones.map(() => '?').join(',')}) AND p.email != ''`;
-    for (const suffix of notDecided?.keySuffixes ?? []) {
-      sql += ' AND NOT EXISTS (SELECT 1 FROM email_send_log l WHERE l.user_id = p.user_id AND l.email_id = ? AND l.idempotency_key = p.user_id || ?)';
-      binds.push(notDecided?.emailId, suffix);
+    if (!zones.length || limit <= 0) return [];
+    // Chunk `zones` into <=60 per D1 query so SQLite/D1's 100-bind-parameter
+    // limit can NEVER throw even if readers span 100+ IANA timezones!
+    const out: ProfileRow[] = [];
+    const CHUNK = 60;
+    for (let offset = 0; offset < zones.length && out.length < limit; offset += CHUNK) {
+      const slice = zones.slice(offset, offset + CHUNK);
+      const binds: unknown[] = [...slice];
+      let sql = `SELECT * FROM user_email_profile p WHERE p.timezone IN (${slice.map(() => '?').join(',')}) AND p.email != ''`;
+      if (notDecided?.signedUpMin != null) {
+        sql += ' AND p.signed_up_at >= ?';
+        binds.push(notDecided.signedUpMin);
+      }
+      if (notDecided?.signedUpMax != null) {
+        sql += ' AND p.signed_up_at <= ?';
+        binds.push(notDecided.signedUpMax);
+      }
+      for (const suffix of notDecided?.keySuffixes ?? []) {
+        sql += ' AND NOT EXISTS (SELECT 1 FROM email_send_log l WHERE l.user_id = p.user_id AND l.email_id = ? AND l.idempotency_key = p.user_id || ?)';
+        binds.push(notDecided?.emailId, suffix);
+      }
+      sql += ' ORDER BY p.updated_at ASC LIMIT ?';
+      binds.push(limit - out.length);
+      const r = await this.db.prepare(sql).bind(...binds).all<ProfileRow>();
+      out.push(...r.results);
     }
-    sql += ' ORDER BY p.updated_at ASC LIMIT ?';
-    binds.push(limit);
-    const r = await this.db.prepare(sql).bind(...binds).all<ProfileRow>();
-    return r.results;
+    return out;
   }
 
   async sendCounts(uid: string, localYmd: string, now: number): Promise<SendCounts> {
@@ -268,7 +289,12 @@ export class MemoryStore implements Store {
   async profilesInTimezones(zones: string[], limit: number, notDecided?: NotDecided) {
     const decided = (p: ProfileRow) => (notDecided?.keySuffixes ?? []).some(suffix =>
       this.sends.some(l => l.user_id === p.user_id && l.email_id === notDecided?.emailId && l.idempotency_key === p.user_id + suffix));
-    return [...this.profiles.values()].filter(p => zones.includes(p.timezone) && p.email !== '' && !decided(p)).slice(0, limit);
+    const inWindow = (p: ProfileRow) => {
+      if (notDecided?.signedUpMin != null && (p.signed_up_at == null || p.signed_up_at < notDecided.signedUpMin)) return false;
+      if (notDecided?.signedUpMax != null && (p.signed_up_at == null || p.signed_up_at > notDecided.signedUpMax)) return false;
+      return true;
+    };
+    return [...this.profiles.values()].filter(p => zones.includes(p.timezone) && p.email !== '' && inWindow(p) && !decided(p)).slice(0, limit);
   }
   async sendCounts(uid: string, localYmd: string, now: number) {
     const rows = this.sends.filter(s => s.user_id === uid && s.category !== 'transactional' && (s.status === 'sent' || s.status === 'delivered'));

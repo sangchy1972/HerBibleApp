@@ -13,6 +13,7 @@
 //     re-fetchable cache (lexicon, topic pages, commentary chapters), retries
 //     once, and records the failure once per session. Visible in Crashlytics
 //     and analytics, and self-healing.
+import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, recordError } from './firebase';
 
@@ -29,15 +30,91 @@ export async function dropReFetchableCaches(): Promise<number> {
 }
 
 let reported = false;
+// iOS background/locked-device Data Protection (NSCocoaErrorDomain Code=257 on
+// manifest.json): writing while prewarmed, locked, or during the first ~500ms
+// after unlocking (`AppState === 'active'` while iOS finishes unlocking the
+// container — 81% of Crashlytics 82258065 events) fails with permission denied,
+// not a full disk. Defer those writes with monotonic sequence tracking so
+// later deletes/replaces are never overwritten by stale flushes.
+interface DeferredEntry {
+  value: string;
+  seq: number;
+  fgRetries: number;
+}
+const deferredWrites = new Map<string, DeferredEntry>();
+const writeSeq = new Map<string, number>();
+let deferredSub: { remove?: () => void } | null = null;
+let deferredTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** A write that must not be lost. Never rejects. */
-export async function setItemCritical(key: string, value: string): Promise<void> {
+function nextSeq(key: string): number {
+  const n = (writeSeq.get(key) ?? 0) + 1;
+  writeSeq.set(key, n);
+  return n;
+}
+
+export function cancelDeferredWrite(key: string): void {
+  nextSeq(key);
+  deferredWrites.delete(key);
+}
+
+export function clearDeferredWrites(): void {
+  for (const key of deferredWrites.keys()) nextSeq(key);
+  deferredWrites.clear();
+  if (deferredTimer) { clearTimeout(deferredTimer); deferredTimer = null; }
+  deferredSub?.remove?.();
+  deferredSub = null;
+}
+
+function isIosBackgroundProtectionError(e: unknown): boolean {
+  if (Platform?.OS !== 'ios') return false;
+  const msg = String((e as { message?: unknown } | null)?.message ?? e ?? '');
+  return /NSCocoaErrorDomain.*Code=257|Code=257|Operation not permitted|don.?t have permission|couldn.?t be opened/i.test(msg);
+}
+
+function flushDeferredNow(): void {
+  if (deferredWrites.size === 0) return;
+  const entries = [...deferredWrites.entries()];
+  deferredWrites.clear();
+  if (deferredTimer) { clearTimeout(deferredTimer); deferredTimer = null; }
+  deferredSub?.remove?.();
+  deferredSub = null;
+  for (const [k, entry] of entries) {
+    if ((writeSeq.get(k) ?? 0) !== entry.seq) continue;
+    void setItemCriticalInternal(k, entry.value, entry.seq, entry.fgRetries + 1);
+  }
+}
+
+function scheduleDeferredFlush(): void {
+  if (!deferredTimer && AppState?.currentState === 'active') {
+    deferredTimer = setTimeout(() => {
+      deferredTimer = null;
+      if (AppState?.currentState === 'active') flushDeferredNow();
+    }, 600);
+  }
+  if (deferredSub || typeof AppState?.addEventListener !== 'function') return;
+  deferredSub = AppState.addEventListener('change', (nextState: string) => {
+    if (nextState !== 'active' || deferredWrites.size === 0) return;
+    flushDeferredNow();
+  });
+}
+
+async function setItemCriticalInternal(key: string, value: string, seq: number, fgRetries: number): Promise<void> {
+  if ((writeSeq.get(key) ?? 0) !== seq) return;
   try {
     await AsyncStorage.setItem(key, value);
+    if ((writeSeq.get(key) ?? 0) === seq) deferredWrites.delete(key);
     return;
   } catch (e) {
+    if ((writeSeq.get(key) ?? 0) !== seq) return;
+    const isActive = AppState?.currentState === 'active';
+    if (isIosBackgroundProtectionError(e) && (!isActive || fgRetries < 3)) {
+      deferredWrites.set(key, { value, seq, fgRetries });
+      scheduleDeferredFlush();
+      return;
+    }
     let dropped = -1;
     try { dropped = await dropReFetchableCaches(); } catch { /* the retry below still tells us */ }
+    if ((writeSeq.get(key) ?? 0) !== seq) return;
     let recovered = false;
     try { await AsyncStorage.setItem(key, value); recovered = true; } catch { /* reported below */ }
     if (!reported) {
@@ -46,6 +123,12 @@ export async function setItemCritical(key: string, value: string): Promise<void>
       try { logEvent('storage_write_failed', { key: key.slice(0, 40), dropped, recovered: recovered ? 1 : 0 }); } catch {}
     }
   }
+}
+
+/** A write that must not be lost. Never rejects. */
+export async function setItemCritical(key: string, value: string): Promise<void> {
+  const seq = nextSeq(key);
+  await setItemCriticalInternal(key, value, seq, 0);
 }
 
 /** Rough on-disk size of a JSON string: mostly ASCII, Hebrew / Greek at 2–3
@@ -140,4 +223,8 @@ export function createCacheBudget(prefix: string, budgetBytes: number, seedEstim
   };
 }
 
-export function __resetStorageBudgetForTest(): void { reported = false; }
+export function __resetStorageBudgetForTest(): void {
+  reported = false;
+  writeSeq.clear();
+  clearDeferredWrites();
+}

@@ -8,6 +8,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { TXT, TXTSUB, FONTS } from '../constants/theme';
 import { useSheetSurface } from '../state/promptSurface';
+import { useScreenActive } from '../hooks/useScreenActive';
+import { suppressNextHotStart } from '../services/adFrequency';
 import { useT } from '../i18n/useT';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -130,9 +132,10 @@ export default function PermissionCoachOverlay({
 // seen that one already knows what this is asking her to do.
 function MockSwitchWithFinger() {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const p = useSharedValue(0);
   useEffect(() => {
-    if (reduceMotion) {
+    if (reduceMotion || !screenActive) {
       cancelAnimation(p);
       p.value = 1;
       return;
@@ -144,7 +147,7 @@ function MockSwitchWithFinger() {
       withTiming(0, { duration: 0 }),                                         // cut, don't rewind
     ), -1, false);
     return () => cancelAnimation(p);
-  }, [p, reduceMotion]);
+  }, [p, reduceMotion, screenActive]);
 
   const TRAVEL = 22;   // 52 track − 2×3 padding − 24 knob
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: p.value * TRAVEL }] }));
@@ -183,6 +186,7 @@ function MockSwitchWithFinger() {
 export function openNotificationSettings(): void {
   const fallback = () => { Linking.openSettings().catch(() => {}); };
   if (Platform.OS !== 'android') { fallback(); return; }
+  suppressNextHotStart();
   // expoConfig is null in a bare/production edge case, so keep the literal id
   // as the floor — a wrong package here silently opens the wrong app's page.
   const pkg = Constants.expoConfig?.android?.package ?? 'com.holy.bible.kjv.audio.prayer';

@@ -294,7 +294,7 @@ export default function BibleReadingMapScreen({ navigation }: RootStackScreenPro
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={10}>
           <Feather name="chevron-left" size={26} color={TXT} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('readingMap.title')}</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>{t('readingMap.title')}</Text>
         <View style={styles.backBtn} />
       </View>
 
@@ -309,7 +309,6 @@ export default function BibleReadingMapScreen({ navigation }: RootStackScreenPro
         initialNumToRender={12}
         maxToRenderPerBatch={10}
         windowSize={7}
-        removeClippedSubviews={Platform.OS === 'android'}
       />
     </View>
   );
@@ -325,7 +324,7 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   backBtn: { width: 40, height: 40, alignItems: 'flex-start', justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT },
+  headerTitle: { flex: 1, textAlign: 'center', marginHorizontal: 8, fontSize: 18, fontWeight: '600', fontFamily: FONTS.loraBold, color: TXT },
   scroll: { paddingHorizontal: P, paddingTop: 10 },
 
   heroCard: {

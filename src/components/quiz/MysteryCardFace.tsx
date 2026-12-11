@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Image, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { AppState, View, Text, Image, ScrollView, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { ROSE, TXT, FONTS } from '../../constants/theme';
@@ -52,20 +52,16 @@ export function MysteryCardBack({ style }: { style?: StyleProp<ViewStyle> }) {
  * to her, and without them the sentence reads as app copy.
  */
 export function MysteryCardFront({
-  body, cardId, typing = false, onTypingDone, inline = false, style,
+  body, cardId, typing = false, onTypingDone, inline = false, scrollable = false, style,
 }: {
   body: string;
   /** Durable mystery card id — pairs the postcard with its unique 3:2 illustration. */
   cardId?: string;
   typing?: boolean;
   onTypingDone?: () => void;
-  /**
-   * `false` (default) is a card FACE: absolutely filling a parent whose size is
-   * animated by the draw overlay. `true` sizes itself to the text — used by the
-   * collection detail, where the card has to grow with a 30- to 46-word body
-   * rather than clip the long ones or leave the short ones swimming.
-   */
   inline?: boolean;
+  /** Allow scrolling inside a clamped viewport on compact phones once revealed. */
+  scrollable?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const quoted = useMemo(() => `“${body}”`, [body]);
@@ -76,8 +72,8 @@ export function MysteryCardFront({
 
   const showArt = !!cardId && !artFailed;
 
-  return (
-    <View style={[inline ? styles.faceInline : styles.face, styles.front, showArt && styles.frontPostcard, style]}>
+  const content = (
+    <>
       {showArt ? (
         <View style={styles.artFrame}>
           <Image
@@ -90,13 +86,6 @@ export function MysteryCardFront({
         </View>
       ) : null}
 
-      {/* The FULL text is always laid out, transparent, and the visible copy is
-          absolutely positioned over it — the wrapper takes its size from the
-          ghost, so the overlay lands on exactly the same box.
-
-          A growing substring instead would reflow the centred block on every
-          new line and the text would visibly jump. That reads as a rendering
-          bug, not as typing. */}
       <View style={showArt ? styles.bodyWrapPostcard : undefined}>
         <Text style={[styles.body, styles.ghost]} allowFontScaling={false}>
           {quoted}
@@ -109,6 +98,27 @@ export function MysteryCardFront({
           {shown}
         </Text>
       </View>
+    </>
+  );
+
+  if (scrollable) {
+    return (
+      <View style={[inline ? styles.faceInline : styles.face, styles.front, showArt && styles.frontPostcard, style]}>
+        <ScrollView
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          style={{ width: '100%' }}
+          contentContainerStyle={{ alignItems: 'center', paddingBottom: 8 }}
+        >
+          {content}
+        </ScrollView>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[inline ? styles.faceInline : styles.face, styles.front, showArt && styles.frontPostcard, style]}>
+      {content}
     </View>
   );
 }
@@ -129,16 +139,18 @@ export function useTypewriter(text: string, active: boolean, onDone?: () => void
     if (!active) { setN(text.length); return; }
     setN(0);
     const total = Math.min(3600, Math.max(3000, text.length * 24));
-    const per = total / Math.max(1, text.length);
+    const tickMs = Math.max(48, Math.round(total / Math.max(1, text.length)));
+    const charsPerTick = Math.max(1, Math.round((tickMs / total) * text.length));
     let i = 0;
     const h = setInterval(() => {
-      i += 1;
+      if (AppState.currentState !== 'active') return;
+      i = Math.min(text.length, i + charsPerTick);
       setN(i);
       if (i >= text.length) {
         clearInterval(h);
         doneRef.current?.();
       }
-    }, per);
+    }, tickMs);
     return () => clearInterval(h);
   }, [text, active]);
 

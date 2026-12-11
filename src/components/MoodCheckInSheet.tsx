@@ -29,6 +29,7 @@ import type { RootStackParamList } from '../navigation/types';
 import { useTranslation } from '../state/TranslationsContext';
 import { drawMoodVerse, fallbackMoodCard, moodPool, moodVerseSubtitle, prewarmMoodVerse, type MoodVerseCard } from '../services/moodVerses';
 import { scaleFont } from '../utils/iosTypeScale';
+import { useScreenActive } from '../hooks/useScreenActive';
 import type { MoodVerseCard as PrayerVerseCard } from '../services/moodVerses';
 import { topicEntry } from '../constants/topics';
 
@@ -395,10 +396,17 @@ export function typedTokens(text: string, editionId: string): string[] {
   return text.match(/\S+\s*/g) ?? [text];
 }
 
-function TypedText({ text, editionId, progress, style, label }: {
-  text: string; editionId: string; progress: SharedValue<number>; style?: any; label: string;
+function TypedText({ text, editionId, progress, done = false, style, label }: {
+  text: string; editionId: string; progress: SharedValue<number>; done?: boolean; style?: any; label: string;
 }) {
   const tokens = useMemo(() => typedTokens(text, editionId), [text, editionId]);
+  if (done) {
+    return (
+      <Text style={style} accessibilityRole="text" accessibilityLabel={label}>
+        {text}
+      </Text>
+    );
+  }
   return (
     // ONE accessibility element: a screen reader gets the whole verse, not a
     // word-by-word list of fading fragments.
@@ -426,11 +434,17 @@ function TypedWord({ word, index, total, progress, style }: {
 // on its way (never seen on a cache hit — it only appears once the typing beat
 // is due and no card has landed).
 function LoadingLines() {
+  const screenActive = useScreenActive();
   const o = useSharedValue(0.45);
   useEffect(() => {
+    if (!screenActive) {
+      cancelAnimation(o);
+      o.value = 0.65;
+      return undefined;
+    }
     o.value = withRepeat(withTiming(1, { duration: 700, easing: Easing.inOut(Easing.quad) }), -1, true);
     return () => { cancelAnimation(o); };
-  }, [o]);
+  }, [o, screenActive]);
   const st = useAnimatedStyle(() => ({ opacity: o.value }));
   return (
     <Animated.View style={st} pointerEvents="none" accessible={false}>
@@ -605,7 +619,7 @@ function VerseStep({ mood, dateLabel, onContinue, onPray, onOpenTopic, onCard, o
                 three-line floor so a slow chapter fetch cannot collapse the card. */}
             <View style={styles.verseSlot}>
               {card
-                ? <TypedText text={card.text} editionId={edition.id} progress={verseP} style={styles.verseText} label={`${card.ref}. ${card.text}`} />
+                ? <TypedText text={card.text} editionId={edition.id} progress={verseP} done={revealed} style={styles.verseText} label={`${card.ref}. ${card.text}`} />
                 : slow ? <LoadingLines /> : null}
             </View>
           </View>

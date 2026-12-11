@@ -17,20 +17,53 @@
 // The Firestore native module is require-guarded like every other native dep —
 // a build without it degrades to a silent no-op.
 
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logEvent, recordError } from './firebase';
 import { onAuthChanged } from './firebaseAuth';
 import { BACKUP_KEYS, mergeSnapshots, type Snapshot } from './progressMerge';
+import { clearDeferredWrites } from './storageBudget';
+import { resetNotificationSoundCache } from '../constants/notificationSounds';
 import { resetJourneyCache } from '../state/journeyLog';
 import { resetOverlayCardsCache } from '../state/overlayCardsPrefs';
 import { resetCommentLikesCache } from '../state/verseCommentLikes';
 
 let fsMod: any = null;
+let appMod: any = null;
 try {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   fsMod = require('@react-native-firebase/firestore');
 } catch { /* native module not in this build */ }
+try {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  appMod = require('@react-native-firebase/app');
+} catch { /* native module not in this build */ }
+
+// Disable Firestore's native LevelDB disk persistence (Crashlytics 62d5042b):
+// every offline piece of user state already lives in AsyncStorage (`BACKUP_KEYS`),
+// and Firestore is used exclusively for online cloud sync of `users/{uid}`.
+// With default `persistence: true`, a full device disk (`No space left on device`)
+// causes Firestore's C++ `LevelDbTransaction::Commit()` to trip `HARD_ASSERT` and
+// crash the process natively even inside JS `try/catch`. Configuring in-memory
+// cache (`persistence: false`) before the first Firestore call eliminates LevelDB
+// disk I/O and makes disk-full Firestore assertions impossible on iOS & Android.
+let fsReadyPromise: Promise<any> | null = null;
+async function getConfiguredFirestore(): Promise<any> {
+  if (!fsMod) return null;
+  if (!fsReadyPromise) {
+    fsReadyPromise = (async () => {
+      try {
+        if (typeof fsMod.initializeFirestore === 'function' && typeof appMod?.getApp === 'function') {
+          return await fsMod.initializeFirestore(appMod.getApp(), { persistence: false });
+        }
+      } catch {
+        /* already initialized or mocked — fall back to getFirestore() below */
+      }
+      return fsMod.getFirestore();
+    })();
+  }
+  return fsReadyPromise;
+}
 
 const SCHEMA = 1;
 // Which uid this install has already restored — restore runs once per (install, uid).
@@ -84,7 +117,7 @@ export function restoreDecision(latchedUid: string | null | undefined, uid: stri
   return latchedUid ? 'switch' : 'first';
 }
 let lastBackupAt = 0;
-let backupInFlight = false;
+let backupInFlightPromise: Promise<void> | null = null;
 let pendingRemount = false;
 let remountHandler: (() => void) | null = null;
 
@@ -110,8 +143,9 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   ]);
 }
 
-function userDoc(uid: string) {
-  return fsMod.doc(fsMod.getFirestore(), 'users', uid);
+async function userDoc(uid: string) {
+  const db = await getConfiguredFirestore();
+  return fsMod.doc(db, 'users', uid);
 }
 
 async function collectLocal(): Promise<Snapshot> {
@@ -130,86 +164,81 @@ export async function backupNow(force = false): Promise<void> {
   // else inside that window would otherwise send THIS user's snapshot to the
   // new account's document. Every Firestore call uses `uid`, and the write is
   // skipped when the user changed or a switch got parked meanwhile.
+  if (backupInFlightPromise) {
+    if (!force) return;
+    try { await backupInFlightPromise; } catch {}
+  }
   const uid = currentUid;
   if (!fsMod || !uid || pendingSwitch) return;
   const now = Date.now();
-  if (backupInFlight || (!force && now - lastBackupAt < MIN_BACKUP_INTERVAL_MS)) return;
-  backupInFlight = true;
-  try {
-    // Never another account's data: the latch is re-read here (not only in
-    // the auth handler) so a backgrounding that races the sign-in's own
-    // storage read cannot upload what is still the previous user's progress.
-    const latched = await AsyncStorage.getItem(RESTORED_UID_KEY);
-    if (latched && latched !== uid) return;
-    const snap = await collectLocal();
-    // Keys this build does not know stay in the document (handoff-prayer-journal
-    // §5.2): an older build's whole-payload upload used to wipe every key added
-    // after it shipped — a second phone still on 1.7.1 would erase `prayers:v1`
-    // from the cloud. Only UNKNOWN keys are carried; every known key is the
-    // local value, as before, so nothing deleted here is resurrected from the
-    // cloud. A failed read falls back to the plain upload rather than skipping
-    // the backup.
-    let carried: Snapshot = {};
+  if (!force && now - lastBackupAt < MIN_BACKUP_INTERVAL_MS) return;
+  const run = (async () => {
     try {
-      // 5 s, not 20: a slow read must not eat the sign-out flush — the plain
-      // upload is the fallback, exactly as before this read existed.
-      const d: any = await withTimeout(fsMod.getDoc(userDoc(uid)), 5000);
-      const exists = typeof d.exists === 'function' ? d.exists() : !!d.exists;
-      if (exists) {
-        const remote = JSON.parse(d.data()?.payload ?? '{}') as Snapshot;
-        const known = new Set(BACKUP_KEYS);
-        for (const [k, v] of Object.entries(remote)) if (!known.has(k) && typeof v === 'string') carried[k] = v;
+      // Never another account's data: the latch is re-read here (not only in
+      // the auth handler) so a backgrounding that races the sign-in's own
+      // storage read cannot upload what is still the previous user's progress.
+      const latched = await AsyncStorage.getItem(RESTORED_UID_KEY);
+      if (latched && latched !== uid) return;
+      const snap = await collectLocal();
+      let carried: Snapshot = {};
+      try {
+        // 5 s, not 20: a slow read must not eat the sign-out flush — the plain
+        // upload is the fallback, exactly as before this read existed.
+        const ref = await userDoc(uid);
+        const d: any = await withTimeout(fsMod.getDoc(ref), 5000);
+        const exists = typeof d.exists === 'function' ? d.exists() : !!d.exists;
+        if (exists) {
+          const remote = JSON.parse(d.data()?.payload ?? '{}') as Snapshot;
+          const known = new Set(BACKUP_KEYS);
+          for (const [k, v] of Object.entries(remote)) if (!known.has(k) && typeof v === 'string') carried[k] = v;
+        }
+      } catch { carried = {}; }
+      const payload = JSON.stringify({ ...carried, ...snap });
+      const bytes = utf8Length(payload);
+      if (bytes > PAYLOAD_WARN_BYTES && !payloadWarned) {
+        payloadWarned = true;
+        recordError(new Error(`cloud backup payload ${bytes} bytes`), 'cloud_backup_size');
       }
-    } catch { carried = {}; }
-    const payload = JSON.stringify({ ...carried, ...snap });
-    const bytes = utf8Length(payload);
-    if (bytes > PAYLOAD_WARN_BYTES && !payloadWarned) {
-      payloadWarned = true;
-      recordError(new Error(`cloud backup payload ${bytes} bytes`), 'cloud_backup_size');
-    }
-    if (currentUid !== uid || pendingSwitch) return;
-    await withTimeout(
-      fsMod.setDoc(userDoc(uid), {
-        schema: SCHEMA,
-        updatedAt: fsMod.serverTimestamp(),
-        payload,
-      }),
-      20000,
-    );
-    lastBackupAt = Date.now();
-  } catch { /* offline / rules not set yet — next trigger retries */ }
-  finally { backupInFlight = false; }
+      if (currentUid !== uid || pendingSwitch) return;
+      const writeRef = await userDoc(uid);
+      await withTimeout(
+        fsMod.setDoc(writeRef, {
+          schema: SCHEMA,
+          updatedAt: fsMod.serverTimestamp(),
+          payload,
+        }),
+        20000,
+      );
+      lastBackupAt = Date.now();
+    } catch { /* offline / rules not set yet — next trigger retries */ }
+  })();
+  backupInFlightPromise = run;
+  try {
+    await run;
+  } finally {
+    if (backupInFlightPromise === run) backupInFlightPromise = null;
+  }
 }
 
 // Download + merge + apply. Returns true when anything on-device changed
 // (i.e. the UI needs a re-hydration). Only marks the uid restored on success,
 // so an offline failure retries on the next launch/sign-in.
 async function restoreAndMerge(uid: string, wasOnboardingDone: boolean): Promise<void> {
-  const snapDoc: any = await withTimeout(fsMod.getDoc(userDoc(uid)), 20000);
+  const snapDoc: any = await withTimeout(fsMod.getDoc(await userDoc(uid)), 20000);
   const exists = typeof snapDoc.exists === 'function' ? snapDoc.exists() : !!snapDoc.exists;
   const remote: Snapshot = exists ? (JSON.parse(snapDoc.data()?.payload ?? '{}') as Snapshot) : {};
   const local = await collectLocal();
   const { merged, changedKeys } = mergeSnapshots(local, remote);
   if (changedKeys.length) {
+    clearDeferredWrites();
     await AsyncStorage.multiSet(changedKeys.map(k => [k, merged[k]] as [string, string]));
   }
   await AsyncStorage.setItem(RESTORED_UID_KEY, uid);
 
-  // ⚠️ REMOUNT BEFORE THE UPLOAD, AND DO NOT AWAIT THE UPLOAD.
-  //
-  // Every provider still mounted is holding PRE-restore state and will write it
-  // back the moment anything changes. backupNow is a network round trip with a
-  // 20 s timeout, so awaiting it here left a 20-second window in which finishing
-  // one quiz set — or tapping a single heart — would overwrite the freshly
-  // merged keys with the stale in-memory copy, and the upload would then push
-  // that clobbered version to the cloud. Progress from her other device would be
-  // gone from BOTH ends, unrecoverably.
-  //
-  // Remounting first re-hydrates every provider from the merged disk state, so
-  // there is no stale writer left. The upload is fire-and-forget; if it fails
-  // the next launch re-runs the merge, which is idempotent.
   if (changedKeys.length) {
     if (changedKeys.includes('overlayCards:enabled:v1')) resetOverlayCardsCache();
+    if (changedKeys.includes('journey:v1')) resetJourneyCache();
+    if (changedKeys.includes('notif:sound:v1')) resetNotificationSoundCache();
     requestRemount(wasOnboardingDone);
   }
   void backupNow(true);
@@ -222,22 +251,29 @@ async function restoreAndMerge(uid: string, wasOnboardingDone: boolean): Promise
 // Same remount-before-upload rule as the merge.
 const KEEP_ON_REPLACE = new Set(['onboarding:done:v1']);
 async function restoreReplace(uid: string, wasOnboardingDone: boolean): Promise<void> {
-  const snapDoc: any = await withTimeout(fsMod.getDoc(userDoc(uid)), 20000);
+  const snapDoc: any = await withTimeout(fsMod.getDoc(await userDoc(uid)), 20000);
   const exists = typeof snapDoc.exists === 'function' ? snapDoc.exists() : !!snapDoc.exists;
   const remote: Snapshot = exists ? (JSON.parse(snapDoc.data()?.payload ?? '{}') as Snapshot) : {};
   const local = await collectLocal();
   const toSet = BACKUP_KEYS.filter(k => typeof remote[k] === 'string' && remote[k] !== local[k]).map(k => [k, remote[k]] as [string, string]);
   const toRemove = BACKUP_KEYS.filter(k => typeof remote[k] !== 'string' && local[k] != null && !KEEP_ON_REPLACE.has(k));
+  clearDeferredWrites();
+  const extraGraceKeys = await AsyncStorage.getAllKeys()
+    .then(keys => keys.filter(k => k.startsWith('graceWalk:v1:')))
+    .catch(() => [] as string[]);
+  const extraTransient = ['quiz:session:v1', 'bible:parallel-preview:v1', ...extraGraceKeys];
   if (toSet.length) await AsyncStorage.multiSet(toSet);
-  if (toRemove.length) await AsyncStorage.multiRemove(toRemove);
+  const allRemovals = Array.from(new Set([...toRemove, ...extraTransient]));
+  if (allRemovals.length) await AsyncStorage.multiRemove(allRemovals);
   // Reset module-level caches BEFORE remounting the provider tree, otherwise
   // JS module singletons outlive `treeEpoch++` and leak Account A's milestones
   // or preferences into Account B's session and cloud backup.
   resetJourneyCache();
   resetOverlayCardsCache();
   resetCommentLikesCache();
+  resetNotificationSoundCache();
   await AsyncStorage.setItem(RESTORED_UID_KEY, uid);
-  if (toSet.length || toRemove.length) requestRemount(wasOnboardingDone);
+  requestRemount(wasOnboardingDone);
   void backupNow(true);
 }
 
@@ -284,7 +320,7 @@ export async function flushPendingRemount(): Promise<void> {
 // auth user is deleted — the security rules require an authenticated uid.
 export async function deleteCloudBackup(): Promise<void> {
   if (!fsMod || !currentUid) return;
-  try { await withTimeout(fsMod.deleteDoc(userDoc(currentUid)), 20000); } catch { /* best effort */ }
+  try { await withTimeout(fsMod.deleteDoc(await userDoc(currentUid)), 20000); } catch { /* best effort */ }
   try { await AsyncStorage.removeItem(RESTORED_UID_KEY); } catch {}
 }
 
@@ -318,8 +354,10 @@ export function initCloudBackup(): void {
     } catch { /* offline — retry next auth event / launch */ }
   });
 
-  // Session-end snapshot: 'background' on Android, 'inactive'→'background' on iOS.
+  // Session-end snapshot: 'background' on iOS (never 'inactive', which fires
+  // 50-500ms earlier on every lock/Control Center swipe and races iOS file-lock
+  // suspension inside Firestore's LevelDbTransaction::Commit — Crashlytics 62d5042b).
   AppState.addEventListener('change', (s) => {
-    if (s === 'background' || s === 'inactive') backupNow();
+    if (s === 'background' || (Platform.OS !== 'ios' && s === 'inactive')) backupNow();
   });
 }

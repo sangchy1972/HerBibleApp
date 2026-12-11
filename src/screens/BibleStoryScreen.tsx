@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import Feather from '@expo/vector-icons/Feather';
@@ -47,7 +48,8 @@ import type { RootStackScreenProps } from '../navigation/types';
 import { resolveStoryBgmSource } from '../services/storyBgmService';
 import { applyMixAudioMode } from '../services/audioSession';
 import { useAdAudioPause } from '../services/adAudio';
-import { showInterstitialAfterNavigation } from '../services/ads';
+import { isInterstitialVisible } from '../services/interstitialVisibility';
+import { maybeShowInterstitial, showInterstitialAfterNavigation } from '../services/ads';
 import { logEvent } from '../services/firebase';
 import {
   AnimatedProgressBar,
@@ -125,7 +127,7 @@ export default function BibleStoryScreen({
       if (AppState.currentState !== 'active' || !navigation.isFocused()) return;
       void applyMixAudioMode().then(() => {
         if (!mountedRef.current || !bgmOnRef.current || !bgmReadyRef.current) return;
-        if (AppState.currentState !== 'active' || !navigation.isFocused()) return;
+        if (AppState.currentState !== 'active' || !navigation.isFocused() || isInterstitialVisible()) return;
         try { player.play(); } catch { /* ignore */ }
       });
     },
@@ -139,7 +141,7 @@ export default function BibleStoryScreen({
       } else if (mountedRef.current && bgmOnRef.current && bgmReadyRef.current && navigation.isFocused()) {
         void applyMixAudioMode().then(() => {
           if (!mountedRef.current || !bgmOnRef.current || !bgmReadyRef.current) return;
-          if (AppState.currentState !== 'active' || !navigation.isFocused()) return;
+          if (AppState.currentState !== 'active' || !navigation.isFocused() || isInterstitialVisible()) return;
           try { player.play(); } catch { /* ignore */ }
         });
       }
@@ -197,7 +199,7 @@ export default function BibleStoryScreen({
         player.loop = true;
         player.volume = 0.42;
         setBgmReady(true);
-        if (bgmOnRef.current && AppState.currentState === 'active' && navigation.isFocused()) {
+        if (bgmOnRef.current && AppState.currentState === 'active' && navigation.isFocused() && !isInterstitialVisible()) {
           player.play();
         }
       } catch {
@@ -218,6 +220,7 @@ export default function BibleStoryScreen({
     if (next && bgmReadyRef.current) {
       void applyMixAudioMode().then(() => {
         if (!mountedRef.current || !bgmOnRef.current || !bgmReadyRef.current) return;
+        if (AppState.currentState !== 'active' || !navigation.isFocused() || isInterstitialVisible()) return;
         try { player.play(); } catch { /* ignore */ }
       });
     } else {
@@ -226,6 +229,7 @@ export default function BibleStoryScreen({
   }, [pauseBgmSafe, player]);
 
   const goStep = useCallback((next: StepIndex) => {
+    const prev = stepRef.current;
     setStep(next);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
     if (next === 4) {
@@ -233,6 +237,12 @@ export default function BibleStoryScreen({
       try {
         logEvent('bible_story_complete', { id: meta.id });
       } catch { /* non-fatal */ }
+    }
+    // Natural reading breaks between story acts (Act 1→2, Act 2→3, Act 3→Done).
+    // Respects the global 60s floor, First-Amen gate, remove-ads, and pauses/
+    // resumes episode BGM cleanly via useAdAudioPause.
+    if (next > prev && next >= 2 && next <= 4) {
+      maybeShowInterstitial('story_step');
     }
   }, [markCompleted, meta.id]);
 
@@ -244,17 +254,19 @@ export default function BibleStoryScreen({
 
   // Android hardware back: step back through Acts 3 -> 2 -> 1 -> 0 before
   // dismissing the screen; exit on Step 0 / Step 4 runs `beforeRemove`.
-  useEffect(() => {
-    if (Platform.OS !== 'android') return undefined;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (stepRef.current >= 1 && stepRef.current <= 3) {
-        goStep((stepRef.current - 1) as StepIndex);
-        return true;
-      }
-      return false;
-    });
-    return () => sub.remove();
-  }, [goStep]);
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return undefined;
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (stepRef.current >= 1 && stepRef.current <= 3) {
+          goStep((stepRef.current - 1) as StepIndex);
+          return true;
+        }
+        return false;
+      });
+      return () => sub.remove();
+    }, [goStep]),
+  );
 
   // Any removal (header X/back, swipe-down on iOS, hardware Back on Android):
   // always stop BGM cleanly and fire `story_end` once if leaving Step 4.
@@ -481,10 +493,11 @@ export default function BibleStoryScreen({
               <TouchableOpacity
                 onPress={() => {
                   pauseBgmSafe();
-                  // Advancing directly into the next episode should not pop a
-                  // mid-binge interstitial between episodes.
-                  adFiredRef.current = true;
                   navigation.replace('BibleStory', { id: nextEpisode.id, from: from ?? 'next' });
+                  // Show an interstitial between consecutive episodes (respects
+                  // the global 60s floor & First-Amen gate; adFiredRef prevents
+                  // double-firing with the beforeRemove listener).
+                  fireStoryEndAdOnce();
                 }}
                 activeOpacity={0.88}
                 style={styles.primaryCta}
@@ -568,7 +581,7 @@ export default function BibleStoryScreen({
           <>
             <Text style={styles.actLabel}>{act.label}</Text>
             <Text style={styles.actHeading}>{act.heading}</Text>
-            {act.paragraphs.map((p, idx) => (
+            {(act.paragraphs ?? []).map((p, idx) => (
               <Text key={idx} style={styles.actBody}>
                 {p}
               </Text>
@@ -579,27 +592,31 @@ export default function BibleStoryScreen({
         {/* Act 3 concludes with Key Verse card + crisp 10-second prayer */}
         {step === 3 && episode ? (
           <View style={styles.act3Extras}>
-            <TouchableOpacity
-              onPress={openInBible}
-              activeOpacity={0.85}
-              style={styles.verseCard}
-              accessibilityRole="button"
-            >
-              <View style={styles.verseHead}>
-                <Text style={styles.verseRef}>{episode.keyVerse.display}</Text>
-                <Text style={styles.verseTrans}>{episode.keyVerse.translation}</Text>
-              </View>
-              <Text style={styles.verseText}>{episode.keyVerse.text}</Text>
-              <View style={styles.verseLinkRow}>
-                <Text style={styles.verseLink}>{t('bibleStories.openInBible')}</Text>
-                <Feather name="chevron-right" size={15} color={ROSE} />
-              </View>
-            </TouchableOpacity>
+            {episode.keyVerse ? (
+              <TouchableOpacity
+                onPress={openInBible}
+                activeOpacity={0.85}
+                style={styles.verseCard}
+                accessibilityRole="button"
+              >
+                <View style={styles.verseHead}>
+                  <Text style={styles.verseRef}>{episode.keyVerse.display}</Text>
+                  <Text style={styles.verseTrans}>{episode.keyVerse.translation}</Text>
+                </View>
+                <Text style={styles.verseText}>{episode.keyVerse.text}</Text>
+                <View style={styles.verseLinkRow}>
+                  <Text style={styles.verseLink}>{t('bibleStories.openInBible')}</Text>
+                  <Feather name="chevron-right" size={15} color={ROSE} />
+                </View>
+              </TouchableOpacity>
+            ) : null}
 
-            <View style={styles.prayerBlock}>
-              <Text style={styles.prayerHeading}>{episode.prayer.heading}</Text>
-              <Text style={styles.prayerBody}>{episode.prayer.body}</Text>
-            </View>
+            {episode.prayer ? (
+              <View style={styles.prayerBlock}>
+                <Text style={styles.prayerHeading}>{episode.prayer.heading}</Text>
+                <Text style={styles.prayerBody}>{episode.prayer.body}</Text>
+              </View>
+            ) : null}
           </View>
         ) : null}
       </ScrollView>

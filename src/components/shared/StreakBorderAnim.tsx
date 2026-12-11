@@ -1,10 +1,10 @@
-import React, { useCallback, useMemo } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import React, { useEffect, useMemo } from 'react';
 import Svg, { Circle } from 'react-native-svg';
 import Animated, {
   useSharedValue, useAnimatedProps, withTiming, withDelay, Easing,
-  SharedValue,
+  cancelAnimation, useReducedMotion, SharedValue,
 } from 'react-native-reanimated';
+import { useScreenActive } from '../../hooks/useScreenActive';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -154,8 +154,17 @@ export default function StreakBorderAnim({
 
   const headProgress = useSharedValue(0);
   const containerOp = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
 
-  useFocusEffect(useCallback(() => {
+  useEffect(() => {
+    if (reduceMotion || !screenActive) {
+      cancelAnimation(headProgress);
+      cancelAnimation(containerOp);
+      headProgress.value = 0;
+      containerOp.value = 0;
+      return undefined;
+    }
     // Hard-reset before re-arming so quick re-focuses restart cleanly.
     headProgress.value = 0;
     containerOp.value = 1;
@@ -167,10 +176,11 @@ export default function StreakBorderAnim({
       withTiming(0, { duration: fadeMs, easing: Easing.out(Easing.cubic) }),
     );
     return () => {
-      // Mid-sweep blur — kill the overlay so it doesn't pop back on refocus.
+      cancelAnimation(headProgress);
+      cancelAnimation(containerOp);
       containerOp.value = 0;
     };
-  }, [headProgress, containerOp, laps, sweepMs, fadeStart, fadeMs]));
+  }, [headProgress, containerOp, laps, sweepMs, fadeStart, fadeMs, reduceMotion, screenActive]);
 
   // Render the static index list once; the dots animate without React re-renders.
   const indices = useMemo(

@@ -66,28 +66,51 @@ function cacheFile(filename: string): File | null {
 //     re-downloaded clean in the background).
 const MIN_VALID_BYTES = 16 * 1024;   // variants are ~100-300 KB; anything under 16 KB is debris
 
-function isHealthyImageFile(f: File): boolean {
+async function isHealthyImageFile(f: File): Promise<boolean> {
   try {
     if (!f.exists || f.size < MIN_VALID_BYTES) return false;
-    const b = f.bytesSync();
-    if (b.length < 4) return false;
-    // Only JPEG carries a cheap completeness proof: it must END with the EOI
-    // marker FF D9. A non-JPEG variant (webp/avif via format=auto) is accepted
-    // as-is — for those the atomic rename above is the completeness guarantee.
-    const isJpeg = b[0] === 0xff && b[1] === 0xd8;
-    if (!isJpeg) return true;
-    return b[b.length - 2] === 0xff && b[b.length - 1] === 0xd9;
+    // Async read keeps 200-400 KB image validation off synchronous `mqt_v_js` I/O.
+    const b = typeof (f as any).bytes === 'function' ? await (f as any).bytes() : f.bytesSync();
+    if (b.length < 12) return false;
+    // JPEG: SOI FF D8 ... EOI FF D9
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      return b[b.length - 2] === 0xff && b[b.length - 1] === 0xd9;
+    }
+    // PNG: 89 50 4E 47 ... IEND AE 42 60 82
+    if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
+      return (
+        b[b.length - 4] === 0xae &&
+        b[b.length - 3] === 0x42 &&
+        b[b.length - 2] === 0x60 &&
+        b[b.length - 1] === 0x82
+      );
+    }
+    // WEBP: "RIFF"...."WEBP"
+    if (
+      b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+      b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50
+    ) {
+      return true;
+    }
+    // AVIF / HEIF: ISO BMFF 'ftyp' at bytes 4..7
+    if (b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70) {
+      return true;
+    }
+    // Reject captive-portal HTML/JSON/text masquerading as an image.
+    return false;
   } catch { return false; }
 }
 
-// Local file:// URI for a cached loading image, or null if not on disk (or on
-// disk but truncated — deleted on sight so the pool re-downloads it).
-// Synchronous — safe to call during render to pick the instant backdrop.
+// Local file:// URI for a cached loading image, or null if not on disk.
+// Synchronous — called during render to pick the instant backdrop, so it checks
+// ONLY fast stat metadata (`exists` + `size >= MIN_VALID_BYTES`) and NEVER
+// reads 200+ KB via `bytesSync()` on the render thread! Byte-level integrity
+// is verified before `.part` → final rename (and swept in `warmLoadingPool`).
 export function cachedLoadingImage(filename: string): string | null {
   const f = cacheFile(filename);
   try {
     if (!f || !f.exists) return null;
-    if (!isHealthyImageFile(f)) {
+    if (f.size < MIN_VALID_BYTES) {
       try { f.delete(); } catch {}
       return null;
     }
@@ -100,7 +123,7 @@ async function downloadIfMissing(filename: string): Promise<void> {
   if (!f) return;
   try {
     if (f.exists) {
-      if (isHealthyImageFile(f)) return;
+      if (await isHealthyImageFile(f)) return;
       // Poisoned partial from an interrupted session — replace it.
       try { f.delete(); } catch {}
     }
@@ -127,7 +150,7 @@ async function downloadIfMissing(filename: string): Promise<void> {
       try { if (tmp.exists) tmp.delete(); } catch {}
       if (sized !== raw) await File.downloadFileAsync(raw, tmp);
     }
-    if (!isHealthyImageFile(tmp)) {
+    if (!(await isHealthyImageFile(tmp))) {
       try { tmp.delete(); } catch {}
       return;                          // next warm-up retries from scratch
     }

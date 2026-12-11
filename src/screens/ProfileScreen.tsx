@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } fro
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { areAdsRemoved, subscribeAdsRemoved, privacyOptionsRequired, showPrivacyOptionsForm } from '../services/ads';
+import { suppressNextHotStart } from '../services/adFrequency';
 import { useSheetSurface } from '../state/promptSurface';
 import { useTabFocusScrollReset } from '../components/shared/useTabFocusEntrance';
 import TabSection from '../components/shared/TabSection';
@@ -455,11 +456,19 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
     () => navigation.navigate('MoodDashboard'),
   ];
 
-  // Earliest entry in activityDates → "First Prayer awarded on …".
-  // Returns null when the user has never prayed (badge section is hidden).
-  const firstPrayerDate = activityDates.size > 0
-    ? [...activityDates].sort()[0]
-    : null;
+  const topEarnedBadges = useMemo(
+    () => ACHIEVEMENTS
+      .filter(a => !!earned[a.id])
+      .sort((a, b) => (earned[b.id]!.lastAwardedAt - earned[a.id]!.lastAwardedAt))
+      .slice(0, 3),
+    [earned],
+  );
+  const starterBadges = useMemo(
+    () => (['prayer.first', 'scripture.first', 'plan.first'] as const)
+      .map(id => ACHIEVEMENTS.find(a => a.id === id))
+      .filter((a): a is typeof ACHIEVEMENTS[number] => !!a),
+    [],
+  );
 
   // Logged in → user's first initial (uppercase). Logged out → "H" for Herbible.
   const initials = user?.name?.trim().slice(0, 1).toUpperCase() || 'H';
@@ -500,14 +509,19 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
     // informational note (Play policy likes the transparency).
     if (Platform.OS !== 'ios') await explain();
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-    if (!result.canceled && result.assets[0]) {
-      updateProfile({ photoUri: result.assets[0].uri });
+    try {
+      if (Platform.OS === 'android') suppressNextHotStart();
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.7,
+      });
+      if (!result.canceled && result.assets?.[0]?.uri) {
+        updateProfile({ photoUri: result.assets[0].uri });
+      }
+    } catch {
+      Alert.alert(t('error.couldNotSave'));
     }
   };
 
@@ -824,36 +838,29 @@ export default function ProfileScreen({ navigation }: TabScreenProps<'profile'>)
           style={styles.achievementPreview}
         >
           {earnedCount > 0 ? (
-            ACHIEVEMENTS
-              .filter(a => !!earned[a.id])
-              .sort((a, b) => (earned[b.id]!.lastAwardedAt - earned[a.id]!.lastAwardedAt))
-              .slice(0, 3)
-              .map(a => (
-                <View key={a.id} style={styles.achievementPreviewTile}>
-                  <BadgeIcon
-                    id={a.id}
-                    iconKey={a.iconKey}
-                    rarity={a.rarity}
-                    size={64}
-                    count={earned[a.id]?.count || 1}
-                  />
-                </View>
-              ))
+            topEarnedBadges.map(a => (
+              <View key={a.id} style={styles.achievementPreviewTile}>
+                <BadgeIcon
+                  id={a.id}
+                  iconKey={a.iconKey}
+                  rarity={a.rarity}
+                  size={64}
+                  count={earned[a.id]?.count || 1}
+                />
+              </View>
+            ))
           ) : (
-            (['prayer.first', 'scripture.first', 'plan.first'] as const)
-              .map(id => ACHIEVEMENTS.find(a => a.id === id))
-              .filter((a): a is typeof ACHIEVEMENTS[number] => !!a)
-              .map(a => (
-                <View key={a.id} style={styles.achievementPreviewTile}>
-                  <BadgeIcon
-                    id={a.id}
-                    iconKey={a.iconKey}
-                    rarity={a.rarity}
-                    size={64}
-                    locked
-                  />
-                </View>
-              ))
+            starterBadges.map(a => (
+              <View key={a.id} style={styles.achievementPreviewTile}>
+                <BadgeIcon
+                  id={a.id}
+                  iconKey={a.iconKey}
+                  rarity={a.rarity}
+                  size={64}
+                  locked
+                />
+              </View>
+            ))
           )}
           <View style={styles.achievementPreviewMore}>
             <Text style={styles.achievementPreviewCount}>{earnedCount}</Text>

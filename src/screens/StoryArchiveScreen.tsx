@@ -11,6 +11,7 @@ import { usePlanCompletion } from '../state/PlanCompletionContext';
 import { useUILanguage } from '../state/UILanguageContext';
 import { useReaderTheme } from '../state/ReaderThemeContext';
 import { useT } from '../i18n/useT';
+import { showInterstitialAfterNavigation } from '../services/ads';
 import type { RootStackScreenProps } from '../navigation/types';
 
 // Every story that has opened on this device, newest first (dev-guide §11d).
@@ -43,7 +44,10 @@ export default function StoryArchiveScreen({ navigation }: RootStackScreenProps<
     const read = hydrated && isRead(item.id);
     return (
       <TouchableOpacity
-        onPress={() => navigation.navigate('Story', { id: item.id, src: 'archive' })}
+        onPress={() => {
+          navigation.navigate('Story', { id: item.id, src: 'archive' });
+          showInterstitialAfterNavigation('story_step');
+        }}
         style={[styles.row, { backgroundColor: readerTheme.surface, borderWidth: 1, borderColor: readerTheme.border }]}
         activeOpacity={0.75}
         accessibilityRole="button"

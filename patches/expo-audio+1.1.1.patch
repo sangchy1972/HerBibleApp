@@ -1,0 +1,169 @@
+diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
+index 04486e2..bf928e5 100644
+--- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
++++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
+@@ -44,7 +44,7 @@ class AudioControlsService : MediaSessionService() {
+   private var currentArtworkUrl: URL? = null
+   private var currentArtwork: Bitmap? = null
+   private val notificationId: Int
+-    get() = currentPlayer?.hashCode() ?: CHANNEL_ID.hashCode()
++    get() = NOTIFICATION_ID
+ 
+   private var playbackListener: Player.Listener? = null
+ 
+@@ -71,7 +71,14 @@ class AudioControlsService : MediaSessionService() {
+     }
+ 
+     // Ensure channel exists and update current notification
+-    postOrStartForegroundNotification(startInForeground = false)
++    if (mediaSession != null) {
++      postOrStartForegroundNotification(startInForeground = false)
++    } else if (pendingPlayer == null) {
++      // HerBible patch (Play Crash a6242743): never leave an orphaned FGS
++      // running with no media session / notification on Android 15.
++      stopSelf()
++      return START_NOT_STICKY
++    }
+     return super.onStartCommand(intent, flags, startId)
+   }
+ 
+@@ -171,21 +178,29 @@ class AudioControlsService : MediaSessionService() {
+   }
+ 
+   private fun postOrStartForegroundNotification(startInForeground: Boolean) {
++    createNotificationChannelIfNeeded()
+     val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+     val notification = buildNotification() ?: return
+ 
+     if (startInForeground) {
+-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+-        startForeground(
+-          notificationId,
+-          notification,
+-          ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+-        )
+-      } else {
+-        startForeground(notificationId, notification)
++      try {
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
++          startForeground(
++            notificationId,
++            notification,
++            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
++          )
++        } else {
++          startForeground(notificationId, notification)
++        }
++      } catch (_: Throwable) {
++        // HerBible patch (Play Crash a6242743): degrade cleanly on FGS denial.
++        try { stopSelf() } catch (_: Throwable) {}
+       }
+     } else {
+-      notificationManager.notify(notificationId, notification)
++      try {
++        notificationManager.notify(notificationId, notification)
++      } catch (_: Throwable) {}
+     }
+   }
+ 
+@@ -278,6 +293,7 @@ class AudioControlsService : MediaSessionService() {
+     mediaSession?.release()
+     mediaSession = null
+     stopForeground(STOP_FOREGROUND_REMOVE)
++    try { stopSelf() } catch (_: Throwable) {}
+   }
+ 
+   override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
+@@ -301,14 +317,43 @@ class AudioControlsService : MediaSessionService() {
+   private fun loadArtworkFromUrl(url: URL, callback: (Bitmap?) -> Unit) {
+     if (url != currentArtworkUrl) {
+       currentArtworkUrl = url
++      val mainHandler = Handler(Looper.getMainLooper())
+       scope.launch {
++        var bitmap: Bitmap? = null
+         try {
+-          val inputStream = url.openConnection().getInputStream()
+-          val bitmap = BitmapFactory.decodeStream(inputStream)
+-          callback(bitmap)
+-        } catch (e: Exception) {
+-          callback(null)
++          // HerBible patch (Play Crash a6242743 + Bitmap Advisory): bound
++          // network timeouts and downsample artwork to <= 256px so oversized
++          // bitmaps never fail notification IPC, and dispatch back on main.
++          val conn = url.openConnection().apply {
++            connectTimeout = 5000
++            readTimeout = 5000
++          }
++          val bytes = conn.getInputStream().use { input ->
++            val buf = java.io.ByteArrayOutputStream()
++            val chunk = ByteArray(8192)
++            var total = 0
++            while (total < 2 * 1024 * 1024) {
++              val n = input.read(chunk)
++              if (n <= 0) break
++              buf.write(chunk, 0, n)
++              total += n
++            }
++            buf.toByteArray()
++          }
++          if (bytes.isNotEmpty()) {
++            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
++            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
++            var sample = 1
++            while ((bounds.outWidth / sample) > 256 || (bounds.outHeight / sample) > 256) {
++              sample *= 2
++            }
++            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
++            bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
++          }
++        } catch (_: Throwable) {
++          bitmap = null
+         }
++        mainHandler.post { callback(bitmap) }
+       }
+     }
+   }
+@@ -333,6 +378,7 @@ class AudioControlsService : MediaSessionService() {
+ 
+   companion object {
+     private const val CHANNEL_ID = "expo_audio_channel"
++    private const val NOTIFICATION_ID = 4201
+     private const val ACTION_PLAY = "expo.modules.audio.action.PLAY"
+     private const val ACTION_PAUSE = "expo.modules.audio.action.PAUSE"
+     private const val ACTION_TOGGLE = "expo.modules.audio.action.TOGGLE"
+@@ -361,16 +407,29 @@ class AudioControlsService : MediaSessionService() {
+       if (service != null) {
+         service.setActivePlayerInternal(player, metadata, options)
+       } else {
+-        val intent = Intent(context, AudioControlsService::class.java)
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+-          context.startForegroundService(intent)
+-        } else {
+-          context.startService(intent)
++        // HerBible patch (Play Crash a6242743): never call startForegroundService
++        // when clearing controls (`player == null`) while the service isn't running.
++        if (player == null) {
++          pendingPlayer = null
++          pendingMetadata = null
++          pendingOptions = null
++          return
+         }
+-
+         pendingPlayer = player
+         pendingMetadata = metadata
+         pendingOptions = options
++        try {
++          val intent = Intent(context, AudioControlsService::class.java)
++          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
++            context.startForegroundService(intent)
++          } else {
++            context.startService(intent)
++          }
++        } catch (_: Throwable) {
++          pendingPlayer = null
++          pendingMetadata = null
++          pendingOptions = null
++        }
+       }
+     }
+ 

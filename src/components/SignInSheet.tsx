@@ -10,7 +10,7 @@ import { isConfigured } from '../constants/oauth';
 import { useAuth } from '../state/AuthContext';
 import { warmupGoogleSignIn } from '../services/firebaseAuth';
 import { useProviderSignIn } from '../hooks/useProviderSignIn';
-import { isStrictRegion, setEmailConsent } from '../services/emailProfile';
+import { isStrictRegion, readEmailProfile, setEmailConsent } from '../services/emailProfile';
 import { deviceRegion } from '../services/deviceRegion';
 import { useSheetSurface } from '../state/promptSurface';
 import { useT } from '../i18n/useT';
@@ -48,7 +48,13 @@ export default function SignInSheet({ onClose, onError, inTab = false }: Props) 
     if (consentDone.current) return;
     consentDone.current = true;
     if (strict && !optInRef.current) return;   // no box ticked → nothing granted, stays pending
-    void setEmailConsent({ marketing: 'granted', habit: true, badge: true }, strict ? 'signup_form' : 'signup_disclosure');
+    void (async () => {
+      if (!strict) {
+        const existing = await readEmailProfile();
+        if (existing.consent?.marketing === 'denied') return;
+      }
+      await setEmailConsent({ marketing: 'granted', habit: true, badge: true }, strict ? 'signup_form' : 'signup_disclosure');
+    })();
   }, [strict]);
   const { busy, onGoogle, onApple, onFacebook } = useProviderSignIn({
     onSuccess: () => { persistConsent(); onClose(); },
@@ -314,8 +320,8 @@ export default function SignInSheet({ onClose, onError, inTab = false }: Props) 
           template={t('signIn.legal')}
           termsLabel={t('signIn.legal.terms')}
           privacyLabel={t('signIn.legal.privacy')}
-          onOpenTerms={() => navigation.navigate('Policy', { id: 'terms' })}
-          onOpenPrivacy={() => navigation.navigate('Policy', { id: 'privacy' })}
+          onOpenTerms={() => { onClose(); navigation.navigate('Policy', { id: 'terms' }); }}
+          onOpenPrivacy={() => { onClose(); navigation.navigate('Policy', { id: 'privacy' }); }}
         />
         )}
         </>

@@ -72,3 +72,403 @@ index 2d88172..77152f1 100644
          rootView.draw(bitmapHolder);
          return bitmap;
      }
+diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
+index 745ef89..2330967 100644
+--- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
++++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
+@@ -35,7 +35,11 @@ public class RNWidgetImageProvider extends ContentProvider {
+             throw new FileNotFoundException("Invalid URI: " + uri);
+         }
+ 
+-        File folder = getFolderWithImages(getContext());
++        Context context = getContext();
++        if (context == null) {
++            throw new FileNotFoundException("Provider context unavailable.");
++        }
++        File folder = getFolderWithImages(context);
+         File file = new File(folder, fileName.replaceAll("\\?.*", ""));
+ 
+         // Verify the file exists and is actually inside our folder (Path Traversal check)
+@@ -75,15 +79,18 @@ public class RNWidgetImageProvider extends ContentProvider {
+     }
+ 
+     private static void deleteImages(Context context, String prefix) {
++        if (context == null) return;
+         File folder = getFolderWithImages(context);
+         File[] files = folder.listFiles(pathname -> pathname.getName().startsWith(prefix));
++        if (files == null) return;
+ 
+-        for (File f : Objects.requireNonNull(files)) {
++        for (File f : files) {
+             f.delete();
+         }
+     }
+ 
+     static void writeImage(Context context, String imageName, Bitmap bitmap) {
++        if (context == null || bitmap == null || imageName == null) return;
+         File folder = getFolderWithImages(context);
+         if (!folder.exists()) folder.mkdirs();
+         File file = new File(folder, imageName);
+diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
+index 647d8f4..410b2a0 100644
+--- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
++++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
+@@ -18,45 +18,76 @@ public class RNWidgetProvider extends AppWidgetProvider {
+     @Override
+     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
+         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions);
+-
+-        if (isSizeChanged(context, appWidgetId)) {
+-            storeWidgetSize(context, appWidgetId);
+-
+-            Data data = RNWidgetJsCommunication.buildData(context, getClass().getSimpleName(), appWidgetId, "WIDGET_RESIZED");
+-            RNWidgetJsCommunication.startBackgroundTask(context, data);
+-        }
++        final Context appContext = context.getApplicationContext();
++        final String providerName = getClass().getSimpleName();
++        final PendingResult pendingResult = goAsync();
++        new Thread(() -> {
++            try {
++                if (isSizeChanged(appContext, appWidgetId)) {
++                    storeWidgetSize(appContext, appWidgetId);
++                    Data data = RNWidgetJsCommunication.buildData(appContext, providerName, appWidgetId, "WIDGET_RESIZED");
++                    RNWidgetJsCommunication.startBackgroundTask(appContext, data);
++                }
++            } catch (Throwable ignored) {
++            } finally {
++                try { pendingResult.finish(); } catch (Throwable ignored) {}
++            }
++        }).start();
+     }
+ 
+     @Override
+     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
+         super.onUpdate(context, appWidgetManager, appWidgetIds);
+-
+-        for (int widgetId : appWidgetIds) {
+-            String widgetAction = isWidgetNew(context, widgetId) ? "WIDGET_ADDED" : "WIDGET_UPDATE";
+-            storeWidgetSize(context, widgetId);
+-
+-            Data data = RNWidgetJsCommunication.buildData(context, getClass().getSimpleName(), widgetId, widgetAction);
+-            RNWidgetJsCommunication.startBackgroundTask(context, data);
++        if (appWidgetIds == null || appWidgetIds.length == 0) {
++            return;
+         }
++        final Context appContext = context.getApplicationContext();
++        final String providerName = getClass().getSimpleName();
++        final int[] widgetIds = appWidgetIds.clone();
++        final PendingResult pendingResult = goAsync();
++        new Thread(() -> {
++            try {
++                for (int widgetId : widgetIds) {
++                    String widgetAction = isWidgetNew(appContext, widgetId) ? "WIDGET_ADDED" : "WIDGET_UPDATE";
++                    storeWidgetSize(appContext, widgetId);
++
++                    Data data = RNWidgetJsCommunication.buildData(appContext, providerName, widgetId, widgetAction);
++                    RNWidgetJsCommunication.startBackgroundTask(appContext, data);
++                }
++            } catch (Throwable ignored) {
++            } finally {
++                try { pendingResult.finish(); } catch (Throwable ignored) {}
++            }
++        }).start();
+     }
+ 
+     @Override
+     public void onReceive(final Context context, final Intent incomingIntent) {
+         super.onReceive(context, incomingIntent);
+ 
+-        if (!incomingIntent.getAction().startsWith(context.getPackageName() + ".WIDGET")) {
++        if (incomingIntent == null || incomingIntent.getAction() == null || !incomingIntent.getAction().startsWith(context.getPackageName() + ".WIDGET")) {
+             return;
+         }
+ 
+         int widgetId = incomingIntent.getIntExtra("widgetId", -1);
++        String clickAction = incomingIntent.getStringExtra("clickAction");
++        if (clickAction == null) {
++            handleWidgetClick(context, incomingIntent, widgetId);
++            return;
++        }
+ 
+-        switch (incomingIntent.getStringExtra("clickAction")) {
++        switch (clickAction) {
+             case "OPEN_APP":
+                 openApp(context);
+                 break;
+-            case "OPEN_URI":
+-                openUri(context, incomingIntent.getBundleExtra("clickActionData").getString("uri"));
++            case "OPEN_URI": {
++                Bundle actionData = incomingIntent.getBundleExtra("clickActionData");
++                String uri = actionData != null ? actionData.getString("uri") : null;
++                if (uri != null) {
++                    openUri(context, uri);
++                }
+                 break;
++            }
+             default:
+                 handleWidgetClick(context, incomingIntent, widgetId);
+         }
+@@ -65,14 +96,27 @@ public class RNWidgetProvider extends AppWidgetProvider {
+     @Override
+     public void onDeleted(Context context, int[] appWidgetIds) {
+         super.onDeleted(context, appWidgetIds);
+-
+-        for (int widgetId : appWidgetIds) {
+-            removeWidgetSize(context, widgetId);
+-            RNWidgetImageProvider.deleteWidgetImages(context, widgetId);
+-
+-            Data data = RNWidgetJsCommunication.buildData(context, getClass().getSimpleName(), widgetId, "WIDGET_DELETED");
+-            RNWidgetJsCommunication.startBackgroundTask(context, data);
++        if (appWidgetIds == null || appWidgetIds.length == 0) {
++            return;
+         }
++        final Context appContext = context.getApplicationContext();
++        final String providerName = getClass().getSimpleName();
++        final int[] widgetIds = appWidgetIds.clone();
++        final PendingResult pendingResult = goAsync();
++        new Thread(() -> {
++            try {
++                for (int widgetId : widgetIds) {
++                    removeWidgetSize(appContext, widgetId);
++                    RNWidgetImageProvider.deleteWidgetImages(appContext, widgetId);
++
++                    Data data = RNWidgetJsCommunication.buildData(appContext, providerName, widgetId, "WIDGET_DELETED");
++                    RNWidgetJsCommunication.startBackgroundTask(appContext, data);
++                }
++            } catch (Throwable ignored) {
++            } finally {
++                try { pendingResult.finish(); } catch (Throwable ignored) {}
++            }
++        }).start();
+     }
+ 
+     private boolean isSizeChanged(Context context, int widgetId) {
+diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/ImageWidget.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/ImageWidget.java
+index 8b7558a..00d6074 100644
+--- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/ImageWidget.java
++++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/ImageWidget.java
+@@ -24,10 +24,17 @@ public class ImageWidget extends BaseWidget<ImageView> {
+ 
+     @Override
+     protected void applyProps() {
+-        Bitmap bitmapFromURL = getBitmapFromURL(props.getMap("image").getString("uri"),
+-            dpToPx(props.getDouble("imageWidth")),
+-            dpToPx(props.getDouble("imageHeight"))
+-        );
++        ReadableMap imageMap = props.getMap("image");
++        String uri = imageMap != null ? imageMap.getString("uri") : null;
++        int width = dpToPx(props.getDouble("imageWidth"));
++        int height = dpToPx(props.getDouble("imageHeight"));
++        if (uri == null || uri.isEmpty() || width <= 0 || height <= 0) {
++            return;
++        }
++        Bitmap bitmapFromURL = getBitmapFromURL(uri, width, height);
++        if (bitmapFromURL == null) {
++            return;
++        }
+ 
+         RoundedBitmapDrawable bitmapDrawable =
+             RoundedBitmapDrawableFactory.create(appContext.getResources(), bitmapFromURL);
+@@ -40,13 +47,16 @@ public class ImageWidget extends BaseWidget<ImageView> {
+     }
+ 
+     private Bitmap getBitmapFromURL(String src, int width, int height) {
++        if (src == null || src.isEmpty() || width <= 0 || height <= 0) {
++            return null;
++        }
+         try {
+             Bitmap bitmap = ResourceUtils.getBitmap(appContext, src);
+             if (bitmap == null) {
+                 return null;
+             }
+             return Bitmap.createScaledBitmap(bitmap, width, height, true);
+-        } catch (IOException e) {
++        } catch (Throwable e) {
+             e.printStackTrace();
+             return null;
+         }
+diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/utils/ResourceUtils.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/utils/ResourceUtils.java
+index f693e2d..51c826b 100644
+--- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/utils/ResourceUtils.java
++++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/utils/ResourceUtils.java
+@@ -19,13 +19,13 @@ import java.io.IOException;
+ import java.io.InputStream;
+ import java.net.HttpURLConnection;
+ import java.net.URL;
+-import java.util.HashMap;
+ import java.util.Locale;
+ import java.util.Map;
++import java.util.concurrent.ConcurrentHashMap;
+ 
+ public class ResourceUtils {
+-    public static Map<String, Integer> resourceToIdMap = new HashMap<>();
+-    public static Map<String, Typeface> fontNameToTypefaceMap = new HashMap<>();
++    public static Map<String, Integer> resourceToIdMap = new ConcurrentHashMap<>();
++    public static Map<String, Typeface> fontNameToTypefaceMap = new ConcurrentHashMap<>();
+ 
+     public static void clear() {
+         resourceToIdMap.clear();
+@@ -102,6 +102,8 @@ public class ResourceUtils {
+     private static InputStream getInputStreamFromSource(String source) throws IOException {
+         URL url = new URL(source);
+         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
++        connection.setConnectTimeout(5000);
++        connection.setReadTimeout(5000);
+         connection.setDoInput(true);
+         connection.connect();
+         return connection.getInputStream();
+@@ -123,6 +125,9 @@ public class ResourceUtils {
+     @Nullable
+     private static String findAssetFont(AssetManager assetManager, @NonNull String fontName) throws IOException {
+         String[] fontFiles = assetManager.list("fonts");
++        if (fontFiles == null) {
++            return null;
++        }
+ 
+         String assetFont = null;
+         for (String file : fontFiles) {
+diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java
+index 867f716..a14c212 100644
+--- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java
++++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java
+@@ -43,8 +43,9 @@ import com.facebook.react.jstasks.HeadlessJsTaskEventListener;
+ import com.google.common.util.concurrent.ListenableFuture;
+ 
+ public abstract class HeadlessJsTaskWorker extends ListenableWorker implements HeadlessJsTaskEventListener {
+-    private int taskId;
+-    private CallbackToFutureAdapter.Completer<Result> mCompleter;
++    private volatile int taskId = -1;
++    private volatile boolean listenerRegistered = false;
++    private volatile CallbackToFutureAdapter.Completer<Result> mCompleter;
+ 
+     public HeadlessJsTaskWorker(
+         @NonNull Context context,
+@@ -61,7 +62,8 @@ public abstract class HeadlessJsTaskWorker extends ListenableWorker implements H
+             if (taskConfig != null) {
+                 this.startTask(taskConfig);
+             } else {
+-                mCompleter.set(Result.failure());
++                mCompleter = null;
++                completer.set(Result.failure());
+             }
+             return "";
+         });
+@@ -71,42 +73,77 @@ public abstract class HeadlessJsTaskWorker extends ListenableWorker implements H
+     protected abstract HeadlessJsTaskConfig getTaskConfig(Data data);
+ 
+     protected void startTask(final HeadlessJsTaskConfig taskConfig) {
+-        ReactHost reactHost = this.getReactHost();
+-        ReactContext reactContext = reactHost.getCurrentReactContext();
+-
+-        if (reactContext == null) {
+-            reactHost.addReactInstanceEventListener(new ReactInstanceEventListener() {
+-                public void onReactContextInitialized(ReactContext reactContext) {
+-                    HeadlessJsTaskWorker.this.invokeStartTask(reactContext, taskConfig);
+-                    reactHost.removeReactInstanceEventListener(this);
++        UiThreadUtil.runOnUiThread(() -> {
++            if (HeadlessJsTaskWorker.this.isStopped()) {
++                return;
++            }
++            ReactHost reactHost = this.getReactHost();
++            if (reactHost == null) {
++                CallbackToFutureAdapter.Completer<Result> completer = this.mCompleter;
++                this.mCompleter = null;
++                if (completer != null) {
++                    completer.set(Result.failure());
+                 }
+-            });
+-            reactHost.start();
+-        } else {
+-            this.invokeStartTask(reactContext, taskConfig);
+-        }
++                return;
++            }
++            ReactContext reactContext = reactHost.getCurrentReactContext();
++
++            if (reactContext == null) {
++                reactHost.addReactInstanceEventListener(new ReactInstanceEventListener() {
++                    public void onReactContextInitialized(ReactContext reactContext) {
++                        reactHost.removeReactInstanceEventListener(this);
++                        if (!HeadlessJsTaskWorker.this.isStopped()) {
++                            HeadlessJsTaskWorker.this.invokeStartTask(reactContext, taskConfig);
++                        }
++                    }
++                });
++                reactHost.start();
++            } else {
++                this.invokeStartTask(reactContext, taskConfig);
++            }
++        });
+     }
+ 
+     private void invokeStartTask(ReactContext reactContext, final HeadlessJsTaskConfig taskConfig) {
+-        final HeadlessJsTaskContext headlessJsTaskContext = HeadlessJsTaskContext.getInstance(reactContext);
+-        headlessJsTaskContext.addTaskEventListener(this);
+-        UiThreadUtil.runOnUiThread(() -> this.taskId = headlessJsTaskContext.startTask(taskConfig));
++        UiThreadUtil.runOnUiThread(() -> {
++            if (HeadlessJsTaskWorker.this.isStopped()) {
++                return;
++            }
++            final HeadlessJsTaskContext headlessJsTaskContext = HeadlessJsTaskContext.getInstance(reactContext);
++            headlessJsTaskContext.addTaskEventListener(this);
++            listenerRegistered = true;
++            this.taskId = headlessJsTaskContext.startTask(taskConfig);
++        });
+     }
+ 
+     private void cleanUpTask() {
+-        ReactHost reactNativeHost = this.getReactHost();
+-        if (reactNativeHost != null) {
+-            ReactContext reactContext = reactNativeHost.getCurrentReactContext();
+-            if (reactContext != null) {
+-                HeadlessJsTaskContext headlessJsTaskContext = HeadlessJsTaskContext.getInstance(reactContext);
+-                headlessJsTaskContext.removeTaskEventListener(this);
+-            }
++        if (!listenerRegistered) {
++            return;
+         }
++        listenerRegistered = false;
++        // WorkManager calls onStopped() on a background thread (StopWorkRunnable).
++        // Marshal cleanup onto the UI thread so ReactHost / HeadlessJsTaskContext
++        // access stays strictly serialized on main.
++        UiThreadUtil.runOnUiThread(() -> {
++            try {
++                ReactHost reactNativeHost = this.getReactHost();
++                if (reactNativeHost != null) {
++                    ReactContext reactContext = reactNativeHost.getCurrentReactContext();
++                    if (reactContext != null) {
++                        HeadlessJsTaskContext headlessJsTaskContext = HeadlessJsTaskContext.getInstance(reactContext);
++                        headlessJsTaskContext.removeTaskEventListener(this);
++                    }
++                }
++            } catch (Throwable ignored) {
++                // Cleanup failure during worker stop must never crash the process.
++            }
++        });
+     }
+ 
+     @Override
+     public void onStopped() {
+         super.onStopped();
++        this.mCompleter = null;
+         cleanUpTask();
+     }
+ 
+@@ -117,11 +154,13 @@ public abstract class HeadlessJsTaskWorker extends ListenableWorker implements H
+ 
+     @Override
+     public void onHeadlessJsTaskFinish(int taskId) {
+-        if (this.taskId == taskId) {
+-            if (this.mCompleter != null) {
+-                this.mCompleter.set(Result.success());
+-                cleanUpTask();
++        if (this.taskId != -1 && this.taskId == taskId) {
++            CallbackToFutureAdapter.Completer<Result> completer = this.mCompleter;
++            this.mCompleter = null;
++            if (completer != null) {
++                completer.set(Result.success());
+             }
++            cleanUpTask();
+         }
+     }
+ 

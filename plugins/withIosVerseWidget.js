@@ -99,9 +99,24 @@ function withWidgetXcodeTarget(config) {
     );
 
     const xcodeProject = cfg.modResults;
-    // Idempotency: if the extension target already exists, files are refreshed
-    // above and we don't duplicate PBX entries.
-    if (xcodeProject.pbxTargetByName(WIDGET_NAME)) {
+    const marketingVersion = cfg.version || '1.0.0';
+    const buildVersion = cfg.ios?.buildNumber || '1';
+
+    // Idempotency: if the extension target already exists, refresh files and
+    // sync MARKETING_VERSION / CURRENT_PROJECT_VERSION without duplicating PBX entries.
+    const existingTarget = xcodeProject.pbxTargetByName(WIDGET_NAME);
+    if (existingTarget) {
+      const configs = xcodeProject.pbxXCBuildConfigurationSection();
+      for (const entry of Object.values(configs)) {
+        if (
+          typeof entry === 'object' &&
+          entry?.buildSettings &&
+          String(entry.buildSettings.PRODUCT_BUNDLE_IDENTIFIER || '').replace(/"/g, '') === WIDGET_BUNDLE_ID
+        ) {
+          entry.buildSettings.MARKETING_VERSION = `"${marketingVersion}"`;
+          entry.buildSettings.CURRENT_PROJECT_VERSION = `"${buildVersion}"`;
+        }
+      }
       return cfg;
     }
 
@@ -164,9 +179,6 @@ function withWidgetXcodeTarget(config) {
         if (team) { mainDevTeam = team; break; }
       }
     }
-
-    const marketingVersion = cfg.version || '1.0.0';
-    const buildVersion = cfg.ios?.buildNumber || '1';
 
     for (const [id, entry] of Object.entries(configs)) {
       if (!targetConfigIds.has(id) || typeof entry !== 'object' || !entry.buildSettings) continue;

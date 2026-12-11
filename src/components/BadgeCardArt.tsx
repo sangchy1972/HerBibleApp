@@ -38,7 +38,7 @@ function Hexagon({ size, color }: { size: number; color: string }) {
 }
 
 export default function BadgeCardArt({
-  badgeId, iconKey, rarity, name, description, newAchievementLabel, width, glow,
+  badgeId, iconKey, rarity, name, description, newAchievementLabel, width, glow, capture = false,
 }: {
   badgeId?: string;
   iconKey: string;
@@ -47,20 +47,9 @@ export default function BadgeCardArt({
   description: string;
   newAchievementLabel: string;
   width: number;
-  /**
-   * Optional decorative layer painted BEHIND the badge (the rotating light
-   * rays on the unlock screen). Passed in rather than built here so this
-   * component stays animation-free: the off-screen capture copy renders
-   * WITHOUT it, keeping the exported image deterministic.
-   *
-   * Receives the size to render at, because THIS component owns the geometry:
-   * the layer is centred by computed offsets against the badge box, not by flex
-   * alignment. Flex centring is unreliable once the child is larger than its
-   * container, and the glow is deliberately ~1.9× the badge — the rays have to
-   * appear to come out of the badge, so a few px of drift reads as a separate
-   * object floating behind it.
-   */
   glow?: (size: number) => React.ReactNode;
+  /** Off-screen ViewShot node: disables continuous BadgeIcon sheen loop. */
+  capture?: boolean;
 }) {
   const W = width;
   // The app mark gets a white keyline so it reads as a distinct object against
@@ -92,7 +81,7 @@ export default function BadgeCardArt({
                 {glow(glowSize)}
               </View>
             ) : null}
-            <BadgeIcon id={badgeId} iconKey={iconKey} rarity={rarity} size={badgeSize} label={null} />
+            <BadgeIcon id={badgeId} iconKey={iconKey} rarity={rarity} size={badgeSize} label={null} shine={!capture} />
           </View>
         </View>
 

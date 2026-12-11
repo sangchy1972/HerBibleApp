@@ -13,7 +13,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedIllustration from '../components/shared/AnimatedIllustration';
 import { LinearGradient } from 'expo-linear-gradient';
 import Feather from '@expo/vector-icons/Feather';
-import { useAudioPlayer, useAudioPlayerStatus, type AudioPlayer } from 'expo-audio';
+import { useAudioPlayer, type AudioPlayer } from 'expo-audio';
+import { useScreenActive } from '../hooks/useScreenActive';
+import { isInterstitialVisible } from '../services/interstitialVisibility';
 import {
   NIGHT_AMBIENT_TRACKS,
   SLEEP_TIMER_OPTIONS,
@@ -92,23 +94,38 @@ function NightAudioStatusBridge({
   onTick: () => void;
   onFinished: () => void;
 }) {
-  const status = useAudioPlayerStatus(player);
   const onTickRef = useRef(onTick);
   onTickRef.current = onTick;
   const onFinishedRef = useRef(onFinished);
   onFinishedRef.current = onFinished;
+  const finishedEdgeRef = useRef(false);
 
   useEffect(() => {
-    if (!status) return;
-    if (status.playing) onTickRef.current();
-    if (status.didJustFinish) onFinishedRef.current();
-  }, [status]);
+    let sub: { remove?: () => void } | undefined;
+    try {
+      sub = (player as any)?.addListener?.('playbackStatusUpdate', (s: { playing?: boolean; didJustFinish?: boolean } | null) => {
+        if (!s) return;
+        if (s.playing) onTickRef.current();
+        const fin = !!s.didJustFinish;
+        if (fin && !finishedEdgeRef.current) {
+          finishedEdgeRef.current = true;
+          onFinishedRef.current();
+        } else if (!fin) {
+          finishedEdgeRef.current = false;
+        }
+      });
+    } catch { /* player released */ }
+    return () => { try { sub?.remove?.(); } catch {} };
+  }, [player]);
 
   return null;
 }
 
 export default function NightSanctuaryScreen({ navigation, route }: RootStackScreenProps<'NightSanctuary'>) {
   const insets = useSafeAreaInsets();
+  const screenActive = useScreenActive();
+  const screenActiveRef = useRef(screenActive);
+  screenActiveRef.current = screenActive;
   const t = useT();
   const { lang: uiLang } = useUILanguage();
   const bedtimeStory = useMemo(() => bedtimeStoryForDay(dayOfYearNow()), []);
@@ -250,7 +267,7 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
 
       stopNarration();
       await applyMixAudioMode();
-      if (!mountedRef.current || reqIdRef.current !== reqId) return;
+      if (!mountedRef.current || reqIdRef.current !== reqId || isInterstitialVisible()) return;
 
       try {
         const needsSwap =
@@ -303,7 +320,7 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
     () => {
       if (!playingRef.current) return;
       void applyMixAudioMode().then(() => {
-        if (!mountedRef.current || !playingRef.current) return;
+        if (!mountedRef.current || !playingRef.current || isInterstitialVisible()) return;
         try { player.play(); } catch {}
       });
     },
@@ -316,10 +333,17 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
       stopForSleepTimer();
       return;
     }
-    try { player.volume = sleepFadeVolume(leftSec); } catch {}
-    if (leftSec !== remainingSecRef.current) {
-      remainingSecRef.current = leftSec;
-      setRemainingSec(leftSec);
+    const nextVol = sleepFadeVolume(leftSec);
+    try {
+      if (Math.abs((player.volume ?? 1) - nextVol) > 0.004) {
+        player.volume = nextVol;
+      }
+    } catch {}
+    remainingSecRef.current = leftSec;
+    // Never trigger React state re-renders while the phone screen is off /
+    // backgrounded on the nightstand — eliminates background CPU/thermal drain!
+    if (screenActiveRef.current) {
+      setRemainingSec(prev => (prev === leftSec ? prev : leftSec));
     }
   }, [player, stopForSleepTimer]);
 
@@ -333,13 +357,15 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
     } catch {}
   }, [player]);
 
-  // Foreground 1-second countdown display + fade-out tick (backed by
-  // NightAudioStatusBridge's native tick when the screen is locked).
+  // Foreground 1-second countdown display + fade-out tick (paused whenever the
+  // screen is inactive/locked; NightAudioStatusBridge handles locked-screen
+  // fade & deadline expiry with zero React renders!).
   useEffect(() => {
-    if (!playing) return undefined;
+    if (!playing || !screenActive) return undefined;
+    syncSleepDeadline();
     const id = setInterval(syncSleepDeadline, 1000);
     return () => clearInterval(id);
-  }, [playing, syncSleepDeadline]);
+  }, [playing, screenActive, syncSleepDeadline]);
 
   const pair = useMemo(() => reflectionPairForDay(dayOfYearNow()), []);
   const branchRef = mood === 'heavy'
@@ -357,6 +383,7 @@ export default function NightSanctuaryScreen({ navigation, route }: RootStackScr
 
   const selectTrack = (track: NightAmbientTrack) => {
     if (track.premium && !hasPremium) {
+      pausePlayback();
       logEvent('night_sanctuary_paywall_tap', { track: track.id });
       navigation.navigate('RemoveAds', { source: 'night' });
       return;

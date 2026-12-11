@@ -65,7 +65,7 @@ export async function setUserProps(props: Record<string, string | null>): Promis
 export async function setAnalyticsUser(uid: string | null): Promise<void> {
   try {
     if (analyticsMod) await analyticsMod().setUserId(uid);
-    if (crashlyticsMod && uid) crashlyticsMod().setUserId(uid);
+    if (crashlyticsMod) crashlyticsMod().setUserId(uid ?? '');
   } catch {}
 }
 

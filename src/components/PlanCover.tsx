@@ -16,6 +16,7 @@ import Animated, {
 import { ROSE, LAV } from '../constants/theme';
 import { PLAN_COVER_CDN_BASE } from '../constants/plansApi';
 import { cfImage } from '../services/cfImage';
+import { useScreenActive } from '../hooks/useScreenActive';
 
 // Accept either the legacy bundled shape (`cover: string`) or the new
 // CDN-summary shape (`cover: PlanCover` object).
@@ -37,13 +38,18 @@ export const PLAN_ROW_COVER = { width: 118, height: 83, radius: 7 } as const;
 // long lists never carry idle loops. Honors OS reduce-motion.
 function GlareSweep({ width, height }: { width: number; height: number }) {
   const reduceMotion = useReducedMotion();
+  const screenActive = useScreenActive();
   const p = useSharedValue(0);
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || !screenActive) {
+      cancelAnimation(p);
+      p.value = 0;
+      return;
+    }
     p.value = 0;
     p.value = withRepeat(withTiming(1, { duration: 1300, easing: Easing.inOut(Easing.quad) }), -1);
     return () => cancelAnimation(p);
-  }, [reduceMotion, p]);
+  }, [reduceMotion, screenActive, p]);
   const band = Math.max(width, height);
   const sweep = useAnimatedStyle(() => ({
     // 0 → 1 slides the band from off-card top-RIGHT to off-card bottom-LEFT.
@@ -53,7 +59,7 @@ function GlareSweep({ width, height }: { width: number; height: number }) {
       { rotate: '24deg' },
     ],
   }));
-  if (reduceMotion) return null;
+  if (reduceMotion || !screenActive) return null;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width, height, overflow: 'hidden' }}>
       <Animated.View style={[{ position: 'absolute', left: (width - band * 0.9) / 2, top: -band * 0.75, width: band * 0.9, height: band * 2.5 }, sweep]}>

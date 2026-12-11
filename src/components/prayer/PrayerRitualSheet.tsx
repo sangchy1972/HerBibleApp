@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Dimensions, BackHandler, ActivityIndicator, Alert,
+  View, Text, TouchableOpacity, ScrollView, StyleSheet, Dimensions, BackHandler, ActivityIndicator, Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -176,12 +176,17 @@ export default function PrayerRitualSheet({ payload, onClose, onToast }: Props) 
   };
 
   return (
-    <View style={[styles.root, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]} pointerEvents="box-none">
+    <View style={[styles.root, { paddingTop: insets.top + 16, paddingBottom: Math.max(insets.bottom, 16) + 12 }]} pointerEvents="box-none">
       {/* Dismiss target OUTSIDE animated wrapper (dev-guide §2 rule 3). */}
       <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
       <Animated.View style={[styles.backdrop, dimStyle]} pointerEvents="none" />
 
-      <View style={styles.centerWrap} pointerEvents="box-none">
+      <ScrollView
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.centerWrap}
+        style={{ flexGrow: 0, maxHeight: '100%' }}
+      >
         <StaggerReveal delay={40} distance={24} spring style={styles.cardShell}>
           {/* Off-screen-ready capture area: privacy-safe keepsake card */}
           <ViewShot ref={shotRef} options={{ format: 'jpg', quality: 0.92 }}>
@@ -243,7 +248,7 @@ export default function PrayerRitualSheet({ payload, onClose, onToast }: Props) 
             </TouchableOpacity>
           </View>
         </StaggerReveal>
-      </View>
+      </ScrollView>
     </View>
   );
 }

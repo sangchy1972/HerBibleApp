@@ -37,7 +37,7 @@ import android.widget.TextView
 // outlives every Activity, so nothing else will ever take it down.
 object OverlayCardWindowController {
   private val main = Handler(Looper.getMainLooper())
-  private var overlay: View? = null
+  @Volatile private var overlay: View? = null
   private var addedWith: WindowManager? = null
   private var autoHide: Runnable? = null
 
@@ -61,7 +61,7 @@ object OverlayCardWindowController {
   // alarm — heavier than the staleness it prevents.
   private const val SELF_DESTRUCT_MS = 30 * 60 * 1000L
 
-  fun show(context: Context, card: OverlayCard) {
+  fun show(context: Context, card: OverlayCard, awaitOnCallerThread: Boolean = false) {
     val ctx = context.applicationContext
     // Decode the verse art OFF main before anything else (swarm review
     // 2026-08-17): the cached file is a Cloudflare variant at screen-width
@@ -69,14 +69,28 @@ object OverlayCardWindowController {
     // every show was a full 0.6-1.6MP decode ON MAIN, 20-100ms (tail ~200ms)
     // at the exact unlock moment. View building and addView stay on main, as
     // the window manager requires; only the bitmap work moves.
+    if (awaitOnCallerThread && Looper.myLooper() != Looper.getMainLooper()) {
+      val cardW = ctx.resources.displayMetrics.widthPixels - dp(ctx, 28f)
+      val bmp = if (card.kind == "verse") decodeSampled(card.imagePath, cardW - dp(ctx, 24f)) else null
+      val latch = java.util.concurrent.CountDownLatch(1)
+      showWithBitmap(ctx, card, cardW, bmp, latch)
+      try { latch.await(2L, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Throwable) { }
+      return
+    }
     Thread {
       val cardW = ctx.resources.displayMetrics.widthPixels - dp(ctx, 28f)
       val bmp = if (card.kind == "verse") decodeSampled(card.imagePath, cardW - dp(ctx, 24f)) else null
-      showWithBitmap(ctx, card, cardW, bmp)
+      showWithBitmap(ctx, card, cardW, bmp, null)
     }.start()
   }
 
-  private fun showWithBitmap(ctx: Context, card: OverlayCard, cardW: Int, bmp: Bitmap?) {
+  private fun showWithBitmap(
+    ctx: Context,
+    card: OverlayCard,
+    cardW: Int,
+    bmp: Bitmap?,
+    doneLatch: java.util.concurrent.CountDownLatch?,
+  ) {
     main.post {
       try {
         // If the old window could not be removed AND may still be attached,
@@ -115,6 +129,8 @@ object OverlayCardWindowController {
       } catch (e: Throwable) {
         overlay = null
         addedWith = null
+      } finally {
+        doneLatch?.countDown()
       }
     }
   }

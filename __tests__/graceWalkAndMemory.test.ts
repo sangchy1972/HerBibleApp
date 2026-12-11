@@ -1,3 +1,6 @@
+jest.mock('../src/services/firebase', () => ({ logEvent: jest.fn(), recordError: jest.fn() }));
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   buildRebuildStep,
   computeMemoryScore,
@@ -8,10 +11,18 @@ import {
   getTodayGracePrompt,
 } from '../src/constants/graceWalk';
 import {
+  GRACE_WALK_KEYS_KEY,
+  MEMORY_LEVELS_KEY,
   countCompletedStages,
   emptyGraceWalkDay,
+  incrementGraceWalkKeys,
+  loadGraceWalkKeys,
+  loadMemoryUnlockedLevels,
+  markGraceWalkMemoryDone,
   nextActiveStage,
+  unlockMemoryLevelForRef,
 } from '../src/services/graceWalkStorage';
+import { __resetStorageBudgetForTest } from '../src/services/storageBudget';
 import type { UILanguageCode } from '../src/state/UILanguageContext';
 
 describe('Scripture Memory Level 2 rebuild & scoring', () => {
@@ -97,5 +108,40 @@ describe('Daily Grace Walk prompts & progression state', () => {
     const s4 = { ...s3, sealDone: true };
     expect(countCompletedStages(s4)).toBe(4);
     expect(nextActiveStage(s4)).toBe('done');
+  });
+
+  it('persists golden keys and unlocked memory levels via setItemCritical with cache-drop retry', async () => {
+    const store = (AsyncStorage as typeof AsyncStorage & { __store: Map<string, string> }).__store;
+    store.clear();
+    __resetStorageBudgetForTest();
+
+    // Normal writes persist keys and monotonic level unlocks
+    expect(await incrementGraceWalkKeys(2)).toBe(2);
+    expect(await loadGraceWalkKeys()).toBe(2);
+    expect(store.get(GRACE_WALK_KEYS_KEY)).toBe('2');
+
+    await unlockMemoryLevelForRef('Psalm 46:5', 3);
+    await unlockMemoryLevelForRef('Psalm 46:5', 2); // never downgrades
+    const levels = await loadMemoryUnlockedLevels();
+    expect(levels['psalm 46:5']).toBe(3);
+    expect(JSON.parse(store.get(MEMORY_LEVELS_KEY) as string)).toEqual({ 'psalm 46:5': 3 });
+
+    // Simulated full-storage first failure drops re-fetchable cache and succeeds on retry
+    store.set('lexicon:kjv:v1:psalms:46', 'cached-blob');
+    const origSet = AsyncStorage.setItem;
+    let shouldFailOnce = true;
+    jest.spyOn(AsyncStorage, 'setItem').mockImplementation(async (k, v) => {
+      if (shouldFailOnce) {
+        shouldFailOnce = false;
+        throw new Error('SQLITE_FULL');
+      }
+      return origSet(k, v);
+    });
+
+    const res = await markGraceWalkMemoryDone(92, '2026-12-06');
+    expect(res.awardedKey).toBe(true);
+    expect(await loadGraceWalkKeys()).toBe(3);
+    expect(store.has('lexicon:kjv:v1:psalms:46')).toBe(false);
+    jest.restoreAllMocks();
   });
 });

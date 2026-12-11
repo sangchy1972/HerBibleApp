@@ -65,11 +65,10 @@ class MountRaceGuard(private val app: Context) : ReactNativeHostHandler {
     CrashReport.key(KEY_RECOVERED, "1")
     CrashReport.record(exception)
     bumpRecoveries(app)
-    // Posted, not inline: ReactHostImpl destroys the host right after this
-    // returns, and the new activity's surface start must queue BEHIND that
-    // destroy (it does — waitThenCallGetOrCreateReactInstanceTask waits on
-    // destroyTask), so the relaunch goes out on the next main-thread turn.
-    Handler(Looper.getMainLooper()).post { relaunch(app) }
+    // Delay relaunch slightly (180ms) so ReactHostImpl's asynchronous host/worklet
+    // runtime teardown (`HermesRuntimeImpl` / `libworklets.so`) completes before
+    // `CLEAR_TASK` destroys the old Activity & Fabric surface (Crashlytics 0e46c220).
+    Handler(Looper.getMainLooper()).postDelayed({ relaunch(app) }, 180L)
   }
 
   companion object {
@@ -129,7 +128,7 @@ class MountRaceGuard(private val app: Context) : ReactNativeHostHandler {
       try {
         val logger = Class.forName("com.facebook.react.bridge.ReactSoftExceptionLogger")
         val listenerCls = Class.forName("com.facebook.react.bridge.ReactSoftExceptionLogger\$ReactSoftExceptionListener")
-        val listener = Proxy.newProxyInstance(listenerCls.classLoader, arrayOf(listenerCls)) { _, method, args ->
+        val listener = Proxy.newProxyInstance(listenerCls.classLoader, arrayOf(listenerCls)) { proxy, method, args ->
           if (method.name == "logSoftException" && args != null && args.size == 2) {
             val category = args[0] as? String ?: "?"
             val cause = args[1] as? Throwable
@@ -141,9 +140,9 @@ class MountRaceGuard(private val app: Context) : ReactNativeHostHandler {
             }
             null
           } else if (method.name == "hashCode") {
-            System.identityHashCode(this)
+            System.identityHashCode(proxy)
           } else if (method.name == "equals") {
-            args != null && args.size == 1 && args[0] === this
+            args != null && args.size == 1 && args[0] === proxy
           } else if (method.name == "toString") {
             "MountRaceGuard.breadcrumbs"
           } else {

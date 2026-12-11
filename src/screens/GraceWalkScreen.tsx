@@ -120,11 +120,14 @@ export default function GraceWalkScreen({ route, navigation }: RootStackScreenPr
     return true;
   }, [view, navigation]);
 
-  // Hardware Android back respects sub-views before closing modal.
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', handleBack);
-    return () => sub.remove();
-  }, [handleBack]);
+  // Hardware Android back respects sub-views before closing modal — scoped to
+  // screen focus so Stage 3 (ScriptureMemory) handles its own Back presses first.
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', handleBack);
+      return () => sub.remove();
+    }, [handleBack]),
+  );
 
   const completedCount = countCompletedStages(dayState);
   const activeStage = nextActiveStage(dayState);

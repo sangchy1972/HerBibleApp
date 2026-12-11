@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, Image, ImageBackground, StyleSheet, Modal, ScrollView,
+  View, Text, TouchableOpacity, Image, ImageBackground, StyleSheet, Modal, ScrollView, Platform, useWindowDimensions,
 } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import ViewShot, { captureRef } from 'react-native-view-shot';
@@ -9,6 +9,8 @@ import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ROSE, LAV, TXT, TXTSUB, FONTS, BTN_RADIUS, CARD_RADIUS, SCREEN_BG, INK_10, INK_28 } from '../../constants/theme';
 import { useT } from '../../i18n/useT';
+import { useSheetSurface } from '../../state/promptSurface';
+import { suppressNextHotStart } from '../../services/adFrequency';
 import { useUILanguage } from '../../state/UILanguageContext';
 import { localeFor } from '../../i18n/locale';
 import { usePrayer } from '../../state/PrayerContext';
@@ -37,16 +39,18 @@ const BG_PERSONA = require('../../../assets/recap/bg-persona.jpg');
 const BG_CLOSING = require('../../../assets/recap/bg-closing.jpg');
 
 export default function WeeklyRecapFlow({ onClose }: { onClose: () => void }) {
+  useSheetSurface(true);
   const t = useT();
   const { lang } = useUILanguage();
   const insets = useSafeAreaInsets();
+  const { width: winW } = useWindowDimensions();
   const prayer = usePrayer();
   const activity = useActivity();
   const quiz = useQuiz();
   const chapters = useReadChapters();
   const { firstLaunchDate } = useAchievements();
   const [page, setPage] = useState(0);
-  const shotRef = useRef<View>(null);
+  const shotRef = useRef<ViewShot | null>(null);
   const [sharing, setSharing] = useState(false);
 
   // Aggregate ONCE per open — the flow is a snapshot, not a live dashboard.
@@ -112,8 +116,13 @@ export default function WeeklyRecapFlow({ onClose }: { onClose: () => void }) {
     setSharing(true);
     logEvent('weekly_recap_share', { persona: stats.persona });
     try {
-      const uri = await captureRef(shotRef, { format: 'png', quality: 0.95 });
-      await Sharing.shareAsync(uri.startsWith('file://') ? uri : `file://${uri}`);
+      const node = shotRef.current;
+      if (!node) return;
+      const uri = await captureRef(node, { format: 'jpg', quality: 0.92, result: 'tmpfile' });
+      if (Platform.OS === 'android') suppressNextHotStart();
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(uri.startsWith('file://') ? uri : `file://${uri}`, { mimeType: 'image/jpeg' });
+      }
     } catch { /* she dismissed the sheet or capture failed — nothing to do */ }
     setSharing(false);
   };
@@ -179,10 +188,10 @@ export default function WeeklyRecapFlow({ onClose }: { onClose: () => void }) {
             </View>
           </ImageBackground>
 
-          {/* ③ Persona card (also the share art, captured via shotRef) */}
+          {/* ③ Persona card */}
           <ImageBackground key="persona" source={BG_PERSONA} style={styles.page} resizeMode="cover">
-            <View style={[styles.pageContent, { paddingTop: insets.top + 64 }]}>
-              <ViewShot ref={shotRef} style={styles.personaShot}>
+            <ScrollView contentContainerStyle={[styles.pageContent, { paddingTop: insets.top + 64 }]} showsVerticalScrollIndicator={false}>
+              <View style={styles.personaShot}>
                 <ImageBackground source={BG_PERSONA} style={styles.personaShotBg} resizeMode="cover">
                   <View style={styles.personaCard}>
                     <Text style={styles.kicker}>{t('recap.persona.kicker')}</Text>
@@ -193,17 +202,19 @@ export default function WeeklyRecapFlow({ onClose }: { onClose: () => void }) {
                     </View>
                   </View>
                 </ImageBackground>
-              </ViewShot>
-            </View>
+              </View>
+            </ScrollView>
           </ImageBackground>
 
           {/* ④ Closing */}
           <ImageBackground key="closing" source={BG_CLOSING} style={styles.page} resizeMode="cover">
-            <View style={[styles.pageContent, styles.closingContent, { paddingTop: insets.top + 80, paddingBottom: insets.bottom + 40 }]}>
-              <View style={styles.headCard}>
-                <Text style={styles.pageTitle}>{t('recap.closing.title')}</Text>
-                <Text style={styles.closingBody}>{t('recap.closing.body')}</Text>
-              </View>
+            <View style={[styles.pageContent, styles.closingContent, { paddingTop: insets.top + 80, paddingBottom: Math.max(insets.bottom, 16) + 28 }]}>
+              <ScrollView bounces={false} showsVerticalScrollIndicator={false} style={{ flexShrink: 1 }}>
+                <View style={styles.headCard}>
+                  <Text style={styles.pageTitle}>{t('recap.closing.title')}</Text>
+                  <Text style={styles.closingBody}>{t('recap.closing.body')}</Text>
+                </View>
+              </ScrollView>
               <View style={styles.closingBtns}>
                 <TouchableOpacity onPress={share} disabled={sharing} activeOpacity={0.9} style={styles.shareBtn}>
                   <Feather name="share-2" size={17} color="#FFFFFF" />
@@ -216,6 +227,27 @@ export default function WeeklyRecapFlow({ onClose }: { onClose: () => void }) {
             </View>
           </ImageBackground>
         </PagerView>
+
+        {/* Dedicated off-screen capture card outside PagerView so Page 4 Share
+            works on iOS UIPageViewController even after Page 3 detaches. */}
+        <View style={styles.offscreen} pointerEvents="none" collapsable={false}>
+          <ViewShot
+            ref={shotRef}
+            options={{ format: 'jpg', quality: 0.92, result: 'tmpfile' }}
+            style={[styles.personaShot, { width: Math.max(280, winW - 44), backgroundColor: SCREEN_BG }]}
+          >
+            <ImageBackground source={BG_PERSONA} style={styles.personaShotBg} resizeMode="cover">
+              <View style={styles.personaCard}>
+                <Text style={styles.kicker}>{t('recap.persona.kicker')}</Text>
+                <Text style={styles.personaTitle}>{personaTitle}</Text>
+                <Text style={styles.personaBody}>{personaBody}</Text>
+                <View style={styles.personaFootRow}>
+                  <Text style={styles.personaFoot}>Her Bible · {rangeLabel}</Text>
+                </View>
+              </View>
+            </ImageBackground>
+          </ViewShot>
+        </View>
 
         {/* Chrome: X + page dots, over every page. */}
         <TouchableOpacity onPress={onClose} hitSlop={10} style={[styles.x, { top: insets.top + 10 }]}>
@@ -307,4 +339,5 @@ const styles = StyleSheet.create({
   dots: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 7 },
   dot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: INK_28 },
   dotOn: { backgroundColor: ROSE },
+  offscreen: { position: 'absolute', left: -10000, top: -10000 },
 });

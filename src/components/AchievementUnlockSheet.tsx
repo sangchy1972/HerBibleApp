@@ -214,13 +214,14 @@ export default function AchievementUnlockSheet() {
     setBusy(true);
     try {
       if (!(await ensureGalleryWriteAccess())) {
-        showGalleryDenied({
+        setShareOpen(false);
+        const deniedCopy = {
           failTitle: t('error.couldNotSave'),
           tryAgain: t('common.tryAgain'),
           openSettings: t('common.openSettings'),
           cancel: t('common.cancel'),
-        });
-        setShareOpen(false);
+        };
+        setTimeout(() => showGalleryDenied(deniedCopy), 160);
         return;
       }
       const url = await captureCard();
@@ -314,7 +315,7 @@ export default function AchievementUnlockSheet() {
           options={{ format: CAPTURE_FORMAT, quality: CAPTURE_QUALITY, result: 'tmpfile' }}
           style={[styles.captureHost, { width: CAPTURE_W }]}
         >
-          <BadgeCardArt {...cardProps} width={CAPTURE_W} />
+          <BadgeCardArt {...cardProps} width={CAPTURE_W} capture />
         </ViewShot>
       </View>
 

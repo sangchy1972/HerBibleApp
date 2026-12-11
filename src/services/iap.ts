@@ -45,8 +45,26 @@ const ALL_SKUS = new Set<string>(Object.values(IAP_SKUS));
 export type PurchaseOutcome = 'purchased' | 'pending' | 'cancelled' | 'error' | 'unavailable';
 
 let connected = false;
-let unsubUpdate: (() => void) | null = null;
-let unsubError: (() => void) | null = null;
+let initPromise: Promise<void> | null = null;
+let unsubUpdate: any = null;
+let unsubError: any = null;
+
+function disposeSub(sub: any): void {
+  if (!sub) return;
+  try {
+    if (typeof sub === 'function') sub();
+    else if (typeof sub.remove === 'function') sub.remove();
+  } catch {}
+}
+
+function isUserCancelledError(e: any): boolean {
+  const code = String(e?.code ?? '');
+  return (
+    code === 'user-cancelled' ||
+    (iap?.ErrorCode?.UserCancelled != null && e?.code === iap.ErrorCode.UserCancelled) ||
+    /user[_-]?cancel|e_user_cancelled/i.test(code)
+  );
+}
 // Store products by sku after fetch — needed for Android subscription offer
 // tokens at purchase time and for localized display prices in the paywall.
 const productsBySku = new Map<string, any>();
@@ -133,31 +151,39 @@ async function logPurchaseRevenue(purchase: any): Promise<void> {
 // while the app was dead — pending Play purchases, iOS Ask-to-Buy, etc.).
 export async function initIap(): Promise<void> {
   if (connected || !iap?.initConnection) return;
-  try {
-    await iap.initConnection();
-    connected = true;
-    unsubUpdate?.();
-    unsubError?.();
-    unsubUpdate = iap.purchaseUpdatedListener((p: any) => { handlePurchase(p); });
-    unsubError = iap.purchaseErrorListener((e: any) => {
-      const cancelled = e?.code === 'user-cancelled' || e?.code === iap?.ErrorCode?.UserCancelled;
-      if (!cancelled) {
-        lastPurchaseErrorCode = String(e?.code ?? 'unknown').slice(0, 60);
-        logEvent('iap_error', { code: lastPurchaseErrorCode, message: String(e?.message ?? '').slice(0, 90) });
-      }
-      settle(cancelled ? 'cancelled' : 'error');
-    });
-    // Re-grant on launch: safety net if AsyncStorage was cleared but the
-    // store account still owns the entitlement. Never blocks startup.
-    void restorePurchases().catch(() => {});
-  } catch {
-    connected = false;
-  }
+  if (initPromise) return initPromise;
+  initPromise = (async () => {
+    try {
+      await iap.initConnection();
+      connected = true;
+      disposeSub(unsubUpdate);
+      disposeSub(unsubError);
+      unsubUpdate = iap.purchaseUpdatedListener((p: any) => { void handlePurchase(p); });
+      unsubError = iap.purchaseErrorListener((e: any) => {
+        const cancelled = isUserCancelledError(e);
+        if (!cancelled) {
+          lastPurchaseErrorCode = String(e?.code ?? 'unknown').slice(0, 60);
+          logEvent('iap_error', { code: lastPurchaseErrorCode, message: String(e?.message ?? '').slice(0, 90) });
+        }
+        settle(cancelled ? 'cancelled' : 'error');
+      });
+      // Re-grant on launch: safety net if AsyncStorage was cleared but the
+      // store account still owns the entitlement. Never blocks startup.
+      void restorePurchases().catch(() => {});
+    } catch {
+      connected = false;
+    } finally {
+      initPromise = null;
+    }
+  })();
+  return initPromise;
 }
 
 export function endIap(): void {
-  try { unsubUpdate?.(); unsubError?.(); iap?.endConnection?.(); } catch {}
-  unsubUpdate = null; unsubError = null; connected = false;
+  disposeSub(unsubUpdate);
+  disposeSub(unsubError);
+  try { iap?.endConnection?.(); } catch {}
+  unsubUpdate = null; unsubError = null; connected = false; initPromise = null;
 }
 
 export function isIapAvailable(): boolean {
@@ -186,20 +212,33 @@ export async function fetchPrices(): Promise<Partial<Record<PlanId, string>>> {
 
 // Launch the platform purchase sheet and resolve when the store answers.
 export async function purchasePlan(plan: PlanId): Promise<PurchaseOutcome> {
+  if (!connected && iap?.initConnection) {
+    await initIap();
+  }
   if (!connected || !iap?.requestPurchase) { lastPurchaseErrorCode = connected ? 'no-request-api' : 'not-connected'; return 'unavailable'; }
   lastPurchaseErrorCode = '';
   const sku = IAP_SKUS[plan];
   const isSub = plan !== 'lifetime';
   // Android subscriptions need the offer token from the fetched product.
+  // Lazily fetch if the user tapped Subscribe before fetchPrices() completed.
   let subscriptionOffers: Array<{ sku: string; offerToken: string }> = [];
   if (isSub) {
+    if (!productsBySku.has(sku) && iap?.fetchProducts) {
+      try {
+        const fetched = await Promise.race([
+          iap.fetchProducts({ skus: SUB_SKUS, type: 'subs' }),
+          new Promise<null>(r => setTimeout(() => r(null), 6_000)),
+        ]);
+        for (const p of fetched ?? []) if (p?.id) productsBySku.set(p.id, p);
+      } catch {}
+    }
     const prod = productsBySku.get(sku);
     subscriptionOffers = (prod?.subscriptionOffers ?? [])
       .filter((o: any) => o.offerTokenAndroid)
       .map((o: any) => ({ sku, offerToken: o.offerTokenAndroid }));
   }
+  if (resolvePending) settle('cancelled');
   return new Promise<PurchaseOutcome>((resolve) => {
-    resolvePending = resolve;
     // Nothing can be allowed to leave this pending. The outcome normally arrives
     // via the global purchase listeners, but requestPurchase is itself a promise
     // (so a synchronous try/catch cannot see an async rejection), and a store
@@ -222,8 +261,13 @@ export async function purchasePlan(plan: PlanId): Promise<PurchaseOutcome> {
           ? { apple: { sku }, google: { skus: [sku], subscriptionOffers } }
           : { apple: { sku }, google: { skus: [sku] } },
         type: isSub ? 'subs' : 'in-app',
-      })).catch((e: any) => { lastPurchaseErrorCode = String(e?.code ?? e?.message ?? 'request-rejected').slice(0, 60); settle('error'); });
+      })).catch((e: any) => {
+        if (isUserCancelledError(e)) { settle('cancelled'); return; }
+        lastPurchaseErrorCode = String(e?.code ?? e?.message ?? 'request-rejected').slice(0, 60);
+        settle('error');
+      });
     } catch (e: any) {
+      if (isUserCancelledError(e)) { settle('cancelled'); return; }
       lastPurchaseErrorCode = String(e?.code ?? e?.message ?? 'request-threw').slice(0, 60);
       settle('error');
     }
@@ -259,7 +303,18 @@ export async function restorePurchases(): Promise<boolean> {
   try {
     const purchases: any[] = (await iap.getAvailablePurchases?.()) ?? [];
     purchasesOk = true;
-    const ownedSkus = purchases.filter(isOwnedPurchase).map(p => String(p.productId));
+    const validPurchases = purchases.filter(isOwnedPurchase);
+    // Acknowledge any unacknowledged Android purchase (e.g. pending Play cash /
+    // slow card auth that finalized while the app was closed), otherwise Google
+    // Play auto-refunds unacknowledged purchases after ~3 days!
+    if (Platform.OS === 'android' && iap?.finishTransaction) {
+      for (const p of validPurchases) {
+        if (p?.isAcknowledgedAndroid === false) {
+          try { await iap.finishTransaction({ purchase: p, isConsumable: false }); } catch {}
+        }
+      }
+    }
+    const ownedSkus = validPurchases.map(p => String(p.productId));
     owned = ownedSkus.length > 0;
     lifetimeOwned = ownedSkus.includes(IAP_SKUS.lifetime);
   } catch { /* leave purchasesOk false → no revoke */ }

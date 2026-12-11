@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setItemCritical } from '../services/storageBudget';
 import { todayYmd as todayYmdNow, useCurrentDayYmd } from '../hooks/useCurrentDayYmd';
 import { setUserProps } from '../services/firebase';
+import { markFirstAmenCompleted } from '../services/ads';
 import { prayerKindAt } from './prayerClock';
 
 export type PrayerKind = 'morning' | 'evening';
@@ -144,6 +145,11 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
             const disk = parsed as DayRecords;
+            // Restored cloud or prior-version prayer history proves this user
+            // has already completed an Amen, so unlock ads silently on hydrate.
+            if (Object.values(disk).some(r => !!(r && (r.m || r.e)))) {
+              markFirstAmenCompleted();
+            }
             setRecords(prev => {
               if (!Object.keys(prev).length) return disk;
               const merged: DayRecords = { ...disk };

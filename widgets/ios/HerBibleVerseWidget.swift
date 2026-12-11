@@ -16,9 +16,15 @@ struct VerseSegmentPayload: Codable {
   let bg: String?
 }
 
+struct DaySegmentsPayload: Codable {
+  let morning: VerseSegmentPayload?
+  let evening: VerseSegmentPayload?
+}
+
 struct WidgetVersePayload: Codable {
   let morning: VerseSegmentPayload?
   let evening: VerseSegmentPayload?
+  let byYmd: [String: DaySegmentsPayload]?
   let amenLabel: String?
 }
 
@@ -44,10 +50,21 @@ private func loadPayload() -> WidgetVersePayload? {
   return try? JSONDecoder().decode(WidgetVersePayload.self, from: data)
 }
 
+private func effectiveYmd(_ date: Date) -> String {
+  let cal = Calendar.current
+  let hour = cal.component(.hour, from: date)
+  let effDate = (hour < 4) ? (cal.date(byAdding: .day, value: -1, to: date) ?? date) : date
+  let comps = cal.dateComponents([.year, .month, .day], from: effDate)
+  return String(format: "%04d-%02d-%02d", comps.year ?? 2026, comps.month ?? 1, comps.day ?? 1)
+}
+
 private func makeEntry(for date: Date) -> VerseEntry {
   let evening = isEveningHour(date)
   let payload = loadPayload()
-  let seg = evening ? (payload?.evening ?? payload?.morning) : (payload?.morning ?? payload?.evening)
+  let daySegs = payload?.byYmd?[effectiveYmd(date)]
+  let seg = evening
+    ? (daySegs?.evening ?? daySegs?.morning ?? payload?.evening ?? payload?.morning)
+    : (daySegs?.morning ?? daySegs?.evening ?? payload?.morning ?? payload?.evening)
   return VerseEntry(
     date: date,
     verse: seg?.verse ?? "Be still, and know that I am God.",
@@ -135,11 +152,13 @@ struct HerBibleVerseWidgetView: View {
 
   private var homeScreenView: some View {
     ZStack {
-      LinearGradient(
-        gradient: Gradient(colors: gradientColors),
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-      )
+      if #unavailable(iOSApplicationExtension 17.0) {
+        LinearGradient(
+          gradient: Gradient(colors: gradientColors),
+          startPoint: .topLeading,
+          endPoint: .bottomTrailing
+        )
+      }
       VStack(alignment: .leading, spacing: family == .systemSmall ? 4 : 6) {
         HStack {
           Text("HER BIBLE")
@@ -157,7 +176,6 @@ struct HerBibleVerseWidgetView: View {
           .foregroundColor(.white)
           .lineLimit(family == .systemSmall ? 5 : 4)
           .minimumScaleFactor(family == .systemSmall ? 0.72 : 0.78)
-          .fixedSize(horizontal: false, vertical: true)
         Spacer(minLength: 2)
         HStack {
           Text(entry.reference)

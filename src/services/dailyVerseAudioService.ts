@@ -106,7 +106,19 @@ async function downloadIfMissing(url: string, target: File): Promise<boolean> {
     await File.downloadFileAsync(url, tmp);
     if (!tmp.exists || tmp.size === 0) return false;
     try {
-      const head = await fetch(url, { method: 'HEAD' });
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 8_000);
+      let head: Response;
+      try {
+        head = await fetch(url, { method: 'HEAD', signal: ctl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+      const ct = (head.headers.get('content-type') || '').toLowerCase();
+      if (ct.startsWith('text/html')) {
+        try { tmp.delete(); } catch {}
+        return false;
+      }
       const expected = Number(head.headers.get('content-length') || 0);
       if (expected > 0 && tmp.size !== expected) {
         try { tmp.delete(); } catch {}
@@ -141,6 +153,36 @@ async function cacheTimingSiblings(dir: Directory | null, mp3Urls: string[]): Pr
 // length-4 array in page order: the raw parsed JSON for any step already on
 // disk, null where not cached yet. Never throws — a missing/corrupt file just
 // yields null for that step (caller falls back to the network).
+// Async variant avoids synchronous `FileSystemFile.asString` (`textSync()`)
+// disk reads on `mqt_v_js` (Play ANR 836c6d8e).
+export async function readCachedStepTimingsRawAsync(
+  verseId: string,
+  isHoliday: boolean,
+  lang: string = DAILY_VERSE_AUDIO_LANG,
+): Promise<(unknown[] | null)[]> {
+  const out: (unknown[] | null)[] = [null, null, null, null];
+  try {
+    const manifest = isHoliday ? HOLIDAY_VERSE_AUDIO_MANIFEST : DAILY_VERSE_AUDIO_MANIFEST;
+    const entry = manifest.verses?.[verseId];
+    const dir = isHoliday ? holidayVerseDir(verseId, lang) : verseDir(verseId, lang);
+    if (!entry || !dir) return out;
+    await Promise.all(
+      DAILY_VERSE_AUDIO_STEPS.map(async (step, i) => {
+        try {
+          const mp3 = entry[step];
+          if (!mp3) return;
+          const f = new File(dir, mp3.replace(/\.mp3$/i, '.json'));
+          if (!f.exists) return;
+          const raw = typeof f.text === 'function' ? await f.text() : f.textSync();
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) out[i] = parsed;
+        } catch { /* leave null */ }
+      }),
+    );
+  } catch { /* leave all null */ }
+  return out;
+}
+
 export function readCachedStepTimingsRaw(
   verseId: string,
   isHoliday: boolean,

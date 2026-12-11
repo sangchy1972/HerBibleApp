@@ -26,30 +26,42 @@ class OverlayCardAlarmReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val ctx = context.applicationContext
     val slot = intent.getStringExtra("slot") ?: return
-    val card = OverlayCardStore.cardForSlot(ctx, slot) ?: return
+    val pending = goAsync()
+    Thread {
+      try {
+        val card = OverlayCardStore.cardForSlot(ctx, slot) ?: return@Thread
 
-    OverlayCardScheduler.armNext(ctx, card)
-    // Daily heartbeat for the unlock listener — brings the service back after
-    // an OEM kill even if the app is never opened.
-    OverlayCardService.ensure(ctx)
+        OverlayCardScheduler.armNext(ctx, card)
+        // Daily heartbeat for the unlock listener — brings the service back after
+        // an OEM kill even if the app is never opened.
+        OverlayCardService.ensure(ctx)
 
-    if (!canDrawOverlays(ctx)) return
+        if (!canDrawOverlays(ctx)) return@Thread
 
-    if (!screenUsable(ctx) || OverlayCardGate.ownAppForeground(ctx)) {
-      // The unlock listener normally catches the next pickup; the short retry
-      // ladder stays as the belt for the window where the service was killed
-      // and its heartbeat hasn't landed yet.
-      if (OverlayCardStore.bumpRetry(ctx, slot, OverlayCardScheduler.RETRY_MAX)) {
-        OverlayCardScheduler.armRetry(ctx, slot)
+        if (!screenUsable(ctx) || OverlayCardGate.ownAppForeground(ctx)) {
+          // The unlock listener normally catches the next pickup; the short retry
+          // ladder stays as the belt for the window where the service was killed
+          // and its heartbeat hasn't landed yet.
+          if (OverlayCardStore.bumpRetry(ctx, slot, OverlayCardScheduler.RETRY_MAX)) {
+            OverlayCardScheduler.armRetry(ctx, slot)
+          }
+          return@Thread
+        }
+
+        // The alarm anchors ITS OWN card's moment (the 21:58 sleep ritual above
+        // all) — the rotation only takes over when that card is ineligible.
+        // recordShow happens inside, BEFORE the window goes up, so a mid-addView
+        // throw costs a phantom count rather than a retry loop.
+        // Pass awaitWindowOnCallerThread=true so `pending.finish()` waits until
+        // bitmap decode + `wm.addView` finish (cold-started alarm processes can
+        // otherwise be reclaimed immediately after `pending.finish()`).
+        OverlayCardGate.attemptShow(ctx, slot, awaitWindowOnCallerThread = true)
+      } catch (_: Throwable) {
+        // Receiver work must never crash or leave goAsync() unfinished.
+      } finally {
+        try { pending.finish() } catch (_: Throwable) { }
       }
-      return
-    }
-
-    // The alarm anchors ITS OWN card's moment (the 21:58 sleep ritual above
-    // all) — the rotation only takes over when that card is ineligible.
-    // recordShow happens inside, BEFORE the window goes up, so a mid-addView
-    // throw costs a phantom count rather than a retry loop.
-    OverlayCardGate.attemptShow(ctx, slot)
+    }.start()
   }
 
   private fun canDrawOverlays(ctx: Context): Boolean = try {
@@ -70,14 +82,23 @@ class OverlayCardBootReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
     val ctx = context.applicationContext
-    val cards = OverlayCardStore.readCards(ctx)
-    if (cards.isNotEmpty()) {
-      OverlayCardScheduler.rescheduleAll(ctx, cards)
-      OverlayCardService.ensure(ctx)
-    }
-    // Today's verse in the tray right away — the reminders that were due
-    // while the phone was off are gone for good (BootGreeting header).
-    BootGreeting.post(ctx, "boot")
+    val pending = goAsync()
+    Thread {
+      try {
+        val cards = OverlayCardStore.readCards(ctx)
+        if (cards.isNotEmpty()) {
+          OverlayCardScheduler.rescheduleAll(ctx, cards)
+          OverlayCardService.ensure(ctx)
+        }
+        // Today's verse in the tray right away — the reminders that were due
+        // while the phone was off are gone for good (BootGreeting header).
+        BootGreeting.post(ctx, "boot")
+      } catch (_: Throwable) {
+        // Receiver work must never crash or leave goAsync() unfinished.
+      } finally {
+        try { pending.finish() } catch (_: Throwable) { }
+      }
+    }.start()
   }
 }
 
@@ -89,11 +110,20 @@ class OverlayCardPackageReplacedReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
     val ctx = context.applicationContext
-    val cards = OverlayCardStore.readCards(ctx)
-    if (cards.isNotEmpty()) {
-      OverlayCardScheduler.rescheduleAll(ctx, cards)
-      OverlayCardService.ensure(ctx)
-    }
-    BootGreeting.post(ctx, "update")
+    val pending = goAsync()
+    Thread {
+      try {
+        val cards = OverlayCardStore.readCards(ctx)
+        if (cards.isNotEmpty()) {
+          OverlayCardScheduler.rescheduleAll(ctx, cards)
+          OverlayCardService.ensure(ctx)
+        }
+        BootGreeting.post(ctx, "update")
+      } catch (_: Throwable) {
+        // Receiver work must never crash or leave goAsync() unfinished.
+      } finally {
+        try { pending.finish() } catch (_: Throwable) { }
+      }
+    }.start()
   }
 }

@@ -21,7 +21,8 @@ interface Props {
 function HighlightedTextImpl({ text, timings, time, active, style, highlightStyle }: Props) {
   const segs = useMemo(() => buildSegments(text, timings), [text, timings]);
 
-  if (!active || segs.length <= 1) {
+  const hasTimedSeg = segs.some(s => s.start != null);
+  if (!active || !hasTimedSeg) {
     return <Text style={style}>{text}</Text>;
   }
   return (

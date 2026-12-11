@@ -1,0 +1,67 @@
+diff --git a/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ExpoCropImageActivity.kt b/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ExpoCropImageActivity.kt
+index 59ca718..04d3a02 100644
+--- a/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ExpoCropImageActivity.kt
++++ b/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ExpoCropImageActivity.kt
+@@ -40,6 +40,26 @@ class ExpoCropImageActivity : CropImageActivity() {
+     tintAllMenuItems(menu)
+     return result
+   }
++
++  override fun cropImage() {
++    // HerBible patch (Play Crash 904b1ddbd6 / Crashlytics 75ba18c4):
++    // OS/OEM cache cleaners can evict the output cache directory while the user
++    // adjusts the crop box, causing CanHub's BitmapUtils.writeBitmapToUri to
++    // throw FileNotFoundException (ENOENT). Recreate only the parent directory
++    // (never pre-create a 0-byte output file that would mask a failed crop).
++    runCatching {
++      val uri = getCropOptions()?.customOutputUri
++      if (uri != null && uri.scheme == "file") {
++        val path = uri.path
++        if (!path.isNullOrEmpty()) {
++          java.io.File(path).parentFile?.let { parent ->
++            if (!parent.exists()) parent.mkdirs()
++          }
++        }
++      }
++    }
++    super.cropImage()
++  }
+   // endregion
+ 
+   private fun applyPalette(isNight: Boolean, opts: CropImageOptions) {
+diff --git a/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/contracts/CropImageContract.kt b/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/contracts/CropImageContract.kt
+index adc53e4..9699de8 100644
+--- a/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/contracts/CropImageContract.kt
++++ b/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/contracts/CropImageContract.kt
+@@ -65,12 +65,27 @@ internal class CropImageContract(
+       @Suppress("DEPRECATION")
+       intent?.getParcelableExtra(CropImage.CROP_IMAGE_EXTRA_RESULT)
+     }
+-    if (resultCode == Activity.RESULT_CANCELED || result == null) {
++    if (resultCode == Activity.RESULT_CANCELED) {
+       return ImagePickerContractResult.Cancelled
+     }
+-    val targetUri = requireNotNull(result.uriContent)
+-    val contentResolver = requireNotNull(appContextProvider.appContext.reactContext) { "React Application Context is null" }.contentResolver
+-    runBlocking { copyExifData(input.sourceUri.toUri(), targetUri.toFile(), contentResolver) }
++    if (resultCode != Activity.RESULT_OK || result == null || result.error != null) {
++      return ImagePickerContractResult.Error
++    }
++    val targetUri = result.uriContent
++      ?: return ImagePickerContractResult.Error
++    val targetFile = try {
++      targetUri.toFile()
++    } catch (_: Throwable) {
++      return ImagePickerContractResult.Error
++    }
++    if (!targetFile.exists() || targetFile.length() <= 0L) {
++      return ImagePickerContractResult.Error
++    }
++    val contentResolver = appContextProvider.appContext.reactContext?.contentResolver
++      ?: return ImagePickerContractResult.Error
++    runCatching {
++      runBlocking { copyExifData(input.sourceUri.toUri(), targetFile, contentResolver) }
++    }
+     return ImagePickerContractResult.Success(listOf(MediaType.IMAGE to targetUri))
+   }
+ }

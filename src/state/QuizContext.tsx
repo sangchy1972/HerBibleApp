@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // Progress writes go through the storage guard: a full Android disk drops the
 // re-fetchable caches and retries instead of losing the write silently.
-import { setItemCritical } from '../services/storageBudget';
+import { setItemCritical, cancelDeferredWrite } from '../services/storageBudget';
 import { QUIZ_BANK_VERSION, type QuizQuestion } from '../constants/bibleQuiz';
 import { loadBank } from '../services/quizBank';
 import { questionsForSet, SET_SIZE } from '../services/quizSets';
@@ -180,6 +180,11 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
   // Same failure this repo hit in adRevenue: an un-hydrated write erases real
   // state with an empty default.
   const hydrated = useRef(false);
+  // Track the exact serialized snapshot last read from / written to disk so
+  // hydration never echoes four redundant writes back to AsyncStorage on every
+  // cold start (which tripped iOS Code=257 manifest.json errors during
+  // background prewarming / onboarding).
+  const lastPersisted = useRef<Record<string, string | null>>({});
   /** Set finished by finish(), waiting for the commit effect to drain it. */
   const pendingCommit = useRef<QuizSessionV1 | null>(null);
   // Analytics staged from inside updaters (review 2026-09-24): an updater may
@@ -211,17 +216,32 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
         return;
       }
       if (!alive) return;
-      setProgress(parseProgress(rawProgress, QUIZ_BANK_VERSION));
+      const parsedProgress = parseProgress(rawProgress, QUIZ_BANK_VERSION);
+      const parsedSession = parseSession(rawSession, QUIZ_BANK_VERSION);
+      const parsedCards = parseCardProgress(rawCards);
+      const parsedLikes = parseCardLikes(rawLikes);
+      const parsedHistory = parseHistory(rawHistory);
+      lastPersisted.current = {
+        [PROGRESS_KEY]: JSON.stringify(parsedProgress),
+        // If rawSession existed on disk (`rawSession != null`) but `parseSession`
+        // rejected it (e.g. bank-version bump), mark `'__stale__'` so the persist
+        // effect removes the stale disk entry once without writing on clean cold starts.
+        [SESSION_KEY]: parsedSession ? JSON.stringify(parsedSession) : (rawSession != null ? '__stale__' : null),
+        [CARDS_KEY]: JSON.stringify(parsedCards),
+        [LIKES_KEY]: JSON.stringify(parsedLikes),
+        [HISTORY_KEY]: JSON.stringify(parsedHistory),
+      };
+      setProgress(parsedProgress);
       // parseSession returns null on a bank-version mismatch: the stored qids
       // may no longer mean what they meant, and grading against the wrong
       // question is worse than restarting the set.
-      setSession(parseSession(rawSession, QUIZ_BANK_VERSION));
+      setSession(parsedSession);
       // These three are NOT discarded on a bank-version bump. Cards, hearts
       // and history are addressed by their own ids and dates; a reworded
       // question has nothing to do with them.
-      setCards(parseCardProgress(rawCards));
-      setLikes(parseCardLikes(rawLikes));
-      setHistory(parseHistory(rawHistory));
+      setCards(parsedCards);
+      setLikes(parsedLikes);
+      setHistory(parsedHistory);
       hydrated.current = true;
       setReady(true);
     };
@@ -329,28 +349,46 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
   // ── Persist ───────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!hydrated.current) return;
-    if (session) setItemCritical(SESSION_KEY, JSON.stringify(session)).catch(() => {});
-    else AsyncStorage.removeItem(SESSION_KEY).catch(() => {});
+    const serialized = session ? JSON.stringify(session) : null;
+    if (lastPersisted.current[SESSION_KEY] === serialized) return;
+    lastPersisted.current[SESSION_KEY] = serialized;
+    if (serialized) setItemCritical(SESSION_KEY, serialized).catch(() => {});
+    else {
+      cancelDeferredWrite(SESSION_KEY);
+      AsyncStorage.removeItem(SESSION_KEY).catch(() => {});
+    }
   }, [session]);
 
   useEffect(() => {
     if (!hydrated.current) return;
-    setItemCritical(PROGRESS_KEY, JSON.stringify(progress)).catch(() => {});
+    const serialized = JSON.stringify(progress);
+    if (lastPersisted.current[PROGRESS_KEY] === serialized) return;
+    lastPersisted.current[PROGRESS_KEY] = serialized;
+    setItemCritical(PROGRESS_KEY, serialized).catch(() => {});
   }, [progress]);
 
   useEffect(() => {
     if (!hydrated.current) return;
-    setItemCritical(CARDS_KEY, JSON.stringify(cards)).catch(() => {});
+    const serialized = JSON.stringify(cards);
+    if (lastPersisted.current[CARDS_KEY] === serialized) return;
+    lastPersisted.current[CARDS_KEY] = serialized;
+    setItemCritical(CARDS_KEY, serialized).catch(() => {});
   }, [cards]);
 
   useEffect(() => {
     if (!hydrated.current) return;
-    setItemCritical(LIKES_KEY, JSON.stringify(likes)).catch(() => {});
+    const serialized = JSON.stringify(likes);
+    if (lastPersisted.current[LIKES_KEY] === serialized) return;
+    lastPersisted.current[LIKES_KEY] = serialized;
+    setItemCritical(LIKES_KEY, serialized).catch(() => {});
   }, [likes]);
 
   useEffect(() => {
     if (!hydrated.current) return;
-    setItemCritical(HISTORY_KEY, JSON.stringify(history)).catch(() => {});
+    const serialized = JSON.stringify(history);
+    if (lastPersisted.current[HISTORY_KEY] === serialized) return;
+    lastPersisted.current[HISTORY_KEY] = serialized;
+    setItemCritical(HISTORY_KEY, serialized).catch(() => {});
   }, [history]);
 
   // ── Derived ───────────────────────────────────────────────────────────────

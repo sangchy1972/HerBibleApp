@@ -13,7 +13,7 @@
 
 import { DAILY_VERSE_AUDIO_STEPS, DAILY_VERSE_AUDIO_LANG } from '../constants/dailyVerseAudioCdn';
 import {
-  loadManifest, loadHolidayManifest, remoteStepUrls, remoteHolidayStepUrls, readCachedStepTimingsRaw,
+  loadManifest, loadHolidayManifest, remoteStepUrls, remoteHolidayStepUrls, readCachedStepTimingsRawAsync,
 } from './dailyVerseAudioService';
 
 export interface SentenceTiming { text: string; start: number; end: number; }
@@ -91,8 +91,8 @@ export async function fetchStepTimings(
 
   // Disk-first: the timing .json siblings are cached next to the audio (by
   // prepareVerseAudio / the launch prefetch), so they're instant + offline.
-  // We only hit the network for steps not yet on disk.
-  const localRaw = readCachedStepTimingsRaw(verseId, isHoliday, lang);
+  // Async read keeps `FileSystemFile.asString` off the JS thread (ANR 836c6d8e).
+  const localRaw = await readCachedStepTimingsRawAsync(verseId, isHoliday, lang);
 
   const manifest = await (isHoliday ? loadHolidayManifest() : loadManifest());
   // Holiday URLs live under a different base (+ UPPERCASE lang folder), so build
@@ -113,12 +113,16 @@ export async function fetchStepTimings(
       const local = localRaw[i];
       if (local) return parseTimings(local);               // disk-cached → instant
       const jsonUrl = mp3Urls[i].replace(/\.mp3$/i, '.json');
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 8_000);
       try {
-        const res = await fetch(jsonUrl);
+        const res = await fetch(jsonUrl, { signal: ctl.signal });
         if (!res.ok) return null;
         return parseTimings(await res.json());
       } catch {
         return null;
+      } finally {
+        clearTimeout(timer);
       }
     }),
   );

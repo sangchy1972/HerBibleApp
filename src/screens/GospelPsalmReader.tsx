@@ -342,7 +342,7 @@ export default function GospelPsalmReader({ route, navigation }: RootStackScreen
       )}
       {failed && (
         <View style={styles.center}>
-          <Text style={styles.errText}>{t('gp.loadError')}</Text>
+          <Text style={[styles.errText, { color: readerTheme.sub }]}>{t('gp.loadError')}</Text>
           <TouchableOpacity
             onPress={() => { setFailed(false); setSections(null); setRetry(r => r + 1); }}
             activeOpacity={0.85}

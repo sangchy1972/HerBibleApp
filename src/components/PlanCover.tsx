@@ -7,7 +7,7 @@
 // top-right → bottom-left over the gradient so the placeholder reads as
 // "in flight" rather than a dead color block.
 import React, { useEffect, useState } from 'react';
-import { View, Image } from 'react-native';
+import { Platform, View, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue, useAnimatedStyle, withRepeat, withTiming,
@@ -39,9 +39,12 @@ export const PLAN_ROW_COVER = { width: 118, height: 83, radius: 7 } as const;
 function GlareSweep({ width, height }: { width: number; height: number }) {
   const reduceMotion = useReducedMotion();
   const screenActive = useScreenActive();
+  // On Android, skip N concurrent LinearGradient loading sweeps across plan
+  // carousels/grids to prevent Fabric shadow-tree & GPU draw-command stalls.
+  const allowSweep = Platform.OS !== 'android' && !reduceMotion;
   const p = useSharedValue(0);
   useEffect(() => {
-    if (reduceMotion || !screenActive) {
+    if (!allowSweep || !screenActive) {
       cancelAnimation(p);
       p.value = 0;
       return;
@@ -49,7 +52,7 @@ function GlareSweep({ width, height }: { width: number; height: number }) {
     p.value = 0;
     p.value = withRepeat(withTiming(1, { duration: 1300, easing: Easing.inOut(Easing.quad) }), -1);
     return () => cancelAnimation(p);
-  }, [reduceMotion, screenActive, p]);
+  }, [allowSweep, screenActive, p]);
   const band = Math.max(width, height);
   const sweep = useAnimatedStyle(() => ({
     // 0 → 1 slides the band from off-card top-RIGHT to off-card bottom-LEFT.
@@ -59,7 +62,7 @@ function GlareSweep({ width, height }: { width: number; height: number }) {
       { rotate: '24deg' },
     ],
   }));
-  if (reduceMotion || !screenActive) return null;
+  if (!allowSweep || !screenActive) return null;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width, height, overflow: 'hidden' }}>
       <Animated.View style={[{ position: 'absolute', left: (width - band * 0.9) / 2, top: -band * 0.75, width: band * 0.9, height: band * 2.5 }, sweep]}>

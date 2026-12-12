@@ -221,10 +221,10 @@ describe('prayerTts — free on-device TTS engine & hybrid PrayerFlow wiring', (
       'utf8',
     );
 
-    test('keeps CDN MP3 priority + 1.1x English voice invariant intact while wiring TTS fallback', () => {
+    test('keeps CDN MP3 priority + 1.1x English voice invariant intact while wiring TTS fallback (including offline CDN failure)', () => {
       expect(prayerFlowSrc).toContain("readPlayer.setPlaybackRate(1.1, 'high')");
-      expect(prayerFlowSrc).toContain('const useCdnNarration = cdnListenOk;');
-      expect(prayerFlowSrc).toContain('const useTtsNarration = !cdnListenOk && ttsEngineAvailable;');
+      expect(prayerFlowSrc).toContain('const useCdnNarration = cdnListenOk && !(cdnAudioFailed && ttsEngineAvailable);');
+      expect(prayerFlowSrc).toContain('const useTtsNarration = !useCdnNarration && ttsEngineAvailable;');
     });
 
     test('stops TTS synchronously on Amen, closeFlow, background, blur, ad pause, and unmount', () => {

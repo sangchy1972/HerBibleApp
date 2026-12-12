@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, InteractionManager } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // Progress writes go through the storage guard: a full Android disk drops the
 // re-fetchable caches and retries instead of losing the write silently.
@@ -201,16 +201,18 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
   useEffect(() => {
     let alive = true;
     let retry: ReturnType<typeof setTimeout> | null = null;
+    let deferTimer: ReturnType<typeof setTimeout> | null = null;
     const load = async (attempt: number): Promise<void> => {
       let rawProgress: string | null, rawSession: string | null, rawCards: string | null, rawLikes: string | null, rawHistory: string | null;
       try {
-        [rawProgress, rawSession, rawCards, rawLikes, rawHistory] = await Promise.all([
-          AsyncStorage.getItem(PROGRESS_KEY),
-          AsyncStorage.getItem(SESSION_KEY),
-          AsyncStorage.getItem(CARDS_KEY),
-          AsyncStorage.getItem(LIKES_KEY),
-          AsyncStorage.getItem(HISTORY_KEY),
+        const pairs = await AsyncStorage.multiGet([
+          PROGRESS_KEY,
+          SESSION_KEY,
+          CARDS_KEY,
+          LIKES_KEY,
+          HISTORY_KEY,
         ]);
+        [rawProgress, rawSession, rawCards, rawLikes, rawHistory] = pairs.map(([, v]) => v);
       } catch {
         if (alive && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
         return;
@@ -223,30 +225,25 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
       const parsedHistory = parseHistory(rawHistory);
       lastPersisted.current = {
         [PROGRESS_KEY]: JSON.stringify(parsedProgress),
-        // If rawSession existed on disk (`rawSession != null`) but `parseSession`
-        // rejected it (e.g. bank-version bump), mark `'__stale__'` so the persist
-        // effect removes the stale disk entry once without writing on clean cold starts.
         [SESSION_KEY]: parsedSession ? JSON.stringify(parsedSession) : (rawSession != null ? '__stale__' : null),
         [CARDS_KEY]: JSON.stringify(parsedCards),
         [LIKES_KEY]: JSON.stringify(parsedLikes),
         [HISTORY_KEY]: JSON.stringify(parsedHistory),
       };
       setProgress(parsedProgress);
-      // parseSession returns null on a bank-version mismatch: the stored qids
-      // may no longer mean what they meant, and grading against the wrong
-      // question is worse than restarting the set.
       setSession(parsedSession);
-      // These three are NOT discarded on a bank-version bump. Cards, hearts
-      // and history are addressed by their own ids and dates; a reworded
-      // question has nothing to do with them.
       setCards(parsedCards);
       setLikes(parsedLikes);
       setHistory(parsedHistory);
       hydrated.current = true;
       setReady(true);
     };
-    void load(0);
-    return () => { alive = false; if (retry) clearTimeout(retry); };
+    // Defer Quiz SQLite hydration slightly past Frame 1 (still completes well
+    // before LoadingOverlay finishes dismissing) so cold start avoids SQLite lock contention.
+    const task = InteractionManager.runAfterInteractions(() => {
+      deferTimer = setTimeout(() => { if (alive) void load(0); }, 650);
+    });
+    return () => { alive = false; task.cancel?.(); if (deferTimer) clearTimeout(deferTimer); if (retry) clearTimeout(retry); };
   }, []);
 
   // Roll the date over: at the next local midnight while the app is open, and
@@ -286,32 +283,38 @@ export function QuizProvider({ children, language }: { children: React.ReactNode
   // nothing — see the header of services/quizBank.ts. Being ejected to the home
   // screen is the accepted cost, and it is only paid when the language actually
   // changed; a same-language refresh that fails still keeps what she has.
+  const initialBankLoadRef = useRef(true);
   useEffect(() => {
     let alive = true;
-    setBankStatus('loading');
-    loadBank(language)
-      .then(b => {
-        if (!alive) return;
-        if (b) { setBank(b); bankLangRef.current = language; }
-        // A DIFFERENT language failing must clear the bank. Keeping it meant a
-        // user who switched to Spanish and hit a failed fetch kept reading
-        // ENGLISH questions under a Spanish UI — worse than showing nothing,
-        // which is exactly what quizBank's own header says. Keeping it is only
-        // right when the SAME language is merely refreshing.
-        else if (bankLangRef.current !== null && bankLangRef.current !== language) setBank(null);
-        setBankStatus(b ? 'ready' : 'unavailable');
-        if (b) reconcileSession(b);
-      })
-      .catch(() => {
-        if (!alive) return;
-        // fetchBank documents that it never throws, so this is belt and braces
-        // — but it must clear the bank on a language change for the same reason
-        // the success path does, or the guarantee silently depends on which
-        // path failed.
-        if (bankLangRef.current !== null && bankLangRef.current !== language) setBank(null);
-        setBankStatus('unavailable');
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let task: { cancel?: () => void } | null = null;
+    const run = () => {
+      if (!alive) return;
+      setBankStatus('loading');
+      loadBank(language)
+        .then(b => {
+          if (!alive) return;
+          if (b) { setBank(b); bankLangRef.current = language; }
+          else if (bankLangRef.current !== null && bankLangRef.current !== language) setBank(null);
+          setBankStatus(b ? 'ready' : 'unavailable');
+          if (b) reconcileSession(b);
+        })
+        .catch(() => {
+          if (!alive) return;
+          if (bankLangRef.current !== null && bankLangRef.current !== language) setBank(null);
+          setBankStatus('unavailable');
+        });
+    };
+    if (initialBankLoadRef.current) {
+      initialBankLoadRef.current = false;
+      // Keep the heavy multi-hundred-KB Quiz bank JSON parse/fetch off Frame 1.
+      task = InteractionManager.runAfterInteractions(() => {
+        timer = setTimeout(run, 1000);
       });
-    return () => { alive = false; };
+    } else {
+      run();
+    }
+    return () => { alive = false; task?.cancel?.(); if (timer) clearTimeout(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language, retryTick]);
 

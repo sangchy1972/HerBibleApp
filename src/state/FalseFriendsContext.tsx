@@ -84,10 +84,16 @@ export function FalseFriendsProvider({ children }: { children: React.ReactNode }
     let alive = true;
     (async () => {
       try {
-        const [rawP, rawI, rawD1, rawD2] = await Promise.all([
-          AsyncStorage.getItem(PROGRESS_KEY), AsyncStorage.getItem(INSTALL_KEY),
-          AsyncStorage.getItem(doneKey('kjv-false-friends')), AsyncStorage.getItem(doneKey('kjv-false-friends-2')), loadCachedRemoteFlags(),
+        const [pairs] = await Promise.all([
+          AsyncStorage.multiGet([
+            PROGRESS_KEY,
+            INSTALL_KEY,
+            doneKey('kjv-false-friends'),
+            doneKey('kjv-false-friends-2'),
+          ]),
+          loadCachedRemoteFlags(),
         ]);
+        const [rawP, rawI, rawD1, rawD2] = pairs.map(([, v]) => v);
         if (!alive) return;
         let p: FalseFriendsProgress = {};
         try { const parsed = JSON.parse(rawP ?? '{}') as unknown; if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) p = parsed as FalseFriendsProgress; } catch { /* start empty */ }

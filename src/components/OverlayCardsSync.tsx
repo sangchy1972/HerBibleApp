@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { AppState } from 'react-native';
+import { AppState, InteractionManager } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useDailyVerses } from '../state/DailyVersesContext';
 import { usePrayerBackgrounds } from '../state/PrayerBackgroundsContext';
@@ -72,16 +72,35 @@ export default function OverlayCardsSync() {
       for (const e of drainOverlayEvents()) logEvent(e.n, e.p);
     };
     drain();
+    let resumeTimer: ReturnType<typeof setTimeout> | null = null;
+    let resumeTask: { cancel?: () => void } | null = null;
     const sub = AppState.addEventListener('change', s => {
-      if (s === 'active') {
-        // A card left standing on the launcher must never ride into OUR UI —
-        // take it down without engaging it (it re-shows on a later unlock).
-        dismissOverlayCard();
-        setFgTick(n => n + 1);
-        drain();
+      if (s !== 'active') {
+        if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; }
+        resumeTask?.cancel?.();
+        resumeTask = null;
+        return;
       }
+      // Dismiss any floating launcher card immediately so it never rides into
+      // our UI, then defer heavy native overlay re-sync & analytics drain past
+      // the warm/hot-start first frame.
+      dismissOverlayCard();
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTask?.cancel?.();
+      resumeTask = InteractionManager.runAfterInteractions(() => {
+        resumeTimer = setTimeout(() => {
+          resumeTimer = null;
+          if (AppState.currentState !== 'active') return;
+          setFgTick(n => n + 1);
+          drain();
+        }, 900);
+      });
     });
-    return () => sub.remove();
+    return () => {
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTask?.cancel?.();
+      sub.remove();
+    };
   }, []);
 
   const hydrated = useSyncExternalStore(subscribeOverlayCardsEnabled, isOverlayCardsHydrated);

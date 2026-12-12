@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Platform, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Animated, {
   Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming,
@@ -33,16 +33,20 @@ const SZ = 28;
 function DashedRing({ color, width = 1.5, spin = false }: { color: string; width?: number; spin?: boolean }) {
   const reduceMotion = useReducedMotion();
   const screenActive = useScreenActive();
+  // Android Vitals ANR fix: avoid standing infinite 60fps Reanimated Fabric
+  // commits on permanently-mounted Home chrome (triggers continuous JNI / GC
+  // & RenderThread pressure on 2–4GB devices).
+  const allowSpin = spin && Platform.OS !== 'android' && !reduceMotion;
   const rot = useSharedValue(0);
   useEffect(() => {
-    if (!spin || reduceMotion || !screenActive) {
+    if (!allowSpin || !screenActive) {
       cancelAnimation(rot);
       return undefined;
     }
     rot.value = 0;
     rot.value = withRepeat(withTiming(360, { duration: 7500, easing: Easing.linear }), -1, false);
     return () => cancelAnimation(rot);
-  }, [spin, reduceMotion, screenActive, rot]);
+  }, [allowSpin, screenActive, rot]);
   const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rot.value}deg` }] }));
   const svg = (
     <Svg width={SZ} height={SZ} viewBox={`0 0 ${SZ} ${SZ}`}>
@@ -53,7 +57,7 @@ function DashedRing({ color, width = 1.5, spin = false }: { color: string; width
       />
     </Svg>
   );
-  if (!spin || reduceMotion) return svg;
+  if (!allowSpin) return svg;
   return <Animated.View style={spinStyle} pointerEvents="none">{svg}</Animated.View>;
 }
 

@@ -807,9 +807,10 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     });
   }, [hasCtxPage, verseText, ctxNoteText, meditationRaw, prayerBody]);
 
+  const [cdnAudioFailed, setCdnAudioFailed] = useState(false);
   const ttsEngineAvailable = isPrayerTtsAvailable() && ttsPages.some((p) => p.sentences.length > 0);
-  const useCdnNarration = cdnListenOk;
-  const useTtsNarration = !cdnListenOk && ttsEngineAvailable;
+  const useCdnNarration = cdnListenOk && !(cdnAudioFailed && ttsEngineAvailable);
+  const useTtsNarration = !useCdnNarration && ttsEngineAvailable;
   const listenOk = cdnListenOk || ttsEngineAvailable;
   const listenReady = useCdnNarration ? !!readUris : ttsEngineAvailable;
 
@@ -836,6 +837,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // everything older than today is pruned inside prepareVerseAudio so the
   // device never accumulates stale audio.
   useEffect(() => {
+    setCdnAudioFailed(false);
     if (!verseId || verseDay == null) { setReadUris(null); setStepTimings(null); return; }
     let alive = true;
     // Always protect TODAY's morning+evening narration from pruning — even in a
@@ -849,8 +851,8 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
     // audioLang; the ?? fallback just satisfies the type.
     const lang = audioLang ?? DAILY_VERSE_AUDIO_LANG;
     (isHolidayVerse ? prepareHolidayVerseAudio(verseId, keep, lang) : prepareVerseAudio(verseId, keep, lang))
-      .then(uris => { if (alive) setReadUris(uris); })
-      .catch(() => { if (alive) setReadUris(null); });
+      .then(uris => { if (alive) { setReadUris(uris); setCdnAudioFailed(false); } })
+      .catch(() => { if (alive) { setReadUris(null); setCdnAudioFailed(true); } });
     // Sentence timings for highlight — best-effort, independent of audio so a
     // timings failure never blocks playback.
     setStepTimings(null);

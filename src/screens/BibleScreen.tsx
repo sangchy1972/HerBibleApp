@@ -82,7 +82,7 @@ import LexiconGuideTrigger from '../components/LexiconGuideTrigger';
 import { pickGuideWord } from '../state/lexiconGuide';
 import { measureRefInWindow } from '../state/FirstRunTourContext';
 import { adjustFocus } from '../constants/versification';
-import { HL_COLORS, getHighlightColor } from '../constants/highlightColors';
+import { HL_COLORS, getHighlightStyle } from '../constants/highlightColors';
 import type { BibleFocus, TabParamList } from '../navigation/types';
 import { tallyRender } from '../services/renderStorm';
 
@@ -2534,7 +2534,7 @@ export default function BibleScreen() {
           <View style={{ paddingVertical: 40, alignItems: 'center' }}>
             {/* Friendly line only — raw fetch errors ("Aborted", HTTP codes)
                 must never reach the user (owner 2026-09-06). */}
-            <Text style={{ fontSize: scaleFont(15), color: TXTSUB, textAlign: 'center', paddingHorizontal: 24, lineHeight: scaleFont(22) }}>
+            <Text style={{ fontSize: scaleFont(15), color: TH.sub, textAlign: 'center', paddingHorizontal: 24, lineHeight: scaleFont(22) }}>
               {t('bibleReader.chapterLoadError')}
             </Text>
             <TouchableOpacity
@@ -2551,10 +2551,11 @@ export default function BibleScreen() {
 
         {verses.map((v, i) => {
           const hl = getColor(translation.code, bookSlug, chapter, v.verse);
-          // Map-backed O(1) lookup via getHighlightColor — replaces a
-          // per-verse .find() that was O(N) every render. Same change
-          // applied in PlanDayWalk's verse-page renderer.
-          const hlColor = getHighlightColor(hl)?.bg;
+          // Map-backed O(1) lookup via getHighlightStyle — returns pastel fills
+          // on light themes and high-chroma jewel tones (with accent bar + crisp
+          // verse number ink) on dark mode so highlights never turn grey/muddy.
+          const hlStyle = getHighlightStyle(hl, TH.isDark);
+          const hlColor = hlStyle?.bg;
           const isSel = selVerse === i;
           // True when the audio narration is currently inside this verse
           // (per the timestamps file). Triggers a soft ROSE tint that walks
@@ -2563,6 +2564,15 @@ export default function BibleScreen() {
           // colour choice isn't overridden, and yields to selection
           // (`isSel`) so the menu always reads as "this one is selected".
           const isAudioActive = activeAudioVerse === v.verse;
+          const hasVerseSurface = !!hlColor || isSel || isAudioActive;
+          const verseSurfaceBg = hlColor
+            ?? (isSel
+              ? (TH.isDark ? 'rgba(255,255,255,0.09)' : 'rgba(30,27,46,0.05)')
+              : (isAudioActive
+                ? (TH.isDark ? 'rgba(230,63,105,0.28)' : 'rgba(230,63,105,0.14)')
+                : undefined));
+          const verseNumColor = hlStyle?.verseNum ?? TH.verseNum;
+          const verseTextColor = TH.isDark && hlStyle ? '#FFFFFF' : TH.txt;
           // When a one-shot focus is active for this chapter, every verse
           // outside the range is dimmed so the eye lands on the cited verses.
           const focusActive = focusRange
@@ -2596,35 +2606,32 @@ export default function BibleScreen() {
               }}
               style={{ marginBottom: paragraphSpacing }}
             >
-              <TouchableOpacity onPress={() => handleVerseTap(i)} activeOpacity={0.7}>
+              <TouchableOpacity
+                onPress={() => handleVerseTap(i)}
+                activeOpacity={0.7}
+                style={[
+                  hasVerseSurface && styles.verseSurface,
+                  hasVerseSurface && TH.isDark && hlStyle?.accent && styles.verseSurfaceDarkHl,
+                  verseSurfaceBg ? { backgroundColor: verseSurfaceBg } : undefined,
+                  dimmed && { opacity: 0.32 },
+                ]}
+              >
+                {TH.isDark && hlStyle?.accent && (
+                  <View
+                    pointerEvents="none"
+                    style={[styles.verseHlAccent, { backgroundColor: hlStyle.accent }]}
+                  />
+                )}
                 <Text style={[
                   styles.verse,
                   {
                     fontFamily: FONT_FAMILY[font],
                     fontSize: readerFont,
                     lineHeight: readerFont * lineH,
-                    color: TH.txt,
-                    // Source Serif 4 only: pin opsz/wght to the SERIF_BODY
-                    // master (35 / 500) so the chapter body shape stays
-                    // consistent regardless of where the user drags the
-                    // size slider — and matches the plan-reader styles.
-                    // Sans / Inter ignore this prop, so it's safe.
-                    // Source Serif 4 was retired from the picker — no font
-                    // variation settings needed; the remaining four faces
-                    // (Merriweather / Lora / Lato / Noto Sans SC) ship as
-                    // static TTFs without variable-axis support.
+                    color: verseTextColor,
                   },
-                  (hlColor || isSel) && { backgroundColor: hlColor || 'rgba(30,27,46,0.04)', borderRadius: 6 },
-                  // Audio-active tint only when the user hasn't applied a
-                  // highlight or selected this verse — both of those are
-                  // explicit intents that should win visually.
-                  isAudioActive && !hlColor && !isSel && {
-                    backgroundColor: 'rgba(230,63,105,0.14)',                  // ROSE @ 14 % alpha
-                    borderRadius: 6,
-                  },
-                  dimmed && { opacity: 0.32 },
                 ]}>
-                  <Text style={[styles.verseNum, { color: LAV, fontSize: readerFont * 0.72 }]}>{v.verse}  </Text>
+                  <Text style={[styles.verseNum, { color: verseNumColor, fontSize: readerFont * 0.72 }]}>{v.verse}  </Text>
                   {parallelCanRender && (
                     <Text style={[styles.parallelInlineBadge, { color: TH.sub }]}>[{editionShortLabel(translation.id)}] </Text>
                   )}
@@ -2671,11 +2678,14 @@ export default function BibleScreen() {
                 );
               })()}
               {exploreIdx === i && (
-                <View style={styles.explainInline}>
+                <View style={[
+                  styles.explainInline,
+                  TH.isDark && { backgroundColor: 'rgba(230,63,105,0.14)' },
+                ]}>
                   <View style={styles.explainHeader}>
-                    <Text style={styles.explainLabel}>{t('bible.explanation.title')}</Text>
+                    <Text style={[styles.explainLabel, { color: TH.sub }]}>{t('bible.explanation.title')}</Text>
                     <TouchableOpacity onPress={() => setExploreIdx(null)} hitSlop={10}>
-                      <Feather name="x" size={18} color={TXTSUB} />
+                      <Feather name="x" size={18} color={TH.sub} />
                     </TouchableOpacity>
                   </View>
                   {/* Render the commentary in the user's chosen reader font /
@@ -2688,13 +2698,13 @@ export default function BibleScreen() {
                   {commentaryState === 'loading' && (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 }}>
                       <ActivityIndicator size="small" color={ROSE} />
-                      <Text style={{ fontFamily: FONT_FAMILY[font], fontSize: readerFont - 2, color: TXTSUB }}>
+                      <Text style={{ fontFamily: FONT_FAMILY[font], fontSize: readerFont - 2, color: TH.sub }}>
                         {t('bible.explanation.loading')}
                       </Text>
                     </View>
                   )}
                   {commentaryState === 'error' && (
-                    <Text style={{ fontFamily: FONT_FAMILY[font], fontSize: readerFont - 2, color: TXTSUB }}>
+                    <Text style={{ fontFamily: FONT_FAMILY[font], fontSize: readerFont - 2, color: TH.sub }}>
                       {t('bible.explanation.error')}
                     </Text>
                   )}
@@ -2704,7 +2714,7 @@ export default function BibleScreen() {
                         fontFamily: FONT_FAMILY[font],
                         fontSize: readerFont - 1,
                         lineHeight: (readerFont - 1) * lineH,
-                        color: ROSE,
+                        color: TH.isDark ? '#FF9EB0' : ROSE,
                       }}
                     >
                       {commentaryByVerse[v.verse] || t('bible.explanation.none')}
@@ -2836,30 +2846,41 @@ export default function BibleScreen() {
         <Animated.View
           ref={guideVerseBarRef}
           entering={safeEntering(FadeIn.duration(180))}
-          style={[styles.verseToolbar, { top: toolbarTop }]}
+          style={[
+            styles.verseToolbar,
+            { top: toolbarTop },
+            TH.isDark && styles.verseToolbarDark,
+          ]}
         >
           <View style={styles.toolbarColors}>
             {HL_COLORS.map(c => {
               const v = verses[selVerse];
               const currentColor = v ? getColor(translation.code, bookSlug, chapter, v.verse) : undefined;
+              const isSelected = currentColor === c.name;
               return (
                 <View key={c.name} style={styles.colorDotSlot}>
                   <TouchableOpacity
                     onPress={() => toggleHighlight(c.name)}
-                    style={[styles.colorDot, { backgroundColor: c.dot },
-                      currentColor === c.name && styles.colorDotSelected,
+                    style={[
+                      styles.colorDot,
+                      { backgroundColor: TH.isDark ? c.darkDot : c.dot },
+                      isSelected && [
+                        styles.colorDotSelected,
+                        { borderColor: TH.isDark ? '#FFFFFF' : ROSE },
+                      ],
                     ]}
                   />
                 </View>
               );
             })}
           </View>
-          <View style={styles.toolbarDivider} />
+          <View style={[styles.toolbarDivider, TH.isDark && { backgroundColor: 'rgba(255,255,255,0.10)' }]} />
           <View style={styles.toolbarActions}>
             {TOOLBAR_ACTIONS.map(({ label, icon }) => {
               const v = selVerse !== null ? verses[selVerse] : null;
               const verseRef = v ? `${bookTitle} ${chapter}:${v.verse}` : '';
               const isSaved = label === 'Save' && !!v && hasVerse(verseRef);
+              const actionColor = TH.isDark ? TH.txt : TXT;
 
               const onPress = () => {
                 if (!v) { setSelVerse(null); return; }
@@ -2913,10 +2934,10 @@ export default function BibleScreen() {
                     ? <Ionicons
                         name={isSaved ? 'heart' : 'heart-outline'}
                         size={22}
-                        color={isSaved ? ROSE : TXT}
+                        color={isSaved ? ROSE : actionColor}
                       />
-                    : <Feather name={icon} size={20} color={TXT} />}
-                  <Text style={[styles.toolbarActionText, isSaved && { color: ROSE, fontWeight: '700' }]}>
+                    : <Feather name={icon} size={20} color={actionColor} />}
+                  <Text style={[styles.toolbarActionText, { color: actionColor }, isSaved && { color: ROSE, fontWeight: '700' }]}>
                     {label === 'Save' && isSaved ? t('verseToolbar.saved') : t(TOOLBAR_LABEL_KEY[label])}
                   </Text>
                 </TouchableOpacity>
@@ -2943,26 +2964,44 @@ export default function BibleScreen() {
       {/* Chapter-nav floating pair — Prev anchors bottom-LEFT corner,
           Next anchors bottom-RIGHT corner. Matches the natural thumb-arc
           for page-turn gestures (back-left / forward-right) and keeps both
-          controls reachable one-handed. Glass-style translucent circles
-          so they sit above the verse text without dominating it. Disabled
-          at the very start / end of the canon. */}
+          controls reachable one-handed. Theme-aware elevated frosted circles
+          so the chevrons always stay razor-sharp (>= 7:1 contrast) across
+          light, tinted, and dark reading themes. Disabled at canon ends. */}
       <TouchableOpacity
         onPress={goToPrevChapter}
         disabled={!canPrev}
         activeOpacity={0.85}
-        style={[styles.chapterNavBtn, styles.chapterNavBtnLeft, !canPrev && styles.chapterNavBtnDisabled, immersiveLift > 0 && { bottom: 24 + immersiveLift }]}
+        accessibilityRole="button"
+        accessibilityLabel="Previous chapter"
+        style={[
+          styles.chapterNavBtn,
+          styles.chapterNavBtnLeft,
+          { backgroundColor: TH.navBtnBg, borderColor: TH.navBtnBorder },
+          TH.isDark && styles.chapterNavBtnDark,
+          !canPrev && styles.chapterNavBtnDisabled,
+          immersiveLift > 0 && { bottom: 24 + immersiveLift },
+        ]}
         hitSlop={6}
       >
-        <Feather name="chevron-left" size={22} color={canPrev ? TH.txt : 'rgba(30,27,46,0.25)'} />
+        <Feather name="chevron-left" size={24} color={canPrev ? TH.navBtnIcon : TH.navBtnIconDisabled} />
       </TouchableOpacity>
       <TouchableOpacity
         onPress={goToNextChapter}
         disabled={!canNext}
         activeOpacity={0.85}
-        style={[styles.chapterNavBtn, styles.chapterNavBtnRight, !canNext && styles.chapterNavBtnDisabled, immersiveLift > 0 && { bottom: 24 + immersiveLift }]}
+        accessibilityRole="button"
+        accessibilityLabel="Next chapter"
+        style={[
+          styles.chapterNavBtn,
+          styles.chapterNavBtnRight,
+          { backgroundColor: TH.navBtnBg, borderColor: TH.navBtnBorder },
+          TH.isDark && styles.chapterNavBtnDark,
+          !canNext && styles.chapterNavBtnDisabled,
+          immersiveLift > 0 && { bottom: 24 + immersiveLift },
+        ]}
         hitSlop={6}
       >
-        <Feather name="chevron-right" size={22} color={canNext ? TH.txt : 'rgba(30,27,46,0.25)'} />
+        <Feather name="chevron-right" size={24} color={canNext ? TH.navBtnIcon : TH.navBtnIconDisabled} />
       </TouchableOpacity>
 
       {/* Floating audio button. ALWAYS opens the player sheet — never toggles
@@ -3213,6 +3252,31 @@ const styles = StyleSheet.create({
     lineHeight: 32,
     color: TXT,
   },
+  // Padded rounded container applied when a verse is highlighted, selected, or
+  // audio-active. Negative horizontal margin cancels horizontal padding so the
+  // Scripture text stays pinned to the exact same column with zero reflow.
+  verseSurface: {
+    marginHorizontal: -8,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 9,
+    overflow: 'hidden',
+  },
+  verseSurfaceDarkHl: {
+    marginLeft: -12,
+    marginRight: -10,
+    paddingLeft: 12,
+    paddingRight: 10,
+    paddingVertical: 7,
+    borderRadius: 10,
+  },
+  verseHlAccent: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 3.5,
+  },
   // Centred ROSE spinner shown while a chapter is fetching. Padded so it
   // sits roughly where the first verse would, giving a stable visual
   // anchor instead of a tiny indicator at the very top.
@@ -3336,6 +3400,13 @@ const styles = StyleSheet.create({
     elevation: 8,
     zIndex: 30,
   },
+  verseToolbarDark: {
+    backgroundColor: '#25202E',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    shadowOpacity: 0.42,
+    elevation: 10,
+  },
   toolbarColors: {
     flexDirection: 'row',
     marginBottom: 14,
@@ -3351,9 +3422,11 @@ const styles = StyleSheet.create({
   },
   colorDotSelected: {
     transform: [{ scale: 1.1 }],
+    borderWidth: 2.5,
+    borderColor: ROSE,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.22,
     shadowRadius: 4,
   },
   toolbarDivider: {
@@ -3480,15 +3553,22 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 24,
     width: 52, height: 52, borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderWidth: 1, borderColor: 'rgba(30,27,46,0.06)',
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    borderWidth: 1, borderColor: 'rgba(30,27,46,0.12)',
     alignItems: 'center', justifyContent: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+    shadowOpacity: 0.10,
+    shadowRadius: 8,
+    elevation: 3,
     zIndex: 40,
+  },
+  chapterNavBtnDark: {
+    borderWidth: 1.25,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.36,
+    shadowRadius: 9,
+    elevation: 5,
   },
   chapterNavBtnLeft:  { left:  P + 4 },
   chapterNavBtnRight: { right: P + 4 },

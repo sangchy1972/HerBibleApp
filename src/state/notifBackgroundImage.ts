@@ -34,7 +34,8 @@ function ymd(d: Date): string {
 // The cached file for a slot on a day, or null when that day's pick has not
 // landed on disk (the context keeps today's and tomorrow's — nothing else).
 function cachedFileUri(m: Manifest, slot: BgSlot, day: string): string | null {
-  const fn = pickSequential(m?.images?.[slot] ?? [], day);
+  const list = (m?.images?.[slot] ?? []).filter((name) => !name.startsWith('art-'));
+  const fn = pickSequential(list, day);
   if (!fn) return null;
   const f = new File(Paths.cache, IMG_CACHE_SUBDIR, slot, fn);
   return f.exists ? f.uri : null;

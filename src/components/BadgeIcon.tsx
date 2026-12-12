@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useId } from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { Platform, View, Text, Image, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Polygon, Defs, LinearGradient as SvgGrad, Stop } from 'react-native-svg';
 import Animated, {
@@ -47,17 +47,17 @@ function BadgeShine({ size, radius }: { size: number; radius: number }) {
       return;
     }
     const phase = Math.random() * (SWEEP_MS + REST_MS);
+    const sweepOnce = withSequence(
+      withTiming(1, { duration: SWEEP_MS, easing: Easing.inOut(Easing.quad) }),
+      withTiming(1, { duration: REST_MS }),   // hold off-screen (the pause)
+      withTiming(0, { duration: 0 }),           // instant reset
+    );
+    // On Android, run a single gentle metallic glint per focus instead of
+    // keeping 20-40 simultaneous infinite LinearGradient loops active on the
+    // badge wall (causes GPU/GC ANRs on 2-4GB devices).
     p.value = withDelay(
       phase,
-      withRepeat(
-        withSequence(
-          withTiming(1, { duration: SWEEP_MS, easing: Easing.inOut(Easing.quad) }),
-          withTiming(1, { duration: REST_MS }),   // hold off-screen (the pause)
-          withTiming(0, { duration: 0 }),           // instant reset
-        ),
-        -1,
-        false,
-      ),
+      Platform.OS === 'android' ? sweepOnce : withRepeat(sweepOnce, -1, false),
     );
     return () => cancelAnimation(p);
   }, [p, reduceMotion, screenActive]);

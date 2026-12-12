@@ -1126,7 +1126,12 @@ export function maybeShowOnboardingInterstitial(): boolean {
     return true;
   }
   if (!onboardingInterstitial || !onboardingLoaded) {
+    const prevLastShown = lastShownAt;
     if (Platform.OS === 'ios' && tryShowPreloadedIosOnboarding({
+      onMiss: () => {
+        onboardingShown = false;
+        lastShownAt = prevLastShown;
+      },
       onShown: () => {
         onboardingShown = true;
         lastShownAt = Date.now();

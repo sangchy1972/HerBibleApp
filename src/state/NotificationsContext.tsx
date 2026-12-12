@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Alert, AppState, Linking, Platform } from 'react-native';
+import { Alert, AppState, InteractionManager, Linking, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { useUILanguage, type UILanguageCode } from './UILanguageContext';
@@ -530,94 +530,163 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
   // 1b) Track OS notification permission on mount + every foreground, so
   //     consumers (reminder toggle, set-time popup) know whether reminders can
   //     actually fire (DEFAULTS enable slots even before permission is granted).
+  //     Deferred past interactions + 600ms so cold/warm/hot start first frames
+  //     never block on native NotificationManager Binder IPC.
   useEffect(() => {
-    const check = () => Notifications.getPermissionsAsync()
-      .then(p => notePermission(!!p.granted))
-      .catch(() => {});
-    check();
-    const sub = AppState.addEventListener('change', s => { if (s === 'active') check(); });
-    return () => sub.remove();
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let task: { cancel?: () => void } | null = null;
+    const scheduleCheck = () => {
+      if (timer) clearTimeout(timer);
+      task?.cancel?.();
+      task = InteractionManager.runAfterInteractions(() => {
+        timer = setTimeout(() => {
+          if (!alive) return;
+          Notifications.getPermissionsAsync()
+            .then(p => { if (alive) notePermission(!!p.granted); })
+            .catch(() => {});
+        }, 600);
+      });
+    };
+    scheduleCheck();
+    const sub = AppState.addEventListener('change', s => { if (s === 'active') scheduleCheck(); });
+    return () => {
+      alive = false;
+      if (timer) clearTimeout(timer);
+      task?.cancel?.();
+      sub.remove();
+    };
   }, [notePermission]);
 
   // 1c) Complete-streak evening nudge — reschedule/cancel whenever prayer state,
   //     permission, or the calendar day changes (morning done + evening pending → 20:45 push).
+  const initialStreakSyncDoneRef = useRef(false);
   useEffect(() => {
     if (!ready) return;
-    requestCompleteStreakSync(prayer.mDone, prayer.eDone, todayYmd, lang);
+    if (initialStreakSyncDoneRef.current) {
+      requestCompleteStreakSync(prayer.mDone, prayer.eDone, todayYmd, lang);
+      return;
+    }
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const task = InteractionManager.runAfterInteractions(() => {
+      timer = setTimeout(() => {
+        if (!alive) return;
+        initialStreakSyncDoneRef.current = true;
+        requestCompleteStreakSync(prayer.mDone, prayer.eDone, todayYmd, lang);
+      }, 1500);
+    });
+    return () => { alive = false; if (timer) clearTimeout(timer); task.cancel?.(); };
   }, [ready, permissionGranted, prayer.mDone, prayer.eDone, todayYmd, lang]);
 
-  // 2) Configure the Android notification channel (once, on mount).
-  //    Re-runs on lang change so the channel display name in system
-  //    Settings → Apps → Her Bible → Notifications follows UI language
-  //    (Android allows the channel name to be updated by re-calling
-  //    setNotificationChannelAsync with the same channelId).
+  // 2) Configure the Android notification channel (once per mount / lang change).
+  //    Deferred past cold-start Frame 1 — the OS persists the channel across
+  //    launches so Binder IPC does not need to block initial Activity draw.
   useEffect(() => {
     if (Platform.OS !== 'android') return;
-    Notifications.setNotificationChannelAsync(ANDROID_CHANNEL, {
-      name: lookupString('notif.channel.name', lang),
-      // HIGH = heads-up notification (slides down from the top of the
-      // screen with sound + vibration, tappable to open the app). For a
-      // devotional reminder the user explicitly opted into a specific
-      // time slot, the heads-up presentation IS the value — a silent
-      // shade-only entry gets missed and the reminder may as well not
-      // exist. Users who find it intrusive can downgrade per-channel
-      // priority in system Settings without uninstalling.
-      importance: Notifications.AndroidImportance.HIGH,
-      lightColor: BRAND_ROSE,
-      sound: 'default',
-      // Without explicit vibration, HIGH channels still fire the
-      // device's default vibration pattern — opt-in here to make sure
-      // the heads-up presentation isn't suppressed by OEM defaults that
-      // sometimes drop banners when vibration is unset.
-      vibrationPattern: [0, 250, 250, 250],
-      enableVibrate: true,
-    }).catch(err => { if (__DEV__) console.warn('[notifications] channel setup failed:', err); });
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const task = InteractionManager.runAfterInteractions(() => {
+      timer = setTimeout(() => {
+        if (!alive) return;
+        Notifications.setNotificationChannelAsync(ANDROID_CHANNEL, {
+          name: lookupString('notif.channel.name', lang),
+          importance: Notifications.AndroidImportance.HIGH,
+          lightColor: BRAND_ROSE,
+          sound: 'default',
+          vibrationPattern: [0, 250, 250, 250],
+          enableVibrate: true,
+        }).catch(err => { if (__DEV__) console.warn('[notifications] channel setup failed:', err); });
+      }, 1200);
+    });
+    return () => { alive = false; if (timer) clearTimeout(timer); task.cancel?.(); };
   }, [lang]);
 
-  // 3) Register the action category (so the "Amen" button appears under
-  //    each notification). Re-runs on lang change to update the button
-  //    label — setNotificationCategoryAsync is idempotent on the same ID.
+  // 3) Register the action category (so the "Amen" button appears under each
+  //    notification). Deferred past Frame 1 so cold start skips eager Binder IPC.
   useEffect(() => {
-    Notifications.setNotificationCategoryAsync(ACTION_CATEGORY, [
-      {
-        identifier: 'amen',
-        buttonTitle: lookupString('notif.push.amenAction', lang),
-        options: { opensAppToForeground: true },
-      },
-    ]).catch(err => { if (__DEV__) console.warn('[notifications] action category setup failed:', err); });
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const task = InteractionManager.runAfterInteractions(() => {
+      timer = setTimeout(() => {
+        if (!alive) return;
+        Notifications.setNotificationCategoryAsync(ACTION_CATEGORY, [
+          {
+            identifier: 'amen',
+            buttonTitle: lookupString('notif.push.amenAction', lang),
+            options: { opensAppToForeground: true },
+          },
+        ]).catch(err => { if (__DEV__) console.warn('[notifications] action category setup failed:', err); });
+      }, 1200);
+    });
+    return () => { alive = false; if (timer) clearTimeout(timer); task.cancel?.(); };
   }, [lang]);
 
   // 4) Sync OS-level schedule whenever settings, permission, chime, OR lang changes.
-  //    Title + body strings are baked in at schedule time, so a language switch,
-  //    chime change, or granting permission in OS Settings triggers an immediate reschedule.
+  //    First cold-start sync defers past Frame 1 + 1800ms so 19+ AlarmManager
+  //    Binder IPCs never inflate Slow Cold Start rate; live user edits sync immediately.
+  const initialScheduleDoneRef = useRef(false);
   useEffect(() => {
     if (!ready) return;
-    const sig = `${todayYmd}|${lang}|${soundId}|${permissionGranted ? 1 : 0}|${JSON.stringify(settings)}`;
-    lastRichSyncRef.current = { sig, at: Date.now() };
-    syncScheduledNotifications(settings, lang);
-    syncRichReminders(settings, lang);  // rich Notifee morning/night reminders
-    requestExtraSync(settings, lang, interactiveMode);   // interactive prompt + win-back (serialized; gated on OS permission inside)
+    const run = () => {
+      const sig = `${todayYmd}|${lang}|${soundId}|${permissionGranted ? 1 : 0}|${JSON.stringify(settings)}`;
+      lastRichSyncRef.current = { sig, at: Date.now() };
+      syncScheduledNotifications(settings, lang);
+      syncRichReminders(settings, lang);  // rich Notifee morning/night reminders
+      requestExtraSync(settings, lang, interactiveMode);   // interactive prompt + win-back (serialized; gated on OS permission inside)
+    };
+    if (initialScheduleDoneRef.current) {
+      run();
+      return;
+    }
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const task = InteractionManager.runAfterInteractions(() => {
+      timer = setTimeout(() => {
+        if (!alive) return;
+        initialScheduleDoneRef.current = true;
+        run();
+      }, 1800);
+    });
+    return () => { alive = false; if (timer) clearTimeout(timer); task.cancel?.(); };
   }, [ready, permissionGranted, settings, lang, soundId, interactiveMode, todayYmd]);
 
-  // 5) Re-sync every time the app returns to the foreground, debounced to 60s
-  //    when the calendar day, language, chime, permission, and settings are
-  //    unchanged so closing an interstitial ad or quick app-switching never
-  //    tears down and recreates 19+ AlarmManager triggers back-to-back.
+  // 5) Re-sync when the app returns to the foreground, deferred past the
+  //    warm/hot-start first frame (1200ms) and debounced to 60s when unchanged
+  //    so returning to the app never blocks UI draw on 19+ AlarmManager IPCs.
   useEffect(() => {
     if (!ready) return;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let task: { cancel?: () => void } | null = null;
+    const cancelPending = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      task?.cancel?.();
+      task = null;
+    };
     const sub = AppState.addEventListener('change', state => {
-      if (state !== 'active') return;
-      requestExtraSync(settings, lang, interactiveMode, 60_000);
-      const sig = `${todayYmd}|${lang}|${soundId}|${permissionGranted ? 1 : 0}|${JSON.stringify(settings)}`;
-      const now = Date.now();
-      if (lastRichSyncRef.current.sig !== sig || now - lastRichSyncRef.current.at >= 60_000) {
-        lastRichSyncRef.current = { sig, at: now };
-        if (SLOTS.some(s => settings[s].enabled)) syncScheduledNotifications(settings, lang);
-        syncRichReminders(settings, lang);
+      if (state !== 'active') {
+        cancelPending();
+        return;
       }
-      clearDeliveredBanners();
+      cancelPending();
+      task = InteractionManager.runAfterInteractions(() => {
+        timer = setTimeout(() => {
+          timer = null;
+          if (!alive || AppState.currentState !== 'active') return;
+          requestExtraSync(settings, lang, interactiveMode, 60_000);
+          const sig = `${todayYmd}|${lang}|${soundId}|${permissionGranted ? 1 : 0}|${JSON.stringify(settings)}`;
+          const now = Date.now();
+          if (lastRichSyncRef.current.sig !== sig || now - lastRichSyncRef.current.at >= 60_000) {
+            lastRichSyncRef.current = { sig, at: now };
+            if (SLOTS.some(s => settings[s].enabled)) syncScheduledNotifications(settings, lang);
+            syncRichReminders(settings, lang);
+          }
+          clearDeliveredBanners();
+        }, 1200);
+      });
     });
-    return () => sub.remove();
+    return () => { alive = false; cancelPending(); sub.remove(); };
   }, [ready, settings, lang, soundId, permissionGranted, interactiveMode, todayYmd]);
 
   // 6) (Removed) The leave-triggered "background re-engagement" nudge. Per user

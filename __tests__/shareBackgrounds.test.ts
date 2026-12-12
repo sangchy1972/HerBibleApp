@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import {
   FORMAT_ORDER, SHARE_ART, SHARE_JESUS_ART, SHARE_JESUS_PAGE_COUNT, SHARE_JESUS_PAGE_SIZE,
   VERSE_FORMATS, findShareJesusArt, fitCard, shareCaptureDimensions, shareJesusArtUrlFor,
@@ -54,5 +56,16 @@ describe('shareBackgrounds', () => {
       expect(a.portraitUrl).toMatch(/^https:\/\/covers\.everlandapps\.com\/illustrations\/share\/v1\/.*-port\.jpg$/);
       expect(a.thumbUrl).toMatch(/^https:\/\/covers\.everlandapps\.com\/illustrations\/share\/v1\/.*-thumb\.jpg$/);
     }
+  });
+
+  test('ShareVerseSheet format strip avoids horizontal-ScrollView justifyContent:center clipping bug', () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'ShareVerseSheet.tsx'), 'utf8');
+    const chipsBlock = src.match(/chips:\s*\{[\s\S]*?\},/)?.[0] ?? '';
+    expect(chipsBlock).toBeTruthy();
+    expect(chipsBlock).not.toMatch(/justifyContent\s*:\s*['"]center['"]/);
+    expect(chipsBlock).toContain('paddingHorizontal: P + 4');
+    const scrollBlock = src.match(/chipsScroll:\s*\{[\s\S]*?\},/)?.[0] ?? '';
+    expect(scrollBlock).toContain('marginHorizontal: -(P + 4)');
+    expect(scrollBlock).toContain("overflow: 'hidden'");
   });
 });

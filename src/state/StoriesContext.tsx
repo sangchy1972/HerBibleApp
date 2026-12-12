@@ -71,6 +71,8 @@ export function StoriesProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let resumeTimer: ReturnType<typeof setTimeout> | null = null;
+    let resumeTask: { cancel?: () => void } | null = null;
     const refresh = () => { refreshStoryIndex(todayYmdNow()).then(i => { if (alive) setIndex(i); }).catch(() => {}); };
     cachedStoryIndex().then(i => {
       if (!alive) return;
@@ -81,8 +83,30 @@ export function StoriesProvider({ children }: { children: React.ReactNode }) {
       // an unmount before the interactions settle drops the task too
       if (!alive) task.cancel();
     }).catch(() => {});
-    const sub = AppState.addEventListener('change', s => { if (s === 'active') refresh(); });
-    return () => { alive = false; if (timer) clearTimeout(timer); sub.remove(); };
+    // Defer foreground-resume catalog refresh past the warm/hot-start first frame.
+    const sub = AppState.addEventListener('change', s => {
+      if (s !== 'active') {
+        if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; }
+        resumeTask?.cancel?.();
+        resumeTask = null;
+        return;
+      }
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTask?.cancel?.();
+      resumeTask = InteractionManager.runAfterInteractions(() => {
+        resumeTimer = setTimeout(() => {
+          resumeTimer = null;
+          if (alive && AppState.currentState === 'active') refresh();
+        }, 1400);
+      });
+    });
+    return () => {
+      alive = false;
+      if (timer) clearTimeout(timer);
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTask?.cancel?.();
+      sub.remove();
+    };
   }, []);
 
   const refreshNow = useCallback(() => {

@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useId } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 import Animated, {
   Easing,
@@ -29,7 +29,10 @@ function FireFlame({ size = 18, opacity = 1, animated = false }: Props) {
   const innerId = `flameInner_${uid}`;
   const reduceMotion = useReducedMotion();
   const screenActive = useScreenActive();
-  const running = animated && !reduceMotion && screenActive;
+  // Android Vitals ANR/GPU fix: avoid standing dual-axis 60fps SVG gradient
+  // transforms on permanently-mounted Home/Profile streak flames.
+  const allowAnim = animated && Platform.OS !== 'android' && !reduceMotion;
+  const running = allowAnim && screenActive;
   const breath = useSharedValue(1);
   const tilt = useSharedValue(0);
 
@@ -91,7 +94,7 @@ function FireFlame({ size = 18, opacity = 1, animated = false }: Props) {
     </Svg>
   );
 
-  if (!animated || reduceMotion) {
+  if (!allowAnim) {
     return <View style={{ width: size, height: size, opacity }}>{svg}</View>;
   }
 

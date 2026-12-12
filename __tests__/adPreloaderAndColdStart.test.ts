@@ -42,7 +42,7 @@ jest.mock('../src/services/deviceRegion', () => ({
 }));
 
 const AdFormat = {
-  APP_OPEN: 'app_open',
+  APP_OPEN: 'appOpen',
   INTERSTITIAL: 'interstitial',
 };
 
@@ -179,7 +179,7 @@ describe('adPreloader — Official Google Mobile Ads Preloading API (AdPools)', 
       AdPoolPresets,
       AdFormat,
       AdEventType,
-      getAdCapabilities: () => ({ fullscreenPreloadFormats: { appOpen: 'native', interstitial: 'native' } }),
+      getAdCapabilities: () => ({ backend: 'android-next-gen', fullscreenPreloadFormats: { appOpen: 'supported', interstitial: 'supported' } }),
       isAdsRemoved: () => false,
       isFirstAmenUnlocked: () => unlocked,
       consumeAndroidFirstOpenAdFlag: () => {
@@ -266,7 +266,7 @@ describe('adPreloader — Official Google Mobile Ads Preloading API (AdPools)', 
       },
       AdFormat,
       AdEventType,
-      getAdCapabilities: () => ({ fullscreenPreloadFormats: { appOpen: 'native', interstitial: 'native' } }),
+      getAdCapabilities: () => ({ backend: 'ios', fullscreenPreloadFormats: { appOpen: 'experimental', interstitial: 'experimental' } }),
       isAdsRemoved: () => false,
       isFirstAmenUnlocked: () => false,
     });
@@ -304,6 +304,64 @@ describe('adPreloader — Official Google Mobile Ads Preloading API (AdPools)', 
     expect(obAd.__isDestroyed()).toBe(false);
     jest.advanceTimersByTime(15_000);
     expect(obAd.__isDestroyed()).toBe(true);
+  });
+
+  test('auto-releases showing failsafe after 60s if native ad never emits CLOSED/ERROR', async () => {
+    (Platform as any).OS = 'android';
+    const createdPools = new Map<string, ReturnType<typeof makeFakePool>>();
+    startAdPreloaders({
+      AdPools: {
+        create: jest.fn(async (cfg: any) => {
+          const p = makeFakePool(cfg);
+          createdPools.set(cfg.poolId, p);
+          return p;
+        }),
+        destroyAll: jest.fn(),
+      },
+      AdPoolPresets: {
+        fullscreen: jest.fn((format: string, adUnitId: string, opts: any) => ({ formats: [format], adUnitId, ...opts })),
+      },
+      AdFormat,
+      AdEventType,
+      getAdCapabilities: () => ({ backend: 'android-next-gen', fullscreenPreloadFormats: { appOpen: 'supported', interstitial: 'supported' } }),
+      isAdsRemoved: () => false,
+      isFirstAmenUnlocked: () => true,
+    });
+    await flush();
+
+    const intPool = createdPools.get(POOL_ANDROID_INT_NET)!;
+    const hungAd = makeFakePolledAd(false);
+    intPool.__setPollResult({ status: 'filled', ad: hungAd });
+    intPool.__emitAvailable(2);
+
+    expect(tryShowPreloadedInterstitial('prayer_end', { bypassInterval: true })).toBe(true);
+    await flush();
+    expect(isInterstitialVisible()).toBe(true);
+    // While hung, second show is blocked
+    expect(tryShowPreloadedInterstitial('prayer_end', { bypassInterval: true })).toBe(false);
+
+    // After 60s failsafe, showing lock clears automatically so subsequent ads recover
+    jest.advanceTimersByTime(60_000);
+    expect(isInterstitialVisible()).toBe(false);
+    const nextAd = makeFakePolledAd(false);
+    intPool.__setPollResult({ status: 'filled', ad: nextAd });
+    intPool.__emitAvailable(1);
+    expect(tryShowPreloadedInterstitial('prayer_end', { bypassInterval: true })).toBe(true);
+  });
+
+  test('matches real react-native-google-mobile-ads v17.5 capability tokens (supported / experimental)', () => {
+    const pkgCaps = fs.readFileSync(
+      path.resolve(__dirname, '..', 'node_modules/react-native-google-mobile-ads/lib/commonjs/capabilities/getAdCapabilities.js'),
+      'utf8',
+    );
+    expect(pkgCaps).toContain("const supported = 'supported'");
+    expect(pkgCaps).toContain("const experimental = 'experimental'");
+    const preloaderSrc = fs.readFileSync(
+      path.resolve(__dirname, '..', 'src/services/adPreloader.ts'),
+      'utf8',
+    );
+    expect(preloaderSrc).toContain("status === 'supported' || status === 'experimental'");
+    expect(preloaderSrc).not.toContain("=== 'native'");
   });
 });
 

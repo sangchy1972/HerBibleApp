@@ -68,7 +68,7 @@ const GRID_GAP = 8;
 // Everything in the sheet except the preview and the grid, in points (handle,
 // title, subtitle, chips, tab bar, share row, paddings, gap above sheet, +5 %
 // iOS type). The preview takes what the window has left, within these bounds.
-const FIXED_CHROME_H = 316;
+const FIXED_CHROME_H = 328;
 const PREVIEW_MIN_H = 136;
 const PREVIEW_MAX_H = 340;
 // The Android photo picker is informational-noted once per process (Play
@@ -219,6 +219,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropO.value }));
   const pan = Gesture.Pan()
     .activeOffsetY(12)
+    .failOffsetX([-12, 12])
     .onUpdate(e => { 'worklet'; if (e.translationY > 0) dragY.value = e.translationY; })
     .onEnd(e => {
       'worklet';
@@ -619,6 +620,7 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            bounces={false}
             contentContainerStyle={styles.chips}
             style={styles.chipsScroll}
           >
@@ -633,8 +635,12 @@ export default function ShareVerseSheet({ reference, text, onClose, bgSource }: 
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
                 >
-                  <Text style={[styles.chipLabel, on && styles.chipLabelOn]}>{t(FORMAT_LABEL_KEYS[fmt])}</Text>
-                  <Text style={[styles.chipRatio, on && styles.chipRatioOn]}>{VERSE_FORMATS[fmt].ratio}</Text>
+                  <Text style={[styles.chipLabel, on && styles.chipLabelOn]} numberOfLines={1}>
+                    {t(FORMAT_LABEL_KEYS[fmt])}
+                  </Text>
+                  <Text style={[styles.chipRatio, on && styles.chipRatioOn]} numberOfLines={1}>
+                    {VERSE_FORMATS[fmt].ratio}
+                  </Text>
                 </TouchableOpacity>
               );
             })}
@@ -887,8 +893,23 @@ const styles = StyleSheet.create({
   // re-fits inside it), so switching Square → Story never reflows the sheet.
   previewBox: { alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   previewFrame: { borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(30,27,46,0.06)' },
-  chipsScroll: { flexGrow: 0, marginBottom: 10 },
-  chips: { flexGrow: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 },
+  // Full-bleed horizontal scroll strip with matching inner horizontal padding.
+  // Never use `justifyContent: 'center'` on a horizontal ScrollView's
+  // contentContainerStyle — on Android/Yoga, centering overflowing content pushes
+  // the first item to negative X so BOTH left and right edges clip out of bounds.
+  chipsScroll: {
+    flexGrow: 0,
+    marginBottom: 10,
+    marginHorizontal: -(P + 4),
+    overflow: 'hidden',
+  },
+  chips: {
+    flexGrow: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: P + 4,
+  },
   tabRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -919,15 +940,23 @@ const styles = StyleSheet.create({
   },
   moreLabel: { fontSize: 12, fontFamily: FONTS.latoBold, fontWeight: '700', color: ROSE },
   chip: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    height: 34, paddingHorizontal: 14, borderRadius: 17,
-    borderWidth: 1.5, borderColor: 'rgba(30,27,46,0.12)',
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 1,
+    minHeight: 44,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: 'rgba(30,27,46,0.12)',
+    backgroundColor: '#FFFFFF',
   },
   chipOn: { borderColor: ROSE, backgroundColor: 'rgba(230,63,105,0.08)' },
-  chipLabel: { fontSize: 13, fontWeight: '700', color: TXT },
+  chipLabel: { fontSize: 12.5, lineHeight: 16, fontWeight: '700', color: TXT },
   chipLabelOn: { color: ROSE },
-  chipRatio: { fontSize: 12, fontWeight: '600', color: TXTSUB },
-  chipRatioOn: { color: ROSE, opacity: 0.8 },
+  chipRatio: { fontSize: 12, lineHeight: 15, fontWeight: '600', color: TXTSUB },
+  chipRatioOn: { color: ROSE, opacity: 0.85 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 },
   tile: {
     borderRadius: 12, overflow: 'hidden',

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Platform, View, StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -523,7 +523,7 @@ export function AnimatedProgressBar({
       const sweep = withTiming(2, { duration: 750, easing: Easing.inOut(Easing.quad) });
       shine.value = withDelay(
         delay + Math.round(duration * 0.72),
-        clamped >= 100
+        clamped >= 100 && Platform.OS !== 'android'
           ? withRepeat(withSequence(sweep, withDelay(1800, withTiming(-1, { duration: 0 }))), -1, false)
           : sweep,
       );

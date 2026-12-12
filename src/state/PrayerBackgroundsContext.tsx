@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Image, Platform, Dimensions } from 'react-native';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Image, Platform, Dimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { cfImage, cfCoverImage } from '../services/cfImage';
 // expo-file-system 19.x — used to mirror today's CDN audio into the app's
@@ -22,6 +22,20 @@ const STORAGE_KEY  = 'prayer-bg:manifest:v1';
 // Persist the CF-transform probe result so 2nd+ launches immediately cache the
 // SMALL variant (not the multi-MB original) without waiting to re-probe.
 const CF_READY_KEY = 'prayer-bg:cfReady:v1';
+const MANIFEST_REVALIDATE_MS = 10 * 60 * 1000;
+
+/** Drop retired cartoon `art-*` filenames from stale AsyncStorage manifests so
+ *  upgraded devices never flash deleted cartoon files before the fresh manifest lands. */
+function stripRetiredCartoons(m: Manifest): Manifest {
+  const clean = (arr?: string[]) => (Array.isArray(arr) ? arr.filter((fn) => !fn.startsWith('art-')) : []);
+  return {
+    ...m,
+    images: {
+      morning: clean(m.images?.morning),
+      evening: clean(m.images?.evening),
+    },
+  };
+}
 
 interface Manifest {
   version: number;
@@ -245,7 +259,44 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
   const todayYmd = useCurrentDayYmd();
 
   // Hydrate from AsyncStorage first (instant), then revalidate from CDN
-  // (stale-while-revalidate). Keeps the first paint fast even on slow nets.
+  // (stale-while-revalidate). Also revalidates on foreground resume (throttled
+  // to 10 min) and day rollover so an app left alive in memory never stays
+  // pinned to a retired manifest. Uses a 5-min query bucket + explicit no-cache
+  // headers so Android OkHttp cannot serve a stale cached manifest.json.
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+
+  const lastManifestFetchRef = useRef(0);
+  const fetchFreshManifest = useCallback((force = false) => {
+    const now = Date.now();
+    if (!force && now - lastManifestFetchRef.current < MANIFEST_REVALIDATE_MS) return;
+    lastManifestFetchRef.current = now;
+    const manifestCtl = new AbortController();
+    const manifestTimer = setTimeout(() => manifestCtl.abort(), 10_000);
+    const bucket = Math.floor(now / 300_000);
+    fetch(`${MANIFEST_URL}?v=${bucket}`, {
+      cache: 'no-cache',
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+      signal: manifestCtl.signal,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((fresh: Manifest | null) => {
+        if (!mountedRef.current || !fresh || fresh.version !== 1) return;
+        const cleaned = stripRetiredCartoons(fresh);
+        setManifest(cleaned);
+        AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned)).catch(() => {});
+      })
+      .catch(() => {
+        // Allow retry on the next foreground resume when a fetch fails/times out.
+        lastManifestFetchRef.current = 0;
+      })
+      .finally(() => clearTimeout(manifestTimer));
+    return () => { clearTimeout(manifestTimer); manifestCtl.abort(); };
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
@@ -253,26 +304,43 @@ export function PrayerBackgroundsProvider({ children }: { children: React.ReactN
       if (raw) {
         try {
           const parsed = JSON.parse(raw) as Manifest;
-          if (parsed?.version === 1) setManifest(parsed);
+          if (parsed?.version === 1) {
+            const cleaned = stripRetiredCartoons(parsed);
+            if ((cleaned.images.morning.length > 0) || (cleaned.images.evening.length > 0)) {
+              setManifest(cleaned);
+            }
+          }
         } catch {}
       }
       setLoaded(true);
     }).catch(() => setLoaded(true));
 
-    const manifestCtl = new AbortController();
-    const manifestTimer = setTimeout(() => manifestCtl.abort(), 10_000);
-    fetch(MANIFEST_URL, { cache: 'no-cache', signal: manifestCtl.signal })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((fresh: Manifest | null) => {
-        if (cancelled || !fresh || fresh.version !== 1) return;
-        setManifest(fresh);
-        AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)).catch(() => {});
-      })
-      .catch(() => {})
-      .finally(() => clearTimeout(manifestTimer));
+    const cancelInitial = fetchFreshManifest(true);
+    let resumeTimer: ReturnType<typeof setTimeout> | null = null;
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') {
+        if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; }
+        return;
+      }
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        resumeTimer = null;
+        if (mountedRef.current && AppState.currentState === 'active') fetchFreshManifest(false);
+      }, 1200);
+    });
 
-    return () => { cancelled = true; clearTimeout(manifestTimer); manifestCtl.abort(); };
-  }, []);
+    return () => {
+      cancelled = true;
+      cancelInitial?.();
+      if (resumeTimer) clearTimeout(resumeTimer);
+      sub.remove();
+    };
+  }, [fetchFreshManifest]);
+
+  // Also refresh manifest on calendar day rollover so new CDN sets land without force-kill.
+  useEffect(() => {
+    if (lastManifestFetchRef.current > 0) fetchFreshManifest(true);
+  }, [todayYmd, fetchFreshManifest]);
 
   // Prefetch today's morning + evening audio into the local cache as soon as
   // the manifest is available, then prune yesterday's leftovers. Cache is

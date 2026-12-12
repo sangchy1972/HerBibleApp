@@ -106,12 +106,13 @@ export function ReadChaptersProvider({ children }: { children: React.ReactNode }
     const load = async (attempt: number): Promise<void> => {
       let rawRead: string | null, rawDates: string | null, rawCounts: string | null, rawChapters: string | null;
       try {
-        [rawRead, rawDates, rawCounts, rawChapters] = await Promise.all([
-          AsyncStorage.getItem(STORAGE_KEY),
-          AsyncStorage.getItem(DATES_STORAGE_KEY),
-          AsyncStorage.getItem(DAILY_COUNTS_KEY),
-          AsyncStorage.getItem(DAILY_CHAPTERS_KEY),
+        const pairs = await AsyncStorage.multiGet([
+          STORAGE_KEY,
+          DATES_STORAGE_KEY,
+          DAILY_COUNTS_KEY,
+          DAILY_CHAPTERS_KEY,
         ]);
+        [rawRead, rawDates, rawCounts, rawChapters] = pairs.map(([, v]) => v);
       } catch {
         if (live && attempt < 2) retry = setTimeout(() => { void load(attempt + 1); }, 1500);
         return;

@@ -8,8 +8,9 @@
 // Design invariants:
 //   1. Consent-first: `startAdPreloaders()` is ONLY called from `ads.ts:startAdStack()`
 //      AFTER UMP consent, iOS ATT, and `mobileAds().initialize()` have settled.
-//   2. Native-only capability gate: verifies `fullscreenPreloadFormats[format] === 'native'`
-//      before creating a pool so older builds / Jest tests degrade cleanly to no-op.
+//   2. Native-only capability gate: verifies `fullscreenPreloadFormats[format]` is
+//      `'supported'` (Android Next-Gen) or `'experimental'` (iOS / Android Classic)
+//      before creating a pool so unsupported builds / Jest tests degrade to no-op.
 //   3. Strict app-wide buffer budget (<= 4 slots total, safely below Google's
 //      documented app-wide cap of 6 across Android Next-Gen and iOS).
 //   4. Google's official poll-at-show-time contract: ads remain inside Google's native
@@ -49,6 +50,7 @@ const IOS_ONBOARDING_UNIT = { name: 'onboarding_first', id: 'ca-app-pub-46566435
 const INTERSTITIAL_STALENESS_MS = 50 * 60 * 1000;
 const APP_OPEN_STALENESS_MS = 3.5 * 60 * 60 * 1000;
 const POST_CLOSE_DESTROY_GRACE_MS = 15_000;
+const SHOWING_FAILSAFE_MS = 60_000;
 
 export interface PreloaderDeps {
   AdPools: any;
@@ -77,24 +79,54 @@ interface ManagedPoolEntry {
 let deps: PreloaderDeps | null = null;
 let started = false;
 let showing = false;
+let showingTimer: ReturnType<typeof setTimeout> | null = null;
 let epoch = 0;
 const pools = new Map<string, ManagedPoolEntry>();
 const pendingCreates = new Set<string>();
 const destroyTimers = new Set<ReturnType<typeof setTimeout>>();
 
+function clearShowingFailsafe(): void {
+  if (showingTimer != null) {
+    clearTimeout(showingTimer);
+    showingTimer = null;
+  }
+}
+
+function setShowingLock(active: boolean, myEpoch?: number): void {
+  clearShowingFailsafe();
+  showing = active;
+  if (active) {
+    const lockedEpoch = myEpoch ?? epoch;
+    showingTimer = setTimeout(() => {
+      showingTimer = null;
+      if (lockedEpoch !== epoch || !showing) return;
+      showing = false;
+      setInterstitialVisible(false);
+    }, SHOWING_FAILSAFE_MS);
+  }
+}
+
 function isDevBuild(): boolean {
   return typeof __DEV__ !== 'undefined' && __DEV__;
 }
 
-/** Check whether the linked native GMA SDK exposes an official native preloader for `format`. */
+/** Check whether the linked native GMA SDK exposes an official native preloader for `format`.
+ *  RNGMA v17.5+ `getAdCapabilities().fullscreenPreloadFormats` reports:
+ *    • `'supported'`    on Android Next-Gen SDK (AppOpenAdPreloader / InterstitialAdPreloader)
+ *    • `'experimental'` on iOS GMA SDK & Android Classic (upstream beta label, NOT a veto)
+ *    • `'unavailable'`  only when unsupported (e.g. rewarded interstitial on Android)
+ */
 export function isNativePreloaderSupported(format: 'app_open' | 'interstitial'): boolean {
   if (!deps?.AdPools || !deps?.AdPoolPresets || !deps?.AdFormat || !deps?.getAdCapabilities) return false;
   try {
     const caps = deps.getAdCapabilities();
     const formats = caps?.fullscreenPreloadFormats;
     if (!formats) return false;
-    const key = format === 'app_open' ? 'appOpen' : 'interstitial';
-    return formats[key] === 'native';
+    const formatKey = format === 'app_open'
+      ? (deps.AdFormat.APP_OPEN ?? 'appOpen')
+      : (deps.AdFormat.INTERSTITIAL ?? 'interstitial');
+    const status = formats[formatKey] ?? formats[format === 'app_open' ? 'appOpen' : 'interstitial'];
+    return status === 'supported' || status === 'experimental';
   } catch {
     return false;
   }
@@ -343,6 +375,7 @@ export function refreshPreloaderAvailability(): void {
 export function stopAllAdPreloaders(): void {
   epoch += 1;
   started = false;
+  clearShowingFailsafe();
   if (showing) {
     showing = false;
     setInterstitialVisible(false);
@@ -392,13 +425,13 @@ export function tryShowPreloadedAd(poolId: string, opts: ShowPreloadedOptions): 
 
   const myEpoch = epoch;
   const activeDeps = deps;
-  showing = true;
+  setShowingLock(true, myEpoch);
   entry.observedCount = Math.max(0, entry.observedCount - 1);
   setInterstitialVisible(true, opts.placement);
   const prevShown = noteInterstitialShown();
 
   const releaseOnMiss = () => {
-    showing = false;
+    setShowingLock(false);
     setInterstitialVisible(false);
     revertInterstitialShown(prevShown);
     opts.onMiss?.();
@@ -423,6 +456,7 @@ export function tryShowPreloadedAd(poolId: string, opts: ShowPreloadedOptions): 
       if (typeof ad.isStaleByPolicy === 'function' && ad.isStaleByPolicy()) {
         try { ad.destroy?.(); } catch { /* ignore */ }
         logEvent('ad_preloader_stale_evicted', { pool_id: poolId, format: entry.format, unit: entry.unitName });
+        refreshPreloaderAvailability();
         releaseOnMiss();
         return;
       }
@@ -519,7 +553,7 @@ export function tryShowPreloadedAd(poolId: string, opts: ShowPreloadedOptions): 
       sub(activeDeps.AdEventType?.CLOSED, () => {
         if (closed) return;
         closed = true;
-        showing = false;
+        setShowingLock(false);
         setInterstitialVisible(false);
         clearLifecycleSubs();
         if (paidSeen) {
@@ -533,7 +567,7 @@ export function tryShowPreloadedAd(poolId: string, opts: ShowPreloadedOptions): 
       sub(activeDeps.AdEventType?.ERROR, () => {
         if (closed) return;
         closed = true;
-        showing = false;
+        setShowingLock(false);
         setInterstitialVisible(false);
         if (!opened) revertInterstitialShown(prevShown);
         clearLifecycleSubs();
@@ -548,7 +582,7 @@ export function tryShowPreloadedAd(poolId: string, opts: ShowPreloadedOptions): 
           res.catch(() => {
             if (closed) return;
             closed = true;
-            showing = false;
+            setShowingLock(false);
             setInterstitialVisible(false);
             if (!opened) revertInterstitialShown(prevShown);
             clearLifecycleSubs();
@@ -559,7 +593,7 @@ export function tryShowPreloadedAd(poolId: string, opts: ShowPreloadedOptions): 
         }
       } catch {
         closed = true;
-        showing = false;
+        setShowingLock(false);
         setInterstitialVisible(false);
         if (!opened) revertInterstitialShown(prevShown);
         clearLifecycleSubs();

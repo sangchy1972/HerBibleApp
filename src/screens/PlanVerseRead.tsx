@@ -6,6 +6,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import { ROSE, TXT, TXTSUB, P, FONTS } from '../constants/theme';
+import { getHighlightStyle } from '../constants/highlightColors';
 import { fetchChapter, type Chapter } from '../services/bibleService';
 import { adjustFocus } from '../constants/versification';
 import { useTranslation } from '../state/TranslationsContext';
@@ -130,18 +131,32 @@ export default function PlanVerseRead({ route, navigation }: RootStackScreenProp
           {chapter.verses.map((v) => {
             const inFocus = v.verse >= focus.verseStart && v.verse <= focus.verseEnd;
             const isFirstFocus = v.verse === focus.verseStart;
+            const focusStyle = inFocus ? getHighlightStyle('rose', readerTheme.isDark) : undefined;
+            const focusNumColor = inFocus
+              ? (focusStyle?.verseNum ?? ROSE)
+              : (readerTheme.isDark ? 'rgba(255,168,198,0.42)' : 'rgba(230,63,105,0.45)');
             return (
               <View
                 key={v.verse}
                 onLayout={isFirstFocus ? onFocusLayout : undefined}
-                style={styles.verseBlock}
+                style={[
+                  styles.verseBlock,
+                  inFocus && styles.focusHlWrap,
+                  inFocus && readerTheme.isDark && styles.focusHlWrapDark,
+                  inFocus && { backgroundColor: readerTheme.isDark ? focusStyle?.bg : 'rgba(230,63,105,0.14)' },
+                ]}
               >
+                {inFocus && readerTheme.isDark && focusStyle?.accent && (
+                  <View
+                    pointerEvents="none"
+                    style={[styles.focusHlAccent, { backgroundColor: focusStyle.accent }]}
+                  />
+                )}
                 <Text style={[
                   bodyType,
-                  { color: inFocus ? readerTheme.txt : readerTheme.dimTxt },
-                  inFocus ? styles.focusHl : null,
+                  { color: inFocus ? (readerTheme.isDark ? '#FFFFFF' : readerTheme.txt) : readerTheme.dimTxt },
                 ]}>
-                  <Text style={[styles.verseNum, { color: inFocus ? ROSE : 'rgba(230,63,105,0.45)' }]}>{v.verse}{'  '}</Text>
+                  <Text style={[styles.verseNum, { color: focusNumColor }]}>{v.verse}{'  '}</Text>
                   {v.text}
                 </Text>
               </View>
@@ -172,8 +187,29 @@ const styles = StyleSheet.create({
   },
   // One block per verse — 18px gap matches the reader / plan-walk verse rhythm.
   verseBlock: { marginBottom: 18 },
-  // Pink highlight on the focus verses (rounded, like the reader's highlight).
-  focusHl: { backgroundColor: 'rgba(230,63,105,0.18)', borderRadius: 6 },
+  // Padded highlight container on focus verses (matches BibleScreen's zero-reflow geometry).
+  focusHlWrap: {
+    marginHorizontal: -8,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 9,
+    overflow: 'hidden',
+  },
+  focusHlWrapDark: {
+    marginLeft: -12,
+    marginRight: -10,
+    paddingLeft: 12,
+    paddingRight: 10,
+    paddingVertical: 7,
+    borderRadius: 10,
+  },
+  focusHlAccent: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 3.5,
+  },
   // Verse number — Lato bold 14, colour set inline (ROSE for focus / dim rose).
   verseNum: { fontFamily: FONTS.latoBold, letterSpacing: 0.4, fontWeight: '700', fontSize: 14 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 36, gap: 14 },

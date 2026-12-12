@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import { NavigationContext } from '@react-navigation/native';
+import { isLaunchOverlayUp, onPromptSurfaceChange } from '../state/promptSurface';
 
 // Shared module-level AppState subscription so dozens of animated leaves don't
 // each register their own native AppState listener.
@@ -31,19 +32,19 @@ function subscribeAppActive(cb: (active: boolean) => void): () => void {
 }
 
 /**
- * True only while BOTH the containing React Navigation screen is focused
- * (defaults to `true` outside a navigator, e.g. root overlays / unit tests)
- * AND the OS app is foregrounded (`AppState === 'active'`).
- *
- * All four main tabs (Home, Bible, Plans, Profile) stay permanently mounted in
- * the background when the user switches tabs or pushes a full-screen route.
- * Gating infinite Reanimated `withRepeat` loops and periodic timers on this
- * hook eliminates off-screen GPU/JS work on low-end Android devices.
+ * True only while:
+ *   1. the containing React Navigation screen is focused (defaults to `true`
+ *      outside a navigator, e.g. root overlays / unit tests),
+ *   2. the OS app is foregrounded (`AppState === 'active'`), AND
+ *   3. the full-screen cold-start / resume `LoadingOverlay` is NOT covering the
+ *      tab tree underneath (prevents Home/Tab Reanimated Fabric loops from
+ *      burning UI/RenderThread frames during cold start & resume replay).
  */
 export function useScreenActive(): boolean {
   const nav = useContext(NavigationContext);
   const [focused, setFocused] = useState<boolean>(() => (nav ? nav.isFocused() : true));
   const [appActive, setAppActive] = useState<boolean>(() => AppState.currentState === 'active');
+  const [overlayUp, setOverlayUp] = useState<boolean>(() => isLaunchOverlayUp());
 
   useEffect(() => {
     if (!nav) {
@@ -64,5 +65,11 @@ export function useScreenActive(): boolean {
     return subscribeAppActive(setAppActive);
   }, []);
 
-  return focused && appActive;
+  useEffect(() => {
+    const sync = () => setOverlayUp(isLaunchOverlayUp());
+    sync();
+    return onPromptSurfaceChange(sync);
+  }, []);
+
+  return focused && appActive && !overlayUp;
 }

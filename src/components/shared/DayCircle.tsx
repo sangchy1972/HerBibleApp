@@ -1,5 +1,5 @@
 import React, { memo, useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { Platform, View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, cancelAnimation, useReducedMotion } from 'react-native-reanimated';
 import { ROSE, LAV, TXT, TXTSUB } from '../../constants/theme';
@@ -22,9 +22,10 @@ const SZ = 28;
 function TodayRing({ color }: { color: string }) {
   const reduceMotion = useReducedMotion();
   const screenActive = useScreenActive();
+  const allowSpin = Platform.OS !== 'android' && !reduceMotion;
   const spin = useSharedValue(0);
   useEffect(() => {
-    if (reduceMotion || !screenActive) {
+    if (!allowSpin || !screenActive) {
       cancelAnimation(spin);
       spin.value = 0;
       return;
@@ -32,24 +33,24 @@ function TodayRing({ color }: { color: string }) {
     // 6 s per full turn — gentle, just enough motion to feel alive.
     spin.value = withRepeat(withTiming(360, { duration: 6000, easing: Easing.linear }), -1, false);
     return () => cancelAnimation(spin);
-  }, [spin, reduceMotion, screenActive]);
+  }, [spin, allowSpin, screenActive]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
-  return (
-    <Animated.View style={style}>
-      <Svg width={SZ} height={SZ} viewBox={`0 0 ${SZ} ${SZ}`}>
-        <Circle
-          cx={SZ / 2}
-          cy={SZ / 2}
-          r={SZ / 2 - 2}
-          fill="none"
-          stroke={color}
-          strokeWidth={2.5}
-          strokeDasharray="3 3"
-          strokeLinecap="round"
-        />
-      </Svg>
-    </Animated.View>
+  const svg = (
+    <Svg width={SZ} height={SZ} viewBox={`0 0 ${SZ} ${SZ}`}>
+      <Circle
+        cx={SZ / 2}
+        cy={SZ / 2}
+        r={SZ / 2 - 2}
+        fill="none"
+        stroke={color}
+        strokeWidth={2.5}
+        strokeDasharray="3 3"
+        strokeLinecap="round"
+      />
+    </Svg>
   );
+  if (!allowSpin) return svg;
+  return <Animated.View style={style}>{svg}</Animated.View>;
 }
 
 function DayCircle({ label, done, half, isToday, morning }: DayCircleProps) {

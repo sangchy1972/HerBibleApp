@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, LayoutChangeEvent, Dimensions, Modal, Image, ImageBackground,
+  Platform, View, Text, ScrollView, TouchableOpacity, StyleSheet, LayoutChangeEvent, Dimensions, Modal, Image, ImageBackground,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -363,9 +363,12 @@ function VerseHeroCard({ cardRef, morning, ymd, canStart, canReplay, readyToSwit
       return;
     }
     pulse.value = 0.92;
+    // On Android, run 3 gentle breaths (5 half-cycles ending cleanly at 1.0)
+    // instead of an infinite 60fps Fabric ShadowTree commit loop that drives
+    // continuous JNI/GC & BackgroundDrawable.invalidateSelf ANRs on 2–4GB devices.
     pulse.value = withRepeat(
       withTiming(1, { duration: 1180, easing: Easing.inOut(Easing.quad) }),
-      -1,
+      Platform.OS === 'android' ? 5 : -1,
       true,
     );
     return () => { cancelAnimation(pulse); };

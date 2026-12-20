@@ -197,12 +197,13 @@ describe('Production Crashlytics & Play Vitals bug regressions', () => {
   });
 
   describe('C1–C3: Round-2 native patches, manifest perf plugin & overlay wake-gate fixes', () => {
-    it('withAndroidPerfAndFixes strips FacebookInitProvider when unconfigured and enables R8 optimize', () => {
+    it('withAndroidPerfAndFixes strips FacebookInitProvider when unconfigured and keeps safe proguard-android.txt', () => {
       const appJson = JSON.parse(read('app.json'));
       expect(appJson.expo.plugins).toContain('./plugins/withAndroidPerfAndFixes.js');
       const pluginSrc = read('plugins/withAndroidPerfAndFixes.js');
       expect(pluginSrc).toContain('com.facebook.internal.FacebookInitProvider');
-      expect(pluginSrc).toContain('proguard-android-optimize.txt');
+      expect(pluginSrc).toContain('getDefaultProguardFile("proguard-android.txt")');
+      expect(pluginSrc).not.toContain("'getDefaultProguardFile(\"proguard-android-optimize.txt\")'");
     });
 
     it('expo and @notifee/react-native patches guard ReactNativeHostWrapperBase map concurrency and headless wake storm', () => {

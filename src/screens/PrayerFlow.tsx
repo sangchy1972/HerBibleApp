@@ -866,7 +866,7 @@ export default function PrayerFlow({ route, navigation }: RootStackScreenProps<'
   // clip mounted at its position — resume continues mid-clip. Changing the
   // cursor swaps the source, which restarts the new page's clip from 0.
   const readSource = useMemo(
-    () => (readUris ? { uri: readUris[listenStep] } : null),
+    () => (readUris && readUris[listenStep] ? { uri: readUris[listenStep] } : null),
     [readUris, listenStep],
   );
   const readPlayer = useAudioPlayer(readSource, { keepAudioSessionActive: true });

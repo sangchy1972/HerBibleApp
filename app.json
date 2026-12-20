@@ -3,7 +3,7 @@
     "name": "Her Bible",
     "slug": "HerBibleApp",
     "scheme": "herbible",
-    "version": "1.10.2",
+    "version": "1.10.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -245,6 +245,7 @@
             "targetSdkVersion": 36,
             "enableProguardInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations,Signature\n-keep @interface expo.modules.kotlin.records.** { *; }\n-keep class expo.modules.kotlin.records.** { *; }\n-keep class * implements expo.modules.kotlin.records.Record { *; }\n-keep class com.facebook.imageutils.ImageMetaData { *; }",
             "kotlinVersion": "2.2.20"
           },
           "ios": {

@@ -1,4 +1,4 @@
-// Two Android build & startup optimizations applied during `expo prebuild`:
+// Two Android build & startup safeguards applied during `expo prebuild`:
 //
 // 1. Remove `com.facebook.internal.FacebookInitProvider` from AndroidManifest
 //    while `react-native-fbsdk-next` is configured with the placeholder
@@ -11,9 +11,24 @@
 //    is ever configured in `app.json`, this plugin automatically leaves the
 //    provider intact.
 //
-// 2. Switch release builds from `proguard-android.txt` to
-//    `proguard-android-optimize.txt` in `android/app/build.gradle` (Google Play
-//    Console Vitals startup/frame optimization recommendation).
+// 2. Enforce `proguard-android.txt` (Expo SDK 54 / RN 0.81 default) rather than
+//    `proguard-android-optimize.txt` in `android/app/build.gradle`.
+//    Switching to `proguard-android-optimize.txt` in v1.10.1 removed
+//    `-dontoptimize` and caused two live production crashes in v1.10.1–1.10.2
+//    (verified by disassembling build-60.aab DEX):
+//      - Crashlytics f7007cd4 (424 events / 142 users): R8 stripped Expo's
+//        `expo.modules.kotlin.records.Field` annotation and compiled
+//        `RecordTypeConverter.convertFromReadableMap` into `throw null`
+//        (`NullPointerException`), crashing `PrayerFlow`'s `useAudioPlayer`
+//        and every JS→Kotlin Expo Record call into `root_boundary`.
+//      - Crashlytics e03922fe (11 events, Android 7.0 API 24): R8 horizontal
+//        class merging merged Fresco's `ImageMetaData` into a generic `Object`
+//        holder and injected `check-cast android.graphics.ColorSpace` inside
+//        `EncodedImage.readImageMetaData`, throwing `NoClassDefFoundError` on
+//        API 24–25 where `ColorSpace` (API 26+) does not exist.
+//    `enableProguardInReleaseBuilds: true` + `enableShrinkResourcesInReleaseBuilds: true`
+//    with `proguard-android.txt` still run full R8 code & resource shrinking
+//    without those destructive bytecode transforms.
 const { withAndroidManifest, withAppBuildGradle } = require('expo/config-plugins');
 
 const FB_INIT_PROVIDER = 'com.facebook.internal.FacebookInitProvider';
@@ -51,20 +66,29 @@ function withStripDummyFacebookProvider(config) {
   });
 }
 
-function withProguardOptimize(config) {
+function normalizeProguardConfig(contents) {
+  if (typeof contents !== 'string') return contents;
+  return contents.replace(
+    /getDefaultProguardFile\(\s*(['"])proguard-android-optimize\.txt\1\s*\)/g,
+    'getDefaultProguardFile("proguard-android.txt")',
+  );
+}
+
+function withSafeProguardConfig(config) {
   return withAppBuildGradle(config, (cfg) => {
     if (typeof cfg.modResults?.contents === 'string') {
-      cfg.modResults.contents = cfg.modResults.contents.replace(
-        /getDefaultProguardFile\(\s*(['"])proguard-android\.txt\1\s*\)/g,
-        'getDefaultProguardFile("proguard-android-optimize.txt")',
-      );
+      cfg.modResults.contents = normalizeProguardConfig(cfg.modResults.contents);
     }
     return cfg;
   });
 }
 
-module.exports = function withAndroidPerfAndFixes(config) {
+function withAndroidPerfAndFixes(config) {
   config = withStripDummyFacebookProvider(config);
-  config = withProguardOptimize(config);
+  config = withSafeProguardConfig(config);
   return config;
-};
+}
+
+withAndroidPerfAndFixes.normalizeProguardConfig = normalizeProguardConfig;
+
+module.exports = withAndroidPerfAndFixes;

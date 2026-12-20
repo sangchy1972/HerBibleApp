@@ -72,8 +72,20 @@ describe('AdMob mediation adapter table', () => {
   //
   // meta joined 2026-07-26 (bidding-only interstitial; iOS advertiser-tracking
   // flag wired in plugins/withMetaAdvertiserTracking.js).
-  it('exactly liftoff and meta are enabled', () => {
-    expect(adapters.filter(a => a.enabled).map(a => a.key)).toEqual(['liftoff', 'meta']);
+  // inmobi joined 2026-12-20 (bidding interstitial; 11.6.0.0 for Next-Gen 1.7.0
+  // and iOS GMA 13.13.0, plus R8 keep rules in app.json).
+  it('exactly liftoff, inmobi, and meta are enabled', () => {
+    expect(adapters.filter(a => a.enabled).map(a => a.key)).toEqual(['liftoff', 'inmobi', 'meta']);
+  });
+
+  it('inmobi ships 11.6.0.0 on both platforms with R8 keep rules in app.json', () => {
+    const inmobi = adapters.find(a => a.key === 'inmobi')!;
+    expect(inmobi.androidDep).toBe('com.google.ads.mediation:inmobi:11.6.0.0');
+    expect(inmobi.iosPod).toBe('GoogleMobileAdsMediationInMobi');
+    expect(inmobi.iosPodVersion).toBe('11.6.0.0');
+    const buildProps = appJson.expo.plugins.find((p: any) => Array.isArray(p) && p[0] === 'expo-build-properties');
+    expect(buildProps[1].android.extraProguardRules).toContain('-keep class com.inmobi.** { *; }');
+    expect(buildProps[1].android.extraProguardRules).toContain('-keep class com.google.ads.mediation.inmobi.** { *; }');
   });
 
   // Meta is bidding-only for interstitial and this app renders interstitials

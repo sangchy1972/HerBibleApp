@@ -90,12 +90,18 @@ const ADAPTERS = [
   {
     key: 'inmobi',
     label: 'InMobi',
-    enabled: false,
-    // Built/tested with GMA 25.2.0. SDK is on Maven Central — no extra repo.
-    androidDep: 'com.google.ads.mediation:inmobi:11.3.0.0',
-    // podspec: Google-Mobile-Ads-SDK ~> 13.3 → satisfied by 13.5.0.
+    // ✅ Enabled 2026-12-20 for next release (1.10.4+) — AdMob Bidding mediation
+    //    for interstitials. Both platforms bumped from 11.3.0.0 → 11.6.0.0 so
+    //    they match GMA Next-Gen SDK 1.7.0 (Android) & GMA SDK 13.13.0 (iOS).
+    enabled: true,
+    // Verified with GMA Next-Gen 1.7.0 / GMA 25.5.0 / InMobi Kotlin SDK 11.6.0.
+    // SDK is on Maven Central / Google Maven — no extra repo needed.
+    // Note: 11.6.0.0 removed legacy consumer ProGuard rules; keep rules for
+    // `com.inmobi.**` and `com.google.ads.mediation.inmobi.**` are in app.json.
+    androidDep: 'com.google.ads.mediation:inmobi:11.6.0.0',
+    // podspec: InMobiSDK 11.6.0, Google-Mobile-Ads-SDK >= 11.0.0 (verified 13.13.0).
     iosPod: 'GoogleMobileAdsMediationInMobi',
-    iosPodVersion: '11.3.0.0.1',
+    iosPodVersion: '11.6.0.0',
     // InMobi is the only one that needs -ObjC in OTHER_LDFLAGS.
     iosNeedsObjCLinkerFlag: true,
     skAdNetworkIds: ['wzmmz9fp6w.skadnetwork'],

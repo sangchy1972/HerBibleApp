@@ -18,6 +18,48 @@ const SCREEN_W = Dimensions.get('window').width;
 
 const ROT_KEY = 'loading:rot-index:v1';
 const CACHE_SUBDIR = 'loading-bg';
+const NEXT_ROT_FILE = '.next-rot';
+
+function writeNextRotMarker(nextRot: number): void {
+  try {
+    const f = cacheFile(NEXT_ROT_FILE);
+    if (!f) return;
+    const parent = f.parentDirectory;
+    if (!parent.exists) parent.create({ intermediates: true, idempotent: true });
+    f.write(String(nextRot));
+  } catch { /* best-effort hint for synchronous next-launch photo lookup */ }
+}
+
+/**
+ * Synchronous Frame-0 lookup of an already-cached loading photo on disk.
+ * Checks the `.next-rot` marker first so the photo & verse rotation stay 100%
+ * in sync with `advanceRotation()`; on upgrade (before `.next-rot` exists),
+ * scans the <=2-file cache dir for any healthy cached `loading-*.jpg`.
+ * Returns null if no healthy cached CDN image is on disk yet (fresh install).
+ */
+export function peekCachedRotationSync(): { rot: number; uri: string } | null {
+  try {
+    const marker = cacheFile(NEXT_ROT_FILE);
+    if (marker && marker.exists && marker.size > 0 && marker.size < 32 && typeof (marker as any).textSync === 'function') {
+      const parsed = parseInt((marker as any).textSync().trim(), 10);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        const uri = cachedLoadingImage(imageFileFor(parsed));
+        if (uri) return { rot: parsed, uri };
+      }
+    }
+    const dir = cacheDir();
+    if (!dir || !dir.exists) return null;
+    for (const entry of dir.list()) {
+      if (entry instanceof File && entry.name !== NEXT_ROT_FILE && !entry.name.endsWith('.part')) {
+        const idx = LOADING_IMAGE_FILES.indexOf(entry.name);
+        if (idx >= 0 && entry.size >= MIN_VALID_BYTES) {
+          return { rot: idx, uri: entry.uri };
+        }
+      }
+    }
+  } catch {}
+  return null;
+}
 
 // Read WITHOUT incrementing — the resume splash replays the SAME cover the
 // cold launch showed this session (advanceRotation stores n+1, so the value
@@ -34,6 +76,7 @@ export async function advanceRotation(): Promise<number> {
   let n = 0;
   try { n = parseInt((await AsyncStorage.getItem(ROT_KEY)) ?? '0', 10) || 0; } catch {}
   AsyncStorage.setItem(ROT_KEY, String(n + 1)).catch(() => {});
+  writeNextRotMarker(n + 1);
   return n;
 }
 
@@ -179,5 +222,6 @@ export async function warmLoadingPool(rot: number): Promise<void> {
   const next = imageFileFor(rot + 1);
   await downloadIfMissing(cur);
   await downloadIfMissing(next);
-  pruneExcept(new Set([cur, next]));
+  pruneExcept(new Set([cur, next, NEXT_ROT_FILE]));
+  writeNextRotMarker(rot + 1);
 }

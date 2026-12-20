@@ -15,7 +15,7 @@ import { useT } from '../i18n/useT';
 import { LOADING_LINES } from '../constants/loadingContent';
 import { LOADING_IMAGE_FILES } from '../constants/loadingImages';
 import {
-  advanceRotation, lineIndexFor, imageFileFor, cachedLoadingImage, warmLoadingPool,
+  advanceRotation, lineIndexFor, imageFileFor, cachedLoadingImage, peekCachedRotationSync, warmLoadingPool,
 } from '../services/loadingCache';
 import { requestReplayAd, requestLaunchAd } from '../services/adFrequency';
 import { launchReplayEnded, lastReplayAwayMs } from '../services/launchReplay';
@@ -40,16 +40,19 @@ const SPLASH_ICON = require('../../assets/splash-icon.png');
 // added app size; the rotating CDN art takes over from the second launch.
 const BUNDLED_LOADING_BG = require('../../assets/follow_him_day.webp');
 
-// ─── Launch, in ONE continuous move (per user 2026-07-11) ────────────────────
-// It used to be two screens that cross-faded: a pink brand card, then a
-// separate verse-on-photo card with its own little logo pinned to the bottom.
-// Now it's a single scene. The brand (icon + wordmark) is the SAME element
-// throughout: it settles in the middle of the pink card, then RISES to the top
-// while the photo fades in underneath it and slowly pushes in from 100 % → 110 %.
-// Today's date and the daily verse then fade up below it. Nothing is
-// duplicated, nothing cross-dissolves into a copy of itself.
+// ─── Photo-first launch with graceful pink fallback (per user 2026-12-19) ────
+// When a local loading photo (disk-cached CDN art or the bundled fallback photo)
+// decodes right away (<= PHOTO_READY_GRACE_MS), the launch dissolves straight
+// into the scenic photo scene — brand already calmly docked at the top, subtle
+// Ken-Burns push-in, date & daily verse gliding up softly — with ZERO jarring
+// 1.2s pink intermediate card or icon jump. Only if the photo is NOT ready in
+// time (slow decode on low-end hardware) or fails to load does the overlay fall
+// back to the warm pink brand flow (`BRAND_BG` / `BRAND_GRADIENT`).
 const BRAND_BG = '#F9D9E6';
+const PHOTO_BASE_BG = '#0A0818';
 const BRAND_GRADIENT = ['#F9D9E6', '#F4A6C0'] as const;
+const PHOTO_READY_GRACE_MS = 180;
+const RESUME_FADE_IN_MS = 220;
 
 // ── Stage 1: pink brand card ────────────────────────────────────────────────
 // The icon MUST start at the native splash's exact size/position (150 px,
@@ -87,33 +90,35 @@ const BRAND_TARGET_Y = Math.round(height * 0.24);
 // Travel = target − where stage 1 left it (screen centre, minus the stage-1 lift).
 const BRAND_RISE = BRAND_TARGET_Y - (height / 2 - ICON_LIFT);
 
-const RISE_MS = 480;            // brand centre → top. Slow-fast-slow (inOut cubic).
-const BG_FADE_MS = 450;         // photo crosses in under the rising brand
-const TAGLINE_OUT_MS = 220;     // tagline belongs to the pink card only
-const ZOOM_TO = 1.10;           // user: 100 % → 110 %
-const ZOOM_MS = 3600;           // spans stage 2 + the exit fade
-const DATE_DELAY_MS = 380;      // lands just as the brand finishes rising
+const RISE_MS = 480;            // brand centre → top (pink-fallback → photo transition only)
+const BG_FADE_MS = 450;         // photo crosses in under the rising brand (pink-fallback only)
+const TAGLINE_OUT_MS = 220;     // tagline belongs to the pink fallback card only
+const ZOOM_TO = 1.07;           // gentle, silky slow push-in (100 % → 107 %)
+const ZOOM_MS = 3600;           // spans photo scene + the exit fade
+const INSTANT_DATE_DELAY_MS = 110;
+const INSTANT_VERSE_DELAY_MS = 210;
+const DATE_DELAY_MS = 380;      // lands just as the brand finishes rising (pink-fallback path)
 const DATE_FADE_MS = 350;
 const VERSE_DELAY_MS = 500;
 const VERSE_FADE_MS = 400;
-const RISE_UP_PX = 14;          // date/verse drift up as they fade in
+const RISE_UP_PX = 10;          // subtle drift up as date/verse fade in
 
-// Stage-1 floor: long enough for the full brand choreography (1.2s) without
-// artificially holding the user on the pink splash.
+// Pink-fallback Stage-1 floor (ONLY used if the photo wasn't ready in time).
 const BRAND_MIN_MS = 1200;
-// Stage-2 dwell: verse reaches full opacity at 0.9s → 1.7s+ full-opacity read
-// + 0.42s gentle exit fade (total launch overlay ~4.2s vs prior 7.1s).
+// Content dwell: verse reaches full opacity quickly → calm read + gentle fade.
 const CONTENT_HOLD_MS = 2600;
 const MAX_VISIBLE_MS = 8000;   // hard safety cap — never hang the launch
 
 // ── Resume replay (owner 2026-09-16, services/launchReplay) ─────────────────
-// A return after ≥15 min away remounts this overlay in mode='resume': the SAME
-// brand card → verse scene, but it BLOCKS touches (the app underneath is live),
-// swallows BACK, and the hot-start interstitial is shown ON the verse scene —
-// the overlay leaves only once that ad has closed. Everything below is
-// resume-only; the cold-start machinery above is untouched.
+// A return after ≥15 min away remounts this overlay in mode='resume': it BLOCKS
+// touches (the app underneath is live), swallows BACK, and shows the hot-start
+// interstitial ON the verse scene — leaving once that ad closes.
 const REPLAY_BAIL_BEAT_MS = 600;      // notification / deep-link taps deliver AFTER 'active'
-const REPLAY_AD_DELAY_MS = RISE_MS;   // ask once the brand has docked and the photo is in
+// Must stay > REPLAY_BAIL_BEAT_MS so notification/deep-link bail-out always
+// runs before requestReplayAd() even when instant photo-first mode enters
+// 'content' immediately without a Stage-1 pink dwell.
+const REPLAY_AD_DELAY_MS = Math.max(RISE_MS, REPLAY_BAIL_BEAT_MS + 120);
+const LAUNCH_AD_DELAY_MS = RISE_MS;
 const REPLAY_SETTLE_MS = 500;         // the verse scene after the ad closes, then the fade
 const REPLAY_MAX_VISIBLE_MS = 10000;  // safety cap; re-armed while an ad is on screen
 const CANCEL_FADE_MS = 220;           // bail-out for a destination she chose
@@ -151,12 +156,15 @@ interface Props {
   appReady: boolean;
   /** Called after the overlay finishes fading out. */
   onHide: () => void;
+  /** Called the moment the first visual (decoded photo or pink fallback) is ready
+   *  so App.tsx can dissolve the native OS splash screen seamlessly. */
+  onVisualReady?: () => void;
   /** 'launch' (default): the cold start. 'resume': the ≥15-min-away replay —
    *  see the constants block above and services/launchReplay. */
   mode?: 'launch' | 'resume';
 }
 
-export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Props) {
+export default function LoadingOverlay({ appReady, onHide, onVisualReady, mode = 'launch' }: Props) {
   const resume = mode === 'resume';
   const insets = useSafeAreaInsets();
   const { lang } = useUILanguage();
@@ -165,58 +173,160 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
   const onboarding = useOnboarding();
   const { getVerse, todayDay } = useDailyVerses();
 
+  // Synchronous Frame-0 check for an already-cached CDN photo on disk.
+  // Locked for this overlay mount so the backdrop never visibly swaps mid-splash.
+  const initialCachedRef = useRef<{ rot: number; uri: string } | null | undefined>(undefined);
+  if (initialCachedRef.current === undefined) {
+    initialCachedRef.current = peekCachedRotationSync();
+  }
+  const initialCached = initialCachedRef.current;
+
+  // 'pending': decoding local photo (native splash stays up <= 180ms);
+  // 'photo':   photo decoded in time → instant silky photo-first scene (ZERO pink flow);
+  // 'pink':    photo was not ready in time or failed → graceful pink brand fallback flow.
+  const [visualMode, setVisualMode] = useState<'pending' | 'photo' | 'pink'>('pending');
   const [phase, setPhase] = useState<'brand' | 'content'>('brand');
-  const [rot, setRot] = useState<number | null>(null);
+  const [rot, setRot] = useState<number | null>(initialCached ? initialCached.rot : null);
   const [brandElapsed, setBrandElapsed] = useState(false);
+  // If a cached disk URI fails to decode, fall back once to the bundled WebP
+  // before marking `imgBroken` and staying on the pink brand gradient.
+  const [useBundledFallback, setUseBundledFallback] = useState(!initialCached);
   const [imgBroken, setImgBroken] = useState(false);
+  const [photoLoaded, setPhotoLoaded] = useState(false);
   // State twin of hidingRef: the resume replay's touch block and BACK swallow
   // must lift the moment the fade begins, which needs a render.
   const [hiding, setHiding] = useState(false);
   const cancelledRef = useRef(false);
+  const visualModeRef = useRef<'pending' | 'photo' | 'pink'>('pending');
+  const visualReadySignaledRef = useRef(false);
+  const verseAnimStartedRef = useRef(false);
 
-  const opacity = useSharedValue(1);          // whole-overlay fade at the very end
+  // Resume replay fades gently in over the live app; cold start sits at 1
+  // underneath the native SplashScreen (which fades out over us).
+  const opacity = useSharedValue(resume ? 0 : 1);
   const hidingRef = useRef(false);
   // Resume replay: the post-ad settle window the safety cap must not cut into.
   const settleUntilRef = useRef(0);
-  const contentStartRef = useRef<number | null>(null);  // when stage 2 began
+  const contentStartRef = useRef<number | null>(null);  // when photo/content scene began
 
-  // Stage-1 choreography. The icon starts EXACTLY where/how big the native
-  // splash drew it (translateY 0, scale 1) so the hand-off is invisible, then
-  // rises + shrinks into place; the wordmark and tagline fade in after it.
-  const iconY = useSharedValue(0);
-  const iconScale = useSharedValue(1);
-  const nameOpacity = useSharedValue(0);
+  // Brand & backdrop choreography values.
+  // Default to the calm docked photo-first composition so when `photoLoaded`
+  // arrives on Frame 1 there is ZERO jump, ZERO color flash, ZERO pink screen.
+  // If we enter the pink fallback (`visualMode === 'pink'`), we immediately
+  // initialize the centered pink brand choreography instead.
+  const iconY = useSharedValue(-ICON_LIFT);
+  const iconScale = useSharedValue(ICON_SCALE);
+  const nameOpacity = useSharedValue(1);
   const taglineOpacity = useSharedValue(0);
 
-  // Stage-2 choreography.
-  const rise = useSharedValue(0);             // 0 = centred (pink card), 1 = docked at top
-  const stage2 = useSharedValue(0);           // drives the brand's dark → white text colour
-  const bgOpacity = useSharedValue(0);
+  const rise = useSharedValue(1);             // 0 = centred (pink fallback), 1 = docked at top (photo)
+  const stage2 = useSharedValue(1);           // 0 = dark-on-pink, 1 = white-on-photo
+  const bgOpacity = useSharedValue(1);
   const bgScale = useSharedValue(1);
   const dateOpacity = useSharedValue(0);
   const verseOpacity = useSharedValue(0);
 
-  useEffect(() => {
+  const signalVisualReady = useCallback(() => {
+    if (visualReadySignaledRef.current) return;
+    visualReadySignaledRef.current = true;
+    onVisualReady?.();
+  }, [onVisualReady]);
+
+  const enterPinkFallback = useCallback(() => {
+    if (visualModeRef.current !== 'pending' || hidingRef.current) return;
+    visualModeRef.current = 'pink';
+    setVisualMode('pink');
+    // Reset to Stage-1 pink brand card starting from native splash position
+    rise.value = 0;
+    stage2.value = 0;
+    bgOpacity.value = 0;
+    iconY.value = 0;
+    iconScale.value = 1;
+    nameOpacity.value = 0;
+    taglineOpacity.value = 0;
+    if (resume) {
+      opacity.value = withTiming(1, { duration: RESUME_FADE_IN_MS, easing: Easing.out(Easing.quad) });
+    }
     const ease = Easing.out(Easing.cubic);
     iconY.value = withTiming(-ICON_LIFT, { duration: ICON_MOVE_MS, easing: ease });
     iconScale.value = withTiming(ICON_SCALE, { duration: ICON_MOVE_MS, easing: ease });
     nameOpacity.value = withDelay(NAME_DELAY_MS, withTiming(1, { duration: NAME_FADE_MS, easing: ease }));
     taglineOpacity.value = withDelay(TAGLINE_DELAY_MS, withTiming(1, { duration: TAGLINE_FADE_MS, easing: ease }));
-  }, [iconY, iconScale, nameOpacity, taglineOpacity]);
+    signalVisualReady();
+  }, [resume, opacity, rise, stage2, bgOpacity, iconY, iconScale, nameOpacity, taglineOpacity, signalVisualReady]);
 
-  // Resolve which line + photo to show (async — reads storage). The line is
-  // NEVER shown until this resolves (stage 2 only), so it can't visibly switch.
-  // .catch is not optional: rot stays null on a rejection → contentReady never
-  // flips → stage 2 never runs, and the user sits on the pink card until the 11s
-  // MAX_VISIBLE_MS cap force-hides it. Falling back to rotation 0 keeps the
-  // verse card.
+  const handlePhotoLoad = useCallback(() => {
+    setPhotoLoaded(true);
+    if (visualModeRef.current === 'pending' && !hidingRef.current) {
+      // Photo is ready immediately — skip the pink flow altogether!
+      visualModeRef.current = 'photo';
+      setVisualMode('photo');
+      setPhase('content');
+      contentStartRef.current = Date.now();
+      rise.value = 1;
+      stage2.value = 1;
+      bgOpacity.value = 1;
+      iconY.value = -ICON_LIFT;
+      iconScale.value = ICON_SCALE;
+      nameOpacity.value = 1;
+      taglineOpacity.value = 0;
+      if (resume) {
+        opacity.value = withTiming(1, { duration: RESUME_FADE_IN_MS, easing: Easing.out(Easing.quad) });
+      }
+      bgScale.value = withTiming(ZOOM_TO, { duration: ZOOM_MS, easing: Easing.out(Easing.quad) });
+      signalVisualReady();
+    }
+  }, [resume, opacity, rise, stage2, bgOpacity, bgScale, iconY, iconScale, nameOpacity, taglineOpacity, signalVisualReady]);
+
+  const handlePhotoError = useCallback(() => {
+    if (!useBundledFallback) {
+      // Cached file on disk failed to decode → seamlessly retry bundled WebP once.
+      setUseBundledFallback(true);
+      return;
+    }
+    setImgBroken(true);
+    enterPinkFallback();
+  }, [useBundledFallback, enterPinkFallback]);
+
+  // If the local photo hasn't decoded within PHOTO_READY_GRACE_MS (slow device
+  // or missing image), gracefully drop into the pink brand fallback flow.
+  useEffect(() => {
+    const tm = setTimeout(() => {
+      if (visualModeRef.current === 'pending') {
+        enterPinkFallback();
+      }
+    }, PHOTO_READY_GRACE_MS);
+    return () => clearTimeout(tm);
+  }, [enterPinkFallback]);
+
+  // Resolve rotation counter & warm next launch's photo in the background.
+  // Always keeps the photo locked to `initialCached` (if present) so the
+  // backdrop never visibly swaps mid-splash.
   useEffect(() => {
     advanceRotation()
-      .then(n => { setRot(n); warmLoadingPool(n).catch(() => {}); })
-      .catch(() => setRot(0));
+      .then(n => {
+        setRot(prev => (prev != null ? prev : n));
+        warmLoadingPool(n).catch(() => {});
+      })
+      .catch(() => setRot(prev => (prev != null ? prev : 0)));
   }, []);
-  // Stage-1 minimum dwell.
-  useEffect(() => { const tm = setTimeout(() => setBrandElapsed(true), BRAND_MIN_MS); return () => clearTimeout(tm); }, []);
+
+  // Pink-fallback minimum dwell timer (ONLY active when we fell back to pink).
+  useEffect(() => {
+    if (visualMode !== 'pink') return;
+    const tm = setTimeout(() => setBrandElapsed(true), BRAND_MIN_MS);
+    return () => clearTimeout(tm);
+  }, [visualMode]);
+
+  // Gently reveal date + daily verse in instant photo-first mode once `rot` is known
+  // (synchronously on launch 2+, or ~10ms later on brand-new install launch 1).
+  useEffect(() => {
+    if (visualMode !== 'photo' || rot == null || verseAnimStartedRef.current || hidingRef.current) return;
+    verseAnimStartedRef.current = true;
+    const soft = Easing.out(Easing.cubic);
+    dateOpacity.value = withDelay(INSTANT_DATE_DELAY_MS, withTiming(1, { duration: DATE_FADE_MS, easing: soft }));
+    verseOpacity.value = withDelay(INSTANT_VERSE_DELAY_MS, withTiming(1, { duration: VERSE_FADE_MS, easing: soft }));
+  }, [visualMode, rot, dateOpacity, verseOpacity]);
 
   // "Real app is rendered" = nav ready AND both gating contexts hydrated
   // (RootNavigator returns null until these are ready) AND today's verse +
@@ -274,28 +384,22 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
     return () => clearInterval(id);
   }, [isNewUser, allReady, progressDone]);
 
-  // Stage 1 → Stage 2. Entry is gated ONLY on the overlay's OWN content being
-  // ready (brand animation done + rotation resolved — both fast & local). It is
-  // deliberately NOT gated on `contextsReady`/`appReady`: on a cold start the
-  // full provider tree takes several seconds to mount, and gating stage-2 ENTRY
-  // on it made brand-new users sit on the pink brand card for the whole cold
-  // start. The app-ready wait now lives on the DISMISS side instead — the user
-  // watches the verse scene (not a static logo) while the app finishes loading.
+  // Pink-fallback Stage 1 → Stage 2 transition (ONLY runs when visualMode === 'pink'
+  // because the photo wasn't ready in time or failed to load).
   useEffect(() => {
-    if (phase !== 'brand' || !brandElapsed || !contentReady || hidingRef.current) return;
+    if (visualMode !== 'pink' || phase !== 'brand' || !brandElapsed || !contentReady || hidingRef.current) return;
     setPhase('content');
     contentStartRef.current = Date.now();
+    verseAnimStartedRef.current = true;
     const soft = Easing.out(Easing.cubic);
     rise.value = withTiming(1, { duration: RISE_MS, easing: Easing.inOut(Easing.cubic) });
     stage2.value = withTiming(1, { duration: BG_FADE_MS, easing: soft });
     bgOpacity.value = withTiming(1, { duration: BG_FADE_MS, easing: soft });
-    // Gentle slow → fast → slow push-in. quad (not cubic) keeps the curve mild,
-    // per the user's "速度弧度不要太大".
     bgScale.value = withTiming(ZOOM_TO, { duration: ZOOM_MS, easing: Easing.inOut(Easing.quad) });
     taglineOpacity.value = withTiming(0, { duration: TAGLINE_OUT_MS, easing: Easing.in(Easing.quad) });
     dateOpacity.value = withDelay(DATE_DELAY_MS, withTiming(1, { duration: DATE_FADE_MS, easing: soft }));
     verseOpacity.value = withDelay(VERSE_DELAY_MS, withTiming(1, { duration: VERSE_FADE_MS, easing: soft }));
-  }, [phase, brandElapsed, contentReady,
+  }, [visualMode, phase, brandElapsed, contentReady,
       rise, stage2, bgOpacity, bgScale, taglineOpacity, dateOpacity, verseOpacity]);
 
   // Single-shot fade-out → onHide. Guarded so the dismiss effect and the safety
@@ -421,7 +525,7 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
         if (!isInterstitialVisible()) { closed(); return; }
         offAd = onInterstitialVisibility((v) => { if (!v) closed(); });
       });
-    }, REPLAY_AD_DELAY_MS);
+    }, resume ? REPLAY_AD_DELAY_MS : LAUNCH_AD_DELAY_MS);
     return () => { live = false; offAd(); if (tm) clearTimeout(tm); };
   }, [adOwnsExit, resume, phase, resumeReady, contextsReady, fadeOut]);
 
@@ -445,15 +549,17 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
     return () => launchReplayEnded(cancelledRef.current);
   }, [resume]);
 
-  // Stage-2 content (only computed/shown once resolved).
+  // Photo & verse content. Locked to the initial cached disk URI (or bundled
+  // WebP on first install) so the photo decodes immediately on Frame 0 and
+  // never swaps mid-splash.
   const idx = rot != null ? lineIndexFor(rot) : 0;
   const line = LOADING_LINES[idx];
   const imgFile = rot != null ? imageFileFor(rot) : LOADING_IMAGE_FILES[0];
-  const cachedUri = cachedLoadingImage(imgFile);
-  // Cached CDN art when we have it (2nd launch onward), otherwise the bundled
-  // photo — so there is ALWAYS a photo behind the verse, never a bare gradient.
+  const cachedUri = !useBundledFallback
+    ? (initialCached?.uri ?? cachedLoadingImage(imgFile))
+    : null;
   const photoSource = cachedUri ? { uri: cachedUri } : BUNDLED_LOADING_BG;
-  const onPhoto = !imgBroken;
+  const onPhoto = !imgBroken && (visualMode !== 'pink' || photoLoaded);
   const fg = onPhoto ? '#FFFFFF' : TXT;
   const fgSub = onPhoto ? 'rgba(255,255,255,0.88)' : TXTSUB;
   const sentence = line.text[lang] || line.text.en || '';
@@ -483,6 +589,11 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
   }));
 
   const onContent = phase === 'content';
+  // Keep ImageBackground mounted whenever !imgBroken so a slow decode started
+  // in 'pending' finishes invisibly behind bgOpacity=0 in 'pink' fallback and
+  // never restarts decoding when transitioning to Stage 2.
+  const showPhotoLayer = !imgBroken;
+  const rootBgColor = visualMode === 'photo' ? PHOTO_BASE_BG : BRAND_BG;
 
   return (
     // pointerEvents: "none" on the cold start — nothing here is interactive
@@ -492,44 +603,50 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
     // that swallow: the app underneath is live, so it is 'auto' until the fade
     // begins, then 'none' so taps during the fade reach the app again.
     <Animated.View
-      style={[StyleSheet.absoluteFillObject, styles.root, fade]}
+      style={[StyleSheet.absoluteFillObject, styles.root, { backgroundColor: rootBgColor }, fade]}
       pointerEvents={resume && !hiding ? 'auto' : 'none'}
     >
-      {/* BACKDROP — fades in under the rising brand and pushes in 100 % → 110 %. */}
-      {onContent && (
+      {/* BACKDROP — mounted immediately on Frame 0 so local/bundled photos decode
+          before the OS splash fades out (zero pink flash). Falls back to
+          BRAND_GRADIENT only if the image failed to load. */}
+      {showPhotoLayer ? (
         <Animated.View style={[StyleSheet.absoluteFillObject, bgFade]} pointerEvents="none">
-          {onPhoto ? (
-            // The zoom lives on a wrapper so the photo AND its readability veil
-            // scale together — the veil can't drift off the edges mid-push-in.
-            <Animated.View style={[StyleSheet.absoluteFillObject, bgZoom]}>
-              <ImageBackground
-                source={photoSource}
+          {/* The zoom lives on a wrapper so the photo AND its readability veil
+              scale together — the veil can't drift off the edges mid-push-in. */}
+          <Animated.View style={[StyleSheet.absoluteFillObject, bgZoom]}>
+            <ImageBackground
+              source={photoSource}
+              style={StyleSheet.absoluteFillObject}
+              resizeMode="cover"
+              fadeDuration={0}
+              onLoad={handlePhotoLoad}
+              onError={handlePhotoError}
+            >
+              <LinearGradient
+                colors={['rgba(10,8,24,0.58)', 'rgba(10,8,24,0.42)', 'rgba(10,8,24,0.68)']}
+                locations={[0, 0.5, 1]}
                 style={StyleSheet.absoluteFillObject}
-                resizeMode="cover"
-                onError={() => setImgBroken(true)}
-              >
-                <LinearGradient
-                  colors={['rgba(10,8,24,0.58)', 'rgba(10,8,24,0.42)', 'rgba(10,8,24,0.68)']}
-                  locations={[0, 0.5, 1]}
-                  style={StyleSheet.absoluteFillObject}
-                />
-              </ImageBackground>
-            </Animated.View>
-          ) : (
-            <LinearGradient colors={BRAND_GRADIENT} style={StyleSheet.absoluteFillObject} />
-          )}
+              />
+            </ImageBackground>
+          </Animated.View>
         </Animated.View>
-      )}
+      ) : onContent ? (
+        <Animated.View style={[StyleSheet.absoluteFillObject, bgFade]} pointerEvents="none">
+          <LinearGradient colors={BRAND_GRADIENT} style={StyleSheet.absoluteFillObject} />
+        </Animated.View>
+      ) : null}
 
-      {/* BRAND — one element for the whole launch. Centred on the pink card,
-          then lifted to the top-centre slot as the photo arrives. */}
+      {/* BRAND — docked at top-centre immediately when the photo is ready;
+          centred on the pink card only in the image-not-ready fallback path. */}
       <Animated.View style={[styles.brandCenter, riseStyle]} pointerEvents="none">
         <Animated.Image source={SPLASH_ICON} style={[styles.brandIcon, iconStyle]} resizeMode="contain" />
         <View style={styles.brandTextBlock}>
           <Animated.Text style={[styles.brandName, onContent && onPhoto && styles.shadow, nameStyle]}>
             HER BIBLE
           </Animated.Text>
-          <Animated.Text style={[styles.brandTagline, taglineStyle]}>{TAGLINE_TEXT}</Animated.Text>
+          {visualMode === 'pink' && (
+            <Animated.Text style={[styles.brandTagline, taglineStyle]}>{TAGLINE_TEXT}</Animated.Text>
+          )}
         </View>
       </Animated.View>
 
@@ -552,7 +669,7 @@ export default function LoadingOverlay({ appReady, onHide, mode = 'launch' }: Pr
 
       {/* LOWER BLOCK — today's date, then the day's verse. Bottom-anchored so a
           long verse grows upward instead of colliding with the brand above. */}
-      {onContent && (
+      {onContent && rot != null && (
         <View
           style={[styles.lower, { bottom: Math.max(Math.round(height * 0.15) + 100, insets.bottom + 84) }]}
           pointerEvents="none"

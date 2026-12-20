@@ -6,7 +6,16 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { NavigationContainer, DefaultTheme, useNavigationContainerRef } from '@react-navigation/native';
 import { useFonts, loadAsync as loadFontsAsync } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
 import Feather from '@expo/vector-icons/Feather';
+
+// Keep the native OS splash screen up briefly until Frame-1 fonts + the cached
+// or bundled LoadingOverlay photo finish decoding (~30-150ms), then cross-fade
+// seamlessly straight into the photo instead of flashing a big pink background.
+try {
+  SplashScreen.setOptions({ duration: 240, fade: true });
+  void SplashScreen.preventAutoHideAsync().catch(() => {});
+} catch {}
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { SCREEN_BG } from './src/constants/theme';
 
@@ -352,6 +361,25 @@ export default function App() {
     Lora_700Bold:            require('./assets/fonts/Lora_700Bold.ttf'),
   });
 
+  // Hide the native OS splash screen as soon as LoadingOverlay's photo (or
+  // pink fallback) is ready — bounded by tight safety ceilings (220ms after
+  // fonts load, 1800ms hard cap) so cold-start TTID is never stalled.
+  const splashHiddenRef = React.useRef(false);
+  const hideNativeSplash = React.useCallback(() => {
+    if (splashHiddenRef.current) return;
+    splashHiddenRef.current = true;
+    try { void SplashScreen.hideAsync().catch(() => {}); } catch {}
+  }, []);
+  React.useEffect(() => {
+    const hardCap = setTimeout(hideNativeSplash, 1800);
+    return () => clearTimeout(hardCap);
+  }, [hideNativeSplash]);
+  React.useEffect(() => {
+    if (!fontsLoaded) return;
+    const postFontsCap = setTimeout(hideNativeSplash, 220);
+    return () => clearTimeout(postFontsCap);
+  }, [fontsLoaded, hideNativeSplash]);
+
   // Load secondary fonts (Source Serif 4 Variable + Inter) off the cold-start
   // critical path once Frame 1 has committed.
   React.useEffect(() => {
@@ -466,6 +494,7 @@ export default function App() {
                                               key={overlayEpoch}
                                               mode={replay ? 'resume' : 'launch'}
                                               appReady={appReady}
+                                              onVisualReady={hideNativeSplash}
                                               onHide={hideLoading}
                                             />
                                           )}

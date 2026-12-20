@@ -1,4 +1,100 @@
-diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
+diff --git a/a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioModule.kt b/b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioModule.kt
+index 49a53af..d234641 100644
+--- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioModule.kt
++++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioModule.kt
+@@ -196,7 +196,7 @@ class AudioModule : Module() {
+       audioEnabled = enabled
+       if (!enabled) {
+         releaseAudioFocus()
+-        runOnMain {
++        appContext.mainQueue.launch {
+           players.values.forEach {
+             if (it.ref.isPlaying) {
+               it.ref.pause()
+@@ -318,7 +318,7 @@ class AudioModule : Module() {
+           player.ref.repeatMode == Player.REPEAT_MODE_ONE
+         }
+       }.set { player, isLooping: Boolean ->
+-        runOnMain {
++        appContext.mainQueue.launch {
+           player.ref.repeatMode = if (isLooping) {
+             Player.REPEAT_MODE_ONE
+           } else {
+@@ -390,7 +390,10 @@ class AudioModule : Module() {
+           Log.e(TAG, "Audio has been disabled. Re-enable to start playing")
+           return@Function
+         }
+-        runOnMain {
++        // HerBible patch (Play ANR cbccf474): dispatch void ExoPlayer commands
++        // asynchronously via mainQueue.launch (matching setPlaybackRate below)
++        // instead of blocking mqt_v_js in runBlocking while main is drawing.
++        appContext.mainQueue.launch {
+           if (!focusAcquired) {
+             requestAudioFocus()
+           }
+@@ -399,15 +402,15 @@ class AudioModule : Module() {
+       }
+ 
+       Function("pause") { player: AudioPlayer ->
+-        runOnMain {
++        appContext.mainQueue.launch {
+           player.ref.pause()
+         }
+       }
+ 
+       Function("replace") { player: AudioPlayer, source: AudioSource ->
+-        runOnMain {
++        val mediaSource = createMediaItem(source)
++        appContext.mainQueue.launch {
+           if (player.ref.availableCommands.contains(Player.COMMAND_CHANGE_MEDIA_ITEMS)) {
+-            val mediaSource = createMediaItem(source)
+             val wasPlaying = player.ref.isPlaying
+             mediaSource?.let {
+               player.setMediaSource(it)
+@@ -423,25 +426,25 @@ class AudioModule : Module() {
+       }
+ 
+       Function("setActiveForLockScreen") { ref: AudioPlayer, active: Boolean, metadata: Metadata?, options: AudioLockScreenOptions? ->
+-        runOnMain {
++        appContext.mainQueue.launch {
+           ref.setActiveForLockScreen(active, metadata, options)
+         }
+       }
+ 
+       Function("updateLockScreenMetadata") { ref: AudioPlayer, metadata: Metadata ->
+-        runOnMain {
++        appContext.mainQueue.launch {
+           ref.updateLockScreenMetadata(metadata)
+         }
+       }
+ 
+       Function("clearLockScreenControls") { ref: AudioPlayer ->
+-        runOnMain {
++        appContext.mainQueue.launch {
+           ref.clearLockScreenControls()
+         }
+       }
+ 
+       Function("setAudioSamplingEnabled") { player: AudioPlayer, enabled: Boolean ->
+-        runOnMain {
++        appContext.mainQueue.launch {
+           player.setSamplingEnabled(enabled)
+         }
+       }
+@@ -625,7 +628,11 @@ class AudioModule : Module() {
+   }
+ 
+   private fun <T> runOnMain(block: () -> T): T =
+-    runBlocking(appContext.mainQueue.coroutineContext) { block() }
++    if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
++      block()
++    } else {
++      runBlocking(appContext.mainQueue.coroutineContext) { block() }
++    }
+ 
+   private fun checkRecordingPermission() {
+     val permission = ContextCompat.checkSelfPermission(appContext.throwingActivity.applicationContext, Manifest.permission.RECORD_AUDIO)
+diff --git a/a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt b/b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
 index 04486e2..bf928e5 100644
 --- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
 +++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt

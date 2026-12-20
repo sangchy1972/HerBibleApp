@@ -39,6 +39,7 @@ export type NotifMap = Record<NotifKey, NotifSettings>;
 // ─── Constants ────────────────────────────────────────────────────────────
 
 const STORAGE_KEY = 'notifications:v1';
+const RETIRED_EXPO_IDS_CLEARED_KEY = 'notifications:retiredExpoIdsCleared:v1';
 
 const DEFAULTS: NotifMap = {
   morning: { enabled: true,  hour: 8,  minute: 0 },
@@ -143,27 +144,25 @@ async function fireEnableConfirmation(cfg: NotifSettings, lang: UILanguageCode):
   });
 }
 
-// Reconcile the OS schedule with the current settings. Cancels every slot
-// we own (by ID, so we never touch notifications scheduled elsewhere) then
-// schedules whichever slots are enabled. Both phases are parallel because
-// the cancel/schedule ops are independent — order doesn't matter.
+// Reconcile the OS schedule with the current settings.
+// morning + night + the 4 fixed devotional extras migrated to Notifee; their
+// legacy expo IDs are torn down once per install (`clearRetiredExpoIdsOnce`) so
+// we don't fire 6 redundant Android NotificationsService broadcasts on every
+// launch and foreground resume (Play ANR 4cd16fc3). Expo now only owns `plan`
+// here, and `scheduleNotificationAsync` overwrites `NOTIF_IDS.plan` in place.
 async function syncScheduledNotifications(settings: NotifMap, lang: UILanguageCode): Promise<void> {
-  await Promise.all(SLOTS.map(slot =>
-    Notifications.cancelScheduledNotificationAsync(NOTIF_IDS[slot]).catch(err => {
+  await clearRetiredExpoIdsOnce();
+  if (settings.plan.enabled) {
+    await Notifications.scheduleNotificationAsync(buildScheduleRequest('plan', settings.plan, lang)).catch(err => {
+      if (__DEV__) console.warn('[notifications] failed to schedule plan:', err);
+    });
+  } else {
+    await Notifications.cancelScheduledNotificationAsync(NOTIF_IDS.plan).catch(err => {
       // Cancel-by-id throws when no schedule exists for that ID (cold
       // start, first launch, after permission denial). Silent in prod.
-      if (__DEV__) console.warn(`[notifications] cancel ${slot} (likely first-launch):`, err);
-    }),
-  ));
-  // morning + night are now RICH Notifee notifications (see notifeeReminders).
-  // We still cancel their expo ids above every sync so an upgraded install's
-  // legacy expo morning/night schedules are torn down and can't double-fire
-  // alongside the Notifee ones. Expo now only owns the plain-text `plan` slot.
-  await Promise.all(SLOTS.filter(slot => slot === 'plan' && settings[slot].enabled).map(slot =>
-    Notifications.scheduleNotificationAsync(buildScheduleRequest(slot, settings[slot], lang)).catch(err => {
-      if (__DEV__) console.warn(`[notifications] failed to schedule ${slot}:`, err);
-    }),
-  ));
+      if (__DEV__) console.warn('[notifications] cancel plan (likely first-launch):', err);
+    });
+  }
 }
 
 // Read the live OS permission (Notifee shares the same grant) so the Notifee
@@ -297,9 +296,31 @@ function nextFreeSlot(hour: number, minute: number, taken: Set<number>): { hour:
   return { hour: Math.floor(chosen / 60), minute: chosen % 60 };
 }
 
+let retiredExpoIdsClearedMem = false;
+async function clearRetiredExpoIdsOnce(): Promise<void> {
+  if (retiredExpoIdsClearedMem) return;
+  try {
+    if ((await AsyncStorage.getItem(RETIRED_EXPO_IDS_CLEARED_KEY)) === '1') {
+      retiredExpoIdsClearedMem = true;
+      return;
+    }
+  } catch {}
+  const retiredIds = [
+    NOTIF_IDS.morning,
+    NOTIF_IDS.night,
+    ...EXTRA_KEYS.map(k => EXTRA_IDS[k]),
+  ];
+  await Promise.all(
+    retiredIds.map(id => Notifications.cancelScheduledNotificationAsync(id).catch(() => {})),
+  );
+  retiredExpoIdsClearedMem = true;
+  try { await AsyncStorage.setItem(RETIRED_EXPO_IDS_CLEARED_KEY, '1'); } catch {}
+}
+
 // Cancel + (re)schedule all always-on extras and the win-back series. Gated on
-// OS permission: if not granted we just clear them. Safe to call repeatedly —
-// stable identifiers replace, never stack.
+// OS permission: if not granted we clear them. When granted, stable identifiers
+// replace in place on both iOS UNUserNotificationCenter and Android
+// ExpoSchedulingDelegate without firing 14 pre-cancel broadcasts per sync.
 const cancelAllExtras = () => Promise.all([
   ...EXTRA_KEYS.map(k => Notifications.cancelScheduledNotificationAsync(EXTRA_IDS[k]).catch(() => {})),
   Notifications.cancelScheduledNotificationAsync(INTERACTIVE_NOTIF_ID).catch(() => {}),
@@ -320,7 +341,7 @@ async function syncExtraNotifications(
   // Genuinely no permission → clear our slots (they can't fire anyway) and stop.
   if (!granted) { await cancelAllExtras(); return; }
 
-  await cancelAllExtras();
+  await clearRetiredExpoIdsOnce();
 
   // The four fixed-time devotional extras (verse10/gospel14/afternoon16/verse21)
   // are now Notifee BIG PICTURES (see notifeeReminders.syncNotifeeExtras). We
@@ -363,7 +384,9 @@ async function syncExtraNotifications(
     // A DATE trigger in the past is silently dropped by the OS. With WINBACK_DAYS
     // starting at 1 this never happens, but guard it so a future tweak (d=0, an
     // earlier hour, a clock change) can't quietly break delivery.
-    if (date.getTime() <= now) return Promise.resolve();
+    if (date.getTime() <= now) {
+      return Notifications.cancelScheduledNotificationAsync(`${WINBACK_ID_PREFIX}${d}`).catch(() => {});
+    }
     return Notifications.scheduleNotificationAsync({
       identifier: `${WINBACK_ID_PREFIX}${d}`,
       content: {

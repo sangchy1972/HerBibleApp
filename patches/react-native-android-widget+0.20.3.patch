@@ -1,4 +1,4 @@
-diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/AndroidWidgetModule.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/AndroidWidgetModule.java
+diff --git a/a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/AndroidWidgetModule.java b/b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/AndroidWidgetModule.java
 index b78446f..dc4656a 100644
 --- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/AndroidWidgetModule.java
 +++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/AndroidWidgetModule.java
@@ -31,7 +31,7 @@ index b78446f..dc4656a 100644
              e.printStackTrace();
              promise.reject(e);
          }
-diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
+diff --git a/a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java b/b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
 index 2d88172..77152f1 100644
 --- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
 +++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
@@ -72,7 +72,7 @@ index 2d88172..77152f1 100644
          rootView.draw(bitmapHolder);
          return bitmap;
      }
-diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
+diff --git a/a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java b/b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
 index 745ef89..2330967 100644
 --- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
 +++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetImageProvider.java
@@ -109,7 +109,7 @@ index 745ef89..2330967 100644
          File folder = getFolderWithImages(context);
          if (!folder.exists()) folder.mkdirs();
          File file = new File(folder, imageName);
-diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
+diff --git a/a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java b/b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
 index 647d8f4..410b2a0 100644
 --- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
 +++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
@@ -243,7 +243,7 @@ index 647d8f4..410b2a0 100644
      }
  
      private boolean isSizeChanged(Context context, int widgetId) {
-diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/ImageWidget.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/ImageWidget.java
+diff --git a/a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/ImageWidget.java b/b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/ImageWidget.java
 index 8b7558a..00d6074 100644
 --- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/ImageWidget.java
 +++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/ImageWidget.java
@@ -287,7 +287,7 @@ index 8b7558a..00d6074 100644
              e.printStackTrace();
              return null;
          }
-diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/utils/ResourceUtils.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/utils/ResourceUtils.java
+diff --git a/a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/utils/ResourceUtils.java b/b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/utils/ResourceUtils.java
 index f693e2d..51c826b 100644
 --- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/utils/ResourceUtils.java
 +++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/builder/widget/utils/ResourceUtils.java
@@ -327,33 +327,65 @@ index f693e2d..51c826b 100644
  
          String assetFont = null;
          for (String file : fontFiles) {
-diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java
-index 867f716..a14c212 100644
+diff --git a/a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java b/b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java
+index 867f716..5dba06c 100644
 --- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java
 +++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/oss/HeadlessJsTaskWorker.java
-@@ -43,8 +43,9 @@ import com.facebook.react.jstasks.HeadlessJsTaskEventListener;
+@@ -24,6 +24,8 @@
+ package com.reactnativeandroidwidget.oss;
+ 
+ import android.content.Context;
++import android.os.Handler;
++import android.os.Looper;
+ 
+ import androidx.annotation.NonNull;
+ import androidx.annotation.Nullable;
+@@ -43,8 +45,14 @@ import com.facebook.react.jstasks.HeadlessJsTaskEventListener;
  import com.google.common.util.concurrent.ListenableFuture;
  
  public abstract class HeadlessJsTaskWorker extends ListenableWorker implements HeadlessJsTaskEventListener {
 -    private int taskId;
 -    private CallbackToFutureAdapter.Completer<Result> mCompleter;
++    private static final long FALLBACK_WATCHDOG_MS = 35_000L;
++
++    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 +    private volatile int taskId = -1;
 +    private volatile boolean listenerRegistered = false;
 +    private volatile CallbackToFutureAdapter.Completer<Result> mCompleter;
++    private volatile ReactInstanceEventListener pendingInstanceListener;
++    private volatile Runnable watchdogRunnable;
  
      public HeadlessJsTaskWorker(
          @NonNull Context context,
-@@ -61,7 +62,8 @@ public abstract class HeadlessJsTaskWorker extends ListenableWorker implements H
+@@ -59,11 +67,25 @@ public abstract class HeadlessJsTaskWorker extends ListenableWorker implements H
+             HeadlessJsTaskConfig taskConfig = this.getTaskConfig(this.getInputData());
+             mCompleter = completer;
              if (taskConfig != null) {
++                long timeoutMs = taskConfig.getTimeout() > 0
++                    ? taskConfig.getTimeout() + 5_000L
++                    : FALLBACK_WATCHDOG_MS;
++                Runnable watchdog = () -> {
++                    CallbackToFutureAdapter.Completer<Result> pending = this.mCompleter;
++                    this.mCompleter = null;
++                    if (pending != null) {
++                        pending.set(Result.failure());
++                    }
++                    cleanUpTask();
++                };
++                this.watchdogRunnable = watchdog;
++                mainHandler.postDelayed(watchdog, timeoutMs);
                  this.startTask(taskConfig);
              } else {
 -                mCompleter.set(Result.failure());
 +                mCompleter = null;
 +                completer.set(Result.failure());
              }
-             return "";
+-            return "";
++            return "HeadlessJsTaskWorker";
          });
-@@ -71,42 +73,77 @@ public abstract class HeadlessJsTaskWorker extends ListenableWorker implements H
+     }
+ 
+@@ -71,42 +93,120 @@ public abstract class HeadlessJsTaskWorker extends ListenableWorker implements H
      protected abstract HeadlessJsTaskConfig getTaskConfig(Data data);
  
      protected void startTask(final HeadlessJsTaskConfig taskConfig) {
@@ -371,6 +403,7 @@ index 867f716..a14c212 100644
 +            }
 +            ReactHost reactHost = this.getReactHost();
 +            if (reactHost == null) {
++                cancelWatchdog();
 +                CallbackToFutureAdapter.Completer<Result> completer = this.mCompleter;
 +                this.mCompleter = null;
 +                if (completer != null) {
@@ -386,15 +419,27 @@ index 867f716..a14c212 100644
 +            ReactContext reactContext = reactHost.getCurrentReactContext();
 +
 +            if (reactContext == null) {
-+                reactHost.addReactInstanceEventListener(new ReactInstanceEventListener() {
-+                    public void onReactContextInitialized(ReactContext reactContext) {
++                ReactInstanceEventListener instanceListener = new ReactInstanceEventListener() {
++                    @Override
++                    public void onReactContextInitialized(@NonNull ReactContext initializedContext) {
++                        pendingInstanceListener = null;
 +                        reactHost.removeReactInstanceEventListener(this);
 +                        if (!HeadlessJsTaskWorker.this.isStopped()) {
-+                            HeadlessJsTaskWorker.this.invokeStartTask(reactContext, taskConfig);
++                            HeadlessJsTaskWorker.this.invokeStartTask(initializedContext, taskConfig);
 +                        }
 +                    }
-+                });
-+                reactHost.start();
++                };
++                pendingInstanceListener = instanceListener;
++                reactHost.addReactInstanceEventListener(instanceListener);
++                // Guard the race where ReactContext finished initializing right before listener registration.
++                ReactContext racedContext = reactHost.getCurrentReactContext();
++                if (racedContext != null) {
++                    pendingInstanceListener = null;
++                    reactHost.removeReactInstanceEventListener(instanceListener);
++                    this.invokeStartTask(racedContext, taskConfig);
++                } else {
++                    reactHost.start();
++                }
 +            } else {
 +                this.invokeStartTask(reactContext, taskConfig);
 +            }
@@ -409,11 +454,29 @@ index 867f716..a14c212 100644
 +            if (HeadlessJsTaskWorker.this.isStopped()) {
 +                return;
 +            }
-+            final HeadlessJsTaskContext headlessJsTaskContext = HeadlessJsTaskContext.getInstance(reactContext);
-+            headlessJsTaskContext.addTaskEventListener(this);
-+            listenerRegistered = true;
-+            this.taskId = headlessJsTaskContext.startTask(taskConfig);
++            try {
++                final HeadlessJsTaskContext headlessJsTaskContext = HeadlessJsTaskContext.getInstance(reactContext);
++                headlessJsTaskContext.addTaskEventListener(this);
++                listenerRegistered = true;
++                this.taskId = headlessJsTaskContext.startTask(taskConfig);
++            } catch (Throwable t) {
++                cancelWatchdog();
++                CallbackToFutureAdapter.Completer<Result> completer = this.mCompleter;
++                this.mCompleter = null;
++                if (completer != null) {
++                    completer.set(Result.failure());
++                }
++                cleanUpTask();
++            }
 +        });
++    }
++
++    private void cancelWatchdog() {
++        Runnable watchdog = this.watchdogRunnable;
++        this.watchdogRunnable = null;
++        if (watchdog != null) {
++            mainHandler.removeCallbacks(watchdog);
++        }
      }
  
      private void cleanUpTask() {
@@ -424,10 +487,16 @@ index 867f716..a14c212 100644
 -                HeadlessJsTaskContext headlessJsTaskContext = HeadlessJsTaskContext.getInstance(reactContext);
 -                headlessJsTaskContext.removeTaskEventListener(this);
 -            }
-+        if (!listenerRegistered) {
++        cancelWatchdog();
++        final boolean hadTaskListener = listenerRegistered;
++        listenerRegistered = false;
++        final ReactInstanceEventListener orphanInstanceListener = pendingInstanceListener;
++        pendingInstanceListener = null;
++        final int activeTaskId = this.taskId;
++        this.taskId = -1;
++        if (!hadTaskListener && orphanInstanceListener == null) {
 +            return;
          }
-+        listenerRegistered = false;
 +        // WorkManager calls onStopped() on a background thread (StopWorkRunnable).
 +        // Marshal cleanup onto the UI thread so ReactHost / HeadlessJsTaskContext
 +        // access stays strictly serialized on main.
@@ -435,10 +504,16 @@ index 867f716..a14c212 100644
 +            try {
 +                ReactHost reactNativeHost = this.getReactHost();
 +                if (reactNativeHost != null) {
++                    if (orphanInstanceListener != null) {
++                        reactNativeHost.removeReactInstanceEventListener(orphanInstanceListener);
++                    }
 +                    ReactContext reactContext = reactNativeHost.getCurrentReactContext();
-+                    if (reactContext != null) {
++                    if (reactContext != null && hadTaskListener) {
 +                        HeadlessJsTaskContext headlessJsTaskContext = HeadlessJsTaskContext.getInstance(reactContext);
 +                        headlessJsTaskContext.removeTaskEventListener(this);
++                        if (activeTaskId != -1 && headlessJsTaskContext.isTaskRunning(activeTaskId)) {
++                            headlessJsTaskContext.finishTask(activeTaskId);
++                        }
 +                    }
 +                }
 +            } catch (Throwable ignored) {
@@ -454,7 +529,7 @@ index 867f716..a14c212 100644
          cleanUpTask();
      }
  
-@@ -117,11 +154,13 @@ public abstract class HeadlessJsTaskWorker extends ListenableWorker implements H
+@@ -117,11 +217,14 @@ public abstract class HeadlessJsTaskWorker extends ListenableWorker implements H
  
      @Override
      public void onHeadlessJsTaskFinish(int taskId) {
@@ -463,6 +538,7 @@ index 867f716..a14c212 100644
 -                this.mCompleter.set(Result.success());
 -                cleanUpTask();
 +        if (this.taskId != -1 && this.taskId == taskId) {
++            cancelWatchdog();
 +            CallbackToFutureAdapter.Completer<Result> completer = this.mCompleter;
 +            this.mCompleter = null;
 +            if (completer != null) {

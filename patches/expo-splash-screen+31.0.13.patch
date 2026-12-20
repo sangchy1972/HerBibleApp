@@ -1,0 +1,42 @@
+diff --git a/a/node_modules/expo-splash-screen/android/src/main/java/expo/modules/splashscreen/SplashScreenManager.kt b/b/node_modules/expo-splash-screen/android/src/main/java/expo/modules/splashscreen/SplashScreenManager.kt
+index 4a9cb0a..b229952 100644
+--- a/node_modules/expo-splash-screen/android/src/main/java/expo/modules/splashscreen/SplashScreenManager.kt
++++ b/node_modules/expo-splash-screen/android/src/main/java/expo/modules/splashscreen/SplashScreenManager.kt
+@@ -31,6 +31,17 @@ object SplashScreenManager {
+       return
+     }
+ 
++    // HerBible patch (Play Crash f069dc00 / Crashlytics 87141935):
++    // On Android 12–13 (API 31–33), registering a custom OnExitAnimationListener
++    // activates AOSP ActivityThread.syncTransferSplashscreenViewTransaction, which
++    // throws a fatal NullPointerException (SurfaceControl.checkNotReleased) when
++    // the starting window's SurfaceControl is already released before first draw.
++    // Leaving no custom exit listener on API 31–33 (or when fade == false) lets the
++    // OS dismiss the starting window safely while RN's LoadingOverlay cross-fades.
++    if (!options.fade || Build.VERSION.SDK_INT in Build.VERSION_CODES.S..Build.VERSION_CODES.TIRAMISU) {
++      return
++    }
++
+     val duration = options.duration
+ 
+     splashScreen.setOnExitAnimationListener { splashScreenViewProvider ->
+@@ -41,11 +52,14 @@ object SplashScreenManager {
+         .alpha(0.0f)
+         .setInterpolator(AccelerateInterpolator())
+         .withEndAction {
+-          if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+-            splashScreenViewProvider.remove()
+-          } else {
+-            // Avoid calling applyThemesSystemBarAppearance
+-            (splashScreenView as SplashScreenView).remove()
++          try {
++            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
++              splashScreenViewProvider.remove()
++            } else {
++              // Avoid calling applyThemesSystemBarAppearance
++              (splashScreenView as SplashScreenView).remove()
++            }
++          } catch (_: Throwable) {
+           }
+         }.start()
+     }

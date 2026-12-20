@@ -1,4 +1,20 @@
-diff --git a/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/PagerViewViewManagerImpl.kt b/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/PagerViewViewManagerImpl.kt
+diff --git a/a/node_modules/react-native-pager-view/android/src/fabric/java/com/reactnativepagerview/PagerViewViewManager.kt b/b/node_modules/react-native-pager-view/android/src/fabric/java/com/reactnativepagerview/PagerViewViewManager.kt
+index 8ec286a..a0adba0 100644
+--- a/node_modules/react-native-pager-view/android/src/fabric/java/com/reactnativepagerview/PagerViewViewManager.kt
++++ b/node_modules/react-native-pager-view/android/src/fabric/java/com/reactnativepagerview/PagerViewViewManager.kt
+@@ -50,6 +50,11 @@ class PagerViewViewManager : ViewGroupManager<NestedScrollableHost>(), RNCViewPa
+         vp.adapter = ViewPagerAdapter()
+         //https://github.com/callstack/react-native-viewpager/issues/183
+         vp.isSaveEnabled = false
++        // HerBible patch (Play Crash 38c441ed / Crashlytics 44880a46):
++        // ViewPager2's internal RecyclerView DefaultItemAnimator holds removed/changed
++        // ViewHolders attached across frames during flings, triggering
++        // IllegalArgumentException("Scrapped or attached views may not be recycled").
++        (vp.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView)?.itemAnimator = null
+ 
+         vp.post {
+             vp.registerOnPageChangeCallback(object : OnPageChangeCallback() {
+diff --git a/a/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/PagerViewViewManagerImpl.kt b/b/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/PagerViewViewManagerImpl.kt
 index d5b82ff..90ae9ef 100644
 --- a/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/PagerViewViewManagerImpl.kt
 +++ b/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/PagerViewViewManagerImpl.kt
@@ -96,8 +112,8 @@ index d5b82ff..90ae9ef 100644
              view.measure(
                  View.MeasureSpec.makeMeasureSpec(view.width, View.MeasureSpec.EXACTLY),
                  View.MeasureSpec.makeMeasureSpec(view.height, View.MeasureSpec.EXACTLY))
-diff --git a/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/ViewPagerAdapter.kt b/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/ViewPagerAdapter.kt
-index fd3530e..57d6117 100644
+diff --git a/a/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/ViewPagerAdapter.kt b/b/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/ViewPagerAdapter.kt
+index fd3530e..1162c57 100644
 --- a/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/ViewPagerAdapter.kt
 +++ b/node_modules/react-native-pager-view/android/src/main/java/com/reactnativepagerview/ViewPagerAdapter.kt
 @@ -24,7 +24,7 @@ class ViewPagerAdapter() : Adapter<ViewPagerViewHolder>() {
@@ -109,7 +125,7 @@ index fd3530e..57d6117 100644
      }
  
      container.addView(child)
-@@ -52,15 +52,20 @@ class ViewPagerAdapter() : Adapter<ViewPagerViewHolder>() {
+@@ -52,20 +52,26 @@ class ViewPagerAdapter() : Adapter<ViewPagerViewHolder>() {
    }
  
    fun removeAll() {
@@ -136,8 +152,28 @@ index fd3530e..57d6117 100644
    }
  
    fun removeChildAt(index: Int) {
-diff --git a/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm b/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm
-index 067f92e..89999d7 100644
+-    if (index >= 0 && index < childrenViews.size) { 
+-      childrenViews.removeAt(index)
++    if (index >= 0 && index < childrenViews.size) {
++      val child = childrenViews.removeAt(index)
++      (child.parent as? ViewGroup)?.removeView(child)
+       notifyItemRemoved(index)
+     }
+   }
+diff --git a/a/node_modules/react-native-pager-view/android/src/paper/java/com/reactnativepagerview/PagerViewViewManager.kt b/b/node_modules/react-native-pager-view/android/src/paper/java/com/reactnativepagerview/PagerViewViewManager.kt
+index 66ad7b6..37d2147 100644
+--- a/node_modules/react-native-pager-view/android/src/paper/java/com/reactnativepagerview/PagerViewViewManager.kt
++++ b/node_modules/react-native-pager-view/android/src/paper/java/com/reactnativepagerview/PagerViewViewManager.kt
+@@ -34,6 +34,7 @@ class PagerViewViewManager : ViewGroupManager<NestedScrollableHost>() {
+         vp.adapter = ViewPagerAdapter()
+         //https://github.com/callstack/react-native-viewpager/issues/183
+         vp.isSaveEnabled = false
++        (vp.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView)?.itemAnimator = null
+         eventDispatcher = reactContext.getNativeModule(UIManagerModule::class.java)!!.eventDispatcher
+ 
+         vp.post {
+diff --git a/a/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm b/b/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm
+index 2aa636e..89999d7 100644
 --- a/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm
 +++ b/node_modules/react-native-pager-view/ios/Fabric/RNCPagerViewComponentView.mm
 @@ -93,13 +93,43 @@ - (void)mountChildComponentView:(UIView<RCTComponentViewProtocol> *)childCompone
@@ -313,7 +349,7 @@ index 067f92e..89999d7 100644
          _currentIndex = currentIndex;
          int position = (int) currentIndex;
          const auto strongEventEmitter = *std::dynamic_pointer_cast<const RNCViewPagerEventEmitter>(_eventEmitter);
-diff --git a/node_modules/react-native-pager-view/lib/commonjs/utils.js b/node_modules/react-native-pager-view/lib/commonjs/utils.js
+diff --git a/a/node_modules/react-native-pager-view/lib/commonjs/utils.js b/b/node_modules/react-native-pager-view/lib/commonjs/utils.js
 index 61ea0d7..d1f9db8 100644
 --- a/node_modules/react-native-pager-view/lib/commonjs/utils.js
 +++ b/node_modules/react-native-pager-view/lib/commonjs/utils.js
@@ -327,7 +363,7 @@ index 61ea0d7..d1f9db8 100644
      const element = child;
      return (
        /*#__PURE__*/
-diff --git a/node_modules/react-native-pager-view/lib/module/utils.js b/node_modules/react-native-pager-view/lib/module/utils.js
+diff --git a/a/node_modules/react-native-pager-view/lib/module/utils.js b/b/node_modules/react-native-pager-view/lib/module/utils.js
 index ce43a3e..1edc98a 100644
 --- a/node_modules/react-native-pager-view/lib/module/utils.js
 +++ b/node_modules/react-native-pager-view/lib/module/utils.js
@@ -341,7 +377,7 @@ index ce43a3e..1edc98a 100644
      const element = child;
      return (
        /*#__PURE__*/
-diff --git a/node_modules/react-native-pager-view/src/utils.tsx b/node_modules/react-native-pager-view/src/utils.tsx
+diff --git a/a/node_modules/react-native-pager-view/src/utils.tsx b/b/node_modules/react-native-pager-view/src/utils.tsx
 index b2b9c8a..75a79e1 100644
 --- a/node_modules/react-native-pager-view/src/utils.tsx
 +++ b/node_modules/react-native-pager-view/src/utils.tsx

@@ -1,8 +1,15 @@
 // The ad watchdog turns "the app died while an ad was up" — invisible to
 // Crashlytics on iOS (jetsam / watchdog kills) — into a launch-time signal.
 
+let appStateListener: ((state: string) => void) | null = null;
 jest.mock('react-native', () => ({
-  AppState: { currentState: 'active', addEventListener: () => ({ remove: () => {} }) },
+  AppState: {
+    currentState: 'active',
+    addEventListener: (_evt: string, cb: (state: string) => void) => {
+      appStateListener = cb;
+      return { remove: () => { if (appStateListener === cb) appStateListener = null; } };
+    },
+  },
   Platform: { OS: 'ios', select: (o: Record<string, unknown>) => o.ios ?? o.default },
   Dimensions: { get: () => ({ width: 390, height: 844 }) },
   PixelRatio: { get: () => 3 },
@@ -81,5 +88,29 @@ describe('ad watchdog', () => {
     spy.mockRestore();
     expect(store.has(KEY)).toBe(false);
     expect(origSet).toBeDefined();
+  });
+
+  it('marks iOS App Switcher inactive >= 350ms as backgrounded, but resets if user returns to active or modal glitch < 350ms', async () => {
+    installAdWatchdog();
+    setInterstitialVisible(true, 'cold_start');
+    await flush();
+
+    // Brief (<350ms) UIKit presentation inactive -> active must NOT stay backgrounded
+    appStateListener?.('inactive');
+    await new Promise(r => setTimeout(r, 80));
+    appStateListener?.('active');
+    await flush();
+    expect(JSON.parse(store.get(KEY) ?? '{}').backgrounded).toBeUndefined();
+
+    // Sustained inactive (>=350ms) in iOS App Switcher persists backgrounded: true before SIGKILL
+    appStateListener?.('inactive');
+    await new Promise(r => setTimeout(r, 420));
+    await flush();
+    expect(JSON.parse(store.get(KEY) ?? '{}').backgrounded).toBe(true);
+
+    // Returning to active without killing clears backgrounded back off
+    appStateListener?.('active');
+    await flush();
+    expect(JSON.parse(store.get(KEY) ?? '{}').backgrounded).toBeUndefined();
   });
 });

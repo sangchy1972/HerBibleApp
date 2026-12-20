@@ -21,10 +21,34 @@ const KEY = 'ads:interstitialUp:v1';
 // Crashlytics non-fatal. Stamps older than 60s or stamped as backgrounded are
 // ordinary OS background evictions / user swipe-aways, not mid-ad crashes.
 const MAX_FOREGROUND_CRASH_AGE_S = 60;
+// On iOS, dragging up into the App Switcher keeps AppState in 'inactive' while
+// the user flicks the card upward (SIGKILL lands before 'background' can flush
+// AsyncStorage). A brief UIKit modal transition returns to 'active' well under
+// 350ms; staying 'inactive' >= 350ms means the user entered App Switcher /
+// system overlay, and returning to 'active' clears `backgrounded` back to false.
+const IOS_INACTIVE_SWIPE_GRACE_MS = 350;
 
 let installed = false;
 let currentStamp: { placement: string; at: number; backgrounded?: boolean } | null = null;
 let appStateSub: { remove?: () => void } | null = null;
+let inactiveTimer: ReturnType<typeof setTimeout> | null = null;
+
+function clearInactiveTimer(): void {
+  if (inactiveTimer != null) {
+    clearTimeout(inactiveTimer);
+    inactiveTimer = null;
+  }
+}
+
+function persistBackgrounded(flag: boolean): void {
+  if (!currentStamp || Boolean(currentStamp.backgrounded) === flag) return;
+  const updated = flag
+    ? { ...currentStamp, backgrounded: true }
+    : { placement: currentStamp.placement, at: currentStamp.at };
+  currentStamp = updated;
+  void enqueueIo(() => AsyncStorage.setItem(KEY, JSON.stringify(updated)).catch(() => {}));
+}
+
 // Serialize AsyncStorage writes/removes so a rapid true→false flip (e.g. a
 // refused show() rejecting in the same tick) never lets an earlier slow
 // setItem finish AFTER removeItem and strand a ghost stamp until next launch.
@@ -40,6 +64,7 @@ export function installAdWatchdog(): void {
   if (installed) return;
   installed = true;
   onInterstitialVisibility((up, placement) => {
+    clearInactiveTimer();
     if (up) {
       const stamp = { placement: placement ?? 'unknown', at: Date.now() };
       currentStamp = stamp;
@@ -53,13 +78,25 @@ export function installAdWatchdog(): void {
   });
   if (!appStateSub && typeof AppState?.addEventListener === 'function') {
     appStateSub = AppState.addEventListener('change', (state: string) => {
-      // Only mark backgrounded on 'background' (on iOS an interstitial can
-      // briefly touch 'inactive' during UIKit presentation; 'background' means
-      // the user pressed Home / locked the device / switched apps).
-      if (state === 'background' && currentStamp && !currentStamp.backgrounded) {
-        const updated = { ...currentStamp, backgrounded: true };
-        currentStamp = updated;
-        void enqueueIo(() => AsyncStorage.setItem(KEY, JSON.stringify(updated)).catch(() => {}));
+      if (!currentStamp) {
+        clearInactiveTimer();
+        return;
+      }
+      if (state === 'background') {
+        clearInactiveTimer();
+        persistBackgrounded(true);
+      } else if (state === 'inactive' && Platform.OS === 'ios') {
+        if (inactiveTimer == null && !currentStamp.backgrounded) {
+          inactiveTimer = setTimeout(() => {
+            inactiveTimer = null;
+            persistBackgrounded(true);
+          }, IOS_INACTIVE_SWIPE_GRACE_MS);
+        }
+      } else if (state === 'active') {
+        clearInactiveTimer();
+        if (currentStamp.backgrounded) {
+          persistBackgrounded(false);
+        }
       }
     });
   }
@@ -94,6 +131,7 @@ export async function checkAdDeathOnLaunch(): Promise<{ placement: string; ageS:
 }
 
 export function __resetAdWatchdogForTest(): void {
+  clearInactiveTimer();
   installed = false;
   currentStamp = null;
   appStateSub?.remove?.();

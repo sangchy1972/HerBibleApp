@@ -1,0 +1,84 @@
+diff --git a/a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/Utils.kt b/b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/Utils.kt
+index 0a54f57..7668154 100644
+--- a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/Utils.kt
++++ b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/Utils.kt
+@@ -15,9 +15,17 @@ internal fun createDefaultResultReceiver(
+   handler: Handler?,
+   body: ResultReceiverBody
+ ): ResultReceiver {
++  // HerBible patch (Crashlytics d8501a9d):
++  // Expo Kotlin PromiseImpl throws a fatal exception if resolve/reject is called
++  // more than once. Guard ResultReceiver callbacks so duplicate broadcast/IPC
++  // deliveries can never double-settle a Promise.
++  val settled = java.util.concurrent.atomic.AtomicBoolean(false)
+   return object : ResultReceiver(handler) {
+     override fun onReceiveResult(resultCode: Int, resultData: Bundle?) {
+       super.onReceiveResult(resultCode, resultData)
++      if (!settled.compareAndSet(false, true)) {
++        return
++      }
+       body(resultCode, resultData)
+     }
+   }
+diff --git a/a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/NotificationsService.kt b/b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/NotificationsService.kt
+index ed4c7b1..0fb8905 100644
+--- a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/NotificationsService.kt
++++ b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/NotificationsService.kt
+@@ -389,7 +389,28 @@ open class NotificationsService : BroadcastReceiver() {
+       return getUriBuilder().appendPath(identifier)
+     }
+ 
++    // HerBible patch (Play ANR 4cd16fc3): cache the in-app BroadcastReceiver
++    // ActivityInfo per (packageName, action) so batches of schedule/cancel calls
++    // don't hammer PackageManager Binder IPC on the caller thread, and share a
++    // bounded 2-thread daemon pool instead of spawning 20+ raw OS threads per sync.
++    private val receiverCache = java.util.concurrent.ConcurrentHashMap<String, ActivityInfo>()
++    private val notificationWorkExecutor: java.util.concurrent.ExecutorService =
++      java.util.concurrent.Executors.newFixedThreadPool(2) { r ->
++        Thread(r, "expo-notif-worker").apply { isDaemon = true }
++      }
++
+     fun findDesignatedBroadcastReceiver(context: Context, intent: Intent): ActivityInfo? {
++      val action = intent.action
++      if (action != null) {
++        val cacheKey = "${context.packageName}:$action"
++        receiverCache[cacheKey]?.let { return it }
++        val searchIntent = Intent(action).setPackage(context.packageName)
++        val resolved = context.packageManager.queryBroadcastReceivers(searchIntent, 0).firstOrNull()?.activityInfo
++        if (resolved != null) {
++          receiverCache[cacheKey] = resolved
++        }
++        return resolved
++      }
+       val searchIntent = Intent(intent.action).setPackage(context.packageName)
+       return context.packageManager.queryBroadcastReceivers(searchIntent, 0).firstOrNull()?.activityInfo
+     }
+@@ -609,11 +630,24 @@ open class NotificationsService : BroadcastReceiver() {
+    * */
+   override fun onReceive(context: Context, intent: Intent?) {
+     val pendingIntent = goAsync()
+-    thread {
++    val appContext = context.applicationContext ?: context
++    try {
++      notificationWorkExecutor.execute {
++        try {
++          intent?.run { handleIntent(appContext, intent) }
++        } catch (t: Throwable) {
++          Log.e("expo-notifications", "Unhandled error in NotificationsService.onReceive", t)
++        } finally {
++          try {
++            pendingIntent?.finish()
++          } catch (_: Throwable) {
++          }
++        }
++      }
++    } catch (t: Throwable) {
+       try {
+-        intent?.run { handleIntent(context, intent) }
+-      } finally {
+-        pendingIntent.finish()
++        pendingIntent?.finish()
++      } catch (_: Throwable) {
+       }
+     }
+   }

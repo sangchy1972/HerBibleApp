@@ -29,7 +29,7 @@
 //    `enableProguardInReleaseBuilds: true` + `enableShrinkResourcesInReleaseBuilds: true`
 //    with `proguard-android.txt` still run full R8 code & resource shrinking
 //    without those destructive bytecode transforms.
-const { withAndroidManifest, withAppBuildGradle } = require('expo/config-plugins');
+const { withAndroidManifest, withAppBuildGradle, withGradleProperties } = require('expo/config-plugins');
 
 const FB_INIT_PROVIDER = 'com.facebook.internal.FacebookInitProvider';
 const DUMMY_FB_APP_ID = '0000000000000000';
@@ -83,9 +83,25 @@ function withSafeProguardConfig(config) {
   });
 }
 
+// Default Expo `gradle.properties` caps JVM heap at 2 GiB, which triggers
+// `R8: java.lang.OutOfMemoryError: Java heap space` on `:app:minifyReleaseWithR8`.
+function withGradleHeapSize(config) {
+  return withGradleProperties(config, (cfg) => {
+    const target = '-Xmx4096m -XX:MaxMetaspaceSize=1024m';
+    const existing = cfg.modResults.find((p) => p.type === 'property' && p.key === 'org.gradle.jvmargs');
+    if (existing) {
+      existing.value = target;
+    } else {
+      cfg.modResults.push({ type: 'property', key: 'org.gradle.jvmargs', value: target });
+    }
+    return cfg;
+  });
+}
+
 function withAndroidPerfAndFixes(config) {
   config = withStripDummyFacebookProvider(config);
   config = withSafeProguardConfig(config);
+  config = withGradleHeapSize(config);
   return config;
 }
 

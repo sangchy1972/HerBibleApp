@@ -245,7 +245,7 @@
             "targetSdkVersion": 36,
             "enableProguardInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations,Signature\n-keep @interface expo.modules.kotlin.records.** { *; }\n-keep class expo.modules.kotlin.records.** { *; }\n-keep class * implements expo.modules.kotlin.records.Record { *; }\n-keep class com.facebook.imageutils.ImageMetaData { *; }\n-keep class com.inmobi.** { *; }\n-dontwarn com.inmobi.**\n-keep class com.google.ads.mediation.inmobi.** { *; }",
+            "extraProguardRules": "-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations,Signature\n-keep @interface expo.modules.kotlin.records.** { *; }\n-keep class expo.modules.kotlin.records.** { *; }\n-keep class * implements expo.modules.kotlin.records.Record { *; }\n-keep class com.facebook.imageutils.ImageMetaData { *; }\n-keep class com.inmobi.** { *; }\n-dontwarn com.inmobi.**\n-keep class com.google.ads.mediation.inmobi.** { *; }\n-keep class com.squareup.picasso.** { *; }\n-dontwarn com.squareup.picasso.**",
             "kotlinVersion": "2.2.20"
           },
           "ios": {

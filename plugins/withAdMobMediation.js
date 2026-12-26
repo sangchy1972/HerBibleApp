@@ -41,11 +41,12 @@
 // So: whenever you bump react-native-google-mobile-ads, re-check every adapter
 // version in this table against its changelog, and vice-versa.
 //
-// Pinned for react-native-google-mobile-ads@17.5.0
+// Pinned for react-native-google-mobile-ads@17.6.1
 //   → Android GMA Next-Gen 1.7.0 (classic fallback 25.5.0) / UMP 4.0.0,
 //     iOS GMA 13.13.0 / UMP 3.1.0.
-// All versions below verified against @react-native-google-mobile-ads/{vungle,facebook}@17.5.0
-// and CocoaPods trunk specs on 2026-12-06.
+// All Android versions verified against Google Maven (dl.google.com) & Google's
+// official GMA Next-Gen mediation docs; all iOS versions verified against
+// trunk.cocoapods.org on 2026-12-21 (CocoaPods trunk became read-only Dec 2026).
 const {
   withAppBuildGradle, withProjectBuildGradle, withInfoPlist, withDangerousMod,
 } = require('expo/config-plugins');
@@ -60,11 +61,11 @@ const ADAPTERS = [
     key: 'liftoff',
     label: 'Liftoff Monetize (Vungle)',
     enabled: true,
-    // Verified with @react-native-google-mobile-ads/vungle@17.5.0 (GMA Next-Gen 1.7.0 / GMA 25.5.0).
-    androidDep: 'com.google.ads.mediation:vungle:7.8.0.0',
-    // podspec: VungleAds 7.7.8, Google-Mobile-Ads-SDK ~> 13.3 → satisfied by 13.13.0.
+    // Verified on Google Maven & Google Next-Gen Liftoff doc (vungle-ads 7.8.1 / GMA Next-Gen 1.7.0).
+    androidDep: 'com.google.ads.mediation:vungle:7.8.1.0',
+    // Latest published on CocoaPods trunk: VungleAds 7.8.0, Google-Mobile-Ads-SDK ~> 13.3 (13.13.0).
     iosPod: 'GoogleMobileAdsMediationVungle',
-    iosPodVersion: '7.7.8.0',
+    iosPodVersion: '7.8.0.0',
     skAdNetworkIds: ['gta9lk7p23.skadnetwork'],
     // Interstitial: bidding ✅  waterfall ✅
   },
@@ -72,16 +73,14 @@ const ADAPTERS = [
     key: 'pangle',
     label: 'Pangle',
     enabled: false,
-    // Built/tested with GMA 25.1.0. (8.1.0.3.0 is "in progress" — don't use.)
-    androidDep: 'com.google.ads.mediation:pangle:8.0.0.5.0',
+    // Verified with @react-native-google-mobile-ads/pangle@17.6.1 (GMA Next-Gen 1.7.0).
+    androidDep: 'com.google.ads.mediation:pangle:8.4.0.5.0',
     // Pangle's SDK is NOT on Maven Central — this repo is mandatory or the build
     // fails to resolve. It's the only network in this table that needs one.
     androidMavenRepos: ['https://artifact.bytedance.com/repository/pangle/'],
-    // ⚠️ PIN THIS. iOS 8.2.0.3.0 was ROLLED BACK and its podspec depends on
-    // `Ads-Global-Beta` (a beta SDK pod). 8.1.0.6.0 is the last good one;
-    // podspec: Google-Mobile-Ads-SDK ~> 13.3 → satisfied by 13.5.0.
+    // Verified latest on CocoaPods trunk & @react-native-google-mobile-ads/pangle@17.6.1.
     iosPod: 'GoogleMobileAdsMediationPangle',
-    iosPodVersion: '8.1.0.6.0',
+    iosPodVersion: '8.4.0.8.0',
     skAdNetworkIds: ['238da6jt44.skadnetwork', '22mmun2rn5.skadnetwork'],
     // Interstitial: bidding ✅  waterfall ✅
     // If you turn R8/ProGuard on, add Pangle's keep rules (Google's doc defers
@@ -91,17 +90,18 @@ const ADAPTERS = [
     key: 'inmobi',
     label: 'InMobi',
     // ✅ Enabled 2026-12-20 for next release (1.10.4+) — AdMob Bidding mediation
-    //    for interstitials. Both platforms bumped from 11.3.0.0 → 11.6.0.0 so
-    //    they match GMA Next-Gen SDK 1.7.0 (Android) & GMA SDK 13.13.0 (iOS).
+    //    for interstitials. Aligned with GMA Next-Gen SDK 1.7.0 (Android) and
+    //    GMA SDK 13.13.0 (iOS).
     enabled: true,
-    // Verified with GMA Next-Gen 1.7.0 / GMA 25.5.0 / InMobi Kotlin SDK 11.6.0.
+    // Verified on Google Maven & Google Next-Gen InMobi doc (inmobi-ads-kotlin 11.6.0 / GMA Next-Gen 1.7.0).
     // SDK is on Maven Central / Google Maven — no extra repo needed.
     // Note: 11.6.0.0 removed legacy consumer ProGuard rules; keep rules for
     // `com.inmobi.**` and `com.google.ads.mediation.inmobi.**` are in app.json.
     androidDep: 'com.google.ads.mediation:inmobi:11.6.0.0',
-    // podspec: InMobiSDK 11.6.0, Google-Mobile-Ads-SDK >= 11.0.0 (verified 13.13.0).
+    // Latest published on CocoaPods trunk (post-Dec 2026 trunk freeze; matches
+    // @react-native-google-mobile-ads/inmobi@17.6.1): InMobiSDK 11.5.0, Google-Mobile-Ads-SDK ~> 13.3.
     iosPod: 'GoogleMobileAdsMediationInMobi',
-    iosPodVersion: '11.6.0.0',
+    iosPodVersion: '11.5.0.0',
     // InMobi is the only one that needs -ObjC in OTHER_LDFLAGS.
     iosNeedsObjCLinkerFlag: true,
     skAdNetworkIds: ['wzmmz9fp6w.skadnetwork'],
@@ -123,9 +123,9 @@ const ADAPTERS = [
     //    (plugins/withMetaAdvertiserTracking.js), app-ads.txt carries the Meta
     //    line, and the Interstitial placement is registered in AdMob.
     enabled: true,
-    // Verified with @react-native-google-mobile-ads/facebook@17.5.0 (GMA Next-Gen 1.7.0 / GMA 25.5.0).
-    androidDep: 'com.google.ads.mediation:facebook:6.22.0.1',
-    // podspec: FBAudienceNetwork 6.22.1, Google-Mobile-Ads-SDK ~> 13.3 → satisfied by 13.13.0.
+    // Verified on Google Maven & Google Next-Gen Meta doc (audience-network-sdk 6.22.1 / GMA Next-Gen 1.7.0).
+    androidDep: 'com.google.ads.mediation:facebook:6.22.1.0',
+    // Latest published on CocoaPods trunk: FBAudienceNetwork 6.22.1, Google-Mobile-Ads-SDK ~> 13.3 (13.13.0).
     iosPod: 'GoogleMobileAdsMediationFacebook',
     iosPodVersion: '6.22.1.0',
     skAdNetworkIds: ['v9wttpbfk9.skadnetwork', 'n38lu8286q.skadnetwork'],

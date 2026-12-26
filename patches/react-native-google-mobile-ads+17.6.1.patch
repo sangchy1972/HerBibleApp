@@ -1,7 +1,8 @@
 diff --git a/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsBannerAdViewManager.java b/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsBannerAdViewManager.java
+index ba32040..2a7356b 100644
 --- a/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsBannerAdViewManager.java
 +++ b/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsBannerAdViewManager.java
-@@ -468,7 +468,8 @@
+@@ -468,7 +468,8 @@ public class ReactNativeGoogleMobileAdsBannerAdViewManager
      }
  
      ThemedReactContext themedReactContext = ((ThemedReactContext) reactViewGroup.getContext());
@@ -12,9 +13,10 @@ diff --git a/node_modules/react-native-google-mobile-ads/android/src/classic/jav
        eventDispatcher.dispatchEvent(
            new OnNativeEvent(
 diff --git a/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsNativeModule.kt b/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsNativeModule.kt
+index e3a7c91..47c7597 100644
 --- a/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsNativeModule.kt
 +++ b/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsNativeModule.kt
-@@ -87,7 +87,7 @@
+@@ -87,7 +87,7 @@ class ReactNativeGoogleMobileAdsNativeModule(
                  outcome.message,
                  "load",
                )
@@ -23,7 +25,7 @@ diff --git a/node_modules/react-native-google-mobile-ads/android/src/classic/jav
            }
            is ReactNativeGoogleMobileAdsNativeAdLoad.Outcome.Resolve -> {
              adHolders[outcome.responseId] = holder
-@@ -101,7 +101,7 @@
+@@ -101,7 +101,7 @@ class ReactNativeGoogleMobileAdsNativeModule(
          ReactNativeGoogleMobileAdsResponseInfo.toWritableMap(loadAdError.responseInfo)?.let {
            error.putMap("responseInfo", it)
          }
@@ -32,7 +34,7 @@ diff --git a/node_modules/react-native-google-mobile-ads/android/src/classic/jav
        },
      )
    }
-@@ -331,7 +331,7 @@
+@@ -331,7 +331,7 @@ class ReactNativeGoogleMobileAdsNativeModule(
            "Custom native load requires a non-empty customFormatIds array.",
            "load",
          )
@@ -41,7 +43,7 @@ diff --git a/node_modules/react-native-google-mobile-ads/android/src/classic/jav
        return
      }
      val holder =
-@@ -365,7 +365,7 @@
+@@ -365,7 +365,7 @@ class ReactNativeGoogleMobileAdsNativeModule(
          ReactNativeGoogleMobileAdsResponseInfo.toWritableMap(loadAdError.responseInfo)?.let {
            error.putMap("responseInfo", it)
          }
@@ -51,9 +53,10 @@ diff --git a/node_modules/react-native-google-mobile-ads/android/src/classic/jav
      )
    }
 diff --git a/node_modules/react-native-google-mobile-ads/android/src/nextgen/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsBannerAdViewManager.java b/node_modules/react-native-google-mobile-ads/android/src/nextgen/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsBannerAdViewManager.java
+index 8ce0374..568e620 100644
 --- a/node_modules/react-native-google-mobile-ads/android/src/nextgen/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsBannerAdViewManager.java
 +++ b/node_modules/react-native-google-mobile-ads/android/src/nextgen/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsBannerAdViewManager.java
-@@ -475,7 +475,7 @@
+@@ -468,7 +468,7 @@ public class ReactNativeGoogleMobileAdsBannerAdViewManager
      event.putString("type", type);
      if (payload != null) event.merge(payload);
      ThemedReactContext context = (ThemedReactContext) view.getContext();
@@ -63,9 +66,10 @@ diff --git a/node_modules/react-native-google-mobile-ads/android/src/nextgen/jav
        dispatcher.dispatchEvent(
            new OnNativeEvent(UIManagerHelper.getSurfaceId(view), view.getId(), event));
 diff --git a/node_modules/react-native-google-mobile-ads/android/src/nextgen/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsNativeModule.kt b/node_modules/react-native-google-mobile-ads/android/src/nextgen/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsNativeModule.kt
+index ad232a6..379df71 100644
 --- a/node_modules/react-native-google-mobile-ads/android/src/nextgen/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsNativeModule.kt
 +++ b/node_modules/react-native-google-mobile-ads/android/src/nextgen/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsNativeModule.kt
-@@ -90,7 +90,7 @@
+@@ -90,7 +90,7 @@ class ReactNativeGoogleMobileAdsNativeModule(
                    outcome.message,
                    "load",
                  )
@@ -74,7 +78,7 @@ diff --git a/node_modules/react-native-google-mobile-ads/android/src/nextgen/jav
              }
              is ReactNativeGoogleMobileAdsNativeAdLoad.Outcome.Resolve -> {
                bindNativeAd(ad)
-@@ -105,7 +105,7 @@
+@@ -105,7 +105,7 @@ class ReactNativeGoogleMobileAdsNativeModule(
              return
            }
            val payload = ReactNativeGoogleMobileAdsCommon.loadAdErrorToMap(error)
@@ -83,7 +87,7 @@ diff --git a/node_modules/react-native-google-mobile-ads/android/src/nextgen/jav
          }
        },
      )
-@@ -345,7 +345,7 @@
+@@ -345,7 +345,7 @@ class ReactNativeGoogleMobileAdsNativeModule(
              if (invalidated) {
                ad.destroy()
                val error = invalidatedError()
@@ -92,7 +96,7 @@ diff --git a/node_modules/react-native-google-mobile-ads/android/src/nextgen/jav
                return@post
              }
              val adId = UUID.randomUUID().toString()
-@@ -361,7 +361,7 @@
+@@ -361,7 +361,7 @@ class ReactNativeGoogleMobileAdsNativeModule(
              return
            }
            val payload = ReactNativeGoogleMobileAdsCommon.loadAdErrorToMap(error)

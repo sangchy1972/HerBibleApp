@@ -78,11 +78,19 @@ describe('AdMob mediation adapter table', () => {
     expect(adapters.filter(a => a.enabled).map(a => a.key)).toEqual(['liftoff', 'inmobi', 'meta']);
   });
 
-  it('inmobi ships 11.6.0.0 on both platforms with R8 keep rules in app.json', () => {
+  it('enabled adapters ship verified Next-Gen 1.7.0 & CocoaPods trunk pins with R8 keep rules', () => {
+    const liftoff = adapters.find(a => a.key === 'liftoff')!;
+    expect(liftoff.androidDep).toBe('com.google.ads.mediation:vungle:7.8.1.0');
+    expect(liftoff.iosPodVersion).toBe('7.8.0.0');
+
+    const meta = adapters.find(a => a.key === 'meta')!;
+    expect(meta.androidDep).toBe('com.google.ads.mediation:facebook:6.22.1.0');
+    expect(meta.iosPodVersion).toBe('6.22.1.0');
+
     const inmobi = adapters.find(a => a.key === 'inmobi')!;
     expect(inmobi.androidDep).toBe('com.google.ads.mediation:inmobi:11.6.0.0');
     expect(inmobi.iosPod).toBe('GoogleMobileAdsMediationInMobi');
-    expect(inmobi.iosPodVersion).toBe('11.6.0.0');
+    expect(inmobi.iosPodVersion).toBe('11.5.0.0');
     const buildProps = appJson.expo.plugins.find((p: any) => Array.isArray(p) && p[0] === 'expo-build-properties');
     expect(buildProps[1].android.extraProguardRules).toContain('-keep class com.inmobi.** { *; }');
     expect(buildProps[1].android.extraProguardRules).toContain('-keep class com.google.ads.mediation.inmobi.** { *; }');

@@ -44,12 +44,12 @@ flowchart TD
 | 维度 | Android（生产 `v1.10.3`） | iOS（生产 `v1.10.2+`） |
 | --- | --- | --- |
 | **原生 GMA SDK** | **GMA Next-Gen SDK `1.7.0`**（`androidSdk: "nextgen"`）+ UMP `4.0.0` | **Google-Mobile-Ads-SDK `13.13.0`** + UMP `3.1.0`（最低部署 `iOS 15.1`） |
-| **RN 封装库** | `react-native-google-mobile-ads@17.5.0` | `react-native-google-mobile-ads@17.5.0` |
+| **RN 封装库** | `react-native-google-mobile-ads@17.6.1` | `react-native-google-mobile-ads@17.6.1` |
 | **地区识别** | 四级降级（Edge IP → `Intl` → `NativeModules` → US 时区）分 **`US` / `T2` / `WW`** | 同源 `deviceRegion()`，分 **`US` / 非美** |
 | **主插页引擎** | `adEngine.ts`（Spec v1.1：三区 72 档阶梯 + 上探比价 + 跨日锚点 + 反瀑布流抖动） | **US**：`usInterstitial.ts`（26 层双档滑窗）<br/>**非美**：`ads.ts`（WW 5 层自适应步降） |
 | **开屏广告** | **App Open 4 档**（`HB_appopen_001..004`），无填充无缝回退插页 | 无独立 App Open，冷/热启动直接走插页 |
 | **官方 Preloading API** | `AppOpenAdPreloader`（2 槽）+ `InterstitialAdPreloader`（2 槽）= **上限 4 槽** | `GADInterstitialAdPreloader`：兜底池（2 槽）+ 首展池（1 槽，首 Amen 后销毁）= **上限 3 槽** |
-| **中介适配器** | Liftoff (`7.8.0.0`) + **InMobi (`11.6.0.0`，随 `1.10.4+` 生效)** + Meta (`6.22.0.1`)，排除经典 `play-services-ads` | Liftoff (`7.7.8.0`) + **InMobi (`11.6.0.0`，随 `1.10.4+` 生效)** + Meta (`6.22.1.0`)，注入 `FBAdSettings` 与 `-ObjC` |
+| **中介适配器** | Liftoff (`7.8.1.0`) + **InMobi (`11.6.0.0`，随 `1.10.4+` 生效)** + Meta (`6.22.1.0`)，排除经典 `play-services-ads` | Liftoff (`7.8.0.0`) + **InMobi (`11.5.0.0`，CocoaPods trunk 最新，随 `1.10.4+` 生效)** + Meta (`6.22.1.0`)，注入 `FBAdSettings` 与 `-ObjC` |
 | **AdMob 后台 OPMC/HMO** | 8 个中介组全接 **InMobi Bidding**；`HB_android_safety_layers` 含 12 档 OPMC (`$10–$200`) + 4 Bidding + **HMO: On** | 3 个中介组（`splash_00` / `splash_ww_00` / `newbie`），各含 **AdMob + InMobi Bidding** + 12 档 OPMC (`$10–$200`) + **HMO: On** |
 | **DEV 包单元策略** | **插页坚持用 live 单元**（无 test 阶梯等价物，必须注册 AdMob 测试机）；App Open 用 `TestIds.APP_OPEN` | **全走 `TestIds.INTERSTITIAL`**（阶梯/WW 5 层均受 `!__DEV__` 保护） |
 | **跳转展示延迟** | `0ms`（Android 插页为独立 Activity） | `InteractionManager.runAfterInteractions` + **`500ms`**（防 UIKit 转场/弹窗关闭误杀广告） |
@@ -165,7 +165,7 @@ Publisher ID 统一为 `ca-app-pub-4656643588243987`。**Android 与 iOS 单元 
 | `HB_ios_newbies_opt_high` | `3573285500` | `HB_newbie_splash_text_00` (`…/7247618944`) | `AdMob Network` + **`InMobi (SDK)`** Active | 同上 12 档共享 | **On** |
 
 > **GDPR 合作伙伴**：已在 AdMob `Privacy & messaging → European regulations → Ad partners` 核验 `InMobi`（GVL ID `333`）处于勾选状态。
-> **客户端生效版本**：InMobi 适配器（`11.6.0.0`）已在 `plugins/withAdMobMediation.js` 开启并在 `app.json` 补齐 R8 Keep 规则，将在下一常规版（`1.10.4+`）双端发版后开始回传竞价填充；`app-ads.txt` 需同步追加 `inmobi.com, 6b2da518c55d496f8e20caae3b83ca32, DIRECT, 83e75a7ae333ca9d`（及建议的 Reseller 列表）。
+> **客户端生效版本**：InMobi 适配器（Android `11.6.0.0` / iOS `11.5.0.0`）与升级后的 Liftoff/Meta 适配器已在 `plugins/withAdMobMediation.js` 开启，并在 `app.json` 补齐 `com.inmobi.**` / `com.google.ads.mediation.inmobi.**` / `com.squareup.picasso.**` R8 Keep 规则，将在下一常规版（`1.10.4+`）双端发版后开始回传竞价填充；`everlandapps.com/app-ads.txt` 已于 2026-12-20 补齐 InMobi DIRECT + 337 条 Reseller 并通过 Vercel 发布生效。
 
 ---
 
@@ -275,7 +275,7 @@ iOS 当前保持三路分工（`ads.ts:startAdStack()`）：
 
 ### 6.1 官方 Preloading API（`src/services/adPreloader.ts`）
 
-基于 `react-native-google-mobile-ads@17.5.0` 的 `AdPools` + `AdPoolPresets.fullscreen`，直接桥接 Google 原生 `InterstitialAdPreloader` / `AppOpenAdPreloader`（Android Next-Gen）与 `GADInterstitialAdPreloader`（iOS）。
+基于 `react-native-google-mobile-ads@17.6.1` 的 `AdPools` + `AdPoolPresets.fullscreen`，直接桥接 Google 原生 `InterstitialAdPreloader` / `AppOpenAdPreloader`（Android Next-Gen）与 `GADInterstitialAdPreloader`（iOS）。
 
 - **能力门禁（核心修复）**：校验 `getAdCapabilities().fullscreenPreloadFormats[format]` 为 **`'supported'`**（Android Next-Gen）或 **`'experimental'`**（iOS / Android Classic）即启用（仅 `'unavailable'` 时降级跳过；曾踩过只认 `'native'` 导致静默关闭的坑）。
 - **严格配额控制（全局 `<= 4` 槽，低于 Google 官方 6 槽硬上限）**：
@@ -413,7 +413,7 @@ iOS 当前保持三路分工（`ads.ts:startAdStack()`）：
 ### 9.1 新 App 推荐落地顺序（由简到繁，先跑通变现闭环）
 
 1. **阶段 1 — 隐私与基础底座（上线前必做）**
-   - 直接采用 `react-native-google-mobile-ads@^17.5.0`，Android 开启 `"androidSdk": "nextgen"`，iOS 最低部署 `>= 15.1`。
+   - 直接采用 `react-native-google-mobile-ads@^17.6.1`，Android 开启 `"androidSdk": "nextgen"`，iOS 最低部署 `>= 15.1`。
    - 接入 `UMP` 并在双端强制 `canRequestAds === true` 后才启动广告栈；iOS 严格 **GDPR → ATT → `mobileAds().initialize()`**；Android 预热 UMP + 清理 `NOT_REQUIRED` 下的残留 `IABTCF_*`。
    - 搭建共享状态模块：`interstitialVisibility.ts`（唯一冷却时钟 + 可见态）+ `adPacing.ts`（分日冷却）+ `adAudio.ts`（音频避让）+ `adWatchdog.ts`（崩溃监控）。
 2. **阶段 2 — AdMob 服务端 OPMC + HMO（零发版提 eCPM，性价比最高！）**
@@ -464,4 +464,4 @@ iOS 当前保持三路分工（`ads.ts:startAdStack()`）：
 | [`src/constants/adRevenueConfig.ts`](../src/constants/adRevenueConfig.ts) | 远程收入配置 Schema 与兜底默认值（HKD 步长、`manualAdImpression` 双端开关） |
 | [`src/services/adAudio.ts`](../src/services/adAudio.ts) | 广告弹出时自动暂停/恢复全站音频，防止 iOS `AVAudioSession` 冲突 |
 | [`src/services/adWatchdog.ts`](../src/services/adWatchdog.ts) | 广告展示期间进程异常死亡（iOS Jetsam）检测与 Crashlytics 上报 |
-| [`plugins/withAdMobMediation.js`](../plugins/withAdMobMediation.js) | Expo CNG 中介适配器插件（Liftoff + InMobi `11.6.0.0` + Meta，Android Next-Gen 排除经典库，iOS 夹紧 `>=15.1` + `-ObjC`） |
+| [`plugins/withAdMobMediation.js`](../plugins/withAdMobMediation.js) | Expo CNG 中介适配器插件（Liftoff `7.8.1.0`/`7.8.0.0` + InMobi `11.6.0.0`/`11.5.0.0` + Meta `6.22.1.0`，Android Next-Gen 排除经典库，iOS 夹紧 `>=15.1` + `-ObjC`） |
